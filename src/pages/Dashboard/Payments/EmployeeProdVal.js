@@ -1,0 +1,199 @@
+import React, {
+  useContext,
+  useEffect,
+  useState,
+  useRef,
+  useCallback,
+} from 'react';
+import FilterDashboard from '../dashboardHome/FilterDashboard';
+import Grid from '../../../components/common/ModalGrid';
+import { useDispatch, useSelector } from 'react-redux';
+import { AiOutlineAudit } from 'react-icons/ai';
+import { Button } from 'react-bootstrap';
+import { FaFileDownload } from 'react-icons/fa';
+import { Context } from '../../../components/common/AppCentralisedDataStore';
+import { fetchTccCollectionReportData } from '../../../redux/employeeprodvalueSlice/EmployeeProdValueSlice';
+import { Tooltip } from 'antd';
+import DetailedView from '../dashboardHome/DetailedView';
+import DetailedSaleseport from './DetailedSaleseport';
+import { fetchClinics } from '../../../redux/clinicsSlice/ClinicsSlice';
+import DetailedCollectionReport from './DetailedCollectionReport';
+const EmployeeProdVal = () => {
+  const gridRef = useRef();
+  const dispatch = useDispatch();
+  const { inputFields, setInputFields } = useContext(Context);
+  const [rowData, setRowData] = useState();
+  const { tccCollectionReportsData, isTccReportDataLoading } = useSelector(
+    (state) => state.EmployeeProdValueSlices
+  );
+  const [showModal, setShowModal] = useState(false);
+  const [showCollectionReport, setshowCollectionReport] = useState(false);
+  const [selectedRowData, setSelectedRowData] = useState(null);
+  const [clinicId, setClinicId] = useState([]);
+
+  const handleModalShow = (params) => {
+    setInputFields(params?.data?.clinicId);
+    setSelectedRowData(params.data);
+    setShowModal(true);
+  };
+  const handleCollectrionReport = (params) => {
+    // console.log('params------>', params);
+
+    setInputFields(params?.data?.clinicId);
+    setSelectedRowData(params?.data);
+    setshowCollectionReport(true);
+  };
+
+  const columnDefs = [
+    {
+      headerName: 'TCC names',
+      field: 'providerName',
+      floatingFilter: true,
+      width: 300,
+      minWidth: 230,
+      cellRenderer: function (params) {
+        return <p className='ag_grid_caps cursors  '>{params.value}</p>;
+      },
+    },
+    {
+      headerName: 'Clinic Name',
+      field: 'clinicName',
+      minWidth: 400,
+      cellRenderer: function (params) {
+        return <p className='ag_grid_caps cursors  '>{params.value}</p>;
+      },
+    },
+    {
+      headerName: 'Production Value',
+      field: 'totalAmt',
+      width: 200,
+      minWidth: 150,
+      filter: false,
+      floatingFilter: true,
+      cellRenderer: function (params) {
+        return (
+          <Tooltip
+            placement='top'
+            title={params?.data?.totalAmt > 0 ? 'View assigned plans' : ''}
+          >
+            <p
+              className={`ag_grid_caps ${
+                params?.data?.totalAmt > 0 ? 'cursors head_td' : ''
+              }`}
+              onClick={() => {
+                if (params?.data?.totalAmt > 0) {
+                  handleModalShow(params);
+                }
+              }}
+            >
+              {params.value.toLocaleString('en-US', {
+                style: 'currency',
+                currency: 'USD',
+              })}
+            </p>
+          </Tooltip>
+        );
+      },
+    },
+
+    {
+      headerName: 'Collection Value',
+      field: 'totalcollections',
+      filter: false,
+      floatingFilter: true,
+      width: 200,
+      minWidth: 170,
+      cellRenderer: function (params) {
+        return (
+          <Tooltip
+            placement='top'
+            title={
+              params?.data?.totalcollections > 0
+                ? 'View collection details'
+                : ''
+            }
+          >
+            <p
+              className={`ag_grid_caps ${
+                params?.data?.totalcollections > 0 ? 'cursors head_td' : ''
+              }`}
+              onClick={() => {
+                if (params?.data?.totalcollections > 0) {
+                  handleCollectrionReport(params);
+                }
+              }}
+            >
+              {params.value.toLocaleString('en-US', {
+                style: 'currency',
+                currency: 'USD',
+              })}
+            </p>
+          </Tooltip>
+        );
+      },
+    },
+  ];
+
+  const defaultColDef = {
+    filter: true,
+    sortable: true,
+    floatingFilter: true,
+    flex: 1,
+    resizable: true,
+    height: 100,
+    minWidth: 50,
+    enableAutoSizeColumns: true,
+    suppressSizeToFit: true,
+  };
+  const onGridReady = (params) => {
+    setRowData(tccCollectionReportsData);
+  };
+
+  const onBtnExport = useCallback(() => {
+    const params = {
+      fileName: 'ProductionLeaderbordReport.csv',
+    };
+    gridRef.current.api.exportDataAsCsv(params);
+  }, []);
+
+  return (
+    <div className='my-2'>
+      <FilterDashboard />
+      <div className='d-flex justify-content-between align-items-center mt-2'>
+        <span className='text-secondary url_show mb-0'></span>
+        {rowData && rowData.length > 0 && (
+          <Button
+            onClick={onBtnExport}
+            className='d-flex exportBtn align-items-center'
+          >
+            Export
+            <FaFileDownload className='mx-1' />
+          </Button>
+        )}
+      </div>
+      <Grid
+        onGridReady={onGridReady}
+        columnDefs={columnDefs}
+        rowData={rowData}
+        gridRef={gridRef}
+        defaultColDef={defaultColDef}
+        isLoading={isTccReportDataLoading}
+        setRowData={setRowData}
+      />
+      <DetailedSaleseport
+        setShowModal={setShowModal}
+        showModal={showModal}
+        setSelectedRowData={setSelectedRowData}
+        selectedRowData={selectedRowData}
+      />
+      <DetailedCollectionReport
+        setShowModal={setshowCollectionReport}
+        showModal={showCollectionReport}
+        setSelectedRowData={setSelectedRowData}
+        selectedRowData={selectedRowData}
+      />
+    </div>
+  );
+};
+
+export default EmployeeProdVal;

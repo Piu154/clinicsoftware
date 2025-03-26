@@ -1,0 +1,255 @@
+import { AgGridReact } from 'ag-grid-react';
+import { Button, Form } from 'react-bootstrap';
+import React, { useCallback, useContext, useEffect, useRef } from 'react';
+import { useState } from 'react';
+import Skeleton from 'react-loading-skeleton';
+import { useSelector } from 'react-redux';
+import { useLocation, useNavigate } from 'react-router-dom';
+import moment from 'moment';
+import { FaFileDownload } from 'react-icons/fa';
+import FilterDashboard from '../dashboardHome/FilterDashboard';
+import { Context } from '../../../components/common/AppCentralisedDataStore';
+import { Select } from 'antd';
+import { fetchUsers } from '../../../redux/getUsers/getUsersSlice';
+import { useDispatch } from 'react-redux';
+import { fetchUsersAudit } from '../../../redux/getUsers/userAuditSlice';
+import * as XLSX from 'xlsx';
+
+const UserAudit = () => {
+  const { Option } = Select;
+
+  const [selectedUser, setSelectedUser] = useState('');
+  const [setName, setUserName] = useState('');
+  // const { RangePicker } = DatePicker;
+  // const dateFormat = "MM-DD-YYYY";
+  const location = useLocation();
+  const navigation = useNavigate();
+  // const dispatch = useDispatch();
+  const gridRef = useRef();
+
+  const [rowData, setRowData] = useState([]);
+  const { userSelected, startDate, setStartDate, endDate } =
+    useContext(Context);
+
+  const dispatch = useDispatch();
+
+  const { usersAudit, isLoadingAudit } = useSelector(
+    (state) => state.usersAuditList
+  );
+
+  const { setUserSelected } = useContext(Context);
+  const { users } = useSelector((state) => state.usersList);
+  // console.log('userSelected', userSelected)
+  // console.log('users :>> ', users);
+
+  useEffect(() => {
+    if (selectedUser !== '') {
+      // console.log('API CALL1111111111');
+      setSelectedUser(userSelected);
+      if (userSelected === 0) userView();
+      const data = users.filter((el, index) => el.id === userSelected);
+      // console.log('userSelected---> :>> ', userSelected);
+      if (data.length !== 0) {
+        setUserName(`${data[0]?.firstName} ${data[0]?.lastName}`);
+      } else {
+        // setUserName('');
+      }
+    }
+  }, [userSelected, users]);
+
+  const userView = () => {
+    navigation('/dashboard/users');
+  };
+
+  const handleChange = useCallback(
+    (value, n) => {
+      setSelectedUser(value);
+      setUserName(n.label);
+      dispatch(fetchUsersAudit({ startDate, endDate, id: value }));
+    },
+    [selectedUser, startDate, endDate, dispatch]
+  );
+
+  useEffect(() => {
+    dispatch(fetchUsers());
+  }, []);
+
+  const [columnDefs] = useState([
+    {
+      headerName: 'Date',
+      field: 'activity',
+      // filter: "agDateColumnFilter",
+      // filterParams: dateFilterParams,
+      width: 70,
+      minWidth: 70,
+      cellRenderer: function (params) {
+        return (
+          <p className='  '>
+            {/* {params.value} */}
+            {moment(new Date(params.value)).format('MM-DD-YYYY h:mm:ss A')}
+          </p>
+        );
+      },
+    },
+    {
+      headerName: 'Description',
+      field: 'description',
+      width: 900,
+      minWidth: 780,
+      cellRenderer: function (params) {
+        return <p className='ag_grid_caps head_td '>{params.value}</p>;
+      },
+    },
+    {
+      headerName: 'User Name',
+      field: 'userName',
+      width: 900,
+      minWidth: 780,
+      cellRenderer: function (params) {
+        return <p className='ag_grid_caps head_td '>{params.value}</p>;
+      },
+    },
+    {
+      headerName: 'IP Address',
+      field: 'ipAddress',
+      width: 86,
+      minWidth: 86,
+      cellRenderer: function (params) {
+        return <p className='  cursors '>{params.value}</p>;
+      },
+    },
+  ]);
+
+  const gridOptions = {
+    columnDefs: columnDefs,
+    defaultColDef: {
+      filter: true,
+      flex: 1,
+      minWidth: 150,
+      resizable: true,
+      sortable: true,
+      floatingFilter: true,
+    },
+  };
+
+  const onGridReady = (params) => {
+    setRowData(usersAudit);
+  };
+
+  const onBtnExport = useCallback(() => {
+    const transformedData = usersAudit?.map((item) => ({
+      Date: moment(new Date(item.activity)).format('MM-DD-YYYY h:mm:ss A'),
+      Description: item.description,
+      'IP Address': item.ipAddress,
+      'Patient Name': item.patientName,
+      'Office Location ': item.officeLocation,
+      'Phone Number': item.phonenumber,
+      User: item.userName,
+    }));
+
+    const worksheet = XLSX.utils.json_to_sheet(transformedData);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Service Report');
+
+    const wscols = [
+      { wch: 25 },
+      { wch: 15 },
+      { wch: 20 },
+      { wch: 50 },
+      { wch: 20 },
+    ];
+    worksheet['!cols'] = wscols;
+
+    XLSX.writeFile(workbook, 'UserAudit.xlsx');
+  }, [usersAudit]);
+
+  // const onBtnExport = useCallback(() => {
+  //   const params = {
+  //     fileName: `UserAudit.csv`, // Set your custom file name here
+  //   };
+  //   gridRef.current.api.exportDataAsCsv(params);
+  //   // eslint-disable-next-line react-hooks/exhaustive-deps
+  // }, []);
+
+  const options = [
+    { value: null, label: 'All Users' },
+    ...users?.map((el) => ({
+      value: el?.id, //12312312
+      label: `${el?.firstName} ${el?.lastName}`, //priya
+    })),
+  ];
+
+  return (
+    <>
+      <div className='d-flex justify-content-end'>
+        <Button onClick={userView}>Go Back</Button>
+      </div>
+      <h3 className='text-center'>
+        {/* {console.log('setName', setName)} */}
+        {setName === '' ? '' : `Audit Trail For ${setName}`}
+      </h3>
+      <div className='m-2 d-flex justify-content-between align-items-center'>
+        <FilterDashboard />
+        <div className='m-2 d-flex justify-content-between align-items-center'>
+          <Form.Group className='mx-3'>
+            <Form.Label className='mx-2'>Filter</Form.Label>
+            <Select
+              defaultValue={userSelected}
+              style={{
+                width: 155,
+              }}
+              onChange={handleChange}
+              options={options}
+            />
+          </Form.Group>
+        </div>
+        <div>
+          {rowData && rowData.length > 0 && (
+            <Button
+              onClick={onBtnExport}
+              className='d-flex exportBtn align-items-center'
+            >
+              Export
+              <FaFileDownload className='mx-1' />
+            </Button>
+          )}
+        </div>
+      </div>
+
+      {isLoadingAudit ? (
+        <div className='mt-2' style={{ height: '80vh', width: '100%' }}>
+          <Skeleton
+            count={15}
+            style={{ height: '2rem' }}
+            baseColor='#f7f7f7'
+            highlightColor='#D4D4D8'
+            width='100%'
+          />
+        </div>
+      ) : (
+        <div
+          className='ag-theme-alpine mt-3'
+          style={{ height: '100vh', width: '100%' }}
+        >
+          <AgGridReact
+            ref={gridRef}
+            rowData={rowData}
+            columnDefs={columnDefs}
+            // defaultColDef={paymentDefaultColDef}
+            animateRows={true}
+            rowSelection='multiple'
+            onGridReady={onGridReady}
+            enableBrowserTooltips={true}
+            pagination={true}
+            paginationPageSize={50}
+            debounceVerticalScrollbar={true}
+            gridOptions={gridOptions}
+            // paginationAutoPageSize={true}
+          />
+        </div>
+      )}
+    </>
+  );
+};
+
+export default UserAudit;

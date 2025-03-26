@@ -1,0 +1,52 @@
+.filter_popover .ant-select-selector {
+  height: 32px;
+}
+.filter_popover .ant-select-selection-placeholder {
+  margin-left: 1.5px;
+}
+@media (max-width: 768px) {
+  .filter_button {
+    display: none;
+  }
+  .filter_icon {
+    display: inline-block !important;
+    cursor: pointer;
+  }
+}
+
+
+.filter_popover_tag .ant-select-selector {
+  height: 40px; // Set a fixed height
+  border-radius: 0px; // Makes it a rectangle
+  border: 1px solid #ccc; // Optional: Add a border for better visibility
+  display: flex;
+  align-items: center;
+  padding: 5px; // Adjust padding for better text alignment
+}
+
+.filter_popover_tag .ant-select-selection-placeholder {
+  margin-left: 5px;
+}
+
+.filter_popover_tag .ant-select-selection-overflow {
+  max-width: 100%;
+  overflow-x: auto; 
+  white-space: nowrap; 
+}
+.assign-tag-container {
+  display: flex;
+  align-items: center;
+  // gap: 4px; 
+  width: 60%;
+}
+
+.filter_popover_tag {
+  flex-grow: 1;
+  min-width: 200px;
+}
+
+@media (max-width: 1101px) {
+  .second-col {
+    order: 1; /* Moves the second column below */
+  }
+}

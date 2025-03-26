@@ -1,0 +1,311 @@
+import React, {
+  useState,
+  useRef,
+  useCallback,
+  useContext,
+  useEffect,
+} from 'react';
+import FilterDashboard from '../dashboardHome/FilterDashboard';
+import Grid from '../../../components/common/ModalGrid';
+
+import moment from 'moment';
+import { Button, Form } from 'react-bootstrap';
+import { FaFileDownload } from 'react-icons/fa';
+import { Context } from '../../../components/common/AppCentralisedDataStore';
+import { useDispatch, useSelector } from 'react-redux';
+import {
+  fetchTreatmentCoOrdinator,
+  getPatientTreatmentCoordinators,
+  submitTreatmentCoordinators,
+} from '../../../redux/TreateMentCoOrdinatorSlice/TreatMentCoOrdinatorSlice';
+import { object } from 'yup';
+import { toast } from 'react-toastify';
+import { Loader } from '../../../UI/Loader/Loader';
+import SearchPatientOverview from '../../../components/PatientOverviews/SearchPatientOverview';
+
+const TraetmentCoordinator = () => {
+  const [loading, setLoading] = useState(false);
+  const gridRef = useRef();
+  const dispatch = useDispatch();
+  const [rowData, setRowData] = useState([]);
+  const [roles, setRoles] = useState({});
+  const [searchPatientOverviewModal, setSearchPatientOverviewModal] =
+    useState(false);
+  const [value, setValue] = useState({});
+
+  const {
+    treatmentCoOrdinatorData,
+    isLoadingtreatmentCoOrdinatorData,
+    patientTreatmentCoordinators,
+    isLoadingPatientTreatmentCoordinators,
+    submitTreatmentCoordinatorsLoading,
+  } = useSelector((state) => state.TreatMentCoOrdinatorSlices);
+  const { inputFields, startDate, endDate, setPatientInputFields, setIsOpd } =
+    useContext(Context);
+
+  useEffect(() => {
+    dispatch(getPatientTreatmentCoordinators(inputFields));
+  }, [inputFields]);
+
+  useEffect(() => {
+    setRowData(treatmentCoOrdinatorData);
+  }, [treatmentCoOrdinatorData]);
+
+  const handleRoleChange = (empId, newRoleId) => {
+    setLoading(true);
+    const emp = treatmentCoOrdinatorData.find((e) => e.id === empId);
+    if (emp) {
+      const newValues = {
+        PatNum: emp.patnum,
+        AptNum: emp.aptnum,
+        AptDate: emp.aptdatetime,
+        EmpId: Number(newRoleId),
+        Plan: emp.planName,
+        clinicid: emp.clinicid,
+        TreatPlanNum: emp.id,
+      };
+      dispatch(submitTreatmentCoordinators(newValues))
+        .unwrap()
+        .then(() => {
+          setLoading(false);
+          toast.success('Treatment Coordinators changed successfully!', {
+            position: 'top-right',
+          });
+          setRoles((prev) => ({
+            ...prev,
+            [empId]: newRoleId,
+          }));
+        })
+        .catch((error) => {
+          toast.error('Something is wrong.', {
+            position: 'top-right',
+          });
+          console.log(error);
+          setLoading(false);
+          // setRoles((prev) => ({
+          //   ...prev,
+          //   [empId]: newRoleId,
+          // }));
+        });
+    }
+  };
+  // const submitBtn = (data) => {
+  //   console.log('data', data);
+  //   console.log('value', value);
+
+  //   if (value.aptnum === data.aptnum) {
+  //     console.log('newValues', newValues);
+  //   } else {
+  //   }
+  // };
+  const showModal = (data) => {
+    setSearchPatientOverviewModal(true);
+    setPatientInputFields(data?.patientid);
+    // setPatientInputFields('1234');
+    setIsOpd(false);
+  };
+
+  const columnDefs = [
+    {
+      headerName: 'Patient Name',
+      field: 'patientName',
+      floatingFilter: true,
+      filter: true,
+      width: 180,
+      minWidth: 180,
+      cellRenderer: function (params) {
+        return (
+          <p
+            onClick={() => showModal(params.data)}
+            className='ag_grid_caps cursors head_td '
+          >
+            <div>{params.value}</div>
+          </p>
+        );
+      },
+    },
+    {
+      headerName: 'Appt Date',
+      field: 'aptdatetime',
+      width: 180,
+      floatingFilter: false,
+      filter: false,
+      minWidth: 180,
+      maxWidth: 180,
+      cellRenderer: function (params) {
+        const formatValue = parseFloat().toFixed(2);
+        return <p className=' '>{moment(params.value).format('MM/DD/YYYY')}</p>;
+      },
+    },
+    {
+      headerName: 'Treatment Plan Name',
+      field: 'planName',
+      floatingFilter: false,
+      filter: false,
+      width: 600,
+      minWidth: 460,
+      cellRenderer: function (params) {
+        return <p className='ag_grid_caps cursors head_td '>{params.value}</p>;
+      },
+    },
+    {
+      headerName: 'Treatment Co-ordinator',
+      field: 'treatmentCoordinator',
+      floatingFilter: false,
+      filter: false,
+      width: 300,
+      minWidth: 300,
+      cellRenderer: (params) => (
+        <div style={{ display: 'flex', alignItems: 'center' }}>
+          {/* {loadingStates[params.data.id] ? (
+            <Loader paramsHeight={7} imgSize={'30px'} />
+          ) : ( */}
+          <Form.Select
+            value={roles[params.data.id] || params.data.tid}
+            onChange={(e) => {
+              const newRoleId = e.target.value;
+              handleRoleChange(params.data.id, newRoleId);
+            }}
+            className='custom-select'
+            style={{ width: '230px', backgroundColor: '#fff' }}
+          >
+            <option value={0}>Select</option>
+            {patientTreatmentCoordinators?.map((role) => (
+              <option key={role.id} value={role.id}>
+                {role.employeeName}
+              </option>
+            ))}
+          </Form.Select>
+          {/* )} */}
+        </div>
+      ),
+    },
+    {
+      headerName: 'Collections',
+      field: 'collections',
+      floatingFilter: false,
+      filter: false,
+      width: 600,
+      minWidth: 460,
+      cellRenderer: function (params) {
+        return (
+          <p className='ag_grid_caps cursors head_td '>
+            {params.value.toLocaleString('en-US', {
+              style: 'currency',
+              currency: 'USD',
+            })}
+          </p>
+        );
+      },
+    },
+    // {
+    //   headerName: 'Action',
+    //   field: 'treatmentCoordinator',
+    //   floatingFilter: false,
+    //   filter: false,
+    //   width: 300,
+    //   minWidth: 250,
+    //   cellRenderer: function (params) {
+    //     return (
+    //       <p className='ag_grid_caps  cursors head_td '>
+    //         {submitTreatmentCoordinatorsLoading ? (
+    //           <Button className='d-flex px-5 exportBtn align-items-center'>
+    //             Loading...
+    //           </Button>
+    //         ) : (
+    //           <Button
+    //             onClick={() => submitBtn(params.data)}
+    //             className='d-flex px-5 exportBtn align-items-center'
+    //           >
+    //             Save
+    //           </Button>
+    //         )}
+    //       </p>
+    //     );
+    //   },
+    // },
+  ];
+
+  const defaultColDef = {
+    filter: true,
+    sortable: true,
+    floatingFilter: true,
+    flex: 1,
+    resizable: true,
+    height: 100,
+    minWidth: 50,
+    enableAutoSizeColumns: true,
+    suppressSizeToFit: true,
+  };
+  const onGridReady = (params) => {
+    setRowData(treatmentCoOrdinatorData);
+  };
+
+  const onBtnExport = useCallback(() => {
+    const params = {
+      fileName: 'TreatmentCoordinator.csv',
+    };
+    gridRef.current.api.exportDataAsCsv(params);
+  }, []);
+
+  return (
+    <div className='my-2'>
+      {loading ? (
+        <div>
+          <div
+            className='w-100 d-flex justify-content-center align-items-center'
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              backgroundColor: 'rgba(0, 0, 0, 0.1)',
+              zIndex: 1,
+              width: '100%',
+              height: '100vh',
+            }}
+          >
+            <img
+              className='loader'
+              src='/assets/img/spinner/Spinnerloader.svg'
+              alt='affordable-spinner'
+              style={{
+                marginLeft: '5rem',
+                width: '80px',
+                marginBottom: ``,
+              }}
+            />
+          </div>
+        </div>
+      ) : null}
+      <FilterDashboard />
+      <div className='d-flex justify-content-between align-items-center mt-2'>
+        <span className='text-secondary url_show mb-0'></span>
+        {rowData && rowData.length > 0 && (
+          <Button
+            onClick={onBtnExport}
+            className='d-flex exportBtn align-items-center'
+          >
+            Export
+            <FaFileDownload className='mx-1' />
+          </Button>
+        )}
+      </div>
+      <Grid
+        onGridReady={onGridReady}
+        columnDefs={columnDefs}
+        rowData={rowData}
+        gridRef={gridRef}
+        defaultColDef={defaultColDef}
+        isLoading={isLoadingtreatmentCoOrdinatorData}
+        setRowData={setRowData}
+      />
+      <SearchPatientOverview
+        searchPatientOverviewModal={searchPatientOverviewModal}
+        setSearchPatientOverviewModal={setSearchPatientOverviewModal}
+        // setOptionsPatients={setOptionsPatients}
+      />
+    </div>
+  );
+};
+
+export default TraetmentCoordinator;

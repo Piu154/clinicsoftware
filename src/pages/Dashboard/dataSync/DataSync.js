@@ -1,0 +1,251 @@
+import React, { useEffect, useRef, useState } from "react";
+import { Button, Card, Col, Container, Row } from "react-bootstrap";
+import FilterDashboard from "../dashboardHome/FilterDashboard";
+import { DownloadTableExcel } from "react-export-table-to-excel";
+import { FaFileDownload } from "react-icons/fa";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchDataSync } from "../../../redux/dataSyncSlice/DataSyncSlice";
+import Skeleton from "react-loading-skeleton";
+import moment from "moment";
+
+const DataSync = () => {
+  const tableRef = useRef(null);
+  const dispatch = useDispatch();
+  const [groupBy, setGroupBy] = useState("Practice");
+  const [time, setTime] = useState("");
+  const changeGroupByName = (type) => {
+    setGroupBy(type);
+  };
+
+  useEffect(() => {
+    dispatch(fetchDataSync());
+  }, []);
+  const [rowData, setRowData] = useState([]);
+  const { dataSyncData, isLoadingDataSync } = useSelector(
+    (state) => state.dataSyncSlices
+  );
+
+  useEffect(() => {
+    if (dataSyncData && dataSyncData.length > 0) {
+      setRowData(dataSyncData);
+    } else {
+      setRowData([]);
+    }
+  }, [dataSyncData]);
+  // useEffect(() => {
+  //   const myInterval = setInterval(() => {
+  //     setTime(
+  //       moment(new Date())
+  //         .tz("America/Menominee")
+  //         .format("MM-DD-YYYY h:mm:ss A")
+  //     );
+  //   }, 1000);
+  //   return () => {
+  //     clearInterval(myInterval);
+  //   };
+  // }, []);
+  // console.log("time", time);
+
+  // console.log("dataSyncData", dataSyncData);
+
+  const getApiHeaders = () => {
+    const apiNames = new Set();
+    rowData?.forEach((clinic) => {
+      clinic.apiUpdates?.forEach((api) => {
+        apiNames.add(api.apiName);
+      });
+    });
+    return Array.from(apiNames);
+  };
+
+  const apiHeaders = getApiHeaders();
+
+  // console.log('apiHeaders', apiHeaders);
+  const renderTableHeader = () => {
+    return (
+      <thead>
+        <tr>
+          <th
+            colSpan={apiHeaders.length + 1}
+            style={{
+              backgroundColor: " #66a6ff ",
+              padding: "10px",
+              textAlign: "center",
+              fontSize: "16px",
+            }}
+          >
+            Last Data Updated Time
+          </th>
+        </tr>
+
+        <tr style={{ backgroundColor: "#d3d3d3" }}>
+          {/* Sticky Clinic Name Header */}
+          <th
+            style={{
+              padding: "7px",
+              minWidth: "200px",
+              textAlign: "center",
+              fontWeight: "bold",
+              border: "1px solid #ccc",
+              position: "sticky",
+              left: "-4px",
+              zIndex: 3,
+            }}
+          >
+            Clinic Name
+          </th>
+
+          {/* Other Headers */}
+          {apiHeaders.map((apiName, index) => {
+            const formattedName =
+              apiName === "Get SecurityLogs"
+                ? "Get Security Logs"
+                : apiName === "UpsertProcedureLogs"
+                ? "Upsert Procedure Logs"
+                : apiName === "OPD TreatPlans"
+                ? "OPD Treat Plans"
+                : apiName;
+
+            return (
+              <th
+                key={index}
+                style={{
+                  padding: "5px",
+                  minWidth: "120px",
+                  textAlign: "center",
+                  fontWeight: "bold",
+                  border: "1px solid #ccc",
+                }}
+              >
+                {formattedName}
+              </th>
+            );
+          })}
+        </tr>
+      </thead>
+    );
+  };
+
+  return (
+    <Container fluid className="mt-2 container-fluid">
+      <Card className="mt-3 p-3 rounded_md shadow-md enterprise_card">
+        <Row>
+          <Col>
+            <div className="d-flex align-items-center justify-content-between">
+              <div className="d-flex">
+                <h6 className="text-secondary">Last Data Updated Time</h6>
+              </div>
+              <div className="d-flex align-items-center gap-3">
+                {true > 0 ? (
+                  <DownloadTableExcel
+                    filename="DataSync"
+                    sheet="ReportSheet"
+                    currentTableRef={tableRef.current}
+                  >
+                    <Button>
+                      Export
+                      <FaFileDownload className="mx-1" />
+                    </Button>
+                  </DownloadTableExcel>
+                ) : null}
+              </div>
+            </div>
+          </Col>
+        </Row>
+
+        {isLoadingDataSync ? (
+          <Skeleton
+            count={12}
+            style={{ height: "3rem" }}
+            baseColor="#f7f7f7"
+            highlightColor="#D4D4D8"
+            width="100%"
+          />
+        ) : (
+          <div style={{ overflowX: "auto", width: "100%" }}>
+            {groupBy === "Practice" ? (
+              <table
+                className="table table-bordered mt-3"
+                ref={tableRef}
+                style={{ minWidth: "1000px", whiteSpace: "nowrap" }}
+              >
+                {renderTableHeader()}
+                <tbody>
+                  {rowData.length === 0 ? (
+                    <tr>
+                      <td className="text-center">No data present here</td>
+                    </tr>
+                  ) : (
+                    rowData?.map((clinic, index) => (
+                      <tr key={index} style={{ height: "40px" }}>
+                        {/* Sticky First Column */}
+                        <td
+                          className="clinic-name"
+                          style={{
+                            fontWeight: "bold",
+                            fontSize: "13px",
+                            padding: "10px",
+                            textAlign: "left",
+                            border: "1px solid #ccc",
+                            verticalAlign: "middle",
+                            whiteSpace: "nowrap",
+                            background: "white",
+                            position: "sticky",
+                            left: "-4px",
+                            zIndex: 2,
+                          }}
+                        >
+                          {clinic.clinicName}
+                        </td>
+
+                        {/* Scrollable Date Columns */}
+                        {apiHeaders.map((apiName, apiIndex) => {
+                          const apiData = clinic.apiUpdates?.find(
+                            (api) => api.apiName === apiName
+                          );
+                          const isOutdated =
+                            apiData &&
+                            moment(apiData?.lastUpdateTime).isBefore(
+                              moment().subtract(24, "hours")
+                            );
+                          return (
+                            <td
+                              key={apiIndex}
+                              className="text-center"
+                              style={{
+                                fontSize: "14px",
+                                padding: "10px",
+                                width: "150px",
+                                textAlign: "center",
+                                border: "1px solid #ccc",
+                                verticalAlign: "middle",
+                                whiteSpace: "nowrap",
+                                backgroundColor: isOutdated
+                                  ? "rgba(255, 0, 0, 0.2)"
+                                  : "transparent",
+                                color: isOutdated ? "red" : "black",
+                                fontWeight: isOutdated ? "bold" : "normal",
+                              }}
+                            >
+                              {apiData
+                                ? moment(apiData.lastUpdateTime).format(
+                                    "MM-DD-YYYY h:mm A"
+                                  )
+                                : "N/A"}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            ) : null}
+          </div>
+        )}
+      </Card>
+    </Container>
+  );
+};
+
+export default DataSync;

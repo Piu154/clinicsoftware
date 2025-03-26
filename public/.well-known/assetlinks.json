@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.themewashoppe",
+      "sha256_cert_fingerprints": [
+        "FA:C6:17:45:DC:09:03:78:6F:B9:ED:E6:2A:96:2B:39:9F:73:48:F0:BB:6F:89:9B:83:32:66:75:91:03:3B:9C",
+        "1A:90:B5:AE:73:7D:BF:A8:2B:54:70:40:68:FC:01:3F:BF:98:CB:5C:5D:6E:E0:9C:DE:5C:D1:5B:6F:62:E8:12"
+      ]
+    }
+  }
+]

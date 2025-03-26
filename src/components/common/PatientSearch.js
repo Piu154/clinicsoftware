@@ -1,0 +1,134 @@
+/* eslint-disable react-hooks/exhaustive-deps */
+import { AutoComplete, Spin } from 'antd';
+import React, { useCallback, useContext, useEffect, useState } from 'react';
+import { Context } from './AppCentralisedDataStore';
+import { useDispatch, useSelector } from 'react-redux';
+import { LoadingOutlined } from '@ant-design/icons';
+import { fetchPatientsID } from '../../redux/patientsSlice/PatientsSlice';
+import SearchPatientOverview from '../PatientOverviews/SearchPatientOverview';
+import { Form } from 'react-bootstrap';
+const PatientSearch = () => {
+  const dispatch = useDispatch();
+  const [searchPatientOverviewModal, setSearchPatientOverviewModal] =
+    useState(false);
+  const {
+    inputFields,
+    setPatientInputFields,
+    setIsOpd,
+    patientInputFieldsValue,
+    setPatientInputFieldsValue,
+  } = useContext(Context);
+  const { PatientsID, PatientsIDIsLoading } = useSelector(
+    (state) => state.patientsList
+  );
+  const [optionsPatients, setOptionsPatients] = useState([]);
+
+  useEffect(() => {
+    const newOptions = PatientsID?.map((item) => ({
+      id: item?.id,
+      value: item?.id, // Use unique id as the value
+      label: `${item?.name} ::  ${
+        item?.phoneNumber ? item?.phoneNumber.replace(/\D/g, '') : 'N/A'
+      }`,
+      name: item?.name,
+      phoneNumber: item?.phoneNumber || 'N/A',
+    }));
+    setOptionsPatients(newOptions);
+  }, [PatientsID]);
+
+  function debounce(func, delay) {
+    let timer;
+    return function (...args) {
+      clearTimeout(timer);
+      timer = setTimeout(() => func.apply(this, args), delay);
+    };
+  }
+
+  const debouncedHandleSearchPatient = useCallback(
+    debounce(async (text) => {
+      const searchText = text?.trim() || '';
+      if (searchText?.length >= 3 && inputFields !== 0 && inputFields !== '') {
+        dispatch(
+          fetchPatientsID({ inputFields: inputFields, text: searchText })
+        );
+      } else {
+        setPatientInputFields(0);
+      }
+    }, 800),
+    [inputFields]
+  );
+
+  const onChangePatient = (e) => {
+    setPatientInputFieldsValue(e);
+    // setPatientInputFields('');
+    setIsOpd(false);
+    if (!e) {
+      setPatientInputFields('');
+      setPatientInputFieldsValue('');
+    }
+  };
+
+  const handlePaste = (e) => {
+    const pastedText = e.clipboardData.getData('Text').trim();
+    setPatientInputFieldsValue(pastedText);
+    debouncedHandleSearchPatient(pastedText);
+    e.preventDefault();
+  };
+
+  const getPlaceholderText = () =>
+    inputFields ? 'Search Patient' : 'Please Select a Clinic First';
+  const getDisabled = () => !inputFields;
+
+  return (
+    <div>
+      <Form.Label className='mr-1'>Search Patient</Form.Label>
+      <AutoComplete
+        style={{ width: '300px' }}
+        options={patientInputFieldsValue?.length < 3 ? [] : optionsPatients}
+        allowClear={true}
+        className='FromClass'
+        backfill
+        onSelect={(value, option) => {
+          setPatientInputFieldsValue(option.label);
+          setPatientInputFields(value);
+          setSearchPatientOverviewModal(true);
+          setOptionsPatients([]);
+        }}
+        disabled={getDisabled()}
+        onSearch={debouncedHandleSearchPatient}
+        onChange={onChangePatient}
+        placeholder={getPlaceholderText()}
+        notFoundContent={
+          PatientsIDIsLoading ? (
+            <Spin indicator={<LoadingOutlined />} />
+          ) : (
+            'No Data Found'
+          )
+        }
+        autoFocus={true}
+        value={patientInputFieldsValue}
+        filterOption={(inputValue, option) => {
+          const searchValue = inputValue.toUpperCase();
+          const labelValue = option.label.toUpperCase();
+          const nameValue = option.name.toUpperCase();
+          const phoneNumberValue = option.phoneNumber
+            .replace(/\D/g, '')
+            .toUpperCase();
+          return (
+            labelValue.indexOf(searchValue) !== -1 ||
+            nameValue.indexOf(searchValue) !== -1 ||
+            phoneNumberValue.indexOf(searchValue) !== -1
+          );
+        }}
+        onPaste={handlePaste}
+      />
+      <SearchPatientOverview
+        searchPatientOverviewModal={searchPatientOverviewModal}
+        setSearchPatientOverviewModal={setSearchPatientOverviewModal}
+        setOptionsPatients={setOptionsPatients}
+      />
+    </div>
+  );
+};
+
+export default PatientSearch;

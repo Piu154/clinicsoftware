@@ -1,0 +1,17 @@
+.ne__widget__footer {
+  border-top: 1px solid #edeeee;
+  width: 100vw;
+  span {
+    color: #858a8e;
+    text-decoration: none;
+    font-size: 12px;
+    &:hover {
+      color: #51bce9 !important;
+    }
+  }
+}
+
+.footer-dot {
+  font-size: 1.3rem;
+  color: #858a8e;
+}
