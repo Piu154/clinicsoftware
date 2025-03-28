@@ -45,7 +45,7 @@ import { GoSearch } from "react-icons/go";
 const { RangePicker } = DatePicker;
 // ];
 const dateFormat = "MM-DD-YYYY";
-const FilterDashboard = () => {
+const FilterDashboard = ({ onFilterChange }) => {
   const dispatch = useDispatch();
   // const [disable, setDisable] = useState(true)
   const {
@@ -249,8 +249,6 @@ const FilterDashboard = () => {
     }
   };
 
-  // const DatePikerChange = (date, dateString) => {
-  //   // console.log('date', date);
   //   // console.log('dateString', dateString);
   //   if (date === null) {
   //     setStartDate(moment(new Date()).format('YYYY-MM-DD'));
@@ -292,6 +290,9 @@ const FilterDashboard = () => {
   // };
 
   const handleFilter = () => {
+    if (onFilterChange) {
+      onFilterChange();
+    }
     if (inputFields !== "") {
       const promises = [];
       const path = window.location.pathname;

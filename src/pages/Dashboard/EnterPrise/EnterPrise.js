@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useRef, useState } from "react";
 import { Dropdown, Menu, Select } from "antd";
-import { Col, Container, Row, Card, Button } from "react-bootstrap";
+import { Col, Container, Row, Card, Button, Form } from "react-bootstrap";
 import { BsThreeDots } from "react-icons/bs";
 import { useDispatch, useSelector } from "react-redux";
 import FilterDashboard from "../dashboardHome/FilterDashboard";
@@ -14,11 +14,14 @@ import {
 } from "../../../redux/clinicsSlice/ClinicsSlice";
 import FilterCheckBox from "../schedule/FilterCheckBox";
 import FilterEnterPrise from "./FilterEnterPrise";
+import { fetchEnterPriseReport } from "../../../redux/enterPriseslice/EnterPriseSlice";
+import moment, { now } from "moment";
 
 const Dashboard = () => {
   const tableRef = useRef(null);
   const { Option } = Select;
   const [groupBy, setGroupBy] = useState("Practice");
+  const [selectedValue, setSelectedValue] = useState("Custom");
   // const [groupBy, setGroupBy] = useState('KPI');
 
   const { inputFields } = useContext(Context);
@@ -359,11 +362,301 @@ const Dashboard = () => {
     setGroupBy(type);
   };
 
+  const hanleDateChange = (value) => {
+    setSelectedValue(value);
+    const now = moment().tz("America/Menominee");
+    let startDate, endDate;
+    switch (value) {
+      case "Today":
+        startDate = endDate = moment(new Date())
+          .tz("America/Menominee")
+          .format("YYYY-MM-DD");
+
+        break;
+      case "Yesterday":
+        startDate = endDate = moment
+          .tz("America/Menominee")
+          .subtract(1, "day")
+          .format("YYYY-MM-DD");
+
+        break;
+      case "Current Month":
+        startDate = now.startOf("month").format("YYYY-MM-DD");
+        endDate = now.endOf("month").format("YYYY-MM-DD");
+        break;
+      case "Month-to-Date":
+        startDate = moment
+          .tz("America/Menominee")
+          .startOf("month")
+          .format("YYYY-MM-DD");
+        endDate = moment.tz("America/Menominee").format("YYYY-MM-DD");
+        break;
+      case "Quarter-to-Date":
+        startDate = moment
+          .tz("America/Menominee")
+          .startOf("quarter")
+          .format("YYYY-MM-DD");
+        endDate = moment.tz("America/Menominee").format("YYYY-MM-DD");
+        break;
+      case "Rest of the Month":
+        startDate = moment.tz("America/Menominee").format("YYYY-MM-DD");
+        endDate = moment
+          .tz("America/Menominee")
+          .endOf("month")
+          .format("YYYY-MM-DD");
+        break;
+      case "Current Week":
+        startDate = moment
+          .tz("America/Menominee")
+          .startOf("isoWeek")
+          .format("YYYY-MM-DD");
+        endDate = moment
+          .tz("America/Menominee")
+          .endOf("isoWeek")
+          .format("YYYY-MM-DD");
+        break;
+      case "Current Year":
+        startDate = moment
+          .tz("America/Menominee")
+          .startOf("year")
+          .format("YYYY-MM-DD");
+        endDate = moment
+          .tz("America/Menominee")
+          .endOf("year")
+          .format("YYYY-MM-DD");
+        break;
+      case "Year-to-Date":
+        startDate = moment
+          .tz("America/Menominee")
+          .startOf("year")
+          .format("YYYY-MM-DD");
+        endDate = moment.tz("America/Menominee").format("YYYY-MM-DD");
+        break;
+      case "Last Month-to-Date":
+        startDate = moment
+          .tz("America/Menominee")
+          .subtract(1, "month")
+          .startOf("month")
+          .format("YYYY-MM-DD");
+        endDate = moment
+          .tz("America/Menominee")
+          .subtract(1, "month")
+          .format("YYYY-MM-DD");
+        break;
+      case "Last Month":
+        startDate = moment
+          .tz("America/Menominee")
+          .subtract(1, "month")
+          .startOf("month")
+          .format("YYYY-MM-DD");
+        endDate = moment
+          .tz("America/Menominee")
+          .subtract(1, "month")
+          .endOf("month")
+          .format("YYYY-MM-DD");
+        break;
+      case "Last Year-to-Date":
+        startDate = moment
+          .tz("America/Menominee")
+          .subtract(1, "year")
+          .startOf("year")
+          .format("YYYY-MM-DD");
+        endDate = moment
+          .tz("America/Menominee")
+          .subtract(1, "year")
+          .format("YYYY-MM-DD");
+        break;
+      case "Last Year":
+        startDate = moment
+          .tz("America/Menominee")
+          .subtract(1, "year")
+          .startOf("year")
+          .format("YYYY-MM-DD");
+        endDate = moment
+          .tz("America/Menominee")
+          .subtract(1, "year")
+          .endOf("year")
+          .format("YYYY-MM-DD");
+        break;
+      case "Last Year This Month":
+        startDate = now
+          .clone()
+          .subtract(1, "year")
+          .startOf("month")
+          .format("YYYY-MM-DD");
+        endDate = now
+          .clone()
+          .subtract(1, "year")
+          .endOf("month")
+          .format("YYYY-MM-DD");
+        break;
+
+      case "Last Year Month-to-Date":
+        startDate = now
+          .clone()
+          .subtract(1, "year")
+          .startOf("month")
+          .format("YYYY-MM-DD");
+        endDate = now.clone().subtract(1, "year").format("YYYY-MM-DD");
+        break;
+      // case "Last 3 Complete Months":
+      //   startDate = moment
+      //     .subtract(3, "months")
+      //     .startOf("month")
+      //     .format("YYYY-MM-DD");
+      //   endDate = moment
+      //     .subtract(1, "month")
+      //     .endOf("month")
+      //     .format("YYYY-MM-DD");
+      //   break;
+      case "Last 12 Complete Months":
+        startDate = now
+          .clone()
+          .subtract(12, "months")
+          .startOf("month")
+          .format("YYYY-MM-DD");
+        endDate = now
+          .clone()
+          .subtract(1, "month")
+          .endOf("month")
+          .format("YYYY-MM-DD");
+        break;
+        // case "Last 18 Complete Months":
+        //   startDate = moment
+        //     .subtract(18, "months")
+        //     .startOf("month")
+        //     .format("YYYY-MM-DD");
+        //   endDate = moment
+        //     .subtract(1, "month")
+        //     .endOf("month")
+        //     .format("YYYY-MM-DD");
+        //   break;
+        // case "Last 24 Complete Months":
+        //   startDate = moment
+        //     .subtract(24, "months")
+        //     .startOf("month")
+        //     .format("YYYY-MM-DD");
+        //   endDate = moment
+        //     .subtract(1, "month")
+        //     .endOf("month")
+        //     .format("YYYY-MM-DD");
+        //   break;
+        // case "Last 30 Complete Months":
+        //   startDate = moment
+        //     .subtract(30, "months")
+        //     .startOf("month")
+        //     .format("YYYY-MM-DD");
+        //   endDate = moment
+        //     .subtract(1, "month")
+        //     .endOf("month")
+        //     .format("YYYY-MM-DD");
+        //   break;
+        // case "Last 60 Complete Months":
+        //   startDate = moment
+        //     .subtract(60, "months")
+        //     .startOf("month")
+        //     .format("YYYY-MM-DD");
+        //   endDate = moment
+        //     .subtract(1, "month")
+        //     .endOf("month")
+        //     .format("YYYY-MM-DD");
+        //   break;
+        // case "Last 90 Complete Months":
+        //   startDate = moment
+        //     .subtract(90, "months")
+        //     .startOf("month")
+        //     .format("YYYY-MM-DD");
+        //   endDate = moment
+        //     .subtract(1, "month")
+        //     .endOf("month")
+        //     .format("YYYY-MM-DD");
+        //   break;
+        // case "Next Week":
+        //   startDate = moment
+        //     .add(1, "week")
+        //     .startOf("isoWeek")
+        //     .format("YYYY-MM-DD");
+        //   endDate = moment.add(1, "week").endOf("isoWeek").format("YYYY-MM-DD");
+        //   break;
+        // case "Next Month":
+        startDate = moment
+          .add(1, "month")
+          .startOf("month")
+          .format("YYYY-MM-DD");
+        endDate = moment.add(1, "month").endOf("month").format("YYYY-MM-DD");
+        break;
+      default:
+        startDate = "";
+        endDate = "";
+    }
+    dispatch(fetchEnterPriseReport({ startDate, endDate }));
+  };
+  const handleFilterChnage = () => {
+    console.log("------------");
+    setSelectedValue("Custom");
+  };
   return (
     <Container fluid className="mt-2 overflow-x-auto container-fluid">
-      <div className="filter_dashboard_left_side d-flex align-items-center mb-2">
-        <div className="mx-2">
-          <FilterDashboard />
+      <div className="px-1 py-2 mt-2  rounded  position-relative">
+        <div className="m-2 d-flex align-items-center">
+          <Form.Group className="mx-3">
+            <Select
+              style={{ width: 150, marginBottom: "6px" }}
+              value={selectedValue}
+              onChange={hanleDateChange}
+              dropdownStyle={{ maxHeight: 500 }}
+            >
+              <Option value="Custom">Custom</Option>
+
+              <Option value="Today">Today</Option>
+              <Option value="Yesterday">Yesterday</Option>
+              <Option value="Month-to-Date">Month-to-Date</Option>
+              <Option value="Current Month">Current Month</Option>
+              <Option value="Quarter-to-Date">Quarter-to-Date</Option>
+              <Option value="Rest of the Month">Rest of the Month</Option>
+              <Option value="Current Week">Current Week</Option>
+              <Option value="Current Year">Current Year</Option>
+              <Option value="Year-to-Date">Year-to-Date</Option>
+              <Option value="Last Month-to-Date">Last Month-to-Date</Option>
+              <Option value="Last Month">Last Month</Option>
+              <Option value="Last Year-to-Date">Last Year-to-Date</Option>
+              <Option value="Last Year">Last Year</Option>
+              <Option value="Last Year This Month">Last Year This Month</Option>
+              <Option value="Last Year Month-to-Date">
+                Last Year Month-to-Date
+              </Option>
+              {/* <Option value="Last 12 Complete Months">
+                Last 12 Complete Months
+              </Option>
+              <Option value="Last 18 Complete Months">
+                Last 18 Complete Months
+              </Option>
+              <Option value="Last 24 Complete Months">
+                Last 24 Complete Months
+              </Option>
+              <Option value="Last 30 Complete Months">
+                Last 30 Complete Months
+              </Option>
+              <Option value="Last 60 Complete Months">
+                Last 60 Complete Months
+              </Option>
+              <Option value="Last 90 Complete Months">
+                Last 90 Complete Months
+              </Option>
+              <Option value="Last 3 Complete Months">
+                Last 3 Complete Months
+              </Option>
+              <Option value="Last 12 Complete Months">
+                Last 12 Complete Months
+              </Option>
+              <Option value="Last 18 Complete Months">
+                Last 18 Complete Months
+              </Option>
+              <Option value="Next Week">Next Week</Option>
+              <Option value="Next Month">Next Month</Option> */}
+            </Select>
+          </Form.Group>
+          <FilterDashboard onFilterChange={handleFilterChnage} />
         </div>
       </div>
 
