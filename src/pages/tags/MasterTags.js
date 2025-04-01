@@ -7,6 +7,8 @@ import { Button, Col, Row } from "react-bootstrap";
 import { fetchAddTag } from "../../redux/tagSlice/AddTagSlice";
 import AddTags from "../Dashboard/Clinics/Documents/AddTags";
 import moment from "moment";
+import { Tooltip } from "antd";
+import { BiEditAlt } from "react-icons/bi";
 
 const MasterTags = ({ clinicId }) => {
   const gridRef = useRef();
@@ -14,6 +16,7 @@ const MasterTags = ({ clinicId }) => {
   const [rowData, setRowData] = useState("");
   const { addTagData } = useSelector((state) => state.addTagSlices);
   const [tagOpen, setNewTagtOpen] = useState(false);
+  const [editModal, setEditModal] = useState(false);
   console.log("addTagData", addTagData);
   const fetchTags = useCallback(() => {
     dispatch(fetchAddTag(0));
@@ -25,6 +28,10 @@ const MasterTags = ({ clinicId }) => {
   useEffect(() => {
     setRowData(addTagData);
   }, [addTagData]);
+
+  const handleEditTags = () => {
+    setEditModal(true);
+  };
 
   const [columnDefs] = useState([
     {
@@ -57,6 +64,30 @@ const MasterTags = ({ clinicId }) => {
           </p>
         );
       },
+    },
+    {
+      headerName: "Status",
+      field: "",
+      width: 150,
+      minWidth: 150,
+      cellRenderer: function (params) {
+        return <p className="mb-0"></p>;
+      },
+    },
+    {
+      headerName: "Actions",
+      field: "",
+      filter: false,
+      sortable: false,
+      cellRenderer: (params) => (
+        <Tooltip placement="top" title="Edit Tags">
+          <BiEditAlt
+            className="mx-2 edit_btn"
+            style={{ fontSize: "1.6rem", cursor: "pointer" }}
+            onClick={() => handleEditTags(params.data)}
+          />
+        </Tooltip>
+      ),
     },
   ]);
   const defaultColDef = {
