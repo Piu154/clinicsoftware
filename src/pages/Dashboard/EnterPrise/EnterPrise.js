@@ -499,16 +499,7 @@ const Dashboard = () => {
           .format("YYYY-MM-DD");
         endDate = now.clone().subtract(1, "year").format("YYYY-MM-DD");
         break;
-      // case "Last 3 Complete Months":
-      //   startDate = moment
-      //     .subtract(3, "months")
-      //     .startOf("month")
-      //     .format("YYYY-MM-DD");
-      //   endDate = moment
-      //     .subtract(1, "month")
-      //     .endOf("month")
-      //     .format("YYYY-MM-DD");
-      //   break;
+
       case "Last 12 Complete Months":
         startDate = now
           .clone()
@@ -521,70 +512,131 @@ const Dashboard = () => {
           .endOf("month")
           .format("YYYY-MM-DD");
         break;
-        // case "Last 18 Complete Months":
-        //   startDate = moment
-        //     .subtract(18, "months")
-        //     .startOf("month")
-        //     .format("YYYY-MM-DD");
-        //   endDate = moment
-        //     .subtract(1, "month")
-        //     .endOf("month")
-        //     .format("YYYY-MM-DD");
-        //   break;
-        // case "Last 24 Complete Months":
-        //   startDate = moment
-        //     .subtract(24, "months")
-        //     .startOf("month")
-        //     .format("YYYY-MM-DD");
-        //   endDate = moment
-        //     .subtract(1, "month")
-        //     .endOf("month")
-        //     .format("YYYY-MM-DD");
-        //   break;
-        // case "Last 30 Complete Months":
-        //   startDate = moment
-        //     .subtract(30, "months")
-        //     .startOf("month")
-        //     .format("YYYY-MM-DD");
-        //   endDate = moment
-        //     .subtract(1, "month")
-        //     .endOf("month")
-        //     .format("YYYY-MM-DD");
-        //   break;
-        // case "Last 60 Complete Months":
-        //   startDate = moment
-        //     .subtract(60, "months")
-        //     .startOf("month")
-        //     .format("YYYY-MM-DD");
-        //   endDate = moment
-        //     .subtract(1, "month")
-        //     .endOf("month")
-        //     .format("YYYY-MM-DD");
-        //   break;
-        // case "Last 90 Complete Months":
-        //   startDate = moment
-        //     .subtract(90, "months")
-        //     .startOf("month")
-        //     .format("YYYY-MM-DD");
-        //   endDate = moment
-        //     .subtract(1, "month")
-        //     .endOf("month")
-        //     .format("YYYY-MM-DD");
-        //   break;
-        // case "Next Week":
-        //   startDate = moment
-        //     .add(1, "week")
-        //     .startOf("isoWeek")
-        //     .format("YYYY-MM-DD");
-        //   endDate = moment.add(1, "week").endOf("isoWeek").format("YYYY-MM-DD");
-        //   break;
-        // case "Next Month":
-        startDate = moment
+      case "Last 18 Complete Months":
+        startDate = moment()
+          .subtract(18, "months")
+          .startOf("month")
+          .format("YYYY-MM-DD");
+        endDate = moment()
+          .subtract(1, "month")
+          .endOf("month")
+          .format("YYYY-MM-DD");
+        break;
+
+      case "Last 24 Complete Months":
+        startDate = moment()
+          .subtract(24, "months")
+          .startOf("month")
+          .format("YYYY-MM-DD");
+        endDate = moment
+          .subtract(1, "month")
+          .endOf("month")
+          .format("YYYY-MM-DD");
+        break;
+      case "Last Quarter":
+        startDate = moment()
+          .subtract(1, "quarter")
+          .startOf("quarter")
+          .format("YYYY-MM-DD");
+
+        endDate = moment()
+          .subtract(1, "quarter")
+          .endOf("quarter")
+          .format("YYYY-MM-DD");
+        break;
+
+      case "Last Quarter to Date":
+        startDate = moment()
+          .subtract(1, "quarter")
+          .startOf("quarter")
+          .format("YYYY-MM-DD");
+
+        endDate = moment()
+          .subtract(1, "quarter")
+          .month(moment().month() % 3)
+          .format("YYYY-MM-DD");
+        break;
+
+      case "Last Year This Quarter":
+        startDate = now
+          .clone()
+          .subtract(1, "year")
+          .startOf("quarter")
+          .format("YYYY-MM-DD");
+        console.log("startDate", startDate);
+        endDate = now
+          .clone()
+          .subtract(1, "year")
+          .endOf("quarter")
+          .format("YYYY-MM-DD");
+        console.log("firendDatest", endDate);
+        break;
+
+      case "Last Year Quarter-to-Date":
+        startDate = moment()
+          .subtract(1, "year")
+          .startOf("quarter")
+          .format("YYYY-MM-DD");
+
+        endDate = moment().subtract(1, "year").format("YYYY-MM-DD");
+        break;
+      case "Last 30 Days":
+        startDate = moment().subtract(30, "days").format("YYYY-MM-DD");
+
+        endDate = moment().format("YYYY-MM-DD");
+        break;
+      case "Last 60 Days":
+        startDate = moment().subtract(60, "days").format("YYYY-MM-DD");
+
+        endDate = moment().format("YYYY-MM-DD");
+        break;
+      case "Last 90 Days":
+        startDate = moment().subtract(90, "days").format("YYYY-MM-DD");
+
+        endDate = moment().format("YYYY-MM-DD");
+        break;
+      case "Last 3 Months":
+        startDate = moment()
+          .subtract(3, "months")
+          .startOf("month")
+          .format("YYYY-MM-DD");
+
+        endDate = moment().endOf("month").format("YYYY-MM-DD");
+        break;
+
+      case "Last 12 Months":
+        startDate = moment()
+          .subtract(12, "months")
+          .startOf("month")
+          .format("YYYY-MM-DD");
+
+        endDate = moment().endOf("month").format("YYYY-MM-DD");
+        break;
+      case "Last 18 Months":
+        startDate = moment()
+          .subtract(18, "months")
+          .startOf("month")
+          .format("YYYY-MM-DD");
+
+        endDate = moment().endOf("month").format("YYYY-MM-DD");
+        break;
+      case "Next Week":
+        startDate = moment()
+          .add(1, "week")
+          .startOf("isoWeek")
+          .format("YYYY-MM-DD");
+
+        endDate = moment().add(1, "week").endOf("isoWeek").format("YYYY-MM-DD");
+        break;
+      case "Next Month":
+        startDate = moment()
           .add(1, "month")
           .startOf("month")
           .format("YYYY-MM-DD");
-        endDate = moment.add(1, "month").endOf("month").format("YYYY-MM-DD");
+
+        endDate = moment().add(1, "month").endOf("month").format("YYYY-MM-DD");
         break;
+
       default:
         startDate = "";
         endDate = "";
@@ -625,7 +677,7 @@ const Dashboard = () => {
               <Option value="Last Year Month-to-Date">
                 Last Year Month-to-Date
               </Option>
-              {/* <Option value="Last 12 Complete Months">
+              <Option value="Last 12 Complete Months">
                 Last 12 Complete Months
               </Option>
               <Option value="Last 18 Complete Months">
@@ -634,26 +686,22 @@ const Dashboard = () => {
               <Option value="Last 24 Complete Months">
                 Last 24 Complete Months
               </Option>
-              <Option value="Last 30 Complete Months">
-                Last 30 Complete Months
+              <Option value="Last Quarter">Last Quarter</Option>
+              <Option value="Last Quarter to Date">Last Quarter to Date</Option>
+              <Option value="Last Year This Quarter">
+                Last Year This Quarter
               </Option>
-              <Option value="Last 60 Complete Months">
-                Last 60 Complete Months
+              <Option value="Last Year Quarter-to-Date">
+                Last Year Quarter-to-Date
               </Option>
-              <Option value="Last 90 Complete Months">
-                Last 90 Complete Months
-              </Option>
-              <Option value="Last 3 Complete Months">
-                Last 3 Complete Months
-              </Option>
-              <Option value="Last 12 Complete Months">
-                Last 12 Complete Months
-              </Option>
-              <Option value="Last 18 Complete Months">
-                Last 18 Complete Months
-              </Option>
+              <Option value="Last 30 Days">Last 30 Days</Option>
+              <Option value="Last 60 Days">Last 60 Days</Option>
+              <Option value="Last 90 Days">Last 90 Days</Option>
+              <Option value="Last 3 Months">Last 3 Months</Option>
+              <Option value="Last 12 Months">Last 12 Months</Option>
+              <Option value="Last 18 Months">Last 18 Months</Option>
               <Option value="Next Week">Next Week</Option>
-              <Option value="Next Month">Next Month</Option> */}
+              <Option value="Next Month">Next Month</Option>
             </Select>
           </Form.Group>
           <FilterDashboard onFilterChange={handleFilterChnage} />
