@@ -14,6 +14,7 @@ import AddTags from "./AddTags";
 import { fetchAddTag } from "../../../../redux/tagSlice/AddTagSlice";
 import EditTag from "./EditTag";
 import moment from "moment";
+import EditTags from "./EditTags";
 
 const Tags = ({ clinicId }) => {
   const gridRef = useRef();
@@ -21,11 +22,19 @@ const Tags = ({ clinicId }) => {
   const [rowData, setRowData] = useState([]);
   const { addTagData } = useSelector((state) => state.addTagSlices);
   const [editTagName, setEditTagName] = useState("");
+  const [showEdit, setShowEdit] = useState(false);
+  const [modifyId, setModifyId] = useState(null);
   const [tagOpen, setNewTagtOpen] = useState(false);
   const { Documents, isLoadingDocuments } = useSelector(
     (state) => state.DocumentSlice
   );
 
+  // console.log("addTagData", addTagData);
+  const handleEditTags = (params) => {
+    // console.log("params", params);
+    setShowEdit(true);
+    setModifyId(params);
+  };
   const [columnDefs] = useState([
     {
       headerName: "Tag Names",
@@ -60,6 +69,39 @@ const Tags = ({ clinicId }) => {
         );
       },
     },
+    {
+      headerName: "Status",
+      field: "isActive",
+      filterParams: {
+        defaultOption: "startsWith",
+      },
+      width: 100,
+      minWidth: 100,
+      cellRenderer: function (params) {
+        return (
+          <div className="">
+            <span className={`${params.value ? "is_active" : "in_active"}`}>
+              {params.value ? "Active" : "Inactive"}
+            </span>
+          </div>
+        );
+      },
+    },
+    {
+      headerName: "Actions",
+      field: "",
+      filter: false,
+      sortable: false,
+      cellRenderer: (params) => (
+        <Tooltip placement="top" title="Edit Tags">
+          <BiEditAlt
+            className="mx-2 edit_btn"
+            style={{ fontSize: "1.6rem", cursor: "pointer" }}
+            onClick={() => handleEditTags(params.data)}
+          />
+        </Tooltip>
+      ),
+    },
   ]);
   const defaultColDef = {
     filter: true,
@@ -80,7 +122,12 @@ const Tags = ({ clinicId }) => {
   }, []);
 
   const fetchTags = useCallback(() => {
-    dispatch(fetchAddTag(clinicId));
+    dispatch(
+      fetchAddTag({
+        clinicId,
+        Inactive: false,
+      })
+    );
   }, [dispatch, clinicId]);
 
   useEffect(() => {
@@ -127,6 +174,13 @@ const Tags = ({ clinicId }) => {
         clinicId={clinicId}
         newTagOpen={tagOpen}
         setNewTagOpen={setNewTagtOpen}
+        refreshTags={fetchTags}
+      />
+      <EditTags
+        showEdit={showEdit}
+        setShowEdit={setShowEdit}
+        setModifyId={setModifyId}
+        modifyId={modifyId}
         refreshTags={fetchTags}
       />
     </div>

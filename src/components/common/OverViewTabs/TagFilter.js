@@ -15,7 +15,7 @@ const TagFilter = ({ selectedTags, setSelectedTags, clinicId, mergeTag }) => {
   // console.log("practiceIQTxPatientOverview", practiceIQTxPatientOverview);
 
   const assignedTags = practiceIQTxPatientOverview?.tags || [];
-  // console.log("mergeTag", mergeTag);
+  console.log("mergeTag", mergeTag);
 
   const tagOptions = useMemo(
     () =>

@@ -8,6 +8,7 @@ import { useDispatch } from "react-redux";
 
 const AddTags = ({ newTagOpen, setNewTagOpen, clinicId, refreshTags }) => {
   const [tagName, setTagName] = useState("");
+  const [tagStatus, setTagStatus] = useState("actieve");
   const dispatch = useDispatch();
   // console.log("clinicId", clinicId);
   const postTagData = async (values) => {
@@ -19,6 +20,7 @@ const AddTags = ({ newTagOpen, setNewTagOpen, clinicId, refreshTags }) => {
         TagName: tagName,
         PatientId: 0,
         Clinicid: clinicId,
+        IsActive: true,
       };
       console.log("finalValues", finalValues);
       const response = await axiosInstance.post(
@@ -64,11 +66,9 @@ const AddTags = ({ newTagOpen, setNewTagOpen, clinicId, refreshTags }) => {
         <Modal.Header closeButton>
           <Modal.Title className="mb-0">Add Tag</Modal.Title>
         </Modal.Header>
-        <Row className="p-3">
-          <Col className="mb-3" lg={3} md={3}>
-            <h5 className="mb-0">Tag Name</h5>
-          </Col>
-          <Col className="mb-3" lg={9} md={9}>
+        <Row className="m-2 ">
+          <Col lg={6}>
+            <h5 className="mb-2">Tag Name</h5>
             <Form.Control
               type="text"
               placeholder="Tag Name"
@@ -76,9 +76,16 @@ const AddTags = ({ newTagOpen, setNewTagOpen, clinicId, refreshTags }) => {
               value={tagName}
               onChange={(e) => setTagName(e.target.value)}
             />
-            {/* <Form.Control.Feedback type="invalid">
-              {validationError.document}
-            </Form.Control.Feedback> */}
+          </Col>
+          <Col lg={6}>
+            <h5 className="mb-2">Status</h5>
+            <Form.Select
+              value={tagStatus}
+              onChange={(e) => setTagStatus(e.target.value)}
+            >
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+            </Form.Select>
           </Col>
         </Row>
         <Modal.Footer className="d-flex justify-content-between">
