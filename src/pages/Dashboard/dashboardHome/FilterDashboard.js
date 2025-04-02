@@ -45,7 +45,7 @@ import { GoSearch } from "react-icons/go";
 const { RangePicker } = DatePicker;
 // ];
 const dateFormat = "MM-DD-YYYY";
-const FilterDashboard = ({ onFilterChange }) => {
+const FilterDashboard = ({ onFilterChange, dateRange, setDateRange }) => {
   const dispatch = useDispatch();
   // const [disable, setDisable] = useState(true)
   const {
@@ -214,6 +214,7 @@ const FilterDashboard = ({ onFilterChange }) => {
   };
 
   const DatePikerChange = (date, dateString) => {
+    if (!setDateRange) return;
     const path = window.location.pathname;
 
     if (date === null) {
@@ -242,6 +243,7 @@ const FilterDashboard = ({ onFilterChange }) => {
 
       setStartDate(modifyDateFormat(moment(start).format(dateFormat)));
       setEndDate(modifyDateFormat(moment(end).format(dateFormat)));
+      setDateRange([moment(start), moment(end)]);
       setDefaultDate([
         moment(start).tz("America/Menominee"),
         moment(end).tz("America/Menominee"),
@@ -478,7 +480,11 @@ const FilterDashboard = ({ onFilterChange }) => {
             <RangePicker
               onChange={DatePikerChange}
               format={dateFormat}
-              value={defaultDate}
+              value={
+                window.location.pathname === "/dashboard/Enterprise-Dashboard"
+                  ? dateRange
+                  : defaultDate
+              }
               className="rounded"
               popupClassName="custom-range-picker"
               // disabledDate={disabledDate}

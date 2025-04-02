@@ -22,6 +22,10 @@ const Dashboard = () => {
   const { Option } = Select;
   const [groupBy, setGroupBy] = useState("Practice");
   const [selectedValue, setSelectedValue] = useState("Custom");
+  const [dateRange, setDateRange] = useState([
+    moment(new Date()).tz("America/Menominee"),
+    moment(new Date()).tz("America/Menominee"),
+  ]);
   // const [groupBy, setGroupBy] = useState('KPI');
 
   const { inputFields } = useContext(Context);
@@ -641,10 +645,13 @@ const Dashboard = () => {
         startDate = "";
         endDate = "";
     }
+    setDateRange(
+      startDate && endDate ? [moment(startDate), moment(endDate)] : [null, null]
+    );
     dispatch(fetchEnterPriseReport({ startDate, endDate }));
   };
   const handleFilterChnage = () => {
-    console.log("------------");
+    // console.log("------------");
     setSelectedValue("Custom");
   };
   return (
@@ -704,7 +711,11 @@ const Dashboard = () => {
               <Option value="Next Month">Next Month</Option>
             </Select>
           </Form.Group>
-          <FilterDashboard onFilterChange={handleFilterChnage} />
+          <FilterDashboard
+            onFilterChange={handleFilterChnage}
+            dateRange={dateRange}
+            setDateRange={setDateRange}
+          />
         </div>
       </div>
 
