@@ -161,7 +161,7 @@ const DataSync = () => {
               </div>
               <div className="d-flex align-items-center gap-3">
                 {/* Clinic Selection Dropdown */}
-                <div>
+                {/* <div>
                   <Form.Group>
                     <Form.Label style={{ marginRight: "9px" }}>
                       Select Clinic
@@ -176,7 +176,7 @@ const DataSync = () => {
                       popupMatchSelectWidth={false}
                     />
                   </Form.Group>
-                </div>
+                </div> */}
 
                 {/* Fixed space for Export Button */}
               </div>
