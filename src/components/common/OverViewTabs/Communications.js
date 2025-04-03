@@ -101,8 +101,18 @@ const Communications = ({ patientOverViewData, clinicId }) => {
       if (response?.data?.status?.isSuccess) {
         toast.success("Tag Added Successfully", { position: "top-right" });
         setTags([]);
-        dispatch(fetchAddTag(clinicId));
-        dispatch(fetchAddTag(0));
+        dispatch(
+          fetchAddTag({
+            clinicId,
+            Inactive: false,
+          })
+        );
+        dispatch(
+          fetchAddTag({
+            clinicId: 0,
+            Inactive: true,
+          })
+        );
         dispatch(
           fetchPracticePatientOverview({
             clinicid: inputFields,
@@ -133,14 +143,24 @@ const Communications = ({ patientOverViewData, clinicId }) => {
   }, [PatientOverviewCommunication]);
 
   useEffect(() => {
-    dispatch(fetchAddTag(0)).then((result) => {
+    dispatch(
+      fetchAddTag({
+        clinicId: 0,
+        Inactive: true,
+      })
+    ).then((result) => {
       if (result.payload?.data) {
         setGlobalTags(result.payload.data);
       }
     });
 
     if (clinicId) {
-      dispatch(fetchAddTag(clinicId)).then((result) => {
+      dispatch(
+        fetchAddTag({
+          clinicId,
+          Inactive: false,
+        })
+      ).then((result) => {
         if (result.payload?.data) {
           setClinicTags(result.payload.data);
         }

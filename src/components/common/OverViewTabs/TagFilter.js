@@ -15,18 +15,31 @@ const TagFilter = ({ selectedTags, setSelectedTags, clinicId, mergeTag }) => {
   // console.log("practiceIQTxPatientOverview", practiceIQTxPatientOverview);
 
   const assignedTags = practiceIQTxPatientOverview?.tags || [];
-  console.log("mergeTag", mergeTag);
+  // console.log("clinicId", clinicId);
+  // console.log("mergeTag", mergeTag);
+  const tagOptions = useMemo(() => {
+    if (!mergeTag || mergeTag.length === 0) {
+      // console.log("mergeTag is empty or undefined");
+      return [];
+    }
 
-  const tagOptions = useMemo(
-    () =>
-      mergeTag?.map((tag) => ({
+    const filteredTags = mergeTag?.filter(
+      (tag) => tag.isActive === true && tag?.clinicId === clinicId
+    );
+
+    // console.log("Filtered Active Tags:", filteredTags);
+
+    return (
+      filteredTags?.map((tag) => ({
         label: tag.tagName,
-        value: tag.tagName,
-        disabled: assignedTags.includes(tag.tagName),
-      })) || [],
-    [mergeTag, assignedTags]
-  );
+        value: tag.id,
+        disabled: assignedTags.includes(tag.id),
+      })) || []
+    );
+  }, [mergeTag, assignedTags, clinicId]);
+
   // console.log("tagOptions", tagOptions);
+
   const handleSelectChange = (value) => {
     // console.log("Selected Tags (Value):", value);
 

@@ -11,7 +11,7 @@ const initialState = {
 export const fetchAddTag = createAsyncThunk(
   "tag/addTag",
   async ({ clinicId, Inactive }, { rejectWithValue }) => {
-    console.log("clinicId,Inactive", clinicId, Inactive);
+    // console.log("clinicId,Inactive", clinicId, Inactive);
     // Bseurl/api/clinic/GetTags/{clinicid]
     try {
       const { data } = await axiosInstance.get(

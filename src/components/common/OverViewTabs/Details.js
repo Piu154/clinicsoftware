@@ -84,7 +84,12 @@ const Details = ({ clinicId }) => {
     return stateValue;
   };
   useEffect(() => {
-    dispatch(fetchAddTag(clinicId));
+    dispatch(
+      fetchAddTag({
+        clinicId,
+        Inactive: false,
+      })
+    );
   }, []);
 
   const redirectUnitedCredit = () => {

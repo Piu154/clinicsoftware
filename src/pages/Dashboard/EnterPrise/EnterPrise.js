@@ -660,10 +660,10 @@ const Dashboard = () => {
         <div className="m-2 d-flex align-items-center">
           <Form.Group className="mx-3">
             <Select
-              style={{ width: 150, marginBottom: "6px" }}
+              style={{ width: 185, marginBottom: "6px" }}
               value={selectedValue}
               onChange={hanleDateChange}
-              dropdownStyle={{ maxHeight: 500 }}
+              // dropdownStyle={{ maxHeight: 800 }}
             >
               <Option value="Custom">Custom</Option>
 

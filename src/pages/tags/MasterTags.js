@@ -1,25 +1,64 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, {
+  use,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 import Grid from "../../components/common/ModalGrid";
 import { FaFileDownload } from "react-icons/fa";
-import { Button, Col, Row } from "react-bootstrap";
+import { Button, Col, Form, Row } from "react-bootstrap";
 import { fetchAddTag } from "../../redux/tagSlice/AddTagSlice";
 import AddTags from "../Dashboard/Clinics/Documents/AddTags";
 import moment from "moment";
-import { Tooltip } from "antd";
+import { Select, Tooltip } from "antd";
 import { BiEditAlt } from "react-icons/bi";
+import EditTags from "../Dashboard/Clinics/Documents/EditTags";
+import { Context } from "../../components/common/AppCentralisedDataStore";
 
-const MasterTags = ({ clinicId }) => {
+const MasterTags = () => {
   const gridRef = useRef();
   const dispatch = useDispatch();
   const [rowData, setRowData] = useState("");
   const { addTagData } = useSelector((state) => state.addTagSlices);
   const [tagOpen, setNewTagtOpen] = useState(false);
+  const [showEdit, setShowEdit] = useState(false);
+  const [modifyId, setModifyId] = useState(null);
   const [editModal, setEditModal] = useState(false);
-  console.log("addTagData", addTagData);
+  const { clinics } = useSelector((state) => state.clinics);
+  const { clinicId } = useContext(Context);
+  const [selectedClinic, setSelectedClinic] = useState(0);
+  // console.log("clinicId", clinicId);
+  // console.log("clinics", clinics);
+  // console.log("addTagData", addTagData);
+  const handleEditTags = (params) => {
+    // console.log("params", params);
+    setShowEdit(true);
+    setModifyId(params);
+  };
+  const options = [
+    {
+      value: 0,
+      label: "All Clinics",
+    },
+    ...(clinics?.map((el) => ({
+      value: el.id,
+      label: el.clinicName,
+    })) || []),
+  ];
+  const handleChange = (value) => {
+    setSelectedClinic(value);
+  };
   const fetchTags = useCallback(() => {
-    dispatch(fetchAddTag(0));
+    dispatch(
+      fetchAddTag({
+        clinicId: 0,
+        Inactive: true,
+      })
+    );
   }, []);
 
   useEffect(() => {
@@ -29,9 +68,16 @@ const MasterTags = ({ clinicId }) => {
     setRowData(addTagData);
   }, [addTagData]);
 
-  const handleEditTags = () => {
-    setEditModal(true);
-  };
+  useEffect(() => {
+    if (selectedClinic === 0) {
+      setRowData(addTagData);
+    } else {
+      const filterData = addTagData?.filter(
+        (el) => el?.clinicId === selectedClinic
+      );
+      setRowData(filterData);
+    }
+  }, [addTagData, selectedClinic]);
 
   const [columnDefs] = useState([
     {
@@ -67,11 +113,20 @@ const MasterTags = ({ clinicId }) => {
     },
     {
       headerName: "Status",
-      field: "",
-      width: 150,
-      minWidth: 150,
+      field: "isActive",
+      filterParams: {
+        defaultOption: "startsWith",
+      },
+      width: 100,
+      minWidth: 100,
       cellRenderer: function (params) {
-        return <p className="mb-0"></p>;
+        return (
+          <div className="">
+            <span className={`${params.value ? "is_active" : "in_active"}`}>
+              {params.value ? "Active" : "Inactive"}
+            </span>
+          </div>
+        );
       },
     },
     {
@@ -110,42 +165,67 @@ const MasterTags = ({ clinicId }) => {
 
   return (
     <div>
-      <div
-        className="my-3"
-        style={{ display: "flex", justifyContent: "space-between" }}
-      >
+      <div className="my-3 d-flex justify-content-between align-items-center">
         <Button
           className="ne_btn ne_btn_primary"
           onClick={() => setNewTagtOpen(true)}
         >
           Add Tag
         </Button>
-        <div className="">
-          {rowData && rowData.length > 0 && (
-            <Button
-              onClick={onBtnExport}
-              className="d-flex exportBtn align-items-center"
-            >
-              Export
-              <FaFileDownload className="mx-1" />
-            </Button>
-          )}
+
+        <div className="d-flex align-items-center gap-3">
+          {/* Clinic Selection Dropdown */}
+          <div>
+            <Form.Group>
+              <Form.Label style={{ marginRight: "9px" }}>
+                Select Clinic
+              </Form.Label>
+              <Select
+                value={selectedClinic}
+                style={{ width: "260px" }}
+                onChange={handleChange}
+                options={options}
+                dropdownClassName="custom-dropdown"
+                dropdownStyle={{ width: "210px" }}
+                popupMatchSelectWidth={false}
+              />
+            </Form.Group>
+          </div>
+
+          {/* Fixed space for Export Button */}
+          <div style={{ minWidth: "120px", textAlign: "center" }}>
+            {rowData && rowData.length > 0 && (
+              <Button
+                onClick={onBtnExport}
+                className="d-flex exportBtn align-items-center"
+              >
+                Export
+                <FaFileDownload className="mx-1" />
+              </Button>
+            )}
+          </div>
         </div>
       </div>
 
       <Grid
-        // onGridReady={onGridReady}
         columnDefs={columnDefs}
         rowData={rowData}
         gridRef={gridRef}
         defaultColDef={defaultColDef}
-        // isLoading={isLoadingDocuments}
         setRowData={setRowData}
       />
+
       <AddTags
         clinicId={0}
         newTagOpen={tagOpen}
         setNewTagOpen={setNewTagtOpen}
+        refreshTags={fetchTags}
+      />
+      <EditTags
+        showEdit={showEdit}
+        setShowEdit={setShowEdit}
+        setModifyId={setModifyId}
+        modifyId={modifyId}
         refreshTags={fetchTags}
       />
     </div>

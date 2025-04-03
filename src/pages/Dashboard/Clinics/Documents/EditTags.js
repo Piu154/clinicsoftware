@@ -9,7 +9,7 @@ const EditTags = ({
   setModifyId,
   refreshTags,
 }) => {
-  console.log("modifyId", modifyId);
+  // console.log("modifyId", modifyId);
   const [tagName, setTagName] = useState("");
 
   useEffect(() => {
@@ -19,8 +19,8 @@ const EditTags = ({
   }, [modifyId]);
 
   const handleSubmit = async (values) => {
-    console.log("values", values);
-    console.log("first");
+    // console.log("values", values);
+    // console.log("first");
     try {
       const finalValues = {
         Id: modifyId?.id || 0,
