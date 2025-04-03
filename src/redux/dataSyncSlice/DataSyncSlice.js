@@ -6,6 +6,11 @@ const initialState = {
   dataSyncStatus: "",
   isDataSyncError: null,
   isLoadingDataSync: false,
+  ////////////////////////////////////////
+  dataSyncPopUpData: [],
+  dataSyncPopUpStatus: "",
+  isDataSyncPopUpError: null,
+  isLoadingDataSyncPopUp: false,
 };
 
 export const fetchDataSync = createAsyncThunk(
@@ -14,6 +19,20 @@ export const fetchDataSync = createAsyncThunk(
     //https://api.dentalbookingonline.com/api/clinic/getcronjobinfo
     try {
       const { data } = await axiosInstance.get(`/api/clinic/getcronjobinfo`);
+      console.log("data", data);
+      return data;
+    } catch (error) {
+      return rejectWithValue("data Not Found");
+    }
+  }
+);
+
+export const fetchDataSyncPopup = createAsyncThunk(
+  "dataSyncPopup/dataSyncdataSyncPopupData",
+  async (params, { rejectWithValue }) => {
+    //https://api.dentalbookingonline.com/api/clinic/checkApiStatus
+    try {
+      const { data } = await axiosInstance.get(`/api/clinic/checkApiStatus`);
       console.log("data", data);
       return data;
     } catch (error) {
@@ -48,6 +67,25 @@ const dataSyncSlice = createSlice({
         state.isLoadingDataSync = false;
         state.isDataSyncError = true;
         state.dataSyncStatus = "Rejected";
+      })
+      .addCase(fetchDataSyncPopup.fulfilled, (state, { payload }) => {
+        console.log("popup payload", payload);
+        state.dataSyncPopUpData = payload;
+        state.isLoadingDataSyncPopUp = false;
+        state.dataSyncPopUpStatus = "Success";
+        state.isDataSyncPopUpError = false;
+      })
+      .addCase(fetchDataSyncPopup.pending, (state) => {
+        state.dataSyncPopUpData = [];
+        state.isLoadingDataSyncPopUp = true;
+        state.dataSyncPopUpStatus = "";
+        state.isDataSyncPopUpError = false;
+      })
+      .addCase(fetchDataSyncPopup.rejected, (state) => {
+        state.dataSyncPopUpData = [];
+        state.isLoadingDataSyncPopUp = false;
+        state.isDataSyncPopUpError = true;
+        state.dataSyncPopUpStatus = "Rejected";
       });
   },
 });

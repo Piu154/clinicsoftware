@@ -177,6 +177,7 @@ const Communications = ({ patientOverViewData, clinicId }) => {
 
     setMergedTags(Array.from(mergedSet.values()));
   }, [globalTags, clinicTags]);
+  console.log("mergedTags", mergedTags);
 
   const isAnyFilterSelected =
     selectedFilters.SMS ||

@@ -38,7 +38,7 @@ const TagFilter = ({ selectedTags, setSelectedTags, clinicId, mergeTag }) => {
     );
   }, [mergeTag, assignedTags, clinicId]);
 
-  // console.log("tagOptions", tagOptions);
+  console.log("tagOptions", tagOptions);
 
   const handleSelectChange = (value) => {
     // console.log("Selected Tags (Value):", value);

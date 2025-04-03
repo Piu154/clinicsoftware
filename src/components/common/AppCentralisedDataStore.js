@@ -1,55 +1,55 @@
-import moment from 'moment';
-import React, { useEffect } from 'react';
-import { createContext, useState } from 'react';
-import 'moment-timezone';
+import moment from "moment";
+import React, { useEffect } from "react";
+import { createContext, useState } from "react";
+import "moment-timezone";
 
 export const Context = createContext();
 
 const AppCentralisedDataStore = ({ children }) => {
-  const [loginEmail, setLoginEmail] = useState('');
-  const [loginPassword, setLoginPassword] = useState('');
+  const [loginEmail, setLoginEmail] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
 
-  const [taxIDValue, setTaxIDValue] = useState('');
+  const [taxIDValue, setTaxIDValue] = useState("");
   const [userSelected, setUserSelected] = useState(0);
   const [clinicName, setClinicName] = useState(0);
   const [selectedCustomDashboard, setSelectedCustomDashboard] = useState({
-    name: '',
+    name: "",
     id: 0,
   });
   const [kpiAddAccess, setKPIAddAccess] = useState(false);
-  const [patientInputFieldsValue, setPatientInputFieldsValue] = useState('');
+  const [patientInputFieldsValue, setPatientInputFieldsValue] = useState("");
   const [patientInputFields, setPatientInputFields] = useState(0);
-  const [inputFieldsValue, setInputFieldsValue] = useState('');
+  const [inputFieldsValue, setInputFieldsValue] = useState("");
   const [clinicId, setClinicId] = useState(0);
   const [userId, setUserId] = useState(null);
   const [inputFields, setInputFields] = useState(0);
   const [groupByDate, setGroupByDate] = useState(false);
   const [groupByClinic, setGroupByClinic] = useState(false);
-  const[isNewPatientActive, setIsNewPatientActive]=useState(false);
+  const [isNewPatientActive, setIsNewPatientActive] = useState(false);
   const [isOpd, setIsOpd] = useState(false);
   const [startDate, setStartDate] = useState(
-    moment(new Date()).tz('America/Menominee').format('YYYY-MM-DD')
+    moment(new Date()).tz("America/Menominee").format("YYYY-MM-DD")
   );
   const [endDate, setEndDate] = useState(
-    moment(new Date()).tz('America/Menominee').format('YYYY-MM-DD')
+    moment(new Date()).tz("America/Menominee").format("YYYY-MM-DD")
   );
   // console.log('inputFields', inputFields, inputFieldsValue)
   const [defaultDate, setDefaultDate] = useState([
-    moment(new Date()).tz('America/Menominee'),
-    moment(new Date()).tz('America/Menominee'),
+    moment(new Date()).tz("America/Menominee"),
+    moment(new Date()).tz("America/Menominee"),
   ]);
 
   const [ptAcceptFilter, setPTAcceptFilter] = useState(true);
 
   //////////////// HELP MESSAGE ///////////////////
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [msg, setMsg] = useState('');
+  const [msg, setMsg] = useState("");
   //////////////// HELP MESSAGE ///////////////////
 
   /////////////////////  ADMIN REPORT ////////////////
   const [clinicReport, setClinicReport] = useState({
     id: 0,
-    name: '',
+    name: "",
   });
   /////////////////////  ADMIN REPORT ////////////////
   const path = window.location.pathname;
@@ -103,8 +103,8 @@ const AppCentralisedDataStore = ({ children }) => {
         setLoginEmail,
         loginPassword,
         setLoginPassword,
-        isNewPatientActive, 
-        setIsNewPatientActive
+        isNewPatientActive,
+        setIsNewPatientActive,
       }}
     >
       {children}

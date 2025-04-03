@@ -1,5 +1,11 @@
-import React, { useEffect, useRef, useState } from "react";
-import { Button, Card, Col, Container, Row } from "react-bootstrap";
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import { Button, Card, Col, Container, Form, Row } from "react-bootstrap";
 import FilterDashboard from "../dashboardHome/FilterDashboard";
 import { DownloadTableExcel } from "react-export-table-to-excel";
 import { FaFileDownload } from "react-icons/fa";
@@ -7,6 +13,8 @@ import { useDispatch, useSelector } from "react-redux";
 import { fetchDataSync } from "../../../redux/dataSyncSlice/DataSyncSlice";
 import Skeleton from "react-loading-skeleton";
 import moment from "moment";
+import { Select } from "antd";
+import { Context } from "../../../components/common/AppCentralisedDataStore";
 
 const DataSync = () => {
   const tableRef = useRef(null);
@@ -15,6 +23,22 @@ const DataSync = () => {
   const [time, setTime] = useState("");
   const changeGroupByName = (type) => {
     setGroupBy(type);
+  };
+  const { clinicId } = useContext(Context);
+  const { clinics } = useSelector((state) => state.clinics);
+  const [selectedClinic, setSelectedClinic] = useState(clinicId);
+  const options = [
+    {
+      value: 0,
+      label: "All Clinics",
+    },
+    ...(clinics?.map((el) => ({
+      value: el.id,
+      label: el.clinicName,
+    })) || []),
+  ];
+  const handleChange = (value) => {
+    setSelectedClinic(value);
   };
 
   useEffect(() => {
@@ -133,7 +157,28 @@ const DataSync = () => {
           <Col>
             <div className="d-flex align-items-center justify-content-between">
               <div className="d-flex">
-                <h6 className="text-secondary">Last Data Updated Time</h6>
+                <h6 className="text-secondary">Data Sync</h6>
+              </div>
+              <div className="d-flex align-items-center gap-3">
+                {/* Clinic Selection Dropdown */}
+                <div>
+                  <Form.Group>
+                    <Form.Label style={{ marginRight: "9px" }}>
+                      Select Clinic
+                    </Form.Label>
+                    <Select
+                      value={selectedClinic}
+                      style={{ width: "260px" }}
+                      onChange={handleChange}
+                      options={options}
+                      dropdownClassName="custom-dropdown"
+                      dropdownStyle={{ width: "210px" }}
+                      popupMatchSelectWidth={false}
+                    />
+                  </Form.Group>
+                </div>
+
+                {/* Fixed space for Export Button */}
               </div>
               <div className="d-flex align-items-center gap-3">
                 {true > 0 ? (

@@ -29,11 +29,11 @@ const MasterTags = () => {
   const [modifyId, setModifyId] = useState(null);
   const [editModal, setEditModal] = useState(false);
   const { clinics } = useSelector((state) => state.clinics);
-  const { clinicId } = useContext(Context);
-  const [selectedClinic, setSelectedClinic] = useState(0);
-  // console.log("clinicId", clinicId);
+  const { clinicId, inputFields, setInputFields } = useContext(Context);
+  const [selectedClinic, setSelectedClinic] = useState(null);
+  console.log("inputFields", inputFields);
   // console.log("clinics", clinics);
-  // console.log("addTagData", addTagData);
+  console.log("addTagData", addTagData);
   const handleEditTags = (params) => {
     // console.log("params", params);
     setShowEdit(true);
@@ -49,6 +49,20 @@ const MasterTags = () => {
       label: el.clinicName,
     })) || []),
   ];
+  useEffect(() => {
+    if (!inputFields) return;
+
+    const delayTimer = setTimeout(() => {
+      const selectedClinicObj = clinics.find((el) => el.id === inputFields);
+
+      if (selectedClinicObj) {
+        setSelectedClinic(selectedClinicObj.id);
+      }
+    }, 1000);
+
+    return () => clearTimeout(delayTimer);
+  }, [inputFields, clinics]);
+
   const handleChange = (value) => {
     setSelectedClinic(value);
   };
@@ -114,46 +128,56 @@ const MasterTags = () => {
     {
       headerName: "Status",
       field: "isActive",
+      filter: "agTextColumnFilter",
       filterParams: {
         defaultOption: "startsWith",
       },
       width: 100,
       minWidth: 100,
-      cellRenderer: function (params) {
+
+      valueGetter: (params) => (params.data.isActive ? "Active" : "Inactive"),
+
+      filterValueGetter: (params) =>
+        params.data.isActive ? "Active" : "Inactive",
+
+      cellRenderer: (params) => {
         return (
-          <div className="">
-            <span className={`${params.value ? "is_active" : "in_active"}`}>
-              {params.value ? "Active" : "Inactive"}
+          <div>
+            <span
+              className={`${
+                params.value === "Active" ? "is_active" : "in_active"
+              }`}
+            >
+              {params.value}
             </span>
           </div>
         );
       },
     },
+
     {
       headerName: "Actions",
       field: "",
       filter: false,
       sortable: false,
-      cellRenderer: (params) => (
-        <Tooltip placement="top" title="Edit Tags">
-          <BiEditAlt
-            className="mx-2 edit_btn"
-            style={{ fontSize: "1.6rem", cursor: "pointer" }}
-            onClick={() => handleEditTags(params.data)}
-          />
-        </Tooltip>
-      ),
+      cellRenderer: (params) => {
+        const clinicType = params.data.clinicId === 0 ? "(GL)" : "(CL)";
+
+        return (
+          <div className="d-flex align-items-center">
+            <BiEditAlt
+              className="mx-2 edit_btn"
+              style={{ fontSize: "1.6rem", cursor: "pointer" }}
+              onClick={() => handleEditTags(params.data)}
+            />
+            <span style={{ fontWeight: "bold", marginLeft: "6px" }}>
+              {clinicType}
+            </span>
+          </div>
+        );
+      },
     },
   ]);
-  const defaultColDef = {
-    filter: true,
-    sortable: true,
-    floatingFilter: true,
-    flex: 1,
-    resizable: true,
-    height: 100,
-    minWidth: 100,
-  };
 
   const onBtnExport = useCallback(() => {
     const params = {
@@ -162,6 +186,17 @@ const MasterTags = () => {
     gridRef.current.api.exportDataAsCsv(params);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  const defaultColDef = {
+    filter: true,
+    sortable: true,
+    floatingFilter: true,
+    flex: 1,
+    resizable: true,
+    height: 100,
+    minWidth: 50,
+    enableAutoSizeColumns: true,
+    suppressSizeToFit: true,
+  };
 
   return (
     <div>
