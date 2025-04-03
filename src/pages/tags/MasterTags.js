@@ -217,7 +217,7 @@ const MasterTags = () => {
               </Form.Label>
               <Select
                 value={selectedClinic}
-                style={{ width: "280px" }}
+                style={{ width: "310px" }}
                 onChange={handleChange}
                 options={options}
                 dropdownClassName="custom-dropdown"
