@@ -9,11 +9,13 @@ import { useDispatch } from "react-redux";
 const AddTags = ({ newTagOpen, setNewTagOpen, clinicId, refreshTags }) => {
   const [tagName, setTagName] = useState("");
   const [tagStatus, setTagStatus] = useState("active");
+  const [loading, setLoading] = useState(false);
   const dispatch = useDispatch();
   // console.log("clinicId", clinicId);
-  const postTagData = async (values) => {
-    console.log("values", values);
-    console.log("first");
+  const postTagData = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+
     try {
       const finalValues = {
         Id: 0,
@@ -22,33 +24,31 @@ const AddTags = ({ newTagOpen, setNewTagOpen, clinicId, refreshTags }) => {
         Clinicid: clinicId,
         IsActive: tagStatus === "active",
       };
-      // console.log("finalValues", finalValues);
+
       const response = await axiosInstance.post(
         `/api/clinic/PostTags`,
         finalValues
       );
-      console.log("response", response);
+
       if (response?.data?.status?.isSuccess) {
         toast.success("Tag Added Successfully", { position: "top-right" });
 
         setTagName("");
-        setTimeout(() => {
-          refreshTags();
-        }, 500);
+        refreshTags(); // This fetches active tags with current clinicId
         setNewTagOpen(false);
-
-        refreshTags();
       } else {
         toast.error("Failed to Add Tag", { position: "top-right" });
       }
     } catch (error) {
       console.error("error", error);
-      toast.error("An error occurred. Please try again.", {
-        position: "top-right",
-      });
+      // toast.error("An error occurred. Please try again.", {
+      //   position: "top-right",
+      // });
+    } finally {
+      setLoading(false);
     }
   };
-  const [loading, setLoading] = useState(false);
+
   useEffect(() => {}, []);
 
   return (
@@ -109,8 +109,8 @@ const AddTags = ({ newTagOpen, setNewTagOpen, clinicId, refreshTags }) => {
           >
             {loading ? (
               <>
-                Adding
-                <RunningLoader fontSize={"1rem"} width={"1.35rem"} />
+                Adding...
+                {/* <RunningLoader fontSize={"1rem"} width={"1.35rem"} /> */}
               </>
             ) : (
               "Add"

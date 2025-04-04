@@ -23,7 +23,7 @@ const NewPatientAddedModal = ({
   const [patientOverViewData, setPatientOverViewData] = useState();
   const [patientOverViewModal, setPatientOverViewModal] = useState(false);
 
-  console.log("clinicName", clinicName);
+  // console.log("clinicName", clinicName);
   const {
     startDate,
     endDate,

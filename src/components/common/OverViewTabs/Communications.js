@@ -104,7 +104,7 @@ const Communications = ({ patientOverViewData, clinicId }) => {
         dispatch(
           fetchAddTag({
             clinicId,
-            Inactive: false,
+            Inactive: true,
           })
         );
         dispatch(
@@ -154,34 +154,34 @@ const Communications = ({ patientOverViewData, clinicId }) => {
       }
     });
 
-    if (clinicId) {
-      dispatch(
-        fetchAddTag({
-          clinicId,
-          Inactive: false,
-        })
-      ).then((result) => {
-        // console.log("result", result);
-        if (result.payload?.data) {
-          setClinicTags(result?.payload?.data);
-        }
-      });
-    }
+    // if (clinicId) {
+    //   dispatch(
+    //     fetchAddTag({
+    //       clinicId,
+    //       Inactive: false,
+    //     })
+    //   ).then((result) => {
+    //     // console.log("result", result);
+    //     if (result.payload?.data) {
+    //       setClinicTags(result?.payload?.data);
+    //     }
+    //   });
+    // }
   }, [clinicId, dispatch]);
 
-  useEffect(() => {
-    const mergedSet = new Map();
+  // useEffect(() => {
+  //   const mergedSet = new Map();
 
-    [...globalTags, ...clinicTags].forEach((tag) => {
-      // console.log("tag", tag);
-      if (tag?.id) {
-        mergedSet.set(tag?.id, tag);
-      }
-    });
+  //   [...globalTags, ...clinicTags].forEach((tag) => {
+  //     // console.log("tag", tag);
+  //     if (tag?.id) {
+  //       mergedSet.set(tag?.id, tag);
+  //     }
+  //   });
 
-    const finalMergedTags = Array.from(mergedSet.values());
-    setMergedTags(finalMergedTags);
-  }, [globalTags, clinicTags]);
+  //   const finalMergedTags = Array.from(mergedSet.values());
+  //   setMergedTags(finalMergedTags);
+  // }, [globalTags, clinicTags]);
 
   // console.log("clinicTags", clinicTags);
   // console.log("mergedTags", mergedTags);
@@ -224,7 +224,7 @@ const Communications = ({ patientOverViewData, clinicId }) => {
                   selectedTags={tags}
                   setSelectedTags={setTags}
                   clinicId={clinicId}
-                  mergeTag={mergedTags}
+                  mergeTag={globalTags}
                 />
                 <button
                   type="button"

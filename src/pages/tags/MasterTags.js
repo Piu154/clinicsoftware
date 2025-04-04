@@ -18,6 +18,7 @@ import { Select, Tooltip } from "antd";
 import { BiEditAlt } from "react-icons/bi";
 import EditTags from "../Dashboard/Clinics/Documents/EditTags";
 import { Context } from "../../components/common/AppCentralisedDataStore";
+import MasterAddTag from "../Dashboard/Clinics/Documents/MasterAddAtg";
 
 const MasterTags = () => {
   const gridRef = useRef();
@@ -30,7 +31,7 @@ const MasterTags = () => {
   const [editModal, setEditModal] = useState(false);
   const { clinics } = useSelector((state) => state.clinics);
   const { clinicId, inputFields, setInputFields } = useContext(Context);
-  const [selectedClinic, setSelectedClinic] = useState(null);
+  const [selectedClinic, setSelectedClinic] = useState(inputFields);
   // console.log("inputFields", inputFields);
   // // console.log("clinics", clinics);
   // console.log("addTagData", addTagData);
@@ -44,6 +45,10 @@ const MasterTags = () => {
       value: 0,
       label: "All Clinics",
     },
+    {
+      value: -1,
+      label: "No Clinics",
+    },
     ...(clinics?.map((el) => ({
       value: el?.id,
       label: el?.clinicName,
@@ -52,22 +57,17 @@ const MasterTags = () => {
   useEffect(() => {
     if (!inputFields) return;
 
-    const delayTimer = setTimeout(() => {
-      const selectedClinicObj = clinics.find((el) => el?.id === inputFields);
+    const selectedClinicObj = clinics.find((el) => el?.id === inputFields);
 
-      if (selectedClinicObj) {
-        setSelectedClinic(selectedClinicObj.id);
-      }
-    }, 1000);
-
-    return () => clearTimeout(delayTimer);
+    if (selectedClinicObj) {
+      setSelectedClinic(selectedClinicObj.id);
+    }
   }, [inputFields, clinics]);
 
   const handleChange = (value) => {
     setSelectedClinic(value);
   };
   const fetchTags = useCallback(() => {
-    // console.log("Fetching tags...");
     dispatch(
       fetchAddTag({
         clinicId: 0,
@@ -90,24 +90,23 @@ const MasterTags = () => {
       setRowData([]);
       return;
     }
+
     const glTag = addTagData?.filter((el) => el?.clinicId === 0);
-    if (!selectedClinic || selectedClinic === 0) {
+
+    if (selectedClinic === 0) {
+      // All clinics: show everything
       setRowData([...addTagData]);
+    } else if (selectedClinic === -1) {
+      // No clinic: show only global (GL) tags
+      setRowData([...glTag]);
     } else {
       const clinicTag = addTagData?.filter(
         (el) => el?.clinicId === selectedClinic
       );
       setRowData([...clinicTag, ...glTag]);
     }
-    // if (selectedClinic === 0) {
-    //   setRowData(addTagData);
-    // } else {
-    //   const filterData = addTagData?.filter(
-    //     (el) => el?.clinicId === selectedClinic
-    //   );
-    //   setRowData(filterData);
-    // }
   }, [addTagData, selectedClinic]);
+
   // console.log("rowData", rowData);
   const [columnDefs] = useState([
     {
@@ -232,6 +231,7 @@ const MasterTags = () => {
                 Select Clinic
               </Form.Label>
               <Select
+                defaultValue={inputFields}
                 value={selectedClinic}
                 style={{ width: "310px" }}
                 onChange={handleChange}
@@ -266,18 +266,18 @@ const MasterTags = () => {
         setRowData={setRowData}
       />
 
-      <AddTags
+      <MasterAddTag
         clinicId={0}
         newTagOpen={tagOpen}
         setNewTagOpen={setNewTagtOpen}
-        refreshTags={fetchTags}
+        // refreshTags={fetchTags}
       />
       <EditTags
         showEdit={showEdit}
         setShowEdit={setShowEdit}
         setModifyId={setModifyId}
         modifyId={modifyId}
-        refreshTags={fetchTags}
+        // refreshTags={fetchTags}
       />
     </div>
   );

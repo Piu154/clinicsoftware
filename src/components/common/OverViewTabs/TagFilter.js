@@ -16,14 +16,18 @@ const TagFilter = ({ selectedTags, setSelectedTags, clinicId, mergeTag }) => {
 
   const assignedTags = practiceIQTxPatientOverview?.tags || [];
   // console.log("clinicId", clinicId);
-  // console.log("mergeTag", mergeTag);
+  console.log("mergeTag", mergeTag);
   const tagOptions = useMemo(() => {
     if (!mergeTag || mergeTag.length === 0) return [];
+
+    const patientClinicId = practiceIQTxPatientOverview?.clinicId;
 
     const assignedTagNames = assignedTags.map((tag) => tag?.toLowerCase?.());
 
     const filteredTags = mergeTag.filter(
-      (tag) => tag.isActive === true && tag?.clinicId === clinicId
+      (tag) =>
+        tag.isActive === true &&
+        (tag.clinicId === 0 || tag.clinicId === patientClinicId)
     );
 
     return filteredTags.map((tag) => ({
@@ -31,8 +35,7 @@ const TagFilter = ({ selectedTags, setSelectedTags, clinicId, mergeTag }) => {
       value: tag.id,
       disabled: assignedTagNames.includes(tag.tagName.toLowerCase()),
     }));
-  }, [mergeTag, assignedTags, clinicId]);
-
+  }, [mergeTag, assignedTags, practiceIQTxPatientOverview?.clinicId]);
   // console.log("tagOptions", tagOptions);
 
   const handleSelectChange = (selectedIds) => {

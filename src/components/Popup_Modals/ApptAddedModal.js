@@ -31,7 +31,7 @@ const ApptAddedModal = ({ apptAddedShow, setApptAddedShow, clinicName }) => {
   const { AppmtAdded, isLoadingAppmtAdded } = useSelector(
     (state) => state.practiceIQData
   );
-  console.log("inputFieldsValue", inputFieldsValue);
+  // console.log("inputFieldsValue", inputFieldsValue);
 
   useEffect(() => {
     if (apptAddedShow) {

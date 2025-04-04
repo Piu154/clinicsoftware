@@ -2,6 +2,10 @@ import { Button, Col, Form, Modal, Row } from "react-bootstrap";
 import React, { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import axiosInstance from "../../../../helper/axiosInstance/axiosInstance";
+import { fetchAddTag } from "../../../../redux/tagSlice/AddTagSlice";
+import axios from "axios";
+import { useDispatch } from "react-redux";
+import RunningLoader from "../../../../UI/Loader/RunningLoader";
 const EditTags = ({
   showEdit,
   setShowEdit,
@@ -12,6 +16,9 @@ const EditTags = ({
   // console.log("modifyId", modifyId);
   const [tagName, setTagName] = useState("");
   const [tagStatus, setTagStatus] = useState("active");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const dispatch = useDispatch();
   useEffect(() => {
     if (modifyId) {
       setTagName(modifyId?.tagName);
@@ -19,38 +26,45 @@ const EditTags = ({
     }
   }, [modifyId]);
 
-  const handleSubmit = async (values) => {
-    // console.log("values", values);
-    // console.log("first");
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    // setIsSubmitting(true);
     try {
       const finalValues = {
         Id: modifyId?.id || 0,
         TagName: tagName,
         PatientId: 0,
         Clinicid: modifyId?.clinicId || 0,
-        IsActive: tagStatus === "active",
+        IsActive: tagStatus == "active" ? true : false,
       };
-      console.log("finalValues", finalValues);
+
       const response = await axiosInstance.post(
         `/api/clinic/PostTags`,
         finalValues
       );
-      // console.log("response", response);
+      console.log("response", response?.data?.status?.isSuccess);
       if (response?.data?.status?.isSuccess) {
         toast.success("Tag Edited Successfully", { position: "top-right" });
-
         setTagName("");
         setShowEdit(false);
-        setTimeout(() => {
-          refreshTags();
-        }, 500);
+        dispatch(
+          fetchAddTag({
+            clinicId: 0,
+            Inactive: true,
+          })
+        );
+        setLoading(false);
       } else {
         toast.error("Failed to Add Tag", { position: "top-right" });
       }
-    } catch (error) {
-      console.error("error", error);
+    } catch (err) {
+      console.log("err", err);
+    } finally {
+      setIsSubmitting(false);
     }
   };
+
   return (
     <div>
       <Modal
@@ -102,7 +116,14 @@ const EditTags = ({
                 style={{ width: "300px" }}
                 onClick={handleSubmit}
               >
-                Submit
+                {loading ? (
+                  <>
+                    Submitting...
+                    {/* <RunningLoader fontSize={"1rem"} width={"1.35rem"} /> */}
+                  </>
+                ) : (
+                  "Submit"
+                )}
               </Button>
             </div>
           </Form>
