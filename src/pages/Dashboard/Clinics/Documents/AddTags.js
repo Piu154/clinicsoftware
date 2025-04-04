@@ -8,7 +8,7 @@ import { useDispatch } from "react-redux";
 
 const AddTags = ({ newTagOpen, setNewTagOpen, clinicId, refreshTags }) => {
   const [tagName, setTagName] = useState("");
-  const [tagStatus, setTagStatus] = useState("actieve");
+  const [tagStatus, setTagStatus] = useState("active");
   const dispatch = useDispatch();
   // console.log("clinicId", clinicId);
   const postTagData = async (values) => {
@@ -20,9 +20,9 @@ const AddTags = ({ newTagOpen, setNewTagOpen, clinicId, refreshTags }) => {
         TagName: tagName,
         PatientId: 0,
         Clinicid: clinicId,
-        IsActive: true,
+        IsActive: tagStatus === "active",
       };
-      console.log("finalValues", finalValues);
+      // console.log("finalValues", finalValues);
       const response = await axiosInstance.post(
         `/api/clinic/PostTags`,
         finalValues
@@ -74,7 +74,11 @@ const AddTags = ({ newTagOpen, setNewTagOpen, clinicId, refreshTags }) => {
               placeholder="Tag Name"
               name="document"
               value={tagName}
-              onChange={(e) => setTagName(e.target.value)}
+              onChange={(e) => {
+                const val = e.target.value;
+                const newVal = val.replace(/\s+/g, "");
+                setTagName(newVal);
+              }}
             />
           </Col>
           <Col lg={6}>

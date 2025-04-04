@@ -18,35 +18,32 @@ const TagFilter = ({ selectedTags, setSelectedTags, clinicId, mergeTag }) => {
   // console.log("clinicId", clinicId);
   // console.log("mergeTag", mergeTag);
   const tagOptions = useMemo(() => {
-    if (!mergeTag || mergeTag.length === 0) {
-      // console.log("mergeTag is empty or undefined");
-      return [];
-    }
+    if (!mergeTag || mergeTag.length === 0) return [];
 
-    const filteredTags = mergeTag?.filter(
+    const assignedTagNames = assignedTags.map((tag) => tag?.toLowerCase?.());
+
+    const filteredTags = mergeTag.filter(
       (tag) => tag.isActive === true && tag?.clinicId === clinicId
     );
 
-    // console.log("Filtered Active Tags:", filteredTags);
-
-    return (
-      filteredTags?.map((tag) => ({
-        label: tag.tagName,
-        value: tag.id,
-        disabled: assignedTags.includes(tag.id),
-      })) || []
-    );
+    return filteredTags.map((tag) => ({
+      label: tag.tagName,
+      value: tag.id,
+      disabled: assignedTagNames.includes(tag.tagName.toLowerCase()),
+    }));
   }, [mergeTag, assignedTags, clinicId]);
 
-  console.log("tagOptions", tagOptions);
+  // console.log("tagOptions", tagOptions);
 
-  const handleSelectChange = (value) => {
-    // console.log("Selected Tags (Value):", value);
+  const handleSelectChange = (selectedIds) => {
+    const selectedTagNames = selectedIds.map((id) =>
+      mergeTag.find((tag) => tag.id === id)?.tagName?.toLowerCase()
+    );
 
-    const lowerAssignedTags = assignedTags.map((tag) => tag.toLowerCase());
-    const lowerSelectedValues = value.map((tag) => tag.toLowerCase());
-    const duplicateTags = lowerSelectedValues.filter((tag) =>
-      lowerAssignedTags.includes(tag)
+    const lowerAssignedTags = assignedTags.map((tag) => tag?.toLowerCase?.());
+
+    const duplicateTags = selectedTagNames.filter((name) =>
+      lowerAssignedTags.includes(name)
     );
 
     if (duplicateTags.length > 0) {
@@ -54,7 +51,7 @@ const TagFilter = ({ selectedTags, setSelectedTags, clinicId, mergeTag }) => {
         position: "top-right",
       });
     } else {
-      setSelectedTags(value);
+      setSelectedTags(selectedIds);
     }
   };
 

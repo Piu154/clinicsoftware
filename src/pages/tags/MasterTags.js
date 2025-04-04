@@ -22,7 +22,7 @@ import { Context } from "../../components/common/AppCentralisedDataStore";
 const MasterTags = () => {
   const gridRef = useRef();
   const dispatch = useDispatch();
-  const [rowData, setRowData] = useState("");
+  const [rowData, setRowData] = useState([]);
   const { addTagData } = useSelector((state) => state.addTagSlices);
   const [tagOpen, setNewTagtOpen] = useState(false);
   const [showEdit, setShowEdit] = useState(false);
@@ -31,9 +31,9 @@ const MasterTags = () => {
   const { clinics } = useSelector((state) => state.clinics);
   const { clinicId, inputFields, setInputFields } = useContext(Context);
   const [selectedClinic, setSelectedClinic] = useState(null);
-  console.log("inputFields", inputFields);
-  // console.log("clinics", clinics);
-  console.log("addTagData", addTagData);
+  // console.log("inputFields", inputFields);
+  // // console.log("clinics", clinics);
+  // console.log("addTagData", addTagData);
   const handleEditTags = (params) => {
     // console.log("params", params);
     setShowEdit(true);
@@ -45,15 +45,15 @@ const MasterTags = () => {
       label: "All Clinics",
     },
     ...(clinics?.map((el) => ({
-      value: el.id,
-      label: el.clinicName,
+      value: el?.id,
+      label: el?.clinicName,
     })) || []),
   ];
   useEffect(() => {
     if (!inputFields) return;
 
     const delayTimer = setTimeout(() => {
-      const selectedClinicObj = clinics.find((el) => el.id === inputFields);
+      const selectedClinicObj = clinics.find((el) => el?.id === inputFields);
 
       if (selectedClinicObj) {
         setSelectedClinic(selectedClinicObj.id);
@@ -67,12 +67,15 @@ const MasterTags = () => {
     setSelectedClinic(value);
   };
   const fetchTags = useCallback(() => {
+    // console.log("Fetching tags...");
     dispatch(
       fetchAddTag({
         clinicId: 0,
         Inactive: true,
       })
-    );
+    ).then((res) => {
+      // console.log("Fetch result:", res);
+    });
   }, []);
 
   useEffect(() => {
@@ -83,16 +86,29 @@ const MasterTags = () => {
   }, [addTagData]);
 
   useEffect(() => {
-    if (selectedClinic === 0) {
-      setRowData(addTagData);
+    if (!Array.isArray(addTagData)) {
+      setRowData([]);
+      return;
+    }
+    const glTag = addTagData?.filter((el) => el?.clinicId === 0);
+    if (!selectedClinic || selectedClinic === 0) {
+      setRowData([...addTagData]);
     } else {
-      const filterData = addTagData?.filter(
+      const clinicTag = addTagData?.filter(
         (el) => el?.clinicId === selectedClinic
       );
-      setRowData(filterData);
+      setRowData([...clinicTag, ...glTag]);
     }
+    // if (selectedClinic === 0) {
+    //   setRowData(addTagData);
+    // } else {
+    //   const filterData = addTagData?.filter(
+    //     (el) => el?.clinicId === selectedClinic
+    //   );
+    //   setRowData(filterData);
+    // }
   }, [addTagData, selectedClinic]);
-
+  // console.log("rowData", rowData);
   const [columnDefs] = useState([
     {
       headerName: "Tag Names",
@@ -100,7 +116,7 @@ const MasterTags = () => {
       width: 150,
       minWidth: 150,
       cellRenderer: function (params) {
-        return <p className="mb-0">{params.value}</p>;
+        return <p className="mb-0">{params?.value}</p>;
       },
     },
     {
@@ -135,20 +151,20 @@ const MasterTags = () => {
       width: 100,
       minWidth: 100,
 
-      valueGetter: (params) => (params.data.isActive ? "Active" : "Inactive"),
+      valueGetter: (params) => (params?.data?.isActive ? "Active" : "Inactive"),
 
       filterValueGetter: (params) =>
-        params.data.isActive ? "Active" : "Inactive",
+        params?.data?.isActive ? "Active" : "Inactive",
 
       cellRenderer: (params) => {
         return (
           <div>
             <span
               className={`${
-                params.value === "Active" ? "is_active" : "in_active"
+                params?.value === "Active" ? "is_active" : "in_active"
               }`}
             >
-              {params.value}
+              {params?.value}
             </span>
           </div>
         );
@@ -161,14 +177,14 @@ const MasterTags = () => {
       filter: false,
       sortable: false,
       cellRenderer: (params) => {
-        const clinicType = params.data.clinicId === 0 ? "(GL)" : "(CL)";
+        const clinicType = params?.data?.clinicId === 0 ? "(GL)" : "(CL)";
 
         return (
           <div className="d-flex align-items-center">
             <BiEditAlt
               className="mx-2 edit_btn"
               style={{ fontSize: "1.6rem", cursor: "pointer" }}
-              onClick={() => handleEditTags(params.data)}
+              onClick={() => handleEditTags(params?.data)}
             />
             <span style={{ fontWeight: "bold", marginLeft: "6px" }}>
               {clinicType}

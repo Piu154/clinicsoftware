@@ -27,11 +27,11 @@ const ClinicsModel = ({ show, dataModel, setShow, clinicName }) => {
   const { operatories, providers, isLoading } = useSelector(
     (state) => state.operatoriesList
   );
-  console.log("dataModel", dataModel);
+  // console.log("dataModel", dataModel);
   useEffect(() => {
     const totalTrue =
       operatories && operatories?.filter((el) => el?.default === true);
-    console.log("totalTrue", totalTrue);
+    // console.log("totalTrue", totalTrue);
     setYes(totalTrue);
 
     const TotalProTrue =

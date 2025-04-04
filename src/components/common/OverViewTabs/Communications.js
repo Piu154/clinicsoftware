@@ -150,7 +150,7 @@ const Communications = ({ patientOverViewData, clinicId }) => {
       })
     ).then((result) => {
       if (result.payload?.data) {
-        setGlobalTags(result.payload.data);
+        setGlobalTags(result?.payload?.data);
       }
     });
 
@@ -161,8 +161,9 @@ const Communications = ({ patientOverViewData, clinicId }) => {
           Inactive: false,
         })
       ).then((result) => {
+        // console.log("result", result);
         if (result.payload?.data) {
-          setClinicTags(result.payload.data);
+          setClinicTags(result?.payload?.data);
         }
       });
     }
@@ -172,12 +173,18 @@ const Communications = ({ patientOverViewData, clinicId }) => {
     const mergedSet = new Map();
 
     [...globalTags, ...clinicTags].forEach((tag) => {
-      mergedSet.set(tag.tagName, tag);
+      // console.log("tag", tag);
+      if (tag?.id) {
+        mergedSet.set(tag?.id, tag);
+      }
     });
 
-    setMergedTags(Array.from(mergedSet.values()));
+    const finalMergedTags = Array.from(mergedSet.values());
+    setMergedTags(finalMergedTags);
   }, [globalTags, clinicTags]);
-  console.log("mergedTags", mergedTags);
+
+  // console.log("clinicTags", clinicTags);
+  // console.log("mergedTags", mergedTags);
 
   const isAnyFilterSelected =
     selectedFilters.SMS ||

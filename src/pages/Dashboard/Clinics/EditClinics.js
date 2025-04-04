@@ -38,7 +38,7 @@ const EditClinics = ({ modifyId, showEdit, setShowEdit, orgId }) => {
   const [activeTab, setActiveTab] = useState("Tab 1");
   // console.log("modifyId", modifyId);
   const EditClinicSubmit = async (values, { resetForm }) => {
-    console.log("values", values);
+    // console.log("values", values);
     const finalValues = {
       id: values.id,
       ClinicName: values.clinicName,
@@ -83,7 +83,7 @@ const EditClinics = ({ modifyId, showEdit, setShowEdit, orgId }) => {
       // ModifiedBy: nameBy,
       // casdsad: treatmentCo,
     };
-    console.log("finalValues", finalValues);
+    // console.log("finalValues", finalValues);
     await dispatch(fetchEditClinic(finalValues))
       .unwrap()
       .then((res) => {
@@ -219,7 +219,7 @@ const EditClinics = ({ modifyId, showEdit, setShowEdit, orgId }) => {
       setTreatmentCo("");
     }
   }, [modifyId]);
-  console.log("selectOptions", selectOptions);
+  // console.log("selectOptions", selectOptions);
   return (
     <>
       <Modal
