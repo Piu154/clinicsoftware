@@ -31,7 +31,9 @@ const Communications = ({ patientOverViewData, clinicId }) => {
     PatientOverviewCommunication,
     isLoadingPatientOverviewCommunication,
   } = useSelector((state) => state.patientCommunicationData);
+
   const [tags, setTags] = useState([]);
+  const [forapiTags, setForApiTags] = useState([]);
   const [data, setData] = useState([]);
   const [newCommLogOpen, setNewCommLogOpen] = useState(false);
   const [selectedTag, setSelectedTag] = useState([]);
@@ -39,6 +41,8 @@ const Communications = ({ patientOverViewData, clinicId }) => {
   const [globalTags, setGlobalTags] = useState([]);
   const [clinicTags, setClinicTags] = useState([]);
   const [mergedTags, setMergedTags] = useState([]);
+  const uniqueTags = [];
+  const seenTagNames = new Set();
   const [selectedFilters, setSelectedFilters] = useState({
     SMS: true,
     EMAIL: true,
@@ -87,6 +91,7 @@ const Communications = ({ patientOverViewData, clinicId }) => {
     dispatch(fetchPracticePatientOverviewCommunication(patientOverViewData));
   };
   const handleAssignData = async () => {
+    console.log("forapiTags", tags);
     if (tags.length === 0) {
       // toast.error("Please enter or select a tag", { position: "top-right" });
       return;
@@ -97,22 +102,32 @@ const Communications = ({ patientOverViewData, clinicId }) => {
         `/api/Patient/posttag/${patientOverViewData}/tag`,
         tags
       );
-
       if (response?.data?.status?.isSuccess) {
         toast.success("Tag Added Successfully", { position: "top-right" });
         setTags([]);
         dispatch(
           fetchAddTag({
-            clinicId,
-            Inactive: true,
-          })
-        );
-        dispatch(
-          fetchAddTag({
             clinicId: 0,
             Inactive: true,
           })
-        );
+        ).then((result) => {
+          console.log("result", result);
+          if (result.payload?.data) {
+            for (const tag of result.payload?.data || []) {
+              if (
+                tag.isActive &&
+                (tag.clinicId === clinicId || tag.clinicId === 0)
+              ) {
+                if (!seenTagNames.has(tag.tagName)) {
+                  seenTagNames.add(tag.tagName);
+                  uniqueTags.push(tag);
+                }
+              }
+            }
+
+            setGlobalTags(uniqueTags);
+          }
+        });
         dispatch(
           fetchPracticePatientOverview({
             clinicid: inputFields,
@@ -150,41 +165,22 @@ const Communications = ({ patientOverViewData, clinicId }) => {
       })
     ).then((result) => {
       if (result.payload?.data) {
-        setGlobalTags(result?.payload?.data);
+        for (const tag of result.payload?.data || []) {
+          if (
+            tag.isActive &&
+            (tag.clinicId === clinicId || tag.clinicId === 0)
+          ) {
+            if (!seenTagNames.has(tag.tagName)) {
+              seenTagNames.add(tag.tagName);
+              uniqueTags.push(tag);
+            }
+          }
+        }
+
+        setGlobalTags(uniqueTags);
       }
     });
-
-    // if (clinicId) {
-    //   dispatch(
-    //     fetchAddTag({
-    //       clinicId,
-    //       Inactive: false,
-    //     })
-    //   ).then((result) => {
-    //     // console.log("result", result);
-    //     if (result.payload?.data) {
-    //       setClinicTags(result?.payload?.data);
-    //     }
-    //   });
-    // }
   }, [clinicId, dispatch]);
-
-  // useEffect(() => {
-  //   const mergedSet = new Map();
-
-  //   [...globalTags, ...clinicTags].forEach((tag) => {
-  //     // console.log("tag", tag);
-  //     if (tag?.id) {
-  //       mergedSet.set(tag?.id, tag);
-  //     }
-  //   });
-
-  //   const finalMergedTags = Array.from(mergedSet.values());
-  //   setMergedTags(finalMergedTags);
-  // }, [globalTags, clinicTags]);
-
-  // console.log("clinicTags", clinicTags);
-  // console.log("mergedTags", mergedTags);
 
   const isAnyFilterSelected =
     selectedFilters.SMS ||
@@ -225,6 +221,7 @@ const Communications = ({ patientOverViewData, clinicId }) => {
                   setSelectedTags={setTags}
                   clinicId={clinicId}
                   mergeTag={globalTags}
+                  // setForApiTags={setForApiTags}
                 />
                 <button
                   type="button"

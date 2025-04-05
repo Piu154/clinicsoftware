@@ -176,7 +176,13 @@ const MasterTags = () => {
       filter: false,
       sortable: false,
       cellRenderer: (params) => {
-        const clinicType = params?.data?.clinicId === 0 ? "(GL)" : "(CL)";
+        const isGL = params?.data?.clinicId === 0;
+        const clinicType = isGL ? "(GL)" : "(CL)";
+        const clinicStyle = {
+          fontWeight: "bold",
+          marginLeft: "6px",
+          color: isGL ? "#777" : "#aaa",
+        };
 
         return (
           <div className="d-flex align-items-center">
@@ -185,9 +191,7 @@ const MasterTags = () => {
               style={{ fontSize: "1.6rem", cursor: "pointer" }}
               onClick={() => handleEditTags(params?.data)}
             />
-            <span style={{ fontWeight: "bold", marginLeft: "6px" }}>
-              {clinicType}
-            </span>
+            <span style={clinicStyle}>{clinicType}</span>
           </div>
         );
       },
