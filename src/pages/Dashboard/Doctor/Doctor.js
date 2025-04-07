@@ -1,16 +1,16 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Card, Col, Container, Row, Button } from 'react-bootstrap';
-import FilterDashboard from '../dashboardHome/FilterDashboard';
-import { FaFileDownload } from 'react-icons/fa';
-import { DownloadTableExcel } from 'react-export-table-to-excel';
-import Skeleton from 'react-loading-skeleton';
-import { useSelector } from 'react-redux';
-import { AlertTitle } from '@mui/material';
+import React, { useEffect, useRef, useState } from "react";
+import { Card, Col, Container, Row, Button } from "react-bootstrap";
+import FilterDashboard from "../dashboardHome/FilterDashboard";
+import { FaFileDownload } from "react-icons/fa";
+import { DownloadTableExcel } from "react-export-table-to-excel";
+import Skeleton from "react-loading-skeleton";
+import { useSelector } from "react-redux";
+import { AlertTitle } from "@mui/material";
 
 const Dashboard = () => {
   const tableRef = useRef(null);
   const [rowData, setRowData] = useState([]);
-  const [groupBy, setGroupBy] = useState('Practice');
+  const [groupBy, setGroupBy] = useState("Practice");
   const { doctorDashboardData, isLoadingDocotrDashboard } = useSelector(
     (state) => state.doctorDashboardtSlices
   );
@@ -29,9 +29,9 @@ const Dashboard = () => {
     if (!rowData || rowData.length === 0) {
       return (
         <tr>
-          <th className='text-center'>KPI</th>
-          <th className='text-center'>Total</th>
-          <th className='text-center'>Average</th>
+          <th className="text-center">KPI</th>
+          <th className="text-center">Total</th>
+          <th className="text-center">Average</th>
         </tr>
       );
     }
@@ -43,34 +43,34 @@ const Dashboard = () => {
     }, rowData[0]);
 
     const headers = clinicWithMaxMonths.months?.map((month, index) => {
-      console.log('monthName', month.monthName);
-      return month.monthName || '';
+      // console.log('monthName', month.monthName);
+      return month.monthName || "";
     });
 
     return (
-      <tr style={{ backgroundColor: 'gray' }}>
-        <th className='text-center'>KPI</th>
+      <tr style={{ backgroundColor: "gray" }}>
+        <th className="text-center">KPI</th>
         {headers?.map((month, index) => (
           <th
-            style={{ padding: '10px 50px' }}
-            className='text-center'
+            style={{ padding: "10px 50px" }}
+            className="text-center"
             key={index}
           >
-            {month || ''}
+            {month || ""}
           </th>
         ))}
-        <th className='text-center'>Total</th>
-        <th className='text-center'>Average</th>
+        <th className="text-center">Total</th>
+        <th className="text-center">Average</th>
       </tr>
     );
   };
 
   const formatNumber = (amount) => {
-    return new Intl.NumberFormat('en-US', {
+    return new Intl.NumberFormat("en-US", {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
-      style: 'currency',
-      currency: 'USD',
+      style: "currency",
+      currency: "USD",
     }).format(amount);
   };
 
@@ -88,16 +88,16 @@ const Dashboard = () => {
       return (
         <React.Fragment key={clinicIndex}>
           {/* Clinic Row */}
-          {groupBy === 'Practice' && (
-            <tr className='clinic-row'>
+          {groupBy === "Practice" && (
+            <tr className="clinic-row">
               <td
                 colSpan={maxMonths.length + 3}
-                className='clinic-name'
+                className="clinic-name"
                 style={{
-                  backgroundColor: '#002F6C',
-                  color: 'white',
-                  fontWeight: 'bold',
-                  fontSize: '16px',
+                  backgroundColor: "#002F6C",
+                  color: "white",
+                  fontWeight: "bold",
+                  fontSize: "16px",
                 }}
               >
                 {clinic.clinicName}
@@ -148,10 +148,10 @@ const Dashboard = () => {
                     <td
                       colSpan={maxMonths.length + 3}
                       style={{
-                        backgroundColor: '#f3f3f3',
-                        color: '#4C5C68',
-                        fontWeight: '600',
-                        fontSize: '14px',
+                        backgroundColor: "#f3f3f3",
+                        color: "#4C5C68",
+                        fontWeight: "600",
+                        fontSize: "14px",
                       }}
                     >
                       {provider.provName}
@@ -162,14 +162,14 @@ const Dashboard = () => {
                   <tr>
                     <td>Collections</td>
                     {monthlyValues?.map((data, i) => (
-                      <td key={i} className='text-right'>
+                      <td key={i} className="text-right">
                         {formatNumber(data.collection)}
                       </td>
                     ))}
-                    <td className='text-right'>
+                    <td className="text-right">
                       {formatNumber(totalCollections)}
                     </td>
-                    <td className='text-right'>
+                    <td className="text-right">
                       {formatNumber(avgCollections)}
                     </td>
                   </tr>
@@ -177,14 +177,14 @@ const Dashboard = () => {
                   <tr>
                     <td>Avg Collections</td>
                     {monthlyValues?.map((data, i) => (
-                      <td key={i} className='text-right'>
+                      <td key={i} className="text-right">
                         {formatNumber(data.avgCollection)}
                       </td>
                     ))}
-                    <td className='text-right'>
+                    <td className="text-right">
                       {formatNumber(totalAvgCollections)}
                     </td>
-                    <td className='text-right'>
+                    <td className="text-right">
                       {formatNumber(
                         (totalAvgCollections / monthCount).toFixed(2)
                       )}
@@ -198,7 +198,7 @@ const Dashboard = () => {
     });
   };
 
-  console.log('rowData', rowData);
+  // console.log('rowData', rowData);
   const months = [
     ...new Set(
       rowData?.flatMap((clinic) => clinic.months?.map((m) => m.monthName))
@@ -224,9 +224,9 @@ const Dashboard = () => {
 
     const demoData = [
       {
-        title1: 'Collections',
-        title: 'collections',
-        data: mapDetails('collections'),
+        title1: "Collections",
+        title: "collections",
+        data: mapDetails("collections"),
       },
       // {
       //   title1: 'Unearned Collections',
@@ -234,9 +234,9 @@ const Dashboard = () => {
       //   data: mapDetails('unearnedCollections'),
       // },
       {
-        title1: 'Avg Collections',
-        title: 'avgCollections',
-        data: mapDetails('avgCollections'),
+        title1: "Avg Collections",
+        title: "avgCollections",
+        data: mapDetails("avgCollections"),
       },
     ];
 
@@ -252,10 +252,10 @@ const Dashboard = () => {
     return formattedData?.map((metric, metricIndex) => (
       <React.Fragment key={metricIndex}>
         {/* Metric Title Row */}
-        <tr className='header-row'>
+        <tr className="header-row">
           <td
             colSpan={months.length + 3}
-            style={{ backgroundColor: '#0c4e99', color: 'white' }}
+            style={{ backgroundColor: "#0c4e99", color: "white" }}
           >
             {metric.title1.charAt(0).toUpperCase() + metric.title1.slice(1)}
           </td>
@@ -267,7 +267,7 @@ const Dashboard = () => {
             <tr>
               <td
                 colSpan={months.length + 3}
-                style={{ backgroundColor: '#002F6C', color: 'white' }}
+                style={{ backgroundColor: "#002F6C", color: "white" }}
               >
                 {clinic.clinicName}
               </td>
@@ -293,7 +293,7 @@ const Dashboard = () => {
               return (
                 <React.Fragment key={providerIndex}>
                   <tr>
-                    <td style={{ color: '#4C5C68', fontWeight: '600' }}>
+                    <td style={{ color: "#4C5C68", fontWeight: "600" }}>
                       {provider.provName}
                     </td>
 
@@ -307,17 +307,17 @@ const Dashboard = () => {
                         ? providerMonthData[metric.title]
                         : 0;
                       return (
-                        <td key={i} className='text-right'>
+                        <td key={i} className="text-right">
                           {formatNumber(value)}
                         </td>
                       );
                     })}
 
-                    <td className='text-right'>
+                    <td className="text-right">
                       {formatNumber(totalCollections)}
                     </td>
 
-                    <td className='text-right'>
+                    <td className="text-right">
                       {formatNumber(avgCollections)}
                     </td>
                   </tr>
@@ -331,60 +331,60 @@ const Dashboard = () => {
   };
 
   return (
-    <Container fluid className='mt-2'>
-      <div className='filter_dashboard_left_side d-flex align-items-center mb-2'>
-        <div className='mx-2'>
+    <Container fluid className="mt-2">
+      <div className="filter_dashboard_left_side d-flex align-items-center mb-2">
+        <div className="mx-2">
           <FilterDashboard />
         </div>
       </div>
-      <Card className='mt-3 p-3 rounded_md shadow-md'>
+      <Card className="mt-3 p-3 rounded_md shadow-md">
         <Row>
           <Col>
-            <div className='d-flex align-items-center justify-content-between'>
-              <div className='d-flex'>
-                <h6 className='text-secondary'>Doctors</h6>
+            <div className="d-flex align-items-center justify-content-between">
+              <div className="d-flex">
+                <h6 className="text-secondary">Doctors</h6>
               </div>
-              <div className='d-flex align-items-center gap-3'>
+              <div className="d-flex align-items-center gap-3">
                 {rowData.length > 0 ? (
                   <DownloadTableExcel
-                    filename='EnterpriseReport'
-                    sheet='ReportSheet'
+                    filename="EnterpriseReport"
+                    sheet="ReportSheet"
                     currentTableRef={tableRef.current}
                   >
                     <Button>
                       Export
-                      <FaFileDownload className='mx-1' />
+                      <FaFileDownload className="mx-1" />
                     </Button>
                   </DownloadTableExcel>
                 ) : null}
               </div>
             </div>
-            <div className='d-flex filter_doctor'>
-              <p className='filter_doctor_title'>Group by</p>
-              <div className='filter_doctor_btnContainer'>
+            <div className="d-flex filter_doctor">
+              <p className="filter_doctor_title">Group by</p>
+              <div className="filter_doctor_btnContainer">
                 <div
-                  onClick={() => changeGroupByName('Practice')}
+                  onClick={() => changeGroupByName("Practice")}
                   className={`filter_doctor_btnContainer_left ${
-                    groupBy === 'Practice' ? 'active' : ''
+                    groupBy === "Practice" ? "active" : ""
                   }`}
                 >
-                  <p className='m-0 p-0'>Practice</p>
+                  <p className="m-0 p-0">Practice</p>
                 </div>
                 <div
-                  onClick={() => changeGroupByName('KPI')}
+                  onClick={() => changeGroupByName("KPI")}
                   className={`filter_doctor_btnContainer_middle ${
-                    groupBy === 'KPI' ? 'active' : ''
+                    groupBy === "KPI" ? "active" : ""
                   }`}
                 >
-                  <p className='m-0 p-0'>KPI</p>
+                  <p className="m-0 p-0">KPI</p>
                 </div>
                 <div
-                  onClick={() => changeGroupByName('Provider')}
+                  onClick={() => changeGroupByName("Provider")}
                   className={`filter_doctor_btnContainer_right ${
-                    groupBy === 'Provider' ? 'active' : ''
+                    groupBy === "Provider" ? "active" : ""
                   }`}
                 >
-                  <p className='m-0 p-0'>Provider</p>
+                  <p className="m-0 p-0">Provider</p>
                 </div>
               </div>
             </div>
@@ -393,28 +393,28 @@ const Dashboard = () => {
         {isLoadingDocotrDashboard ? (
           <Skeleton
             count={12}
-            style={{ height: '3rem' }}
-            baseColor='#f7f7f7'
-            highlightColor='#D4D4D8'
-            width='100%'
+            style={{ height: "3rem" }}
+            baseColor="#f7f7f7"
+            highlightColor="#D4D4D8"
+            width="100%"
           />
         ) : (
           <div
             style={{
-              width: '100%',
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              overflowX: 'scroll',
+              width: "100%",
+              whiteSpace: "nowrap",
+              overflow: "hidden",
+              overflowX: "scroll",
             }}
           >
-            {groupBy === 'Practice' ? (
+            {groupBy === "Practice" ? (
               // Option 1: Render table for 'Practice'
-              <table className='table table-bordered mt-3' ref={tableRef}>
+              <table className="table table-bordered mt-3" ref={tableRef}>
                 <thead>{renderTableHeader()}</thead>
                 <tbody>
                   {rowData?.length === 0 ? (
                     <tr>
-                      <td colSpan={months.length + 3} className='text-center'>
+                      <td colSpan={months.length + 3} className="text-center">
                         No data present here
                       </td>
                     </tr>
@@ -423,14 +423,14 @@ const Dashboard = () => {
                   )}
                 </tbody>
               </table>
-            ) : groupBy === 'KPI' ? (
+            ) : groupBy === "KPI" ? (
               // Option 2: Render table for 'OtherCondition'
-              <table className='table table-bordered mt-3' ref={tableRef}>
+              <table className="table table-bordered mt-3" ref={tableRef}>
                 <thead>{renderTableHeader()}</thead>
                 <tbody>
                   {transformData?.length === 0 ? (
                     <tr>
-                      <td colSpan={months.length + 3} className='text-center'>
+                      <td colSpan={months.length + 3} className="text-center">
                         No data present here
                       </td>
                     </tr>
@@ -449,14 +449,14 @@ const Dashboard = () => {
                   */}
                 </tbody>
               </table>
-            ) : groupBy === 'Provider' ? (
+            ) : groupBy === "Provider" ? (
               // Option 3: Render table for 'ThirdOption'
-              <table className='table table-bordered mt-3' ref={tableRef}>
+              <table className="table table-bordered mt-3" ref={tableRef}>
                 <thead>{renderTableHeader()}</thead>
                 <tbody>
                   {rowData?.length === 0 ? (
                     <tr>
-                      <td colSpan={months.length + 3} className='text-center'>
+                      <td colSpan={months.length + 3} className="text-center">
                         No data present here
                       </td>
                     </tr>

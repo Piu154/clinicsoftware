@@ -195,26 +195,9 @@ const FilterDashboard = ({ onFilterChange, dateRange, setDateRange }) => {
           setLoading(false);
         });
     }
-    // }, 1000);
-    // return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [inputFields, userSelected, clinicId]);
 
-  const modifyDateFormat = (originalDate) => {
-    // Split the original date into an array
-    const dateArray = originalDate.split("-");
-
-    // Rearrange the array elements
-    const rearrangedArray = [dateArray[0], dateArray[2], dateArray[1]];
-
-    // Join the array elements with dashes
-    const modifiedDate = rearrangedArray.join("-");
-
-    return modifiedDate;
-  };
-
   const DatePikerChange = (date, dateString) => {
-    if (!setDateRange) return;
     const path = window.location.pathname;
 
     if (date === null) {
@@ -222,10 +205,9 @@ const FilterDashboard = ({ onFilterChange, dateRange, setDateRange }) => {
       setEndDate(moment(new Date()).format("YYYY-MM-DD"));
     } else {
       let [start, end] = date;
-
       if (path === "/dashboard/Enterprise-Dashboard") {
-        const maxEndDate = moment(start).add(1, "years"); // Maximum allowed end date
-        const minStartDate = moment(end).subtract(1, "years"); // Minimum allowed start date
+        const maxEndDate = moment(start).add(1, "years");
+        const minStartDate = moment(end).subtract(1, "years");
 
         if (
           moment(end).isAfter(maxEndDate) ||
@@ -239,57 +221,18 @@ const FilterDashboard = ({ onFilterChange, dateRange, setDateRange }) => {
           );
           return;
         }
+
+        setDateRange([start, end]);
       }
 
-      setStartDate(modifyDateFormat(moment(start).format(dateFormat)));
-      setEndDate(modifyDateFormat(moment(end).format(dateFormat)));
-      setDateRange([moment(start), moment(end)]);
+      setStartDate(moment(start).format("YYYY-MM-DD"));
+      setEndDate(moment(end).format("YYYY-MM-DD"));
       setDefaultDate([
         moment(start).tz("America/Menominee"),
         moment(end).tz("America/Menominee"),
       ]);
     }
   };
-
-  //   // console.log('dateString', dateString);
-  //   if (date === null) {
-  //     setStartDate(moment(new Date()).format('YYYY-MM-DD'));
-  //     setEndDate(moment(new Date()).format('YYYY-MM-DD'));
-  //   } else {
-  //     setStartDate(modifyDateFormat(dateString[0]));
-  //     setEndDate(modifyDateFormat(dateString[1]));
-  //   }
-  //   setDefaultDate([
-  //     moment(date[0]).tz('America/Menominee'),
-  //     moment(date[1]).tz('America/Menominee'),
-  //   ]);
-  // };
-
-  // const DatePikerChange = (date, dateString) => {
-  //   const path = window.location.pathname;
-
-  //   if (date === null) {
-  //     setStartDate(moment(new Date()).format('YYYY-MM-DD'));
-  //     setEndDate(moment(new Date()).format('YYYY-MM-DD'));
-  //   } else {
-  //     let [start, end] = date;
-
-  //     // Restrict date range to 1 year for Enterprise-Dashboard
-  //     if (path === '/dashboard/Enterprise-Dashboard') {
-  //       const maxEndDate = moment(start).add(MAX_DATE_RANGE, 'years');
-  //       if (moment(end).isAfter(maxEndDate)) {
-  //         end = maxEndDate; // Adjust end date to the maximum allowed
-  //       }
-  //     }
-
-  //     setStartDate(modifyDateFormat(moment(start).format(dateFormat)));
-  //     setEndDate(modifyDateFormat(moment(end).format(dateFormat)));
-  //     setDefaultDate([
-  //       moment(start).tz('America/Menominee'),
-  //       moment(end).tz('America/Menominee'),
-  //     ]);
-  //   }
-  // };
 
   const handleFilter = () => {
     if (onFilterChange) {
@@ -456,21 +399,6 @@ const FilterDashboard = ({ onFilterChange, dateRange, setDateRange }) => {
     }
   };
 
-  // const disabledDate = (current) => {
-  //   const path = window.location.pathname;
-
-  //   if (path === '/dashboard/Enterprise-Dashboard') {
-  //     const start = moment(startDate);
-  //     const end = moment(start).add(MAX_DATE_RANGE, 'years');
-
-  //     // const pastLimit = moment(start).subtract(MAX_DATE_RANGE, 'years');
-
-  //     return current.isAfter(end, 'day');
-  //   }
-
-  //   return false;
-  // };
-
   return (
     <>
       <div className="filter_dashboard d-flex align-items-center justify-content-between">
@@ -487,10 +415,6 @@ const FilterDashboard = ({ onFilterChange, dateRange, setDateRange }) => {
               }
               className="rounded"
               popupClassName="custom-range-picker"
-              // disabledDate={disabledDate}
-
-              // Pass the forceRender state to trigger re-render
-              // key={forceRender}
             />
             <Button
               className="ml-2 filter_button"

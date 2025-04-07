@@ -10,11 +10,15 @@ import FilterDashboard from "../dashboardHome/FilterDashboard";
 import { DownloadTableExcel } from "react-export-table-to-excel";
 import { FaFileDownload } from "react-icons/fa";
 import { useDispatch, useSelector } from "react-redux";
-import { fetchDataSync } from "../../../redux/dataSyncSlice/DataSyncSlice";
+import {
+  fetchDataSync,
+  fetchDataSyncPopup,
+} from "../../../redux/dataSyncSlice/DataSyncSlice";
 import Skeleton from "react-loading-skeleton";
 import moment from "moment";
 import { Select } from "antd";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
+import { toast } from "react-toastify";
 
 const DataSync = () => {
   const tableRef = useRef(null);
@@ -26,7 +30,11 @@ const DataSync = () => {
   };
   const { clinicId } = useContext(Context);
   const { clinics } = useSelector((state) => state.clinics);
+  const { dataSyncPopUpData, isLoadingDataSyncPopUp, dataSyncPopUpStatus } =
+    useSelector((state) => state.dataSyncSlices);
   const [selectedClinic, setSelectedClinic] = useState(clinicId);
+  const [isChecking, setIsChecking] = useState(false);
+  // console.log("dataSyncPopUpData", dataSyncPopUpData);
   const options = [
     {
       value: 0,
@@ -43,11 +51,67 @@ const DataSync = () => {
 
   useEffect(() => {
     dispatch(fetchDataSync());
+    // dispatch(fetchDataSyncPopup());
   }, []);
+  const handleStatusCheck = async () => {
+    setIsChecking(true); // show "Checking..." right away
+
+    try {
+      const result = await dispatch(fetchDataSyncPopup()).unwrap();
+      const data = result?.data;
+
+      if (!data || data.length === 0) {
+        toast.info("No status data found");
+        setIsChecking(false);
+        return;
+      }
+
+      const clinicsToCheck =
+        selectedClinic === 0
+          ? data
+          : data.filter((clinic) => clinic.id === selectedClinic);
+
+      // ✅ Immediately reset button as data has arrived
+      setIsChecking(false);
+
+      const formatStatus = (status) =>
+        status?.replace("Api Working", "e-Connector Working");
+
+      const showToast = (clinic, index = 0) => {
+        const formattedStatus = formatStatus(clinic.status);
+
+        setTimeout(() => {
+          if (clinic.isSucess) {
+            toast.success(formattedStatus, {
+              position: "top-right",
+              autoClose: 3000,
+            });
+          } else {
+            toast.error(formattedStatus, {
+              position: "top-right",
+              autoClose: 3000,
+            });
+          }
+        }, index * 1000);
+      };
+
+      if (selectedClinic === 0) {
+        clinicsToCheck.forEach((clinic, index) => showToast(clinic, index));
+      } else {
+        showToast(clinicsToCheck[0], 0);
+      }
+    } catch (error) {
+      console.error("Error fetching popup status", error);
+      toast.error("Failed to fetch status.");
+      setIsChecking(false); // fallback
+    }
+  };
+
   const [rowData, setRowData] = useState([]);
   const { dataSyncData, isLoadingDataSync } = useSelector(
     (state) => state.dataSyncSlices
   );
+  // console.log("dataSyncData",dataSyncData);
 
   useEffect(() => {
     if (dataSyncData && dataSyncData.length > 0) {
@@ -56,21 +120,6 @@ const DataSync = () => {
       setRowData([]);
     }
   }, [dataSyncData]);
-  // useEffect(() => {
-  //   const myInterval = setInterval(() => {
-  //     setTime(
-  //       moment(new Date())
-  //         .tz("America/Menominee")
-  //         .format("MM-DD-YYYY h:mm:ss A")
-  //     );
-  //   }, 1000);
-  //   return () => {
-  //     clearInterval(myInterval);
-  //   };
-  // }, []);
-  // console.log("time", time);
-
-  // console.log("dataSyncData", dataSyncData);
 
   const getApiHeaders = () => {
     const apiNames = new Set();
@@ -161,14 +210,14 @@ const DataSync = () => {
               </div>
               <div className="d-flex align-items-center gap-3">
                 {/* Clinic Selection Dropdown */}
-                {/* <div>
+                <div>
                   <Form.Group>
                     <Form.Label style={{ marginRight: "9px" }}>
                       Select Clinic
                     </Form.Label>
                     <Select
                       value={selectedClinic}
-                      style={{ width: "260px" }}
+                      style={{ width: "320px" }}
                       onChange={handleChange}
                       options={options}
                       dropdownClassName="custom-dropdown"
@@ -176,7 +225,15 @@ const DataSync = () => {
                       popupMatchSelectWidth={false}
                     />
                   </Form.Group>
-                </div> */}
+                </div>
+                <Button
+                  style={{ width: "auto" }}
+                  className="ne_btn ne_btn_primary"
+                  onClick={handleStatusCheck}
+                  disabled={isChecking}
+                >
+                  {isChecking ? "Checking..." : "Check e-Connector"}
+                </Button>
 
                 {/* Fixed space for Export Button */}
               </div>

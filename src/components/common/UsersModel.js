@@ -1,17 +1,17 @@
-import React, { useState } from 'react';
-import { Formik } from 'formik';
-import { Button, Col, Form, Modal, Row } from 'react-bootstrap';
-import { useDispatch, useSelector } from 'react-redux';
-import { toast } from 'react-toastify';
-import { singUp } from '../../redux/authSlice/AuthSlice';
-import { fetchUsers } from '../../redux/getUsers/getUsersSlice';
-import { initialValues, validationSchema } from '../models/registerModal';
-import { SelectTextInput, TextInput } from './inputField';
-import { fetchAllClinics } from '../../redux/clinicsSlice/ClinicsSlice';
-import { Select } from 'antd';
-import '../../styles/dashboard/_dashboard-home.scss';
+import React, { useState } from "react";
+import { Formik } from "formik";
+import { Button, Col, Form, Modal, Row } from "react-bootstrap";
+import { useDispatch, useSelector } from "react-redux";
+import { toast } from "react-toastify";
+import { singUp } from "../../redux/authSlice/AuthSlice";
+import { fetchUsers } from "../../redux/getUsers/getUsersSlice";
+import { initialValues, validationSchema } from "../models/registerModal";
+import { SelectTextInput, TextInput } from "./inputField";
+import { fetchAllClinics } from "../../redux/clinicsSlice/ClinicsSlice";
+import { Select } from "antd";
+import "../../styles/dashboard/_dashboard-home.scss";
 // import 'antd/dist/antd.css';
-import { useEffect } from 'react';
+import { useEffect } from "react";
 
 const { Option } = Select;
 // const roleList = [
@@ -20,8 +20,8 @@ const { Option } = Select;
 //   { id: 3, roleName: "User" },
 // ];
 const selectOptions = [
-  { value: true, title: 'Active' },
-  { value: false, title: 'Inactive' },
+  { value: true, title: "Active" },
+  { value: false, title: "Inactive" },
 ];
 const UsersModel = ({ show, setShow, modelData }) => {
   const dispatch = useDispatch();
@@ -37,7 +37,7 @@ const UsersModel = ({ show, setShow, modelData }) => {
 
   const { getAllClinics } = useSelector((state) => state.clinics);
   const { users } = useSelector((state) => state.usersList);
-  console.log('users', users);
+  // console.log('users', users);
 
   useEffect(() => {
     if (show) {
@@ -59,7 +59,7 @@ const UsersModel = ({ show, setShow, modelData }) => {
 
   const formatPhoneNumber = (phoneNumber) => {
     // Remove non-numeric characters from the phone number
-    const numericPhoneNumber = phoneNumber.replace(/\D/g, '');
+    const numericPhoneNumber = phoneNumber.replace(/\D/g, "");
 
     // Check if the phone number is not empty
     if (numericPhoneNumber.length > 0) {
@@ -77,7 +77,7 @@ const UsersModel = ({ show, setShow, modelData }) => {
       return formattedPhoneNumber;
     } else {
       // Return an empty string if the phone number is empty
-      return '';
+      return "";
     }
   };
 
@@ -101,16 +101,16 @@ const UsersModel = ({ show, setShow, modelData }) => {
         Active:
           (values.Active === true && true) ||
           (values.Active === false && false) ||
-          (values.Active === 'false' && false) ||
-          (values.Active === 'true' && true),
+          (values.Active === "false" && false) ||
+          (values.Active === "true" && true),
         email,
       })
     )
       .unwrap()
       .then(() => {
         resetForm();
-        toast.success('Successfully Registered', {
-          position: 'top-right',
+        toast.success("Successfully Registered", {
+          position: "top-right",
         });
         dispatch(fetchUsers());
         // setValue(undefined);
@@ -119,7 +119,7 @@ const UsersModel = ({ show, setShow, modelData }) => {
       })
       .catch(() => {
         toast.error(`IdentityUser exist with Email: ${email}`, {
-          position: 'top-right',
+          position: "top-right",
         });
       });
     // }
@@ -146,12 +146,12 @@ const UsersModel = ({ show, setShow, modelData }) => {
   return (
     <>
       <Modal
-        size='lg'
+        size="lg"
         show={show}
         onHide={handleClose}
-        className=''
+        className=""
         centered
-        aria-labelledby='contained-modal-title-vcenter'
+        aria-labelledby="contained-modal-title-vcenter"
       >
         <Modal.Header closeButton>
           <Modal.Title>Add User</Modal.Title>
@@ -171,14 +171,14 @@ const UsersModel = ({ show, setShow, modelData }) => {
               handleSubmit,
               isSubmitting,
             }) => (
-              <Form onSubmit={handleSubmit} autoComplete='off'>
-                <Row className='my-4'>
+              <Form onSubmit={handleSubmit} autoComplete="off">
+                <Row className="my-4">
                   <Col lg={6}>
                     <TextInput
-                      name='firstName'
-                      type='firstName'
-                      placeholder='First Name'
-                      display='First Name'
+                      name="firstName"
+                      type="firstName"
+                      placeholder="First Name"
+                      display="First Name"
                       onChange={handleChange}
                       onBlur={handleBlur}
                       value={values.firstName}
@@ -189,10 +189,10 @@ const UsersModel = ({ show, setShow, modelData }) => {
                   </Col>
                   <Col lg={6}>
                     <TextInput
-                      name='lastName'
-                      type='text'
-                      placeholder='Last Name'
-                      display='Last Name'
+                      name="lastName"
+                      type="text"
+                      placeholder="Last Name"
+                      display="Last Name"
                       onChange={handleChange}
                       onBlur={handleBlur}
                       value={values.lastName}
@@ -203,10 +203,10 @@ const UsersModel = ({ show, setShow, modelData }) => {
                   </Col>
                   <Col lg={6}>
                     <TextInput
-                      name='phoneNumber'
-                      type='phoneNumber'
-                      placeholder='Phone Number'
-                      display='Phone Number'
+                      name="phoneNumber"
+                      type="phoneNumber"
+                      placeholder="Phone Number"
+                      display="Phone Number"
                       onChange={handleChange}
                       onBlur={handleBlur}
                       value={formatPhoneNumber(values.phoneNumber)}
@@ -217,11 +217,11 @@ const UsersModel = ({ show, setShow, modelData }) => {
                   </Col>
                   <Col lg={6}>
                     <TextInput
-                      name='email'
-                      type='email'
-                      autoComplete='new-email'
-                      placeholder='Email'
-                      display='Email'
+                      name="email"
+                      type="email"
+                      autoComplete="new-email"
+                      placeholder="Email"
+                      display="Email"
                       onChange={handleChange}
                       onBlur={handleBlur}
                       value={values.email}
@@ -232,12 +232,12 @@ const UsersModel = ({ show, setShow, modelData }) => {
                   </Col>
                   <Col lg={6}>
                     <TextInput
-                      view='password'
-                      name='password'
-                      type='password'
-                      autoComplete='new-password'
-                      placeholder='Password'
-                      display='Password'
+                      view="password"
+                      name="password"
+                      type="password"
+                      autoComplete="new-password"
+                      placeholder="Password"
+                      display="Password"
                       onChange={handleChange}
                       onBlur={handleBlur}
                       value={values.password}
@@ -248,10 +248,10 @@ const UsersModel = ({ show, setShow, modelData }) => {
                   </Col>
                   <Col lg={6}>
                     <TextInput
-                      name='confirmPassword'
-                      type='password'
-                      placeholder='Confirm Password'
-                      display='Confirm Password'
+                      name="confirmPassword"
+                      type="password"
+                      placeholder="Confirm Password"
+                      display="Confirm Password"
                       onChange={handleChange}
                       onBlur={handleBlur}
                       value={values.confirmPassword}
@@ -262,11 +262,11 @@ const UsersModel = ({ show, setShow, modelData }) => {
                   </Col>
                   <Col lg={6}>
                     <Form.Label>
-                      Role <span className='text-danger'>*</span>
+                      Role <span className="text-danger">*</span>
                     </Form.Label>
                     <Form.Select
-                      id='Role'
-                      name='Role'
+                      id="Role"
+                      name="Role"
                       onChange={handleChange}
                       onBlur={handleBlur}
                       touched={touched.Role}
@@ -275,10 +275,10 @@ const UsersModel = ({ show, setShow, modelData }) => {
                       isInvalid={touched.Role && !!errors.Role}
                       isValid={touched.Role && !errors.Role}
                     >
-                      <option value=''>Select Role</option>
+                      <option value="">Select Role</option>
                       {roleList?.map((items, index) => (
                         <option
-                          className='selectOptions'
+                          className="selectOptions"
                           key={index}
                           value={items.id}
                         >
@@ -289,10 +289,10 @@ const UsersModel = ({ show, setShow, modelData }) => {
                   </Col>
                   <Col lg={6}>
                     <SelectTextInput
-                      name='Active'
+                      name="Active"
                       // type="number"
-                      placeholder='Active'
-                      display='Active'
+                      placeholder="Active"
+                      display="Active"
                       onChange={handleChange}
                       onBlur={handleBlur}
                       value={values.Active}
@@ -302,24 +302,24 @@ const UsersModel = ({ show, setShow, modelData }) => {
                       required
                     />
                   </Col>
-                  <Col lg={6} id='userLocation'>
+                  <Col lg={6} id="userLocation">
                     <Form.Label>
-                      Location <span className='text-danger'>*</span>
+                      Location <span className="text-danger">*</span>
                     </Form.Label>
                     <Select
-                      mode='multiple'
+                      mode="multiple"
                       style={{
-                        width: '100%',
+                        width: "100%",
                         borderRadius: 0,
                       }}
-                      placeholder='select Location'
+                      placeholder="select Location"
                       // defaultValue={['china']}
                       onChange={onChange}
-                      optionLabelProp='label'
+                      optionLabelProp="label"
                     >
                       {getAllClinics?.map((item, id) => (
                         <Option
-                          className='selectOptions'
+                          className="selectOptions"
                           value={item.clinicName}
                           key={id}
                           label={item.clinicName}
@@ -333,7 +333,7 @@ const UsersModel = ({ show, setShow, modelData }) => {
                     </Select>
                   </Col>
                 </Row>
-                <Row className='justify-content-center mt-2'>
+                <Row className="justify-content-center mt-2">
                   <Col lg={6}>
                     <Button
                       onClick={(e) => {
@@ -341,10 +341,10 @@ const UsersModel = ({ show, setShow, modelData }) => {
                           e.preventDefault();
                         }
                       }}
-                      type='submit'
-                      className='ne_btn w-100 ne_btn_primary d-flex justify-content-center align-items-center'
+                      type="submit"
+                      className="ne_btn w-100 ne_btn_primary d-flex justify-content-center align-items-center"
                     >
-                      {isFetching ? 'Register...' : 'Register'}
+                      {isFetching ? "Register..." : "Register"}
                     </Button>
                   </Col>
                 </Row>

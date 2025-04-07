@@ -19,7 +19,7 @@ export const fetchDataSync = createAsyncThunk(
     //https://api.dentalbookingonline.com/api/clinic/getcronjobinfo
     try {
       const { data } = await axiosInstance.get(`/api/clinic/getcronjobinfo`);
-      console.log("data", data);
+      // console.log("data", data);
       return data;
     } catch (error) {
       return rejectWithValue("data Not Found");
@@ -33,7 +33,7 @@ export const fetchDataSyncPopup = createAsyncThunk(
     //https://api.dentalbookingonline.com/api/clinic/checkApiStatus
     try {
       const { data } = await axiosInstance.get(`/api/clinic/checkApiStatus`);
-      console.log("data", data);
+      // console.log("data", data);
       return data;
     } catch (error) {
       return rejectWithValue("data Not Found");
@@ -48,7 +48,7 @@ const dataSyncSlice = createSlice({
   extraReducers: (builder) => {
     builder
       .addCase(fetchDataSync.fulfilled, (state, { payload }) => {
-        console.log("payload", payload);
+        // console.log("payload", payload);
 
         state.dataSyncData = payload;
 
@@ -69,7 +69,7 @@ const dataSyncSlice = createSlice({
         state.dataSyncStatus = "Rejected";
       })
       .addCase(fetchDataSyncPopup.fulfilled, (state, { payload }) => {
-        console.log("popup payload", payload);
+        // console.log("popup payload", payload);
         state.dataSyncPopUpData = payload;
         state.isLoadingDataSyncPopUp = false;
         state.dataSyncPopUpStatus = "Success";
