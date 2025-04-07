@@ -133,7 +133,7 @@ const DataSync = () => {
 
   const apiHeaders = getApiHeaders();
 
-  // console.log('apiHeaders', apiHeaders);
+  console.log("apiHeaders", apiHeaders);
   const renderTableHeader = () => {
     return (
       <thead>

@@ -661,12 +661,14 @@ const Dashboard = () => {
           <Form.Group className="mx-3">
             <Select
               style={{ width: 185, marginBottom: "6px" }}
-              value={selectedValue}
+              value={selectedValue === "Custom" ? null : selectedValue}
               onChange={hanleDateChange}
+              placeholder={
+                selectedValue === "Custom" ? "Custom" : "Select Date Range"
+              }
+
               // dropdownStyle={{ maxHeight: 800 }}
             >
-              <Option value="Custom">Custom</Option>
-
               <Option value="Today">Today</Option>
               <Option value="Yesterday">Yesterday</Option>
               <Option value="Month-to-Date">Month-to-Date</Option>
