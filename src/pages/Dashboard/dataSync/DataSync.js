@@ -35,6 +35,7 @@ const DataSync = () => {
   const [selectedClinic, setSelectedClinic] = useState(clinicId);
   const [isChecking, setIsChecking] = useState(false);
   // console.log("dataSyncPopUpData", dataSyncPopUpData);
+  // console.log("selectedClinic", selectedClinic);
   const options = [
     {
       value: 0,
@@ -57,7 +58,9 @@ const DataSync = () => {
     setIsChecking(true); // show "Checking..." right away
 
     try {
-      const result = await dispatch(fetchDataSyncPopup()).unwrap();
+      const result = await dispatch(
+        fetchDataSyncPopup(selectedClinic)
+      ).unwrap();
       const data = result?.data;
 
       if (!data || data.length === 0) {
@@ -102,7 +105,7 @@ const DataSync = () => {
       }
     } catch (error) {
       console.error("Error fetching popup status", error);
-      toast.error("Failed to fetch status.");
+      // toast.error("Failed to fetch status.");
       setIsChecking(false); // fallback
     }
   };

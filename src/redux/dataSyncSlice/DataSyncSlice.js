@@ -29,10 +29,13 @@ export const fetchDataSync = createAsyncThunk(
 
 export const fetchDataSyncPopup = createAsyncThunk(
   "dataSyncPopup/dataSyncdataSyncPopupData",
-  async (params, { rejectWithValue }) => {
+  async (clinicid, { rejectWithValue }) => {
+    // console.log("clinicid", clinicid);
     //https://api.dentalbookingonline.com/api/clinic/checkApiStatus
     try {
-      const { data } = await axiosInstance.get(`/api/clinic/checkApiStatus`);
+      const { data } = await axiosInstance.get(
+        `/api/clinic/checkApiStatus/${clinicid}`
+      );
       // console.log("data", data);
       return data;
     } catch (error) {
