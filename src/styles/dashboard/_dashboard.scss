@@ -201,10 +201,10 @@
   flex-wrap: wrap; 
   
 
-  @media (max-width: 768px) { 
+  @media (max-width: 412px) { 
     flex-wrap: nowrap; 
     .ant-picker {
-      margin-left: -8px !important;
+      margin-left: -10px !important;
       width: 220px !important; // Reduce RangePicker size on mobile
     }
     // gap: 2px; 

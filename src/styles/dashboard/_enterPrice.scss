@@ -81,3 +81,20 @@
   background-color:  #22c55e; // Green for GL
 }
 
+@media (max-width: 412px) {
+  .date-select-group {
+    margin-left: -0.5rem !important;
+    margin-bottom: 3px !important;
+    margin-right: 0.5rem !important;
+  }
+}
+
+@media (max-width: 412px) {
+  .date-range-select {
+    width: 118px !important;
+  }
+}
+
+.date-select-group{
+  margin-top: -6px !important;
+}

@@ -658,7 +658,7 @@ const Dashboard = () => {
     <Container fluid className="mt-2 overflow-x-auto container-fluid">
       <div className="px-1 py-2 mt-2  rounded  position-relative">
         <div className="m-2 d-flex align-items-center">
-          <Form.Group className="mx-3">
+          <Form.Group className="mx-3 date-select-group">
             <Select
               style={{ width: 185, marginBottom: "6px" }}
               value={selectedValue === "Custom" ? null : selectedValue}
@@ -666,7 +666,7 @@ const Dashboard = () => {
               placeholder={
                 selectedValue === "Custom" ? "Custom" : "Select Date Range"
               }
-
+              className="date-range-select"
               // dropdownStyle={{ maxHeight: 800 }}
             >
               <Option value="Today">Today</Option>

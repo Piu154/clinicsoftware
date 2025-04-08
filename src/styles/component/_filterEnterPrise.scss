@@ -4,24 +4,27 @@
 .filter_popover .ant-select-selection-placeholder {
   margin-left: 1.5px;
 }
-@media (max-width: 768px) {
+@media (max-width: 412px) {
   .filter_button {
     display: none;
   }
   .filter_icon {
     display: inline-block !important;
     cursor: pointer;
+    size:20 !important;
+    margin-left: -0px !important;
+    margin-right: -12px !important;
   }
 }
 
 
 .filter_popover_tag .ant-select-selector {
-  height: 40px; // Set a fixed height
-  border-radius: 0px; // Makes it a rectangle
-  border: 1px solid #ccc; // Optional: Add a border for better visibility
+  height: 40px; 
+  border-radius: 0px; 
+  border: 1px solid #ccc; 
   display: flex;
   align-items: center;
-  padding: 5px; // Adjust padding for better text alignment
+  padding: 5px; 
 }
 
 .filter_popover_tag .ant-select-selection-placeholder {
