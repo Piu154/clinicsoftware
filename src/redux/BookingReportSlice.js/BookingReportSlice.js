@@ -1,21 +1,21 @@
-import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
-import axiosInstance from '../../helper/axiosInstance/axiosInstance';
+import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import axiosInstance from "../../helper/axiosInstance/axiosInstance";
 
 const initialState = {
   bookingReportData: [],
   isLoadingbookingReportData: false,
   isError: null,
-  status: '',
+  status: "",
 
   ///////////
   totalBookingReportData: [],
   isLoadingtotalBookingReportData: false,
   isErrortotalBookingReportData: null,
-  totalBookingReportDatastatus: '',
+  totalBookingReportDatastatus: "",
 };
 
 export const fetchBookingReport = createAsyncThunk(
-  'bookingReport/bookingeportList',
+  "bookingReport/bookingeportList",
   async (params, { rejectWithValue }) => {
     // console.log('params-------- :>> ', params);
     try {
@@ -26,13 +26,13 @@ export const fetchBookingReport = createAsyncThunk(
 
       return data;
     } catch (error) {
-      return rejectWithValue('Data Not Found');
+      return rejectWithValue("Data Not Found");
     }
   }
 );
 
 export const fetchTotalBookiReportData = createAsyncThunk(
-  'totalBookingReportData/totalBookingReportDataList',
+  "totalBookingReportData/totalBookingReportDataList",
   async (params, { rejectWithValue }) => {
     try {
       const { data } = await axiosInstance.get(
@@ -42,13 +42,13 @@ export const fetchTotalBookiReportData = createAsyncThunk(
 
       return data;
     } catch (error) {
-      return rejectWithValue('Data Not Found');
+      return rejectWithValue("Data Not Found");
     }
   }
 );
 
 const bookingReportSlice = createSlice({
-  name: 'bookingeportList',
+  name: "bookingeportList",
   initialState,
   extraReducers: {
     [fetchBookingReport.fulfilled]: (state, { payload }) => {
@@ -58,19 +58,19 @@ const bookingReportSlice = createSlice({
         state.bookingReportData = [];
       }
       state.isLoadingbookingReportData = false;
-      state.status = 'Success';
+      state.status = "Success";
       state.isError = null;
     },
     [fetchBookingReport.pending]: (state, { payload }) => {
       state.isLoadingbookingReportData = true;
-      state.status = '';
+      state.status = "";
       state.isError = null;
       state.bookingReportData = [];
     },
     [fetchBookingReport.rejected]: (state, { payload }) => {
       state.isLoadingbookingReportData = false;
       state.isError = payload;
-      state.status = 'Rejected';
+      state.status = "Rejected";
       state.bookingReportData = [];
     },
     [fetchTotalBookiReportData.fulfilled]: (state, { payload }) => {
@@ -80,19 +80,19 @@ const bookingReportSlice = createSlice({
         state.totalBookingReportData = [];
       }
       state.isLoadingtotalBookingReportData = false;
-      state.totalBookingReportDatastatus = 'Success';
+      state.totalBookingReportDatastatus = "Success";
       state.isErrortotalBookingReportData = null;
     },
     [fetchTotalBookiReportData.pending]: (state, { payload }) => {
       state.isLoadingtotalBookingReportData = true;
-      state.totalBookingReportDatastatus = '';
+      state.totalBookingReportDatastatus = "";
       state.isErrortotalBookingReportData = null;
       state.totalBookingReportData = [];
     },
     [fetchTotalBookiReportData.rejected]: (state, { payload }) => {
       state.isLoadingtotalBookingReportData = false;
       state.isErrortotalBookingReportData = payload;
-      state.totalBookingReportDatastatus = 'Rejected';
+      state.totalBookingReportDatastatus = "Rejected";
       state.totalBookingReportData = [];
     },
   },
