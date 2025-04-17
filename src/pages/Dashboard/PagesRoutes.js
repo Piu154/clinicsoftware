@@ -63,6 +63,7 @@ const Payments = lazyWithRetry(() =>
 const AdminReport = lazyWithRetry(() =>
   import(/* webpackPrefetch: true */ "./Payments/AdminReport")
 );
+const PlReport = lazyWithRetry(() => import("./Payments/MonthlyPlReport"));
 const EmployeeAdminReport = lazyWithRetry(() =>
   import(/* webpackPrefetch: true */ "./Payments/EmployeeProdVal")
 );
@@ -879,6 +880,21 @@ const PagesRoutes = () => {
               }
             >
               <ProductionLeaderBoard />
+            </Suspense>
+          }
+        />
+        <Route
+          exact
+          path="/P-L-Report"
+          element={
+            <Suspense
+              fallback={
+                <div>
+                  <Loader />
+                </div>
+              }
+            >
+              <PlReport />
             </Suspense>
           }
         />

@@ -509,6 +509,14 @@ const Sidebar = ({ toggle, setToggle }) => {
               role: pageVisibility.prodLeaderBoard,
             },
             {
+              display: "P&L Report",
+              link: "P-L-Report",
+              target: "_self",
+              role: true,
+              disable: false,
+              // role: pageVisibility.prodLeaderBoard,
+            },
+            {
               display: "Booking Report",
               link: "Booking-Report",
               target: "_self",
