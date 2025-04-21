@@ -34,8 +34,7 @@ const DataSync = () => {
     useSelector((state) => state.dataSyncSlices);
   const [selectedClinic, setSelectedClinic] = useState(clinicId);
   const [isChecking, setIsChecking] = useState(false);
-  // console.log("dataSyncPopUpData", dataSyncPopUpData);
-  // console.log("selectedClinic", selectedClinic);
+
   const options = [
     {
       value: 0,
@@ -52,7 +51,6 @@ const DataSync = () => {
 
   useEffect(() => {
     dispatch(fetchDataSync());
-    // dispatch(fetchDataSyncPopup());
   }, []);
   const handleStatusCheck = async () => {
     setIsChecking(true); // show "Checking..." right away
@@ -74,7 +72,6 @@ const DataSync = () => {
           ? data
           : data.filter((clinic) => clinic.id === selectedClinic);
 
-      // ✅ Immediately reset button as data has arrived
       setIsChecking(false);
 
       const formatStatus = (status) =>
@@ -105,7 +102,7 @@ const DataSync = () => {
       }
     } catch (error) {
       console.error("Error fetching popup status", error);
-      // toast.error("Failed to fetch status.");
+
       setIsChecking(false); // fallback
     }
   };
@@ -114,7 +111,6 @@ const DataSync = () => {
   const { dataSyncData, isLoadingDataSync } = useSelector(
     (state) => state.dataSyncSlices
   );
-  // console.log("dataSyncData",dataSyncData);
 
   useEffect(() => {
     if (dataSyncData && dataSyncData.length > 0) {
@@ -136,7 +132,6 @@ const DataSync = () => {
 
   const apiHeaders = getApiHeaders();
 
-  // console.log("apiHeaders", apiHeaders);
   const renderTableHeader = () => {
     return (
       <thead>
@@ -203,56 +198,49 @@ const DataSync = () => {
   };
 
   return (
-    <Container fluid className="mt-2 container-fluid">
-      <Card className="mt-3 p-3 rounded_md shadow-md enterprise_card">
+    <Container fluid className="mt-2 custom-mobile-margin container-fluid">
+      <Card className="mt-3  p-3 rounded_md shadow-md enterprise_card">
         <Row>
           <Col>
-            <div className="d-flex align-items-center justify-content-between">
-              <div className="d-flex">
-                <h6 className="text-secondary">Data Sync</h6>
-              </div>
-              <div className="d-flex align-items-center gap-3">
-                {/* Clinic Selection Dropdown */}
-                <div>
-                  <Form.Group>
-                    <Form.Label style={{ marginRight: "9px" }}>
-                      Select Clinic
-                    </Form.Label>
-                    <Select
-                      value={selectedClinic}
-                      style={{ width: "320px" }}
-                      onChange={handleChange}
-                      options={options}
-                      dropdownClassName="custom-dropdown"
-                      dropdownStyle={{ width: "210px" }}
-                      popupMatchSelectWidth={false}
-                    />
-                  </Form.Group>
-                </div>
-                <Button
-                  style={{ width: "auto" }}
-                  className="ne_btn ne_btn_primary"
-                  onClick={handleStatusCheck}
-                  disabled={isChecking}
-                >
-                  {isChecking ? "Checking..." : "Check e-Connector"}
-                </Button>
+            <div className="d-flex flex-column flex-md-row gap-2 gap-md-0 align-items-start align-items-md-center justify-content-md-between w-100">
+              <h6 className="text-secondary mb-2 mb-md-0">Data Sync</h6>
 
-                {/* Fixed space for Export Button */}
-              </div>
-              <div className="d-flex align-items-center gap-3">
-                {true > 0 ? (
+              <div className="d-flex flex-column flex-sm-row align-items-start align-items-sm-center gap-2">
+                <Form.Group className="mb-2 mb-sm-0">
+                  <Form.Label>Select Clinic</Form.Label>
+                  <Select
+                    value={selectedClinic}
+                    style={{
+                      width: "320px",
+                      marginLeft: "10px",
+                    }}
+                    onChange={handleChange}
+                    options={options}
+                    dropdownClassName="custom-dropdown"
+                    dropdownStyle={{ width: "210px" }}
+                    popupMatchSelectWidth={false}
+                  />
+                </Form.Group>
+
+                <div className="d-flex flex-sm-row gap-2">
+                  <Button
+                    className="ne_btn ne_btn_primary responsive-check-btn"
+                    onClick={handleStatusCheck}
+                    disabled={isChecking}
+                  >
+                    {isChecking ? "Checking..." : "Check e-Connector"}
+                  </Button>
+
                   <DownloadTableExcel
                     filename="DataSync"
                     sheet="ReportSheet"
                     currentTableRef={tableRef.current}
                   >
-                    <Button>
-                      Export
-                      <FaFileDownload className="mx-1" />
+                    <Button className="export-btn">
+                      Export <FaFileDownload className="mx-1" />
                     </Button>
                   </DownloadTableExcel>
-                ) : null}
+                </div>
               </div>
             </div>
           </Col>

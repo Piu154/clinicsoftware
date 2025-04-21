@@ -4,20 +4,20 @@ import React, {
   useEffect,
   useRef,
   useState,
-} from 'react';
-import 'ag-grid-community/styles/ag-grid.css';
-import 'ag-grid-community/styles/ag-theme-alpine.css';
-import { AgGridReact } from 'ag-grid-react';
-import moment from 'moment';
-import { useSelector } from 'react-redux';
-import Skeleton from 'react-loading-skeleton';
-import { Tooltip } from 'antd';
-import { useNavigate } from 'react-router-dom';
-import { BsCashCoin } from 'react-icons/bs';
-import FilterDashboard from '../dashboardHome/FilterDashboard';
-import { FaFileDownload } from 'react-icons/fa';
-import { Button } from 'react-bootstrap';
-import { Context } from '../../../components/common/AppCentralisedDataStore';
+} from "react";
+import "ag-grid-community/styles/ag-grid.css";
+import "ag-grid-community/styles/ag-theme-alpine.css";
+import { AgGridReact } from "ag-grid-react";
+import moment from "moment";
+import { useSelector } from "react-redux";
+import Skeleton from "react-loading-skeleton";
+import { Tooltip } from "antd";
+import { useNavigate } from "react-router-dom";
+import { BsCashCoin } from "react-icons/bs";
+import FilterDashboard from "../dashboardHome/FilterDashboard";
+import { FaFileDownload } from "react-icons/fa";
+import { Button } from "react-bootstrap";
+import { Context } from "../../../components/common/AppCentralisedDataStore";
 
 const Payments = () => {
   const navigation = useNavigate();
@@ -35,13 +35,13 @@ const Payments = () => {
 
   const getPaymentDetailsView = () => {
     const matchPaymentDetailsUrl = authData.includes(
-      '/dashboard/paymentsdetails'
+      "/dashboard/paymentsdetails"
     );
     setAccessPaymentDetails(matchPaymentDetailsUrl);
   };
 
   const PaymentDetailsView = (params) => {
-    navigation('/dashboard/payments/payments-Details', { state: params.data });
+    navigation("/dashboard/payments/payments-Details", { state: params.data });
   };
 
   useEffect(() => {
@@ -61,39 +61,39 @@ const Payments = () => {
 
   const [columnDefs] = useState([
     {
-      headerName: 'Clinic Name',
-      field: 'clinicName',
+      headerName: "Clinic Name",
+      field: "clinicName",
       width: 600,
       minWidth: 560,
       cellRenderer: function (params) {
-        return <p className='ag_grid_cap '>{params.value}</p>;
+        return <p className="ag_grid_cap ">{params.value}</p>;
       },
     },
     {
-      headerName: 'Date',
-      field: 'date',
+      headerName: "Date",
+      field: "date",
       width: 160,
       minWidth: 120,
       cellRenderer: function (params) {
         return (
-          <p className=' '>
+          <p className=" ">
             {/* {params.value} */}
-            {moment(params.value).format('MM-DD-YYYY') || '...'}
+            {moment(params.value).format("MM-DD-YYYY") || "..."}
           </p>
         );
       },
     },
     {
-      headerName: 'Collection Amount',
-      field: 'amount',
-      width: 120,
-      minWidth: 90,
+      headerName: "Collection Amount",
+      field: "amount",
+      width: window.innerWidth < 768 ? 180 : 120,
+      minWidth: window.innerWidth < 768 ? 180 : 90,
       cellRenderer: function (params) {
         return (
-          <p className='  '>
-            {Number(params.value)?.toLocaleString('en-US', {
-              style: 'currency',
-              currency: 'USD',
+          <p className="  ">
+            {Number(params.value)?.toLocaleString("en-US", {
+              style: "currency",
+              currency: "USD",
             })}
           </p>
         );
@@ -103,23 +103,23 @@ const Payments = () => {
       // },
     },
     {
-      headerName: 'Actions',
+      headerName: "Actions",
       width: 120,
       maxWidth: 290,
       filter: false,
       cellRenderer: function (params) {
         return (
-          <div className='d-flex justify-content-end mt-2 actions_ag_grid'>
+          <div className="d-flex justify-content-end mt-2 actions_ag_grid">
             {params.data.accessPaymentsDetails && (
-              <Tooltip placement='right' title='Payment Details'>
+              <Tooltip placement="right" title="Payment Details">
                 <BsCashCoin
-                  className='mx-2 edit_btn'
+                  className="mx-2 edit_btn"
                   onClick={() => {
                     PaymentDetailsView(params);
                   }}
                   style={{
-                    fontSize: '1.4rem',
-                    cursor: 'pointer',
+                    fontSize: "1.4rem",
+                    cursor: "pointer",
                   }}
                 />
               </Tooltip>
@@ -155,32 +155,32 @@ const Payments = () => {
 
   return (
     <>
-      <div className='d-flex justify-content-between align-items-center  mb-2'>
+      <div className="d-flex justify-content-between align-items-center  mb-2">
         <FilterDashboard />
         {rowData && rowData.length > 0 && (
           <Button
             onClick={onBtnExport}
-            className='d-flex exportBtn align-items-center'
+            className="d-flex exportBtn align-items-center"
           >
             Export
-            <FaFileDownload className='mx-1' />
+            <FaFileDownload className="mx-1" />
           </Button>
         )}
       </div>
       {isLoading ? (
-        <div className='mt-2' style={{ height: '80vh', width: '100%' }}>
+        <div className="mt-2" style={{ height: "80vh", width: "100%" }}>
           <Skeleton
             count={15}
-            style={{ height: '3rem' }}
-            baseColor='#f7f7f7'
-            highlightColor='#D4D4D8'
-            width='100%'
+            style={{ height: "3rem" }}
+            baseColor="#f7f7f7"
+            highlightColor="#D4D4D8"
+            width="100%"
           />
         </div>
       ) : (
         <div
-          className='ag-theme-alpine mt-1'
-          style={{ height: '100vh', width: '100%' }}
+          className="ag-theme-alpine mt-1"
+          style={{ height: "100vh", width: "100%" }}
         >
           <AgGridReact
             ref={gridRef}
@@ -188,7 +188,7 @@ const Payments = () => {
             columnDefs={columnDefs}
             // defaultColDef={paymentDefaultColDef}
             animateRows={true}
-            rowSelection='multiple'
+            rowSelection="multiple"
             enableBrowserTooltips={true}
             pagination={true}
             paginationPageSize={50}

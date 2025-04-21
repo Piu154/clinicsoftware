@@ -513,7 +513,7 @@ const Sidebar = ({ toggle, setToggle }) => {
               link: "P-L-Report",
               target: "_self",
               role: true,
-              disable: false,
+              disable: true,
               // role: pageVisibility.prodLeaderBoard,
             },
             {

@@ -4,24 +4,29 @@ import React, {
   useState,
   useRef,
   useCallback,
-} from 'react';
-import FilterDashboard from '../dashboardHome/FilterDashboard';
-import Grid from '../../../components/common/ModalGrid';
-import { useDispatch, useSelector } from 'react-redux';
-import { fetchProducionLeaderBoard } from '../../../redux/ProductiomLeaderBoardSlice.js/ProductionLeaderBoardSlice';
-import { Context } from '../../../components/common/AppCentralisedDataStore';
-import moment from 'moment';
-import { Button, Container, Form } from 'react-bootstrap';
-import { FaFileDownload } from 'react-icons/fa';
-import { Select } from 'antd';
+} from "react";
+import FilterDashboard from "../dashboardHome/FilterDashboard";
+import Grid from "../../../components/common/ModalGrid";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchProducionLeaderBoard } from "../../../redux/ProductiomLeaderBoardSlice.js/ProductionLeaderBoardSlice";
+import { Context } from "../../../components/common/AppCentralisedDataStore";
+import moment from "moment";
+import { Button, Container, Form } from "react-bootstrap";
+import { FaFileDownload } from "react-icons/fa";
+import { Select } from "antd";
 
 const ProductionLeaderBoard = () => {
   const gridRef = useRef();
   const dispatch = useDispatch();
   const [rowData, setRowData] = useState();
-  const { inputFields, startDate, endDate, setDefaultDate, clinicId,
-    setClinicId } =
-    useContext(Context);
+  const {
+    inputFields,
+    startDate,
+    endDate,
+    setDefaultDate,
+    clinicId,
+    setClinicId,
+  } = useContext(Context);
   const { productionLeaderData, isLoadingProductionDataData } = useSelector(
     (state) => state.productionLeaderBoardSlices
   );
@@ -29,10 +34,10 @@ const ProductionLeaderBoard = () => {
   // console.log('clinics :>> ', clinics);
 
   useEffect(() => {
-    if (window.location.pathname === '/dashboard/Production-Leaderboard') {
+    if (window.location.pathname === "/dashboard/Production-Leaderboard") {
       // console.log('api1---------------');
-      const start = moment().subtract(7, 'days').tz('America/Menominee');
-      const end = moment().tz('America/Menominee');
+      const start = moment().subtract(7, "days").tz("America/Menominee");
+      const end = moment().tz("America/Menominee");
 
       setDefaultDate([start, end]);
 
@@ -40,8 +45,8 @@ const ProductionLeaderBoard = () => {
       dispatch(
         fetchProducionLeaderBoard({
           inputFields,
-          startDate: start.format('YYYY-MM-DD'),
-          endDate: end.format('YYYY-MM-DD'),
+          startDate: start.format("YYYY-MM-DD"),
+          endDate: end.format("YYYY-MM-DD"),
         })
       );
     }
@@ -51,52 +56,51 @@ const ProductionLeaderBoard = () => {
   //   dispatch(fetchProducionLeaderBoard({ inputFields, startDate, endDate }));
   // }, [inputFields, startDate, endDate]);
 
-
   const columnDefs = [
     {
-      headerName: 'Provider Name',
-      field: 'providerName',
+      headerName: "Provider Name",
+      field: "providerName",
       floatingFilter: true,
-      width: 300,
-      minWidth: 250,
+      width: window.innerWidth < 768 ? 340 : 300,
+      minWidth: window.innerWidth < 768 ? 340 : 250,
       cellRenderer: function (params) {
-        return <p className='ag_grid_caps cursors head_td '>{params.value}</p>;
+        return <p className="ag_grid_caps cursors head_td ">{params.value}</p>;
       },
     },
     {
-      headerName: 'Total Production',
-      field: 'total',
-      width: 100,
-      minWidth: 120,
+      headerName: "Total Production",
+      field: "total",
+      width: window.innerWidth < 768 ? 150 : 100,
+      minWidth: window.innerWidth < 768 ? 150 : 120,
       cellRenderer: function (params) {
         return (
-          <p className='  '>
-            {params.value?.toLocaleString('en-US', {
-              style: 'currency',
-              currency: 'USD',
+          <p className="  ">
+            {params.value?.toLocaleString("en-US", {
+              style: "currency",
+              currency: "USD",
             })}
           </p>
         );
       },
     },
     {
-      headerName: 'Clinic Name',
-      field: 'clinicName',
+      headerName: "Clinic Name",
+      field: "clinicName",
       floatingFilter: true,
-      width: 300,
-      minWidth: 250,
+      width: window.innerWidth < 768 ? 380 : 300,
+      minWidth: window.innerWidth < 768 ? 380 : 250,
       cellRenderer: function (params) {
-        return <p className='ag_grid_caps cursors head_td '>{params.value}</p>;
+        return <p className="ag_grid_caps cursors head_td ">{params.value}</p>;
       },
     },
   ];
   const options = [
-    { value: 0, label: 'All Clinics' },
-    ...(clinics?.map((el) => ({
+    { value: 0, label: "All Clinics" },
+    ...clinics?.map((el) => ({
       value: el?.id,
-      label: el?.clinicName
-    })))
-  ]
+      label: el?.clinicName,
+    })),
+  ];
 
   const defaultColDef = {
     filter: true,
@@ -114,23 +118,24 @@ const ProductionLeaderBoard = () => {
   };
   const onBtnExport = useCallback(() => {
     const params = {
-      fileName: 'ProductionLeaderbordReport.csv',
+      fileName: "ProductionLeaderbordReport.csv",
     };
     gridRef.current.api.exportDataAsCsv(params);
   }, []);
 
   const handleChange = (value) => {
-    console.log('productionLeaderData', productionLeaderData)
+    console.log("productionLeaderData", productionLeaderData);
     setClinicId(value);
     if (value == 0) {
       setRowData(productionLeaderData);
     } else {
-      setRowData(productionLeaderData?.filter((item) => item.clinicid === value) || []);
+      setRowData(
+        productionLeaderData?.filter((item) => item.clinicid === value) || []
+      );
     }
-
-  }
+  };
   useEffect(() => {
-    setClinicId(0); 
+    setClinicId(0);
   }, []);
   // useEffect(() => {
   //   if (clinicId === 0) {
@@ -139,49 +144,55 @@ const ProductionLeaderBoard = () => {
   //     setRowData(productionLeaderData?.filter((item) => item.clinicid === clinicId) || []);
   //   }
   // }, [productionLeaderData, clinicId]);
-  
-  
 
   return (
-    <Container fluid className='mt-3'>
-      <div className='my-2'>
-      <FilterDashboard />
+    <Container fluid className="mt-3">
+      <div className="my-2">
+        <FilterDashboard />
 
-      <div className="d-flex justify-content-end align-items-center mt-2">
-        <div className="d-flex align-items-center gap-3">
-          <Form.Group className="d-flex align-items-center filter-item">
-            <Form.Label style={{ marginRight: "10px" ,marginBottom:'2px'}}>Select Clinic</Form.Label>
-            <Select
-              value={clinicId}
-              style={{ width: "217px",marginRight:'10px' }}
-              onChange={handleChange}
-              options={options}
-              dropdownClassName="custom-dropdown-style"
-              dropdownStyle={{ width: "290px" }}
-              popupMatchSelectWidth={false}
-            />
-          </Form.Group>
+        <div className="d-flex justify-content-end align-items-center mt-2">
+          <div className="d-flex align-items-center gap-3 ">
+            <Form.Group className="d-flex align-items-center filter-item">
+              <Form.Label
+                style={{ marginRight: "10px", marginBottom: "2px" }}
+                className="form_select"
+              >
+                Select Clinic
+              </Form.Label>
+              <Select
+                value={clinicId}
+                style={{ width: "217px", marginRight: "10px" }}
+                onChange={handleChange}
+                options={options}
+                dropdownClassName="custom-dropdown-style"
+                dropdownStyle={{ width: "290px" }}
+                popupMatchSelectWidth={false}
+                className="custom_dropdown"
+              />
+            </Form.Group>
 
-          {rowData && rowData.length > 0 && (
-            <Button onClick={onBtnExport} className="d-flex exportBtn align-items-center">
-              Export <FaFileDownload className="mx-1" />
-            </Button>
-          )}
+            {rowData && rowData.length > 0 && (
+              <Button
+                onClick={onBtnExport}
+                className="d-flex exportBtn align-items-center"
+              >
+                Export <FaFileDownload className="mx-1" />
+              </Button>
+            )}
+          </div>
         </div>
-      </div>
 
-      <Grid
-        onGridReady={onGridReady}
-        columnDefs={columnDefs}
-        rowData={rowData}
-        gridRef={gridRef}
-        defaultColDef={defaultColDef}
-        isLoading={isLoadingProductionDataData}
-        setRowData={setRowData}
-      />
-    </div>
+        <Grid
+          onGridReady={onGridReady}
+          columnDefs={columnDefs}
+          rowData={rowData}
+          gridRef={gridRef}
+          defaultColDef={defaultColDef}
+          isLoading={isLoadingProductionDataData}
+          setRowData={setRowData}
+        />
+      </div>
     </Container>
-    
   );
 };
 

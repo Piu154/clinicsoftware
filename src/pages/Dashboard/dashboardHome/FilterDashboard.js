@@ -404,7 +404,7 @@ const FilterDashboard = ({ onFilterChange, dateRange, setDateRange }) => {
       <div className="filter_dashboard d-flex align-items-center justify-content-between">
         {/* {/ left side /} */}
         <div className="filter_dashboard_left_side d-flex align-items-center mb-2">
-          <div className="m-2">
+          <div className="m-2 filtered_date">
             <RangePicker
               onChange={DatePikerChange}
               format={dateFormat}
@@ -428,9 +428,11 @@ const FilterDashboard = ({ onFilterChange, dateRange, setDateRange }) => {
               className="ml-2 filter_icon d-none "
               onClick={handleFilter}
               size={24}
-              style={{
-                marginBottom: "10px",
-              }}
+              style={
+                {
+                  // marginBottom: "10px",
+                }
+              }
             />
           </div>
         </div>

@@ -203,7 +203,7 @@ const Login = () => {
             width="350px"
             alt="Logo"
           /> */}
-          <img src={logo} width="350px" alt="Logo" />
+          <img src={logo} width="350px" alt="Logo" className="fixed-logo" />
         </div>
         <div className="mt-2">
           <div className="my-4">

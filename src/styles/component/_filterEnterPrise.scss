@@ -16,7 +16,22 @@
     margin-right: -12px !important;
   }
 }
+@media(max-width:412px){
+  .filtered_date{
+    gap:9px !important
+  }
+}
 
+@media(max-width:412px){
+  .form_select{
+    width:80px !important
+  }
+}
+@media(max-width:412px){
+  .custom_dropdown{
+    width:172px !important
+  }
+}
 
 .filter_popover_tag .ant-select-selector {
   height: 40px; 

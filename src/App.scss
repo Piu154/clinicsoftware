@@ -662,3 +662,96 @@ tbody tr {
 // .rbc-month-row {
 //   min-width: 1200px;
 // }
+.fixed-logo {
+  width: 350px;
+  height: 100px; // adjust based on your image
+  object-fit: contain;
+}
+.export-btn {
+  // Default (desktop)
+  width: auto;
+
+  @media (max-width: 767.98px) {
+    width: 100px;
+  }
+}
+.responsive-check-btn {
+  width: auto;
+
+  @media (max-width: 767.98px) {
+    width: 160px;
+    font-size: 12px; 
+    // padding: 0.375rem 0.5rem; 
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.custom-mobile-margin {
+  margin-top: 0.5rem; 
+
+  @media (max-width: 412px) {
+    margin-top: 3rem !important;
+  }
+}
+.no-gap-mobile {
+  @media (max-width: 412px) {
+    gap: 0 !important;
+  }
+}
+
+@media (max-width: 412px) {
+  .export-btn,
+  .responsive-check-btn {
+    width: 100% !important;
+    font-size: large !important;
+  }
+
+  .custom-dropdown {
+    min-width: 160px;
+  }
+
+  .custom-mobile-margin {
+    margin-top: 1rem !important;
+  }
+
+  .d-flex {
+    display: flex;
+  }
+
+  .d-flex.flex-sm-row {
+    flex-direction: row !important;
+    gap: 1rem;
+  }
+
+  .d-flex.flex-column {
+    flex-direction: column !important;
+  }
+
+  .d-flex.flex-sm-row .ne_btn,
+  .d-flex.flex-sm-row .export-btn {
+    width: 152% !important;
+  }
+}
+
+/* SCSS */
+@media screen and (orientation: landscape) {
+  /* Modify elements for landscape mode */
+  .table {
+    /* Adjust table layout for landscape */
+    min-width: 1000px;
+  }
+
+  /* Any other adjustments for landscape view */
+}
+
+@media screen and (orientation: portrait) {
+  /* Modify elements for portrait mode */
+  .table {
+    /* Adjust table layout for portrait */
+    min-width: 700px;
+  }
+
+  /* Any other adjustments for portrait view */
+}

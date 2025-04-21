@@ -21,7 +21,7 @@ const Dashboard = () => {
   const tableRef = useRef(null);
   const { Option } = Select;
   const [groupBy, setGroupBy] = useState("Practice");
-  const [selectedValue, setSelectedValue] = useState("Custom");
+  const [selectedValue, setSelectedValue] = useState("today");
   const [dateRange, setDateRange] = useState([
     moment(new Date()).tz("America/Menominee"),
     moment(new Date()).tz("America/Menominee"),
