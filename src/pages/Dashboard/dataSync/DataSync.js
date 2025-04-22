@@ -13,6 +13,7 @@ import { useDispatch, useSelector } from "react-redux";
 import {
   fetchDataSync,
   fetchDataSyncPopup,
+  fetchLogsFile,
 } from "../../../redux/dataSyncSlice/DataSyncSlice";
 import Skeleton from "react-loading-skeleton";
 import moment from "moment";
@@ -35,12 +36,13 @@ const DataSync = () => {
   };
   const { clinicId } = useContext(Context);
   const { clinics } = useSelector((state) => state.clinics);
-  const { dataSyncPopUpData, isLoadingDataSyncPopUp, dataSyncPopUpStatus } =
+  const { dataSyncPopUpData, isLoadingDataSyncPopUp, dataSyncPopUpStatus,logsData } =
     useSelector((state) => state.dataSyncSlices);
   const [selectedClinic, setSelectedClinic] = useState(clinicId);
   const [isChecking, setIsChecking] = useState(false);
   const handleUserTap = () => setShowPrompt(false);
-
+  const[isLoading,setIsLoading]=useState(false);
+  // console.log("logsData",logsData);
   const options = [
     {
       value: 0,
@@ -220,6 +222,37 @@ useEffect(() => {
     return fullName;
   };
   
+  // useEffect(()=>{
+  //   dispatch(fetchLogsFile());
+  // },[])
+
+
+  const handleLog=async()=>{
+     setIsLoading(true);
+     try{
+      const result= await dispatch(fetchLogsFile()).unwrap();
+      
+      console.log("result",result);
+      if(!result || result.trim().length === 0){
+        toast.info("No logs found");
+        setIsLoading(false);
+        return;
+      }
+       const logs = result.split("\n").filter(line => line.trim() !== "");
+     logs.forEach((log,index)=>{
+         setTimeout(()=>{
+          toast.info(log,{
+            position:"top-right",
+             autoClose: 5000,
+         })
+         },index * 1500)
+     })
+     setIsLoading(false);
+     }catch(error){
+      console.error("Error fetching popup status", error);
+      setIsLoading(false);
+     }
+  }
 
   return (
     <Container fluid className="mt-2 custom-mobile-margin container-fluid">
@@ -254,6 +287,13 @@ useEffect(() => {
                     disabled={isChecking}
                   >
                     {isChecking ? "Checking..." : "Check e-Connector"}
+                  </Button>
+                  <Button
+                    className="ne_btn ne_btn_primary responsive-check-btn"
+                    onClick={handleLog}
+                    disabled={isLoading}
+                  >
+                     Check log-files
                   </Button>
 
                   <DownloadTableExcel

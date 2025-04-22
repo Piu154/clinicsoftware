@@ -11,6 +11,11 @@ const initialState = {
   dataSyncPopUpStatus: "",
   isDataSyncPopUpError: null,
   isLoadingDataSyncPopUp: false,
+  //////////////////////////////
+  logsData:[],
+  logsDataStatus:"",
+  isLogsDataError:null,
+  isLoadingLogsData:false,
 };
 
 export const fetchDataSync = createAsyncThunk(
@@ -37,6 +42,24 @@ export const fetchDataSyncPopup = createAsyncThunk(
         `/api/clinic/checkApiStatus/${clinicid}`
       );
       // console.log("data", data);
+      return data;
+    } catch (error) {
+      return rejectWithValue("data Not Found");
+    }
+  }
+);
+
+
+export const fetchLogsFile = createAsyncThunk(
+  "logsData/logsDataList",
+  async (clinicid, { rejectWithValue }) => {
+    // console.log("clinicid", clinicid);
+    //https://api.dentalbookingonline.com/api/clinic/logs/download
+    try {
+      const { data } = await axiosInstance.get(
+        `/api/clinic/logs/download`
+      );
+      // console.log("data->", data);
       return data;
     } catch (error) {
       return rejectWithValue("data Not Found");
@@ -89,6 +112,25 @@ const dataSyncSlice = createSlice({
         state.isLoadingDataSyncPopUp = false;
         state.isDataSyncPopUpError = true;
         state.dataSyncPopUpStatus = "Rejected";
+      })
+      .addCase(fetchLogsFile.fulfilled, (state, { payload }) => {
+        // console.log(" payload----->", payload);
+        state.logsData = payload;
+        state.isLoadingLogsData = false;
+        state.logsDataStatus = "Success";
+        state.isLogsDataError = false;
+      })
+      .addCase(fetchLogsFile.pending, (state) => {
+        state.logsData = [];
+        state.isLoadingLogsData = true;
+        state.logsDataStatus = "";
+        state.isLogsDataError = false;
+      })
+      .addCase(fetchLogsFile.rejected, (state) => {
+        state.logsData = [];
+        state.isLoadingLogsData = false;
+        state.isLogsDataError = true;
+        state.logsDataStatus = "Rejected";
       });
   },
 });
