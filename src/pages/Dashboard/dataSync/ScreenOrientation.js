@@ -1,41 +1,40 @@
-import React, { useState, useEffect } from "react";
+import { useEffect } from "react";
 
-const getOrientation = () => {
-  if (window.screen.orientation) {
-    return window.screen.orientation.type;
-  } else {
-    return window.innerWidth > window.innerHeight ? "landscape" : "portrait";
+const requestFullscreen = () => {
+  const elem = document.documentElement;
+  if (elem.requestFullscreen) return elem.requestFullscreen();
+  if (elem.webkitRequestFullscreen) return elem.webkitRequestFullscreen();
+  if (elem.mozRequestFullScreen) return elem.mozRequestFullScreen();
+  if (elem.msRequestFullscreen) return elem.msRequestFullscreen();
+};
+
+const lockOrientation = async (orientation = "landscape") => {
+  try {
+    await requestFullscreen();
+    await screen.orientation.lock(orientation);
+    console.log(`Orientation locked to ${orientation}`);
+  } catch (err) {
+    console.warn("Orientation lock failed or not supported:", err);
   }
 };
 
-export const useScreenOrientation = () => {
-  const [orientation, setOrientation] = useState(getOrientation());
-
+const useOrientationLock = (orientation = "landscape") => {
   useEffect(() => {
-    const handleOrientationChange = () => {
-      setOrientation(getOrientation());
+    const handler = () => {
+      lockOrientation(orientation);
+      window.removeEventListener("click", handler);
+      window.removeEventListener("touchstart", handler);
     };
 
-    if (window.screen.orientation) {
-      window.screen.orientation.addEventListener(
-        "change",
-        handleOrientationChange
-      );
-    } else {
-      window.addEventListener("resize", handleOrientationChange);
-    }
+    // Wait for user interaction
+    window.addEventListener("click", handler);
+    window.addEventListener("touchstart", handler);
 
     return () => {
-      if (window.screen.orientation) {
-        window.screen.orientation.removeEventListener(
-          "change",
-          handleOrientationChange
-        );
-      } else {
-        window.removeEventListener("resize", handleOrientationChange);
-      }
+      window.removeEventListener("click", handler);
+      window.removeEventListener("touchstart", handler);
     };
-  }, []);
-
-  return orientation;
+  }, [orientation]);
 };
+
+export default useOrientationLock;

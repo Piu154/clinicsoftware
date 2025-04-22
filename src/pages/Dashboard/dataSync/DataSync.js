@@ -19,8 +19,13 @@ import moment from "moment";
 import { Select } from "antd";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
 import { toast } from "react-toastify";
+import useOrientationLock from "./ScreenOrientation";
 
 const DataSync = () => {
+  useOrientationLock("landscape");
+  const [showPrompt, setShowPrompt] = useState(true);
+  const [isMobileView, setIsMobileView] = useState(window.innerWidth <= 768);
+
   const tableRef = useRef(null);
   const dispatch = useDispatch();
   const [groupBy, setGroupBy] = useState("Practice");
@@ -34,6 +39,7 @@ const DataSync = () => {
     useSelector((state) => state.dataSyncSlices);
   const [selectedClinic, setSelectedClinic] = useState(clinicId);
   const [isChecking, setIsChecking] = useState(false);
+  const handleUserTap = () => setShowPrompt(false);
 
   const options = [
     {
@@ -107,11 +113,18 @@ const DataSync = () => {
     }
   };
 
+
   const [rowData, setRowData] = useState([]);
   const { dataSyncData, isLoadingDataSync } = useSelector(
     (state) => state.dataSyncSlices
   );
 
+
+useEffect(() => {
+  const handleResize = () => setIsMobileView(window.innerWidth <= 768);
+  window.addEventListener("resize", handleResize);
+  return () => window.removeEventListener("resize", handleResize);
+}, []);
   useEffect(() => {
     if (dataSyncData && dataSyncData.length > 0) {
       setRowData(dataSyncData);
@@ -152,9 +165,11 @@ const DataSync = () => {
         <tr style={{ backgroundColor: "#d3d3d3" }}>
           {/* Sticky Clinic Name Header */}
           <th
+            className="clinic-name-header"
             style={{
-              padding: "7px",
-              minWidth: "200px",
+              padding: window.innerWidth < 768 ? "5px" : "7px",
+    
+              fontSize: window.innerWidth < 768 ? "10px" : "14px",
               textAlign: "center",
               fontWeight: "bold",
               border: "1px solid #ccc",
@@ -196,6 +211,15 @@ const DataSync = () => {
       </thead>
     );
   };
+  const getClinicDisplayName = (fullName) => {
+    if (window.innerWidth <= 600) {
+      const parts = fullName.split(/[-–]/);
+      console.log(parts[1]?.trim())
+      return parts[1]?.trim() || fullName; // return text after '-' or fullName
+    }
+    return fullName;
+  };
+  
 
   return (
     <Container fluid className="mt-2 custom-mobile-margin container-fluid">
@@ -209,6 +233,7 @@ const DataSync = () => {
                 <Form.Group className="mb-2 mb-sm-0">
                   <Form.Label>Select Clinic</Form.Label>
                   <Select
+                  className="select_view"
                     value={selectedClinic}
                     style={{
                       width: "320px",
@@ -275,12 +300,7 @@ const DataSync = () => {
                         <td
                           className="clinic-name"
                           style={{
-                            fontWeight: "bold",
-                            fontSize: "13px",
-                            padding: "10px",
-                            textAlign: "left",
-                            border: "1px solid #ccc",
-                            verticalAlign: "middle",
+                        
                             whiteSpace: "nowrap",
                             background: "white",
                             position: "sticky",
@@ -288,7 +308,8 @@ const DataSync = () => {
                             zIndex: 2,
                           }}
                         >
-                          {clinic.clinicName}
+                         
+                         {getClinicDisplayName(clinic?.clinicName)}
                         </td>
 
                         {/* Scrollable Date Columns */}
@@ -304,15 +325,10 @@ const DataSync = () => {
                           return (
                             <td
                               key={apiIndex}
-                              className="text-center"
+                              className={`text-center custom-td`}
                               style={{
-                                fontSize: "14px",
-                                padding: "10px",
-                                width: "150px",
-                                textAlign: "center",
-                                border: "1px solid #ccc",
-                                verticalAlign: "middle",
-                                whiteSpace: "nowrap",
+                               
+                              
                                 backgroundColor: isOutdated
                                   ? "rgba(255, 0, 0, 0.2)"
                                   : "transparent",

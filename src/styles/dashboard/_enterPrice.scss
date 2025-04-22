@@ -81,20 +81,80 @@
   background-color:  #22c55e; // Green for GL
 }
 
-@media (max-width: 412px) {
+// For mobile view
+@media (max-width: 767px) {
+  .flex-mobile-column {
+    flex-direction: column !important;
+    align-items: stretch !important; // make children take full width if needed
+  }
+
   .date-select-group {
-    margin-left: -0.5rem !important;
-    margin-bottom: 3px !important;
-    margin-right: 0.5rem !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    margin-bottom: 6px !important;
   }
-}
 
-@media (max-width: 412px) {
   .date-range-select {
-    width: 118px !important;
+    width: 70% !important;
+  }
+}
+@media (max-width: 768px) {
+  .clinic-name-header {
+    min-width: 120px !important; // compressed on small screens
+    font-size: 12px;
+    padding: 5px;
+  }
+}
+@media (max-width: 768px) {
+  .select_view {
+    margin-left: -3px !important;
+  }
+}
+@media (max-width: 600px) {
+  table {
+    font-size: 10px !important;
+    table-layout: fixed;
+    width: 100%;
+  }
+
+  th, td {
+    width: 100px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+     
+  }
+}
+/* Default table data styles */
+.custom-td {
+  font-size: 14px;
+  padding: 10px;
+  text-align: center;
+  border: 1px solid #ccc;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+/* Responsive mobile view */
+@media (max-width: 600px) {
+  .custom-td {
+    font-size: 10px; // smaller on mobile
+    padding: 6px;
   }
 }
 
-.date-select-group{
-  margin-top: -6px !important;
+.clinic-name{
+  font-weight: bold;
+  font-size: 13px;
+  padding: 10px;
+  text-align: left;
+  border: 1px solid #ccc;
+  vertical-align: "middle";
+}
+@media(max-width:600px){
+  .clinic-name{
+    font-size:9px;
+    padding-top: 9px !important;
+    padding-bottom: 13px !important;
+  }
 }

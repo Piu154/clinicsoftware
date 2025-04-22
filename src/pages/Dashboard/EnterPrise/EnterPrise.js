@@ -656,9 +656,9 @@ const Dashboard = () => {
   };
   return (
     <Container fluid className="mt-2 overflow-x-auto container-fluid">
-      <div className="px-1 py-2 mt-2  rounded  position-relative">
-        <div className="m-2 d-flex align-items-center">
-          <Form.Group className="mx-3 date-select-group">
+      <div className="px-1 py-2 mt-2 rounded position-relative">
+  <div className="m-2 d-flex flex-wrap flex-md-nowrap align-items-start flex-mobile-column">
+    <Form.Group className="mx-3 date-select-group" style={{marginTop:"10px"}}>
             <Select
               style={{ width: 185, marginBottom: "6px" }}
               value={selectedValue === "Custom" ? null : selectedValue}
