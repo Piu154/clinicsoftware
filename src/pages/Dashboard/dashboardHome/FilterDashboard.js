@@ -409,7 +409,8 @@ const FilterDashboard = ({ onFilterChange, dateRange, setDateRange }) => {
               onChange={DatePikerChange}
               format={dateFormat}
               value={
-                window.location.pathname === "/dashboard/Enterprise-Dashboard"
+                window.location.pathname ===
+                  "/dashboard/Enterprise-Dashboard" || "/dashboard/dashboard"
                   ? dateRange
                   : defaultDate
               }

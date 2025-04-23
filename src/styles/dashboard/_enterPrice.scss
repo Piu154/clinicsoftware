@@ -105,9 +105,15 @@
     padding: 5px;
   }
 }
-@media (max-width: 768px) {
+@media (max-width: 340px) {
   .select_view {
-    margin-left: -3px !important;
+    width:262px !important;
+   
+  }
+}
+@media(max-width:340px){
+  .xxxxxx{
+    margin-left: -6px !important;
   }
 }
 @media (max-width: 600px) {

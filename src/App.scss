@@ -701,13 +701,19 @@ tbody tr {
   }
 }
 
-@media (max-width: 412px) {
+@media (max-width: 340px) {
   .export-btn,
   .responsive-check-btn {
     width: 100% !important;
-    font-size: large !important;
+    font-size: 9px !important;
+    padding: 4px 8px !important;
   }
-
+.yyyyyyy{
+  gap:1px !important
+}
+.zzzzzzzzz{
+  margin-left: -10px !important;
+}
   .custom-dropdown {
     min-width: 160px;
   }

@@ -308,8 +308,8 @@ const DataSync = () => {
             <div className="d-flex flex-column flex-md-row gap-2 gap-md-0 align-items-start align-items-md-center justify-content-md-between w-100">
               <h6 className="text-secondary mb-2 mb-md-0">Data Sync</h6>
 
-              <div className="d-flex flex-column flex-sm-row align-items-start align-items-sm-center gap-2">
-                <Form.Group className="mb-2 mb-sm-0">
+              <div className="d-flex flex-column flex-sm-row align-items-start align-items-sm-center gap-2 yyyyyyy">
+                <Form.Group className="mb-2 mb-sm-0 xxxxxx">
                   <Form.Label>Select Clinic</Form.Label>
                   <Select
                     className="select_view"
@@ -326,7 +326,7 @@ const DataSync = () => {
                   />
                 </Form.Group>
 
-                <div className="d-flex flex-sm-row gap-2">
+                <div className="d-flex flex-sm-row gap-2 zzzzzzzzz">
                   <Button
                     className="ne_btn ne_btn_primary responsive-check-btn"
                     onClick={handleStatusCheck}
