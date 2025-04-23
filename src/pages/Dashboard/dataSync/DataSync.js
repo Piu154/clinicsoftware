@@ -48,7 +48,7 @@ const DataSync = () => {
   const [isChecking, setIsChecking] = useState(false);
   const handleUserTap = () => setShowPrompt(false);
   const [isLoading, setIsLoading] = useState(false);
-  console.log("logsData", logsData);
+  // console.log("logsData", logsData);
   const options = [
     {
       value: 0,

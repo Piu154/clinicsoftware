@@ -8,16 +8,6 @@ const requestFullscreen = () => {
   if (elem.msRequestFullscreen) return elem.msRequestFullscreen();
 };
 
-const lockOrientation = async (orientation = "landscape") => {
-  try {
-    await requestFullscreen();
-    await screen.orientation.lock(orientation);
-    console.log(`Orientation locked to ${orientation}`);
-  } catch (err) {
-    console.warn("Orientation lock failed or not supported:", err);
-  }
-};
-
 const useOrientationLock = (orientation = "landscape") => {
   useEffect(() => {
     const handler = async () => {
@@ -36,10 +26,9 @@ const useOrientationLock = (orientation = "landscape") => {
       window.removeEventListener("touchstart", handler);
     };
 
-    if (window.innerWidth <= 768) {
-      window.addEventListener("click", handler);
-      window.addEventListener("touchstart", handler);
-    }
+    window.addEventListener("click", handler);
+    window.addEventListener("touchstart", handler);
+
     return () => {
       window.removeEventListener("click", handler);
       window.removeEventListener("touchstart", handler);
