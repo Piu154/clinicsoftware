@@ -1,5 +1,10 @@
 import { useState, useEffect } from "react";
 
+// Utility: Check if device is mobile
+const isMobile = () => {
+  return /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+};
+
 // Utility: Get current orientation
 const getOrientation = () => {
   if (window.screen.orientation) {
@@ -9,7 +14,7 @@ const getOrientation = () => {
   }
 };
 
-// Utility: Request full screen mode
+// Utility: Request full screen mode (only used on mobile)
 const requestFullscreen = () => {
   const elem = document.documentElement;
   if (elem.requestFullscreen) return elem.requestFullscreen();
@@ -21,7 +26,10 @@ const requestFullscreen = () => {
 // Utility: Lock the screen orientation
 const lockOrientation = async (orientation = "landscape") => {
   try {
-    await requestFullscreen();
+    if (isMobile()) {
+      await requestFullscreen(); // only request fullscreen on mobile
+    }
+
     if (screen.orientation && screen.orientation.lock) {
       await screen.orientation.lock(orientation);
       console.log(`Orientation locked to ${orientation}`);
@@ -50,7 +58,7 @@ const useOrientationLock = (orientation = "landscape") => {
       window.removeEventListener("touchstart", handler);
     };
 
-    // Detect changes
+    // Detect orientation change
     if (window.screen.orientation) {
       window.screen.orientation.addEventListener(
         "change",
@@ -60,9 +68,11 @@ const useOrientationLock = (orientation = "landscape") => {
       window.addEventListener("resize", handleOrientationChange);
     }
 
-    // User interaction trigger
-    window.addEventListener("click", handler);
-    window.addEventListener("touchstart", handler);
+    // Trigger only on mobile
+    if (isMobile()) {
+      window.addEventListener("click", handler);
+      window.addEventListener("touchstart", handler);
+    }
 
     return () => {
       if (window.screen.orientation) {
@@ -73,8 +83,11 @@ const useOrientationLock = (orientation = "landscape") => {
       } else {
         window.removeEventListener("resize", handleOrientationChange);
       }
-      window.removeEventListener("click", handler);
-      window.removeEventListener("touchstart", handler);
+
+      if (isMobile()) {
+        window.removeEventListener("click", handler);
+        window.removeEventListener("touchstart", handler);
+      }
     };
   }, [orientation]);
 

@@ -390,6 +390,13 @@ const Sidebar = ({ toggle, setToggle }) => {
           disable: false,
         },
         {
+          display: "Goal-Settings",
+          link: "Goal-Settings",
+          targe: "_self",
+          role: true,
+          disable: true,
+        },
+        {
           display: "availability",
           icon: <MdEventAvailable />,
           link: "availability",

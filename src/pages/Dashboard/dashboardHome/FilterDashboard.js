@@ -224,6 +224,9 @@ const FilterDashboard = ({ onFilterChange, dateRange, setDateRange }) => {
 
         setDateRange([start, end]);
       }
+      if (path === "/dashboard/dashboard") {
+        setDateRange([start, end]);
+      }
 
       setStartDate(moment(start).format("YYYY-MM-DD"));
       setEndDate(moment(end).format("YYYY-MM-DD"));
@@ -410,7 +413,8 @@ const FilterDashboard = ({ onFilterChange, dateRange, setDateRange }) => {
               format={dateFormat}
               value={
                 window.location.pathname ===
-                  "/dashboard/Enterprise-Dashboard" || "/dashboard/dashboard"
+                  "/dashboard/Enterprise-Dashboard" ||
+                window.location.pathname === "/dashboard/dashboard"
                   ? dateRange
                   : defaultDate
               }

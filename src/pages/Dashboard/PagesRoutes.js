@@ -33,6 +33,7 @@ const Clinics = lazyWithRetry(() =>
   import(/* webpackPrefetch: true */ "./Clinics")
 );
 const DataSync = lazyWithRetry(() => import("./dataSync/DataSync"));
+const GoalSettings = lazyWithRetry(() => import("./goalSettings/GoalSettings"));
 const Appointment = lazyWithRetry(() =>
   import(/* webpackPrefetch: true */ "./AppointmentList")
 );
@@ -598,6 +599,21 @@ const PagesRoutes = () => {
             </Suspense>
           }
         />
+        <Route
+          exact
+          path="/Goal-Settings"
+          element={
+            <Suspense
+              fallback={
+                <div>
+                  <Loader />
+                </div>
+              }
+            >
+              <GoalSettings />
+            </Suspense>
+          }
+        ></Route>
         {/* <Route path="appointments" element={<Appointment />} /> */}
         <Route
           exact
