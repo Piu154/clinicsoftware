@@ -21,6 +21,7 @@ import { Select } from "antd";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
 import { toast } from "react-toastify";
 import useOrientationLock from "./ScreenOrientation";
+import * as XLSX from "xlsx";
 
 const DataSync = () => {
   useOrientationLock("landscape");
@@ -28,6 +29,7 @@ const DataSync = () => {
   const [isMobileView, setIsMobileView] = useState(window.innerWidth <= 768);
 
   const tableRef = useRef(null);
+  const logTableRef = useRef(null);
   const dispatch = useDispatch();
   const [groupBy, setGroupBy] = useState("Practice");
   const [time, setTime] = useState("");
@@ -36,13 +38,17 @@ const DataSync = () => {
   };
   const { clinicId } = useContext(Context);
   const { clinics } = useSelector((state) => state.clinics);
-  const { dataSyncPopUpData, isLoadingDataSyncPopUp, dataSyncPopUpStatus,logsData } =
-    useSelector((state) => state.dataSyncSlices);
+  const {
+    dataSyncPopUpData,
+    isLoadingDataSyncPopUp,
+    dataSyncPopUpStatus,
+    logsData,
+  } = useSelector((state) => state.dataSyncSlices);
   const [selectedClinic, setSelectedClinic] = useState(clinicId);
   const [isChecking, setIsChecking] = useState(false);
   const handleUserTap = () => setShowPrompt(false);
-  const[isLoading,setIsLoading]=useState(false);
-  // console.log("logsData",logsData);
+  const [isLoading, setIsLoading] = useState(false);
+  console.log("logsData", logsData);
   const options = [
     {
       value: 0,
@@ -115,18 +121,16 @@ const DataSync = () => {
     }
   };
 
-
   const [rowData, setRowData] = useState([]);
   const { dataSyncData, isLoadingDataSync } = useSelector(
     (state) => state.dataSyncSlices
   );
 
-
-useEffect(() => {
-  const handleResize = () => setIsMobileView(window.innerWidth <= 768);
-  window.addEventListener("resize", handleResize);
-  return () => window.removeEventListener("resize", handleResize);
-}, []);
+  useEffect(() => {
+    const handleResize = () => setIsMobileView(window.innerWidth <= 768);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
   useEffect(() => {
     if (dataSyncData && dataSyncData.length > 0) {
       setRowData(dataSyncData);
@@ -170,7 +174,7 @@ useEffect(() => {
             className="clinic-name-header"
             style={{
               padding: window.innerWidth < 768 ? "5px" : "7px",
-    
+
               fontSize: window.innerWidth < 768 ? "10px" : "14px",
               textAlign: "center",
               fontWeight: "bold",
@@ -216,43 +220,85 @@ useEffect(() => {
   const getClinicDisplayName = (fullName) => {
     if (window.innerWidth <= 600) {
       const parts = fullName.split(/[-–]/);
-      console.log(parts[1]?.trim())
+      console.log(parts[1]?.trim());
       return parts[1]?.trim() || fullName; // return text after '-' or fullName
     }
     return fullName;
   };
-  
-  // useEffect(()=>{
-  //   dispatch(fetchLogsFile());
-  // },[])
 
+  useEffect(() => {
+    dispatch(fetchLogsFile());
+  }, []);
 
-  const handleLog=async()=>{
-     setIsLoading(true);
-     try{
-      const result= await dispatch(fetchLogsFile()).unwrap();
-      
-      console.log("result",result);
-      if(!result || result.trim().length === 0){
-        toast.info("No logs found");
-        setIsLoading(false);
-        return;
-      }
-       const logs = result.split("\n").filter(line => line.trim() !== "");
-     logs.forEach((log,index)=>{
-         setTimeout(()=>{
-          toast.info(log,{
-            position:"top-right",
-             autoClose: 5000,
-         })
-         },index * 1500)
-     })
-     setIsLoading(false);
-     }catch(error){
-      console.error("Error fetching popup status", error);
-      setIsLoading(false);
-     }
-  }
+  const onBtnExport = useCallback(() => {
+    if (!logsData || typeof logsData !== "string") return;
+
+    const lines = logsData
+      .split("\n")
+      .map((line) => line.trim())
+      .filter((line) => line.length > 0);
+
+    const transformData = lines.map((line) => {
+      const parts = line.split(" : ");
+      const rawDate = parts[0] || "";
+      const logMessage = parts.slice(1).join(" : ") || "";
+
+      // Parse raw date (e.g., "22/04/25 00:02") to full datetime
+      const parsedDate = moment(rawDate, "YY/MM/DD HH:mm");
+      const formattedDate = parsedDate.isValid()
+        ? parsedDate.format("MM-DD-YYYY h:mm:ss A")
+        : rawDate; // fallback if parsing fails
+
+      return {
+        Date: formattedDate,
+        Log: logMessage,
+      };
+    });
+
+    const worksheet = XLSX.utils.json_to_sheet(transformData);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Logs");
+
+    worksheet["!cols"] = [
+      { wch: 30 }, // Wider Date column
+      { wch: 100 }, // Wider Log message column
+    ];
+
+    XLSX.writeFile(workbook, "LogFiles.xlsx");
+  }, [logsData]);
+
+  // const handleLog = async () => {
+  //   setIsLoading(true);
+  //   try {
+  //     const result = await dispatch(fetchLogsFile()).unwrap();
+
+  //     if (!result || result.trim().length === 0) {
+  //       toast.info("No logs found");
+  //       setIsLoading(false);
+  //       return;
+  //     }
+
+  //     // Create a Blob from the log data
+  //     const blob = new Blob([result], { type: "text/plain" });
+  //     const url = window.URL.createObjectURL(blob);
+
+  //     // Create a link and trigger download
+  //     const link = document.createElement("a");
+  //     link.href = url;
+  //     link.download = "logs.txt";
+  //     document.body.appendChild(link);
+  //     link.click();
+
+  //     // Clean up
+  //     document.body.removeChild(link);
+  //     window.URL.revokeObjectURL(url);
+
+  //     setIsLoading(false);
+  //   } catch (error) {
+  //     console.error("Error fetching logs", error);
+  //     setIsLoading(false);
+  //   }
+  // };
 
   return (
     <Container fluid className="mt-2 custom-mobile-margin container-fluid">
@@ -266,7 +312,7 @@ useEffect(() => {
                 <Form.Group className="mb-2 mb-sm-0">
                   <Form.Label>Select Clinic</Form.Label>
                   <Select
-                  className="select_view"
+                    className="select_view"
                     value={selectedClinic}
                     style={{
                       width: "320px",
@@ -288,12 +334,13 @@ useEffect(() => {
                   >
                     {isChecking ? "Checking..." : "Check e-Connector"}
                   </Button>
+
                   <Button
                     className="ne_btn ne_btn_primary responsive-check-btn"
-                    onClick={handleLog}
-                    disabled={isLoading}
+                    onClick={onBtnExport}
+                    // disabled={isLoading}
                   >
-                     Check log-files
+                    Download Logs <FaFileDownload className="mx-1" />
                   </Button>
 
                   <DownloadTableExcel
@@ -340,7 +387,6 @@ useEffect(() => {
                         <td
                           className="clinic-name"
                           style={{
-                        
                             whiteSpace: "nowrap",
                             background: "white",
                             position: "sticky",
@@ -348,8 +394,7 @@ useEffect(() => {
                             zIndex: 2,
                           }}
                         >
-                         
-                         {getClinicDisplayName(clinic?.clinicName)}
+                          {getClinicDisplayName(clinic?.clinicName)}
                         </td>
 
                         {/* Scrollable Date Columns */}
@@ -367,8 +412,6 @@ useEffect(() => {
                               key={apiIndex}
                               className={`text-center custom-td`}
                               style={{
-                               
-                              
                                 backgroundColor: isOutdated
                                   ? "rgba(255, 0, 0, 0.2)"
                                   : "transparent",

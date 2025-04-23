@@ -20,16 +20,26 @@ const lockOrientation = async (orientation = "landscape") => {
 
 const useOrientationLock = (orientation = "landscape") => {
   useEffect(() => {
-    const handler = () => {
-      lockOrientation(orientation);
+    const handler = async () => {
+      try {
+        if (screen.orientation && screen.orientation.lock) {
+          await screen.orientation.lock(orientation);
+          console.log(`Orientation locked to ${orientation}`);
+        } else {
+          console.warn("Screen orientation locking not supported.");
+        }
+      } catch (err) {
+        console.warn("Orientation lock failed:", err);
+      }
+
       window.removeEventListener("click", handler);
       window.removeEventListener("touchstart", handler);
     };
 
-    // Wait for user interaction
-    window.addEventListener("click", handler);
-    window.addEventListener("touchstart", handler);
-
+    if (window.innerWidth <= 768) {
+      window.addEventListener("click", handler);
+      window.addEventListener("touchstart", handler);
+    }
     return () => {
       window.removeEventListener("click", handler);
       window.removeEventListener("touchstart", handler);
