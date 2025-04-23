@@ -1,5 +1,15 @@
-import { useEffect } from "react";
+import { useState, useEffect } from "react";
 
+// Utility: Get current orientation
+const getOrientation = () => {
+  if (window.screen.orientation) {
+    return window.screen.orientation.type;
+  } else {
+    return window.innerWidth > window.innerHeight ? "landscape" : "portrait";
+  }
+};
+
+// Utility: Request full screen mode
 const requestFullscreen = () => {
   const elem = document.documentElement;
   if (elem.requestFullscreen) return elem.requestFullscreen();
@@ -8,32 +18,67 @@ const requestFullscreen = () => {
   if (elem.msRequestFullscreen) return elem.msRequestFullscreen();
 };
 
-const useOrientationLock = (orientation = "landscape") => {
-  useEffect(() => {
-    const handler = async () => {
-      try {
-        if (screen.orientation && screen.orientation.lock) {
-          await screen.orientation.lock(orientation);
-          console.log(`Orientation locked to ${orientation}`);
-        } else {
-          console.warn("Screen orientation locking not supported.");
-        }
-      } catch (err) {
-        console.warn("Orientation lock failed:", err);
-      }
+// Utility: Lock the screen orientation
+const lockOrientation = async (orientation = "landscape") => {
+  try {
+    await requestFullscreen();
+    if (screen.orientation && screen.orientation.lock) {
+      await screen.orientation.lock(orientation);
+      console.log(`Orientation locked to ${orientation}`);
+    } else {
+      console.warn("Orientation locking not supported.");
+    }
+  } catch (err) {
+    console.warn("Orientation lock failed:", err);
+  }
+};
 
+// Hook: Use orientation lock
+const useOrientationLock = (orientation = "landscape") => {
+  const [currentOrientation, setCurrentOrientation] = useState(
+    getOrientation()
+  );
+
+  useEffect(() => {
+    const handleOrientationChange = () => {
+      setCurrentOrientation(getOrientation());
+    };
+
+    const handler = () => {
+      lockOrientation(orientation);
       window.removeEventListener("click", handler);
       window.removeEventListener("touchstart", handler);
     };
 
+    // Detect changes
+    if (window.screen.orientation) {
+      window.screen.orientation.addEventListener(
+        "change",
+        handleOrientationChange
+      );
+    } else {
+      window.addEventListener("resize", handleOrientationChange);
+    }
+
+    // User interaction trigger
     window.addEventListener("click", handler);
     window.addEventListener("touchstart", handler);
 
     return () => {
+      if (window.screen.orientation) {
+        window.screen.orientation.removeEventListener(
+          "change",
+          handleOrientationChange
+        );
+      } else {
+        window.removeEventListener("resize", handleOrientationChange);
+      }
       window.removeEventListener("click", handler);
       window.removeEventListener("touchstart", handler);
     };
   }, [orientation]);
+
+  return currentOrientation;
 };
 
 export default useOrientationLock;
