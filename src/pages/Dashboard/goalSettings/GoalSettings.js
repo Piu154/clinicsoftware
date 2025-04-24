@@ -1,7 +1,263 @@
-import React from "react";
+import { Select } from "antd";
+import React, { useContext, useEffect, useState } from "react";
+import { Container, Table, Form, Button } from "react-bootstrap";
+import { useDispatch, useSelector } from "react-redux";
+import { Context } from "../../../components/common/AppCentralisedDataStore";
+import YearPicker from "react-year-picker";
+import {
+  addGoal,
+  fetchGoal,
+} from "../../../redux/GoalSettingsSlice/GoalSettingsSlice";
+import { toast } from "react-toastify";
+import Skeleton from "react-loading-skeleton";
+// import DatePicker from "react-datepicker";
+const months = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
 
 const GoalSettings = () => {
-  return <div>GoalSettings</div>;
+  const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
+
+  const { clinics } = useSelector((state) => state.clinics);
+  const { goalShowData, isLoadingGoal } = useSelector(
+    (state) => state.goalSettingsSlices
+  );
+  const [loading, setIsLoading] = useState(false);
+  const {
+    clinicId,
+    inputFields,
+    setInputFields,
+    setClinicId,
+    startDate,
+    endDate,
+  } = useContext(Context);
+  const [selectedClinic, setSelectedClinic] = useState(clinicId);
+  const dispatch = useDispatch();
+  const options = [
+    ...(clinics?.map((el) => ({
+      value: el?.id,
+      label: el?.clinicName,
+    })) || []),
+  ];
+  const [goals, setGoals] = useState(
+    months.map((month) => ({
+      month,
+      npAdded: "",
+      npSeen: "",
+      production: "",
+      collections: "",
+    }))
+  );
+
+  useEffect(() => {
+    if (!inputFields) return;
+
+    const selectedClinicObj = clinics.find((el) => el?.id === inputFields);
+
+    if (selectedClinicObj) {
+      setSelectedClinic(selectedClinicObj.id);
+    }
+  }, [inputFields, clinics]);
+
+  const handleChange = (value) => {
+    setSelectedClinic(value);
+    console.log("selectedClinic", selectedClinic);
+  };
+  useEffect(() => {
+    dispatch(fetchGoal({ inputFields, selectedYear }));
+  }, [inputFields, selectedYear]);
+  console.log("goalShowData", goalShowData);
+  useEffect(() => {
+    if (goalShowData?.length) {
+      const updatedGoals = months.map((month, index) => {
+        const goalData = goalShowData.find((g) => g.month === index + 1);
+        return {
+          month,
+          npAdded: goalData?.npAdded || "",
+          npSeen: goalData?.npSeen || "",
+          production: goalData?.production || "",
+          collections: goalData?.collections || "",
+        };
+      });
+
+      setGoals(updatedGoals);
+    }
+  }, [goalShowData]);
+  const handleSave = async () => {
+    setIsLoading(true);
+
+    const savePromises = goals.map((goal, index) => {
+      if (
+        goal.npAdded !== "" ||
+        goal.npSeen !== "" ||
+        goal.production !== "" ||
+        goal.collections !== ""
+      ) {
+        const payload = {
+          clinicId: clinicId || 0,
+          year: selectedYear,
+          month: index + 1,
+          startDate: startDate,
+          endDate: endDate,
+          npAdded: Number(goal?.npAdded) || 0,
+          npSeen: Number(goal?.npSeen) || 0,
+          production: Number(goal?.production) || 0,
+          collections: Number(goal?.collections) || 0,
+        };
+
+        return dispatch(addGoal(payload)).unwrap();
+      }
+
+      return null;
+    });
+
+    try {
+      await Promise.all(savePromises.filter(Boolean));
+      toast.success("Data saved successfully", {
+        position: "top-right",
+      });
+
+      await dispatch(fetchGoal({ inputFields, selectedYear }));
+    } catch (error) {
+      toast.error("Something went wrong while saving", {
+        position: "top-right",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleChangeTable = (index, field, value) => {
+    const updatedGoals = [...goals];
+    updatedGoals[index][field] = value;
+    setGoals(updatedGoals);
+  };
+  return (
+    <Container className="mt-4">
+      <div className="d-flex flex-wrap align-items-center justify-content-between">
+        <div className="d-flex ms-auto flex-wrap align-items-center gap-3">
+          <div className="d-flex align-items-center gap-2 mb-3">
+            <label style={{ fontWeight: "bold", marginBottom: 0 }}>
+              Select Year
+            </label>
+
+            <YearPicker
+              defaultValue={new Date().getFullYear()}
+              onChange={(year) => setSelectedYear(year)}
+            />
+          </div>
+
+          <div className="filter-item mb-3">
+            <Form.Group>
+              <Form.Label style={{ marginRight: "9px" }}>
+                Select Clinic
+              </Form.Label>
+              <Select
+                defaultValue={inputFields}
+                value={selectedClinic}
+                style={{ width: "310px" }}
+                onChange={handleChange}
+                options={options}
+                dropdownClassName="custom-dropdown"
+                dropdownStyle={{ width: "210px" }}
+                popupMatchSelectWidth={false}
+              />
+            </Form.Group>
+          </div>
+        </div>
+      </div>
+      <h5 className="mb-3">Goal Settings</h5>
+      {isLoadingGoal ? (
+        <div style={{ height: "75vh", width: "100%" }}>
+          <Skeleton count={20} height={30} />
+        </div>
+      ) : (
+        <Table bordered responsive className="custom-goal-table">
+          <thead>
+            <tr className="table_goal">
+              <th>Month</th>
+              <th>NP Added</th>
+              <th>NP Seen</th>
+              <th>Production</th>
+              <th>Collections</th>
+            </tr>
+          </thead>
+          <tbody>
+            {goals.map((goal, index) => (
+              <tr key={goal.month}>
+                <td
+                  style={{
+                    fontSize: "14px",
+                    fontWeight: "bold",
+                    minWidth: "130px",
+                  }}
+                >
+                  {goal.month}
+                </td>
+
+                <td>
+                  <Form.Control
+                    type="text"
+                    value={goal.npAdded}
+                    onChange={(e) =>
+                      handleChangeTable(index, "npAdded", e.target.value)
+                    }
+                  />
+                </td>
+                <td>
+                  <Form.Control
+                    type="text"
+                    value={goal.npSeen}
+                    onChange={(e) =>
+                      handleChangeTable(index, "npSeen", e.target.value)
+                    }
+                  />
+                </td>
+                <td>
+                  <Form.Control
+                    type="text"
+                    value={goal.production}
+                    onChange={(e) =>
+                      handleChangeTable(index, "production", e.target.value)
+                    }
+                  />
+                </td>
+                <td>
+                  <Form.Control
+                    type="text"
+                    value={goal.collections}
+                    onChange={(e) =>
+                      handleChangeTable(index, "collections", e.target.value)
+                    }
+                  />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
+      )}
+
+      <div
+        className="d-flex justify-content-end"
+        style={{ marginBottom: "30px" }}
+      >
+        <Button variant="primary" onClick={handleSave} disabled={loading}>
+          {loading ? "Saving..." : "Save"}
+        </Button>
+      </div>
+    </Container>
+  );
 };
 
 export default GoalSettings;

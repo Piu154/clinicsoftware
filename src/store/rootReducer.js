@@ -64,7 +64,7 @@ import CollectionPaymentReportSlice from "../redux/CollectionPaymentSlice/Collec
 import otpSlice from "../redux/OtpSlice/OtpSlice";
 import addTagSlice from "../redux/tagSlice/AddTagSlice";
 import dataSyncSlice from "../redux/dataSyncSlice/DataSyncSlice";
-
+import goalSettingsSlice from "../redux/GoalSettingsSlice/GoalSettingsSlice";
 const rootReducer = combineReducers({
   insuranceCareerList: insuranceCareerListSlice,
   insurancePlanList: insurancePlanSlice,
@@ -132,6 +132,7 @@ const rootReducer = combineReducers({
   OtpSlices: otpSlice,
   addTagSlices: addTagSlice,
   dataSyncSlices: dataSyncSlice,
+  goalSettingsSlices: goalSettingsSlice,
 });
 
 export default rootReducer;
