@@ -178,7 +178,7 @@ const GoalSettings = () => {
                 }
               }}
               style={{
-                width: 140,
+                width: 200,
                 height: 38,
                 borderRadius: "25px",
                 fontWeight: "500",
@@ -215,77 +215,85 @@ const GoalSettings = () => {
           <Skeleton count={20} height={30} />
         </div>
       ) : (
-        <Table bordered responsive className="custom-goal-table">
-          <thead>
-            <tr
-              className="table_goal"
+        <div
+          className="table-responsive"
+          style={{ borderRadius: "18px", overflow: "hidden" }}
+        >
+          <Table bordered responsive className="custom-goal-table">
+            <thead
               style={{
-                textAlign: "center",
-                verticalAlign: "middle",
+                backgroundColor: "#f5f8fa",
               }}
             >
-              <th>Month</th>
-              <th>NP Added</th>
-              <th>NP Seen</th>
-              <th>Production</th>
-              <th>Collections</th>
-            </tr>
-          </thead>
-          <tbody>
-            {goals.map((goal, index) => (
-              <tr key={goal.month}>
-                <td
-                  style={{
-                    fontSize: "14px",
-                    fontWeight: "bold",
-                    minWidth: "130px",
-                    textAlign: "center",
-                    verticalAlign: "middle",
-                  }}
-                >
-                  {goal.month}
-                </td>
-
-                <td>
-                  <Form.Control
-                    type="text"
-                    value={goal.npAdded}
-                    onChange={(e) =>
-                      handleChangeTable(index, "npAdded", e.target.value)
-                    }
-                  />
-                </td>
-                <td>
-                  <Form.Control
-                    type="text"
-                    value={goal.npSeen}
-                    onChange={(e) =>
-                      handleChangeTable(index, "npSeen", e.target.value)
-                    }
-                  />
-                </td>
-                <td>
-                  <Form.Control
-                    type="text"
-                    value={goal.production}
-                    onChange={(e) =>
-                      handleChangeTable(index, "production", e.target.value)
-                    }
-                  />
-                </td>
-                <td>
-                  <Form.Control
-                    type="text"
-                    value={goal.collections}
-                    onChange={(e) =>
-                      handleChangeTable(index, "collections", e.target.value)
-                    }
-                  />
-                </td>
+              <tr
+                className="table_goal"
+                style={{
+                  textAlign: "center",
+                  verticalAlign: "middle",
+                }}
+              >
+                <th>Month</th>
+                <th>NP Added</th>
+                <th>NP Seen</th>
+                <th>Production</th>
+                <th>Collections</th>
               </tr>
-            ))}
-          </tbody>
-        </Table>
+            </thead>
+            <tbody>
+              {goals.map((goal, index) => (
+                <tr key={goal.month}>
+                  <td
+                    style={{
+                      fontSize: "14px",
+                      fontWeight: "bold",
+                      minWidth: "130px",
+                      textAlign: "center",
+                      verticalAlign: "middle",
+                    }}
+                  >
+                    {goal.month}
+                  </td>
+                  <td>
+                    <Form.Control
+                      type="text"
+                      value={goal.npAdded}
+                      onChange={(e) =>
+                        handleChangeTable(index, "npAdded", e.target.value)
+                      }
+                    />
+                  </td>
+                  <td>
+                    <Form.Control
+                      type="text"
+                      value={goal.npSeen}
+                      onChange={(e) =>
+                        handleChangeTable(index, "npSeen", e.target.value)
+                      }
+                    />
+                  </td>
+                  <td>
+                    <Form.Control
+                      type="text"
+                      value={goal.production}
+                      onChange={(e) =>
+                        handleChangeTable(index, "production", e.target.value)
+                      }
+                    />
+                  </td>
+                  <td>
+                    <Form.Control
+                      type="text"
+                      value={goal.collections}
+                      onChange={(e) =>
+                        handleChangeTable(index, "collections", e.target.value)
+                      }
+                    />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </Table>
+        </div>
       )}
 
       <div
