@@ -10,7 +10,10 @@ import {
 } from "../../../redux/GoalSettingsSlice/GoalSettingsSlice";
 import { toast } from "react-toastify";
 import Skeleton from "react-loading-skeleton";
+// import { Select } from "antd";
 // import DatePicker from "react-datepicker";
+import { DatePicker } from "antd";
+import dayjs from "dayjs";
 const months = [
   "January",
   "February",
@@ -27,7 +30,7 @@ const months = [
 ];
 
 const GoalSettings = () => {
-  const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
+  const [selectedYear, setSelectedYear] = useState(dayjs().year());
 
   const { clinics } = useSelector((state) => state.clinics);
   const { goalShowData, isLoadingGoal } = useSelector(
@@ -72,12 +75,12 @@ const GoalSettings = () => {
 
   const handleChange = (value) => {
     setSelectedClinic(value);
-    console.log("selectedClinic", selectedClinic);
+    // console.log("selectedClinic", selectedClinic);
   };
   useEffect(() => {
     dispatch(fetchGoal({ inputFields, selectedYear }));
   }, [inputFields, selectedYear]);
-  console.log("goalShowData", goalShowData);
+
   useEffect(() => {
     if (goalShowData?.length) {
       const updatedGoals = months.map((month, index) => {
@@ -90,10 +93,21 @@ const GoalSettings = () => {
           collections: goalData?.collections || "",
         };
       });
-
       setGoals(updatedGoals);
+    } else {
+      // Reset to empty state when no data is returned
+      setGoals(
+        months.map((month) => ({
+          month,
+          npAdded: "",
+          npSeen: "",
+          production: "",
+          collections: "",
+        }))
+      );
     }
   }, [goalShowData]);
+
   const handleSave = async () => {
     setIsLoading(true);
 
@@ -143,18 +157,36 @@ const GoalSettings = () => {
     updatedGoals[index][field] = value;
     setGoals(updatedGoals);
   };
+
   return (
     <Container className="mt-4">
       <div className="d-flex flex-wrap align-items-center justify-content-between">
         <div className="d-flex ms-auto flex-wrap align-items-center gap-3">
           <div className="d-flex align-items-center gap-2 mb-3">
-            <label style={{ fontWeight: "bold", marginBottom: 0 }}>
+            <label
+              style={{ fontWeight: "bold", marginBottom: 0, color: "#555" }}
+            >
               Select Year
             </label>
 
-            <YearPicker
-              defaultValue={new Date().getFullYear()}
-              onChange={(year) => setSelectedYear(year)}
+            <DatePicker
+              picker="year"
+              value={dayjs().year(selectedYear)}
+              onChange={(date) => {
+                if (dayjs.isDayjs(date)) {
+                  setSelectedYear(date.year());
+                }
+              }}
+              style={{
+                width: 140,
+                height: 38,
+                borderRadius: "25px",
+                fontWeight: "500",
+                fontSize: "14px",
+                borderColor: "#ced4da",
+                boxShadow: "none",
+              }}
+              dropdownClassName="custom-year-dropdown"
             />
           </div>
 
@@ -185,7 +217,13 @@ const GoalSettings = () => {
       ) : (
         <Table bordered responsive className="custom-goal-table">
           <thead>
-            <tr className="table_goal">
+            <tr
+              className="table_goal"
+              style={{
+                textAlign: "center",
+                verticalAlign: "middle",
+              }}
+            >
               <th>Month</th>
               <th>NP Added</th>
               <th>NP Seen</th>
@@ -201,6 +239,8 @@ const GoalSettings = () => {
                     fontSize: "14px",
                     fontWeight: "bold",
                     minWidth: "130px",
+                    textAlign: "center",
+                    verticalAlign: "middle",
                   }}
                 >
                   {goal.month}

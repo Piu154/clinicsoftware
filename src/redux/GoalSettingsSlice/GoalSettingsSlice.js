@@ -18,7 +18,6 @@ const initialState = {
 export const addGoal = createAsyncThunk(
   "Goal/goalList",
   async (values, { rejectWithValue }) => {
-    console.log("values", values);
     try {
       const data = await axiosInstance.post("/api/clinic/upsert-goal", values);
       return data;
@@ -31,13 +30,12 @@ export const addGoal = createAsyncThunk(
 export const fetchGoal = createAsyncThunk(
   "GoalShow/GoalShowList",
   async (params, { rejectWithValue }) => {
-    console.log("params", params);
     try {
       const { data } = await axiosInstance.get(
         //https://api.dentalbookingonline.com/api/clinic/goal/66/2025
         `api/clinic/goal/${params.inputFields}/${params.selectedYear}`
       );
-      console.log("data-------->", data);
+
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
@@ -65,7 +63,6 @@ const goalSettingsSlice = createSlice({
       state.status = payload;
     },
     [fetchGoal.fulfilled]: (state, { payload }) => {
-      console.log("payload", payload);
       if (payload.status.isSuccess === true) {
         state.goalShowData = payload.data;
       } else {

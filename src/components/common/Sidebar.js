@@ -394,7 +394,7 @@ const Sidebar = ({ toggle, setToggle }) => {
           link: "Goal-Settings",
           targe: "_self",
           role: true,
-          disable: true,
+          disable: false,
         },
         {
           display: "availability",
