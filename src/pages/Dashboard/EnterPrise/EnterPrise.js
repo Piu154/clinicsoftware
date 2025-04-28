@@ -21,7 +21,7 @@ const Dashboard = () => {
   const tableRef = useRef(null);
   const { Option } = Select;
   const [groupBy, setGroupBy] = useState("Practice");
-  const [selectedValue, setSelectedValue] = useState("today");
+  const [selectedValue, setSelectedValue] = useState("Today");
   const [dateRange, setDateRange] = useState([
     moment(new Date()).tz("America/Menominee"),
     moment(new Date()).tz("America/Menominee"),
@@ -657,8 +657,11 @@ const Dashboard = () => {
   return (
     <Container fluid className="mt-2 overflow-x-auto container-fluid">
       <div className="px-1 py-2 mt-2 rounded position-relative">
-  <div className="m-2 d-flex flex-wrap flex-md-nowrap align-items-start flex-mobile-column">
-    <Form.Group className="mx-3 date-select-group" style={{marginTop:"10px"}}>
+        <div className="m-2 d-flex flex-wrap flex-md-nowrap align-items-start flex-mobile-column">
+          <Form.Group
+            className="mx-3 date-select-group"
+            style={{ marginTop: "-23px" }}
+          >
             <Select
               style={{ width: 185, marginBottom: "6px" }}
               value={selectedValue === "Custom" ? null : selectedValue}
@@ -725,7 +728,7 @@ const Dashboard = () => {
       <Card className="mt-3 p-3 rounded_md shadow-md enterprise_card">
         <Row>
           <Col>
-            <div className="d-flex align-items-center justify-content-between ">
+            <div className="d-flex align-items-center justify-content-between flex-wrap">
               <div className="d-flex">
                 <h6 className="text-secondary">Practices</h6>
               </div>

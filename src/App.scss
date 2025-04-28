@@ -667,6 +667,37 @@ tbody tr {
   height: 100px; // adjust based on your image
   object-fit: contain;
 }
+@media(max-width:420px){
+  .fixed-logo{
+    width:280px;
+    height: 80px;
+    object-fit: contain;
+  }
+ 
+}
+.fixed_logo_otp{
+  width: 350px;
+  height: 100px; // adjust based on your image
+  object-fit: contain;
+}
+@media(max-width:420px){
+  .fixed_logo_otp{
+    width:280px;
+    height: 80px;
+    object-fit: contain;
+  }
+ 
+}
+@media(max-width:420px){
+  .otp_text{
+    font-size: 20px !important;
+  }
+  .otp_sent{
+    font-size: 12px !important;
+  }
+  }
+
+ 
 .export-btn {
   // Default (desktop)
   width: auto;
@@ -780,3 +811,26 @@ tbody tr {
   border-radius: 25px;
   font-size: 14px;
 }
+.otp-input {
+  width: 3rem;
+  height: 3rem;
+  margin: 0.5rem;
+  font-size: 1.5rem;
+  border-radius: 4px;
+  border: 1px solid rgba(0, 0, 0, 0.3);
+}
+
+/* Mobile view adjustments */
+@media (max-width: 420px) {
+  .otp-input {
+    width: 2rem;
+    height: 2rem;
+    font-size: 1rem;
+    margin: 0.3rem;
+  }
+}
+ @media(max-width:420px){
+  .text_center{
+    font-size: "0.8rem",
+  }
+ }

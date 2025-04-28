@@ -443,3 +443,11 @@ input {
 // }
  
 
+input:focus {
+  outline: none !important;
+  box-shadow: none !important;
+}
+.otp-input input:focus {
+  outline: none !important;
+  box-shadow: none !important;
+}

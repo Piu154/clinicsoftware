@@ -44,6 +44,7 @@ const Sidebar = ({ toggle, setToggle }) => {
   const [newDashboardModal, setNewDashboardModal] = useState(false);
   const [dashDelConfirm, setDashDelConfirm] = useState(false);
   const [delCustomBoard, setDelCustomBoard] = useState({});
+  const [isMobile, setIsMobile] = useState(false);
   const { CustomDashBoard, isLoadingCustomDashBoard } = useSelector(
     (state) => state.CustomDashboardSlice
   );
@@ -297,6 +298,16 @@ const Sidebar = ({ toggle, setToggle }) => {
       }`;
     }
   };
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth <= 420); // Mobile if width <= 420px
+    };
+
+    handleResize(); // set initially
+    window.addEventListener("resize", handleResize);
+
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   const navItems = [
     {
@@ -778,9 +789,7 @@ const Sidebar = ({ toggle, setToggle }) => {
   const practiceIQDropDown = [
     {
       display: "PracticeIQ",
-      icon: (
-        <MdOutlineComputer onClick={() => navigation("/dashboard/dashboard")} />
-      ),
+      icon: <MdOutlineComputer onClick={() => navigation("/dashboard")} />,
       role: true,
       items: [
         {
@@ -1003,7 +1012,11 @@ const Sidebar = ({ toggle, setToggle }) => {
                   >
                     <div
                       onClick={() => {
-                        setToggle(false);
+                        if (isMobile) {
+                          setToggle(!toggle); // In mobile, toggle open/close
+                        } else {
+                          setToggle(false); // In desktop, just close
+                        }
                         setDropdown({
                           ...showDropdown,
                           active: false,
@@ -1032,13 +1045,13 @@ const Sidebar = ({ toggle, setToggle }) => {
                       }`}
                     >
                       <div
-                        onClick={() =>
+                        onClick={() => {
                           setShowMasterDropdown({
                             ...showMasterDropdown,
                             active: true,
                             show: !showMasterDropdown.show,
-                          })
-                        }
+                          });
+                        }}
                         className="d-flex  w-100 align-items-center "
                       >
                         <div className="menu_item_icon  text-secondary ">
@@ -1079,6 +1092,11 @@ const Sidebar = ({ toggle, setToggle }) => {
                                     : "text-secondary"
                                 } ${dItems.disable ? "disable" : ""}`}
                                 target={dItems.targe}
+                                onClick={() => {
+                                  if (isMobile) {
+                                    setToggle(!toggle);
+                                  }
+                                }}
                               >
                                 {dItems.display.replace("-", " ")}
                               </Link>
@@ -1100,7 +1118,9 @@ const Sidebar = ({ toggle, setToggle }) => {
                         }`}
                       >
                         <div
-                          onClick={() => toggleDropdown(item.display)}
+                          onClick={() => {
+                            toggleDropdown(item.display);
+                          }}
                           className="d-flex w-100 align-items-center"
                         >
                           <div className="menu_item_icon text-secondary">
@@ -1186,6 +1206,11 @@ const Sidebar = ({ toggle, setToggle }) => {
                                                         : ""
                                                     }`}
                                                     target={subItem.target}
+                                                    onClick={() => {
+                                                      if (isMobile) {
+                                                        setToggle(!toggle);
+                                                      }
+                                                    }}
                                                   >
                                                     {subItem.display.replace(
                                                       "-",
@@ -1207,6 +1232,11 @@ const Sidebar = ({ toggle, setToggle }) => {
                                             : "text-secondary"
                                         } ${dItems.disable ? "disable" : ""}`}
                                         target={dItems.target}
+                                        onClick={() => {
+                                          if (isMobile) {
+                                            setToggle(!toggle);
+                                          }
+                                        }}
                                       >
                                         {dItems.display.replace("-", " ")}
                                       </Link>
@@ -1235,13 +1265,13 @@ const Sidebar = ({ toggle, setToggle }) => {
                       }`}
                     >
                       <div
-                        onClick={() =>
+                        onClick={() => {
                           setShowRevenueIQDropdown({
                             ...showRevenueIQDropdown,
                             active: true,
                             show: !showRevenueIQDropdown.show,
-                          })
-                        }
+                          });
+                        }}
                         className="d-flex  w-100 align-items-center "
                       >
                         <div className="menu_item_icon  text-secondary ">
@@ -1283,6 +1313,11 @@ const Sidebar = ({ toggle, setToggle }) => {
                                     : "text-secondary"
                                 } ${dItems.disable ? "disable" : ""}`}
                                 target={dItems.targe}
+                                onClick={() => {
+                                  if (isMobile) {
+                                    setToggle(!toggle);
+                                  }
+                                }}
                               >
                                 {dItems.display.replace("-", " ")}
                               </Link>
@@ -1304,13 +1339,13 @@ const Sidebar = ({ toggle, setToggle }) => {
                     }`}
                   >
                     <div
-                      onClick={() =>
+                      onClick={() => {
                         setPracticeIQDropdown({
                           ...showPracticeIQDropdown,
                           active: true,
                           show: !showPracticeIQDropdown.show,
-                        })
-                      }
+                        });
+                      }}
                       className="d-flex w-100 align-items-center"
                     >
                       <div className="menu_item_icon text-secondary">
@@ -1351,6 +1386,7 @@ const Sidebar = ({ toggle, setToggle }) => {
                                   : "text-secondary"
                               }  ${dItems.disable ? "disable" : ""}`}
                               target={dItems.targe}
+                              onClick={() => [setToggle(!toggle)]}
                             >
                               <div className="w-100 d-flex justify-content-between align-items-center">
                                 {dItems.display.replace("-", " ")}
@@ -1378,7 +1414,11 @@ const Sidebar = ({ toggle, setToggle }) => {
                                           target={subItem.targe}
                                           onClick={(e) => {
                                             e.preventDefault();
+
                                             handleClick(subItem);
+                                            if (isMobile) {
+                                              setToggle(!toggle);
+                                            }
                                           }}
                                         >
                                           {subItem.display.replace("-", " ")}
@@ -1419,13 +1459,13 @@ const Sidebar = ({ toggle, setToggle }) => {
                     }`}
                   >
                     <div
-                      onClick={() =>
+                      onClick={() => {
                         setShowEnterPriseDropDown({
                           ...showEnterPriseDropDown,
                           active: true,
                           show: !showEnterPriseDropDown.show,
-                        })
-                      }
+                        });
+                      }}
                       className="d-flex w-100 align-items-center"
                     >
                       <div className="menu_item_icon text-secondary">
@@ -1466,6 +1506,9 @@ const Sidebar = ({ toggle, setToggle }) => {
                                   : "text-secondary"
                               }  ${dItems.disable ? "disable" : ""}`}
                               target={dItems.targe}
+                              onClick={() => {
+                                setToggle(!toggle);
+                              }}
                             >
                               <div className="w-100 d-flex justify-content-between align-items-center">
                                 {dItems.display.replace("-", " ")}
@@ -1494,6 +1537,9 @@ const Sidebar = ({ toggle, setToggle }) => {
                                           onClick={(e) => {
                                             e.preventDefault();
                                             handleClick(subItem);
+                                            if (isMobile) {
+                                              setToggle(!toggle);
+                                            }
                                           }}
                                         >
                                           {subItem.display.replace("-", " ")}
@@ -1530,13 +1576,13 @@ const Sidebar = ({ toggle, setToggle }) => {
                     }`}
                   >
                     <div
-                      onClick={() =>
+                      onClick={() => {
                         setDropdown({
                           ...showDropdown,
                           active: true,
                           show: !showDropdown.show,
-                        })
-                      }
+                        });
+                      }}
                       className="d-flex  w-100 align-items-center "
                     >
                       <div className="menu_item_icon  text-secondary ">
@@ -1575,6 +1621,11 @@ const Sidebar = ({ toggle, setToggle }) => {
                                   : "text-secondary"
                               }  ${dItems.disable ? "disable" : ""}`}
                               target={dItems.targe}
+                              onClick={() => {
+                                if (isMobile) {
+                                  setToggle(!toggle);
+                                }
+                              }}
                             >
                               {dItems.display}
                             </Link>
@@ -1595,13 +1646,13 @@ const Sidebar = ({ toggle, setToggle }) => {
                       }`}
                     >
                       <div
-                        onClick={() =>
+                        onClick={() => {
                           setShowSettingsDropdown({
                             ...showSettingsDropdown,
                             active: true,
                             show: !showSettingsDropdown.show,
-                          })
-                        }
+                          });
+                        }}
                         className="d-flex  w-100 align-items-center "
                       >
                         <div className="menu_item_icon  text-secondary ">
@@ -1643,6 +1694,9 @@ const Sidebar = ({ toggle, setToggle }) => {
                                     : "text-secondary"
                                 }  ${dItems.disable ? "disable" : ""}`}
                                 target={dItems.targe}
+                                onClick={() => {
+                                  setToggle(!toggle);
+                                }}
                               >
                                 {dItems.display.replace("-", " ")}
                               </Link>

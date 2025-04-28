@@ -20,7 +20,7 @@ const DashboardHome = () => {
   const { practiceIQBasic, isLoadingPracticeIQBasic } = useSelector(
     (state) => state.practiceIQList
   );
-  const [selectedValue, setSelectedValue] = useState("today");
+  const [selectedValue, setSelectedValue] = useState("Today");
   const { PtAccept } = useSelector((state) => state.practiceIQData);
   const { inputFields } = useContext(Context);
   const [dateRange, setDateRange] = useState([

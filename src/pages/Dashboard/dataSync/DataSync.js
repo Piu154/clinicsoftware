@@ -229,42 +229,46 @@ const DataSync = () => {
   useEffect(() => {
     dispatch(fetchLogsFile());
   }, []);
-
-  const onBtnExport = useCallback(() => {
+  const onBtnExport = useCallback(async () => {
     if (!logsData || typeof logsData !== "string") return;
 
-    const lines = logsData
-      .split("\n")
-      .map((line) => line.trim())
-      .filter((line) => line.length > 0);
+    try {
+      setIsLoading(true); // 🔥 Show Loading start
 
-    const transformData = lines.map((line) => {
-      const parts = line.split(" : ");
-      const rawDate = parts[0] || "";
-      const logMessage = parts.slice(1).join(" : ") || "";
+      const lines = logsData
+        .split("\n")
+        .map((line) => line.trim())
+        .filter((line) => line.length > 0);
 
-      // Parse raw date (e.g., "22/04/25 00:02") to full datetime
-      const parsedDate = moment(rawDate, "YY/MM/DD HH:mm");
-      const formattedDate = parsedDate.isValid()
-        ? parsedDate.format("MM-DD-YYYY h:mm:ss A")
-        : rawDate; // fallback if parsing fails
+      const transformData = lines.map((line) => {
+        const parts = line.split(" : ");
+        const rawDate = parts[0] || "";
+        const logMessage = parts.slice(1).join(" : ") || "";
 
-      return {
-        Date: formattedDate,
-        Log: logMessage,
-      };
-    });
+        const parsedDate = moment(rawDate, "YY/MM/DD HH:mm");
+        const formattedDate = parsedDate.isValid()
+          ? parsedDate.format("MM-DD-YYYY h:mm:ss A")
+          : rawDate;
 
-    const worksheet = XLSX.utils.json_to_sheet(transformData);
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "Logs");
+        return {
+          Date: formattedDate,
+          Log: logMessage,
+        };
+      });
 
-    worksheet["!cols"] = [
-      { wch: 30 }, // Wider Date column
-      { wch: 100 }, // Wider Log message column
-    ];
+      const worksheet = XLSX.utils.json_to_sheet(transformData);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Logs");
 
-    XLSX.writeFile(workbook, "LogFiles.xlsx");
+      worksheet["!cols"] = [{ wch: 30 }, { wch: 100 }];
+
+      // Simulate small delay (optional)
+      await new Promise((resolve) => setTimeout(resolve, 500));
+
+      XLSX.writeFile(workbook, "LogFiles.xlsx");
+    } finally {
+      setIsLoading(false); // 🔥 Hide Loading end
+    }
   }, [logsData]);
 
   // const handleLog = async () => {
@@ -338,9 +342,9 @@ const DataSync = () => {
                   <Button
                     className="ne_btn ne_btn_primary responsive-check-btn"
                     onClick={onBtnExport}
-                    // disabled={isLoading}
+                    disabled={isLoading}
                   >
-                    Download Logs <FaFileDownload className="mx-1" />
+                    {isLoading ? "Downloading..." : "Download Logs"}
                   </Button>
 
                   <DownloadTableExcel

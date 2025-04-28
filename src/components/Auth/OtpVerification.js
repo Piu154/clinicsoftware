@@ -18,6 +18,7 @@ const OtpVerification = () => {
     const maskedName = name.slice(0, 2) + "*".repeat(6); // Masking part of the name
     return `${maskedName}@${domain}`;
   };
+  const [isMobile, setIsMobile] = useState(false);
 
   const navigate = useNavigate();
 
@@ -40,6 +41,16 @@ const OtpVerification = () => {
     }
   }, [loginEmail, loginPassword, navigate]);
 
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth <= 420);
+    };
+
+    handleResize(); // set initially
+    window.addEventListener("resize", handleResize);
+
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
   // const storeTime = () => {
   //   let expTime = new Date();
   //   expTime.setTime(expTime.getTime() + 10080  60  1000);
@@ -149,13 +160,16 @@ const OtpVerification = () => {
     <div className="vh-100 w-100 d-flex justify-content-center align-items-center auth_container">
       <div className="w-100 p-4" style={{ maxWidth: "600px" }}>
         <div className="logo d-flex mx-auto justify-content-center mb-4">
-          <img src={logo} alt="Logo" className="fixed-logo" />
+          <img src={logo} alt="Logo" className="fixed_logo_otp" />
         </div>
         <div className="text-center">
-          <h3 className="my-4" style={{ fontWeight: "650", color: "#494848" }}>
+          <h3
+            className="my-4 otp_text"
+            style={{ fontWeight: "650", color: "#494848" }}
+          >
             Verify Your Email Address
           </h3>
-          <p>Sent code to {maskEmail(loginEmail)} email</p>
+          <p className="otp_sent">Sent code to {maskEmail(loginEmail)} email</p>
           <Form
             onKeyDown={(e) => {
               if (e.key === "Enter") {
@@ -168,24 +182,34 @@ const OtpVerification = () => {
                 <OtpInput
                   containerStyle={{ display: "flex", justifyContent: "center" }}
                   inputStyle={{
-                    width: "3rem",
-                    height: "3rem",
+                    width: isMobile ? "2rem" : "3rem",
+                    height: isMobile ? "2rem" : "3rem",
                     margin: "0.5rem",
-                    fontSize: "1.5rem",
+                    fontSize: isMobile ? "1rem" : "1.5rem",
                     borderRadius: "4px",
-                    border: "1px solid rgba(0,0,0,0.3)",
+                    border: "1px solid #ccc",
+                    textAlign: "center",
+                    outline: "none",
+                  }}
+                  focusStyle={{
+                    border: "2px solid black",
+                    outline: "none",
+                    boxShadow: "none",
                   }}
                   value={otp}
                   shouldAutoFocus={true}
                   onChange={handleOtpChange}
                   numInputs={6}
                   renderSeparator={<span>-</span>}
-                  renderInput={(props) => <input {...props} />}
-                  // focusStyle={{
-                  //   border: "1px solid #3f51b5",
-                  //   boxShadow: "0 0 0 2px rgba(63, 81, 181, 0.2)",
-                  //   outline: "none",
-                  // }}
+                  renderInput={(props) => (
+                    <input
+                      {...props}
+                      style={{
+                        ...props.style,
+                        outline: "none",
+                      }}
+                    />
+                  )}
                 />
               </Col>
               {errors && (
@@ -221,7 +245,7 @@ const OtpVerification = () => {
           </Form>
           <p
             onClick={() => handelSubmitResendOtp()}
-            className=""
+            className="text_center"
             style={{
               color: "#2196F3", // Blue color
               textDecoration: "underline",
