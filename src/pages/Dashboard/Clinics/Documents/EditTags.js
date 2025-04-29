@@ -43,7 +43,7 @@ const EditTags = ({
         `/api/clinic/PostTags`,
         finalValues
       );
-      console.log("response", response?.data?.status?.isSuccess);
+      // console.log("response", response?.data?.status?.isSuccess);
       if (response?.data?.status?.isSuccess) {
         toast.success("Tag Edited Successfully", { position: "top-right" });
         setTagName("");

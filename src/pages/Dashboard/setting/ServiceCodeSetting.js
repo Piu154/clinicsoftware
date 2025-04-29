@@ -1,22 +1,22 @@
-import React, { useEffect, useRef, useState } from 'react';
-import 'ag-grid-community/styles/ag-grid.css';
-import 'ag-grid-community/styles/ag-theme-alpine.css';
-import { toast } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
-import { Tooltip } from 'antd';
-import { MdArrowDropDown, MdArrowDropUp } from 'react-icons/md';
-import { Button, Card, Col, Form, Row } from 'react-bootstrap';
-import { useDispatch, useSelector } from 'react-redux';
+import React, { useEffect, useRef, useState } from "react";
+import "ag-grid-community/styles/ag-grid.css";
+import "ag-grid-community/styles/ag-theme-alpine.css";
+import { toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+import { Tooltip } from "antd";
+import { MdArrowDropDown, MdArrowDropUp } from "react-icons/md";
+import { Button, Card, Col, Form, Row } from "react-bootstrap";
+import { useDispatch, useSelector } from "react-redux";
 import {
   fetchEditService,
   fetchServiceCode,
   fetchServiceCodeLists,
-} from '../../../redux/settingApiSlice/SettingSlice';
-import Skeleton from 'react-loading-skeleton';
-import { useContext } from 'react';
-import { Context } from '../../../components/common/AppCentralisedDataStore';
-import { AgGridReact } from 'ag-grid-react';
-import RunningLoader from '../../../UI/Loader/RunningLoader';
+} from "../../../redux/settingApiSlice/SettingSlice";
+import Skeleton from "react-loading-skeleton";
+import { useContext } from "react";
+import { Context } from "../../../components/common/AppCentralisedDataStore";
+import { AgGridReact } from "ag-grid-react";
+import RunningLoader from "../../../UI/Loader/RunningLoader";
 
 const ServiceCodeSetting = () => {
   const dispatch = useDispatch();
@@ -26,7 +26,7 @@ const ServiceCodeSetting = () => {
   const [codeType, setCodeType] = useState([]);
   const [updatedRow, setUpdatedRow] = useState([]);
   const [openIndex, setOpenIndex] = useState(null);
-  const [updatedName, setUpdatedName] = useState('');
+  const [updatedName, setUpdatedName] = useState("");
   const [all, setAll] = useState(null);
   const { inputFields, inputFieldsValue } = useContext(Context);
   const {
@@ -45,7 +45,7 @@ const ServiceCodeSetting = () => {
   };
 
   useEffect(() => {
-    if (inputFields !== '') dispatch(fetchServiceCode(inputFields));
+    if (inputFields !== "") dispatch(fetchServiceCode(inputFields));
   }, [dispatch, inputFields]);
 
   useEffect(() => {
@@ -55,7 +55,7 @@ const ServiceCodeSetting = () => {
   useEffect(() => {
     setUpdatedRow(
       serviceCodeLists
-        .filter((x) => x.codestatus === 'true')
+        .filter((x) => x.codestatus === "true")
         ?.map((x) => x.procCode)
     );
     setUpdatedName(selectedService.type);
@@ -86,8 +86,8 @@ const ServiceCodeSetting = () => {
 
   const [columnDefs] = useState([
     {
-      headerName: 'Select',
-      field: 'codestatus',
+      headerName: "Select",
+      field: "codestatus",
       width: 100,
       maxWidth: 110,
       filter: false,
@@ -95,29 +95,29 @@ const ServiceCodeSetting = () => {
       cellRenderer: (params) => {
         return (
           <input
-            type='checkbox'
-            defaultChecked={params.value === 'true' ? true : false} // Use checked to set the checkbox state
+            type="checkbox"
+            defaultChecked={params.value === "true" ? true : false} // Use checked to set the checkbox state
             onChange={(e) => handleCheckboxChange(params, e)}
           />
         );
       },
     },
     {
-      headerName: 'Proccode',
-      field: 'procCode',
+      headerName: "Proccode",
+      field: "procCode",
       width: 100,
       maxWidth: 200,
       cellRenderer: function (params) {
-        return <p className='ag_grid_caps '>{params.value}</p>;
+        return <p className="ag_grid_caps ">{params.value}</p>;
       },
     },
     {
-      headerName: 'Description',
-      field: 'descript',
+      headerName: "Description",
+      field: "descript",
       width: 1000,
       maxWidth: 1000,
       cellRenderer: function (params) {
-        return <p className='ag_grid_caps '>{params.value}</p>;
+        return <p className="ag_grid_caps ">{params.value}</p>;
       },
     },
   ]);
@@ -151,92 +151,92 @@ const ServiceCodeSetting = () => {
       dispatch(fetchEditService(finalValues))
         .unwrap()
         .then((res) => {
-          if (res.data === 'Apply changes done.') {
-            toast.success('Service Update Successfully', {
-              position: 'top-right',
+          if (res.data === "Apply changes done.") {
+            toast.success("Service Update Successfully", {
+              position: "top-right",
             });
-            setUpdatedName('');
+            setUpdatedName("");
             setUpdatedRow([]);
             dispatch(fetchServiceCode(inputFields));
             dispatch(
               fetchServiceCodeLists({ inputFields, row: selectedService })
             );
           } else {
-            toast.error('Service Update Failed', {
-              position: 'top-right',
+            toast.error("Service Update Failed", {
+              position: "top-right",
             });
           }
         })
         .catch((error) => {
-          console.error('Error:', error);
-          toast.error('Service Update Failed', {
-            position: 'top-right',
+          console.error("Error:", error);
+          toast.error("Service Update Failed", {
+            position: "top-right",
           });
         });
     } catch (error) {
-      console.log('error...', error);
+      console.log("error...", error);
     }
   };
 
   return (
     <>
-      <div className='bg-primary rounded-top p-3 mt-2'>
+      <div className="bg-primary rounded-top p-3 mt-2">
         <Row>
           <Col sm={3} md={3} lg={3}>
-            <p className='progress_heading text-white mb-0'>Type</p>
+            <p className="progress_heading text-white mb-0">Type</p>
           </Col>
           <Col sm={7} md={7} lg={7}>
-            {' '}
-            <p className='progress_heading text-white mb-0'>Values</p>
+            {" "}
+            <p className="progress_heading text-white mb-0">Values</p>
           </Col>
           <Col
             sm={2}
             md={2}
             lg={2}
-            className='d-flex justify-content-center mb-0'
+            className="d-flex justify-content-center mb-0"
           >
-            {' '}
-            <span className='progress_heading text-white '>Actions</span>
+            {" "}
+            <span className="progress_heading text-white ">Actions</span>
           </Col>
         </Row>
       </div>
-      <Card className='rounded-0 p-3 mb-3'>
+      <Card className="rounded-0 p-3 mb-3">
         {isLoadingServiceCode ? (
           <Skeleton
             count={15}
-            style={{ height: '2rem' }}
-            baseColor='#f7f7f7'
-            highlightColor='#D4D4D8'
-            width='100%'
+            style={{ height: "2rem" }}
+            baseColor="#f7f7f7"
+            highlightColor="#D4D4D8"
+            width="100%"
           />
         ) : (
           <>
             {codeType.length === 0 ? (
               inputFields === 0 ? (
-                <h5 className='text-center' style={{ color: '#6C757D' }}>
-                  {' '}
-                  Please Select a Clinic{' '}
+                <h5 className="text-center" style={{ color: "#6C757D" }}>
+                  {" "}
+                  Please Select a Clinic{" "}
                 </h5>
               ) : (
-                <h5 className='text-center' style={{ color: '#6C757D' }}>
-                  {' '}
-                  No Service Codes Available For {inputFieldsValue}{' '}
+                <h5 className="text-center" style={{ color: "#6C757D" }}>
+                  {" "}
+                  No Service Codes Available For {inputFieldsValue}{" "}
                 </h5>
               )
             ) : (
               codeType?.map((row, index) => (
-                <div key={index} className='mt-2'>
+                <div key={index} className="mt-2">
                   <Row>
                     <Col sm={3} md={3} lg={3}>
-                      <p className='progress_heading text_color mb-0'>
+                      <p className="progress_heading text_color mb-0">
                         {row.type}
                       </p>
                     </Col>
                     <Col sm={7} md={7} lg={7}>
                       <Form.Control
-                        type='text'
-                        placeholder=''
-                        style={{ width: '100%' }}
+                        type="text"
+                        placeholder=""
+                        style={{ width: "100%" }}
                         value={row.codes}
                       />
                     </Col>
@@ -244,30 +244,30 @@ const ServiceCodeSetting = () => {
                       sm={2}
                       md={2}
                       lg={2}
-                      className='d-flex justify-content-center'
+                      className="d-flex justify-content-center"
                     >
                       <span onClick={() => toggleOpen(index, row)}>
                         {openIndex === index ? (
-                          <Tooltip placement='top' title='Shrink'>
-                            <span className='progress_heading text_color '>
+                          <Tooltip placement="top" title="Shrink">
+                            <span className="progress_heading text_color ">
                               Shrink
                             </span>
                             <MdArrowDropDown
                               style={{
-                                fontSize: '1.4rem',
-                                cursor: 'pointer',
+                                fontSize: "1.4rem",
+                                cursor: "pointer",
                               }}
                             />
                           </Tooltip>
                         ) : (
-                          <Tooltip placement='top' title='Expand'>
-                            <span className='progress_heading text_color '>
+                          <Tooltip placement="top" title="Expand">
+                            <span className="progress_heading text_color ">
                               Expand
                             </span>
                             <MdArrowDropUp
                               style={{
-                                fontSize: '1.4rem',
-                                cursor: 'pointer',
+                                fontSize: "1.4rem",
+                                cursor: "pointer",
                               }}
                             />
                           </Tooltip>
@@ -276,37 +276,37 @@ const ServiceCodeSetting = () => {
                     </Col>
                   </Row>
                   {openIndex === index && (
-                    <div className='mb-3'>
+                    <div className="mb-3">
                       {isLoadingCodeLists ? (
                         <div
-                          className='mt-0'
-                          style={{ height: '80vh', width: '100%' }}
+                          className="mt-0"
+                          style={{ height: "80vh", width: "100%" }}
                         >
-                          {' '}
+                          {" "}
                           <Skeleton
                             count={15}
-                            style={{ height: '2rem' }}
-                            baseColor='#f7f7f7'
-                            highlightColor='#D4D4D8'
-                            width='100%'
+                            style={{ height: "2rem" }}
+                            baseColor="#f7f7f7"
+                            highlightColor="#D4D4D8"
+                            width="100%"
                           />
                         </div>
                       ) : (
                         <Card
-                          className='ag-theme-alpine mt-1 p-3'
+                          className="ag-theme-alpine mt-1 p-3"
                           style={{
-                            height: '40vh',
-                            width: '100%',
-                            color: '#1b2a55',
+                            height: "40vh",
+                            width: "100%",
+                            color: "#1b2a55",
                           }}
                         >
-                          <Row className='mb-2'>
+                          <Row className="mb-2">
                             <Col sm={6} md={6} lg={6}>
                               <Form.Control
-                                type='text'
-                                placeholder='Service Name'
-                                className='fit'
-                                style={{ width: '70%' }}
+                                type="text"
+                                placeholder="Service Name"
+                                className="fit"
+                                style={{ width: "70%" }}
                                 defaultValue={row.type}
                                 // value={row.type}
                                 onChange={(e) => setUpdatedName(e.target.value)}
@@ -316,23 +316,23 @@ const ServiceCodeSetting = () => {
                               sm={6}
                               md={6}
                               lg={6}
-                              className='d-flex justify-content-end'
+                              className="d-flex justify-content-end"
                             >
                               <Button
-                                className='btn btn-primary'
-                                style={{ height: 'max-content' }}
+                                className="btn btn-primary"
+                                style={{ height: "max-content" }}
                                 onClick={() => handleSave()}
                               >
                                 {isLoadingEditServiceCode ? (
                                   <>
                                     Updating
                                     <RunningLoader
-                                      fontSize={'1rem'}
-                                      width={'1.75rem'}
+                                      fontSize={"1rem"}
+                                      width={"1.75rem"}
                                     />
                                   </>
                                 ) : (
-                                  'Update'
+                                  "Update"
                                 )}
                               </Button>
                             </Col>
@@ -350,7 +350,7 @@ const ServiceCodeSetting = () => {
                             columnDefs={columnDefs}
                             defaultColDef={defaultColDef}
                             animateRows={true}
-                            rowSelection='multiple'
+                            rowSelection="multiple"
                             onGridReady={onGridReady}
                             enableBrowserTooltips={true}
                             pagination={true}
@@ -359,7 +359,7 @@ const ServiceCodeSetting = () => {
                             // paginationAutoPageSize={true}
                           />
                         </Card>
-                      )}{' '}
+                      )}{" "}
                     </div>
                   )}
                 </div>

@@ -11,13 +11,13 @@ const EditTag = ({
   editTagName,
   setEditTagName,
 }) => {
-  console.log("clicked--------");
+  // console.log("clicked--------");
   const [tagName, setTagName] = useState("");
   const [loading, setLoading] = useState(false);
-  console.log("editTagName", editTagName);
+  // console.log("editTagName", editTagName);
   const postTagData = async (values) => {
-    console.log("values", values);
-    console.log("first");
+    // console.log("values", values);
+    // console.log("first");
     try {
       const finalValues = {
         Id: 0,
@@ -25,12 +25,12 @@ const EditTag = ({
         PatientId: 0,
         Clinicid: clinicId,
       };
-      console.log("finalValues", finalValues);
+      // console.log("finalValues", finalValues);
       const response = await axiosInstance.post(
         `/api/clinic/PostTags`,
         finalValues
       );
-      console.log("response", response);
+      // console.log("response", response);
       if (response?.data?.status?.isSuccess) {
         toast.success("Tag Added Successfully", { position: "top-right" });
         setTagName(""); // Clear the input field after submission

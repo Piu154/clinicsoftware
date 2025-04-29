@@ -91,7 +91,7 @@ const Communications = ({ patientOverViewData, clinicId }) => {
     dispatch(fetchPracticePatientOverviewCommunication(patientOverViewData));
   };
   const handleAssignData = async () => {
-    console.log("forapiTags", tags);
+    // console.log("forapiTags", tags);
     if (tags.length === 0) {
       // toast.error("Please enter or select a tag", { position: "top-right" });
       return;
@@ -111,7 +111,7 @@ const Communications = ({ patientOverViewData, clinicId }) => {
             Inactive: true,
           })
         ).then((result) => {
-          console.log("result", result);
+          // console.log("result", result);
           if (result.payload?.data) {
             for (const tag of result.payload?.data || []) {
               if (

@@ -567,13 +567,13 @@ const Dashboard = () => {
           .subtract(1, "year")
           .startOf("quarter")
           .format("YYYY-MM-DD");
-        console.log("startDate", startDate);
+        // console.log("startDate", startDate);
         endDate = now
           .clone()
           .subtract(1, "year")
           .endOf("quarter")
           .format("YYYY-MM-DD");
-        console.log("firendDatest", endDate);
+        // console.log("firendDatest", endDate);
         break;
 
       case "Last Year Quarter-to-Date":
@@ -660,7 +660,7 @@ const Dashboard = () => {
         <div className="m-2 d-flex flex-wrap flex-md-nowrap align-items-start flex-mobile-column">
           <Form.Group
             className="mx-3 date-select-group"
-            style={{ marginTop: "-23px" }}
+            style={{ marginTop: "10px" }}
           >
             <Select
               style={{ width: 185, marginBottom: "6px" }}
@@ -728,7 +728,7 @@ const Dashboard = () => {
       <Card className="mt-3 p-3 rounded_md shadow-md enterprise_card">
         <Row>
           <Col>
-            <div className="d-flex align-items-center justify-content-between flex-wrap">
+            <div className="d-flex align-items-center justify-content-between ">
               <div className="d-flex">
                 <h6 className="text-secondary">Practices</h6>
               </div>

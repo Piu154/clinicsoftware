@@ -35,7 +35,7 @@ const OtpVerification = () => {
   };
 
   useEffect(() => {
-    console.log(loginEmail, loginPassword);
+    // console.log(loginEmail, loginPassword);
     if (loginEmail === "" && loginPassword == "") {
       navigate("/login");
     }
@@ -81,7 +81,7 @@ const OtpVerification = () => {
       dispatch(submitOtp(values))
         .unwrap()
         .then((res) => {
-          console.log("res", res);
+          // console.log("res", res);
           setOtpLoading(false);
 
           if (res?.token) {
@@ -109,7 +109,7 @@ const OtpVerification = () => {
           });
         });
 
-      console.log("Form Submitted", values);
+      // console.log("Form Submitted", values);
     } else {
       setOtpLoading(false);
       console.log("Validation failed:", errors);

@@ -772,27 +772,6 @@ tbody tr {
   }
 }
 
-/* SCSS */
-@media screen and (orientation: landscape) {
-  /* Modify elements for landscape mode */
-  .table {
-    /* Adjust table layout for landscape */
-    min-width: 1000px;
-  }
-
-  /* Any other adjustments for landscape view */
-}
-
-@media screen and (orientation: portrait) {
-  /* Modify elements for portrait mode */
-  .table {
-    /* Adjust table layout for portrait */
-    min-width: 700px;
-  }
-
-  /* Any other adjustments for portrait view */
-}
-
 
 /////////////////////////////goal--settings----
 

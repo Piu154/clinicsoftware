@@ -271,38 +271,38 @@ const DataSync = () => {
     }
   }, [logsData]);
 
-  // const handleLog = async () => {
-  //   setIsLoading(true);
-  //   try {
-  //     const result = await dispatch(fetchLogsFile()).unwrap();
+  const handleLog = async () => {
+    setIsLoading(true);
+    try {
+      const result = await dispatch(fetchLogsFile()).unwrap();
 
-  //     if (!result || result.trim().length === 0) {
-  //       toast.info("No logs found");
-  //       setIsLoading(false);
-  //       return;
-  //     }
+      if (!result || result.trim().length === 0) {
+        toast.info("No logs found");
+        setIsLoading(false);
+        return;
+      }
 
-  //     // Create a Blob from the log data
-  //     const blob = new Blob([result], { type: "text/plain" });
-  //     const url = window.URL.createObjectURL(blob);
+      // Create a Blob from the log data
+      const blob = new Blob([result], { type: "text/plain" });
+      const url = window.URL.createObjectURL(blob);
 
-  //     // Create a link and trigger download
-  //     const link = document.createElement("a");
-  //     link.href = url;
-  //     link.download = "logs.txt";
-  //     document.body.appendChild(link);
-  //     link.click();
+      // Create a link and trigger download
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "logs.txt";
+      document.body.appendChild(link);
+      link.click();
 
-  //     // Clean up
-  //     document.body.removeChild(link);
-  //     window.URL.revokeObjectURL(url);
+      // Clean up
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
 
-  //     setIsLoading(false);
-  //   } catch (error) {
-  //     console.error("Error fetching logs", error);
-  //     setIsLoading(false);
-  //   }
-  // };
+      setIsLoading(false);
+    } catch (error) {
+      console.error("Error fetching logs", error);
+      setIsLoading(false);
+    }
+  };
 
   return (
     <Container fluid className="mt-2 custom-mobile-margin container-fluid">
@@ -341,7 +341,7 @@ const DataSync = () => {
 
                   <Button
                     className="ne_btn ne_btn_primary responsive-check-btn"
-                    onClick={onBtnExport}
+                    onClick={handleLog}
                     disabled={isLoading}
                   >
                     {isLoading ? "Downloading..." : "Download Logs"}

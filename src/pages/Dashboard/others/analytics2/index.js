@@ -1,55 +1,55 @@
-import React, { useState, useEffect } from 'react';
-import { Select, Dropdown, Menu, Popover, Progress, Tooltip } from 'antd';
-import { Container, Row, Col, Card, ProgressBar } from 'react-bootstrap';
-import FilterDashboard from '../../dashboardHome/FilterDashboard';
-import { BsThreeDots } from 'react-icons/bs';
-import Highcharts from 'highcharts';
-import { FaChartPie, FaChartBar } from 'react-icons/fa';
-import { FaArrowTurnDown } from 'react-icons/fa6';
-import { RxCross2 } from 'react-icons/rx';
-import { FaArrowUp } from 'react-icons/fa6';
-import { FaArrowDown } from 'react-icons/fa6';
-import { TiArrowSortedDown } from 'react-icons/ti';
-import { TiArrowSortedUp } from 'react-icons/ti';
-import Analythics2Chart from '../../../../UI/Chart/analythics2Chart';
-import AnalyticsChart3 from '../../../../UI/Chart/analyticsChart3';
-import AnalyticsChart4 from '../../../../UI/Chart/analyticsChart4';
-import AnalyticsChart5 from '../../../../UI/Chart/anlyticsChart5';
+import React, { useState, useEffect } from "react";
+import { Select, Dropdown, Menu, Popover, Progress, Tooltip } from "antd";
+import { Container, Row, Col, Card, ProgressBar } from "react-bootstrap";
+import FilterDashboard from "../../dashboardHome/FilterDashboard";
+import { BsThreeDots } from "react-icons/bs";
+import Highcharts from "highcharts";
+import { FaChartPie, FaChartBar } from "react-icons/fa";
+import { FaArrowTurnDown } from "react-icons/fa6";
+import { RxCross2 } from "react-icons/rx";
+import { FaArrowUp } from "react-icons/fa6";
+import { FaArrowDown } from "react-icons/fa6";
+import { TiArrowSortedDown } from "react-icons/ti";
+import { TiArrowSortedUp } from "react-icons/ti";
+import Analythics2Chart from "../../../../UI/Chart/analythics2Chart";
+import AnalyticsChart3 from "../../../../UI/Chart/analyticsChart3";
+import AnalyticsChart4 from "../../../../UI/Chart/analyticsChart4";
+import AnalyticsChart5 from "../../../../UI/Chart/anlyticsChart5";
 const Analytics2 = () => {
   const { Option } = Select;
   const [isPieChart, setIsPieChart] = useState(true); // State to toggle between pie and bar chart
 
   const filterDateChange = (value) => {
-    console.log('Filter Date Changed:', value);
+    // console.log('Filter Date Changed:', value);
   };
 
   const CompareChange = (value) => {
-    console.log('Compare Changed:', value);
+    // console.log('Compare Changed:', value);
   };
 
   const filterDate = [
-    { dateName: 'Today' },
-    { dateName: 'Yesterday' },
-    { dateName: 'Last Work Day' },
-    { dateName: 'Month-to-date' },
-    { dateName: 'Current Month' },
-    { dateName: 'Current Week' },
-    { dateName: 'Current Year' },
+    { dateName: "Today" },
+    { dateName: "Yesterday" },
+    { dateName: "Last Work Day" },
+    { dateName: "Month-to-date" },
+    { dateName: "Current Month" },
+    { dateName: "Current Week" },
+    { dateName: "Current Year" },
   ];
 
   const filterCompare = [
-    { dateName: 'None' },
-    { dateName: 'Auto' },
-    { dateName: 'This Day Last Month' },
-    { dateName: 'This Day Last Week' },
-    { dateName: 'Last Work Day' },
+    { dateName: "None" },
+    { dateName: "Auto" },
+    { dateName: "This Day Last Month" },
+    { dateName: "This Day Last Week" },
+    { dateName: "Last Work Day" },
   ];
 
   useEffect(() => {
     if (isPieChart) {
-      Highcharts.chart('chart-container', {
+      Highcharts.chart("chart-container", {
         chart: {
-          type: 'pie',
+          type: "pie",
           events: {
             load: function () {
               const chart = this;
@@ -58,16 +58,16 @@ const Analytics2 = () => {
 
               // Add central text
               chart.centralText = chart.renderer
-                .text('7949', centerX, centerY)
+                .text("7949", centerX, centerY)
                 .css({
-                  color: '#000',
-                  fontSize: '14px',
-                  fontWeight: 'bold',
-                  textAlign: 'center',
-                  cursor: 'pointer',
+                  color: "#000",
+                  fontSize: "14px",
+                  fontWeight: "bold",
+                  textAlign: "center",
+                  cursor: "pointer",
                 })
                 .attr({
-                  align: 'center',
+                  align: "center",
                   zIndex: 5,
                 })
                 .add();
@@ -78,27 +78,27 @@ const Analytics2 = () => {
                 y: centerY + bbox.height / 4,
               });
 
-              const tooltip = document.createElement('div');
-              tooltip.style.position = 'absolute';
-              tooltip.style.pointerEvents = 'none';
-              tooltip.style.backgroundColor = '#fff';
-              tooltip.style.border = '1px solid #ccc';
-              tooltip.style.borderRadius = '4px';
-              tooltip.style.padding = '5px';
-              tooltip.style.boxShadow = '0px 0px 6px rgba(0,0,0,0.1)';
-              tooltip.style.fontSize = '12px';
-              tooltip.style.visibility = 'hidden';
-              tooltip.textContent = '7949';
+              const tooltip = document.createElement("div");
+              tooltip.style.position = "absolute";
+              tooltip.style.pointerEvents = "none";
+              tooltip.style.backgroundColor = "#fff";
+              tooltip.style.border = "1px solid #ccc";
+              tooltip.style.borderRadius = "4px";
+              tooltip.style.padding = "5px";
+              tooltip.style.boxShadow = "0px 0px 6px rgba(0,0,0,0.1)";
+              tooltip.style.fontSize = "12px";
+              tooltip.style.visibility = "hidden";
+              tooltip.textContent = "7949";
               document.body.appendChild(tooltip);
 
-              chart.centralText.element.addEventListener('mouseover', (e) => {
+              chart.centralText.element.addEventListener("mouseover", (e) => {
                 tooltip.style.left = `${e.pageX + 10}px`;
                 tooltip.style.top = `${e.pageY + 10}px`;
-                tooltip.style.visibility = 'visible';
+                tooltip.style.visibility = "visible";
               });
 
-              chart.centralText.element.addEventListener('mouseout', () => {
-                tooltip.style.visibility = 'hidden';
+              chart.centralText.element.addEventListener("mouseout", () => {
+                tooltip.style.visibility = "hidden";
               });
             },
           },
@@ -113,17 +113,17 @@ const Analytics2 = () => {
         },
         plotOptions: {
           pie: {
-            innerSize: '45%',
+            innerSize: "45%",
             borderWidth: 0,
             dataLabels: {
               enabled: true,
-              format: '{point.y}',
+              format: "{point.y}",
               distance: -20,
               style: {
-                fontSize: '10px',
-                fontWeight: 'bold',
-                color: '#fff',
-                textOutline: 'none',
+                fontSize: "10px",
+                fontWeight: "bold",
+                color: "#fff",
+                textOutline: "none",
               },
               connectorWidth: 0,
             },
@@ -142,57 +142,57 @@ const Analytics2 = () => {
         },
         series: [
           {
-            name: 'Composition',
+            name: "Composition",
             colorByPoint: true,
             data: [
               {
-                name: 'Segment 2',
+                name: "Segment 2",
                 y: 1826,
-                color: '#e67e22',
-                states: { hover: { color: '#8e22ad' } },
+                color: "#e67e22",
+                states: { hover: { color: "#8e22ad" } },
               },
               {
-                name: 'Segment 1',
+                name: "Segment 1",
                 y: 816,
-                color: '#d35400',
-                states: { hover: { color: '#8e22ad' } },
+                color: "#d35400",
+                states: { hover: { color: "#8e22ad" } },
               },
               {
-                name: 'Segment 3',
+                name: "Segment 3",
                 y: 6406,
-                color: '#aed6f1',
-                states: { hover: { color: '#8e22ad' } },
+                color: "#aed6f1",
+                states: { hover: { color: "#8e22ad" } },
               },
             ],
           },
         ],
       });
     } else {
-      Highcharts.chart('chart-container', {
+      Highcharts.chart("chart-container", {
         chart: {
-          type: 'column',
+          type: "column",
         },
         title: {
-          text: 'Phone Volume',
-          align: 'left',
+          text: "Phone Volume",
+          align: "left",
         },
         xAxis: {
           categories: [
-            '2:00',
-            '3:00',
-            '4:00',
-            '5:00',
-            '7:00',
-            '9:00',
-            '11:00',
-            '13',
-            '15',
-            '19',
-            '21',
+            "2:00",
+            "3:00",
+            "4:00",
+            "5:00",
+            "7:00",
+            "9:00",
+            "11:00",
+            "13",
+            "15",
+            "19",
+            "21",
           ],
           gridLineWidth: 0,
           lineWidth: 1,
-          lineColor: '#000',
+          lineColor: "#000",
         },
         yAxis: {
           min: 0,
@@ -201,7 +201,7 @@ const Analytics2 = () => {
           },
           gridLineWidth: 0,
           lineWidth: 1,
-          lineColor: '#000',
+          lineColor: "#000",
           tickInterval: 50,
           stackLabels: {
             enabled: false,
@@ -213,8 +213,8 @@ const Analytics2 = () => {
         tooltip: {
           useHTML: true,
           shared: true,
-          backgroundColor: 'rgba(0, 0, 0, 0.95)',
-          borderColor: 'transparent',
+          backgroundColor: "rgba(0, 0, 0, 0.95)",
+          borderColor: "transparent",
           borderRadius: 8,
           formatter: function () {
             let total = this.points.reduce((sum, point) => sum + point.y, 0);
@@ -243,22 +243,22 @@ const Analytics2 = () => {
                     </div>
                   `
                   )
-                  .join('')}
+                  .join("")}
               </div>
             `;
           },
           style: {
-            fontSize: '12px',
-            color: '#fff',
+            fontSize: "12px",
+            color: "#fff",
           },
         },
         plotOptions: {
           column: {
-            stacking: 'normal',
+            stacking: "normal",
             dataLabels: {
               enabled: true,
               style: {
-                fontSize: '11px',
+                fontSize: "11px",
               },
             },
             states: {
@@ -270,19 +270,19 @@ const Analytics2 = () => {
         },
         series: [
           {
-            name: 'Missed',
+            name: "Missed",
             data: [100, 90, 85, 100, 110, 120, 115],
-            color: '#FF7F50',
+            color: "#FF7F50",
           },
           {
-            name: 'Outgoing',
+            name: "Outgoing",
             data: [220, 150, 140, 660, 150, 360, 110],
-            color: '#ff4500',
+            color: "#ff4500",
           },
           {
-            name: 'Received',
+            name: "Received",
             data: [50, 60, 80, 40, 50, 40, 60],
-            color: '#87CEEB',
+            color: "#87CEEB",
           },
         ],
       });
@@ -294,21 +294,21 @@ const Analytics2 = () => {
   };
   const menu = (
     <Menu>
-      <Menu.Item key='1'>
-        <TiArrowSortedDown className='gap-2' style={{ fontSize: '25px' }} />
+      <Menu.Item key="1">
+        <TiArrowSortedDown className="gap-2" style={{ fontSize: "25px" }} />
         Call Type
       </Menu.Item>
-      <Menu.Item key='1'>
-        <TiArrowSortedUp className='gap-2' style={{ fontSize: '25px' }} />
+      <Menu.Item key="1">
+        <TiArrowSortedUp className="gap-2" style={{ fontSize: "25px" }} />
         Line
       </Menu.Item>
     </Menu>
   );
   return (
-    <Container className='dashboard_section mt-2'>
-      <div className='filter_dashboard_left_side d-flex align-items-center mb-2'>
-        <div className='mr-2' style={{ marginBottom: '9px' }}>
-          <Select className='' onChange={filterDateChange} placeholder='Today'>
+    <Container className="dashboard_section mt-2">
+      <div className="filter_dashboard_left_side d-flex align-items-center mb-2">
+        <div className="mr-2" style={{ marginBottom: "9px" }}>
+          <Select className="" onChange={filterDateChange} placeholder="Today">
             {filterDate?.map((item, index) => (
               <Option key={index} value={item.dateName}>
                 {item.dateName}
@@ -316,14 +316,14 @@ const Analytics2 = () => {
             ))}
           </Select>
         </div>
-        <div className='mx-2'>
+        <div className="mx-2">
           <FilterDashboard />
         </div>
-        <div className='mx-2' style={{ marginBottom: '9px' }}>
+        <div className="mx-2" style={{ marginBottom: "9px" }}>
           <Select
-            className=''
+            className=""
             onChange={CompareChange}
-            placeholder='Compare to'
+            placeholder="Compare to"
           >
             {filterCompare?.map((item, index) => (
               <Option key={index} value={item.dateName}>
@@ -333,20 +333,20 @@ const Analytics2 = () => {
           </Select>
         </div>
       </div>
-      <Card className='mt-3 p-3 rounded_md shadow-md'>
+      <Card className="mt-3 p-3 rounded_md shadow-md">
         <Row>
           <Col>
-            <div className='d-flex align-items-center justify-content-between'>
+            <div className="d-flex align-items-center justify-content-between">
               <div>
-                <h6 className='text-secondary'>Phone Volume</h6>
+                <h6 className="text-secondary">Phone Volume</h6>
               </div>
-              <div className='d-flex align-items-center gap-3'>
-                <Dropdown overlay={menu} trigger={['click']}>
-                  <Tooltip placement='top' title='Drilldown order'>
+              <div className="d-flex align-items-center gap-3">
+                <Dropdown overlay={menu} trigger={["click"]}>
+                  <Tooltip placement="top" title="Drilldown order">
                     <FaArrowTurnDown
                       style={{
-                        fontSize: '17px',
-                        cursor: 'pointer',
+                        fontSize: "17px",
+                        cursor: "pointer",
                       }}
                     />
                   </Tooltip>
@@ -354,104 +354,104 @@ const Analytics2 = () => {
 
                 {/* Chart Toggle Icon */}
                 {isPieChart ? (
-                  <Tooltip placement='top' title='Show as pie chart'>
+                  <Tooltip placement="top" title="Show as pie chart">
                     <FaChartPie
                       onClick={toggleChart}
-                      style={{ cursor: 'pointer' }}
+                      style={{ cursor: "pointer" }}
                     />
                   </Tooltip>
                 ) : (
-                  <Tooltip placement='top' title='Show as bar chart'>
+                  <Tooltip placement="top" title="Show as bar chart">
                     <FaChartBar
                       onClick={toggleChart}
-                      style={{ cursor: 'pointer' }}
+                      style={{ cursor: "pointer" }}
                     />
                   </Tooltip>
                 )}
                 <Dropdown
-                  placement='topRight'
+                  placement="topRight"
                   arrow
-                  trigger={['click']}
+                  trigger={["click"]}
                   overlay={() => (
                     <Menu
                       items={[
-                        { label: <span>Add to Home Page</span>, key: '0' },
-                        { label: <span>Show data</span>, key: '1' },
+                        { label: <span>Add to Home Page</span>, key: "0" },
+                        { label: <span>Show data</span>, key: "1" },
                       ]}
                     />
                   )}
                 >
-                  <BsThreeDots className='text_color cursors ms-auto' />
+                  <BsThreeDots className="text_color cursors ms-auto" />
                 </Dropdown>
               </div>
             </div>
           </Col>
         </Row>
-        <Row className='my-3'>
+        <Row className="my-3">
           <div
-            className='d-flex align-items-start justify-content-between'
-            style={{ gap: '20px', width: '100%' }}
+            className="d-flex align-items-start justify-content-between"
+            style={{ gap: "20px", width: "100%" }}
           >
             {/* Left Chart Container */}
             <div
-              id='chart-container'
-              style={{ flex: 1, height: '200px', marginRight: '20px' }}
+              id="chart-container"
+              style={{ flex: 1, height: "200px", marginRight: "20px" }}
             />
 
             {/* Right Input and Legend Section */}
-            <div style={{ flex: '0 0 230px' }}>
+            <div style={{ flex: "0 0 230px" }}>
               {/* Input Box */}
               <input
-                className='filter_search border-0 px-2 py-1 rounded_md'
-                type='text'
-                placeholder='Call type'
+                className="filter_search border-0 px-2 py-1 rounded_md"
+                type="text"
+                placeholder="Call type"
                 style={{
-                  width: '230px',
-                  marginBottom: '15px',
-                  display: 'block',
+                  width: "230px",
+                  marginBottom: "15px",
+                  display: "block",
                 }}
               />
 
               {/* Buttons Section */}
               <div
-                className='d-flex align-items-center '
-                style={{ gap: '10px', marginBottom: '15px' }}
+                className="d-flex align-items-center "
+                style={{ gap: "10px", marginBottom: "15px" }}
               >
                 <button
-                  className='btn btn-dark d-flex align-items-center justify-content-center rounded-circle p-0'
+                  className="btn btn-dark d-flex align-items-center justify-content-center rounded-circle p-0"
                   style={{
-                    width: '25px',
-                    height: '25px',
+                    width: "25px",
+                    height: "25px",
                   }}
                 >
                   <RxCross2 size={12} />
                 </button>
 
                 <button
-                  className='btn btn-dark d-flex align-items-center justify-content-center rounded-circle p-0'
+                  className="btn btn-dark d-flex align-items-center justify-content-center rounded-circle p-0"
                   style={{
-                    width: '25px',
-                    height: '25px',
+                    width: "25px",
+                    height: "25px",
                   }}
                 >
-                  <i className='fas fa-check' style={{ fontSize: '16px' }}></i>
+                  <i className="fas fa-check" style={{ fontSize: "16px" }}></i>
                 </button>
 
                 <button
-                  className='btn btn-dark d-flex align-items-center justify-content-center rounded-circle p-0'
+                  className="btn btn-dark d-flex align-items-center justify-content-center rounded-circle p-0"
                   style={{
-                    width: '25px',
-                    height: '25px',
+                    width: "25px",
+                    height: "25px",
                   }}
                 >
                   <FaArrowUp size={12} />
                 </button>
 
                 <button
-                  className='btn btn-dark d-flex align-items-center justify-content-center rounded-circle p-0'
+                  className="btn btn-dark d-flex align-items-center justify-content-center rounded-circle p-0"
                   style={{
-                    width: '25px',
-                    height: '25px',
+                    width: "25px",
+                    height: "25px",
                   }}
                 >
                   <FaArrowDown size={12} />
@@ -460,51 +460,51 @@ const Analytics2 = () => {
 
               {/* Legend Section */}
               <div>
-                <div className='d-flex align-items-center mb-2'>
-                  <input type='checkbox' className='me-2' readOnly />
+                <div className="d-flex align-items-center mb-2">
+                  <input type="checkbox" className="me-2" readOnly />
                   <span>Missed</span>
                   <div
                     style={{
-                      backgroundColor: '#ADD8E6',
-                      width: '20px',
-                      height: '20px',
-                      marginLeft: 'auto',
+                      backgroundColor: "#ADD8E6",
+                      width: "20px",
+                      height: "20px",
+                      marginLeft: "auto",
                     }}
                   ></div>
                 </div>
-                <div className='d-flex align-items-center mb-2'>
-                  <input type='checkbox' className='me-2' readOnly />
+                <div className="d-flex align-items-center mb-2">
+                  <input type="checkbox" className="me-2" readOnly />
                   <span>other</span>
                   <div
                     style={{
-                      backgroundColor: '#ADD8E6',
-                      width: '20px',
-                      height: '20px',
-                      marginLeft: 'auto',
+                      backgroundColor: "#ADD8E6",
+                      width: "20px",
+                      height: "20px",
+                      marginLeft: "auto",
                     }}
                   ></div>
                 </div>
-                <div className='d-flex align-items-center mb-2'>
-                  <input type='checkbox' className='me-2' readOnly />
+                <div className="d-flex align-items-center mb-2">
+                  <input type="checkbox" className="me-2" readOnly />
                   <span>Outgoing</span>
                   <div
                     style={{
-                      backgroundColor: '#FF7F50',
-                      width: '20px',
-                      height: '20px',
-                      marginLeft: 'auto',
+                      backgroundColor: "#FF7F50",
+                      width: "20px",
+                      height: "20px",
+                      marginLeft: "auto",
                     }}
                   ></div>
                 </div>
-                <div className='d-flex align-items-center'>
-                  <input type='checkbox' className='me-2' readOnly />
+                <div className="d-flex align-items-center">
+                  <input type="checkbox" className="me-2" readOnly />
                   <span>Received</span>
                   <div
                     style={{
-                      backgroundColor: '#FF4500',
-                      width: '20px',
-                      height: '20px',
-                      marginLeft: 'auto',
+                      backgroundColor: "#FF4500",
+                      width: "20px",
+                      height: "20px",
+                      marginLeft: "auto",
                     }}
                   ></div>
                 </div>

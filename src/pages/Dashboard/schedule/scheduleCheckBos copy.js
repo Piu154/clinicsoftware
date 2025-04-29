@@ -1,10 +1,10 @@
-import { Checkbox, Popover } from 'antd';
-import React, { useEffect, useRef, useState } from 'react';
-import { useSelector } from 'react-redux';
+import { Checkbox, Popover } from "antd";
+import React, { useEffect, useRef, useState } from "react";
+import { useSelector } from "react-redux";
 
 const ScheduleCheckBos = ({ options, onCheckboxChange }) => {
-  console.log('options', options);
-  console.log('onCheckboxChange', onCheckboxChange);
+  // console.log('options', options);
+  // console.log('onCheckboxChange', onCheckboxChange);
   const scrollRef = useRef(null);
   const scrollPosition = useRef(0);
   const [selectedItems, setSelectedItems] = useState([]);
@@ -46,24 +46,24 @@ const ScheduleCheckBos = ({ options, onCheckboxChange }) => {
   const CheckboxRender = () => {
     <div
       style={{
-        height: '255px',
-        overflow: 'hidden',
+        height: "255px",
+        overflow: "hidden",
       }}
     >
       <div
         ref={scrollRef}
-        className='hideBar'
+        className="hideBar"
         style={{
-          height: '220px',
-          overflow: 'hidden',
-          overflowY: 'scroll',
+          height: "220px",
+          overflow: "hidden",
+          overflowY: "scroll",
         }}
       >
         <Checkbox
           ref={scrollRef}
           onChange={handleSelectAllChange}
           checked={selectAll}
-          style={{ display: 'block', marginBottom: '10px' }}
+          style={{ display: "block", marginBottom: "10px" }}
         >
           Select All
         </Checkbox>
@@ -72,7 +72,7 @@ const ScheduleCheckBos = ({ options, onCheckboxChange }) => {
             <Checkbox
               key={item.dentalOperatoryId}
               value={item.dentalOperatoryId}
-              style={{ display: 'block', margin: '0', fontSize: '16px' }}
+              style={{ display: "block", margin: "0", fontSize: "16px" }}
             >
               {item.operatoryName}
             </Checkbox>
@@ -88,13 +88,13 @@ const ScheduleCheckBos = ({ options, onCheckboxChange }) => {
     <div>
       <div
         style={{
-          padding: '6px 15px',
-          alignItems: 'center',
-          display: 'flex',
-          width: '200px',
-          borderRadius: '20px',
-          backgroundColor: '#fff',
-          cursor: 'pointer',
+          padding: "6px 15px",
+          alignItems: "center",
+          display: "flex",
+          width: "200px",
+          borderRadius: "20px",
+          backgroundColor: "#fff",
+          cursor: "pointer",
         }}
       ></div>
     </div>

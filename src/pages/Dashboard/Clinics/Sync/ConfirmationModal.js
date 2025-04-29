@@ -98,24 +98,34 @@ const ConfirmationModal = ({ confirmModal, setConfirmModal, sync, id }) => {
 
   return (
     <Modal
-      size="lg"
+      size="md"
+      // style={{ height: "500px" }}
       show={confirmModal}
       onHide={() => setConfirmModal(false)}
       centered
       className=""
       aria-labelledby="contained-modal-title-vcenter"
     >
-      <Modal.Header closeButton>
+      <Modal.Header closeButton style={{ borderBottom: "none" }}>
         <Modal.Title>
           {" "}
-          <h4 className="mb-0"> Sync {sync}</h4>
+          <h4 className="mb-0" style={{ fontSize: "1rem" }}>
+            {" "}
+            Sync {sync}
+          </h4>
         </Modal.Title>
       </Modal.Header>
-      <Modal.Body className="text-center">
-        <h4>Are you sure you want to sync </h4>
+      <Modal.Body
+        className="text-center"
+        style={{ fontSize: "20px", marginTop: "20px" }}
+      >
+        <p>Are you sure you want to sync? </p>
       </Modal.Body>
 
-      <Modal.Footer className="d-flex justify-content-between">
+      <Modal.Footer
+        className="d-flex justify-content-between"
+        style={{ borderTop: "none" }}
+      >
         <Button
           className="ne_btn ne_btn_primary"
           onClick={() => setConfirmModal(false)}
@@ -123,7 +133,10 @@ const ConfirmationModal = ({ confirmModal, setConfirmModal, sync, id }) => {
           Cancel
         </Button>
         {sync === "Provider/Operatory" ? (
-          <Button className="ne_btn ne_btn_primary" onClick={() => handelSyncProvider()}>
+          <Button
+            className="ne_btn ne_btn_primary"
+            onClick={() => handelSyncProvider()}
+          >
             {isLoading ? (
               <>
                 Syncing
@@ -135,31 +148,35 @@ const ConfirmationModal = ({ confirmModal, setConfirmModal, sync, id }) => {
           </Button>
         ) : (
           <>
-            {sync === "Schedule" ? <Button
-              className="ne_btn ne_btn_primary"
-              onClick={() => handelSyncSchedule()}
-            >
-              {isLoading ? (
-                <>
-                  Syncing
-                  <RunningLoader fontSize={"1rem"} width={"1.35rem"} />
-                </>
-              ) : (
-                <>Yes</>
-              )}
-            </Button> : <Button
-              className="ne_btn ne_btn_primary"
-              onClick={() => handelSyncDocCategory()}
-            >
-              {isLoading ? (
-                <>
-                  Syncing
-                  <RunningLoader fontSize={"1rem"} width={"1.35rem"} />
-                </>
-              ) : (
-                <>Yes</>
-              )}
-            </Button>}
+            {sync === "Schedule" ? (
+              <Button
+                className="ne_btn ne_btn_primary"
+                onClick={() => handelSyncSchedule()}
+              >
+                {isLoading ? (
+                  <>
+                    Syncing
+                    <RunningLoader fontSize={"1rem"} width={"1.35rem"} />
+                  </>
+                ) : (
+                  <>Yes</>
+                )}
+              </Button>
+            ) : (
+              <Button
+                className="ne_btn ne_btn_primary"
+                onClick={() => handelSyncDocCategory()}
+              >
+                {isLoading ? (
+                  <>
+                    Syncing
+                    <RunningLoader fontSize={"1rem"} width={"1.35rem"} />
+                  </>
+                ) : (
+                  <>Yes</>
+                )}
+              </Button>
+            )}
           </>
         )}
       </Modal.Footer>

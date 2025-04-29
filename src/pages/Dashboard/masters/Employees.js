@@ -1,25 +1,25 @@
-import React, { useContext, useEffect, useRef, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import React, { useContext, useEffect, useRef, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import {
   fetchchangeEmployeeRole,
   fetchGetEmployee,
   fetchGetEmployeeRole,
-} from '../../../redux/getEmployeeSlice/getEmployeeSlice';
-import { Context } from '../../../components/common/AppCentralisedDataStore';
-import { Button, Form, Modal, Row, Col } from 'react-bootstrap';
+} from "../../../redux/getEmployeeSlice/getEmployeeSlice";
+import { Context } from "../../../components/common/AppCentralisedDataStore";
+import { Button, Form, Modal, Row, Col } from "react-bootstrap";
 
-import 'react-loading-skeleton/dist/skeleton.css';
-import AddEmployees from './AddEmployess';
-import { AgGridReact } from 'ag-grid-react';
-import 'ag-grid-community/styles/ag-grid.css';
-import 'ag-grid-community/styles/ag-theme-alpine.css';
-import { toast } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
-import Skeleton from 'react-loading-skeleton';
-import { BiEditAlt } from 'react-icons/bi';
-import { Tooltip } from 'antd';
-import { Formik } from 'formik';
-import * as Yup from 'yup';
+import "react-loading-skeleton/dist/skeleton.css";
+import AddEmployees from "./AddEmployess";
+import { AgGridReact } from "ag-grid-react";
+import "ag-grid-community/styles/ag-grid.css";
+import "ag-grid-community/styles/ag-theme-alpine.css";
+import { toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+import Skeleton from "react-loading-skeleton";
+import { BiEditAlt } from "react-icons/bi";
+import { Tooltip } from "antd";
+import { Formik } from "formik";
+import * as Yup from "yup";
 
 const Employees = () => {
   const gridRef = useRef();
@@ -35,7 +35,7 @@ const Employees = () => {
   const [selectedEmployee, setSelectedEmployee] = useState(null);
 
   const validationSchema = Yup.object().shape({
-    active: Yup.boolean().required('Status is required'),
+    active: Yup.boolean().required("Status is required"),
   });
 
   useEffect(() => {
@@ -80,8 +80,8 @@ const Employees = () => {
       dispatch(fetchchangeEmployeeRole(values))
         .unwrap()
         .then(() => {
-          toast.success('Role changed successfully!', {
-            position: 'top-right',
+          toast.success("Role changed successfully!", {
+            position: "top-right",
           });
           dispatch(fetchGetEmployee(inputFields));
         })
@@ -96,7 +96,7 @@ const Employees = () => {
   };
 
   const handleEditStatusSubmit = (values, { setSubmitting }) => {
-    console.log('values', values);
+    // console.log('values', values);
     const dispatchValues = {
       Id: selectedEmployee.id,
       EmployeeName: selectedEmployee.providerName,
@@ -109,15 +109,15 @@ const Employees = () => {
     dispatch(fetchchangeEmployeeRole(dispatchValues))
       .unwrap()
       .then(() => {
-        toast.success('Status updated successfully!', {
-          position: 'top-right',
+        toast.success("Status updated successfully!", {
+          position: "top-right",
         });
         dispatch(fetchGetEmployee(inputFields));
         setEditModal(false); // Close modal on success
       })
       .catch((error) => {
         console.error(error);
-        toast.error('Failed to update status!', { position: 'top-right' });
+        toast.error("Failed to update status!", { position: "top-right" });
       })
       .finally(() => {
         setSubmitting(false);
@@ -126,29 +126,29 @@ const Employees = () => {
 
   const columnDefs = [
     {
-      field: 'providerName',
-      headerName: 'Provider Name',
+      field: "providerName",
+      headerName: "Provider Name",
       sortable: true,
       width: 350,
       minWidth: 350,
     },
     {
-      field: 'roleId',
-      headerName: 'Provider Role',
+      field: "roleId",
+      headerName: "Provider Role",
       width: 350,
       minWidth: 350,
       filter: false,
       sortable: false,
       cellRenderer: (params) => (
-        <div style={{ display: 'flex', alignItems: 'center' }}>
+        <div style={{ display: "flex", alignItems: "center" }}>
           <Form.Select
             value={roles[params.data.id] || params.data.roleId}
             onChange={(e) => {
               const newRoleId = e.target.value;
               handleRoleChange(params.data.id, newRoleId);
             }}
-            className='custom-select'
-            style={{ width: '230px', backgroundColor: '#fff' }}
+            className="custom-select"
+            style={{ width: "230px", backgroundColor: "#fff" }}
           >
             {getEmployeeRole?.map((role) => (
               <option key={role.id} value={role.id}>
@@ -160,32 +160,32 @@ const Employees = () => {
       ),
     },
     {
-      headerName: 'Status',
-      field: 'status',
+      headerName: "Status",
+      field: "status",
       sortable: true,
       // width: 100,
       // minWidth: 150,
 
-      filter: 'agTextColumnFilter',
-      valueGetter: (params) => (params.data.status ? 'Active' : 'Inactive'),
+      filter: "agTextColumnFilter",
+      valueGetter: (params) => (params.data.status ? "Active" : "Inactive"),
       cellRenderer: (params) => (
-        <span className={`${params.data.status ? 'is_active' : 'in_active'}`}>
-          {params.data.status ? 'Active' : 'Inactive'}
+        <span className={`${params.data.status ? "is_active" : "in_active"}`}>
+          {params.data.status ? "Active" : "Inactive"}
         </span>
       ),
     },
     {
-      headerName: 'Edit',
-      field: '',
+      headerName: "Edit",
+      field: "",
       filter: false,
       sortable: false,
       // width: 150,
       cellRenderer: (params) => (
-        <Tooltip placement='top' title='Edit Status'>
+        <Tooltip placement="top" title="Edit Status">
           <BiEditAlt
-            className='mx-2 edit_btn'
+            className="mx-2 edit_btn"
             onClick={() => handleEditStatus(params.data)}
-            style={{ fontSize: '1.6rem', cursor: 'pointer' }}
+            style={{ fontSize: "1.6rem", cursor: "pointer" }}
           />
         </Tooltip>
       ),
@@ -194,21 +194,21 @@ const Employees = () => {
 
   if (isLoadingGetEmployee) {
     return (
-      <div className='employee-container'>
+      <div className="employee-container">
         <Skeleton
           count={7}
-          height='2rem'
-          baseColor='#f7f7f7'
-          highlightColor='#D4D4D8'
-          style={{ marginBottom: '10px' }}
+          height="2rem"
+          baseColor="#f7f7f7"
+          highlightColor="#D4D4D8"
+          style={{ marginBottom: "10px" }}
         />
       </div>
     );
   }
 
   return (
-    <div className='employee-container'>
-      <Button className='mb-3' onClick={() => setShowModal(true)}>
+    <div className="employee-container">
+      <Button className="mb-3" onClick={() => setShowModal(true)}>
         Add Employee
       </Button>
       <AddEmployees
@@ -217,8 +217,8 @@ const Employees = () => {
         getEmployeeRole={getEmployeeRole}
       />
       <div
-        className='ag-theme-alpine mt-2'
-        style={{ height: '80vh', width: '100%' }}
+        className="ag-theme-alpine mt-2"
+        style={{ height: "80vh", width: "100%" }}
       >
         <AgGridReact
           defaultColDef={defaultColDef}
@@ -252,23 +252,23 @@ const Employees = () => {
                 <Form onSubmit={handleSubmit}>
                   <Row>
                     <Col md={6}>
-                      <Form.Group controlId='providerName'>
+                      <Form.Group controlId="providerName">
                         <Form.Label>Provider Name</Form.Label>
                         <Form.Control
-                          type='text'
+                          type="text"
                           value={selectedEmployee.providerName}
                           readOnly
                         />
                       </Form.Group>
                     </Col>
                     <Col md={6}>
-                      <Form.Group controlId='status'>
+                      <Form.Group controlId="status">
                         <Form.Label>Status</Form.Label>
                         <Form.Select
-                          name='active'
+                          name="active"
                           onChange={(e) => {
-                            const newStatus = e.target.value === 'true';
-                            setFieldValue('active', newStatus);
+                            const newStatus = e.target.value === "true";
+                            setFieldValue("active", newStatus);
                             setSelectedEmployee((prev) => ({
                               ...prev,
                               status: newStatus,
@@ -281,17 +281,17 @@ const Employees = () => {
                           <option value={true}>Active</option>
                           <option value={false}>Inactive</option>
                         </Form.Select>
-                        <Form.Control.Feedback type='invalid'>
+                        <Form.Control.Feedback type="invalid">
                           {errors.active}
                         </Form.Control.Feedback>
                       </Form.Group>
                     </Col>
                   </Row>
-                  <Row className='justify-content-center mt-4'>
+                  <Row className="justify-content-center mt-4">
                     <Col lg={6}>
                       <Button
-                        type='submit'
-                        className='ne_btn w-100 ne_btn_primary d-flex justify-content-center align-items-center'
+                        type="submit"
+                        className="ne_btn w-100 ne_btn_primary d-flex justify-content-center align-items-center"
                       >
                         Submit
                       </Button>

@@ -20,8 +20,8 @@ const TagFilter = ({
   );
   const [form] = Form.useForm();
 
-  console.log("mergeTag", mergeTag);
-  console.log("practiceIQTxPatientOverview", practiceIQTxPatientOverview); //gh
+  // console.log("mergeTag", mergeTag);
+  // console.log("practiceIQTxPatientOverview", practiceIQTxPatientOverview); //gh
   // console.log("mergeTag", mergeTag);
   const assignedTags = practiceIQTxPatientOverview?.tags || [];
   const handleClear = () => {

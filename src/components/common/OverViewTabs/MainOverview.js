@@ -50,89 +50,108 @@ const MainOverview = () => {
           </div>
         ) : (
           <Row style={{ padding: "0.5rem", marginLeft: "-5px" }}>
-  {/* Left side - keyName */}
-  <Col
-    lg={1}
-    sm={12}
-    md={12}
-    className="m-0 mr-2 keyname_box d-flex justify-content-center align-items-center"
-    style={{ height: "85px", marginTop: "17px" }}
-  >
-    <h2
-      className="keyname mb-0"
-      style={{ height: "100px", width: "100px", textAlign: "center" }}
-    >
-      {keyName}
-    </h2>
-  </Col>
+            <Col
+              lg={1}
+              sm={12}
+              md={12}
+              className="m-0 mr-2 keyname_box d-flex justify-content-center align-items-center"
+              style={{ height: "85px", marginTop: "17px" }}
+            >
+              <h2
+                className="keyname mb-0"
+                style={{ height: "100px", width: "100px", textAlign: "center" }}
+              >
+                {keyName}
+              </h2>
+            </Col>
 
-  {/* Right side - patient info + tags */}
-  <Col lg={11} sm={12} md={12}>
-  <Row className="align-items-start">
-  {/* Name on the left */}
-  <Col lg={6} sm={12} md={12}>
-    <h2 className="mb-1">{practiceIQTxPatientOverview?.name}</h2>
-  </Col>
+            <Col lg={11} sm={12} md={12}>
+              {/* Top Row: Name only */}
+              <Row className="align-items-start">
+                <Col lg={6} sm={12} md={12}>
+                  <h2 className="mb-1">{practiceIQTxPatientOverview?.name}</h2>
+                </Col>
+              </Row>
 
-  {/* Tags on the right */}
-  <Col
-    lg={6}
-    sm={12}
-    md={12}
-    className="d-flex justify-content-end align-items-start flex-wrap"
-    style={{ minHeight: "85px" }}
-  >
-    <strong className="mr-2">Assigned Tags:</strong>
-    <div>
-      {practiceIQTxPatientOverview?.tags?.length
-        ? practiceIQTxPatientOverview.tags.join(", ")
-        : "...."}
-    </div>
-  </Col>
-</Row>
+              {/* Contact Details Row */}
+              <Row className="mt-3">
+                <Col
+                  lg={6}
+                  sm={12}
+                  md={12}
+                  className="d-flex align-items-center"
+                >
+                  <Tooltip placement="top" title="Email">
+                    <MdOutlineMarkEmailRead
+                      className="mr-2"
+                      style={{ fontSize: "1.4rem", color: "#00cbe6" }}
+                    />
+                  </Tooltip>
+                  <h5 className="mb-0">
+                    {practiceIQTxPatientOverview?.email || "N/A"}
+                  </h5>
+                </Col>
 
+                <Col
+                  lg={4}
+                  sm={12}
+                  md={12}
+                  className="d-flex align-items-center"
+                >
+                  <Tooltip placement="top" title="Phone Number">
+                    <AiFillPhone
+                      className="mr-2"
+                      style={{ fontSize: "1.4rem", color: "#00cbe6" }}
+                    />
+                  </Tooltip>
+                  <h5 className="mb-0">
+                    {practiceIQTxPatientOverview?.phoneNumber || "N/A"}
+                  </h5>
+                </Col>
 
-  {/* Bottom row - contact details */}
-  <Row className="mt-2">
-    <Col lg={6} sm={12} md={12} className="d-flex align-items-center">
-      <Tooltip placement="top" title="Email">
-        <MdOutlineMarkEmailRead
-          className="mr-2"
-          style={{ fontSize: "1.4rem", color: "#00cbe6" }}
-        />
-      </Tooltip>
-      <h5 className="mb-0">{practiceIQTxPatientOverview?.email || "N/A"}</h5>
-    </Col>
+                <Col
+                  lg={2}
+                  sm={12}
+                  md={12}
+                  className="d-flex align-items-center"
+                >
+                  <Tooltip placement="top" title="Gender">
+                    <img
+                      src={require("../../../assets/img/gender.svg")}
+                      alt="Gender"
+                      width="25px"
+                      style={{ marginRight: "0.65rem" }}
+                    />
+                  </Tooltip>
+                  <h5 className="mb-0">
+                    {practiceIQTxPatientOverview?.gender || "N/A"}
+                  </h5>
+                </Col>
+              </Row>
 
-    <Col lg={4} sm={12} md={12} className="d-flex align-items-center">
-      <Tooltip placement="top" title="Phone Number">
-        <AiFillPhone
-          className="mr-2"
-          style={{ fontSize: "1.4rem", color: "#00cbe6" }}
-        />
-      </Tooltip>
-      <h5 className="mb-0">
-        {practiceIQTxPatientOverview?.phoneNumber || "N/A"}
-      </h5>
-    </Col>
-
-    <Col lg={2} sm={12} md={12} className="d-flex align-items-center">
-      <Tooltip placement="top" title="Gender">
-        <img
-          src={require("../../../assets/img/gender.svg")}
-          alt="Gender"
-          width="25px"
-          style={{ marginRight: "0.65rem" }}
-        />
-      </Tooltip>
-      <h5 className="mb-0">{practiceIQTxPatientOverview?.gender || "N/A"}</h5>
-    </Col>
-  </Row>
-</Col>
-
-</Row>
-
-
+              {/* Assigned Tags Row */}
+              <Row className="mt-4">
+                <Col>
+                  <h6 className="mb-2" style={{ fontWeight: "bold" }}>
+                    Assigned Tags:
+                  </h6>
+                  {practiceIQTxPatientOverview?.tags?.length ? (
+                    practiceIQTxPatientOverview.tags.map((tag, idx) => (
+                      <span
+                        key={idx}
+                        className="badge rounded-pill bg-primary mr-2 mb-2"
+                        style={{ fontSize: "0.8rem", padding: "0.5em 0.75em" }}
+                      >
+                        {tag}
+                      </span>
+                    ))
+                  ) : (
+                    <span className="text-muted">No tags assigned</span>
+                  )}
+                </Col>
+              </Row>
+            </Col>
+          </Row>
         )}
       </Card>
     </>
