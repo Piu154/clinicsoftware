@@ -1386,7 +1386,11 @@ const Sidebar = ({ toggle, setToggle }) => {
                                   : "text-secondary"
                               }  ${dItems.disable ? "disable" : ""}`}
                               target={dItems.targe}
-                              onClick={() => [setToggle(!toggle)]}
+                              onClick={() => {
+                                if (isMobile) {
+                                  setToggle(!toggle);
+                                }
+                              }}
                             >
                               <div className="w-100 d-flex justify-content-between align-items-center">
                                 {dItems.display.replace("-", " ")}
@@ -1416,9 +1420,9 @@ const Sidebar = ({ toggle, setToggle }) => {
                                             e.preventDefault();
 
                                             handleClick(subItem);
-                                            if (isMobile) {
-                                              setToggle(!toggle);
-                                            }
+                                            // if (isMobile) {
+                                            //   setToggle(!toggle);
+                                            // }
                                           }}
                                         >
                                           {subItem.display.replace("-", " ")}
@@ -1507,7 +1511,9 @@ const Sidebar = ({ toggle, setToggle }) => {
                               }  ${dItems.disable ? "disable" : ""}`}
                               target={dItems.targe}
                               onClick={() => {
-                                setToggle(!toggle);
+                                if (isMobile) {
+                                  setToggle(!toggle);
+                                }
                               }}
                             >
                               <div className="w-100 d-flex justify-content-between align-items-center">
@@ -1695,7 +1701,9 @@ const Sidebar = ({ toggle, setToggle }) => {
                                 }  ${dItems.disable ? "disable" : ""}`}
                                 target={dItems.targe}
                                 onClick={() => {
-                                  setToggle(!toggle);
+                                  if (isMobile) {
+                                    setToggle(!toggle);
+                                  }
                                 }}
                               >
                                 {dItems.display.replace("-", " ")}
