@@ -238,7 +238,7 @@ const GoalSettings = () => {
                 }}
               >
                 <th>Month</th>
-                <th>Day</th>
+                <th>Days</th>
                 <th>NP Added</th>
                 <th>NP Seen</th>
                 <th>Production</th>
