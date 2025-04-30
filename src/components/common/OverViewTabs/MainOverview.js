@@ -49,32 +49,56 @@ const MainOverview = () => {
             />
           </div>
         ) : (
-          <Row style={{ padding: "0.5rem", marginLeft: "-5px" }}>
-            <Col
-              lg={1}
-              sm={12}
-              md={12}
-              className="m-0 mr-2 keyname_box d-flex justify-content-center align-items-center"
-              style={{ height: "85px", marginTop: "17px" }}
-            >
+          <Row className="" style={{ padding: "0.5rem" }}>
+            <Col lg={1} sm={1} md={1} className="m-0 mr-2 keyname_box">
               <h2
-                className="keyname mb-0"
-                style={{ height: "100px", width: "100px", textAlign: "center" }}
+                className="d-flex justify-content-center align-items-center keyname mb-0"
+                style={{ height: "85px", width: "85px" }}
               >
                 {keyName}
               </h2>
             </Col>
-
             <Col lg={11} sm={12} md={12}>
-              {/* Top Row: Name only */}
               <Row className="align-items-start">
-                <Col lg={6} sm={12} md={12}>
-                  <h2 className="mb-1">{practiceIQTxPatientOverview?.name}</h2>
-                </Col>
+                {/* Top row - name and tags in one line */}
+                <Row className="align-items-start">
+                  {/* Name on the left */}
+                  <Col lg={6} sm={12} md={12}>
+                    <h2 className="mb-1">
+                      {practiceIQTxPatientOverview?.name}
+                    </h2>
+                  </Col>
+
+                  {/* Tags on the right */}
+                  <Col
+                    lg={6}
+                    sm={12}
+                    md={12}
+                    className="d-flex justify-content-end align-items-start flex-wrap"
+                    style={{ minHeight: "85px" }}
+                  >
+                    {practiceIQTxPatientOverview?.tags?.length ? (
+                      practiceIQTxPatientOverview.tags.map((tag, idx) => (
+                        <span
+                          key={idx}
+                          className="badge rounded-pill bg-primary ml-2 mb-2"
+                          style={{
+                            fontSize: "0.8rem",
+                            padding: "0.5em 0.75em",
+                          }}
+                        >
+                          {tag}
+                        </span>
+                      ))
+                    ) : (
+                      <span className="text-muted">No tags assigned</span>
+                    )}
+                  </Col>
+                </Row>
               </Row>
 
-              {/* Contact Details Row */}
-              <Row className="mt-3">
+              {/* Bottom row - contact details */}
+              <Row className="mt-2">
                 <Col
                   lg={6}
                   sm={12}
@@ -126,28 +150,6 @@ const MainOverview = () => {
                   <h5 className="mb-0">
                     {practiceIQTxPatientOverview?.gender || "N/A"}
                   </h5>
-                </Col>
-              </Row>
-
-              {/* Assigned Tags Row */}
-              <Row className="mt-4">
-                <Col>
-                  <h6 className="mb-2" style={{ fontWeight: "bold" }}>
-                    Assigned Tags:
-                  </h6>
-                  {practiceIQTxPatientOverview?.tags?.length ? (
-                    practiceIQTxPatientOverview.tags.map((tag, idx) => (
-                      <span
-                        key={idx}
-                        className="badge rounded-pill bg-primary mr-2 mb-2"
-                        style={{ fontSize: "0.8rem", padding: "0.5em 0.75em" }}
-                      >
-                        {tag}
-                      </span>
-                    ))
-                  ) : (
-                    <span className="text-muted">No tags assigned</span>
-                  )}
                 </Col>
               </Row>
             </Col>

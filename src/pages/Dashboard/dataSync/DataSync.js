@@ -220,7 +220,7 @@ const DataSync = () => {
   const getClinicDisplayName = (fullName) => {
     if (window.innerWidth <= 600) {
       const parts = fullName.split(/[-–]/);
-      console.log(parts[1]?.trim());
+
       return parts[1]?.trim() || fullName; // return text after '-' or fullName
     }
     return fullName;

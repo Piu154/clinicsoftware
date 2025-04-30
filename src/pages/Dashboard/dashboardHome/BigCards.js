@@ -235,7 +235,14 @@ const BigCards = () => {
               </div>
               <div>
                 <span className="d-flex justify-content-center text_color">
-                  $xxxx,xxx
+                  <h4 className="amt_data">
+                    {(
+                      practiceIQBasic?.productionCollection || 0
+                    )?.toLocaleString("en-US", {
+                      style: "currency",
+                      currency: "USD",
+                    })}
+                  </h4>
                 </span>
                 <ProgressBar
                   now={collectionPer}

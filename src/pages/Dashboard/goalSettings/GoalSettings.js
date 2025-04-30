@@ -80,6 +80,7 @@ const GoalSettings = () => {
   useEffect(() => {
     dispatch(fetchGoal({ inputFields, selectedYear }));
   }, [inputFields, selectedYear]);
+  console.log("goalShowData", goalShowData);
 
   useEffect(() => {
     if (goalShowData?.length) {
@@ -87,6 +88,7 @@ const GoalSettings = () => {
         const goalData = goalShowData.find((g) => g.month === index + 1);
         return {
           month,
+          monthDays: goalData?.monthDays || "",
           npAdded: goalData?.npAdded || "",
           npSeen: goalData?.npSeen || "",
           production: goalData?.production || "",
@@ -99,6 +101,7 @@ const GoalSettings = () => {
       setGoals(
         months.map((month) => ({
           month,
+          monthDays: "",
           npAdded: "",
           npSeen: "",
           production: "",
@@ -113,6 +116,7 @@ const GoalSettings = () => {
 
     const savePromises = goals.map((goal, index) => {
       if (
+        goal?.monthDays !== "" ||
         goal.npAdded !== "" ||
         goal.npSeen !== "" ||
         goal.production !== "" ||
@@ -124,6 +128,7 @@ const GoalSettings = () => {
           month: index + 1,
           startDate: startDate,
           endDate: endDate,
+          monthDays: goal?.monthDays || 0,
           npAdded: Number(goal?.npAdded) || 0,
           npSeen: Number(goal?.npSeen) || 0,
           production: Number(goal?.production) || 0,
@@ -233,6 +238,7 @@ const GoalSettings = () => {
                 }}
               >
                 <th>Month</th>
+                <th>Day</th>
                 <th>NP Added</th>
                 <th>NP Seen</th>
                 <th>Production</th>
@@ -240,57 +246,83 @@ const GoalSettings = () => {
               </tr>
             </thead>
             <tbody>
-              {goals.map((goal, index) => (
-                <tr key={goal.month}>
-                  <td
-                    style={{
-                      fontSize: "14px",
-                      fontWeight: "bold",
-                      minWidth: "130px",
-                      textAlign: "center",
-                      verticalAlign: "middle",
-                    }}
-                  >
-                    {goal.month}
-                  </td>
-                  <td>
-                    <Form.Control
-                      type="text"
-                      value={goal.npAdded}
-                      onChange={(e) =>
-                        handleChangeTable(index, "npAdded", e.target.value)
-                      }
-                    />
-                  </td>
-                  <td>
-                    <Form.Control
-                      type="text"
-                      value={goal.npSeen}
-                      onChange={(e) =>
-                        handleChangeTable(index, "npSeen", e.target.value)
-                      }
-                    />
-                  </td>
-                  <td>
-                    <Form.Control
-                      type="text"
-                      value={goal.production}
-                      onChange={(e) =>
-                        handleChangeTable(index, "production", e.target.value)
-                      }
-                    />
-                  </td>
-                  <td>
-                    <Form.Control
-                      type="text"
-                      value={goal.collections}
-                      onChange={(e) =>
-                        handleChangeTable(index, "collections", e.target.value)
-                      }
-                    />
-                  </td>
-                </tr>
-              ))}
+              {goals.map((goal, index) => {
+                const currentYear = dayjs().year();
+                const currentMonth = dayjs().month(); // 0-indexed
+                const isPastMonth =
+                  selectedYear < currentYear ||
+                  (selectedYear === currentYear && index < currentMonth);
+
+                return (
+                  <tr key={goal.month}>
+                    <td
+                      style={{
+                        fontSize: "14px",
+                        fontWeight: "bold",
+                        minWidth: "130px",
+                        textAlign: "center",
+                        verticalAlign: "middle",
+                      }}
+                    >
+                      {goal.month}
+                    </td>
+                    <td style={{ minWidth: "130px" }}>
+                      <Form.Control
+                        type="text"
+                        value={goal?.monthDays}
+                        onChange={(e) =>
+                          handleChangeTable(index, "monthDays", e.target.value)
+                        }
+                        disabled={isPastMonth}
+                      />
+                    </td>
+                    <td>
+                      <Form.Control
+                        type="text"
+                        value={goal.npAdded}
+                        onChange={(e) =>
+                          handleChangeTable(index, "npAdded", e.target.value)
+                        }
+                        disabled={isPastMonth}
+                      />
+                    </td>
+                    <td>
+                      <Form.Control
+                        type="text"
+                        value={goal.npSeen}
+                        onChange={(e) =>
+                          handleChangeTable(index, "npSeen", e.target.value)
+                        }
+                        disabled={isPastMonth}
+                      />
+                    </td>
+                    <td>
+                      <Form.Control
+                        type="text"
+                        value={goal.production}
+                        onChange={(e) =>
+                          handleChangeTable(index, "production", e.target.value)
+                        }
+                        disabled={isPastMonth}
+                      />
+                    </td>
+                    <td>
+                      <Form.Control
+                        type="text"
+                        value={goal.collections}
+                        onChange={(e) =>
+                          handleChangeTable(
+                            index,
+                            "collections",
+                            e.target.value
+                          )
+                        }
+                        disabled={isPastMonth}
+                      />
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </Table>
         </div>
