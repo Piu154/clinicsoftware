@@ -226,10 +226,10 @@ const FilterDashboard = ({ onFilterChange, dateRange, setDateRange }) => {
         setDateRange([start, end]);
       }
       if (path === "/dashboard") {
-        console.log("----------");
+        setDateRange([start, end]);
         setDateRange([start, end]);
       }
-
+      setDateRange([start, end]);
       setStartDate(moment(start).format("YYYY-MM-DD"));
       setEndDate(moment(end).format("YYYY-MM-DD"));
       setDefaultDate([
@@ -414,9 +414,12 @@ const FilterDashboard = ({ onFilterChange, dateRange, setDateRange }) => {
               onChange={DatePikerChange}
               format={dateFormat}
               value={
-                window.location.pathname ===
+                (window.location.pathname ===
                   "/dashboard/Enterprise-Dashboard" ||
-                window.location.pathname === "/dashboard"
+                  window.location.pathname === "/dashboard") &&
+                Array.isArray(dateRange) &&
+                dateRange[0] &&
+                dateRange[1]
                   ? dateRange
                   : defaultDate
               }

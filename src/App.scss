@@ -813,3 +813,10 @@ tbody tr {
     font-size: "0.8rem",
   }
  }
+ .dashboard-card {
+  min-height: 176px;
+
+  @media (max-width: 767px) {
+    min-height: 190px;
+  }
+}

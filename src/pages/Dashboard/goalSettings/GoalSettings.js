@@ -63,6 +63,10 @@ const GoalSettings = () => {
     }))
   );
 
+  const getDaysInMonth = (monthIndex, year) => {
+    return dayjs(`${year}-${monthIndex + 1}`, "YYYY-M").daysInMonth();
+  };
+
   useEffect(() => {
     if (!inputFields) return;
 
@@ -159,6 +163,15 @@ const GoalSettings = () => {
 
   const handleChangeTable = (index, field, value) => {
     const updatedGoals = [...goals];
+    if (field === "monthDays") {
+      const maxDays = getDaysInMonth(index, selectedYear);
+      if (Number(value) > maxDays) {
+        toast.error(`Days in ${months[index]} cannot exceed ${maxDays}`, {
+          position: "top-right",
+        });
+        return;
+      }
+    }
     updatedGoals[index][field] = value;
     setGoals(updatedGoals);
   };
@@ -270,6 +283,7 @@ const GoalSettings = () => {
                       <Form.Control
                         type="text"
                         value={goal?.monthDays}
+                        max={getDaysInMonth(index, selectedYear)}
                         onChange={(e) =>
                           handleChangeTable(index, "monthDays", e.target.value)
                         }

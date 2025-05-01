@@ -728,26 +728,28 @@ const Dashboard = () => {
       <Card className="mt-3 p-3 rounded_md shadow-md enterprise_card">
         <Row>
           <Col>
-            <div className="d-flex align-items-center justify-content-between ">
-              <div className="d-flex">
-                <h6 className="text-secondary">Practices</h6>
+            <div className="d-flex align-items-center justify-content-between flex-wrap flex-md-nowrap">
+              {/* Header Title */}
+              <div className="w-100 text-center text-md-start mb-2 mb-md-0">
+                <h6 className="text-secondary m-0">Practices</h6>
               </div>
 
-              <div className="d-flex align-items-center gap-3  ">
-                {rowData.length > 0 ? (
+              {/* Export Button */}
+              <div className="w-100 d-flex justify-content-end justify-content-md-end">
+                {rowData.length > 0 && (
                   <DownloadTableExcel
                     filename="EnterpriseReport"
                     sheet="ReportSheet"
                     currentTableRef={tableRef.current}
                   >
-                    <Button>
-                      Export
-                      <FaFileDownload className="mx-1" />
+                    <Button className="export-btn-responsive">
+                      Export <FaFileDownload className="mx-1" />
                     </Button>
                   </DownloadTableExcel>
-                ) : null}
+                )}
               </div>
             </div>
+
             <div className="d-flex filter_enterPrice mt-3 ">
               <div className="d-flex enterprise_filter">
                 <p className="filter_enterPrice_title">Group by</p>
@@ -821,7 +823,10 @@ const Dashboard = () => {
                 </tbody>
               </table>
             ) : (
-              <table className="table table-bordered mt-3" ref={tableRef}>
+              <table
+                className="table table-bordered mt-3 responsive-table"
+                ref={tableRef}
+              >
                 <thead>{renderTableHeader()}</thead>
                 <tbody>
                   {/* Gross Row */}

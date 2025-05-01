@@ -248,13 +248,41 @@
     margin-top: -10px !important;
   }
 }
-
-.enterprise_card{
-  @media(max-width:768px){
-   
-    margin-top: 3px !important;
+.dataSync_card {
+  width: 100%;
+  overflow-x: auto;
+  @media (max-width: 768px) {
+    .yyyyyyy {
+      flex-direction: column !important;
+      align-items: stretch !important;
+    }
+  
+    .xxxxx {
+      width: 100%;
+    }
+  
+    .select_view {
+      width: 100% !important;
+      max-width: 100% !important;
+      margin-left: 0 !important;
+    }
+  
+    .zzzzzzzzz {
+      flex-direction: column !important;
+      width: 100%;
+    }
+  
+    .responsive-check-btn,
+    .export-btn {
+      width: 100% !important;
+      white-space: nowrap; // prevents text wrapping
+      font-size: small !important;
+    }
   }
+  
+  
 }
+
 
 .eye_view_provider {
   font-size: 1.4rem;

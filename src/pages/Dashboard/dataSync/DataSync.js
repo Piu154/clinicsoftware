@@ -306,7 +306,7 @@ const DataSync = () => {
 
   return (
     <Container fluid className="mt-2 custom-mobile-margin container-fluid">
-      <Card className="mt-3  p-3 rounded_md shadow-md enterprise_card">
+      <Card className="mt-3  p-3 rounded_md shadow-md dataSync_card">
         <Row>
           <Col>
             <div className="d-flex flex-column flex-md-row gap-2 gap-md-0 align-items-start align-items-md-center justify-content-md-between w-100">
