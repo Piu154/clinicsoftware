@@ -37,11 +37,6 @@ const DataSyncDateRange = ({ onFilterChange, dateRange, setDateRange }) => {
 
     const [start, end] = dates;
 
-    if (moment(end).diff(start, "years", true) > 1) {
-      toast.warning("You can only select a date range within one year.");
-      return;
-    }
-
     setStartDate(start.format("YYYY-MM-DD"));
     setEndDate(end.format("YYYY-MM-DD"));
     setDefaultDate([
@@ -60,7 +55,12 @@ const DataSyncDateRange = ({ onFilterChange, dateRange, setDateRange }) => {
             value={defaultDate}
             className="rounded"
             popupClassName="custom-range-picker"
+            disabledDate={(current) => {
+              // Disable today and future dates
+              return current && current >= moment().startOf("day");
+            }}
           />
+
           {/* <Button
             className="ml-2 filter_button"
             onClick={onFilterChange}

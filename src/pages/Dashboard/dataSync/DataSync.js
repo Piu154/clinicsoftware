@@ -239,7 +239,9 @@ const DataSync = () => {
     }
 
     let currentDate = moment(startDate).startOf("day");
-    const finalDate = moment(endDate).startOf("day");
+    const userEndDate = moment(endDate).startOf("day");
+    const yesterday = moment().subtract(1, "day").startOf("day");
+    const finalDate = moment.min(userEndDate, yesterday);
 
     setIsLoading(true);
 
