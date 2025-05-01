@@ -22,6 +22,7 @@ import { Context } from "../../../components/common/AppCentralisedDataStore";
 import { toast } from "react-toastify";
 import useOrientationLock from "./ScreenOrientation";
 import * as XLSX from "xlsx";
+import DataSyncDateRange from "./dataSyncDateRange";
 
 const DataSync = () => {
   // useOrientationLock("landscape");
@@ -36,7 +37,7 @@ const DataSync = () => {
   const changeGroupByName = (type) => {
     setGroupBy(type);
   };
-  const { clinicId } = useContext(Context);
+  const { clinicId, startDate, endDate } = useContext(Context);
   const { clinics } = useSelector((state) => state.clinics);
   const {
     dataSyncPopUpData,
@@ -48,6 +49,7 @@ const DataSync = () => {
   const [isChecking, setIsChecking] = useState(false);
   const handleUserTap = () => setShowPrompt(false);
   const [isLoading, setIsLoading] = useState(false);
+
   // console.log("logsData", logsData);
   const options = [
     {
@@ -229,135 +231,109 @@ const DataSync = () => {
   useEffect(() => {
     dispatch(fetchLogsFile());
   }, []);
-  const onBtnExport = useCallback(async () => {
-    if (!logsData || typeof logsData !== "string") return;
 
-    try {
-      setIsLoading(true); // 🔥 Show Loading start
-
-      const lines = logsData
-        .split("\n")
-        .map((line) => line.trim())
-        .filter((line) => line.length > 0);
-
-      const transformData = lines.map((line) => {
-        const parts = line.split(" : ");
-        const rawDate = parts[0] || "";
-        const logMessage = parts.slice(1).join(" : ") || "";
-
-        const parsedDate = moment(rawDate, "YY/MM/DD HH:mm");
-        const formattedDate = parsedDate.isValid()
-          ? parsedDate.format("MM-DD-YYYY h:mm:ss A")
-          : rawDate;
-
-        return {
-          Date: formattedDate,
-          Log: logMessage,
-        };
-      });
-
-      const worksheet = XLSX.utils.json_to_sheet(transformData);
-      const workbook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(workbook, worksheet, "Logs");
-
-      worksheet["!cols"] = [{ wch: 30 }, { wch: 100 }];
-
-      // Simulate small delay (optional)
-      await new Promise((resolve) => setTimeout(resolve, 500));
-
-      XLSX.writeFile(workbook, "LogFiles.xlsx");
-    } finally {
-      setIsLoading(false); // 🔥 Hide Loading end
+  const handleDownloadLogsByDateRange = async () => {
+    if (!startDate || !endDate) {
+      toast.warning("Please select a valid date range");
+      return;
     }
-  }, [logsData]);
 
-  const handleLog = async () => {
+    let currentDate = moment(startDate).startOf("day");
+    const finalDate = moment(endDate).startOf("day");
+
     setIsLoading(true);
-    try {
-      const result = await dispatch(fetchLogsFile()).unwrap();
 
-      if (!result || result.trim().length === 0) {
-        toast.info("No logs found");
-        setIsLoading(false);
-        return;
+    try {
+      while (currentDate.isSameOrBefore(finalDate, "day")) {
+        const dateStr = currentDate.format("YYYY-MM-DD");
+
+        const response = await dispatch(fetchLogsFile(dateStr)); // Should return Blob or file buffer
+
+        if (response?.payload) {
+          const blob = new Blob([response.payload], {
+            type: "application/octet-stream",
+          });
+
+          const link = document.createElement("a");
+          link.href = URL.createObjectURL(blob);
+          link.download = `log${currentDate.format("YYYYMMDD")}.txt`;
+          // change extension if needed
+          link.click();
+          URL.revokeObjectURL(link.href);
+        }
+
+        await new Promise((res) => setTimeout(res, 300));
+        currentDate = currentDate.add(1, "day");
       }
 
-      // Create a Blob from the log data
-      const blob = new Blob([result], { type: "text/plain" });
-      const url = window.URL.createObjectURL(blob);
-
-      // Create a link and trigger download
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "logs.txt";
-      document.body.appendChild(link);
-      link.click();
-
-      // Clean up
-      document.body.removeChild(link);
-      window.URL.revokeObjectURL(url);
-
-      setIsLoading(false);
-    } catch (error) {
-      console.error("Error fetching logs", error);
+      toast.success("Logs downloaded for selected date range", {
+        position: "top-right",
+      });
+    } catch (err) {
+      console.error(err);
+      toast.error("Error downloading logs");
+    } finally {
       setIsLoading(false);
     }
   };
 
   return (
     <Container fluid className="mt-2 custom-mobile-margin container-fluid">
-      <Card className="mt-3  p-3 rounded_md shadow-md dataSync_card">
+      <Card className="mt-3 p-3 rounded_md shadow-md dataSync_card">
         <Row>
           <Col>
-            <div className="d-flex flex-column flex-md-row gap-2 gap-md-0 align-items-start align-items-md-center justify-content-md-between w-100">
-              <h6 className="text-secondary mb-2 mb-md-0">Data Sync</h6>
+            {/* Row 1: Only the title */}
+            <div className="d-flex align-items-center">
+              <h6 className="text-secondary mb-0">Data Sync</h6>
+            </div>
+          </Col>
+        </Row>
 
-              <div className="d-flex flex-column flex-sm-row align-items-start align-items-sm-center gap-2 yyyyyyy">
-                <Form.Group className="mb-2 mb-sm-0 xxxxxx">
-                  <Form.Label>Select Clinic</Form.Label>
-                  <Select
-                    className="select_view"
-                    value={selectedClinic}
-                    style={{
-                      width: "320px",
-                      marginLeft: "10px",
-                    }}
-                    onChange={handleChange}
-                    options={options}
-                    dropdownClassName="custom-dropdown"
-                    dropdownStyle={{ width: "210px" }}
-                    popupMatchSelectWidth={false}
-                  />
-                </Form.Group>
+        <Row className="mt-2">
+          <Col>
+            {/* Row 2: Filters and Buttons */}
+            <div className="d-flex align-items-center gap-2 flex-wrap">
+              <DataSyncDateRange />
 
-                <div className="d-flex flex-sm-row gap-2 zzzzzzzzz">
-                  <Button
-                    className="ne_btn ne_btn_primary responsive-check-btn"
-                    onClick={handleStatusCheck}
-                    disabled={isChecking}
-                  >
-                    {isChecking ? "Checking..." : "Check e-Connector"}
-                  </Button>
+              <Form.Group className="mb-0 d-flex align-items-center">
+                <Form.Label className="mb-0 me-2">Select Clinic</Form.Label>
+                <Select
+                  className="select_view"
+                  value={selectedClinic}
+                  style={{ width: "320px" }}
+                  onChange={handleChange}
+                  options={options}
+                  dropdownClassName="custom-dropdown"
+                  dropdownStyle={{ width: "210px" }}
+                  popupMatchSelectWidth={false}
+                />
+              </Form.Group>
 
-                  <Button
-                    className="ne_btn ne_btn_primary responsive-check-btn"
-                    onClick={handleLog}
-                    disabled={isLoading}
-                  >
-                    {isLoading ? "Downloading..." : "Download Logs"}
-                  </Button>
+              <Button
+                className="ne_btn ne_btn_primary"
+                onClick={handleStatusCheck}
+                disabled={isChecking}
+              >
+                {isChecking ? "Checking..." : "Check e-Connector"}
+              </Button>
 
-                  <DownloadTableExcel
-                    filename="DataSync"
-                    sheet="ReportSheet"
-                    currentTableRef={tableRef.current}
-                  >
-                    <Button className="export-btn">
-                      Export <FaFileDownload className="mx-1" />
-                    </Button>
-                  </DownloadTableExcel>
-                </div>
-              </div>
+              <Button
+                className="ne_btn ne_btn_primary"
+                onClick={handleDownloadLogsByDateRange}
+                disabled={isLoading}
+              >
+                {isLoading ? "Downloading..." : "Download Logs"}
+              </Button>
+
+              <DownloadTableExcel
+                filename="DataSync"
+                sheet="ReportSheet"
+                currentTableRef={tableRef.current}
+              >
+                <Button className="export-btn d-flex align-items-center">
+                  Export <FaFileDownload className="ms-1" />
+                </Button>
+              </DownloadTableExcel>
             </div>
           </Col>
         </Row>
@@ -439,6 +415,8 @@ const DataSync = () => {
             ) : null}
           </div>
         )}
+
+        {/* ...the rest remains unchanged... */}
       </Card>
     </Container>
   );

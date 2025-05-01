@@ -12,10 +12,10 @@ const initialState = {
   isDataSyncPopUpError: null,
   isLoadingDataSyncPopUp: false,
   //////////////////////////////
-  logsData:[],
-  logsDataStatus:"",
-  isLogsDataError:null,
-  isLoadingLogsData:false,
+  logsData: [],
+  logsDataStatus: "",
+  isLogsDataError: null,
+  isLoadingLogsData: false,
 };
 
 export const fetchDataSync = createAsyncThunk(
@@ -49,15 +49,14 @@ export const fetchDataSyncPopup = createAsyncThunk(
   }
 );
 
-
 export const fetchLogsFile = createAsyncThunk(
   "logsData/logsDataList",
-  async (clinicid, { rejectWithValue }) => {
+  async (startdate, { rejectWithValue }) => {
     // console.log("clinicid", clinicid);
     //https://api.dentalbookingonline.com/api/clinic/logs/download
     try {
       const { data } = await axiosInstance.get(
-        `/api/clinic/logs/download`
+        `/api/clinic/logs/download?startdate=${startdate}`
       );
       // console.log("data->", data);
       return data;
