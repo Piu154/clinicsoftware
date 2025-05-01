@@ -24,7 +24,7 @@ import useOrientationLock from "./ScreenOrientation";
 import * as XLSX from "xlsx";
 
 const DataSync = () => {
-  useOrientationLock("landscape");
+  // useOrientationLock("landscape");
   const [showPrompt, setShowPrompt] = useState(true);
   const [isMobileView, setIsMobileView] = useState(window.innerWidth <= 768);
 
