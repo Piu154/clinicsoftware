@@ -239,9 +239,7 @@ const DataSync = () => {
     }
 
     let currentDate = moment(startDate).startOf("day");
-    const userEndDate = moment(endDate).startOf("day");
-    const yesterday = moment().subtract(1, "day").startOf("day");
-    const finalDate = moment.min(userEndDate, yesterday);
+    const finalDate = moment(endDate).startOf("day");
 
     setIsLoading(true);
 
@@ -249,7 +247,7 @@ const DataSync = () => {
       while (currentDate.isSameOrBefore(finalDate, "day")) {
         const dateStr = currentDate.format("YYYY-MM-DD");
 
-        const response = await dispatch(fetchLogsFile(dateStr)); // Should return Blob or file buffer
+        const response = await dispatch(fetchLogsFile(dateStr));
 
         if (response?.payload) {
           const blob = new Blob([response.payload], {
@@ -297,12 +295,16 @@ const DataSync = () => {
             <div className="d-flex align-items-center gap-2 flex-wrap">
               <DataSyncDateRange />
 
-              <Form.Group className="mb-0 d-flex align-items-center">
-                <Form.Label className="mb-0 me-2">Select Clinic</Form.Label>
+              <Form.Group className="form-group mb-0">
+                <Form.Label
+                  className="form-label"
+                  style={{ marginRight: "8px" }}
+                >
+                  Select Clinic
+                </Form.Label>
                 <Select
                   className="select_view"
                   value={selectedClinic}
-                  style={{ width: "320px" }}
                   onChange={handleChange}
                   options={options}
                   dropdownClassName="custom-dropdown"

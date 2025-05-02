@@ -56,8 +56,7 @@ const DataSyncDateRange = ({ onFilterChange, dateRange, setDateRange }) => {
             className="rounded"
             popupClassName="custom-range-picker"
             disabledDate={(current) => {
-              // Disable today and future dates
-              return current && current >= moment().startOf("day");
+              return current && current > moment().endOf("day");
             }}
           />
 

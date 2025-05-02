@@ -46,7 +46,6 @@ const { RangePicker } = DatePicker;
 // ];
 const dateFormat = "MM-DD-YYYY";
 const FilterDashboard = ({ onFilterChange, dateRange, setDateRange }) => {
-  // console.log("dateRange", dateRange);
   const dispatch = useDispatch();
   // const [disable, setDisable] = useState(true)
   const {
@@ -227,9 +226,8 @@ const FilterDashboard = ({ onFilterChange, dateRange, setDateRange }) => {
       }
       if (path === "/dashboard") {
         setDateRange([start, end]);
-        setDateRange([start, end]);
       }
-      setDateRange([start, end]);
+
       setStartDate(moment(start).format("YYYY-MM-DD"));
       setEndDate(moment(end).format("YYYY-MM-DD"));
       setDefaultDate([
@@ -414,12 +412,9 @@ const FilterDashboard = ({ onFilterChange, dateRange, setDateRange }) => {
               onChange={DatePikerChange}
               format={dateFormat}
               value={
-                (window.location.pathname ===
+                window.location.pathname ===
                   "/dashboard/Enterprise-Dashboard" ||
-                  window.location.pathname === "/dashboard") &&
-                Array.isArray(dateRange) &&
-                dateRange[0] &&
-                dateRange[1]
+                window.location.pathname === "/dashboard"
                   ? dateRange
                   : defaultDate
               }
