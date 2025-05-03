@@ -838,3 +838,47 @@ tbody tr {
     }
   }
 }
+.reputation-text {
+  @media (max-width: 768px) {
+    border-left: none;
+    padding-left: 0;
+    margin-top: 10px;
+
+    h4 {
+      font-size: 1rem; // Adjust to 0.95rem or 0.9rem if needed
+      line-height: 1.4;
+    }
+
+    strong {
+      font-weight: 600;
+      display: inline-block;
+    }
+  }
+}
+.insurence-text {
+  @media (max-width: 768px) {
+    border-left: none;
+    padding-left: 0;
+    margin-top: 10px;
+
+    h4 {
+      font-size: 1rem; // Adjust to 0.95rem or 0.9rem if needed
+      line-height: 1.4;
+    }
+
+    strong {
+      font-weight: 600;
+      display: inline-block;
+    }
+  }
+}
+.insurence_col{
+  @media(max-width:768px){
+    margin-bottom: 18px !important;
+  }
+}
+.insurence_div{
+  @media(max-width:768px){
+    min-height: 202px !important;
+  }
+}

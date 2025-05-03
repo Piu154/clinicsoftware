@@ -17,24 +17,26 @@ const Reputation = () => {
   };
 
   return (
-    <>
-      <Container>
-        <div className="d-flex justify-content-center practice-banner-text my-4">
-          <div className="d-flex align-items-center">
-            <h3 className="pr-5 mr-5" style={{ width: "170px" }}>
-              Reputation
-            </h3>
+    <div>
+      <Container className="dashboard_section mt-4">
+        <div className="d-md-flex align-items-start justify-content-start mb-0 mb-md-5">
+          <div
+            className=" pr-5 mr-5 pr-md-4 mb-3 mb-md-0"
+            style={{ width: "260px" }}
+          >
+            <h3>Reputation</h3>
           </div>
-          <div className="divider">
-            <h4 className="">
+
+          <div className="border-left pl-md-4 divider reputation-text">
+            <h4 className="mb-0">
               Hi there Nitesh! Your practice has{" "}
               <strong style={{ color: "#4DD3BC" }}>XXX reviews</strong> with an
               average rating of{" "}
-              <strong style={{ color: "#4DD3BC" }}> XXX. </strong> In the last
-              30 days, you have added{" "}
-              <strong style={{ color: "#4DD3BC" }}> XXX reviews</strong> with an
+              <strong style={{ color: "#4DD3BC" }}>XXX</strong>. In the last 30
+              days, you have added{" "}
+              <strong style={{ color: "#4DD3BC" }}>XXX reviews</strong> with an
               average rating of{" "}
-              <strong style={{ color: "#4DD3BC" }}>XXX</strong>
+              <strong style={{ color: "#4DD3BC" }}>XXX</strong>.
             </h4>
           </div>
         </div>
@@ -163,7 +165,7 @@ const Reputation = () => {
         showSocialModal={showSocialModal}
         setshowSocialModal={setshowSocialModal}
       />
-    </>
+    </div>
   );
 };
 

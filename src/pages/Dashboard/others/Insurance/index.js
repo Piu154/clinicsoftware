@@ -267,46 +267,49 @@ const Insurance = () => {
   // console.log('insuranceBasic', insuranceBasic)
   return (
     <div>
-      <div className="d-flex justify-content-center practice-banner-text my-4">
-        <div className="d-flex align-items-center">
-          <h3 className="pr-5 mr-5" style={{ width: "170px" }}>
-            Insurance
-          </h3>
+      <Container className="dashboard_section mt-4">
+        <div className="d-md-flex align-items-start justify-content-start mb-0 mb-md-5">
+          <div
+            className=" pr-5 mr-5 pr-md-4 mb-3 mb-md-0"
+            style={{ width: "260px" }}
+          >
+            <h3> Insurance</h3>
+          </div>
+          <div className="border-left pl-md-4 divider insurence-text">
+            <h4 className="mb-0">
+              Good Morning Nitesh! You have{" "}
+              <strong style={{ color: "#4DD3BC" }}>
+                {/* {isLoadingInsuranceBasic ? (<RunningLoader />) : (insuranceBasic?.patientsScheduled)} */}
+                {isLoadingInsuranceBasic ? (
+                  <RunningLoader />
+                ) : (
+                  insuranceBasic.patientsScheduled
+                )}
+              </strong>{" "}
+              patients scheduled out of which{" "}
+              <strong style={{ color: "#4DD3BC" }}>
+                {" "}
+                {/* {isLoadingInsuranceBasic ? (<RunningLoader />) : (insuranceBasic?.insuredPatients */}
+                {isLoadingInsuranceBasic ? (
+                  <RunningLoader />
+                ) : (
+                  insuranceBasic.insuredPatients
+                )}
+              </strong>{" "}
+              have an insurance plan. You have{" "}
+              <strong style={{ color: "#4DD3BC" }}>
+                {/* {isLoadingInsuranceBasic ? (<RunningLoader />) : (insuranceBasic?.verified)}{" "} */}
+                {isLoadingInsuranceBasic ? (
+                  <RunningLoader />
+                ) : (
+                  insuranceBasic.verified
+                )}{" "}
+              </strong>
+              patients already verified.
+            </h4>
+          </div>
         </div>
-        <div className="divider">
-          <h4 className="">
-            Good Morning Nitesh! You have{" "}
-            <strong style={{ color: "#4DD3BC" }}>
-              {/* {isLoadingInsuranceBasic ? (<RunningLoader />) : (insuranceBasic?.patientsScheduled)} */}
-              {isLoadingInsuranceBasic ? (
-                <RunningLoader />
-              ) : (
-                insuranceBasic.patientsScheduled
-              )}
-            </strong>{" "}
-            patients scheduled out of which{" "}
-            <strong style={{ color: "#4DD3BC" }}>
-              {" "}
-              {/* {isLoadingInsuranceBasic ? (<RunningLoader />) : (insuranceBasic?.insuredPatients */}
-              {isLoadingInsuranceBasic ? (
-                <RunningLoader />
-              ) : (
-                insuranceBasic.insuredPatients
-              )}
-            </strong>{" "}
-            have an insurance plan. You have{" "}
-            <strong style={{ color: "#4DD3BC" }}>
-              {/* {isLoadingInsuranceBasic ? (<RunningLoader />) : (insuranceBasic?.verified)}{" "} */}
-              {isLoadingInsuranceBasic ? (
-                <RunningLoader />
-              ) : (
-                insuranceBasic.verified
-              )}{" "}
-            </strong>
-            patients already verified.
-          </h4>
-        </div>
-      </div>
+      </Container>
 
       <Container className="mt-3">
         <div className="filter_dashboard_left_side d-flex align-items-center mb-2">
@@ -314,7 +317,7 @@ const Insurance = () => {
         </div>
         {/* cards 1st section *********************************************************************** */}
         <Row className="mt-3">
-          <Col className="">
+          <Col className="insurence_col">
             <div className="p-3  justify-content-center text-center shadow-sm bg-white d-flex border_radius">
               <div className="w-100">
                 <BsCalendarDate className="cards_icons mb-2" />
@@ -494,7 +497,7 @@ const Insurance = () => {
           </Col>
 
           <Col className="">
-            <div className="p-3  justify-content-center text-center shadow-sm bg-white d-flex border_radius">
+            <div className="p-3  justify-content-center text-center shadow-sm bg-white d-flex border_radius insurence_div">
               <div className="w-100">
                 <FaUserCheck className="cards_icons mb-2" />
                 <div className="details mt-2">
