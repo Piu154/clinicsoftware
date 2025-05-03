@@ -330,8 +330,8 @@ const DashboardHome = () => {
             <h3>Practice IQ</h3>
           </div>
 
-          <div className="d-none d-md-block border-left pl-4 divider">
-            <h4>
+          <div className="border-left pl-md-4 divider welcome-text">
+            <h4 className="mb-0">
               Welcome back Nitesh! Your practice produced{" "}
               <strong style={{ color: "#4DD3BC" }}>
                 {isLoadingPracticeIQBasic ? (
@@ -353,8 +353,8 @@ const DashboardHome = () => {
                 patients.
               </strong>{" "}
               You added{" "}
-              <strong style={{ color: "#4DD3BC" }}> $XXX,XXX.XX</strong> worth
-              of appointments and{" "}
+              <strong style={{ color: "#4DD3BC" }}>$XXX,XXX.XX</strong> worth of
+              appointments and{" "}
               <strong style={{ color: "#4DD3BC" }}>
                 {isLoadingPracticeIQBasic ? (
                   <RunningLoader />

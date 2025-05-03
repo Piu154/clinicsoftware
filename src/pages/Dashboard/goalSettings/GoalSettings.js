@@ -84,7 +84,6 @@ const GoalSettings = () => {
   useEffect(() => {
     dispatch(fetchGoal({ inputFields, selectedYear }));
   }, [inputFields, selectedYear]);
-  console.log("goalShowData", goalShowData);
 
   useEffect(() => {
     if (goalShowData?.length) {
