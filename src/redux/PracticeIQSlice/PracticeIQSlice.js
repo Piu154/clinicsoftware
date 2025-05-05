@@ -26,6 +26,11 @@ const initialState = {
   isLoadingTratementPlan: false,
   isErrorTratementPlan: null,
   statusTratementPlan: "",
+  ///////////////////////////
+  practiceIQBasiconSchedule: [],
+  isLoadingPracticeIQBasiconSchedule: false,
+  isErrorPracticeIQBasiconSchedule: null,
+  statusPracticeIQBasiconSchedule: "",
 };
 
 export const fetchPracticeIQBasic = createAsyncThunk(
@@ -103,6 +108,23 @@ export const fetchTreatmentPlan = createAsyncThunk(
         // https://api.dentalbookingonline.com/api/Practice/get-patientcollection?Id=309621&startdate=2023-06-23&enddate=2023-06-23
         `/api/Patient/get-patientplans/${params.patientOverViewData}`
       );
+      return data;
+    } catch (error) {
+      return rejectWithValue("Data Not Found");
+    }
+  }
+);
+
+//https://api.dentalbookingonline.com/api/practice/get-dashboardbasic/66?startDate=2025-04-02&endDate=2025-05-05
+export const fetchpracticeIQSchedule = createAsyncThunk(
+  "practiceIQSchedule/practiceIQScheduleList",
+  async (params, { rejectWithValue }) => {
+    // console.log("params------------------------------------------", params);
+    try {
+      const { data } = await axiosInstance.get(
+        `/api/practice/get-dashboardbasic/${params.inputFields}?startDate=${params.startDate}&endDate=${params.endDate}`
+      );
+      // console.log("data-------------->", data);
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
@@ -234,6 +256,32 @@ const productionSlice = createSlice({
       state.isErrorTratementPlan =
         payload || error.message || "An error occurred";
       state.statusTratementPlan = "bad req";
+    },
+    ///////////////////////////
+    [fetchpracticeIQSchedule.fulfilled]: (state, { payload }) => {
+      // console.log("payload--->", payload);
+      if (payload?.status?.isSuccess) {
+        state.practiceIQBasiconSchedule = payload.data;
+      } else {
+        state.practiceIQBasiconSchedule = [];
+      }
+      state.isLoadingPracticeIQBasiconSchedule = false;
+      state.statusPracticeIQBasiconSchedule = "Success";
+      state.isErrorPracticeIQBasiconSchedule = null;
+    },
+
+    [fetchpracticeIQSchedule.pending]: (state, { payload }) => {
+      state.practiceIQBasiconSchedule = [];
+      state.isLoadingPracticeIQBasiconSchedule = true;
+      state.statusPracticeIQBasiconSchedule = "";
+      state.isErrorPracticeIQBasiconSchedule = null;
+    },
+    [fetchpracticeIQSchedule.rejected]: (state, { payload, error }) => {
+      state.practiceIQBasiconSchedule = [];
+      state.isLoadingPracticeIQBasiconSchedule = false;
+      state.isErrorPracticeIQBasiconSchedule =
+        payload || error.message || "An error occurred";
+      state.statusPracticeIQBasiconSchedule = "bad req";
     },
   },
 });

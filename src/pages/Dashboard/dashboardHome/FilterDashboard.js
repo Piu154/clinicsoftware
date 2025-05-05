@@ -1,7 +1,10 @@
 import React, { useContext, useState } from "react";
 import { DatePicker } from "antd";
 import { useDispatch } from "react-redux";
-import { fetchPracticeIQBasic } from "../../../redux/PracticeIQSlice/PracticeIQSlice";
+import {
+  fetchPracticeIQBasic,
+  fetchpracticeIQSchedule,
+} from "../../../redux/PracticeIQSlice/PracticeIQSlice";
 import { useEffect } from "react";
 import moment from "moment-timezone";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
@@ -91,6 +94,7 @@ const FilterDashboard = ({ onFilterChange, dateRange, setDateRange }) => {
         // promises.push(
         dispatch(fetchPracticeIQBasic({ startDate, endDate, inputFields }));
         // );
+        dispatch(fetchpracticeIQSchedule({ inputFields, startDate, endDate }));
         promises.push(
           dispatch(fetchPtAccept({ startDate, endDate, inputFields }))
         );
@@ -251,6 +255,9 @@ const FilterDashboard = ({ onFilterChange, dateRange, setDateRange }) => {
       if (path === "/dashboard") {
         promises.push(
           dispatch(fetchPracticeIQBasic({ startDate, endDate, inputFields }))
+        );
+        promises.push(
+          dispatch(fetchpracticeIQSchedule({ inputFields, startDate, endDate }))
         );
         promises.push(
           dispatch(fetchPtAccept({ startDate, endDate, inputFields }))

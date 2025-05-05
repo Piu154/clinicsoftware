@@ -23,9 +23,12 @@ const BasicView = () => {
   const [newPatientsAddedShow, setNewPatientsAddedShow] = useState(false);
   const [apptAddedShow, setApptAddedShow] = useState(false);
   const [brokenAppmtShow, setBrokenAppmtShow] = useState(false);
-  const { practiceIQBasic, isLoadingPracticeIQBasic } = useSelector(
-    (state) => state.practiceIQList
-  );
+  const {
+    practiceIQBasic,
+    isLoadingPracticeIQBasic,
+    practiceIQBasiconSchedule,
+    isLoadingPracticeIQBasiconSchedule,
+  } = useSelector((state) => state.practiceIQList);
   const { isModalOpen, setIsModalOpen, msg, setMsg } = useContext(Context);
 
   const helpMsg = (e) => {
@@ -33,6 +36,7 @@ const BasicView = () => {
     setIsModalOpen(true);
   };
   const newPtAdded = practiceIQBasic?.newPtsAddedPer || 0;
+  console.log("practiceIQBasiconSchedule", practiceIQBasiconSchedule);
 
   return (
     <>
@@ -81,7 +85,13 @@ const BasicView = () => {
                   </Dropdown>
                 </div>
                 <div className="">
-                  <h4 className="amt_data">xxx</h4>
+                  <h4 className="amt_data">
+                    {isLoadingPracticeIQBasiconSchedule ? (
+                      <Loader paramsHeight={3.5} imgSize={"60px"} />
+                    ) : (
+                      practiceIQBasiconSchedule?.totalProcFees || 0
+                    )}
+                  </h4>
                 </div>
               </div>
               {/* <small className=" mt-2 font_bold text_color justify-content-start d-flex">
@@ -194,7 +204,13 @@ const BasicView = () => {
                   </Dropdown>
                 </div>
                 <div className="">
-                  <h4 className="amt_data">xxx</h4>
+                  <h4 className="amt_data">
+                    {isLoadingPracticeIQBasiconSchedule ? (
+                      <Loader paramsHeight={3.5} imgSize={"60px"} />
+                    ) : (
+                      practiceIQBasiconSchedule?.appmtAdded || 0
+                    )}
+                  </h4>
                 </div>
               </div>
               {/* <small className=" mt-2 font_bold text_color justify-content-start d-flex">
