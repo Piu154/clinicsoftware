@@ -818,6 +818,7 @@ tbody tr {
 
   @media (max-width: 767px) {
     min-height: 190px;
+  
   }
 }
 
@@ -825,7 +826,7 @@ tbody tr {
   @media (max-width: 768px) {
     border-left: none;
     padding-left: 0;
-    margin-top: 10px;
+    margin-top: -13px;
 
     h4 {
       font-size: 1rem; // or adjust as needed (0.9rem, 14px, etc.)
@@ -880,5 +881,12 @@ tbody tr {
 .insurence_div{
   @media(max-width:768px){
     min-height: 202px !important;
+  }
+}
+.basic_view {
+  margin-top: -0.8rem !important; 
+
+  @media (min-width: 768px) {
+    margin-top: 0.5rem !important; 
   }
 }

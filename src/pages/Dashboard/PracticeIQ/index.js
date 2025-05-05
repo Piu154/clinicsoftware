@@ -321,7 +321,7 @@ const DashboardHome = () => {
   };
   return (
     <div>
-      <Container className="dashboard_section mt-4">
+      <Container className="dashboard_section mt-md-4 mt-0">
         <div className="d-md-flex align-items-start justify-content-start mb-0 mb-md-5">
           <div
             className=" pr-5 mr-5 pr-md-4 mb-3 mb-md-0"
@@ -367,10 +367,7 @@ const DashboardHome = () => {
           </div>
         </div>
         <div className="m-2 d-flex flex-wrap flex-md-nowrap align-items-start flex-mobile-column">
-          <Form.Group
-            className="mx-3 date-select-group"
-            style={{ marginTop: "10px" }}
-          >
+          <Form.Group className="mx-3 mt-md-2 mt-0 date-select-group">
             <Select
               style={{ width: 185, marginBottom: "6px" }}
               className="date-range-select"

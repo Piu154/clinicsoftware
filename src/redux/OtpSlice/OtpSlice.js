@@ -1,7 +1,7 @@
-import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
-import axiosInstance from '../../helper/axiosInstance/axiosInstance';
-import { defaultOtpVerify, getUser } from '../../services';
-import { patch } from '@mui/material';
+import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import axiosInstance from "../../helper/axiosInstance/axiosInstance";
+import { defaultOtpVerify, getUser } from "../../services";
+import { patch } from "@mui/material";
 
 const initialState = {
   userName: null,
@@ -9,7 +9,7 @@ const initialState = {
   isLoadingOtpData: false,
   isError: null,
   isLogin: false,
-  status: '',
+  status: "",
 };
 
 // {baseurl}/api/Auth/verify-2fa
@@ -30,11 +30,11 @@ const initialState = {
 // );
 
 export const submitOtp = createAsyncThunk(
-  'auth/otpVerify',
+  "auth/otpVerify",
   async (values, { rejectWithValue }) => {
     try {
       const data = await defaultOtpVerify(values);
-      console.log('data------->', data);
+      // console.log('data------->', data);
       return data;
     } catch (error) {
       return rejectWithValue(error.response.data);
@@ -43,7 +43,7 @@ export const submitOtp = createAsyncThunk(
 );
 
 const otpSlice = createSlice({
-  name: 'otpVerify',
+  name: "otpVerify",
   initialState,
   reducers: {
     addLoginData: (state, { payload }) => {
@@ -54,7 +54,7 @@ const otpSlice = createSlice({
   },
   extraReducers: {
     [submitOtp.fulfilled]: (state, { payload }) => {
-      console.log('payload', payload);
+      // console.log('payload', payload);
       // if (payload?.token) {
       //   // localStorage.setItem("user", JSON.stringify(payload));
       // }
@@ -62,12 +62,12 @@ const otpSlice = createSlice({
       state.userName = getUser();
       state.isLogin = true;
       state.isLoadingOtpData = false;
-      state.status = 'Success';
+      state.status = "Success";
       state.isError = null;
     },
     [submitOtp.pending]: (state, { payload }) => {
       state.isLoadingOtpData = true;
-      state.status = '';
+      state.status = "";
       state.isLogin = false;
       state.isError = null;
       state.OtpData = null;
@@ -76,7 +76,7 @@ const otpSlice = createSlice({
       state.isLoadingOtpData = false;
       state.isError = payload;
       state.isLogin = false;
-      state.status = 'Rejected';
+      state.status = "Rejected";
       state.OtpData = null;
     },
   },

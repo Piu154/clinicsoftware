@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
 import { Form, Button, Col, Row } from "react-bootstrap";
 import OtpInput from "react-otp-input";
 import { useNavigate, useParams } from "react-router-dom";
@@ -56,6 +56,19 @@ const OtpVerification = () => {
   //   expTime.setTime(expTime.getTime() + 10080  60  1000);
   //   localStorage.setItem('expTime', expTime);
   // };
+
+  const otpContainerRef = useRef(null);
+
+  useEffect(() => {
+    if (isMobile && otpContainerRef.current) {
+      setTimeout(() => {
+        const firstInput = otpContainerRef.current.querySelector("input");
+        if (firstInput) {
+          firstInput.focus();
+        }
+      }, 300); // delay ensures inputs are mounted
+    }
+  }, []);
 
   const validateForm = () => {
     const errors = {};
@@ -179,38 +192,43 @@ const OtpVerification = () => {
           >
             <Row className="my-4 justify-content-center">
               <Col xs={12} sm={6}>
-                <OtpInput
-                  containerStyle={{ display: "flex", justifyContent: "center" }}
-                  inputStyle={{
-                    width: isMobile ? "2rem" : "3rem",
-                    height: isMobile ? "2rem" : "3rem",
-                    margin: "0.5rem",
-                    fontSize: isMobile ? "1rem" : "1.5rem",
-                    borderRadius: "4px",
-                    border: "1px solid #ccc",
-                    textAlign: "center",
-                    outline: "none",
-                  }}
-                  focusStyle={{
-                    border: "2px solid black",
-                    outline: "none",
-                    boxShadow: "none",
-                  }}
-                  value={otp}
-                  shouldAutoFocus={true}
-                  onChange={handleOtpChange}
-                  numInputs={6}
-                  renderSeparator={<span>-</span>}
-                  renderInput={(props) => (
-                    <input
-                      {...props}
-                      style={{
-                        ...props.style,
-                        outline: "none",
-                      }}
-                    />
-                  )}
-                />
+                <div ref={otpContainerRef}>
+                  <OtpInput
+                    containerStyle={{
+                      display: "flex",
+                      justifyContent: "center",
+                    }}
+                    inputStyle={{
+                      width: isMobile ? "2rem" : "3rem",
+                      height: isMobile ? "2rem" : "3rem",
+                      margin: "0.5rem",
+                      fontSize: isMobile ? "1rem" : "1.5rem",
+                      borderRadius: "4px",
+                      border: "1px solid #ccc",
+                      textAlign: "center",
+                      outline: "none",
+                    }}
+                    focusStyle={{
+                      border: "2px solid black",
+                      outline: "none",
+                      boxShadow: "none",
+                    }}
+                    value={otp}
+                    shouldAutoFocus={!isMobile} // Avoid unreliable autofocus on mobile
+                    onChange={handleOtpChange}
+                    numInputs={6}
+                    renderSeparator={<span>-</span>}
+                    renderInput={(props) => (
+                      <input
+                        {...props}
+                        style={{
+                          ...props.style,
+                          outline: "none",
+                        }}
+                      />
+                    )}
+                  />
+                </div>
               </Col>
               {errors && (
                 <p style={{ color: "red", textAlign: "center" }}>

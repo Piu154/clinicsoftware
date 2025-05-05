@@ -154,7 +154,7 @@ const BasicView = () => {
           </div>
         </Col>
         <Col className="basic-view-col">
-          <div className="p-3 mb-4 justify-content-center text-center shadow-sm bg-white d-flex border_radius dashboard-card">
+          <div className="p-3 mb-md-4 mb-0 justify-content-center text-center shadow-sm bg-white d-flex border_radius dashboard-card">
             <div className="w-100">
               <BsCurrencyDollar className="dash_icon  dollar_icon " />
               <div className="details mt-2">
