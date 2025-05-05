@@ -655,7 +655,10 @@ const Dashboard = () => {
     setSelectedValue("Custom");
   };
   return (
-    <Container fluid className="mt-2 overflow-x-auto container-fluid">
+    <Container
+      fluid
+      className="mt-md-2 mt-0 mt-0_9rem overflow-x-auto container-fluid"
+    >
       <div className="px-1 py-2 mt-2 rounded position-relative">
         <div className="m-2 d-flex flex-wrap flex-md-nowrap align-items-start flex-mobile-column">
           <Form.Group
@@ -808,7 +811,10 @@ const Dashboard = () => {
             }}
           >
             {groupBy === "Practice" ? (
-              <table className="table table-bordered mt-3" ref={tableRef}>
+              <table
+                className="table table-bordered mt-md-3 mt-0 p-3"
+                ref={tableRef}
+              >
                 <thead>{renderTableHeader()}</thead>
                 <tbody>
                   {rowData.length === 0 ? (

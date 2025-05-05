@@ -890,3 +890,13 @@ tbody tr {
     margin-top: 0.5rem !important; 
   }
 }
+.mt-0_9rem {
+  margin-top: -1.9rem !important;
+}
+.enterprise_card {
+  margin-top: -1rem !important; // Default for mobile
+  
+  @media (min-width: 768px) {
+    margin-top: 1rem !important; // Equivalent to Bootstrap's mt-3 for larger screens
+  }
+}

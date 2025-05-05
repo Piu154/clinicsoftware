@@ -340,7 +340,8 @@ const Appointment = () => {
 
   return (
     <>
-      <div className="">
+      <div>
+        {/* Export Button */}
         <div className="d-flex justify-content-end">
           {rowData && rowData.length > 0 && (
             <Button
@@ -352,18 +353,24 @@ const Appointment = () => {
             </Button>
           )}
         </div>
-        <div className="px-1 py-2 mt-2 shadow-lg bg-light rounded  position-relative">
-          <div className="m-2 d-flex justify-content-between align-items-center">
-            <FilterDashboard />
-            <Form.Group className="mx-3">
-              <Form.Label className="mx-2">Status</Form.Label>
+
+        {/* Card Container */}
+        <div className="px-1 py-2 mt-2 shadow-lg bg-light rounded position-relative">
+          {/* Filter + Status */}
+          <div className="m-2 d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-2">
+            {/* FilterDashboard: full width on mobile, auto on desktop */}
+            <div className="w-100 w-md-auto">
+              <FilterDashboard />
+            </div>
+
+            {/* Status input: label + select in row */}
+            <Form.Group className="d-flex align-items-center gap-2 mt-2 mt-md-0">
+              <Form.Label className="mb-0">Status</Form.Label>
               <Select
                 defaultValue="Open"
                 placeholder="Select Status"
                 value={statusSelect}
-                style={{
-                  width: 120,
-                }}
+                style={{ width: 120 }}
                 onChange={handleChange}
               >
                 <Option value="">All</Option>
@@ -375,9 +382,9 @@ const Appointment = () => {
             </Form.Group>
           </div>
 
+          {/* Loading or AG Grid */}
           {isLoading ? (
             <div className="mt-2" style={{ height: "80vh", width: "100%" }}>
-              {" "}
               <Skeleton
                 count={15}
                 style={{ height: "3rem" }}
@@ -403,12 +410,12 @@ const Appointment = () => {
                 pagination={true}
                 paginationPageSize={50}
                 debounceVerticalScrollbar={true}
-                // paginationAutoPageSize={true}
-              />{" "}
+              />
             </div>
           )}
         </div>
       </div>
+
       <EditAppointmnet
         showApptEdit={showApptEdit}
         setShowApptEdit={setShowApptEdit}
