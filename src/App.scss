@@ -900,3 +900,12 @@ tbody tr {
     margin-top: 1rem !important; // Equivalent to Bootstrap's mt-3 for larger screens
   }
 }
+.date_scroll_calendar {
+  position: absolute; // Ensures it stays in position below the button
+  top: 50px; // Adjust according to the button's position
+  left: 0;
+  z-index: 1000;
+  background-color: white; // Ensure calendar has a background to stand out
+  box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+  padding: 10px;
+}

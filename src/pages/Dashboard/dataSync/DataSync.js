@@ -17,23 +17,27 @@ import {
 } from "../../../redux/dataSyncSlice/DataSyncSlice";
 import Skeleton from "react-loading-skeleton";
 import moment from "moment";
-import { Select } from "antd";
+import { DatePicker, Select } from "antd";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
 import { toast } from "react-toastify";
 import useOrientationLock from "./ScreenOrientation";
 import * as XLSX from "xlsx";
 import DataSyncDateRange from "./dataSyncDateRange";
+import { OverlayTrigger, Popover } from "react-bootstrap";
+import DateSyncRange from "./dataSyncDateRange";
 
 const DataSync = () => {
   // useOrientationLock("landscape");
   const [showPrompt, setShowPrompt] = useState(true);
   const [isMobileView, setIsMobileView] = useState(window.innerWidth <= 768);
+  const [calendarOpen, setCalendarOpen] = useState(false);
 
   const tableRef = useRef(null);
   const logTableRef = useRef(null);
   const dispatch = useDispatch();
   const [groupBy, setGroupBy] = useState("Practice");
   const [time, setTime] = useState("");
+  const [showDateRange, setShowDateRange] = useState(false);
   const changeGroupByName = (type) => {
     setGroupBy(type);
   };
@@ -49,6 +53,12 @@ const DataSync = () => {
   const [isChecking, setIsChecking] = useState(false);
   const handleUserTap = () => setShowPrompt(false);
   const [isLoading, setIsLoading] = useState(false);
+  const buttonRef = useRef(null);
+  const datePickerRef = useRef(null);
+  const [showCalendar, setShowCalendar] = useState(false);
+
+  const [selectAll, setSelectAll] = useState(false);
+  const [selectedDate, setSelectedDate] = useState(null);
 
   // console.log("logsData", logsData);
   const options = [
@@ -152,6 +162,15 @@ const DataSync = () => {
   };
 
   const apiHeaders = getApiHeaders();
+  const handleDownloadLogs = () => {
+    setCalendarOpen(true); // Open the calendar
+  };
+
+  // Handle the date selection from the calendar
+  const handleDateChange = (date) => {
+    setSelectedDate(date);
+    setCalendarOpen(false); // Close the calendar after selecting a date
+  };
 
   const renderTableHeader = () => {
     return (
@@ -231,196 +250,222 @@ const DataSync = () => {
   useEffect(() => {
     dispatch(fetchLogsFile());
   }, []);
+  const handleDownloadClick = () => {
+    setShowCalendar(true);
 
-  const handleDownloadLogsByDateRange = async () => {
-    if (!startDate || !endDate) {
-      toast.warning("Please select a valid date range");
-      return;
+    // Slight delay to ensure DatePicker is mounted and open prop is set
+    setTimeout(() => {
+      const input = datePickerRef.current?.input;
+      if (input) {
+        input.focus(); // Triggers the calendar popup
+      }
+    }, 0);
+  };
+  const handleDownloadLogsByDate = async (selectedDate) => {
+    // console.log("second---------->");
+    if (!selectedDate) {
+      toast.error("Please select a valid date"),
+        {
+          position: "top-right",
+        };
     }
 
-    let currentDate = moment(startDate).startOf("day");
-    const finalDate = moment(endDate).startOf("day");
+    const dateStr = moment(selectedDate).format("YYYY-MM-DD");
 
     setIsLoading(true);
 
     try {
-      while (currentDate.isSameOrBefore(finalDate, "day")) {
-        const dateStr = currentDate.format("YYYY-MM-DD");
+      const response = await dispatch(fetchLogsFile(dateStr));
 
-        const response = await dispatch(fetchLogsFile(dateStr));
+      if (response?.payload) {
+        const blob = new Blob([response.payload], {
+          type: "application/octet-stream",
+        });
 
-        if (response?.payload) {
-          const blob = new Blob([response.payload], {
-            type: "application/octet-stream",
-          });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = `log${moment(selectedDate).format("YYYYMMDD")}.txt`;
+        link.click();
+        URL.revokeObjectURL(link.href);
 
-          const link = document.createElement("a");
-          link.href = URL.createObjectURL(blob);
-          link.download = `log${currentDate.format("YYYYMMDD")}.txt`;
-          // change extension if needed
-          link.click();
-          URL.revokeObjectURL(link.href);
-        }
-
-        await new Promise((res) => setTimeout(res, 300));
-        currentDate = currentDate.add(1, "day");
+        toast.success("Log downloaded for selected date", {
+          position: "top-right",
+        });
+      } else {
+        toast.error("No log found for selected date");
       }
-
-      toast.success("Logs downloaded for selected date range", {
-        position: "top-right",
-      });
     } catch (err) {
       console.error(err);
-      toast.error("Error downloading logs");
+      toast.error("Error downloading log");
     } finally {
       setIsLoading(false);
     }
   };
+  useEffect(() => {
+    if (selectedDate) {
+      // console.log("first----------");
+      handleDownloadLogsByDate(selectedDate);
+    }
+  }, [selectedDate]);
 
   return (
     <Container fluid className="mt-2 custom-mobile-margin container-fluid">
       <Card className="mt-3 p-3 rounded_md shadow-md dataSync_card">
         <Row>
           <Col>
-            {/* Row 1: Only the title */}
-            <div className="d-flex align-items-center">
-              <h6 className="text-secondary mb-0">Data Sync</h6>
+            <div className="d-flex flex-column flex-md-row gap-2 gap-md-0 align-items-start align-items-md-center justify-content-md-between w-100">
+              <h6 className="text-secondary mb-2 mb-md-0">Data Sync</h6>
+
+              <div className="d-flex flex-column flex-sm-row align-items-start align-items-sm-center gap-2 yyyyyyy">
+                <Form.Group className="mb-2 mb-sm-0 xxxxxx">
+                  <Form.Label>Select Clinic</Form.Label>
+                  <Select
+                    className="select_view"
+                    value={selectedClinic}
+                    style={{ width: "320px", marginLeft: "10px" }}
+                    onChange={handleChange}
+                    options={options}
+                    dropdownClassName="custom-dropdown"
+                    dropdownStyle={{ width: "210px" }}
+                    popupMatchSelectWidth={false}
+                  />
+                </Form.Group>
+
+                <div className="d-flex flex-sm-row gap-2 zzzzzzzzz">
+                  <Button
+                    className="ne_btn ne_btn_primary responsive-check-btn"
+                    onClick={handleStatusCheck}
+                    disabled={isChecking}
+                  >
+                    {isChecking ? "Checking..." : "Check e-Connector"}
+                  </Button>
+
+                  <div style={{ position: "relative" }}>
+                    <Button onClick={handleDownloadClick} disabled={isLoading}>
+                      {isLoading ? "Downloading..." : "Download Logs"}
+                    </Button>
+
+                    <div style={{ position: "absolute", top: 40, left: 0 }}>
+                      <DatePicker
+                        ref={datePickerRef}
+                        open={showCalendar}
+                        defaultValue={moment()}
+                        style={{
+                          width: 0,
+                          height: 0,
+                          opacity: 0,
+                          position: "absolute",
+                        }}
+                        onOpenChange={(open) => {
+                          setShowCalendar(open);
+                          if (!open) {
+                            setTimeout(() => datePickerRef.current?.blur(), 0);
+                          }
+                        }}
+                        onChange={(date) => {
+                          // (
+                          //   "Selected date:",
+                          //   date?.format("YYYY-MM-DD")
+                          // );console.log
+                          setSelectedDate(date);
+                        }}
+                        disabledDate={(current) =>
+                          current && current.isAfter(moment(), "day")
+                        }
+                      />
+                    </div>
+                  </div>
+
+                  <DownloadTableExcel
+                    filename="DataSync"
+                    sheet="ReportSheet"
+                    currentTableRef={tableRef.current}
+                  >
+                    <Button className="export-btn">
+                      Export <FaFileDownload className="mx-1" />
+                    </Button>
+                  </DownloadTableExcel>
+                </div>
+              </div>
             </div>
-          </Col>
-        </Row>
 
-        <Row className="mt-2">
-          <Col>
-            {/* Row 2: Filters and Buttons */}
-            <div className="d-flex align-items-center gap-2 flex-wrap">
-              <DataSyncDateRange />
-
-              <Form.Group className="form-group mb-0">
-                <Form.Label
-                  className="form-label"
-                  style={{ marginRight: "8px" }}
-                >
-                  Select Clinic
-                </Form.Label>
-                <Select
-                  className="select_view"
-                  value={selectedClinic}
-                  onChange={handleChange}
-                  options={options}
-                  dropdownClassName="custom-dropdown"
-                  dropdownStyle={{ width: "210px" }}
-                  popupMatchSelectWidth={false}
-                />
-              </Form.Group>
-
-              <Button
-                className="ne_btn ne_btn_primary"
-                onClick={handleStatusCheck}
-                disabled={isChecking}
-              >
-                {isChecking ? "Checking..." : "Check e-Connector"}
-              </Button>
-
-              <Button
-                className="ne_btn ne_btn_primary"
-                onClick={handleDownloadLogsByDateRange}
-                disabled={isLoading}
-              >
-                {isLoading ? "Downloading..." : "Download Logs"}
-              </Button>
-
-              <DownloadTableExcel
-                filename="DataSync"
-                sheet="ReportSheet"
-                currentTableRef={tableRef.current}
-              >
-                <Button className="export-btn d-flex align-items-center">
-                  Export <FaFileDownload className="ms-1" />
-                </Button>
-              </DownloadTableExcel>
-            </div>
-          </Col>
-        </Row>
-
-        {isLoadingDataSync ? (
-          <Skeleton
-            count={12}
-            style={{ height: "3rem" }}
-            baseColor="#f7f7f7"
-            highlightColor="#D4D4D8"
-            width="100%"
-          />
-        ) : (
-          <div style={{ overflowX: "auto", width: "100%" }}>
-            {groupBy === "Practice" ? (
-              <table
-                className="table table-bordered mt-3"
-                ref={tableRef}
-                style={{ minWidth: "1000px", whiteSpace: "nowrap" }}
-              >
-                {renderTableHeader()}
-                <tbody>
-                  {rowData.length === 0 ? (
-                    <tr>
-                      <td className="text-center">No data present here</td>
-                    </tr>
-                  ) : (
-                    rowData?.map((clinic, index) => (
-                      <tr key={index} style={{ height: "40px" }}>
-                        {/* Sticky First Column */}
-                        <td
-                          className="clinic-name"
-                          style={{
-                            whiteSpace: "nowrap",
-                            background: "white",
-                            position: "sticky",
-                            left: "-4px",
-                            zIndex: 2,
-                          }}
-                        >
-                          {getClinicDisplayName(clinic?.clinicName)}
-                        </td>
-
-                        {/* Scrollable Date Columns */}
-                        {apiHeaders.map((apiName, apiIndex) => {
-                          const apiData = clinic.apiUpdates?.find(
-                            (api) => api.apiName === apiName
-                          );
-                          const isOutdated =
-                            apiData &&
-                            moment(apiData?.lastUpdateTime).isBefore(
-                              moment().subtract(24, "hours")
-                            );
-                          return (
+            {isLoadingDataSync ? (
+              <Skeleton
+                count={12}
+                style={{ height: "3rem" }}
+                baseColor="#f7f7f7"
+                highlightColor="#D4D4D8"
+                width="100%"
+              />
+            ) : (
+              <div style={{ overflowX: "auto", width: "100%" }}>
+                {groupBy === "Practice" ? (
+                  <table
+                    className="table table-bordered mt-3"
+                    ref={tableRef}
+                    style={{ minWidth: "1000px", whiteSpace: "nowrap" }}
+                  >
+                    {renderTableHeader()}
+                    <tbody>
+                      {rowData.length === 0 ? (
+                        <tr>
+                          <td className="text-center">No data present here</td>
+                        </tr>
+                      ) : (
+                        rowData?.map((clinic, index) => (
+                          <tr key={index} style={{ height: "40px" }}>
                             <td
-                              key={apiIndex}
-                              className={`text-center custom-td`}
+                              className="clinic-name"
                               style={{
-                                backgroundColor: isOutdated
-                                  ? "rgba(255, 0, 0, 0.2)"
-                                  : "transparent",
-                                color: isOutdated ? "red" : "black",
-                                fontWeight: isOutdated ? "bold" : "normal",
+                                whiteSpace: "nowrap",
+                                background: "white",
+                                position: "sticky",
+                                left: "-4px",
+                                zIndex: 2,
                               }}
                             >
-                              {apiData
-                                ? moment(apiData.lastUpdateTime).format(
-                                    "MM-DD-YYYY h:mm A"
-                                  )
-                                : "N/A"}
+                              {getClinicDisplayName(clinic?.clinicName)}
                             </td>
-                          );
-                        })}
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            ) : null}
-          </div>
-        )}
 
-        {/* ...the rest remains unchanged... */}
+                            {apiHeaders.map((apiName, apiIndex) => {
+                              const apiData = clinic.apiUpdates?.find(
+                                (api) => api.apiName === apiName
+                              );
+                              const isOutdated =
+                                apiData &&
+                                moment(apiData?.lastUpdateTime).isBefore(
+                                  moment().subtract(24, "hours")
+                                );
+                              return (
+                                <td
+                                  key={apiIndex}
+                                  className="text-center custom-td"
+                                  style={{
+                                    backgroundColor: isOutdated
+                                      ? "rgba(255, 0, 0, 0.2)"
+                                      : "transparent",
+                                    color: isOutdated ? "red" : "black",
+                                    fontWeight: isOutdated ? "bold" : "normal",
+                                  }}
+                                >
+                                  {apiData
+                                    ? moment(apiData.lastUpdateTime).format(
+                                        "MM-DD-YYYY h:mm A"
+                                      )
+                                    : "N/A"}
+                                </td>
+                              );
+                            })}
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                ) : null}
+              </div>
+            )}
+          </Col>
+        </Row>
       </Card>
     </Container>
   );

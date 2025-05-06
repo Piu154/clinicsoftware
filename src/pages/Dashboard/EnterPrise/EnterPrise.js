@@ -53,23 +53,6 @@ const Dashboard = () => {
       currency: "USD",
     }).format(amount);
   };
-  const filterDate = [
-    { dateName: "Today" },
-    { dateName: "Yesterday" },
-    { dateName: "Last Work Day" },
-    { dateName: "Month-to-date" },
-    { dateName: "Current Month" },
-    { dateName: "Current Week" },
-    { dateName: "Current Year" },
-  ];
-
-  const filterCompare = [
-    { dateName: "None" },
-    { dateName: "Auto" },
-    { dateName: "This Day Last Month" },
-    { dateName: "This Day Last Week" },
-    { dateName: "Last Work Day" },
-  ];
 
   useEffect(() => {
     if (enterPriseReportData && enterPriseReportData.length > 0) {
@@ -360,6 +343,106 @@ const Dashboard = () => {
         </tr>
       );
     });
+  };
+  const getEnterpriseMonthlyTotals = (metric) => {
+    const monthTotals = {};
+    let grandTotal = 0;
+    let count = 0;
+
+    months.forEach((month) => {
+      let sum = 0;
+      rowData.forEach((clinic) => {
+        const mData = clinic.month.find((m) => m.month === month);
+        if (mData && typeof mData[metric] === "number") {
+          sum += mData[metric];
+          count++;
+        }
+      });
+      monthTotals[month] = sum;
+      grandTotal += sum;
+    });
+
+    return {
+      monthTotals,
+      grandTotal,
+      average: count > 0 ? grandTotal / count : 0,
+    };
+  };
+
+  const renderEnterpriseTotalsSection = () => {
+    const metrics = [
+      { label: "Production (gross) Enterprise Total", key: "gross" },
+      { label: "ProProduction Adjusted Enterprise Total", key: "adjusted" },
+      { label: "Collections Enterprise Total", key: "collections" },
+      { label: "New Patients Seen Enterprise Total", key: "newPatientAdded" },
+      {
+        label: "Avg. Collection/New Patient  Enterprise Total",
+        key: "avgCollections",
+      },
+      {
+        label: "Collections / Gross Prod Enterprise Total",
+        key: "collectionsPerGross",
+      },
+      {
+        label: "Adj Prod / Gross Prod Enterprise Total",
+        key: "adjustedPerGross",
+      },
+    ];
+
+    const cellStyle = {
+      backgroundColor: "#b3daf4", // Light bluish color
+    };
+
+    return (
+      <>
+        <tr>
+          <td
+            colSpan={months.length + 3}
+            style={{
+              backgroundColor: "#0c4e99",
+              color: "white",
+              fontWeight: "bold",
+            }}
+          >
+            Enterprise Totals
+          </td>
+        </tr>
+
+        {metrics.map((item, idx) => {
+          const { monthTotals, grandTotal, average } =
+            getEnterpriseMonthlyTotals(item.key);
+
+          const isRounded = [
+            "newPatientAdded",
+            "patientsSeen",
+            "appointmentsCompleted",
+          ].includes(item.key);
+
+          return (
+            <tr key={idx}>
+              <td style={cellStyle}>{item.label}</td>
+              {months.map((m, i) => (
+                <td className="text-right" style={cellStyle} key={i}>
+                  {isRounded
+                    ? Math.round(monthTotals[m] || 0)
+                    : formatNumber((monthTotals[m] || 0).toFixed(2))}
+                </td>
+              ))}
+              <td className="text-right" style={cellStyle}>
+                {isRounded
+                  ? Math.round(grandTotal)
+                  : formatNumber(grandTotal.toFixed(2))}
+              </td>
+              <td className="text-right" style={cellStyle}>
+                {isRounded
+                  ? Math.round(average)
+                  : formatNumber(average.toFixed(2))}
+              </td>
+            </tr>
+          );
+        })}
+      </>
+    );
   };
 
   const changeGroupByName = (type) => {
@@ -824,7 +907,109 @@ const Dashboard = () => {
                       </td>
                     </tr>
                   ) : (
-                    renderTableRows()
+                    <>
+                      {renderTableRows()}
+
+                      {/* Enterprise Totals Section */}
+                      <tr>
+                        <td
+                          colSpan={months.length + 3}
+                          style={{
+                            backgroundColor: "#0c4e99",
+                            color: "white",
+                            fontWeight: "bold",
+                          }}
+                        >
+                          Enterprise Totals
+                        </td>
+                      </tr>
+
+                      {[
+                        {
+                          label: "Production (gross) Enterprise Total",
+                          key: "gross",
+                        },
+                        {
+                          label: "Collections Enterprise Total",
+                          key: "collections",
+                        },
+                        {
+                          label: "ProProduction Adjusted Enterprise Total",
+                          key: "adjusted",
+                        },
+
+                        {
+                          label: "New Patients Seen Enterprise Total",
+                          key: "newPatientAdded",
+                        },
+                        {
+                          label:
+                            "Avg. Collection/New Patient  Enterprise Total",
+                          key: "avgCollections",
+                        },
+                        {
+                          label: "Collections / Gross Prod Enterprise Total",
+                          key: "collectionsPerGross",
+                        },
+                        {
+                          label: "Adj Prod / Gross Prod Enterprise Total",
+                          key: "adjustedPerGross",
+                        },
+                      ].map((item, idx) => {
+                        const { monthTotals, grandTotal, average } =
+                          getEnterpriseMonthlyTotals(item.key);
+
+                        const cellStyle = {
+                          backgroundColor: "#b3daf4", // Light bluish color
+                        };
+
+                        const isRounded = [
+                          "newPatientAdded",
+                          "patientsSeen",
+                          "appointmentsCompleted",
+                        ].includes(item.key);
+                        return (
+                          <tr key={idx}>
+                            <td style={cellStyle}>{item.label}</td>
+                            {months.map((m, i) => (
+                              <td
+                                className="text-right"
+                                key={i}
+                                style={cellStyle}
+                              >
+                                {[
+                                  "newPatientAdded",
+                                  "patientsSeen",
+                                  "appointmentsCompleted",
+                                ].includes(item.key)
+                                  ? Math.round(monthTotals[m] || 0)
+                                  : formatNumber(
+                                      (monthTotals[m] || 0).toFixed(2)
+                                    )}
+                              </td>
+                            ))}
+                            <td className="text-right" style={cellStyle}>
+                              {[
+                                "newPatientAdded",
+                                "patientsSeen",
+                                "appointmentsCompleted",
+                              ].includes(item.key)
+                                ? Math.round(grandTotal)
+                                : formatNumber(grandTotal.toFixed(2))}
+                            </td>
+                            <td className="text-right" style={cellStyle}>
+                              {[
+                                "newPatientAdded",
+                                "patientsSeen",
+                                "appointmentsCompleted",
+                              ].includes(item.key)
+                                ? Math.round(average)
+                                : formatNumber(average.toFixed(2))}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </>
                   )}
                 </tbody>
               </table>
@@ -835,7 +1020,7 @@ const Dashboard = () => {
               >
                 <thead>{renderTableHeader()}</thead>
                 <tbody>
-                  {/* Gross Row */}
+                  {/* Production (Gross) */}
                   <tr className="header-row">
                     <td
                       colSpan={months.length + 3}
@@ -846,7 +1031,7 @@ const Dashboard = () => {
                   </tr>
                   {generateMetricRow("gross")}
 
-                  {/* Collections Row */}
+                  {/* Collections */}
                   <tr className="header-row">
                     <td
                       colSpan={months.length + 3}
@@ -857,18 +1042,7 @@ const Dashboard = () => {
                   </tr>
                   {generateMetricRow("collections")}
 
-                  {/* Unearned Collections Row */}
-                  {/* <tr className='header-row'>
-                    <td
-                      colSpan={months.length + 3}
-                      style={{ backgroundColor: '#0c4e99', color: 'white' }}
-                    >
-                      Collections Excluding Unearned
-                    </td>
-                  </tr>
-                  {generateMetricRow('unearnedCollections')} */}
-
-                  {/* Adjusted Row */}
+                  {/* Production Adjusted */}
                   <tr className="header-row">
                     <td
                       colSpan={months.length + 3}
@@ -879,7 +1053,7 @@ const Dashboard = () => {
                   </tr>
                   {generateMetricRow("adjusted")}
 
-                  {/* New Patients Row */}
+                  {/* New Patients Seen */}
                   <tr className="header-row">
                     <td
                       colSpan={months.length + 3}
@@ -890,7 +1064,7 @@ const Dashboard = () => {
                   </tr>
                   {generateMetricRow("newPatientAdded")}
 
-                  {/* Avg Daily Office Row */}
+                  {/* Avg. Collection/New Patient */}
                   <tr className="header-row">
                     <td
                       colSpan={months.length + 3}
@@ -900,6 +1074,8 @@ const Dashboard = () => {
                     </td>
                   </tr>
                   {generateMetricRow("avgCollections")}
+
+                  {renderEnterpriseTotalsSection()}
                 </tbody>
               </table>
             )}

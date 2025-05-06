@@ -36,7 +36,7 @@ const BasicView = () => {
     setIsModalOpen(true);
   };
   const newPtAdded = practiceIQBasic?.newPtsAddedPer || 0;
-  console.log("practiceIQBasiconSchedule", practiceIQBasiconSchedule);
+  // console.log("practiceIQBasiconSchedule", practiceIQBasiconSchedule);
 
   return (
     <>
@@ -89,7 +89,12 @@ const BasicView = () => {
                     {isLoadingPracticeIQBasiconSchedule ? (
                       <Loader paramsHeight={3.5} imgSize={"60px"} />
                     ) : (
-                      practiceIQBasiconSchedule?.totalProcFees || 0
+                      (
+                        practiceIQBasiconSchedule?.totalProcFees || 0
+                      ).toLocaleString("en-US", {
+                        style: "currency",
+                        currency: "USD",
+                      })
                     )}
                   </h4>
                 </div>
@@ -208,7 +213,12 @@ const BasicView = () => {
                     {isLoadingPracticeIQBasiconSchedule ? (
                       <Loader paramsHeight={3.5} imgSize={"60px"} />
                     ) : (
-                      practiceIQBasiconSchedule?.appmtAdded || 0
+                      (
+                        practiceIQBasiconSchedule?.appmtAdded || 0
+                      ).toLocaleString("en-US", {
+                        style: "currency",
+                        currency: "USD",
+                      })
                     )}
                   </h4>
                 </div>

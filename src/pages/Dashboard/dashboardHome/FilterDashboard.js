@@ -81,6 +81,23 @@ const FilterDashboard = ({ onFilterChange, dateRange, setDateRange }) => {
       setEndDate(defaultDate[1].format("YYYY-MM-DD"));
     }
   }, [defaultDate, setStartDate, setEndDate]);
+  useEffect(() => {
+    const path = window.location.pathname; // Get path inside useEffect
+    if (
+      startDate &&
+      endDate &&
+      (path === "/dashboard/Enterprise-Dashboard" || path === "/dashboard") &&
+      typeof setDateRange === "function"
+    ) {
+      const startMoment = moment(startDate)
+        .tz("America/Menominee", true)
+        .startOf("day");
+      const endMoment = moment(endDate)
+        .tz("America/Menominee", true)
+        .endOf("day");
+      setDateRange([startMoment, endMoment]);
+    }
+  }, [startDate, endDate]); // No need to include 'path' in the dependency array
 
   useEffect(() => {
     // const timer = setTimeout(() => {
@@ -205,40 +222,45 @@ const FilterDashboard = ({ onFilterChange, dateRange, setDateRange }) => {
     const path = window.location.pathname;
 
     if (date === null) {
-      setStartDate(moment(new Date()).format("YYYY-MM-DD"));
-      setEndDate(moment(new Date()).format("YYYY-MM-DD"));
-    } else {
-      let [start, end] = date;
-      if (path === "/dashboard/Enterprise-Dashboard") {
-        const maxEndDate = moment(start).add(1, "years");
-        const minStartDate = moment(end).subtract(1, "years");
-
-        if (
-          moment(end).isAfter(maxEndDate) ||
-          moment(start).isBefore(minStartDate)
-        ) {
-          toast.warning(
-            "You can only select a date range within one year from the current date.",
-            {
-              position: "top-right",
-            }
-          );
-          return;
-        }
-
-        setDateRange([start, end]);
-      }
-      if (path === "/dashboard") {
-        setDateRange([start, end]);
-      }
-
-      setStartDate(moment(start).format("YYYY-MM-DD"));
-      setEndDate(moment(end).format("YYYY-MM-DD"));
-      setDefaultDate([
-        moment(start).tz("America/Menominee"),
-        moment(end).tz("America/Menominee"),
-      ]);
+      const today = moment(new Date()).format("YYYY-MM-DD");
+      setStartDate(today);
+      setEndDate(today);
+      return;
     }
+
+    const [start, end] = date;
+
+    if (path === "/dashboard/Enterprise-Dashboard") {
+      const maxEndDate = moment(start).add(1, "years");
+      const minStartDate = moment(end).subtract(1, "years");
+
+      if (
+        moment(end).isAfter(maxEndDate) ||
+        moment(start).isBefore(minStartDate)
+      ) {
+        toast.warning(
+          "You can only select a date range within one year from the current date.",
+          { position: "top-right" }
+        );
+        return;
+      }
+
+      // Safe to call here
+      setDateRange?.([start, end]);
+    }
+
+    if (path === "/dashboard") {
+      // Safe to call here too
+      setDateRange?.([start, end]);
+    }
+
+    // Always update these regardless of route
+    setStartDate(moment(start).format("YYYY-MM-DD"));
+    setEndDate(moment(end).format("YYYY-MM-DD"));
+    setDefaultDate([
+      moment(start).tz("America/Menominee"),
+      moment(end).tz("America/Menominee"),
+    ]);
   };
 
   const handleFilter = () => {

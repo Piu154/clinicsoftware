@@ -1,4 +1,4 @@
-import React, { useContext, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import FilterDashboard from "../dashboardHome/FilterDashboard";
 import { Container, Form } from "react-bootstrap";
 import DetailedView from "../dashboardHome/DetailedView";
@@ -23,12 +23,15 @@ const DashboardHome = () => {
   const [selectedValue, setSelectedValue] = useState("Today");
   const { PtAccept } = useSelector((state) => state.practiceIQData);
   const { inputFields } = useContext(Context);
+  const [isCustomChange, setIsCustomChange] = useState(false);
+
   const [dateRange, setDateRange] = useState([
     moment(new Date()).tz("America/Menominee"),
     moment(new Date()).tz("America/Menominee"),
   ]);
   const dispatch = useDispatch();
   const hanleDateChange = (value) => {
+    setIsCustomChange(false); // Reset custom flag
     setSelectedValue(value);
     const now = moment().tz("America/Menominee");
     let startDate, endDate;
@@ -315,10 +318,19 @@ const DashboardHome = () => {
     dispatch(fetchTxAccept({ startDate, endDate, inputFields }));
     dispatch(fetchNPSeen({ startDate, endDate, inputFields }));
   };
-  const handleFilterChnage = () => {
-    // console.log("------------");
-    setSelectedValue("Custom");
+  useEffect(() => {
+    if (isCustomChange && dateRange[0] && dateRange[1]) {
+      setSelectedValue("Custom");
+    }
+  }, [dateRange, isCustomChange]);
+
+  const handleFilterChnage = (custom = true) => {
+    if (custom) {
+      setIsCustomChange(true);
+      setSelectedValue("Custom");
+    }
   };
+
   return (
     <div>
       <Container className="dashboard_section mt-md-4 mt-0">
@@ -372,10 +384,8 @@ const DashboardHome = () => {
               style={{ width: 185, marginBottom: "6px" }}
               className="date-range-select"
               onChange={hanleDateChange}
-              value={selectedValue === "Custom" ? null : selectedValue}
-              placeholder={
-                selectedValue === "Custom" ? "Custom" : "Select Date Range"
-              }
+              value={selectedValue}
+              placeholder="Select Date Range"
             >
               <Option value="Today">Today</Option>
               <Option value="Yesterday">Yesterday</Option>
