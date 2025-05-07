@@ -25,6 +25,23 @@
   font-weight: bold;
   font-size: 0.8rem;
 }
+.Is_Active{
+  padding: 0.3rem 1rem;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  background-color: #dcfce7;
+  color: #22c55e;
+  font-weight: bold;
+}
+.In_Active{
+  padding: 0.3rem 0.7rem;
+  border-radius: 6px;
+  background-color: #ffe4e6;
+  color: #e11d48;
+  font-weight: bold;
+  font-size: 0.8rem;
+}
+
 .table_head {
   border: none !important;
 }
@@ -197,4 +214,11 @@ tbody {
   img {
     width: 30px;
   }
+}
+tr.data-sync-row > td {
+  padding-top: 8px;
+}
+.data-sync-table td {
+  padding-top: 14px;
+  padding-bottom: 7px;
 }

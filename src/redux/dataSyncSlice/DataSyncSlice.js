@@ -16,6 +16,11 @@ const initialState = {
   logsDataStatus: "",
   isLogsDataError: null,
   isLoadingLogsData: false,
+  ////////////////////////////////
+  dataSyncCronJobData: [],
+  dadataSyncCronJobStatus: "",
+  dataSyncCronJobError: null,
+  isLoadingDataSyncCronJob: false,
 };
 
 export const fetchDataSync = createAsyncThunk(
@@ -51,14 +56,29 @@ export const fetchDataSyncPopup = createAsyncThunk(
 
 export const fetchLogsFile = createAsyncThunk(
   "logsData/logsDataList",
-  async (startdate, { rejectWithValue }) => {
+  async (params, { rejectWithValue }) => {
+    // console.log("params", params);
     // console.log("clinicid", clinicid);
-    //https://api.dentalbookingonline.com/api/clinic/logs/download
+    //https://api.dentalbookingonline.com/api/clinic/logs/download/{clinicid}?startdate=2025-05-06
     try {
       const { data } = await axiosInstance.get(
-        `/api/clinic/logs/download?startdate=${startdate}`
+        `/api/clinic/logs/download/${params.clinicId}?startdate=${params.dateStr}`
       );
       // console.log("data->", data);
+      return data;
+    } catch (error) {
+      return rejectWithValue("data Not Found");
+    }
+  }
+);
+
+export const fetchDataSyncCronJob = createAsyncThunk(
+  "dataSyncCronJob/dataSyncCronJobList",
+  async (params, { rejectWithValue }) => {
+    //https://api.dentalbookingonline.com/api/clinic/GetCronjobDetails
+    try {
+      const { data } = await axiosInstance.get(`/api/clinic/GetCronjobDetails`);
+      // console.log("data", data);
       return data;
     } catch (error) {
       return rejectWithValue("data Not Found");
@@ -130,6 +150,27 @@ const dataSyncSlice = createSlice({
         state.isLoadingLogsData = false;
         state.isLogsDataError = true;
         state.logsDataStatus = "Rejected";
+      })
+      .addCase(fetchDataSyncCronJob.fulfilled, (state, { payload }) => {
+        // console.log("payload", payload);
+
+        state.dataSyncCronJobData = payload;
+
+        state.isLoadingDataSyncCronJob = false;
+        state.dadataSyncCronJobStatus = "Success";
+        state.dataSyncCronJobError = false;
+      })
+      .addCase(fetchDataSyncCronJob.pending, (state) => {
+        state.dataSyncCronJobData = [];
+        state.isLoadingDataSyncCronJob = true;
+        state.dadataSyncCronJobStatus = "";
+        state.dataSyncCronJobError = false;
+      })
+      .addCase(fetchDataSyncCronJob.rejected, (state) => {
+        state.dataSyncCronJobData = [];
+        state.isLoadingDataSyncCronJob = false;
+        state.dataSyncCronJobError = true;
+        state.dadataSyncCronJobStatus = "Rejected";
       });
   },
 });

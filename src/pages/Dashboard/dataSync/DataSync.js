@@ -12,6 +12,7 @@ import { FaFileDownload } from "react-icons/fa";
 import { useDispatch, useSelector } from "react-redux";
 import {
   fetchDataSync,
+  fetchDataSyncCronJob,
   fetchDataSyncPopup,
   fetchLogsFile,
 } from "../../../redux/dataSyncSlice/DataSyncSlice";
@@ -35,12 +36,10 @@ const DataSync = () => {
   const tableRef = useRef(null);
   const logTableRef = useRef(null);
   const dispatch = useDispatch();
-  const [groupBy, setGroupBy] = useState("Practice");
+  const [groupBy, setGroupBy] = useState("DataSync");
   const [time, setTime] = useState("");
   const [showDateRange, setShowDateRange] = useState(false);
-  const changeGroupByName = (type) => {
-    setGroupBy(type);
-  };
+
   const { clinicId, startDate, endDate } = useContext(Context);
   const { clinics } = useSelector((state) => state.clinics);
   const {
@@ -48,6 +47,7 @@ const DataSync = () => {
     isLoadingDataSyncPopUp,
     dataSyncPopUpStatus,
     logsData,
+    dataSyncCronJobData,
   } = useSelector((state) => state.dataSyncSlices);
   const [selectedClinic, setSelectedClinic] = useState(clinicId);
   const [isChecking, setIsChecking] = useState(false);
@@ -60,7 +60,7 @@ const DataSync = () => {
   const [selectAll, setSelectAll] = useState(false);
   const [selectedDate, setSelectedDate] = useState(null);
 
-  // console.log("logsData", logsData);
+  // console.log("dataSyncCronJobData", dataSyncCronJobData);
   const options = [
     {
       value: 0,
@@ -134,10 +134,14 @@ const DataSync = () => {
   };
 
   const [rowData, setRowData] = useState([]);
+  const [dataSyncTableRowData, setDataSyncTableRowData] = useState([]);
   const { dataSyncData, isLoadingDataSync } = useSelector(
     (state) => state.dataSyncSlices
   );
 
+  useEffect(() => {
+    dispatch(fetchDataSyncCronJob());
+  }, []);
   useEffect(() => {
     const handleResize = () => setIsMobileView(window.innerWidth <= 768);
     window.addEventListener("resize", handleResize);
@@ -150,6 +154,17 @@ const DataSync = () => {
       setRowData([]);
     }
   }, [dataSyncData]);
+
+  useEffect(() => {
+    if (dataSyncCronJobData?.data && dataSyncCronJobData.data.length > 0) {
+      // console.log("-----------");
+      setDataSyncTableRowData(dataSyncCronJobData?.data);
+    } else {
+      setDataSyncTableRowData([]);
+    }
+  }, [dataSyncCronJobData]);
+  // console.log("dataSyncTableRowData", dataSyncTableRowData);
+  // console.log("dataSyncCronJobData", dataSyncCronJobData);
 
   const getApiHeaders = () => {
     const apiNames = new Set();
@@ -275,7 +290,9 @@ const DataSync = () => {
     setIsLoading(true);
 
     try {
-      const response = await dispatch(fetchLogsFile(dateStr));
+      const response = await dispatch(
+        fetchLogsFile({ clinicId: selectedClinic, dateStr })
+      );
 
       if (response?.payload) {
         const blob = new Blob([response.payload], {
@@ -307,75 +324,209 @@ const DataSync = () => {
       handleDownloadLogsByDate(selectedDate);
     }
   }, [selectedDate]);
+  const changeGroupByName = (type) => {
+    setGroupBy(type);
+  };
+  const rebderDataSyncTableHeader = () => {
+    return (
+      <thead>
+        <tr style={{ backgroundColor: "#d3d3d3" }}>
+          <th
+            className="clinic-name-header"
+            style={{
+              padding: window.innerWidth < 768 ? "5px" : "7px",
+
+              fontSize: window.innerWidth < 768 ? "10px" : "14px",
+              textAlign: "center",
+              fontWeight: "bold",
+              border: "1px solid #ccc",
+              position: "sticky",
+              left: "-4px",
+              zIndex: 3,
+              backgroundColor: " #66a6ff ",
+            }}
+          >
+            ApiName
+          </th>
+          <th
+            style={{
+              backgroundColor: " #66a6ff ",
+            }}
+          >
+            Description
+          </th>
+          <th
+            style={{
+              backgroundColor: " #66a6ff ",
+            }}
+          >
+            DayStartHour
+          </th>
+          <th
+            style={{
+              backgroundColor: " #66a6ff ",
+            }}
+          >
+            DayEndHour
+          </th>
+          <th
+            style={{
+              backgroundColor: " #66a6ff ",
+            }}
+          >
+            DayInterval
+          </th>
+          <th
+            style={{
+              backgroundColor: " #66a6ff ",
+            }}
+          >
+            NightStartHour
+          </th>
+          <th
+            style={{
+              backgroundColor: " #66a6ff ",
+            }}
+          >
+            NightEndHour
+          </th>
+          <th
+            style={{
+              backgroundColor: " #66a6ff ",
+            }}
+          >
+            NightInterval
+          </th>
+          <th
+            style={{
+              backgroundColor: " #66a6ff ",
+            }}
+          >
+            Status
+          </th>
+        </tr>
+      </thead>
+    );
+  };
+
+  // console.log("dataSyncTableRowData", dataSyncTableRowData);
 
   return (
     <Container fluid className="mt-2 custom-mobile-margin container-fluid">
       <Card className="mt-3 p-3 rounded_md shadow-md dataSync_card">
         <Row>
+          <div className="d-flex enterprise_filter">
+            <div className="filter_enterPrice_btnContainer  mb-1">
+              <div
+                onClick={() => changeGroupByName("DataSync")}
+                className={`filter_enterPrice_btnContainer_left ${
+                  groupBy == "DataSync" ? "active" : ""
+                } `}
+              >
+                <p className="m-0 p-0">Data Sync</p>
+              </div>
+              <div
+                onClick={() => changeGroupByName("DataSyncTable")}
+                className={`filter_enterPrice_btnContainer_right ${
+                  groupBy == "DataSyncTable" ? "active" : ""
+                } `}
+                // className='filter_enterPrice_btnContainer_right'
+              >
+                <p className="m-0 p-0">Data Sync Table</p>
+              </div>
+            </div>
+          </div>
+        </Row>
+        <Row>
           <Col>
             <div className="d-flex flex-column flex-md-row gap-2 gap-md-0 align-items-start align-items-md-center justify-content-md-between w-100">
-              <h6 className="text-secondary mb-2 mb-md-0">Data Sync</h6>
+              <h6
+                className={`text-secondary mb-2 mb-md-0 ${
+                  groupBy === "DataSyncTable" ? "mt-3" : ""
+                }`}
+              >
+                {groupBy === "DataSyncTable" ? "Data Sync Table" : "Data Sync"}
+              </h6>
 
-              <div className="d-flex flex-column flex-sm-row align-items-start align-items-sm-center gap-2 yyyyyyy">
-                <Form.Group className="mb-2 mb-sm-0 xxxxxx">
-                  <Form.Label>Select Clinic</Form.Label>
-                  <Select
-                    className="select_view"
-                    value={selectedClinic}
-                    style={{ width: "320px", marginLeft: "10px" }}
-                    onChange={handleChange}
-                    options={options}
-                    dropdownClassName="custom-dropdown"
-                    dropdownStyle={{ width: "210px" }}
-                    popupMatchSelectWidth={false}
-                  />
-                </Form.Group>
+              {groupBy === "DataSync" && (
+                <div className="d-flex flex-column flex-sm-row align-items-start align-items-sm-center gap-2 yyyyyyy">
+                  {/* Clinic Selection and Buttons for DataSync */}
+                  <Form.Group className="mb-2 mb-sm-0 xxxxxx">
+                    <Form.Label>Select Clinic</Form.Label>
+                    <Select
+                      className="select_view"
+                      value={selectedClinic}
+                      style={{ width: "320px", marginLeft: "10px" }}
+                      onChange={handleChange}
+                      options={options}
+                      dropdownClassName="custom-dropdown"
+                      dropdownStyle={{ width: "210px" }}
+                      popupMatchSelectWidth={false}
+                    />
+                  </Form.Group>
 
-                <div className="d-flex flex-sm-row gap-2 zzzzzzzzz">
-                  <Button
-                    className="ne_btn ne_btn_primary responsive-check-btn"
-                    onClick={handleStatusCheck}
-                    disabled={isChecking}
-                  >
-                    {isChecking ? "Checking..." : "Check e-Connector"}
-                  </Button>
-
-                  <div style={{ position: "relative" }}>
-                    <Button onClick={handleDownloadClick} disabled={isLoading}>
-                      {isLoading ? "Downloading..." : "Download Logs"}
+                  <div className="d-flex flex-sm-row gap-2 zzzzzzzzz">
+                    <Button
+                      className="ne_btn ne_btn_primary responsive-check-btn"
+                      onClick={handleStatusCheck}
+                      disabled={isChecking}
+                    >
+                      {isChecking ? "Checking..." : "Check e-Connector"}
                     </Button>
 
-                    <div style={{ position: "absolute", top: 40, left: 0 }}>
-                      <DatePicker
-                        ref={datePickerRef}
-                        open={showCalendar}
-                        defaultValue={moment()}
-                        style={{
-                          width: 0,
-                          height: 0,
-                          opacity: 0,
-                          position: "absolute",
-                        }}
-                        onOpenChange={(open) => {
-                          setShowCalendar(open);
-                          if (!open) {
-                            setTimeout(() => datePickerRef.current?.blur(), 0);
-                          }
-                        }}
-                        onChange={(date) => {
-                          // (
-                          //   "Selected date:",
-                          //   date?.format("YYYY-MM-DD")
-                          // );console.log
-                          setSelectedDate(date);
-                        }}
-                        disabledDate={(current) =>
-                          current && current.isAfter(moment(), "day")
-                        }
-                      />
-                    </div>
-                  </div>
+                    <div style={{ position: "relative" }}>
+                      <Button
+                        onClick={handleDownloadClick}
+                        disabled={isLoading}
+                      >
+                        {isLoading ? "Downloading..." : "Download Logs"}
+                      </Button>
 
+                      <div style={{ position: "absolute", top: 40, left: 0 }}>
+                        <DatePicker
+                          ref={datePickerRef}
+                          open={showCalendar}
+                          defaultValue={moment()}
+                          style={{
+                            width: 0,
+                            height: 0,
+                            opacity: 0,
+                            position: "absolute",
+                          }}
+                          onOpenChange={(open) => {
+                            setShowCalendar(open);
+                            if (!open) {
+                              setTimeout(
+                                () => datePickerRef.current?.blur(),
+                                0
+                              );
+                            }
+                          }}
+                          onChange={(date) => {
+                            setSelectedDate(date);
+                          }}
+                          disabledDate={(current) =>
+                            current && current.isAfter(moment(), "day")
+                          }
+                        />
+                      </div>
+                    </div>
+
+                    <DownloadTableExcel
+                      filename="DataSync"
+                      sheet="ReportSheet"
+                      currentTableRef={tableRef.current}
+                    >
+                      <Button className="export-btn">
+                        Export <FaFileDownload className="mx-1" />
+                      </Button>
+                    </DownloadTableExcel>
+                  </div>
+                </div>
+              )}
+
+              {groupBy === "DataSyncTable" && (
+                <div className="d-flex justify-content-end my-2">
                   <DownloadTableExcel
                     filename="DataSync"
                     sheet="ReportSheet"
@@ -386,7 +537,7 @@ const DataSync = () => {
                     </Button>
                   </DownloadTableExcel>
                 </div>
-              </div>
+              )}
             </div>
 
             {isLoadingDataSync ? (
@@ -399,7 +550,7 @@ const DataSync = () => {
               />
             ) : (
               <div style={{ overflowX: "auto", width: "100%" }}>
-                {groupBy === "Practice" ? (
+                {groupBy === "DataSync" ? (
                   <table
                     className="table table-bordered mt-3"
                     ref={tableRef}
@@ -461,7 +612,58 @@ const DataSync = () => {
                       )}
                     </tbody>
                   </table>
-                ) : null}
+                ) : (
+                  <table
+                    className="table table-bordered mt-3 responsive-table data-sync-table"
+                    ref={tableRef}
+                    style={{ minWidth: "1000px", whiteSpace: "nowrap" }}
+                  >
+                    {rebderDataSyncTableHeader()}
+                    <tbody>
+                      {dataSyncTableRowData.length === 0 ? (
+                        <tr>
+                          <td className="text-center">No data present here</td>
+                        </tr>
+                      ) : (
+                        dataSyncTableRowData?.map((item, index) => (
+                          <tr key={item?.id || index}>
+                            <td
+                              className="clinic-name"
+                              style={{
+                                whiteSpace: "nowrap",
+                                background: "white",
+                                position: "sticky",
+                                left: "-4px",
+                                zIndex: 2,
+                              }}
+                            >
+                              {item?.apiName}
+                            </td>
+
+                            <td className="data-cell">{item?.description}</td>
+                            <td className="data-cell">{item?.dayStartHour}</td>
+                            <td className="data-cell">{item?.dayEndHour}</td>
+                            <td className="data-cell">{item?.dayInterval}</td>
+                            <td className="data-cell">
+                              {item?.nightStartHour}
+                            </td>
+                            <td className="data-cell">{item?.nightEndHour}</td>
+                            <td className="data-cell">{item?.nightInterval}</td>
+                            <td className="data-cell">
+                              <span
+                                className={
+                                  item?.isActive ? "Is_Active" : "In_Active"
+                                }
+                              >
+                                {item?.isActive ? "Active" : "Inactive"}
+                              </span>
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                )}
               </div>
             )}
           </Col>
