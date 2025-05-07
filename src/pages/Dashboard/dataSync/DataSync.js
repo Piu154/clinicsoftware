@@ -419,7 +419,7 @@ const DataSync = () => {
             <div className="filter_enterPrice_btnContainer  mb-1">
               <div
                 onClick={() => changeGroupByName("DataSync")}
-                className={`filter_enterPrice_btnContainer_left ${
+                className={`filter_enterPrice_btnContainer_left DataSync_btnContainer_left ${
                   groupBy == "DataSync" ? "active" : ""
                 } `}
               >
