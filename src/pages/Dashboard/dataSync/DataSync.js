@@ -247,9 +247,9 @@ const DataSync = () => {
     return fullName;
   };
 
-  useEffect(() => {
-    dispatch(fetchLogsFile());
-  }, []);
+  // useEffect(() => {
+  //   dispatch(fetchLogsFile());
+  // }, []);
   const handleDownloadClick = () => {
     setShowCalendar(true);
 

@@ -8,7 +8,10 @@ import RunningLoader from "../../../UI/Loader/RunningLoader";
 import { Select } from "antd";
 import moment from "moment";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
-import { fetchPracticeIQBasic } from "../../../redux/PracticeIQSlice/PracticeIQSlice";
+import {
+  fetchPracticeIQBasic,
+  fetchpracticeIQSchedule,
+} from "../../../redux/PracticeIQSlice/PracticeIQSlice";
 import {
   fetchNPSeen,
   fetchPtAccept,
@@ -17,22 +20,40 @@ import {
 
 const DashboardHome = () => {
   const { SwitchDashHome } = useSelector((state) => state.dashboard);
-  const { practiceIQBasic, isLoadingPracticeIQBasic } = useSelector(
-    (state) => state.practiceIQList
-  );
-  const [selectedValue, setSelectedValue] = useState("Today");
-  const { PtAccept } = useSelector((state) => state.practiceIQData);
-  const { inputFields } = useContext(Context);
-  const [isCustomChange, setIsCustomChange] = useState(false);
+  const {
+    practiceIQBasic,
+    isLoadingPracticeIQBasic,
+    practiceIQBasiconSchedule,
+    isLoadingPracticeIQBasiconSchedule,
+  } = useSelector((state) => state.practiceIQList);
 
+  const { PtAccept } = useSelector((state) => state.practiceIQData);
+  const {
+    inputFields,
+    startDate,
+
+    endDate,
+  } = useContext(Context);
+  const [isCustomChange, setIsCustomChange] = useState(false);
+  const [selectedValue, setSelectedValue] = useState("Today");
+  const [dateChangeSource, setDateChangeSource] = useState("select");
   const [dateRange, setDateRange] = useState([
     moment(new Date()).tz("America/Menominee"),
     moment(new Date()).tz("America/Menominee"),
   ]);
   const dispatch = useDispatch();
   const hanleDateChange = (value) => {
-    setIsCustomChange(false); // Reset custom flag
+    // console.log("value", value);
     setSelectedValue(value);
+    setDateChangeSource("select");
+
+    // Update the date range based on the selected value
+    if (value === "Today") {
+      setDateRange([
+        moment(new Date()).tz("America/Menominee"),
+        moment(new Date()).tz("America/Menominee"),
+      ]);
+    }
     const now = moment().tz("America/Menominee");
     let startDate, endDate;
     switch (value) {
@@ -317,12 +338,24 @@ const DashboardHome = () => {
     dispatch(fetchPtAccept({ startDate, endDate, inputFields }));
     dispatch(fetchTxAccept({ startDate, endDate, inputFields }));
     dispatch(fetchNPSeen({ startDate, endDate, inputFields }));
+    dispatch(fetchpracticeIQSchedule({ inputFields, startDate, endDate }));
   };
   useEffect(() => {
-    if (isCustomChange && dateRange[0] && dateRange[1]) {
+    const today = moment().tz("America/Menominee").startOf("day");
+
+    const isTodayRange =
+      dateRange[0]?.isSame(today, "day") && dateRange[1]?.isSame(today, "day");
+
+    // If it's exactly today, show Today in dropdown
+    if (isTodayRange && selectedValue !== "Today") {
+      setSelectedValue("Today");
+    }
+
+    // If it's not today and user didn't just use dropdown, force Custom
+    if (!isTodayRange && selectedValue === "Today") {
       setSelectedValue("Custom");
     }
-  }, [dateRange, isCustomChange]);
+  }, [dateRange]);
 
   const handleFilterChnage = (custom = true) => {
     if (custom) {
@@ -365,8 +398,14 @@ const DashboardHome = () => {
                 patients.
               </strong>{" "}
               You added{" "}
-              <strong style={{ color: "#4DD3BC" }}>$XXX,XXX.XX</strong> worth of
-              appointments and{" "}
+              <strong style={{ color: "#4DD3BC" }}>
+                {isLoadingPracticeIQBasiconSchedule ? (
+                  <RunningLoader />
+                ) : (
+                  practiceIQBasiconSchedule.appmtAdded
+                )}
+              </strong>{" "}
+              worth of appointments and{" "}
               <strong style={{ color: "#4DD3BC" }}>
                 {isLoadingPracticeIQBasic ? (
                   <RunningLoader />
