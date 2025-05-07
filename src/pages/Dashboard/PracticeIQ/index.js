@@ -402,10 +402,7 @@ const DashboardHome = () => {
                 {isLoadingPracticeIQBasiconSchedule ? (
                   <RunningLoader />
                 ) : (
-                  practiceIQBasiconSchedule.appmtAdded.toLocaleString("en-US", {
-                    style: "currency",
-                    currency: "USD",
-                  })
+                  practiceIQBasiconSchedule?.appmtAdded
                 )}
               </strong>{" "}
               worth of appointments and{" "}
