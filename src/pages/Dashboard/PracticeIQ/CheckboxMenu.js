@@ -1,18 +1,21 @@
-import React, { useState, useEffect, useContext, useRef } from 'react';
-import { Checkbox, Popover, Button } from 'antd';
-import { useDispatch, useSelector } from 'react-redux';
-import { getDoctorDetails } from '../../../redux/DoctorDetailsSlice/DoctorDetailsSlice';
-import { Context } from '../../../components/common/AppCentralisedDataStore';
-import { FaRegUser, FaChevronDown } from 'react-icons/fa';
-import { fetchGross } from '../../../redux/DoctorSlice/doctorSlice';
+import React, { useState, useEffect, useContext, useRef } from "react";
+import { Checkbox, Popover, Button } from "antd";
+import { useDispatch, useSelector } from "react-redux";
+import { getDoctorDetails } from "../../../redux/DoctorDetailsSlice/DoctorDetailsSlice";
+import { Context } from "../../../components/common/AppCentralisedDataStore";
+import { FaRegUser, FaChevronDown } from "react-icons/fa";
+import { fetchGross } from "../../../redux/DoctorSlice/doctorSlice";
 import {
   fetchcollections,
   fetchUnallocatedColection,
-} from '../../../redux/CollectionSlice/CollectionSlice';
-import { fetchDashboardProvider } from '../../../redux/DashboardProvider/DashboardProviderSlice';
+} from "../../../redux/CollectionSlice/CollectionSlice";
+import { fetchDashboardProvider } from "../../../redux/DashboardProvider/DashboardProviderSlice";
+import { useLocation } from "react-router-dom";
 
 const CheckboxMenu = ({ options, onCheckboxChange, selectedProvider }) => {
   const scrollRef = useRef(null);
+  const confirmedSelectedItems = useRef([]);
+  const hasInitializedRef = useRef({});
   const scrollPosition = useRef(0);
   const [selectedItems, setSelectedItems] = useState([]);
   const [selectAll, setSelectAll] = useState(false);
@@ -20,7 +23,7 @@ const CheckboxMenu = ({ options, onCheckboxChange, selectedProvider }) => {
   const [open, setOpen] = useState(false);
   const { inputFields, startDate, endDate } = useContext(Context);
   const dispatch = useDispatch();
-
+  const location = useLocation();
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollPosition.current;
@@ -29,16 +32,26 @@ const CheckboxMenu = ({ options, onCheckboxChange, selectedProvider }) => {
   });
   // Access dshboardProvider from Redux store
   const dshboardProvider = useSelector((state) => state.dashboardProvider);
-
+  // console.log("dshboardProvider", dshboardProvider);
   useEffect(() => {
-    if (dshboardProvider?.status === 'Success') {
-      // Compute initialSelectedIds based on provStatus from dshboardProvider
-      const initialSelectedIds = dshboardProvider?.dshboardProvider
-        .filter((item) => item.provStatus == true)
-        ?.map((item) => item.id);
+    if (
+      dshboardProvider?.status === "Success" &&
+      confirmedSelectedItems.current.length === 0
+    ) {
+      const initialSelectedIds =
+        dshboardProvider?.dshboardProvider?.map((item) => item.id) || [];
+
       setSelectedItems(initialSelectedIds);
+      setSelectAll(true);
+      confirmedSelectedItems.current = [...initialSelectedIds];
     }
   }, [dshboardProvider]);
+
+  // useEffect(() => {
+  //   if (inputFields) {
+  //     dispatch(fetchDashboardProvider(inputFields));
+  //   }
+  // }, [dispatch, inputFields]);
 
   const handlebutton = () => {
     const values = {
@@ -58,31 +71,60 @@ const CheckboxMenu = ({ options, onCheckboxChange, selectedProvider }) => {
           );
         }
       });
-    setOpen(false);
 
-    // dispatch(fetchDashboardProvider(inputFields));
+    // Store confirmed state (used only during same session)
+    confirmedSelectedItems.current = [...selectedItems];
+
+    setOpen(false);
   };
+  useEffect(() => {
+    const currentPath = location.pathname;
+
+    // Prevent re-running for the same path
+    if (hasInitializedRef.current[currentPath]) return;
+
+    if (options?.length > 0) {
+      hasInitializedRef.current[currentPath] = true; // Mark as run
+
+      const allProviderIds = options.map((item) => item.id);
+
+      setSelectedItems(allProviderIds);
+      setSelectAll(true);
+      confirmedSelectedItems.current = [...allProviderIds];
+
+      const values = {
+        clinicid: inputFields,
+        ProvIds: allProviderIds,
+      };
+
+      dispatch(getDoctorDetails(values))
+        .unwrap()
+        .then((res) => {
+          if (res?.data?.status?.isSuccess) {
+            dispatch(fetchDashboardProvider(inputFields));
+            dispatch(fetchGross({ inputFields, startDate, endDate }));
+            dispatch(fetchcollections({ inputFields, startDate, endDate }));
+            dispatch(
+              fetchUnallocatedColection({ inputFields, startDate, endDate })
+            );
+          }
+        });
+    }
+  }, [location.pathname, options]);
 
   const handelClose = () => {
     setOpen(false);
-
-    // const initialSelectedIds = dshboardProvider?.dshboardProvider
-    //   .filter((item) => item.provStatus == true)
-    //   ?.map((item) => item.id);
-    // setSelectedItems(initialSelectedIds);
-    // dispatch(fetchDashboardProvider(inputFields));
   };
 
-  useEffect(() => {
-    if (!open) {
-      {
-        const initialSelectedIds = dshboardProvider?.dshboardProvider
-          .filter((item) => item.provStatus == true)
-          ?.map((item) => item.id);
-        setSelectedItems(initialSelectedIds);
-      }
-    }
-  }, [open]);
+  // useEffect(() => {
+  //   if (!open) {
+  //     const initialSelectedIds =
+  //       dshboardProvider?.dshboardProvider?.map((item) => item.id) || [];
+  //     setSelectedItems(initialSelectedIds);
+  //     setSelectAll(true); // Sync select all checkbox
+  //   }
+  // }, [open]);
+
   const handleSelectAllChange = (e) => {
     const allSelected = e.target.checked;
     const newSelectedItems = allSelected ? options?.map((item) => item.id) : [];
@@ -97,31 +139,32 @@ const CheckboxMenu = ({ options, onCheckboxChange, selectedProvider }) => {
     }
     setSelectedItems(checkedValues);
     setSelectAll(checkedValues.length === options.length);
+
     onCheckboxChange(checkedValues);
   };
 
   const CheckboxRender = () => (
     <div
       style={{
-        height: '255px',
-        overflow: 'hidden',
+        height: "255px",
+        overflow: "hidden",
       }}
     >
       <div
         ref={scrollRef}
-        className='hideBar'
+        className="hideBar"
         style={{
           // display: open ? 'block' : 'none',
-          height: '220px',
-          overflow: 'hidden',
-          overflowY: 'scroll',
+          height: "220px",
+          overflow: "hidden",
+          overflowY: "scroll",
         }}
       >
         <Checkbox
           ref={scrollRef}
           onChange={handleSelectAllChange}
           checked={selectAll}
-          style={{ display: 'block', marginBottom: '10px' }}
+          style={{ display: "block", marginBottom: "10px" }}
         >
           Select All
         </Checkbox>
@@ -131,7 +174,7 @@ const CheckboxMenu = ({ options, onCheckboxChange, selectedProvider }) => {
               <Checkbox
                 key={item.id}
                 value={item.id}
-                style={{ display: 'block', margin: '0', fontSize: '16px' }}
+                style={{ display: "block", margin: "0", fontSize: "16px" }}
               >
                 {item.name}
               </Checkbox>
@@ -141,23 +184,24 @@ const CheckboxMenu = ({ options, onCheckboxChange, selectedProvider }) => {
       </div>
       <div
         style={{
-          display: 'flex',
-          gap: '6px',
-          marginLeft: '10rem',
+          display: "flex",
+          gap: "6px",
+          marginLeft: "10rem",
         }}
       >
-        <Button shape='round' type='primary' onClick={handelClose}>
+        <Button shape="round" type="primary" onClick={handelClose}>
           Close
         </Button>
-        <Button shape='round' type='primary' onClick={() => handlebutton()}>
+        <Button shape="round" type="primary" onClick={() => handlebutton()}>
           OK
         </Button>
       </div>
     </div>
   );
   const handleOpenChange = (newOpen) => {
-    setOpen(newOpen);
+    setOpen(newOpen); // No reset
   };
+
   const firstSelectedItemName =
     selectedItems.length > 0
       ? options.find((option) => option.id === selectedItems[0])?.name
@@ -168,13 +212,13 @@ const CheckboxMenu = ({ options, onCheckboxChange, selectedProvider }) => {
     <div
       onClick={() => checkValue()}
       style={{
-        padding: '6px 15px',
-        alignItems: 'center',
-        display: 'flex',
-        width: '200px',
-        borderRadius: '20px',
-        backgroundColor: '#fff',
-        cursor: 'pointer',
+        padding: "6px 15px",
+        alignItems: "center",
+        display: "flex",
+        width: "290px",
+        borderRadius: "20px",
+        backgroundColor: "#fff",
+        cursor: "pointer",
       }}
     >
       <Popover
@@ -182,29 +226,29 @@ const CheckboxMenu = ({ options, onCheckboxChange, selectedProvider }) => {
         visible={open}
         onVisibleChange={handleOpenChange}
         content={<CheckboxRender />}
-        trigger='click'
-        placement='bottomLeft'
+        trigger="click"
+        placement="bottomLeft"
       >
         <div
           style={{
-            alignItems: 'center',
-            display: 'flex',
-            width: '100%',
-            justifyContent: 'space-around',
+            alignItems: "center",
+            display: "flex",
+            width: "100%",
+            justifyContent: "space-around",
           }}
         >
           <FaRegUser />
 
           <div
             style={{
-              marginLeft: '4px',
-              position: 'relative',
-              width: '80%',
-              overflow: 'hidden',
-              display: 'inline-block',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-              textAlign: 'start',
+              marginLeft: "4px",
+              position: "relative",
+              width: "80%",
+              overflow: "hidden",
+              display: "inline-block",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap",
+              textAlign: "start",
             }}
           >
             {firstSelectedItemName}

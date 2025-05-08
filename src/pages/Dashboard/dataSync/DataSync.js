@@ -257,27 +257,21 @@ const DataSync = () => {
     if (window.innerWidth <= 600) {
       const parts = fullName.split(/[-–]/);
 
-      return parts[1]?.trim() || fullName; // return text after '-' or fullName
+      return parts[1]?.trim() || fullName;
     }
     return fullName;
   };
 
-  // useEffect(() => {
-  //   dispatch(fetchLogsFile());
-  // }, []);
   const handleDownloadClick = () => {
     setShowCalendar(true);
-
-    // Slight delay to ensure DatePicker is mounted and open prop is set
     setTimeout(() => {
       const input = datePickerRef.current?.input;
       if (input) {
-        input.focus(); // Triggers the calendar popup
+        input.focus();
       }
     }, 0);
   };
   const handleDownloadLogsByDate = async (selectedDate) => {
-    // console.log("second---------->");
     if (!selectedDate) {
       toast.error("Please select a valid date"),
         {
@@ -409,7 +403,7 @@ const DataSync = () => {
     );
   };
 
-  // console.log("dataSyncTableRowData", dataSyncTableRowData);
+  console.log("dataSyncTableRowData", dataSyncTableRowData);
 
   return (
     <Container fluid className="mt-2 custom-mobile-margin container-fluid">
@@ -625,41 +619,48 @@ const DataSync = () => {
                           <td className="text-center">No data present here</td>
                         </tr>
                       ) : (
-                        dataSyncTableRowData?.map((item, index) => (
-                          <tr key={item?.id || index}>
-                            <td
-                              className="clinic-name"
-                              style={{
-                                whiteSpace: "nowrap",
-                                background: "white",
-                                position: "sticky",
-                                left: "-4px",
-                                zIndex: 2,
-                              }}
-                            >
-                              {item?.apiName}
-                            </td>
-
-                            <td className="data-cell">{item?.description}</td>
-                            <td className="data-cell">{item?.dayStartHour}</td>
-                            <td className="data-cell">{item?.dayEndHour}</td>
-                            <td className="data-cell">{item?.dayInterval}</td>
-                            <td className="data-cell">
-                              {item?.nightStartHour}
-                            </td>
-                            <td className="data-cell">{item?.nightEndHour}</td>
-                            <td className="data-cell">{item?.nightInterval}</td>
-                            <td className="data-cell">
-                              <span
-                                className={
-                                  item?.isActive ? "Is_Active" : "In_Active"
-                                }
+                        [...dataSyncTableRowData]
+                          .sort((a, b) => a.apiName.localeCompare(b.apiName))
+                          .map((item, index) => (
+                            <tr key={item?.id || index}>
+                              <td
+                                className="clinic-name"
+                                style={{
+                                  whiteSpace: "nowrap",
+                                  background: "white",
+                                  position: "sticky",
+                                  left: "-4px",
+                                  zIndex: 2,
+                                }}
                               >
-                                {item?.isActive ? "Active" : "Inactive"}
-                              </span>
-                            </td>
-                          </tr>
-                        ))
+                                {item?.apiName}
+                              </td>
+                              <td className="data-cell">{item?.description}</td>
+                              <td className="data-cell">
+                                {item?.dayStartHour}
+                              </td>
+                              <td className="data-cell">{item?.dayEndHour}</td>
+                              <td className="data-cell">{item?.dayInterval}</td>
+                              <td className="data-cell">
+                                {item?.nightStartHour}
+                              </td>
+                              <td className="data-cell">
+                                {item?.nightEndHour}
+                              </td>
+                              <td className="data-cell">
+                                {item?.nightInterval}
+                              </td>
+                              <td className="data-cell">
+                                <span
+                                  className={
+                                    item?.isActive ? "Is_Active" : "In_Active"
+                                  }
+                                >
+                                  {item?.isActive ? "Active" : "Inactive"}
+                                </span>
+                              </td>
+                            </tr>
+                          ))
                       )}
                     </tbody>
                   </table>
