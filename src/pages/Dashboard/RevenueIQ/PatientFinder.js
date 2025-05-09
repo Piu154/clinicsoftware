@@ -55,7 +55,7 @@ const PatientFinder = () => {
     gender: "",
     age: 0,
   });
-  console.log("PatientFinder", PatientFinder);
+  // console.log("PatientFinder", PatientFinder);
   useEffect(() => {
     // console.log("call api redux *************");
     if (inputFields !== 0 && inputFields !== "") {
@@ -159,7 +159,7 @@ const PatientFinder = () => {
             {/* {params.value} */}
             {params.value === null
               ? "...."
-              : moment(params.value).format("MM-DD-YYYY")}
+              : moment(params.value).format("MM-DD-YYYY ")}
           </p>
         );
       },
@@ -174,7 +174,7 @@ const PatientFinder = () => {
           <p className=" ">
             {params.value === null
               ? "...."
-              : moment(params.value).format("MM-DD-YYYY")}
+              : moment(params.value).format("MM-DD-YYYY h:mm A")}
           </p>
         );
       },
