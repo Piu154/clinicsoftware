@@ -55,7 +55,7 @@ const PatientFinder = () => {
     gender: "",
     age: 0,
   });
-  // console.log('rowData', rowData)
+  console.log("PatientFinder", PatientFinder);
   useEffect(() => {
     // console.log("call api redux *************");
     if (inputFields !== 0 && inputFields !== "") {
@@ -93,7 +93,7 @@ const PatientFinder = () => {
     // }
   };
   const showModalPlan = (params) => {
-    console.log("params", params);
+    // console.log("params", params);
     setSearchPatientOverviewModal(true);
     setPatientInputFields(params);
   };
@@ -101,12 +101,12 @@ const PatientFinder = () => {
   const [columnDefs] = useState([
     {
       headerName: "Patient",
-      field: "patientName",
+      field: "name",
       floatingFilter: true,
       width: 220,
       minWidth: 250,
       cellRenderer: function (params) {
-        console.log("params-------->", params);
+        // console.log("params-------->", params);
         return (
           <p
             className="ag_grid_caps cursors head_td "
@@ -118,24 +118,39 @@ const PatientFinder = () => {
       },
     },
     {
-      headerName: "Last Contact",
-      field: "lastContact",
+      headerName: "First Visit Date",
+      field: "firstVisit",
       width: 120,
       minWidth: 120,
       cellRenderer: function (params) {
         return (
           <p className="  ">
-            {/* {params.value} */}
             {params.value === null
-              ? "...."
-              : moment(params.value).format("MM-DD-YYYY")}
+              ? "..."
+              : moment(params?.value).format("MM-DD-YYYY")}
           </p>
         );
       },
     },
+    // {
+    //   headerName: "Last Contact",
+    //   field: "lastContact",
+    //   width: 120,
+    //   minWidth: 120,
+    //   cellRenderer: function (params) {
+    //     return (
+    //       <p className="  ">
+    //         {/* {params.value} */}
+    //         {params.value === null
+    //           ? "...."
+    //           : moment(params.value).format("MM-DD-YYYY")}
+    //       </p>
+    //     );
+    //   },
+    // },
     {
       headerName: "Last Visit Date",
-      field: "lastVisitDate",
+      field: "lastVisit",
       width: 120,
       minWidth: 120,
       cellRenderer: function (params) {
@@ -151,7 +166,7 @@ const PatientFinder = () => {
     },
     {
       headerName: "Next Visit Date",
-      field: "nextVisitDate",
+      field: "nextRegular",
       width: 180,
       minWidth: 130,
       cellRenderer: function (params) {
