@@ -174,7 +174,7 @@ const PatientFinder = () => {
           <p className=" ">
             {params.value === null
               ? "...."
-              : moment(params.value).format("MM-DD-YYYY h:mm A")}
+              : moment(params.value).format("MM-DD-YYYY ")}
           </p>
         );
       },
