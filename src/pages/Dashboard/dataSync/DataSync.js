@@ -64,9 +64,10 @@ const DataSync = () => {
 
   const [selectAll, setSelectAll] = useState(false);
   // const [selectedDate, setSelectedDate] = useState(null);
-  const [selectedDate, setSelectedDate] = useState(dayjs().tz(timezoneStr));
+  const [selectedDate, setSelectedDate] = useState(null);
   const datePickerRef = useRef(null);
   const [showCalendar, setShowCalendar] = useState(false);
+
   // console.log("dataSyncCronJobData", dataSyncCronJobData);
   const options = [
     {
@@ -480,7 +481,6 @@ const DataSync = () => {
                         <DatePicker
                           ref={datePickerRef}
                           open={showCalendar}
-                          value={selectedDate}
                           style={{
                             width: 0,
                             height: 0,
