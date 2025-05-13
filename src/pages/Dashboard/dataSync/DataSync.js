@@ -21,13 +21,20 @@ import moment from "moment";
 import { DatePicker, Select } from "antd";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
 import { toast } from "react-toastify";
-import useOrientationLock from "./ScreenOrientation";
-import * as XLSX from "xlsx";
-import DataSyncDateRange from "./dataSyncDateRange";
-import { OverlayTrigger, Popover } from "react-bootstrap";
-import DateSyncRange from "./dataSyncDateRange";
+
+import utc from "dayjs/plugin/utc";
+import timezone from "dayjs/plugin/timezone";
+import dayjs from "dayjs";
+import weekday from "dayjs/plugin/weekday";
+import localeData from "dayjs/plugin/localeData";
+// extend it
+dayjs.extend(weekday);
 
 const DataSync = () => {
+  dayjs.extend(utc);
+  dayjs.extend(timezone);
+  dayjs.extend(localeData);
+  const timezoneStr = "America/Menominee";
   // useOrientationLock("landscape");
   const [showPrompt, setShowPrompt] = useState(true);
   const [isMobileView, setIsMobileView] = useState(window.innerWidth <= 768);
@@ -37,8 +44,6 @@ const DataSync = () => {
   const logTableRef = useRef(null);
   const dispatch = useDispatch();
   const [groupBy, setGroupBy] = useState("DataSync");
-  const [time, setTime] = useState("");
-  const [showDateRange, setShowDateRange] = useState(false);
 
   const { clinicId, startDate, endDate } = useContext(Context);
   const { clinics } = useSelector((state) => state.clinics);
@@ -54,12 +59,14 @@ const DataSync = () => {
   const handleUserTap = () => setShowPrompt(false);
   const [isLoading, setIsLoading] = useState(false);
   const buttonRef = useRef(null);
-  const datePickerRef = useRef(null);
-  const [showCalendar, setShowCalendar] = useState(false);
+  // const datePickerRef = useRef(null);
+  // const [showCalendar, setShowCalendar] = useState(false);
 
   const [selectAll, setSelectAll] = useState(false);
-  const [selectedDate, setSelectedDate] = useState(null);
-
+  // const [selectedDate, setSelectedDate] = useState(null);
+  const [selectedDate, setSelectedDate] = useState(dayjs().tz(timezoneStr));
+  const datePickerRef = useRef(null);
+  const [showCalendar, setShowCalendar] = useState(false);
   // console.log("dataSyncCronJobData", dataSyncCronJobData);
   const options = [
     {
@@ -473,7 +480,7 @@ const DataSync = () => {
                         <DatePicker
                           ref={datePickerRef}
                           open={showCalendar}
-                          defaultValue={moment()}
+                          value={selectedDate}
                           style={{
                             width: 0,
                             height: 0,
@@ -490,10 +497,17 @@ const DataSync = () => {
                             }
                           }}
                           onChange={(date) => {
-                            setSelectedDate(date);
+                            if (date) {
+                              // Always convert to timezone
+                              const menomineeDate = dayjs(date).tz(timezoneStr);
+                              setSelectedDate(menomineeDate);
+                            } else {
+                              setSelectedDate(null);
+                            }
                           }}
                           disabledDate={(current) =>
-                            current && current.isAfter(moment(), "day")
+                            current &&
+                            current.isAfter(dayjs().tz(timezoneStr), "day")
                           }
                         />
                       </div>
