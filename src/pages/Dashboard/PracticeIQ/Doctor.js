@@ -249,13 +249,12 @@ const Doctor = () => {
   return (
     <>
       <Container className="dashboard_section mt-2">
-        <div className="d-flex justify-content-between mb-2">
-          <div className="filter_dashboard_left_side d-flex align-items-center">
+        <div className="d-flex flex-column flex-md-row justify-content-between mb-2">
+          <div className="filter_dashboard_left_side d-flex align-items-center mb-2 mb-md-0">
             <FilterDashboard />
           </div>
           <div className="filter_dashboard_right_side d-flex align-items-center">
-            {/* <MultidropDown /> */}
-            <div className="App" style={{ borderRadius: "20px !important" }}>
+            <div className="App" style={{ borderRadius: "20px" }}>
               <CheckboxMenu
                 options={options}
                 selectedProvider={selectedProvider}

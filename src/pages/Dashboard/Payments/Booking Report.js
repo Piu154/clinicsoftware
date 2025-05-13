@@ -340,13 +340,15 @@ const BookingReport = () => {
 
           <div className="filter-item mb-3">
             {rowData.length > 0 && (
-              <Button
-                onClick={onBtnExport}
-                className="d-flex exportBtn align-items-center"
-              >
-                Export
-                <FaFileDownload className="mx-1" />
-              </Button>
+              <div className="d-flex justify-content-end w-100">
+                <Button
+                  onClick={onBtnExport}
+                  className="d-flex exportBtn align-items-center"
+                >
+                  Export
+                  <FaFileDownload className="mx-1" />
+                </Button>
+              </div>
             )}
           </div>
         </div>

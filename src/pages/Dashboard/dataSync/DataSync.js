@@ -181,12 +181,6 @@ const DataSync = () => {
     setCalendarOpen(true); // Open the calendar
   };
 
-  // Handle the date selection from the calendar
-  const handleDateChange = (date) => {
-    setSelectedDate(date);
-    setCalendarOpen(false); // Close the calendar after selecting a date
-  };
-
   const renderTableHeader = () => {
     return (
       <thead>
@@ -273,10 +267,8 @@ const DataSync = () => {
   };
   const handleDownloadLogsByDate = async (selectedDate) => {
     if (!selectedDate) {
-      toast.error("Please select a valid date"),
-        {
-          position: "top-right",
-        };
+      toast.error("Please select a valid date", { position: "top-right" });
+      return;
     }
 
     const dateStr = moment(selectedDate).format("YYYY-MM-DD");
@@ -288,11 +280,9 @@ const DataSync = () => {
         fetchLogsFile({ clinicId: selectedClinic, dateStr })
       );
 
-      if (response?.payload) {
-        const blob = new Blob([response.payload], {
-          type: "application/octet-stream",
-        });
-
+      if (response.type === "logsData/logsDataList/fulfilled") {
+        const blob = response.payload;
+        // console.log("blob", blob);
         const link = document.createElement("a");
         link.href = URL.createObjectURL(blob);
         link.download = `log${moment(selectedDate).format("YYYYMMDD")}.txt`;
@@ -302,16 +292,19 @@ const DataSync = () => {
         toast.success("Log downloaded for selected date", {
           position: "top-right",
         });
-      } else {
-        toast.error("No log found for selected date");
+      } else if (response.type === "logsData/logsDataList/rejected") {
+        toast.error(response.payload || "No log found for the selected date", {
+          position: "top-right",
+        });
       }
     } catch (err) {
       console.error(err);
-      toast.error("Error downloading log");
+      toast.error("Error downloading log", { position: "top-right" });
     } finally {
       setIsLoading(false);
     }
   };
+
   useEffect(() => {
     if (selectedDate) {
       // console.log("first----------");
@@ -403,7 +396,7 @@ const DataSync = () => {
     );
   };
 
-  console.log("dataSyncTableRowData", dataSyncTableRowData);
+  // console.log("dataSyncTableRowData", dataSyncTableRowData);
 
   return (
     <Container fluid className="mt-2 custom-mobile-margin container-fluid">

@@ -57,17 +57,16 @@ export const fetchDataSyncPopup = createAsyncThunk(
 export const fetchLogsFile = createAsyncThunk(
   "logsData/logsDataList",
   async (params, { rejectWithValue }) => {
-    // console.log("params", params);
-    // console.log("clinicid", clinicid);
-    //https://api.dentalbookingonline.com/api/clinic/logs/download/{clinicid}?startdate=2025-05-06
     try {
-      const { data } = await axiosInstance.get(
-        `/api/clinic/logs/download/${params.clinicId}?startdate=${params.dateStr}`
+      const response = await axiosInstance.get(
+        `/api/clinic/logs/download/${params.clinicId}?startdate=${params.dateStr}`,
+        {
+          responseType: "blob",
+        }
       );
-      // console.log("data->", data);
-      return data;
+      return response.data;
     } catch (error) {
-      return rejectWithValue("data Not Found");
+      return rejectWithValue("No log found for the selected date");
     }
   }
 );

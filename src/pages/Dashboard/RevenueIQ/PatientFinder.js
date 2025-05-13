@@ -303,7 +303,7 @@ const PatientFinder = () => {
         </Row>
         <strong className="my-3 text_color">Demographics</strong>
         <Row>
-          <Col lg={4} md={4} sm={6}>
+          {/* <Col lg={4} md={4} sm={6}>
             <Form.Label>
               <h6 className="mb-0">Employer</h6>
             </Form.Label>
@@ -331,7 +331,7 @@ const PatientFinder = () => {
                 </option>
               ))}
             </Form.Select>
-          </Col>
+          </Col> */}
           <Col lg={4} md={4} sm={6}>
             <Form.Label>
               <h6 className="mb-0">Gender</h6>
