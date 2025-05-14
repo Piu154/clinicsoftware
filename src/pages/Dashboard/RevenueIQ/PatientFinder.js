@@ -20,6 +20,7 @@ import {
 } from "../../../redux/RevenueIQSlice/PatientFinderSlice";
 import { Loader } from "../../../UI/Loader/Loader";
 import SearchPatientOverview from "../../../components/PatientOverviews/SearchPatientOverview";
+import { DatePicker } from "antd";
 
 const Status = [
   { value: "Active", title: "Active" },
@@ -34,6 +35,7 @@ const selectGender = [
 ];
 
 const PatientFinder = () => {
+  const [selectedate, setSelectedDate] = useState(null);
   const gridRef = useRef();
   const dispatch = useDispatch();
   const { inputFields, inputFieldsValue, setPatientInputFields } =
@@ -55,6 +57,7 @@ const PatientFinder = () => {
     gender: "",
     age: 0,
   });
+
   // console.log("PatientFinder", PatientFinder);
   useEffect(() => {
     // console.log("call api redux *************");
@@ -80,17 +83,6 @@ const PatientFinder = () => {
     };
 
     dispatch(fetchPatientFinder(finalValues));
-    // try {
-    //    const response = await axiosInstance.get(`/api/Revenue/patient-finder?clinicid=${inputFields}&status=${data.status}&insId=${data.insurance}&lastvisit=${moment(data.lastVisit).format("MM-DD-YYYY")}&Gender=${data.gender}&Age=${data.age}`);
-    //    console.log('response', response)
-    //    if (response?.status === 200) {
-
-    //    } else {
-    //    }
-    // } catch (error) {
-    //    console.error('error', error);
-    //    toast.error("An Error Occurred", { position: "top-right" });
-    // }
   };
   const showModalPlan = (params) => {
     // console.log("params", params);
@@ -132,22 +124,7 @@ const PatientFinder = () => {
         );
       },
     },
-    // {
-    //   headerName: "Last Contact",
-    //   field: "lastContact",
-    //   width: 120,
-    //   minWidth: 120,
-    //   cellRenderer: function (params) {
-    //     return (
-    //       <p className="  ">
-    //         {/* {params.value} */}
-    //         {params.value === null
-    //           ? "...."
-    //           : moment(params.value).format("MM-DD-YYYY")}
-    //       </p>
-    //     );
-    //   },
-    // },
+
     {
       headerName: "Last Visit Date",
       field: "lastVisit",
@@ -204,31 +181,31 @@ const PatientFinder = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const LastVisitCalender = useCallback(() => {
+  const LastVisitCalender = ({ value, onSelect, onClose }) => {
     return (
-      <div>
-        <Modal
-          size="sm"
-          show={isModalOpen}
-          onHide={() => setIsModalOpen(false)}
-          className=""
-          centered
-          aria-labelledby="contained-modal-title-vcenter"
-        >
-          <Modal.Body className="p-0">
-            <Calendar
-              onChange={(e) => {
-                handleInputChange("lastVisit", e);
-                setIsModalOpen(false);
-              }}
-              value={data.lastVisit}
-            />
-          </Modal.Body>
-        </Modal>
-      </div>
+      <Modal
+        size="sm"
+        show={true}
+        onHide={onClose}
+        centered
+        aria-labelledby="contained-modal-title-vcenter"
+      >
+        <Modal.Body className="p-0">
+          <Calendar
+            onChange={(date) => {
+              onSelect(date);
+              onClose();
+            }}
+            value={value || new Date()}
+          />
+        </Modal.Body>
+      </Modal>
     );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isModalOpen]);
+  };
+  const handleDateSelect = (date) => {
+    setSelectedDate(date);
+    handleInputChange("lastVisit", date);
+  };
 
   return (
     <>
@@ -286,52 +263,34 @@ const PatientFinder = () => {
               ))}
             </Form.Select>
           </Col>
+
           <Col lg={4} md={4} sm={6}>
             <Form.Label>
               <strong className="mb-0  text_color">Last Visit</strong>
             </Form.Label>
-            <br />{" "}
+            <br />
             <Button
               className="btn btn-light d-flex align-items-center"
               onClick={() => setIsModalOpen(true)}
+              style={{ width: "137px" }}
             >
-              {moment(data.lastVisit).format("MM-DD-YYYY")}{" "}
-              <FaCalendarAlt className="ml-4" />
+              {selectedate
+                ? moment(selectedate).format("MM-DD-YYYY")
+                : "Select Date"}
+              <FaCalendarAlt style={{ marginLeft: "12px" }} />
             </Button>
-            <LastVisitCalender />
+            {/* 👇 Render the modal */}
+            {isModalOpen && (
+              <LastVisitCalender
+                value={selectedate}
+                onSelect={(date) => handleDateSelect(date)}
+                onClose={() => setIsModalOpen(false)}
+              />
+            )}
           </Col>
         </Row>
         <strong className="my-3 text_color">Demographics</strong>
         <Row>
-          {/* <Col lg={4} md={4} sm={6}>
-            <Form.Label>
-              <h6 className="mb-0">Employer</h6>
-            </Form.Label>
-            <Form.Select
-              disabled
-              className=""
-              style={{ fontSize: "medium" }}
-              onChange={(e) => handleInputChange("employer", e.target.value)}
-            >
-              <option
-                className="selectOptions"
-                style={{ color: "black" }}
-                value=""
-              >
-                Select Employer
-              </option>
-              {Status?.map((x, id) => (
-                <option
-                  className="selectOptions"
-                  style={{ color: "black" }}
-                  key={id}
-                  value={x.value}
-                >
-                  {x.title}
-                </option>
-              ))}
-            </Form.Select>
-          </Col> */}
           <Col lg={4} md={4} sm={6}>
             <Form.Label>
               <h6 className="mb-0">Gender</h6>
