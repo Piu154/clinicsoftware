@@ -296,10 +296,21 @@ const DataSync = () => {
   }, [selectedClinic]);
 
   const handleDateChange = (date) => {
-    setSelectedDate(date);
+    // setSelectedDate(date);
 
+    // if (date) {
+    //   handleDownloadLogsByDate(date);
+    // }
     if (date) {
-      handleDownloadLogsByDate(date); // Download ONLY when user selects a date after clinic change
+      const dateInMenominee = moment.tz(
+        date.format("YYYY-MM-DD"),
+        "America/Menominee"
+      );
+      setSelectedDate(dateInMenominee);
+
+      handleDownloadLogsByDate(dateInMenominee);
+    } else {
+      setSelectedDate(null);
     }
   };
 
@@ -471,7 +482,7 @@ const DataSync = () => {
                       </Button>
 
                       <div style={{ position: "absolute", top: 40, left: 0 }}>
-                        <DatePicker
+                        {/* <DatePicker
                           ref={datePickerRef}
                           open={showCalendar}
                           value={selectedDate}
@@ -493,6 +504,34 @@ const DataSync = () => {
                           onChange={handleDateChange}
                           disabledDate={(current) =>
                             current && current.isAfter(moment(), "day")
+                          }
+                        /> */}
+                        <DatePicker
+                          ref={datePickerRef}
+                          open={showCalendar}
+                          value={selectedDate}
+                          style={{
+                            width: 0,
+                            height: 0,
+                            opacity: 0,
+                            position: "absolute",
+                          }}
+                          onOpenChange={(open) => {
+                            setShowCalendar(open);
+                            if (!open) {
+                              setTimeout(
+                                () => datePickerRef.current?.blur(),
+                                0
+                              );
+                            }
+                          }}
+                          onChange={handleDateChange}
+                          disabledDate={(current) =>
+                            current &&
+                            current.isAfter(
+                              moment().tz("America/Menominee"),
+                              "day"
+                            )
                           }
                         />
                       </div>
