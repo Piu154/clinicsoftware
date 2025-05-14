@@ -28,13 +28,13 @@ import dayjs from "dayjs";
 import weekday from "dayjs/plugin/weekday";
 import localeData from "dayjs/plugin/localeData";
 // extend it
-dayjs.extend(weekday);
+// dayjs.extend(weekday);
 
 const DataSync = () => {
-  dayjs.extend(utc);
-  dayjs.extend(timezone);
-  dayjs.extend(localeData);
-  const timezoneStr = "America/Menominee";
+  // dayjs.extend(utc);
+  // dayjs.extend(timezone);
+  // dayjs.extend(localeData);
+  // const timezoneStr = "America/Menominee";
   // useOrientationLock("landscape");
   const [showPrompt, setShowPrompt] = useState(true);
   const [isMobileView, setIsMobileView] = useState(window.innerWidth <= 768);
@@ -47,28 +47,19 @@ const DataSync = () => {
 
   const { clinicId, startDate, endDate } = useContext(Context);
   const { clinics } = useSelector((state) => state.clinics);
-  const {
-    dataSyncPopUpData,
-    isLoadingDataSyncPopUp,
-    dataSyncPopUpStatus,
-    logsData,
-    dataSyncCronJobData,
-  } = useSelector((state) => state.dataSyncSlices);
+  const { dataSyncCronJobData } = useSelector((state) => state.dataSyncSlices);
   const [selectedClinic, setSelectedClinic] = useState(clinicId);
   const [isChecking, setIsChecking] = useState(false);
   const handleUserTap = () => setShowPrompt(false);
   const [isLoading, setIsLoading] = useState(false);
   const buttonRef = useRef(null);
-  // const datePickerRef = useRef(null);
-  // const [showCalendar, setShowCalendar] = useState(false);
 
   const [selectAll, setSelectAll] = useState(false);
-  // const [selectedDate, setSelectedDate] = useState(null);
+
   const [selectedDate, setSelectedDate] = useState(null);
   const datePickerRef = useRef(null);
   const [showCalendar, setShowCalendar] = useState(false);
 
-  // console.log("dataSyncCronJobData", dataSyncCronJobData);
   const options = [
     {
       value: 0,
@@ -87,8 +78,7 @@ const DataSync = () => {
     dispatch(fetchDataSync());
   }, []);
   const handleStatusCheck = async () => {
-    setIsChecking(true); // show "Checking..." right away
-
+    setIsChecking(true);
     try {
       const result = await dispatch(
         fetchDataSyncPopup(selectedClinic)
@@ -171,8 +161,6 @@ const DataSync = () => {
       setDataSyncTableRowData([]);
     }
   }, [dataSyncCronJobData]);
-  // console.log("dataSyncTableRowData", dataSyncTableRowData);
-  // console.log("dataSyncCronJobData", dataSyncCronJobData);
 
   const getApiHeaders = () => {
     const apiNames = new Set();
@@ -264,15 +252,6 @@ const DataSync = () => {
     return fullName;
   };
 
-  const handleDownloadClick = () => {
-    setShowCalendar(true);
-    setTimeout(() => {
-      const input = datePickerRef.current?.input;
-      if (input) {
-        input.focus();
-      }
-    }, 0);
-  };
   const handleDownloadLogsByDate = async (selectedDate) => {
     if (!selectedDate) {
       toast.error("Please select a valid date", { position: "top-right" });
@@ -312,13 +291,28 @@ const DataSync = () => {
       setIsLoading(false);
     }
   };
-
   useEffect(() => {
-    if (selectedDate) {
-      // console.log("first----------");
-      handleDownloadLogsByDate(selectedDate);
+    setSelectedDate(null); // Clear date when clinic changes
+  }, [selectedClinic]);
+
+  const handleDateChange = (date) => {
+    setSelectedDate(date);
+
+    if (date) {
+      handleDownloadLogsByDate(date); // Download ONLY when user selects a date after clinic change
     }
-  }, [selectedDate]);
+  };
+
+  const handleDownloadClick = () => {
+    setShowCalendar(true);
+    setTimeout(() => {
+      const input = datePickerRef.current?.input;
+      if (input) {
+        input.focus();
+      }
+    }, 0);
+  };
+
   const changeGroupByName = (type) => {
     setGroupBy(type);
   };
@@ -445,7 +439,6 @@ const DataSync = () => {
 
               {groupBy === "DataSync" && (
                 <div className="d-flex flex-column flex-sm-row align-items-start align-items-sm-center gap-2 yyyyyyy">
-                  {/* Clinic Selection and Buttons for DataSync */}
                   <Form.Group className="mb-2 mb-sm-0 xxxxxx">
                     <Form.Label>Select Clinic</Form.Label>
                     <Select
@@ -481,6 +474,7 @@ const DataSync = () => {
                         <DatePicker
                           ref={datePickerRef}
                           open={showCalendar}
+                          value={selectedDate}
                           style={{
                             width: 0,
                             height: 0,
@@ -496,18 +490,9 @@ const DataSync = () => {
                               );
                             }
                           }}
-                          onChange={(date) => {
-                            if (date) {
-                              // Always convert to timezone
-                              const menomineeDate = dayjs(date).tz(timezoneStr);
-                              setSelectedDate(menomineeDate);
-                            } else {
-                              setSelectedDate(null);
-                            }
-                          }}
+                          onChange={handleDateChange}
                           disabledDate={(current) =>
-                            current &&
-                            current.isAfter(dayjs().tz(timezoneStr), "day")
+                            current && current.isAfter(moment(), "day")
                           }
                         />
                       </div>
