@@ -296,11 +296,6 @@ const DataSync = () => {
   }, [selectedClinic]);
 
   const handleDateChange = (date) => {
-    // setSelectedDate(date);
-
-    // if (date) {
-    //   handleDownloadLogsByDate(date);
-    // }
     if (date) {
       const dateInMenominee = moment.tz(
         date.format("YYYY-MM-DD"),
@@ -526,13 +521,43 @@ const DataSync = () => {
                             }
                           }}
                           onChange={handleDateChange}
-                          disabledDate={(current) =>
-                            current &&
-                            current.isAfter(
-                              moment().tz("America/Menominee"),
+                          disabledDate={(current) => {
+                            if (!current) return false;
+
+                            const currentInMenominee = moment.tz(
+                              current.format("YYYY-MM-DD"),
+                              "America/Menominee"
+                            );
+                            const nowInMenominee =
+                              moment().tz("America/Menominee");
+
+                            const isAfterToday = currentInMenominee.isAfter(
+                              nowInMenominee,
                               "day"
-                            )
-                          }
+                            );
+                            const isToday = currentInMenominee.isSame(
+                              nowInMenominee,
+                              "day"
+                            );
+
+                            if (
+                              isToday &&
+                              nowInMenominee.isBefore(
+                                nowInMenominee
+                                  .clone()
+                                  .startOf("day")
+                                  .add(1, "second")
+                              )
+                            ) {
+                              return true;
+                            }
+
+                            if (isAfterToday) {
+                              return true;
+                            }
+
+                            return false;
+                          }}
                         />
                       </div>
                     </div>
