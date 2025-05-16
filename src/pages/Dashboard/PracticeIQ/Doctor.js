@@ -320,19 +320,22 @@ const Doctor = () => {
                                             {/* Close icon (using HTML entity) */}
                                           </span>
                                         </span>
+                                        <hr style={{ margin: "8px 0" }} />
                                         <div>
                                           <p
                                             style={{
                                               margin: "0",
                                             }}
                                           >
-                                            Production Gross
+                                            Total Complete Appointment
+                                            Procedurelogs for the time range
+                                            being viewed by selected Doctors.
                                           </p>
-                                          <hr style={{ margin: "8px 0" }} />
+                                          {/* <hr style={{ margin: "8px 0" }} />
                                           <p style={{ margin: "0" }}>
                                             Total gross production for the time
                                             range being viewed
-                                          </p>
+                                          </p> */}
                                         </div>
                                       </div>
                                     }
@@ -427,21 +430,24 @@ const Doctor = () => {
                                           {/* Close icon (using HTML entity) */}
                                         </span>
                                       </span>
+                                      <hr style={{ margin: "8px 0" }} />
                                       <div>
                                         <p
                                           style={{
                                             margin: "0",
                                           }}
                                         >
-                                          Production Adjusted
+                                          Total Adjusted amount for the time
+                                          range being viewed by selected
+                                          Doctors.
                                         </p>
-                                        <hr style={{ margin: "8px 0" }} />
-                                        <p style={{ margin: "0" }}>
+
+                                        {/* <p style={{ margin: "0" }}>
                                           Total adjusted (net) production for
                                           the time range being viewed.
                                           Calculation: Gross Production -
                                           Adjustments = Adjusted Production
-                                        </p>
+                                        </p> */}
                                       </div>
                                     </div>
                                   }
@@ -538,18 +544,20 @@ const Doctor = () => {
                                           {/* Close icon (using HTML entity) */}
                                         </span>
                                       </span>
+                                      <hr style={{ margin: "8px 0" }} />
                                       <div>
-                                        <p
+                                        {/* <p
                                           style={{
                                             margin: "0",
                                           }}
                                         >
                                           Collections
-                                        </p>
-                                        <hr style={{ margin: "8px 0" }} />
+                                        </p> */}
+
                                         <p style={{ margin: "0" }}>
-                                          Total gross production for the time
-                                          range being viewed
+                                          Total collection amount for the time
+                                          range being viewed by selected
+                                          Doctors.
                                         </p>
                                       </div>
                                     </div>
@@ -663,18 +671,20 @@ const Doctor = () => {
                                           {/* Close icon (using HTML entity) */}
                                         </span>
                                       </span>
+                                      <hr style={{ margin: "8px 0" }} />
                                       <div>
-                                        <p
+                                        {/* <p
                                           style={{
                                             margin: "0",
                                           }}
                                         >
                                           Collections
-                                        </p>
-                                        <hr style={{ margin: "8px 0" }} />
+                                        </p> */}
+
                                         <p style={{ margin: "0" }}>
-                                          Total gross production for the time
-                                          range being viewed
+                                          Total collection amount for the time
+                                          range being viewed by selected
+                                          Doctors.
                                         </p>
                                       </div>
                                     </div>

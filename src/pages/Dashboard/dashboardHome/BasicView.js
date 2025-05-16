@@ -68,7 +68,7 @@ const BasicView = () => {
                               <div
                                 onClick={() =>
                                   helpMsg(
-                                    "Total On Schedule for the time range being viewed"
+                                    "Sum of Total Appointments Amount for the time range being viewed."
                                   )
                                 }
                               >
@@ -132,7 +132,7 @@ const BasicView = () => {
                               <div
                                 onClick={() =>
                                   helpMsg(
-                                    "Total Appointments Added for the time range being viewed"
+                                    "Total Appointments Added or created for the time range being viewed."
                                   )
                                 }
                               >
@@ -192,7 +192,7 @@ const BasicView = () => {
                               <div
                                 onClick={() =>
                                   helpMsg(
-                                    "Total Appointments Dollars Added for the time range being viewed"
+                                    "Total Appointments Dollars Added or created for the time range being viewed."
                                   )
                                 }
                               >
@@ -258,7 +258,7 @@ const BasicView = () => {
                               <div
                                 onClick={() =>
                                   helpMsg(
-                                    "Total New Patients Added for the time range being viewed"
+                                    "Total New Patients Added or created for the time range being viewed."
                                   )
                                 }
                               >

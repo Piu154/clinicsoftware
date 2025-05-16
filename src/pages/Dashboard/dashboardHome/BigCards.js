@@ -69,7 +69,7 @@ const BigCards = () => {
                           <div
                             onClick={() =>
                               helpMsg(
-                                "Total Production for the time range being viewed"
+                                "Total Complete Appointment Procedurelogs  for the time range being viewed."
                               )
                             }
                           >
@@ -105,7 +105,7 @@ const BigCards = () => {
                             <div
                               onClick={() =>
                                 helpMsg(
-                                  "Total Gross Production for the time range being viewed"
+                                  "Total Complete Appointment Procedurelogs  for the time range being viewed."
                                 )
                               }
                             >
@@ -170,7 +170,7 @@ const BigCards = () => {
                             <div
                               onClick={() =>
                                 helpMsg(
-                                  "Total By Provider(gross) for the time range being viewed"
+                                  "Total By Provider(gross) for the time range being viewed."
                                 )
                               }
                             >
@@ -217,7 +217,7 @@ const BigCards = () => {
                             <div
                               onClick={() =>
                                 helpMsg(
-                                  "Total Collections for the time range being viewed"
+                                  "Total Collections for the time range being viewed."
                                 )
                               }
                             >
@@ -340,7 +340,7 @@ const BigCards = () => {
                           <div
                             onClick={() =>
                               helpMsg(
-                                "Total Patient Retention for the time range being viewed"
+                                "Patients who have complete procedurelogs and Thier proccode comes in  'D0150','D0140','D0145' for the time range being viewed."
                               )
                             }
                           >
@@ -376,7 +376,7 @@ const BigCards = () => {
                             <div
                               onClick={() =>
                                 helpMsg(
-                                  "Total NP Seen for the time range being viewed"
+                                  "Total NP Seen for the time range being viewed."
                                 )
                               }
                             >
@@ -433,7 +433,7 @@ const BigCards = () => {
                             <div
                               onClick={() =>
                                 helpMsg(
-                                  "Total Active Pts for the time range being viewed"
+                                  "Total Active Pts for the time range being viewed."
                                 )
                               }
                             >
@@ -505,7 +505,7 @@ const BigCards = () => {
                           <div
                             onClick={() =>
                               helpMsg(
-                                "Total Treatment Acceptance for the time range being viewed"
+                                "Patients who have Treatment Plans for the time range being viewed."
                               )
                             }
                           >
@@ -544,7 +544,7 @@ const BigCards = () => {
                             <div
                               onClick={() =>
                                 helpMsg(
-                                  "Total Tx Accept % for the time range being viewed"
+                                  "Total Tx Accept % for the time range being viewed."
                                 )
                               }
                             >
@@ -606,7 +606,7 @@ const BigCards = () => {
                             <div
                               onClick={() =>
                                 helpMsg(
-                                  "Total Pt Accept % for the time range being viewed"
+                                  "Total Pt Accept % for the time range being viewed."
                                 )
                               }
                             >
@@ -785,7 +785,7 @@ const BigCards = () => {
                           <div
                             onClick={() =>
                               helpMsg(
-                                "Total Hyg Retention for the time range being viewed"
+                                "Total Hyg Retention for the time range being viewed."
                               )
                             }
                           >
@@ -838,7 +838,7 @@ const BigCards = () => {
                             <div
                               onClick={() =>
                                 helpMsg(
-                                  "Total Hyp Pre-appmt for the time range being viewed"
+                                  "Total Hyp Pre-appmt for the time range being viewed."
                                 )
                               }
                             >
@@ -910,7 +910,7 @@ const BigCards = () => {
                           <div
                             onClick={() =>
                               helpMsg(
-                                "Total Accounts Receivables for the time range being viewed"
+                                "Total Accounts Receivables for the time range being viewed."
                               )
                             }
                           >
@@ -947,7 +947,7 @@ const BigCards = () => {
                             <div
                               onClick={() =>
                                 helpMsg(
-                                  "Total Total AR Ratio for the time range being viewed"
+                                  "Total Total AR Ratio for the time range being viewed."
                                 )
                               }
                             >
@@ -997,7 +997,7 @@ const BigCards = () => {
                             <div
                               onClick={() =>
                                 helpMsg(
-                                  "Total AR(Current) for the time range being viewed"
+                                  "Total AR(Current) for the time range being viewed."
                                 )
                               }
                             >
@@ -1072,7 +1072,7 @@ const BigCards = () => {
                             <div
                               onClick={() =>
                                 helpMsg(
-                                  "Total Total AR for the time range being viewed"
+                                  "Total Total AR for the time range being viewed."
                                 )
                               }
                             >
@@ -1154,7 +1154,7 @@ const BigCards = () => {
                           <div
                             onClick={() =>
                               helpMsg(
-                                "Total Revenue Lost for the time range being viewed"
+                                "Total Revenue Lost for the time range being viewed."
                               )
                             }
                           >

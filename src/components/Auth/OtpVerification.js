@@ -216,10 +216,11 @@ const OtpVerification = () => {
                     renderInput={(inputProps) => (
                       <input
                         {...inputProps}
-                        type="tel"
+                        type="text"
                         inputMode="numeric"
+                        pattern="[0-9]*"
                         autoComplete="one-time-code"
-                        autoFocus={inputProps.index === 0} // <-- Fixed here!
+                        autoFocus={inputProps.index === 0}
                         onFocus={(e) => e.target.select()}
                         style={{
                           ...inputProps.style,

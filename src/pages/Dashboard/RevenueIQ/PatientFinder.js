@@ -21,6 +21,7 @@ import {
 import { Loader } from "../../../UI/Loader/Loader";
 import SearchPatientOverview from "../../../components/PatientOverviews/SearchPatientOverview";
 import { DatePicker } from "antd";
+import { fetchAddTag } from "../../../redux/tagSlice/AddTagSlice";
 
 const Status = [
   { value: "Active", title: "Active" },
@@ -38,7 +39,7 @@ const PatientFinder = () => {
   const [selectedate, setSelectedDate] = useState(null);
   const gridRef = useRef();
   const dispatch = useDispatch();
-  const { inputFields, inputFieldsValue, setPatientInputFields } =
+  const { inputFields, inputFieldsValue, setPatientInputFields, clinicId } =
     useContext(Context);
   const { PatientFinder, isLoadingPatientFinder } = useSelector(
     (state) => state.PatientFinderData
@@ -48,7 +49,8 @@ const PatientFinder = () => {
   const [rowData, setRowData] = useState([]);
   const [searchPatientOverviewModal, setSearchPatientOverviewModal] =
     useState(false);
-
+  const { addTagData } = useSelector((state) => state.addTagSlices);
+  // console.log("addTagData", addTagData);
   const [data, setData] = useState({
     status: "",
     lastVisit: new Date(),
@@ -56,8 +58,17 @@ const PatientFinder = () => {
     employer: "",
     gender: "",
     age: 0,
+    tags: "",
   });
 
+  useEffect(() => {
+    dispatch(
+      fetchAddTag({
+        clinicId,
+        Inactive: false,
+      })
+    );
+  }, []);
   // console.log("PatientFinder", PatientFinder);
   useEffect(() => {
     // console.log("call api redux *************");
@@ -105,6 +116,21 @@ const PatientFinder = () => {
             onClick={() => showModalPlan(params?.data?.id)}
           >
             {params.value}
+          </p>
+        );
+      },
+    },
+    {
+      headerName: "Birth Date",
+      field: "birthdate",
+      width: 180,
+      minWidth: 130,
+      cellRenderer: function (params) {
+        return (
+          <p className=" ">
+            {params.value === null
+              ? "...."
+              : moment(params.value).format("MM-DD-YYYY ")}
           </p>
         );
       },
@@ -175,10 +201,9 @@ const PatientFinder = () => {
 
   const onBtnExport = useCallback(() => {
     const params = {
-      fileName: `${inputFieldsValue} Patient Finder.csv`, // Set your custom file name here
+      fileName: `${inputFieldsValue} Patient Finder.csv`,
     };
     gridRef.current.api.exportDataAsCsv(params);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const LastVisitCalender = ({ value, onSelect, onClose }) => {
@@ -218,7 +243,6 @@ const PatientFinder = () => {
             <Form.Select
               className=""
               style={{ fontSize: "medium" }}
-              //  defaultValue={FollowUpCampData?.isActive}
               onChange={(e) => handleInputChange("status", e.target.value)}
             >
               <option
@@ -318,6 +342,29 @@ const PatientFinder = () => {
               value={data.age}
               onChange={(e) => handleInputChange("age", e.target.value)}
             />
+          </Col>
+          <Col lg={4} md={4} sm={6}>
+            <Form.Label>
+              <strong className="mb-0 text_color">Tags</strong>{" "}
+            </Form.Label>
+            <Form.Select
+              className=""
+              style={{ fontSize: "medium" }}
+              onChange={(e) => handleInputChange("tags", e.target.value)}
+            >
+              <option
+                className="selectOptions"
+                style={{ color: "black" }}
+                value=""
+              >
+                Select Tag
+              </option>
+              {addTagData?.map((option, id) => (
+                <option key={id} value={option.tagName}>
+                  {option.tagName}
+                </option>
+              ))}
+            </Form.Select>
           </Col>
         </Row>
         <div className="mt-2">
