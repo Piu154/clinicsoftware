@@ -123,7 +123,7 @@ const PatientFinder = () => {
       },
     },
     {
-      headerName: "Birth Date",
+      headerName: "Date of Birth",
       field: "birthdate",
       width: 180,
       minWidth: 130,
