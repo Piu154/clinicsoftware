@@ -219,6 +219,8 @@ const OtpVerification = () => {
                         type="tel"
                         inputMode="numeric"
                         autoComplete="one-time-code"
+                        autoFocus={index === 0}
+                        onFocus={(e) => e.target.select()}
                         style={{
                           ...props.style,
                           outline: "none",

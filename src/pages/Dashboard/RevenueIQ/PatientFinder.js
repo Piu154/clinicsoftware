@@ -321,7 +321,6 @@ const PatientFinder = () => {
           </Col>
         </Row>
         <div className="mt-2">
-          {isLoadingPatientFinder && <Loader paramsHeight={50} />}
           <div className="d-flex justify-content-end mr-3  gap-3">
             <div className="d-flex justify-content-end ">
               <Button onClick={() => handleSubmit()} className="mt-2">
@@ -340,6 +339,7 @@ const PatientFinder = () => {
               )}
             </div>
           </div>
+          {isLoadingPatientFinder && <Loader paramsHeight={50} />}
           {rowData.length === 0 ? null : (
             <Grid
               // onGridReady={onGridReady}
