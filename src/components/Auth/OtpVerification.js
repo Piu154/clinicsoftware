@@ -51,11 +51,6 @@ const OtpVerification = () => {
 
     return () => window.removeEventListener("resize", handleResize);
   }, []);
-  // const storeTime = () => {
-  //   let expTime = new Date();
-  //   expTime.setTime(expTime.getTime() + 10080  60  1000);
-  //   localStorage.setItem('expTime', expTime);
-  // };
 
   const otpContainerRef = useRef(null);
 
@@ -214,13 +209,16 @@ const OtpVerification = () => {
                       boxShadow: "none",
                     }}
                     value={otp}
-                    shouldAutoFocus={!isMobile} // Avoid unreliable autofocus on mobile
+                    shouldAutoFocus={true}
                     onChange={handleOtpChange}
                     numInputs={6}
                     renderSeparator={<span>-</span>}
                     renderInput={(props) => (
                       <input
                         {...props}
+                        type="tel"
+                        inputMode="numeric"
+                        autoComplete="one-time-code"
                         style={{
                           ...props.style,
                           outline: "none",

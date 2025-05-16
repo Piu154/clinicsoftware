@@ -322,16 +322,23 @@ const PatientFinder = () => {
         </Row>
         <div className="mt-2">
           {isLoadingPatientFinder && <Loader paramsHeight={50} />}
-          <div className="d-flex justify-content-end mr-3 mt-2">
-            {rowData && rowData.length > 0 && (
-              <Button
-                onClick={onBtnExport}
-                className="d-flex exportBtn align-items-center mt-2"
-              >
-                Export
-                <FaFileDownload className="mx-1" />
+          <div className="d-flex justify-content-end mr-3  gap-3">
+            <div className="d-flex justify-content-end ">
+              <Button onClick={() => handleSubmit()} className="mt-2">
+                Search
               </Button>
-            )}
+            </div>
+            <div>
+              {rowData && rowData.length > 0 && (
+                <Button
+                  onClick={onBtnExport}
+                  className="d-flex exportBtn align-items-center mt-2"
+                >
+                  Export
+                  <FaFileDownload className="mx-1" />
+                </Button>
+              )}
+            </div>
           </div>
           {rowData.length === 0 ? null : (
             <Grid
@@ -344,9 +351,6 @@ const PatientFinder = () => {
               setRowData={setRowData}
             />
           )}
-        </div>
-        <div className="d-flex justify-content-end mt-3">
-          <Button onClick={() => handleSubmit()}>Search</Button>
         </div>
       </Card>
       <SearchPatientOverview
