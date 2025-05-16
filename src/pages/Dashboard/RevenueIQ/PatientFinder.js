@@ -84,13 +84,15 @@ const PatientFinder = () => {
   };
 
   const handleSubmit = () => {
+    console.log("data", data);
     const finalValues = {
       inputFields: inputFields,
-      status: data.status,
-      insurance: data.insurance,
-      lastVisit: moment(data.lastVisit).format("MM-DD-YYYY"),
-      gender: data.gender,
-      age: data.age,
+      status: data?.status,
+      insurance: data?.insurance,
+      lastVisit: moment(data?.lastVisit).format("MM-DD-YYYY"),
+      gender: data?.gender,
+      age: data?.age,
+      tags: data?.tags,
     };
 
     dispatch(fetchPatientFinder(finalValues));
@@ -280,6 +282,20 @@ const PatientFinder = () => {
               >
                 Select Insurance
               </option>
+              <option
+                // className="selectOptions"
+                // style={{ color: "black" }}
+                value=""
+              >
+                No Insurance
+              </option>
+              <option
+                className="selectOptions"
+                style={{ color: "black" }}
+                value=""
+              >
+                Select All
+              </option>
               {insuranceList?.map((option, id) => (
                 <option key={id} value={option.carrierNum}>
                   {option.carrierName}
@@ -331,7 +347,7 @@ const PatientFinder = () => {
               ))}
             </Form.Select>
           </Col>
-          <Col lg={4} md={4} sm={6}>
+          <Col lg={4} md={4} sm={6} style={{ marginTop: "12px" }}>
             <Form.Label className="px-1 w-100 d-flex justify-content-between">
               <h6 className="mb-0 ">Age </h6>
               <h6 className="mb-0 ">{data.age}</h6>
