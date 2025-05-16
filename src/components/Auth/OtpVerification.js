@@ -213,16 +213,16 @@ const OtpVerification = () => {
                     onChange={handleOtpChange}
                     numInputs={6}
                     renderSeparator={<span>-</span>}
-                    renderInput={(props) => (
+                    renderInput={(inputProps) => (
                       <input
-                        {...props}
+                        {...inputProps}
                         type="tel"
                         inputMode="numeric"
                         autoComplete="one-time-code"
-                        autoFocus={index === 0}
+                        autoFocus={inputProps.index === 0} // <-- Fixed here!
                         onFocus={(e) => e.target.select()}
                         style={{
-                          ...props.style,
+                          ...inputProps.style,
                           outline: "none",
                         }}
                       />
