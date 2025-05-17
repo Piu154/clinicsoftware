@@ -40,7 +40,7 @@ const PatientFinderHelpModal = ({ show, onClose }) => {
           <br />
           <strong>Inactive Patients</strong> – No recent activity or follow-ups.
         </p>
-        <hr style={{ border: '0', borderTop: '1px solid #ddd', margin: '15px 0' }} />
+       
         <h6>2. Insurance</h6>
         <p>
           Filter patients based on their insurance provider:
