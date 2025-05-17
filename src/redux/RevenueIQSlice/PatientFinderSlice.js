@@ -12,10 +12,10 @@ const initialState = {
 export const fetchPatientFinder = createAsyncThunk(
   "PatientFinder/PatientFinderList",
   async (params, { rejectWithValue }) => {
-    console.log("params", params);
+    // console.log("params", params);
     try {
       const { data } = await axiosInstance.get(
-        `/api/Revenue/patient-finder?clinicid=${params.inputFields}&status=${params.status}&insId=${params.insurance}&lastvisit=${params.lastVisit}&Gender=${params.gender}&Age=${params.age}&tag=${params.tags}`
+        `/api/Revenue/patient-finder?clinicid=${params.inputFields}&status=${params.status}&insId=${params.insurance}&lastvisit=${params.lastVisit}&Gender=${params.gender}&Age=${params.age}&tag=${params.tags}&insuranc=${params.insurenceName}`
       );
       return data;
     } catch (error) {

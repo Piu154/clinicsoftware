@@ -22,6 +22,8 @@ import { Loader } from "../../../UI/Loader/Loader";
 import SearchPatientOverview from "../../../components/PatientOverviews/SearchPatientOverview";
 import { DatePicker } from "antd";
 import { fetchAddTag } from "../../../redux/tagSlice/AddTagSlice";
+import { MdHelp } from "react-icons/md";
+import PatientFinderHelpModal from "./PatientFilnderHelpModal ";
 
 const Status = [
   { value: "Active", title: "Active" },
@@ -36,6 +38,7 @@ const selectGender = [
 ];
 
 const PatientFinder = () => {
+  const [showHelpModal, setShowHelpModal] = useState(false);
   const [selectedate, setSelectedDate] = useState(null);
   const gridRef = useRef();
   const dispatch = useDispatch();
@@ -53,12 +56,13 @@ const PatientFinder = () => {
   // console.log("addTagData", addTagData);
   const [data, setData] = useState({
     status: "",
-    lastVisit: new Date(),
+    lastVisit: "",
     insurance: "",
     employer: "",
     gender: "",
     age: 0,
     tags: "",
+    insurenceName:""
   });
 
   useEffect(() => {
@@ -84,16 +88,21 @@ const PatientFinder = () => {
   };
 
   const handleSubmit = () => {
-    console.log("data", data);
+ 
+
     const finalValues = {
-      inputFields: inputFields,
-      status: data?.status,
-      insurance: data?.insurance,
-      lastVisit: moment(data?.lastVisit).format("MM-DD-YYYY"),
-      gender: data?.gender,
-      age: data?.age,
-      tags: data?.tags,
+      inputFields,
+      status: data?.status || "",
+      insurance: data?.insurance ?? 0, // this is insid (id ya 0)
+      lastVisit: data?.lastVisit ? moment(data?.lastVisit).format("MM-DD-YYYY") : "",
+      gender: data?.gender || "",
+      age: data?.age || 0,
+      tags: data?.tags || "",
+      insurenceName: data?.insurenceName || "" // this is name
     };
+    
+    
+
 
     dispatch(fetchPatientFinder(finalValues));
   };
@@ -223,7 +232,7 @@ const PatientFinder = () => {
               onSelect(date);
               onClose();
             }}
-            value={value || new Date()}
+            value={value === null ? undefined : value}
           />
         </Modal.Body>
       </Modal>
@@ -237,6 +246,20 @@ const PatientFinder = () => {
   return (
     <>
       <Card className="mt-3 p-3">
+        <div
+          style={{
+            position: "absolute",
+            top: "0px",
+            right: "12px",
+            cursor: "pointer",
+            
+            fontSize: "25px",
+          }}
+          onClick={() => setShowHelpModal(true)}
+          title="Help"
+        >
+          <MdHelp />
+        </div>
         <Row>
           <Col lg={4} md={4} sm={6}>
             <Form.Label>
@@ -271,37 +294,45 @@ const PatientFinder = () => {
               <strong className="mb-0 text_color">Insurance</strong>{" "}
             </Form.Label>
             <Form.Select
-              className=""
-              style={{ fontSize: "medium" }}
-              onChange={(e) => handleInputChange("insurance", e.target.value)}
-            >
-              <option
-                className="selectOptions"
-                style={{ color: "black" }}
-                value=""
-              >
-                Select Insurance
-              </option>
-              <option
-                // className="selectOptions"
-                // style={{ color: "black" }}
-                value=""
-              >
-                No Insurance
-              </option>
-              <option
-                className="selectOptions"
-                style={{ color: "black" }}
-                value=""
-              >
-                Select All
-              </option>
-              {insuranceList?.map((option, id) => (
-                <option key={id} value={option.carrierNum}>
-                  {option.carrierName}
-                </option>
-              ))}
-            </Form.Select>
+  style={{ fontSize: "medium" }}
+  onChange={(e) => {
+    let insurance = 0; // This is your 'insid'
+    let insurenceName = "";
+
+    const value = e.target.value;
+
+    if (value === "NO_INSURANCE") {
+      insurance = 0;
+      insurenceName = "NoInsurance";
+    } else if (value === "SELECT_ALL") {
+      insurance = 0;
+      insurenceName = "SelectAll";
+    } else {
+      insurance = Number(value); 
+      const selectedInsurance = insuranceList.find(
+        (option) => option.carrierNum.toString() === value
+      );
+      insurenceName = selectedInsurance?.carrierName || "";
+    }
+
+    handleInputChange("insurance", insurance); // this is insid
+    handleInputChange("insurenceName", insurenceName); // this is name
+  }}
+>
+  <option className="selectOptions" style={{ color: "black" }} value="">
+    Select Insurance
+  </option>
+  <option value="NO_INSURANCE">No Insurance</option>
+  <option value="SELECT_ALL">Select All</option>
+  {insuranceList?.map((option, id) => (
+    <option key={id} value={option.carrierNum}>
+      {option.carrierName}
+    </option>
+  ))}
+</Form.Select>
+
+
+
           </Col>
 
           <Col lg={4} md={4} sm={6}>
@@ -419,6 +450,10 @@ const PatientFinder = () => {
       <SearchPatientOverview
         searchPatientOverviewModal={searchPatientOverviewModal}
         setSearchPatientOverviewModal={setSearchPatientOverviewModal}
+      />
+       <PatientFinderHelpModal
+        show={showHelpModal}
+        onClose={() => setShowHelpModal(false)}
       />
     </>
   );
