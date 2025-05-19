@@ -62,7 +62,7 @@ const PatientFinder = () => {
     gender: "",
     age: 0,
     tags: "",
-    insurenceName:""
+    insurenceName: "",
   });
 
   useEffect(() => {
@@ -88,21 +88,18 @@ const PatientFinder = () => {
   };
 
   const handleSubmit = () => {
- 
-
     const finalValues = {
       inputFields,
-      status: data?.status || "",
-      insurance: data?.insurance ?? 0, // this is insid (id ya 0)
-      lastVisit: data?.lastVisit ? moment(data?.lastVisit).format("MM-DD-YYYY") : "",
+      status: data?.status || "Active",
+      insurance: data?.insurance ?? 0,
+      lastVisit: data?.lastVisit
+        ? moment(data?.lastVisit).format("MM-DD-YYYY")
+        : "",
       gender: data?.gender || "",
       age: data?.age || 0,
       tags: data?.tags || "",
-      insurenceName: data?.insurenceName || "" // this is name
+      insurenceName: data?.insurenceName || "",
     };
-    
-    
-
 
     dispatch(fetchPatientFinder(finalValues));
   };
@@ -252,7 +249,7 @@ const PatientFinder = () => {
             top: "0px",
             right: "12px",
             cursor: "pointer",
-            
+
             fontSize: "25px",
           }}
           onClick={() => setShowHelpModal(true)}
@@ -270,13 +267,6 @@ const PatientFinder = () => {
               style={{ fontSize: "medium" }}
               onChange={(e) => handleInputChange("status", e.target.value)}
             >
-              <option
-                className="selectOptions"
-                style={{ color: "black" }}
-                value=""
-              >
-                Select Status
-              </option>
               {Status?.map((x, id) => (
                 <option
                   className="selectOptions"
@@ -294,45 +284,46 @@ const PatientFinder = () => {
               <strong className="mb-0 text_color">Insurance</strong>{" "}
             </Form.Label>
             <Form.Select
-  style={{ fontSize: "medium" }}
-  onChange={(e) => {
-    let insurance = 0; // This is your 'insid'
-    let insurenceName = "";
+              style={{ fontSize: "medium" }}
+              onChange={(e) => {
+                let insurance = 0; // This is your 'insid'
+                let insurenceName = "";
 
-    const value = e.target.value;
+                const value = e.target.value;
 
-    if (value === "NO_INSURANCE") {
-      insurance = 0;
-      insurenceName = "NoInsurance";
-    } else if (value === "SELECT_ALL") {
-      insurance = 0;
-      insurenceName = "SelectAll";
-    } else {
-      insurance = Number(value); 
-      const selectedInsurance = insuranceList.find(
-        (option) => option.carrierNum.toString() === value
-      );
-      insurenceName = selectedInsurance?.carrierName || "";
-    }
+                if (value === "NO_INSURANCE") {
+                  insurance = 0;
+                  insurenceName = "NoInsurance";
+                } else if (value === "SELECT_ALL") {
+                  insurance = 0;
+                  insurenceName = "SelectAll";
+                } else {
+                  insurance = Number(value);
+                  const selectedInsurance = insuranceList.find(
+                    (option) => option.carrierNum.toString() === value
+                  );
+                  insurenceName = selectedInsurance?.carrierName || "";
+                }
 
-    handleInputChange("insurance", insurance); // this is insid
-    handleInputChange("insurenceName", insurenceName); // this is name
-  }}
->
-  <option className="selectOptions" style={{ color: "black" }} value="">
-    Select Insurance
-  </option>
-  <option value="NO_INSURANCE">No Insurance</option>
-  <option value="SELECT_ALL">Select All</option>
-  {insuranceList?.map((option, id) => (
-    <option key={id} value={option.carrierNum}>
-      {option.carrierName}
-    </option>
-  ))}
-</Form.Select>
-
-
-
+                handleInputChange("insurance", insurance); // this is insid
+                handleInputChange("insurenceName", insurenceName); // this is name
+              }}
+            >
+              <option
+                className="selectOptions"
+                style={{ color: "black" }}
+                value=""
+              >
+                Select Insurance
+              </option>
+              <option value="NO_INSURANCE">No Insurance</option>
+              <option value="SELECT_ALL">Select All</option>
+              {insuranceList?.map((option, id) => (
+                <option key={id} value={option.carrierNum}>
+                  {option.carrierName}
+                </option>
+              ))}
+            </Form.Select>
           </Col>
 
           <Col lg={4} md={4} sm={6}>
@@ -451,7 +442,7 @@ const PatientFinder = () => {
         searchPatientOverviewModal={searchPatientOverviewModal}
         setSearchPatientOverviewModal={setSearchPatientOverviewModal}
       />
-       <PatientFinderHelpModal
+      <PatientFinderHelpModal
         show={showHelpModal}
         onClose={() => setShowHelpModal(false)}
       />

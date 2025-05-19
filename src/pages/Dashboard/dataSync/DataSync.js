@@ -1,4 +1,4 @@
-  import React, {
+import React, {
   useCallback,
   useContext,
   useEffect,
@@ -45,10 +45,10 @@ const DataSync = () => {
   const dispatch = useDispatch();
   const [groupBy, setGroupBy] = useState("DataSync");
 
-  const { clinicId, startDate, endDate } = useContext(Context);
+  const { clinicId, startDate, endDate, inputFields } = useContext(Context);
   const { clinics } = useSelector((state) => state.clinics);
   const { dataSyncCronJobData } = useSelector((state) => state.dataSyncSlices);
-  const [selectedClinic, setSelectedClinic] = useState(clinicId);
+  const [selectedClinic, setSelectedClinic] = useState(inputFields);
   const [isChecking, setIsChecking] = useState(false);
   const handleUserTap = () => setShowPrompt(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -71,6 +71,7 @@ const DataSync = () => {
     })) || []),
   ];
   const handleChange = (value) => {
+    console.log("value", value);
     setSelectedClinic(value);
   };
 

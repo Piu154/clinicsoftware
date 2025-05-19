@@ -22,7 +22,7 @@ const AppCentralisedDataStore = ({ children }) => {
   const [inputFieldsValue, setInputFieldsValue] = useState("");
   const [clinicId, setClinicId] = useState(66);
   const [userId, setUserId] = useState(null);
-  const [inputFields, setInputFields] = useState(0);
+  const [inputFields, setInputFields] = useState(66);
   const [groupByDate, setGroupByDate] = useState(false);
   const [groupByClinic, setGroupByClinic] = useState(false);
   const [isNewPatientActive, setIsNewPatientActive] = useState(false);
