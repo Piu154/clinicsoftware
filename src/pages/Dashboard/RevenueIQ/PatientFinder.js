@@ -429,7 +429,7 @@ const PatientFinder = () => {
             <Grid
               // onGridReady={onGridReady}
               columnDefs={columnDefs}
-              rowData={rowData}
+              rowData={Array.isArray(rowData) ? rowData : []}
               gridRef={gridRef}
               defaultColDef={defaultColDef}
               isLoading={isLoadingPatientFinder}
