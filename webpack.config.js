@@ -1,13 +1,14 @@
 const path = require("path");
 const { InjectManifest } = require("workbox-webpack-plugin");
-
 const HtmlWebpackPlugin = require("html-webpack-plugin");
 const { CleanWebpackPlugin } = require("clean-webpack-plugin");
 const webpack = require("webpack");
 
+const isProd = process.env.NODE_ENV === "production";
+
 module.exports = {
   cache: false,
-  mode: "development",
+  mode: isProd ? "production" : "development",
   target: "web",
   entry: { main: ["./src/index.js"] },
   output: {
@@ -30,6 +31,7 @@ module.exports = {
     open: true,
     hot: true,
   },
+
   module: {
     rules: [
       {
@@ -64,9 +66,11 @@ module.exports = {
       },
     ],
   },
+
   resolve: {
     extensions: [".js", ".jsx"],
   },
+
   optimization: {
     splitChunks: {
       chunks: "all",
@@ -74,6 +78,7 @@ module.exports = {
       minSize: 0,
     },
   },
+
   plugins: [
     new webpack.HotModuleReplacementPlugin(),
     new CleanWebpackPlugin(),
@@ -82,9 +87,16 @@ module.exports = {
       inject: true,
       preload: ["vendors", "main"],
     }),
-    new InjectManifest({
-      swSrc: "./src/sw.js", // your custom service worker
-      swDest: "service-worker.js",
-    }),
+
+    // InjectManifest plugin only in production mode
+    ...(isProd
+      ? [
+          new InjectManifest({
+            swSrc: "./src/sw.js",
+            swDest: "service-worker.js",
+            maximumFileSizeToCacheInBytes: 50 * 1024 * 1024, // 50 MB
+          }),
+        ]
+      : []),
   ],
 };
