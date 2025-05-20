@@ -34,7 +34,8 @@ const selectGender = [
   { value: "", title: "Choose " },
   { value: "Male", title: "Male" },
   { value: "Female", title: "Female" },
-  { value: "Others", title: "Others" },
+  { value: "Other", title: "Other" },
+  { value: "Unknown", title: "Unknown" },
 ];
 
 const PatientFinder = () => {

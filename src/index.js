@@ -24,29 +24,5 @@ root.render(
     </AppCentralisedDataStore>
   </Provider>
 );
-if (serverUrl === "production" && "serviceWorker" in navigator) {
-  navigator.serviceWorker
-    .register("/service-worker.js")
-    .then((registration) => {
-      console.log("Service Worker registered:", registration);
-
-      registration.onupdatefound = () => {
-        const newWorker = registration.installing;
-        newWorker.onstatechange = () => {
-          if (
-            newWorker.state === "installed" &&
-            navigator.serviceWorker.controller
-          ) {
-            // New content is available; refresh the page automatically:
-            console.log("New content available, refreshing...");
-            window.location.reload();
-          }
-        };
-      };
-    })
-    .catch((error) => {
-      console.error("Service Worker registration failed:", error);
-    });
-}
 
 reportWebVitals();
