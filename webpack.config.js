@@ -4,8 +4,9 @@ const { CleanWebpackPlugin } = require("clean-webpack-plugin");
 
 module.exports = {
   cache: false,
-  mode: "development", // Change to "production" for production builds
-  entry: "./src/index.js", // Main entry file
+  mode: "development",
+  target: "web",
+  entry: { main: ["./src/index.js"] },
   output: {
     path: path.resolve(__dirname, "dist"),
     filename: `bundle.[contenthash].${Date.now()}.js`,
@@ -22,14 +23,14 @@ module.exports = {
       disableDotRule: true,
       rewrites: [{ from: /.*/, to: "/index.html" }],
     },
-    port: 3000, // Change if needed
-    open: true, // Opens browser automatically
-    hot: true, // Enables Hot Module Replacement
+    port: 3000,
+    open: true,
+    hot: true,
   },
   module: {
     rules: [
       {
-        test: /\.(js|jsx)$/, // Handle JavaScript & JSX files
+        test: /\.(js|jsx)$/,
         exclude: /node_modules/,
         use: {
           loader: "babel-loader",
@@ -43,19 +44,19 @@ module.exports = {
         use: ["style-loader", "css-loader", "sass-loader"],
       },
       {
-        test: /\.css$/, // Handle CSS files
+        test: /\.css$/,
         use: ["style-loader", "css-loader"],
       },
       {
         test: /\.svg$/,
-        type: "asset/resource", // Webpack will copy the file and return the path
-      },
-      {
-        test: /\.(png|jpg|jpeg|gif|svg)$/, // Handle images
         type: "asset/resource",
       },
       {
-        test: /\.(woff|woff2|eot|ttf|otf)$/, // Handle fonts
+        test: /\.(png|jpg|jpeg|gif|svg)$/,
+        type: "asset/resource",
+      },
+      {
+        test: /\.(woff|woff2|eot|ttf|otf)$/,
         type: "asset/resource",
       },
     ],
@@ -71,7 +72,7 @@ module.exports = {
     },
   },
   plugins: [
-    new CleanWebpackPlugin(), // Cleans old build files
+    new CleanWebpackPlugin(),
     new HtmlWebpackPlugin({
       template: "./public/index.html",
       inject: true,
