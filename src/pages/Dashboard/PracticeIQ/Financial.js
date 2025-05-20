@@ -621,7 +621,7 @@ const Financial = () => {
                   </Row>
                   <Row className="border-bottom py-2">
                     <Col xs={6} style={{ textAlign: "right" }}>
-                      Financed Collectionss
+                      Financed Collections
                     </Col>
                     <Col xs={6} className="d-flex align-items-center">
                       XXX

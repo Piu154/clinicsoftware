@@ -1,2 +1,5 @@
 {
+    "liveServer.settings.useWebExt": true,
+    "liveServer.settings.AdvanceCustomBrowserCmdLine": "",
+    "liveServer.settings.ChromeDebuggingAttachment": false
 }
