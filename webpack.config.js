@@ -1,4 +1,6 @@
 const path = require("path");
+const { InjectManifest } = require("workbox-webpack-plugin");
+
 const HtmlWebpackPlugin = require("html-webpack-plugin");
 const { CleanWebpackPlugin } = require("clean-webpack-plugin");
 const webpack = require("webpack");
@@ -79,6 +81,10 @@ module.exports = {
       template: "./public/index.html",
       inject: true,
       preload: ["vendors", "main"],
+    }),
+    new InjectManifest({
+      swSrc: "./src/sw.js", // your custom service worker
+      swDest: "service-worker.js",
     }),
   ],
 };

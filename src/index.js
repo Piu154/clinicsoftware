@@ -11,6 +11,7 @@ import store from "./store/store";
 // import 'antd/dist/antd.min.css';
 import "react-loading-skeleton/dist/skeleton.css";
 import AppCentralisedDataStore from "./components/common/AppCentralisedDataStore";
+import { serverUrl } from "./config";
 const root = ReactDOM.createRoot(document.getElementById("root"));
 let persistor = persistStore(store);
 
@@ -23,5 +24,7 @@ root.render(
     </AppCentralisedDataStore>
   </Provider>
 );
-
+if (serverUrl === "production") {
+  registerServiceWorker();
+}
 reportWebVitals();

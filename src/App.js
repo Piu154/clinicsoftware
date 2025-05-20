@@ -18,10 +18,6 @@ function App() {
   useEffect(() => {
     const user = getUser();
 
-    // const timestamp = user?.exp;
-    // const date = new Date(timestamp * 1000); // Multiply by 1000 to convert to milliseconds
-    // console.log(date.toLocaleString());
-
     const checkExpTimeAndLogOut = () => {
       if (user?.exp) {
         const currentTime = Math.floor(Date.now() / 1000);
