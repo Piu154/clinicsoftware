@@ -30,6 +30,174 @@ const PtAcceptance = ({ showPtAccept, setShowPtAccept }) => {
     setMsg(e);
     setIsModalOpen(true);
   };
+  const ptAcceptHelpText = (
+    <>
+      <h5>PtAccept Report – Help Guide</h5>
+
+      <p>
+        This report provides a detailed view of patient-level treatment plan
+        acceptance. It focuses on patients who have had a comprehensive exam
+        (D0150) completed and evaluates how much of the planned treatment has
+        been accepted and completed, offering both individual and overall clinic
+        performance metrics.
+      </p>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Plan</strong>
+        <br />
+        <div style={{ marginTop: "4px" }}>
+          <strong>Definition:</strong> The total value of all procedures
+          (Completed or Treatment Planned) within the treatment plan.
+        </div>
+      </div>
+
+      <div style={{ marginTop: "12px" }}>
+        <strong>Accepted</strong>
+        <br />
+        <div style={{ marginTop: "4px" }}>
+          <strong>Definition:</strong> The total value of procedures in the plan
+          that were accepted by the patient, indicated by being linked to an
+          appointment.
+        </div>
+      </div>
+
+      <div style={{ marginTop: "12px" }}>
+        <strong>Completed</strong>
+        <br />
+        <div style={{ marginTop: "4px" }}>
+          <strong>Definition:</strong> The value of procedures from the plan
+          that have been fully completed.
+        </div>
+      </div>
+
+      <div style={{ marginTop: "12px" }}>
+        <strong>Scheduled</strong>
+        <br />
+        <div style={{ marginTop: "4px" }}>
+          <strong>Definition:</strong> The value of procedures that are planned
+          and scheduled for a future date (not yet completed).
+        </div>
+      </div>
+
+      <h6 style={{ marginTop: "16px" }}>Aggregate & Performance Metrics</h6>
+      <p>
+        These values represent overall clinic-level performance based on the
+        data returned:
+      </p>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>TotalPlan</strong>
+        <br />
+        <div style={{ marginTop: "4px" }}>
+          <strong>Definition:</strong> Sum of the total treatment value
+          presented across all patients during the date range.
+        </div>
+      </div>
+
+      <div style={{ marginTop: "12px" }}>
+        <strong>TotalAccepted</strong>
+        <br />
+        <div style={{ marginTop: "4px" }}>
+          <strong>Definition:</strong> Sum of accepted treatment value across
+          all patients.
+        </div>
+      </div>
+
+      <div style={{ marginTop: "12px" }}>
+        <strong>AvgPlan</strong>
+        <br />
+        <div style={{ marginTop: "4px" }}>
+          <strong>Definition:</strong> Average treatment plan value per patient.
+        </div>
+      </div>
+
+      <div style={{ marginTop: "12px" }}>
+        <strong>AvgAccepted</strong>
+        <br />
+        <div style={{ marginTop: "4px" }}>
+          <strong>Definition:</strong> Average accepted treatment value per
+          patient.
+        </div>
+      </div>
+
+      <div style={{ marginTop: "12px" }}>
+        <strong>CompExams</strong>
+        <br />
+        <div style={{ marginTop: "4px" }}>
+          <strong>Definition:</strong> Total number of completed comprehensive
+          exams (D0150) during the date range.
+        </div>
+      </div>
+
+      <div style={{ marginTop: "12px" }}>
+        <strong>PtsPresented</strong>
+        <br />
+        <div style={{ marginTop: "4px" }}>
+          <strong>Definition:</strong> Number of patients who were presented
+          with a treatment plan (plan &gt; $0).
+        </div>
+      </div>
+
+      <div style={{ marginTop: "12px" }}>
+        <strong>PtsAccepted</strong>
+        <br />
+        <div style={{ marginTop: "4px" }}>
+          <strong>Definition:</strong> Number of patients who accepted at least
+          some part of their treatment plan (accepted &gt; $0).
+        </div>
+      </div>
+
+      <div style={{ marginTop: "12px" }}>
+        <strong>Diag (%)</strong>
+        <br />
+        <div style={{ marginTop: "4px" }}>
+          <strong>Definition:</strong> Diagnosis Rate – the percentage of
+          patients who were presented with a treatment plan out of all patients
+          with completed exams.
+        </div>
+        <div style={{ marginTop: "4px" }}>
+          <strong>Formula:</strong> <em>(PtsPresented ÷ CompExams) × 100</em>
+        </div>
+      </div>
+
+      <div style={{ marginTop: "12px" }}>
+        <strong>PtAcceptance (%)</strong>
+        <br />
+        <div style={{ marginTop: "4px" }}>
+          <strong>Definition:</strong> Patient Acceptance Rate – the percentage
+          of patients who accepted treatment out of those who were presented
+          with a plan.
+        </div>
+        <div style={{ marginTop: "4px" }}>
+          <strong>Formula:</strong> <em>(PtsAccepted ÷ PtsPresented) × 100</em>
+        </div>
+      </div>
+
+      <div style={{ marginTop: "12px" }}>
+        <strong>TxAcceptance (%)</strong>
+        <br />
+        <div style={{ marginTop: "4px" }}>
+          <strong>Definition:</strong> Treatment Acceptance Rate – total dollar
+          value of accepted treatment compared to the total planned treatment.
+        </div>
+        <div style={{ marginTop: "4px" }}>
+          <strong>Formula:</strong> <em>(TotalAccepted ÷ TotalPlan) × 100</em>
+        </div>
+      </div>
+
+      <div style={{ marginTop: "12px" }}>
+        <strong>PtsUnAccepted</strong>
+        <br />
+        <div style={{ marginTop: "4px" }}>
+          <strong>Definition:</strong> Number of patients who were presented
+          with treatment but did not accept any portion of it.
+        </div>
+        <div style={{ marginTop: "4px" }}>
+          <strong>Formula:</strong> <em>PtsPresented - PtsAccepted</em>
+        </div>
+      </div>
+    </>
+  );
 
   return (
     <>
@@ -123,15 +291,7 @@ const PtAcceptance = ({ showPtAccept, setShowPtAccept }) => {
                 { label: <span>Show Detail Panel</span>, key: "3" },
                 {
                   label: (
-                    <div
-                      onClick={() =>
-                        helpMsg(
-                          "Any patient who has an appointment with 'IsNewPatient' = 1 OR ('IsNewPatient' = 0 and 'TPCode' in ('D0150', 'D0180')) during the selected date range."
-                        )
-                      }
-                    >
-                      Help{" "}
-                    </div>
+                    <div onClick={() => helpMsg(ptAcceptHelpText)}>Help </div>
                   ),
                   key: "4",
                 },

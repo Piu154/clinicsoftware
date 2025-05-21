@@ -40,7 +40,7 @@ const TagFilter = ({
     );
   }, [mergeTag, assignedTags]); // make sure assignedTags is in dependencies
 
-  console.log("tagOptions", tagOptions);
+  // console.log("tagOptions", tagOptions);
 
   const handleSelectChange = (value, data, xxx) => {
     // console.log("first", first);

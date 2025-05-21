@@ -202,3 +202,15 @@ strong:hover .circle-hover {
   opacity: 1; 
 }
 
+.hover-row {
+  &:hover {
+    .three-dots-icon {
+      opacity: 1;
+    }
+  }
+}
+
+.icon-container .three-dots-icon {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
