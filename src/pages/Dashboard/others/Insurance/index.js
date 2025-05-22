@@ -66,7 +66,7 @@ const Insurance = () => {
   const handelEligibility = async (params) => {
     setPatId(params.data.id);
     // setLoading(true)
-    console.log("params", params);
+    // console.log("params", params);
     if (params.data.carrierNum && params.data.carrierName) {
       try {
         const finalValues = {

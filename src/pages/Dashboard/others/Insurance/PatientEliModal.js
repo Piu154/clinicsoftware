@@ -1,11 +1,11 @@
-import React, { useRef, useState } from 'react';
-import { useContext } from 'react';
-import { Button, Modal } from 'react-bootstrap';
-import { Context } from '../../../../components/common/AppCentralisedDataStore';
-import axiosInstance from '../../../../helper/axiosInstance/axiosInstance';
-import RunningLoader from '../../../../UI/Loader/RunningLoader';
-import { toast } from 'react-toastify';
-
+import React, { useRef, useState } from "react";
+import { useContext } from "react";
+import { Button, Modal } from "react-bootstrap";
+import { Context } from "../../../../components/common/AppCentralisedDataStore";
+import axiosInstance from "../../../../helper/axiosInstance/axiosInstance";
+import RunningLoader from "../../../../UI/Loader/RunningLoader";
+import { toast } from "react-toastify";
+import logo from "../../../../assets/img/logo/logo-1.png";
 const PatientEliModal = ({
   patientEliModalOpen,
   setPatientEliModalOpen,
@@ -23,30 +23,30 @@ const PatientEliModal = ({
     try {
       const content = report.current;
       const formData = new FormData();
-      formData.append('Source', content.innerHTML.replace(/\n/g, ''));
-      formData.append('clinicid', inputFields); // Ensure inputFields is correctly defined and accessible
-      formData.append('patientid', patId); // Ensure patId is also correctly defined and accessible
+      formData.append("Source", content.innerHTML.replace(/\n/g, ""));
+      formData.append("clinicid", inputFields); // Ensure inputFields is correctly defined and accessible
+      formData.append("patientid", patId); // Ensure patId is also correctly defined and accessible
 
       const response = await axiosInstance.post(
-        '/api/Insurance/GetEligibilityPdf',
+        "/api/Insurance/GetEligibilityPdf",
         formData
       );
 
       // console.log("Response Data:", response.data);
       if (response.data.status.isSuccess === true) {
         openFile(response.data.data);
-        toast.success('Sent To OPD', {
-          position: 'top-right',
+        toast.success("Sent To OPD", {
+          position: "top-right",
         });
       } else {
-        toast.error('Failed to send to OPD', {
-          position: 'top-right',
+        toast.error("Failed to send to OPD", {
+          position: "top-right",
         });
       }
     } catch (error) {
-      console.error('API Call Failed:', error);
-      toast.error('An Error Occured', {
-        position: 'top-right',
+      console.error("API Call Failed:", error);
+      toast.error("An Error Occured", {
+        position: "top-right",
       });
     } finally {
       setSendLoading(false);
@@ -75,29 +75,29 @@ const PatientEliModal = ({
     for (let i = 0; i < len; i++) {
       bytes[i] = binaryString.charCodeAt(i);
     }
-    return new Blob([bytes], { type: 'application/pdf' });
+    return new Blob([bytes], { type: "application/pdf" });
   };
 
   return (
     <Modal
-      size='xl'
+      size="xl"
       show={patientEliModalOpen}
       onHide={() => {
         setCheckEligibility({});
         setPatientEliModalOpen(false);
       }}
-      className=''
+      className=""
       centered
-      aria-labelledby='contained-modal-title-vcenter'
+      aria-labelledby="contained-modal-title-vcenter"
     >
-      <Modal.Body style={{ padding: '1rem 1rem' }}>
-        <div className='checkEli' ref={report}>
-          <div className='logo_container'>
-            <img src='/assets/img/logo/logo-1.png' alt='logo' width='300px' />
+      <Modal.Body style={{ padding: "1rem 1rem" }}>
+        <div className="checkEli" ref={report}>
+          <div className="logo_container">
+            <img src={logo} alt="logo" width="300px" />
           </div>
-          <form className='patient-data'>
-            <div className='rows'>
-              <div className='head head_row'>
+          <form className="patient-data">
+            <div className="rows">
+              <div className="head head_row">
                 <h3>Patient Information</h3>
                 <hr />
                 <p>
@@ -137,7 +137,7 @@ const PatientEliModal = ({
                   {checkEligibility?.response?.patient.address.zipCode}
                 </p>
               </div>
-              <div className='head head_row'>
+              <div className="head head_row">
                 <h3>Subscriber Information</h3>
                 <hr />
                 <p>
@@ -158,8 +158,8 @@ const PatientEliModal = ({
                 </p>
               </div>
             </div>
-            <div className='rows'>
-              <div className='head head_row'>
+            <div className="rows">
+              <div className="head head_row">
                 <h3>Payer Information</h3>
                 <hr />
                 <p>
@@ -171,11 +171,11 @@ const PatientEliModal = ({
                   {checkEligibility?.response?.payer.id}
                 </p>
               </div>
-              <div className='head head_row'>
+              <div className="head head_row">
                 <h3>Plan Information</h3>
                 <hr />
                 <p>
-                  <strong>Group Number&nbsp; :</strong> &nbsp;{' '}
+                  <strong>Group Number&nbsp; :</strong> &nbsp;{" "}
                   {checkEligibility?.response?.subscriber.plan.groupNumber}
                 </p>
                 <p>
@@ -183,18 +183,18 @@ const PatientEliModal = ({
                   {checkEligibility?.response?.subscriber.plan.groupName}
                 </p>
                 <p>
-                  <strong>Subscriber ID&nbsp; :</strong> &nbsp;{' '}
+                  <strong>Subscriber ID&nbsp; :</strong> &nbsp;{" "}
                   {checkEligibility?.response?.subscriber.plan.subscriberId}
                 </p>
                 <p>
-                  <strong>Coverage Indicator&nbsp; :</strong> &nbsp;{' '}
+                  <strong>Coverage Indicator&nbsp; :</strong> &nbsp;{" "}
                   {
                     checkEligibility?.response?.subscriber.plan
                       .coverageIndicator
                   }
                 </p>
                 <p>
-                  <strong>Effective Date From&nbsp; :</strong> &nbsp;{' '}
+                  <strong>Effective Date From&nbsp; :</strong> &nbsp;{" "}
                   {
                     checkEligibility?.response?.subscriber.plan
                       .effectiveDateFrom
@@ -203,13 +203,13 @@ const PatientEliModal = ({
               </div>
             </div>
             <br />
-            <div className='head'>
+            <div className="head">
               <h3>Coinsurance Information</h3>
               <hr />
             </div>
             {/* {checkEligibility?.response?.coInsurance} */}
 
-            <table style={{ width: '100%' }}>
+            <table style={{ width: "100%" }}>
               <thead>
                 <tr>
                   <th>Service Type</th>
@@ -241,13 +241,13 @@ const PatientEliModal = ({
             </table>
             <br />
             <br />
-            <div className='head'>
+            <div className="head">
               <h3>Active Coverage Information</h3>
               <hr />
             </div>
             {/* {checkEligibility?.response?.activeCoverage} */}
 
-            <table style={{ width: '100%' }}>
+            <table style={{ width: "100%" }}>
               <thead>
                 <tr>
                   <th>Service Type</th>
@@ -271,13 +271,13 @@ const PatientEliModal = ({
             </table>
             <br />
             <br />
-            <div className='head'>
+            <div className="head">
               <h3>Not Covered Information</h3>
               <hr />
             </div>
             {/* {checkEligibility?.response?.notCovered} */}
 
-            <table style={{ width: '100%' }}>
+            <table style={{ width: "100%" }}>
               <thead>
                 <tr>
                   <th>Service Type</th>
@@ -301,13 +301,13 @@ const PatientEliModal = ({
             </table>
             <br />
             <br />
-            <div className='head'>
+            <div className="head">
               <h3>Deductible Information</h3>
               <hr />
             </div>
             {/* {checkEligibility?.response?.deductible} */}
 
-            <table style={{ width: '100%' }}>
+            <table style={{ width: "100%" }}>
               <thead>
                 <tr>
                   <th>Service Type</th>
@@ -337,13 +337,13 @@ const PatientEliModal = ({
             </table>
             <br />
             <br />
-            <div className='head'>
+            <div className="head">
               <h3>Limitation and Maximum Information</h3>
               <hr />
             </div>
             {/* {checkEligibility?.response?.limitationAndMaximum} */}
 
-            <table style={{ width: '100%' }}>
+            <table style={{ width: "100%" }}>
               <thead>
                 <tr>
                   <th>Service Type</th>
@@ -374,12 +374,12 @@ const PatientEliModal = ({
           </form>
         </div>
       </Modal.Body>
-      <Modal.Footer style={{ padding: '0.75rem 1rem' }}>
+      <Modal.Footer style={{ padding: "0.75rem 1rem" }}>
         {/* <Button onClick={printDocument}>Download as PDF</Button> */}
         <Button onClick={() => sendToOPD()}>
           {sendLoading ? (
             <>
-              Sending <RunningLoader fontSize={'1rem'} width={'1.35rem'} />
+              Sending <RunningLoader fontSize={"1rem"} width={"1.35rem"} />
             </>
           ) : (
             <> Send to OPD</>
