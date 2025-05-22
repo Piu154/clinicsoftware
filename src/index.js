@@ -12,9 +12,11 @@ import store from "./store/store";
 import "react-loading-skeleton/dist/skeleton.css";
 import AppCentralisedDataStore from "./components/common/AppCentralisedDataStore";
 import { serverUrl } from "./config";
+import { setupGlobalErrorHandlers } from "./utils/setupGlobalErrorHandlers";
+
 const root = ReactDOM.createRoot(document.getElementById("root"));
 let persistor = persistStore(store);
-
+setupGlobalErrorHandlers();
 root.render(
   <Provider store={store}>
     <AppCentralisedDataStore>
