@@ -66,12 +66,12 @@ const Insurance = () => {
   const handelEligibility = async (params) => {
     setPatId(params.data.id);
     // setLoading(true)
-    // console.log('inputFields', inputFields, params)
+    console.log("params", params);
     if (params.data.carrierNum && params.data.carrierName) {
       try {
         const finalValues = {
           clinicid: inputFields,
-          patientid: params.data.id,
+          patientid: params.data.patientid,
           carrierNum: params.data.carrierNum,
           carrierName: params.data.carrierName,
         };
