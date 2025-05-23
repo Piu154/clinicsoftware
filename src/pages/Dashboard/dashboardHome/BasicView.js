@@ -39,92 +39,62 @@ const BasicView = () => {
   // console.log("practiceIQBasiconSchedule", practiceIQBasiconSchedule);
   const appmtsDollarsAddedHelpText = (
     <>
-      <h5>Appmts Dollars Added – Help Guide</h5>
+      <h5>Appointments Dollars Added – Help Guide</h5>
 
       <strong>Description:</strong>
-      {""}
-      <br />
       <div style={{ marginTop: "8px" }}>
-        {" "}
-        This section reports the total dollar value of appointments that were
-        added (i.e., created) to the schedule within a specified date range. It
-        includes all appointments created during this period, regardless of
-        whether the appointment date is the same day or a future date. Only
-        appointments with a status of 'Scheduled' are considered.
+        This section reports the total dollar value of appointments that were{" "}
+        <em>added</em> (i.e., created) to the schedule within a specified date
+        range. It includes all appointments created during this period,
+        regardless of whether the appointment date is the same day or a future
+        date. Only appointments with a status of <strong>'Scheduled'</strong>{" "}
+        are considered.
       </div>
 
       <div style={{ marginTop: "8px" }}>
-        <strong>Logic and Calculation:</strong>
+        <strong>Calculation:</strong>
       </div>
-      <div style={{ marginTop: "8px" }}>
-        <b>The calculation is performed in two key steps:</b>
-      </div>
-      <ol>
+      <ul style={{ marginTop: "8px", marginLeft: "16px" }}>
         <li>
-          <strong>Identify Valid Appointments:</strong>
-          <br />
-          <div style={{ marginTop: "8px" }}>
-            <b>Appointments are selected based on the following criteria:</b>
-          </div>
-
-          <div style={{ marginTop: "8px" }}>
-            <ul>
-              <li>
-                Created within the specified start and end dates (
-                <em>CreatedOn</em>).
-              </li>
-              <br />
-              <li>Belong to the selected clinic.</li>
-              <br />
-              <li>Have a status marked as 'Scheduled'.</li>
-            </ul>
-          </div>
+          Appointments are filtered by creation date (<code>InsertedOn</code>)
+          that falls between the selected <code>(StartDate)</code> and{" "}
+          <code>(EndDate)</code>, and must have a status of
+          <strong> 'Scheduled'</strong>.
         </li>
-        <div style={{ marginTop: "8px" }}>
-          <li>
-            <strong>Aggregate Procedure Fees:</strong>
-            <div style={{ marginTop: "8px" }}>
-              <br />
-              <ul>
-                <li>
-                  {" "}
-                  All procedures associated with the filtered appointments are
-                  identified. For each appointment, the procedure fees (ProcFee)
-                  are summed. If an appointment has multiple procedures, their
-                  respective fees are aggregated.
-                </li>
-                <br />
+      </ul>
 
-                <li>
-                  {" "}
-                  The final output is a single total amount representing the
-                  dollar value of procedures linked to appointments created
-                  during the given time period.
-                </li>
-              </ul>
-            </div>
-          </li>
-        </div>
-      </ol>
+      <div style={{ marginTop: "8px" }}>
+        <strong>Aggregate Procedure Fees:</strong>
+      </div>
+      <ul style={{ marginTop: "8px" }}>
+        <li>
+          All procedures associated with the filtered appointments are
+          identified.
+        </li>
+        <li>
+          The <em>ProcFee</em> values for each procedure are summed.
+        </li>
+        <li>
+          If an appointment includes multiple procedures, their fees are
+          aggregated.
+        </li>
+      </ul>
 
-      <p>
+      <div style={{ marginTop: "8px" }}>
         <strong>Example:</strong>
-      </p>
-
-      <p>
-        Appointment A: $100.
+      </div>
+      <div style={{ marginLeft: "16px" }}>
+        If the following appointments were created during the selected range:
         <br />
-        Appointment B: $150.
+        Appointment A: $100
         <br />
-        Appointment C: $200.
-      </p>
-
-      <p>
-        <strong>Total Appmts Added = $100 + $150 + $200 = $450.</strong>
+        Appointment B: $150
         <br />
-        This reflects the value of newly created appointments during the defined
-        timeframe.
-      </p>
+        Appointment C: $200
+        <br />
+        <br />
+        <strong>Total Appmts Added = $100 + $150 + $200 = $450</strong>
+      </div>
     </>
   );
 
@@ -133,179 +103,100 @@ const BasicView = () => {
       <h5>On Schedule – Help Guide</h5>
 
       <strong>Description:</strong>
-      {""}
-      <br />
       <div style={{ marginTop: "8px" }}>
         This section displays the total dollar value of appointments that are
         scheduled to occur within a specified date range. It includes all
-        appointments whose appointment dates fall within the selected timeframe.
-        Only appointments with a status of 'Scheduled' or 'Completed' are
-        included in this calculation.
+        appointments whose appointment dates fall within the selected range.
+        Only appointments with a status of <em>'Scheduled'</em> or{" "}
+        <em>'Completed'</em> are included in this calculation.
       </div>
 
       <div style={{ marginTop: "8px" }}>
-        <strong>Logic and Calculation:</strong>
+        <strong>Calculation:</strong>
       </div>
       <div style={{ marginTop: "8px" }}>
-        <b>The calculation is performed in two key steps:</b>
-      </div>
-      <ol>
-        <li>
-          <strong>Identify Valid Appointments:</strong> <br />
-          <div style={{ marginTop: "8px" }}>
-            {" "}
-            <b>Appointments are filtered based on the following criteria:</b>
-          </div>
-          <div style={{ marginTop: "8px" }}>
-            <ul>
-              <li>
-                The appointment date (not creation date) falls within the
-                specified start and end dates.
-              </li>
-              <br />
-              <li> The appointment belongs to the selected clinic.</li>
-              <br />
-              <li>Status is either 'Scheduled' or 'Completed'.</li>
-              <br />
-            </ul>
-          </div>
-          <ul>
-            <li>
-              For each valid appointment, all associated procedures are
-              retrieved. The procedure fees (ProcFee) linked to each appointment
-              are then summed. If multiple procedures are tied to an
-              appointment, their fees are aggregated accordingly.
-            </li>
-            <br />
-
-            <li>
-              {" "}
-              The result is a single total dollar amount representing the value
-              of procedures scheduled to take place during the specified date
-              range.
-            </li>
-          </ul>
-        </li>
-        <div style={{ marginTop: "8px" }}>
-          {" "}
+        <ul style={{ marginLeft: "16px" }}>
           <li>
-            <strong>Aggregate Procedure Fees:</strong>
-            <div style={{ marginTop: "8px" }}>
-              <ul>
-                <li>Find all procedures for the filtered appointments.</li>
-                <br />
-                <li>
-                  Sum the <em>ProcFee</em> of each procedure.
-                </li>
-              </ul>
-            </div>
+            For each valid appointment, all associated procedures are retrieved.
           </li>
-        </div>
-      </ol>
+          <li>
+            The procedure fees (<em>ProcFee</em>) linked to each appointment are
+            summed.
+          </li>
+          <li>
+            If multiple procedures are tied to an appointment, their fees are
+            aggregated.
+          </li>
+        </ul>
+      </div>
 
-      <p>
+      <div style={{ marginTop: "8px" }}>
         <strong>Example:</strong>
-      </p>
-      <p>
+      </div>
+      <div style={{ marginTop: "8px" }}>
+        <strong>
+          If the following appointments are scheduled within the selected range:
+        </strong>
+      </div>
+      <div style={{ marginLeft: "16px" }}>
         Appointment A: $100.
         <br />
         Appointment B: $150.
         <br />
         Appointment C: $200.
-      </p>
-
+      </div>
       <p>
-        <strong>Total On Schedule = $100 + $150 + $200 = $450.</strong>
-        <br />
-        This value reflects the production scheduled to occur within the given
-        timeframe.
+        <strong>Total On Schedule = $100 + $150 + $200 = $450</strong>
       </p>
     </>
   );
 
-  const appmtsAddedHelpText = (
+  const appointmentsAddedHelpText = (
     <>
-      <h5>Appmts Added – Help Guide</h5>
+      <h5>Appointments Added – Help Guide</h5>
 
       <strong>Description:</strong>
-      <br />
       <div style={{ marginTop: "8px" }}>
         This section calculates the total number of appointments that were added
         to the schedule during a specific date range. These are appointments
-        that were both created and scheduled (for the same day or in the future)
-        within the selected period.
+        that were <em>created</em> within the selected period.
       </div>
 
       <div style={{ marginTop: "8px" }}>
-        <strong>Logic and Calculation:</strong>
+        <strong>Calculation:</strong>
       </div>
-      <div style={{ marginTop: "8px" }}>
-        <b>The query performs the following steps:</b>
-      </div>
-      <ol>
+      <ul style={{ marginTop: "8px", marginLeft: "16px" }}>
         <li>
-          <strong>Filter Appointments by Creation Date:</strong>
-          <br />
-
-          <div style={{ marginTop: "8px" }}>
-            <ul>
-              <li>
-                Select appointments whose InsertedOn (creation date) falls
-                between the specified "StartDate" and "EndDate".
-              </li>
-            </ul>
-          </div>
+          Appointments are filtered where the <em>InsertedOn</em> date (i.e.,
+          the creation date) falls between the specified{" "}
+          <code>(StartDate)</code> and <code>(EndDate)</code>.
         </li>
+      </ul>
 
-        <li style={{ marginTop: "8px" }}>
-          <strong>Ensure Future or Same-Day Scheduling:</strong>
-          <div style={{ marginTop: "8px" }}>
-            <ul>
-              <li>
-                Only include appointments where the scheduled appointment date (
-                <em>StartTime</em>) is on or after the creation date (
-                <em>CreatedOn</em>).
-              </li>
-              <br />
-              <li>
-                This ensures the report reflects appointments genuinely added
-                during the timeframe, not backdated ones.
-              </li>
-            </ul>
-          </div>
-        </li>
-      </ol>
-
-      <p>
+      <div style={{ marginTop: "8px" }}>
         <strong>Final Result:</strong>
-      </p>
-      <p>
+      </div>
+      <div style={{ marginLeft: "16px" }}>
         The output is a count of how many such appointments were added during
         the specified time range.
-      </p>
+      </div>
 
-      <p>
+      <div style={{ marginTop: "8px" }}>
         <strong>Example:</strong>
-      </p>
-      <p>If during the selected range:</p>
-      <p>
-        5 appointments were created for future dates
+      </div>
+      <div style={{ marginLeft: "16px" }}>
+        If during the selected range, 5 appointments were created:
         <br />
-        3 were created and scheduled on the same day
-        <br />2 were backdated (excluded)
-      </p>
-
-      <p>
-        <strong>Appointments Added = 5 + 3 = 8</strong>
-      </p>
+        <strong>Appointments Added = 5</strong>
+      </div>
     </>
   );
+
   const newPatientsAddedHelpText = (
     <>
       <h5>New Patients Added – Help Guide</h5>
 
       <strong>Description:</strong>
-      <br />
       <div style={{ marginTop: "8px" }}>
         This section displays the number of new patients who had their first
         appointments created during a specified date range. It helps identify
@@ -314,49 +205,40 @@ const BasicView = () => {
       </div>
 
       <div style={{ marginTop: "8px" }}>
-        <strong>Logic and Calculation:</strong>
+        <strong>Calculation:</strong>
       </div>
-      <div style={{ marginTop: "8px" }}>
-        <b>The calculation involves the following step:</b>
-      </div>
-
-      <ol>
+      <ul style={{ marginTop: "8px" }}>
         <li>
-          <strong>Filter by Appointment Creation Date:</strong>
-          <br />
-
-          <div style={{ marginTop: "8px" }}>
-            <ul>
-              <li>
-                Considers only those appointments that were created (CreatedOn)
-                with NewPatients within the selected date range.
-              </li>
-            </ul>
-          </div>
+          Considers only those appointments that were created (
+          <code>InsertedOn</code>) during the selected date range.
         </li>
-      </ol>
+        <li>
+          Filters to include only appointments flagged as{" "}
+          <strong>New Patients</strong>.
+        </li>
+      </ul>
 
-      <p>
+      <div style={{ marginTop: "8px" }}>
         <strong>Final Output:</strong>
-      </p>
-      <p>
+      </div>
+      <div style={{ marginLeft: "16px" }}>
         The result is a count of unique new patients whose first appointments
         were scheduled during the specified timeframe.
-      </p>
+      </div>
 
-      <p>
+      <div style={{ marginTop: "8px" }}>
         <strong>Example:</strong>
-      </p>
-      <p>
+      </div>
+      <div style={{ marginLeft: "16px" }}>
         If between May 1 and May 10:
         <br />
-        6 new patient appointments were created
-        <br />4 existing patients also had appointments created
-      </p>
-
-      <p>
+        - 6 new patient appointments were created
+        <br />
+        - 4 existing patients also had appointments created
+        <br />
+        <br />
         <strong>New Patients Added = 6</strong>
-      </p>
+      </div>
     </>
   );
 
@@ -445,7 +327,11 @@ const BasicView = () => {
                           { label: <span>Show Detail Panel</span>, key: "3" },
                           {
                             label: (
-                              <div onClick={() => helpMsg(appmtsAddedHelpText)}>
+                              <div
+                                onClick={() =>
+                                  helpMsg(appointmentsAddedHelpText)
+                                }
+                              >
                                 Help{" "}
                               </div>
                             ),

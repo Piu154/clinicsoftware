@@ -48,7 +48,6 @@ const BigCards = () => {
       <h5>Production (Gross) – Help Guide</h5>
 
       <strong>Description:</strong>
-      <br />
       <div style={{ marginTop: "8px" }}>
         This section calculates the total revenue generated from all completed
         dental procedures performed during the selected time range. It
@@ -57,66 +56,38 @@ const BigCards = () => {
       </div>
 
       <div style={{ marginTop: "8px" }}>
-        <strong>Logic and Calculation:</strong>
+        <strong>Calculation:</strong>
       </div>
+      <ul style={{ marginTop: "8px", marginLeft: "16px" }}>
+        <li>
+          Filters all procedure records where <strong>ProcStatus = 'C'</strong>{" "}
+          (Completed).
+        </li>
+        <li>
+          Includes only procedures whose <strong>ProcDate</strong> falls within
+          the selected date range.
+        </li>
+        <li>
+          Sums the <code>ProcFee</code> values of these completed procedures.
+        </li>
+      </ul>
+
       <div style={{ marginTop: "8px" }}>
-        <ol>
-          <li>
-            <strong>Filter Procedure Records:</strong>
-            <br />
-            <div style={{ marginTop: "8px" }}>
-              <b>
-                The system filters all procedure records (Procedurelog) where:
-              </b>
-            </div>
-            <div style={{ marginTop: "8px" }}>
-              <ul>
-                <li>
-                  The procedure status (<em>ProcStatus</em>) is marked as
-                  <strong> 'C'</strong> (Completed).
-                </li>
-                <br />
-                <li>
-                  The procedure date (<em>ProcDate</em>) falls within the
-                  selected time range.
-                </li>
-                <li>
-                  The total production amount is then derived by summing up the
-                  ProcFee values of these completed procedures.
-                </li>
-              </ul>
-            </div>
-          </li>
-        </ol>
-      </div>
-
-      <p>
-        <strong>Purpose:</strong>
-      </p>
-      <p>
-        This metric provides a clear understanding of the gross revenue
-        generated from clinical services, offering insight into the practice’s
-        productivity and financial performance.
-      </p>
-
-      <p>
         <strong>Example Calculation:</strong>
-      </p>
-      <p>
+      </div>
+      <div style={{ marginLeft: "16px" }}>
         If three completed procedures within the selected time range have fees
         of:
         <br />
-        $100, $200, and $150
-      </p>
-
-      <p>
+        - $100
+        <br />
+        - $200
+        <br />
+        - $150
+        <br />
+        <br />
         <strong>Production (Gross) = $100 + $200 + $150 = $450</strong>
-      </p>
-
-      <p>
-        This allows the practice to evaluate income flow, set financial goals,
-        and optimize operational planning.
-      </p>
+      </div>
     </>
   );
   const txAcceptHelpText = (
@@ -439,94 +410,38 @@ const BigCards = () => {
     <>
       <h5>NP Seen (New Patient Seen) – Help Guide</h5>
 
-      <p>
-        This section identifies patients who completed a dental procedure for
-        the first time on the selected date. These patients may have had
-        previous appointments, but those appointments were either broken,
-        missed, or did not result in a completed procedure.
-      </p>
-
-      <h6 style={{ marginTop: "16px" }}>Logic and Calculation</h6>
-      <p>The computation is done in two main phases:</p>
-
-      <div style={{ marginTop: "12px" }}>
-        <strong>1 – Identify First-Time Treatment Patients</strong>
-
-        <div style={{ marginTop: "8px" }}>
-          <u>Appointments & Procedures Filter:</u>
-          <ul style={{ marginTop: "4px", paddingLeft: "20px" }}>
-            <li>Only includes appointments on the selected date</li>
-            <li>
-              Excludes appointments with status <strong>'Broken'</strong>
-            </li>
-            <li>
-              Considers only completed procedures with{" "}
-              <strong>ProcStatus = 'C'</strong> on the same date as the
-              appointment
-            </li>
-          </ul>
-        </div>
-
-        <div style={{ marginTop: "8px" }}>
-          <u>First-Time Visit Validation:</u>
-          <ul style={{ marginTop: "4px", paddingLeft: "20px" }}>
-            <li>
-              Uses <strong>NOT EXISTS</strong> to ensure the patient has no
-              prior completed procedures (<strong>ProcStatus = 'C'</strong>)
-              before the selected date
-            </li>
-            <li>
-              Filters out procedures with codes <strong>D9986</strong> or{" "}
-              <strong>D9987</strong> (Missed Appointments)
-            </li>
-          </ul>
-        </div>
+      <strong>Description:</strong>
+      <div style={{ marginTop: "8px" }}>
+        This section shows patients who had their first completed dental
+        procedure on the selected date. These patients might have visited the
+        clinic before, but those earlier appointments were missed, broken, or
+        did not result in any completed treatment.
       </div>
 
-      <div style={{ marginTop: "12px" }}>
-        <strong>2 – Aggregate Procedure Details</strong>
-
-        <div style={{ marginTop: "8px" }}>
-          <u>Aggregate Info:</u>
-          <ul style={{ marginTop: "4px", paddingLeft: "20px" }}>
-            <li>
-              Sums up the total value of completed procedures (
-              <strong>ProcFee</strong>)
-            </li>
-            <li>
-              Concatenates the list of procedure codes and provider
-              abbreviations
-            </li>
-            <li>
-              Returns patient details including contact information and address
-            </li>
-          </ul>
-        </div>
+      <div style={{ marginTop: "8px" }}>
+        <strong>Calculation Steps:</strong>
       </div>
+      <ol style={{ marginTop: "8px", marginLeft: "16px" }}>
+        <li>
+          Find patients who completed a dental procedure for the first time on
+          the selected date.
+        </li>
+        <li>
+          Ensure they have no history of completed procedures before this date.
+        </li>
+        <li>Add up the total procedure fees for each qualifying patient.</li>
+      </ol>
 
-      <h6 style={{ marginTop: "16px" }}>Result Output</h6>
-      <ul style={{ paddingLeft: "20px" }}>
+      <div style={{ marginTop: "8px" }}>
+        <strong>Final Output:</strong>
+      </div>
+      <ul style={{ marginTop: "8px" }}>
+        <li>Completed their first dental procedure on the selected date.</li>
+        <li>Have no prior completed procedures in their patient history.</li>
         <li>
-          Patients who had their{" "}
-          <strong>first completed dental treatment</strong> during the selected
-          date
-        </li>
-        <li>
-          Patients who had <strong>no prior completed procedure history</strong>{" "}
-          at the clinic
-        </li>
-        <li>
-          Patients who may have had previous appointments, but{" "}
-          <strong>none resulted in completed treatments</strong>
+          May have had earlier appointments, but none with completed procedures.
         </li>
       </ul>
-
-      <h6 style={{ marginTop: "16px" }}>Purpose</h6>
-      <p>
-        This section helps clinics track how many new patients were actually{" "}
-        <strong>Seen</strong> (not just scheduled). It supports assessment of
-        clinic outreach, patient conversion, and onboarding effectiveness.
-      </p>
     </>
   );
   const collectionsHelpText = (
