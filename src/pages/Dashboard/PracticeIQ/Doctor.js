@@ -504,8 +504,8 @@ const Doctor = () => {
   return (
     <>
       <Container className="dashboard_section mt-2">
-        <div className="d-flex flex-column flex-md-row justify-content-between mb-2">
-          <div className="filter_dashboard_left_side d-flex align-items-center mb-2 mb-md-0">
+        <div className="d-flex flex-column flex-md-row justify-content-between mb-2 ">
+          <div className="filter_dashboard_left_side d-flex align-items-center mb-2 mb-sm-0 doctorDashboard">
             <FilterDashboard />
           </div>
           <div className="filter_dashboard_right_side d-flex align-items-center">

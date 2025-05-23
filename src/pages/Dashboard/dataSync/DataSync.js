@@ -462,7 +462,7 @@ const DataSync = () => {
 
                   <div className="d-flex flex-sm-row gap-2 zzzzzzzzz">
                     <Button
-                      className="ne_btn ne_btn_primary responsive-check-btn"
+                      className="ne_btn ne_btn_primary responsive-check-btn responsive-btn-dataSync"
                       onClick={handleStatusCheck}
                       disabled={isChecking}
                     >
@@ -473,35 +473,12 @@ const DataSync = () => {
                       <Button
                         onClick={handleDownloadClick}
                         disabled={isLoading}
+                        className="responsive-btn-dataSync"
                       >
                         {isLoading ? "Downloading..." : "Download Logs"}
                       </Button>
 
                       <div style={{ position: "absolute", top: 40, left: 0 }}>
-                        {/* <DatePicker
-                          ref={datePickerRef}
-                          open={showCalendar}
-                          value={selectedDate}
-                          style={{
-                            width: 0,
-                            height: 0,
-                            opacity: 0,
-                            position: "absolute",
-                          }}
-                          onOpenChange={(open) => {
-                            setShowCalendar(open);
-                            if (!open) {
-                              setTimeout(
-                                () => datePickerRef.current?.blur(),
-                                0
-                              );
-                            }
-                          }}
-                          onChange={handleDateChange}
-                          disabledDate={(current) =>
-                            current && current.isAfter(moment(), "day")
-                          }
-                        /> */}
                         <DatePicker
                           ref={datePickerRef}
                           open={showCalendar}
@@ -568,7 +545,7 @@ const DataSync = () => {
                       sheet="ReportSheet"
                       currentTableRef={tableRef.current}
                     >
-                      <Button className="export-btn">
+                      <Button className="export-btn responsive-btn-dataSync">
                         Export <FaFileDownload className="mx-1" />
                       </Button>
                     </DownloadTableExcel>

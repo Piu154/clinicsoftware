@@ -1,4 +1,10 @@
-import React, { useState, useRef, useEffect, useCallback, useContext } from "react";
+import React, {
+  useState,
+  useRef,
+  useEffect,
+  useCallback,
+  useContext,
+} from "react";
 import { Button, Form } from "react-bootstrap";
 import UsersModel from "../../../components/common/UsersModel";
 import { AgGridReact } from "ag-grid-react";
@@ -109,7 +115,11 @@ const Users = () => {
               <AiOutlineAudit
                 className="mx-2"
                 onClick={() => AuditTrailView(params)}
-                style={{ fontSize: "1.4rem", cursor: "pointer", color: "#00CBE6" }}
+                style={{
+                  fontSize: "1.4rem",
+                  cursor: "pointer",
+                  color: "#00CBE6",
+                }}
               />
             </Tooltip>
           )}
@@ -136,7 +146,11 @@ const Users = () => {
       filterParams: { defaultOption: "startsWith" },
       minWidth: 140,
       cellRenderer: (params) => (
-        <span className={params.value === "Active" ? "status_complete" : "status_broken"}>
+        <span
+          className={
+            params.value === "Active" ? "status_complete" : "status_broken"
+          }
+        >
           {params.value}
         </span>
       ),
@@ -165,7 +179,10 @@ const Users = () => {
     <div>
       <div className="d-flex justify-content-between align-items-center mt-2">
         {pageVisibility.accessCreate && (
-          <Button onClick={() => setShow(true)} className="d-flex align-items-center">
+          <Button
+            onClick={() => setShow(true)}
+            className="d-flex align-items-center"
+          >
             <HiOutlineUserAdd className="mr-1" />
             <span> Add User</span>
           </Button>
@@ -189,7 +206,10 @@ const Users = () => {
             </Form.Group>
 
             {rowData.length > 0 && (
-              <Button onClick={onBtnExport} className="d-flex exportBtn align-items-center">
+              <Button
+                onClick={onBtnExport}
+                className="d-flex exportBtn align-items-center"
+              >
                 Export <FaFileDownload className="mx-1" />
               </Button>
             )}
@@ -199,16 +219,36 @@ const Users = () => {
 
       <div className="p-3 shadow-lg bg-light rounded mt-3">
         {isLoading ? (
-          <Skeleton count={15} style={{ height: "2rem" }} baseColor="#f7f7f7" highlightColor="#D4D4D8" width="100%" />
+          <Skeleton
+            count={15}
+            style={{ height: "2rem" }}
+            baseColor="#f7f7f7"
+            highlightColor="#D4D4D8"
+            width="100%"
+          />
         ) : (
-          <div className="ag-theme-alpine" style={{ height: "90vh", width: "100%" }}>
-            <AgGridReact ref={gridRef} rowData={rowData} columnDefs={columnDefs} defaultColDef={defaultColDef} pagination />
+          <div
+            className="ag-theme-alpine"
+            style={{ height: "90vh", width: "100%" }}
+          >
+            <AgGridReact
+              ref={gridRef}
+              rowData={rowData}
+              columnDefs={columnDefs}
+              defaultColDef={defaultColDef}
+              pagination
+            />
           </div>
         )}
       </div>
 
       <UsersModel show={show} setShow={setShow} />
-      <EditUser showEdit={showEdit} setShowEdit={setShowEdit} modifyId={modifyId} title={title} />
+      <EditUser
+        showEdit={showEdit}
+        setShowEdit={setShowEdit}
+        modifyId={modifyId}
+        title={title}
+      />
     </div>
   );
 };

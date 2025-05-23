@@ -526,6 +526,7 @@
 @media (max-width: 576px) {
   .xxxxxxxxxx {
     grid-template-columns: 1fr; /* Single column layout */
+    margin-top: 0px !important;
   }
 }
 
@@ -742,9 +743,7 @@ tbody tr {
 .yyyyyyy{
   gap:1px !important
 }
-.zzzzzzzzz{
-  margin-left: -10px !important;
-}
+
   .custom-dropdown {
     min-width: 160px;
   }
@@ -913,3 +912,59 @@ tbody tr {
   width: 70% !important;
   max-width: 70% !important;
 }
+.custom-add-btn {
+  font-size: 1rem;
+  padding: 0.5rem 1rem;
+
+  @media (max-width: 576px) {
+    font-size: 0.75rem;
+    padding: 0.25rem 0.5rem;
+    width: auto; // Optional: or set fixed width like 80px
+  }
+}
+
+.exportbtnorg {
+  @media (max-width: 576px) {
+    margin-top: -2px !important;
+    font-size: 0.75rem;
+    padding: 0.25rem 0.5rem;
+  }
+}
+.filter_enterPrice_btnContainer {
+  @media (max-width: 576px) {
+    margin-left: 58px !important;
+  
+  }
+}
+.responsive-btn-dataSync {
+  min-width: 100px;
+  font-size: 14px;
+  padding: 6px 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  @media (max-width: 576px) {
+    font-size: 14px;
+    padding: 2px 6px;
+    flex: 1 1 30%; // grow & shrink with some width
+    min-width: 80px;
+  }
+
+  @media (max-width: 340px) {
+    flex: 1 1 100%;
+    font-size: 9px;
+    padding: 1px 5px;
+    min-width: 78px;
+   
+  }
+}
+
+  @media (max-width: 576px) {
+    .zzzzzzzzz {
+      gap: 0.2rem !important; // override Bootstrap gap-2
+      margin-left: -13px !important;
+    }
+  
+   
+  }

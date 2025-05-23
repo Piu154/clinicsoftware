@@ -33,3 +33,25 @@ li {
   padding: 12px 20px;
   border-radius: 0.25rem;
 }
+// styles.scss
+.custom-add-btn {
+  font-size: 1rem !important;
+  padding: 0.5rem 1rem  !important;
+
+  @media (max-width: 576px) {
+    font-size: 0.8rem !important;
+    padding: 0.3rem 0.6rem !important;
+  }
+}
+.phoneButton {
+  margin-top: 1rem; // default
+
+  @media (max-width: 576px) {
+    margin-top: 0 !important;
+  }
+}
+@media (max-width: 576px) {
+  .doctorDashboard {
+    margin-bottom: 0 !important;
+  }
+}

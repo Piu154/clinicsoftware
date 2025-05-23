@@ -460,7 +460,7 @@ const Clinics = () => {
         {rowData && rowData?.length > 0 && (
           <Button
             onClick={onBtnExport}
-            className="d-flex align-items-center exportBtn"
+            className="d-flex align-items-center  phoneButton"
           >
             Export
             <FaFileDownload className="mx-1" />
