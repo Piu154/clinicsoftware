@@ -177,43 +177,38 @@ const Users = () => {
 
   return (
     <div>
-      <div className="d-flex justify-content-between align-items-center mt-2">
+      <div className="d-flex justify-content-between align-items-center">
+        {/* Left section */}
         {pageVisibility.accessCreate && (
           <Button
             onClick={() => setShow(true)}
             className="d-flex align-items-center"
           >
             <HiOutlineUserAdd className="mr-1" />
-            <span> Add User</span>
+            <span>Add User</span>
           </Button>
         )}
 
-        <div className="d-flex justify-content-end align-items-center mt-2">
-          <div className="d-flex align-items-center gap-3">
-            <Form.Group className="d-flex align-items-center filter-item">
-              <Form.Label style={{ marginRight: "10px", marginBottom: "2px" }}>
-                Select Status
-              </Form.Label>
-              <Select
-                value={selectedStatus}
-                style={{ width: "120px", marginRight: "10px" }}
-                onChange={setSelectedStatus}
-                options={statusOptions}
-                placeholder="Select Status"
-                dropdownStyle={{ width: "120px" }}
-                popupMatchSelectWidth={false}
-              />
-            </Form.Group>
+        {/* Right section */}
+        <div className="d-flex align-items-center toolbar-actions">
+          <div className="toolbar-select me-2">
+            <Form.Label className="mb-0 me-1">
+              <span className="d-none d-sm-inline">Select Status</span>
+              <span className="d-inline d-sm-none">Status</span>
+            </Form.Label>
 
-            {rowData.length > 0 && (
-              <Button
-                onClick={onBtnExport}
-                className="d-flex exportBtn align-items-center"
-              >
-                Export <FaFileDownload className="mx-1" />
-              </Button>
-            )}
+            <Select
+              value={selectedStatus}
+              onChange={setSelectedStatus}
+              options={statusOptions}
+              placeholder="Status"
+              className="status-select"
+              popupMatchSelectWidth={false}
+            />
           </div>
+          <Button onClick={onBtnExport} className="exportBtn">
+            Export <FaFileDownload className="mx-1" />
+          </Button>
         </div>
       </div>
 

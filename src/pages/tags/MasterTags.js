@@ -219,17 +219,37 @@ const MasterTags = () => {
 
   return (
     <div>
-      <div className="my-3 d-flex justify-content-between align-items-center">
-        <Button
-          className="ne_btn ne_btn_primary"
-          onClick={() => setNewTagtOpen(true)}
-        >
-          Add Tag
-        </Button>
+      <div className="my-3">
+        {/* First Row on mobile: Add Tag + Export */}
+        <div className="d-flex d-md-none justify-content-between align-items-center mb-3">
+          <Button
+            className="ne_btn ne_btn_primary tag_add_button"
+            onClick={() => setNewTagtOpen(true)}
+          >
+            Add Tag
+          </Button>
 
-        <div className="d-flex align-items-center gap-3">
-          {/* Clinic Selection Dropdown */}
-          <div>
+          {rowData && rowData.length > 0 && (
+            <Button
+              onClick={onBtnExport}
+              className="exportBtn d-flex align-items-center tag_add_export_button"
+            >
+              Export
+              <FaFileDownload className="mx-1" />
+            </Button>
+          )}
+        </div>
+
+        {/* Desktop Row: Add Tag + Select + Export */}
+        <div className="d-none d-md-flex justify-content-between align-items-center mb-3">
+          <Button
+            className="ne_btn ne_btn_primary"
+            onClick={() => setNewTagtOpen(true)}
+          >
+            Add Tag
+          </Button>
+
+          <div className="d-flex align-items-center gap-3">
             <Form.Group>
               <Form.Label style={{ marginRight: "9px" }}>
                 Select Clinic
@@ -245,20 +265,36 @@ const MasterTags = () => {
                 popupMatchSelectWidth={false}
               />
             </Form.Group>
-          </div>
 
-          {/* Fixed space for Export Button */}
-          <div style={{ minWidth: "120px", textAlign: "center" }}>
-            {rowData && rowData.length > 0 && (
-              <Button
-                onClick={onBtnExport}
-                className="d-flex exportBtn align-items-center"
-              >
-                Export
-                <FaFileDownload className="mx-1" />
-              </Button>
-            )}
+            <div style={{ minWidth: "120px", textAlign: "center" }}>
+              {rowData && rowData.length > 0 && (
+                <Button
+                  onClick={onBtnExport}
+                  className="d-flex exportBtn align-items-center"
+                >
+                  Export
+                  <FaFileDownload className="mx-1" />
+                </Button>
+              )}
+            </div>
           </div>
+        </div>
+
+        {/* Select Clinic for mobile only */}
+        <div className="d-md-none mb-3">
+          <Form.Group>
+            <Form.Label>Select Clinic</Form.Label>
+            <Select
+              defaultValue={inputFields}
+              value={selectedClinic}
+              style={{ width: "100%" }}
+              onChange={handleChange}
+              options={options}
+              dropdownClassName="custom-dropdown"
+              dropdownStyle={{ width: "210px" }}
+              popupMatchSelectWidth={false}
+            />
+          </Form.Group>
         </div>
       </div>
 

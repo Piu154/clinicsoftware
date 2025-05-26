@@ -521,9 +521,9 @@ const Doctor = () => {
 
         <div className="mb-2">
           <strong>Basics</strong>
-          <div className="  mt-3 xxxxxxxxxx">
+          <div className="  mt-1 mb-md-3 xxxxxxxxxx">
             <div className="card_doc">
-              <div className="p-3 mb-4   justify-content-center text-center shadow-sm bg-white d-flex border_radius">
+              <div className="p-3 mb-1 mb-md-4 justify-content-center text-center shadow-sm bg-white d-flex border_radius">
                 <div className="w-100">
                   <BsFillCalendar2CheckFill className="clock_icon dash_icon" />
                   <div className="d-flex justify-content-between my-3">
@@ -581,7 +581,7 @@ const Doctor = () => {
               </div>
             </div>
             <div className="card_doc">
-              <div className="p-3 mb-4   justify-content-center text-center shadow-sm bg-white d-flex border_radius">
+              <div className="p-3  mb-1 mb-md-4   justify-content-center text-center shadow-sm bg-white d-flex border_radius">
                 <div className="w-100">
                   <RiMoneyDollarBoxFill className="clock_icon dash_icon" />
                   <div className="d-flex justify-content-between my-3">
@@ -639,7 +639,7 @@ const Doctor = () => {
               </div>
             </div>
             <div className="card_doc">
-              <div className="p-3 mb-4   justify-content-center text-center shadow-sm bg-white d-flex border_radius">
+              <div className="p-3  mb-1 mb-md-4   justify-content-center text-center shadow-sm bg-white d-flex border_radius">
                 <div className="w-100">
                   <MdOutlineAttachMoney className="clock_icon dash_icon" />
                   <div
@@ -713,7 +713,7 @@ const Doctor = () => {
             </div>
 
             <div className="card_doc">
-              <div className="p-3 mb-4   justify-content-center text-center shadow-sm bg-white d-flex border_radius">
+              <div className="p-3  mb-1 mb-md-4   justify-content-center text-center shadow-sm bg-white d-flex border_radius">
                 <div className="w-100">
                   <MdOutlineAttachMoney className="clock_icon dash_icon" />
                   <div
@@ -785,7 +785,7 @@ const Doctor = () => {
               </div>
             </div>
             <div className="card_doc">
-              <div className="p-3 mb-4   justify-content-center text-center shadow-sm bg-white d-flex border_radius">
+              <div className="p-3  mb-1 mb-md-4   justify-content-center text-center shadow-sm bg-white d-flex border_radius">
                 <div className="w-100">
                   <FaHandshake className="clock_icon dash_icon" />
                   <div className="d-flex justify-content-between my-3">
