@@ -251,9 +251,8 @@ const Doctor = () => {
     setSelectedProvider(selection);
   };
   const providerCollectionsAllocatedHelpText = (
-    <>
+    <div style={{ lineHeight: "1.6", fontSize: "14px" }}>
       <h5>Collection (Allocated) – Help Guide</h5>
-
       <p>
         This KPI represents the total amount of collections specifically
         attributed to a provider (doctor) within the selected date range. It
@@ -263,34 +262,29 @@ const Doctor = () => {
 
       <h6 style={{ marginTop: "16px" }}>KPI Calculation Explanation</h6>
       <p>Collections for a provider are calculated by summing:</p>
-      <ul style={{ paddingLeft: "20px" }}>
+      <ul style={{ paddingLeft: "20px", marginBottom: "16px" }}>
         <li>
-          <strong>
-            Patient Payments (<code>SplitAmt</code>):
-          </strong>{" "}
-          Payments made directly by patients and attributed to the provider.
+          <strong>Patient Payments (SplitAmt):</strong> Payments made directly
+          by patients and attributed to the provider.
         </li>
         <li>
-          <strong>
-            Insurance Payments (<code>InsPayAmt</code>):
-          </strong>{" "}
-          Reimbursements received from insurance companies for procedures
-          completed by the provider.
+          <strong>Insurance Payments (InsPayAmt):</strong> Reimbursements
+          received from insurance companies for procedures completed by the
+          provider.
         </li>
       </ul>
 
+      <h6 style={{ marginTop: "16px" }}>Formula</h6>
       <p>
-        <strong>Formula:</strong>
-        <br />
-        Provider Collections = SUM(<code>SplitAmt</code> for Provider) + SUM(
-        <code>InsPayAmt</code> for Provider)
+        <strong>
+          Provider Collections = SUM(SplitAmt for Provider) + SUM(InsPayAmt for
+          Provider)
+        </strong>
       </p>
 
       <h6 style={{ marginTop: "16px" }}>Example</h6>
-      <p>
-        For <strong>Dr. Smith</strong>, during the month of May:
-      </p>
-      <ul style={{ paddingLeft: "20px" }}>
+      <p>For Dr. Smith, during the month of May:</p>
+      <ul style={{ paddingLeft: "20px", marginBottom: "16px" }}>
         <li>Patient Payments = $12,000</li>
         <li>Insurance Payments = $18,000</li>
       </ul>
@@ -304,12 +298,11 @@ const Doctor = () => {
         providers to the clinic. It supports compensation planning, performance
         reviews, and strategic financial management.
       </p>
-    </>
+    </div>
   );
   const collectionsHelpText = (
-    <>
+    <div style={{ lineHeight: "1.6", fontSize: "14px" }}>
       <h5>Collections – Help Guide</h5>
-
       <p>
         This KPI tracks the total amount collected by the dental office within
         the selected date range. It includes all payments received directly from
@@ -320,32 +313,28 @@ const Doctor = () => {
 
       <h6 style={{ marginTop: "16px" }}>KPI Calculation Explanation</h6>
       <p>Collections are calculated by summing:</p>
-      <ul style={{ paddingLeft: "20px" }}>
+      <ul style={{ paddingLeft: "20px", marginBottom: "16px" }}>
         <li>
-          <strong>
-            Patient Payments (<code>SplitAmt</code>):
-          </strong>{" "}
-          Amounts directly collected from patients, typically entered through
-          payment splits.
+          <strong>Patient Payments (SplitAmt):</strong> Amounts directly
+          collected from patients, typically entered through payment splits.
         </li>
         <li>
-          <strong>
-            Insurance Payments (<code>InsPayAmt</code>):
-          </strong>{" "}
-          Amounts reimbursed by insurance companies for claims submitted.
+          <strong>Insurance Payments (InsPayAmt):</strong> Amounts reimbursed by
+          insurance companies for claims submitted.
         </li>
       </ul>
 
+      <h6 style={{ marginTop: "16px" }}>Formula</h6>
       <p>
-        <strong>Formula:</strong>
-        <br />
-        Total Collections = Patient Payments (<code>SplitAmt</code>) + Insurance
-        Payments (<code>InsPayAmt</code>)
+        <strong>
+          Total Collections = Patient Payments (SplitAmt) + Insurance Payments
+          (InsPayAmt)
+        </strong>
       </p>
 
       <h6 style={{ marginTop: "16px" }}>Example</h6>
       <p>During the selected date range:</p>
-      <ul style={{ paddingLeft: "20px" }}>
+      <ul style={{ paddingLeft: "20px", marginBottom: "16px" }}>
         <li>Patient Payments = $30,000</li>
         <li>Insurance Payments = $20,000</li>
       </ul>
@@ -358,35 +347,28 @@ const Doctor = () => {
         This metric helps evaluate the effectiveness of revenue collection
         processes and supports financial planning and cash flow management.
       </p>
-    </>
+    </div>
   );
   const productionGrossHelpText = (
-    <>
+    <div style={{ lineHeight: "1.6", fontSize: "14px" }}>
       <h5>Production (Gross) – Help Guide</h5>
-
       <p>
         This section calculates the total revenue generated from all completed
-        dental procedures performed during the selected time range{" "}
-        <strong>for the selected providers</strong>. It represents the{" "}
-        <strong>gross production value</strong> before applying any deductions
-        such as adjustments, write-offs, or discounts.
+        dental procedures performed during the selected time range for the
+        selected providers. It represents the gross production value before
+        applying any deductions such as adjustments, write-offs, or discounts.
       </p>
 
       <h6 style={{ marginTop: "16px" }}>Logic and Calculation</h6>
-      <p>
-        The system filters all procedure records (<code>Procedurelog</code>)
-        where:
-      </p>
-      <ul style={{ paddingLeft: "20px" }}>
+      <p>The system filters all procedure records (Procedurelog) where:</p>
+      <ul style={{ paddingLeft: "20px", marginBottom: "16px" }}>
         <li>
-          The <strong>ProcStatus</strong> is marked as <code>'C'</code>{" "}
-          (Completed), and the procedure is performed by one of the{" "}
-          <strong>selected providers</strong>.
+          The <strong>ProcStatus</strong> is marked as 'C' (Completed), and the
+          procedure is performed by one of the selected providers.
         </li>
         <li>
-          The <strong>ProcDate</strong> falls within the selected date range{" "}
-          <strong>and</strong> is also associated with one of the selected
-          providers.
+          The <strong>ProcDate</strong> falls within the selected date range and
+          is also associated with one of the selected providers.
         </li>
         <li>
           The total gross production is calculated by summing the{" "}
@@ -396,9 +378,10 @@ const Doctor = () => {
 
       <h6 style={{ marginTop: "16px" }}>Formula</h6>
       <p>
-        <strong>Gross Production = Sum of ProcFee</strong> for all completed
-        procedures (ProcStatus = 'C') by selected providers within the date
-        range.
+        <strong>
+          Gross Production = Sum of ProcFee for all completed procedures
+          (ProcStatus = 'C') by selected providers within the date range.
+        </strong>
       </p>
 
       <h6 style={{ marginTop: "16px" }}>Example Calculation</h6>
@@ -406,44 +389,28 @@ const Doctor = () => {
         If Dr. A and Dr. B completed the following procedures between May 1 and
         May 10:
       </p>
-      <ul style={{ paddingLeft: "20px" }}>
+      <ul style={{ paddingLeft: "20px", marginBottom: "16px" }}>
         <li>Dr. A: $200, $300</li>
         <li>Dr. B: $150</li>
       </ul>
       <p>
         <strong>Production (Gross) = $200 + $300 + $150 = $650</strong>
       </p>
-
-      <h6 style={{ marginTop: "16px" }}>Purpose</h6>
-      <p>
-        This metric helps assess the total clinical output per provider and
-        gives insight into productivity trends across the practice. It's useful
-        for setting benchmarks, evaluating performance, and guiding business
-        decisions.
-      </p>
-    </>
+    </div>
   );
   const adjustedProductionPerProviderHelpText = (
-    <>
+    <div style={{ lineHeight: "1.6", fontSize: "14px" }}>
       <h5>Adjusted Production (Per Provider) – Help Guide</h5>
-
       <p>
-        This KPI measures the <strong>net production</strong> generated by a
-        specific provider within the selected time range. It adjusts gross
-        production by subtracting write-offs and applying financial adjustments,
-        offering a more accurate view of the provider’s actual revenue
-        contribution.
-      </p>
-
-      <p>
-        <strong>Adjusted production</strong> reflects only the portion of
-        production that is collected or expected to be collected, making it
-        useful for tracking true financial performance at the provider level.
+        This KPI measures the net production generated by a specific provider
+        within the selected time range. It adjusts gross production by
+        subtracting write-offs and applying financial adjustments, offering a
+        more accurate view of the provider’s actual revenue contribution.
       </p>
 
       <h6 style={{ marginTop: "16px" }}>KPI Calculation Explanation</h6>
       <p>The calculation combines the following components:</p>
-      <ul style={{ paddingLeft: "20px" }}>
+      <ul style={{ paddingLeft: "20px", marginBottom: "16px" }}>
         <li>
           <strong>Gross Production:</strong> Total procedural value from
           completed work by the provider, based on payments received.
@@ -454,7 +421,7 @@ const Doctor = () => {
         </li>
         <li>
           <strong>Adjustments:</strong> Financial modifications such as:
-          <ul style={{ paddingLeft: "20px" }}>
+          <ul style={{ paddingLeft: "20px", marginTop: "8px" }}>
             <li>
               <strong>Negative Adjustments:</strong> Reductions like discounts
               or refunds.
@@ -477,7 +444,7 @@ const Doctor = () => {
 
       <h6 style={{ marginTop: "16px" }}>Example</h6>
       <p>If for Dr. Lee in a given period:</p>
-      <ul style={{ paddingLeft: "20px" }}>
+      <ul style={{ paddingLeft: "20px", marginBottom: "16px" }}>
         <li>Gross Production = $40,000</li>
         <li>Write-Offs = $3,000</li>
         <li>Negative Adjustments = $1,500</li>
@@ -486,9 +453,9 @@ const Doctor = () => {
       <p>
         Then:
         <br />
-        <strong>Total Adjustment = 3,000 + 1,500 - 500 = $4,000</strong>
+        Total Adjustment = 3,000 + 1,500 - 500 = $4,000
         <br />
-        <strong>Adjusted Production = 40,000 - 4,000 = $36,000</strong>
+        Adjusted Production = 40,000 - 4,000 = $36,000
       </p>
 
       <h6 style={{ marginTop: "16px" }}>Purpose</h6>
@@ -498,7 +465,7 @@ const Doctor = () => {
         production. It supports more accurate compensation, forecasting, and
         performance analysis.
       </p>
-    </>
+    </div>
   );
 
   return (

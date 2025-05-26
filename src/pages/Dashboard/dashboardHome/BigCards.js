@@ -91,320 +91,103 @@ const BigCards = () => {
     </>
   );
   const txAcceptHelpText = (
-    <>
-      <h5>Tx Accept % – Help Guide</h5>
-
+    <div style={{ lineHeight: "1.6", fontSize: "14px" }}>
+      <h5>Tx Plan Accepted %</h5>
       <p>
-        This report provides key performance indicators to help assess your
-        clinic’s treatment planning, acceptance, and completion metrics. Each
-        metric is derived from patient procedures recorded in the system during
-        the selected date range.
+        Percentage of the Total Treatment Plan Accepted by All Patients
+        (Provider)
       </p>
 
-      <div style={{ marginTop: "8px" }}>
-        <strong>Plan (Treatment Planned)</strong>
-        <br />
-        <div style={{ marginTop: "4px" }}>
-          <strong>Definition:</strong> The total value of all procedures that
-          are either Treatment Planned (TP) or Completed (C) for patients during
-          the selected date range.
-        </div>
-        <div style={{ marginTop: "4px" }}>
-          <strong>Purpose:</strong> Represents the total amount of treatment
-          presented to patients, whether accepted or not.
-        </div>
-      </div>
+      <h6 style={{ marginTop: "16px" }}>Overview</h6>
+      <p>
+        The Tx Plan Accepted % tracks the percentage of the dollar amount of
+        treatment plan items that have been accepted (either completed or
+        scheduled) out of the total dollar amount of all treatment plans
+        presented to patients.
+      </p>
 
-      <div style={{ marginTop: "12px" }}>
-        <strong>Accepted</strong>
-        <br />
-        <div style={{ marginTop: "4px" }}>
-          <strong>Definition:</strong> The total value of all Treatment Planned
-          (TP) or Completed (C) procedures that have been linked to an
-          appointment.
-        </div>
-        <div style={{ marginTop: "4px" }}>
-          <strong>Purpose:</strong> Indicates the portion of the presented
-          treatment that was accepted by the patient, demonstrated by scheduling
-          the procedures.
-        </div>
-      </div>
+      <ul style={{ paddingLeft: "20px", marginBottom: "16px" }}>
+        <li>
+          <strong>Accepted Treatment Plan Amount:</strong> The total dollar
+          amount of treatment plan items that have been accepted, whether they
+          have been completed or scheduled.
+        </li>
+        <li>
+          <strong>Total Treatment Plan Amount:</strong> The total dollar amount
+          of all treatment plans presented to patients.
+        </li>
+      </ul>
 
-      <div style={{ marginTop: "12px" }}>
-        <strong>Completed</strong>
-        <br />
-        <div style={{ marginTop: "4px" }}>
-          <strong>Definition:</strong> The total value of procedures marked as
-          Completed (C) that are associated with an appointment within the
-          selected date range.
-        </div>
-        <div style={{ marginTop: "4px" }}>
-          <strong>Purpose:</strong> Measures the actual production—procedures
-          that were completed and contribute directly to clinic revenue.
-        </div>
-      </div>
-
-      <div style={{ marginTop: "12px" }}>
-        <strong>Scheduled</strong>
-        <br />
-        <div style={{ marginTop: "4px" }}>
-          <strong>Definition:</strong> The total value of procedures with a
-          Treatment Planned (TP) status that are already scheduled for a future
-          appointment.
-        </div>
-        <div style={{ marginTop: "4px" }}>
-          <strong>Purpose:</strong> Helps track pending treatments that have
-          been accepted and are awaiting completion.
-        </div>
-      </div>
-
-      <div style={{ marginTop: "12px" }}>
-        <strong>Tx Presented</strong>
-        <br />
-        <div style={{ marginTop: "4px" }}>
-          <strong>Definition:</strong> Placeholder for tracking the total number
-          or value of treatments presented to patients.
-        </div>
-      </div>
-
-      <div style={{ marginTop: "12px" }}>
-        <strong>Tx Accepted</strong>
-        <br />
-        <div style={{ marginTop: "4px" }}>
-          <strong>Definition:</strong> Placeholder for tracking the total number
-          or value of treatments accepted by patients.
-        </div>
-      </div>
-
-      <div style={{ marginTop: "12px" }}>
-        <strong>Tx Acceptance (%)</strong>
-        <br />
-        <div style={{ marginTop: "4px" }}>
-          <strong>Definition:</strong> Percentage of accepted treatment value
-          compared to total treatment presented.
-        </div>
-        <div style={{ marginTop: "4px" }}>
-          <strong>Formula:</strong> <em>(Accepted ÷ Plan) × 100</em>
-        </div>
-      </div>
-
-      <div style={{ marginTop: "12px" }}>
-        <strong>Avg Tx Presented</strong>
-        <br />
-        <div style={{ marginTop: "4px" }}>
-          <strong>Definition:</strong> Average dollar value of treatment plans
-          presented per patient.
-        </div>
-      </div>
-
-      <div style={{ marginTop: "12px" }}>
-        <strong>Avg Tx Accepted</strong>
-        <br />
-        <div style={{ marginTop: "4px" }}>
-          <strong>Definition:</strong> Average dollar value of accepted
-          treatment plans per patient.
-        </div>
-      </div>
-
-      <div style={{ marginTop: "12px" }}>
-        <strong>Pts Accepted</strong>
-        <br />
-        <div style={{ marginTop: "4px" }}>
-          <strong>Definition:</strong> Number of patients who accepted at least
-          part of their treatment plan (i.e., accepted &gt; $0).
-        </div>
-      </div>
-
-      <div style={{ marginTop: "12px" }}>
-        <strong>Pts Presented</strong>
-        <br />
-        <div style={{ marginTop: "4px" }}>
-          <strong>Definition:</strong> Number of patients who were presented
-          with a treatment plan (i.e., plan &gt; $0).
-        </div>
-      </div>
-
-      <div style={{ marginTop: "12px" }}>
-        <strong>Pt Acceptance (%)</strong>
-        <br />
-        <div style={{ marginTop: "4px" }}>
-          <strong>Definition:</strong> The percentage of patients who accepted
-          treatment out of those who were presented with a treatment plan.
-        </div>
-        <div style={{ marginTop: "4px" }}>
-          <strong>Formula:</strong>{" "}
-          <em>(Pts Accepted ÷ Pts Presented) × 100</em>
-        </div>
-      </div>
-    </>
+      <h6 style={{ marginTop: "16px" }}>Calculation</h6>
+      <p>To calculate the Tx Plan Accepted %, follow these steps:</p>
+      <ol style={{ paddingLeft: "20px", marginBottom: "16px" }}>
+        <li>
+          Step 1: Determine the Accepted Treatment Plan Amount for a specific
+          provider.
+        </li>
+        <li>
+          Step 2: Determine the Total Treatment Plan Amount for the same
+          provider.
+        </li>
+        <li>
+          Step 3: Use the following formula:
+          <br />
+          <br />
+          <strong>
+            Tx Plan Accepted % = (Accepted Treatment Plan Amount / Total
+            Treatment Plan Amount) * 100
+          </strong>
+        </li>
+      </ol>
+    </div>
   );
   const ptAcceptHelpText = (
-    <>
+    <div style={{ lineHeight: "1.6", fontSize: "14px" }}>
       <h5>PtAccept Report – Help Guide</h5>
-
       <p>
-        This report provides a detailed view of patient-level treatment plan
-        acceptance. It focuses on patients who have had a comprehensive exam
-        (D0150) completed and evaluates how much of the planned treatment has
-        been accepted and completed, offering both individual and overall clinic
-        performance metrics.
+        Percentage of patients where at least one plan item was accepted
+        (completed or scheduled) out of all patients presented a treatment plan.
       </p>
 
-      <div style={{ marginTop: "8px" }}>
-        <strong>Plan</strong>
-        <br />
-        <div style={{ marginTop: "4px" }}>
-          <strong>Definition:</strong> The total value of all procedures
-          (Completed or Treatment Planned) within the treatment plan.
-        </div>
-      </div>
-
-      <div style={{ marginTop: "12px" }}>
-        <strong>Accepted</strong>
-        <br />
-        <div style={{ marginTop: "4px" }}>
-          <strong>Definition:</strong> The total value of procedures in the plan
-          that were accepted by the patient, indicated by being linked to an
-          appointment.
-        </div>
-      </div>
-
-      <div style={{ marginTop: "12px" }}>
-        <strong>Completed</strong>
-        <br />
-        <div style={{ marginTop: "4px" }}>
-          <strong>Definition:</strong> The value of procedures from the plan
-          that have been fully completed.
-        </div>
-      </div>
-
-      <div style={{ marginTop: "12px" }}>
-        <strong>Scheduled</strong>
-        <br />
-        <div style={{ marginTop: "4px" }}>
-          <strong>Definition:</strong> The value of procedures that are planned
-          and scheduled for a future date (not yet completed).
-        </div>
-      </div>
-
-      <h6 style={{ marginTop: "16px" }}>Aggregate & Performance Metrics</h6>
+      <h6 style={{ marginTop: "16px" }}>Description</h6>
       <p>
-        These values represent overall clinic-level performance based on the
-        data returned:
+        This KPI measures the percentage of patients who have accepted (either
+        completed or scheduled) at least one item from their treatment plan
+        after being presented with it. The calculation is specific to each
+        provider. To appropriately allocate a treatment plan to a provider, the
+        patient must have undergone an exam within the 30 days leading up to the
+        creation of the treatment plan.
       </p>
 
-      <div style={{ marginTop: "8px" }}>
-        <strong>TotalPlan</strong>
-        <br />
-        <div style={{ marginTop: "4px" }}>
-          <strong>Definition:</strong> Sum of the total treatment value
-          presented across all patients during the date range.
-        </div>
-      </div>
+      <ul style={{ paddingLeft: "20px", marginBottom: "16px" }}>
+        <li>
+          <strong>Exam Code:</strong> The specific codes for the types of exams
+          can be edited in the Settings - Service Code Sets page.
+        </li>
+        <li>
+          <strong>Timeline:</strong> The exam must be performed within 30 days
+          before the creation of the treatment plan.
+        </li>
+      </ul>
 
-      <div style={{ marginTop: "12px" }}>
-        <strong>TotalAccepted</strong>
-        <br />
-        <div style={{ marginTop: "4px" }}>
-          <strong>Definition:</strong> Sum of accepted treatment value across
-          all patients.
-        </div>
-      </div>
-
-      <div style={{ marginTop: "12px" }}>
-        <strong>AvgPlan</strong>
-        <br />
-        <div style={{ marginTop: "4px" }}>
-          <strong>Definition:</strong> Average treatment plan value per patient.
-        </div>
-      </div>
-
-      <div style={{ marginTop: "12px" }}>
-        <strong>AvgAccepted</strong>
-        <br />
-        <div style={{ marginTop: "4px" }}>
-          <strong>Definition:</strong> Average accepted treatment value per
-          patient.
-        </div>
-      </div>
-
-      <div style={{ marginTop: "12px" }}>
-        <strong>CompExams</strong>
-        <br />
-        <div style={{ marginTop: "4px" }}>
-          <strong>Definition:</strong> Total number of completed comprehensive
-          exams (D0150) during the date range.
-        </div>
-      </div>
-
-      <div style={{ marginTop: "12px" }}>
-        <strong>PtsPresented</strong>
-        <br />
-        <div style={{ marginTop: "4px" }}>
-          <strong>Definition:</strong> Number of patients who were presented
-          with a treatment plan (plan &gt; $0).
-        </div>
-      </div>
-
-      <div style={{ marginTop: "12px" }}>
-        <strong>PtsAccepted</strong>
-        <br />
-        <div style={{ marginTop: "4px" }}>
-          <strong>Definition:</strong> Number of patients who accepted at least
-          some part of their treatment plan (accepted &gt; $0).
-        </div>
-      </div>
-
-      <div style={{ marginTop: "12px" }}>
-        <strong>Diag (%)</strong>
-        <br />
-        <div style={{ marginTop: "4px" }}>
-          <strong>Definition:</strong> Diagnosis Rate – the percentage of
-          patients who were presented with a treatment plan out of all patients
-          with completed exams.
-        </div>
-        <div style={{ marginTop: "4px" }}>
-          <strong>Formula:</strong> <em>(PtsPresented ÷ CompExams) × 100</em>
-        </div>
-      </div>
-
-      <div style={{ marginTop: "12px" }}>
-        <strong>PtAcceptance (%)</strong>
-        <br />
-        <div style={{ marginTop: "4px" }}>
-          <strong>Definition:</strong> Patient Acceptance Rate – the percentage
-          of patients who accepted treatment out of those who were presented
-          with a plan.
-        </div>
-        <div style={{ marginTop: "4px" }}>
-          <strong>Formula:</strong> <em>(PtsAccepted ÷ PtsPresented) × 100</em>
-        </div>
-      </div>
-
-      <div style={{ marginTop: "12px" }}>
-        <strong>TxAcceptance (%)</strong>
-        <br />
-        <div style={{ marginTop: "4px" }}>
-          <strong>Definition:</strong> Treatment Acceptance Rate – total dollar
-          value of accepted treatment compared to the total planned treatment.
-        </div>
-        <div style={{ marginTop: "4px" }}>
-          <strong>Formula:</strong> <em>(TotalAccepted ÷ TotalPlan) × 100</em>
-        </div>
-      </div>
-
-      <div style={{ marginTop: "12px" }}>
-        <strong>PtsUnAccepted</strong>
-        <br />
-        <div style={{ marginTop: "4px" }}>
-          <strong>Definition:</strong> Number of patients who were presented
-          with treatment but did not accept any portion of it.
-        </div>
-        <div style={{ marginTop: "4px" }}>
-          <strong>Formula:</strong> <em>PtsPresented - PtsAccepted</em>
-        </div>
-      </div>
-    </>
+      <h6 style={{ marginTop: "16px" }}>Calculation</h6>
+      <p>To calculate the KPI:</p>
+      <ol style={{ paddingLeft: "20px", marginBottom: "16px" }}>
+        <li>
+          Count the number of patients who have accepted (completed or
+          scheduled) at least one item from their treatment plan.
+        </li>
+        <li>
+          Count the total number of patients who were presented with a treatment
+          plan.
+        </li>
+        <li>
+          Divide the number of patients who accepted the treatment by the total
+          number of patients who were presented a treatment plan and multiply by
+          100 to get the percentage.
+        </li>
+      </ol>
+    </div>
   );
   const npSeenHelpText = (
     <>
@@ -494,86 +277,52 @@ const BigCards = () => {
     </>
   );
   const adjustedProductionHelpText = (
-    <>
-      <h5>Adjusted Production – Help Guide</h5>
+    <div style={{ lineHeight: "1.6", fontSize: "14px" }}>
+      <h5>Production Adjusted</h5>
 
+      <h6 style={{ marginTop: "16px" }}>Description</h6>
+      <p>Total adjusted (net) production for the time range being viewed.</p>
+
+      <h6 style={{ marginTop: "16px" }}>Calculation Explanation</h6>
       <p>
-        This KPI reflects the net production after subtracting relevant
-        deductions such as write-offs and negative adjustments, while also
-        accounting for positive adjustments. It gives a realistic view of the
-        revenue that is actually expected to be collected.
+        This measures the total net production by subtracting adjustments from
+        the gross production for a specific time period. The formula is
+        straightforward:
       </p>
 
-      <h6 style={{ marginTop: "16px" }}>KPI Calculation Explanation</h6>
-      <p>Adjusted Production is derived from the following components:</p>
-      <ul style={{ paddingLeft: "20px" }}>
+      <ul style={{ paddingLeft: "20px", marginBottom: "16px" }}>
         <li>
-          <strong>Gross Production:</strong> The total billed or procedural
-          value generated by the clinic.
+          <strong>Gross Production</strong> - The total production amount before
+          any adjustments.
         </li>
         <li>
-          <strong>Write-Offs:</strong> Insurance write-offs or provider
-          discounts that reduce the collectible amount.
-        </li>
-        <li>
-          <strong>Negative Adjustments:</strong> Manual financial reductions,
-          such as refunds or corrections.
-        </li>
-        <li>
-          <strong>Positive Adjustments:</strong> Manual financial additions,
-          such as extra charges or re-applied fees.
+          <strong>Adjustments</strong> - Any deductions or modifications applied
+          to the gross production amount.
         </li>
       </ul>
 
+      <h6 style={{ marginTop: "16px" }}>Simple Math Calculation</h6>
       <p>
-        <strong>Formula:</strong>
-        <br />
-        Adjusted Production = Gross Production - Write-Offs - Negative
-        Adjustments + Positive Adjustments
+        To find the Adjusted Production, you simply subtract the Adjustments
+        from the Gross Production:
       </p>
 
-      <p>
+      <p style={{ marginTop: "12px" }}>
+        <strong>Example:</strong>
         <br />
-        <b>TotalAmount</b> = Gross Production (Patient + Insurance Payments)
+        If the Gross Production is $50,000 and the Adjustments are $5,000:
         <br />
-        <b>WriteOff</b> = Insurance Write-Offs
-        <br />
-        <b>Adj</b> = Negative Adjustments
-        <br />
-        <b>AdjDebits</b> = Positive Adjustments
-        <br />
-        <b>TotalAdjustment</b> = Write-Offs + Negative Adjustments - Positive
-        Adjustments
-        <br />
-        <strong>
-          Final Adjusted Production = TotalAmount - TotalAdjustment
-        </strong>
+        Adjusted Production = $50,000 - $5,000 = $45,000
       </p>
 
-      <h6 style={{ marginTop: "16px" }}>Example</h6>
-      <ul style={{ paddingLeft: "20px" }}>
-        <li>Gross Production = $50,000</li>
-        <li>Write-Offs = $3,000</li>
-        <li>Negative Adjustments = $2,000</li>
-        <li>Positive Adjustments = $1,000</li>
-      </ul>
-      <p>
-        <strong>Total Adjustment = $3,000 + $2,000 - $1,000 = $4,000</strong>
+      <p style={{ marginTop: "16px" }}>
+        This is crucial for understanding the net revenue after accounting for
+        any adjustments such as discounts, refunds, or write-offs.
       </p>
-      <p>
-        <strong>Adjusted Production = $50,000 - $4,000 = $46,000</strong>
-      </p>
-
-      <h6 style={{ marginTop: "16px" }}>Purpose</h6>
-      <p>
-        This metric provides an accurate measure of net production after
-        factoring in all adjustments. It is crucial for evaluating true revenue
-        performance and helps in making informed financial decisions.
-      </p>
-    </>
+    </div>
   );
   const collectionsHelpTextKpi = (
-    <>
+    <div style={{ lineHeight: "1.6", fontSize: "14px" }}>
       <h5>Collections – Help Guide</h5>
 
       <p>
@@ -585,7 +334,8 @@ const BigCards = () => {
 
       <h6 style={{ marginTop: "16px" }}>KPI Calculation Explanation</h6>
       <p>Collections are calculated by summing the following sources:</p>
-      <ul style={{ paddingLeft: "20px" }}>
+
+      <ul style={{ paddingLeft: "20px", marginBottom: "16px" }}>
         <li>
           <strong>Patient Payments:</strong> Payments made directly by patients,
           typically recorded as split payments.
@@ -599,26 +349,18 @@ const BigCards = () => {
       <p>
         <strong>Formula:</strong>
         <br />
-        Total Collections = Patient Payments (<code>SplitAmt</code>) + Insurance
-        Payments (<code>InsPayAmt</code>)
+        Total Collections = Patient Payments + Insurance Payments
       </p>
 
       <h6 style={{ marginTop: "16px" }}>Example</h6>
-      <ul style={{ paddingLeft: "20px" }}>
+      <ul style={{ paddingLeft: "20px", marginBottom: "16px" }}>
         <li>Patient Payments = $30,000</li>
         <li>Insurance Payments = $20,000</li>
       </ul>
       <p>
         <strong>Total Collections = $30,000 + $20,000 = $50,000</strong>
       </p>
-
-      <h6 style={{ marginTop: "16px" }}>Purpose</h6>
-      <p>
-        Collections are essential for understanding the actual revenue brought
-        into the practice. This metric helps assess financial health, manage
-        cash flow, and track income against production metrics.
-      </p>
-    </>
+    </div>
   );
 
   return (

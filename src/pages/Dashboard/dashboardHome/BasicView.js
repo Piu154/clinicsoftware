@@ -58,15 +58,15 @@ const BasicView = () => {
         <li>
           Appointments are filtered by creation date (<code>InsertedOn</code>)
           that falls between the selected <code>(StartDate)</code> and{" "}
-          <code>(EndDate)</code>, and must have a status of
-          <strong> 'Scheduled'</strong>.
+          <code>(EndDate)</code>, and must have a status of{" "}
+          <strong>'Scheduled'</strong>.
         </li>
       </ul>
 
       <div style={{ marginTop: "8px" }}>
         <strong>Aggregate Procedure Fees:</strong>
       </div>
-      <ul style={{ marginTop: "8px" }}>
+      <ul style={{ marginTop: "8px", marginLeft: "16px" }}>
         <li>
           All procedures associated with the filtered appointments are
           identified.
@@ -83,7 +83,7 @@ const BasicView = () => {
       <div style={{ marginTop: "8px" }}>
         <strong>Example:</strong>
       </div>
-      <div style={{ marginLeft: "16px" }}>
+      <div style={{ marginLeft: "16px", marginTop: "8px" }}>
         If the following appointments were created during the selected range:
         <br />
         Appointment A: $100
@@ -207,7 +207,7 @@ const BasicView = () => {
       <div style={{ marginTop: "8px" }}>
         <strong>Calculation:</strong>
       </div>
-      <ul style={{ marginTop: "8px" }}>
+      <ul style={{ marginTop: "8px", marginLeft: "16px" }}>
         <li>
           Considers only those appointments that were created (
           <code>InsertedOn</code>) during the selected date range.
@@ -221,7 +221,7 @@ const BasicView = () => {
       <div style={{ marginTop: "8px" }}>
         <strong>Final Output:</strong>
       </div>
-      <div style={{ marginLeft: "16px" }}>
+      <div style={{ marginLeft: "16px", marginTop: "8px" }}>
         The result is a count of unique new patients whose first appointments
         were scheduled during the specified timeframe.
       </div>
@@ -229,7 +229,7 @@ const BasicView = () => {
       <div style={{ marginTop: "8px" }}>
         <strong>Example:</strong>
       </div>
-      <div style={{ marginLeft: "16px" }}>
+      <div style={{ marginLeft: "16px", marginTop: "8px" }}>
         If between May 1 and May 10:
         <br />
         - 6 new patient appointments were created
