@@ -27,18 +27,22 @@ const BigCards = () => {
   const { PtAccept, isLoadingPtAccept } = useSelector(
     (state) => state.practiceIQData
   );
+  const { sameDayPlanData, isLoadingSameDayPlan } = useSelector(
+    (state) => state.practiceIQData
+  );
   const { setIsModalOpen, setMsg } = useContext(Context);
   const { NPSeenList, isLoadingNPSeen } = useSelector(
     (state) => state.practiceIQData
   );
   const grosspercent = practiceIQBasic?.totalProcFeePer || 0;
   const collectionPer = practiceIQBasic?.prodCollPer || 0;
-  // console.log("practiceIQBasic", practiceIQBasic);
+  console.log("sameDayPlanData", sameDayPlanData);
 
   // console.log("grosspercent", grosspercent);
   // console.log("collectionPer", collectionPer);
   const npSeenPercent = NPSeenList?.[0]?.npSeenPer || 0;
   // console.log("npSeenPercent", npSeenPercent);
+
   const helpMsg = (e) => {
     setMsg(e);
     setIsModalOpen(true);
@@ -1153,7 +1157,18 @@ const BigCards = () => {
               <Col xs={6} style={{ textAlign: "right" }}>
                 Same Day Treatment
               </Col>
-              <Col xs={6}>$XXX</Col>
+              <Col xs={6}>
+                {isLoadingSameDayPlan ? (
+                  <Loader paramsHeight={2} imgSize={"30px"} />
+                ) : (
+                  (
+                    sameDayPlanData?.data?.[0]?.totalAmount || 0
+                  )?.toLocaleString("en-US", {
+                    style: "currency",
+                    currency: "USD",
+                  })
+                )}
+              </Col>
             </Row>
           </div>
         </Col>

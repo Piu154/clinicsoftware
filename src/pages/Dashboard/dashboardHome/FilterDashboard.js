@@ -13,6 +13,7 @@ import {
   fetchNPSeen,
   fetchPtAccept,
   fetchTxAccept,
+  fechsameDayTreatment,
 } from "../../../redux/PracticeIQSlice/DashboardDataSlice";
 import { fetchFinancialBasic } from "../../../redux/PracticeIQSlice/FinancialSlice";
 import { fetchAppointment } from "../../../redux/AppointmentSlice/AppointmentSlice";
@@ -117,6 +118,9 @@ const FilterDashboard = ({ onFilterChange, dateRange, setDateRange }) => {
         );
         promises.push(
           dispatch(fetchTxAccept({ startDate, endDate, inputFields }))
+        );
+        promises.push(
+          dispatch(fechsameDayTreatment({ startDate, endDate, inputFields }))
         );
         promises.push(
           dispatch(fetchNPSeen({ startDate, endDate, inputFields }))
@@ -286,6 +290,9 @@ const FilterDashboard = ({ onFilterChange, dateRange, setDateRange }) => {
         );
         promises.push(
           dispatch(fetchTxAccept({ startDate, endDate, inputFields }))
+        );
+        promises.push(
+          dispatch(fechsameDayTreatment({ startDate, endDate, inputFields }))
         );
         promises.push(
           dispatch(fetchNPSeen({ startDate, endDate, inputFields }))
