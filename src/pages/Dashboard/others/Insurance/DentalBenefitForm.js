@@ -317,7 +317,9 @@ const DentalBenefitForm = ({
       <Modal.Body>
         <Row>
           <Col lg={6} md={6} sm={12} className="mb-3">
-            <Form.Label>Staff Name </Form.Label>
+            <Form.Label>
+              Staff Name <span className="text-danger">*</span>{" "}
+            </Form.Label>
             <Form.Control
               type="text"
               placeholder="Staff Name"
@@ -330,7 +332,9 @@ const DentalBenefitForm = ({
                   </Form.Control.Feedback> */}
           </Col>
           <Col lg={6} md={6} sm={12} className="mb-3">
-            <Form.Label>Rep Name </Form.Label>
+            <Form.Label>
+              Rep Name <span className="text-danger">*</span>
+            </Form.Label>
             <Form.Control
               type="text"
               placeholder="Rep Name"
@@ -343,7 +347,9 @@ const DentalBenefitForm = ({
                   </Form.Control.Feedback> */}
           </Col>
           <Col lg={6} md={6} sm={12} className="mb-3">
-            <Form.Label>Date Verification</Form.Label>
+            <Form.Label>
+              Date Verification <span className="text-danger">*</span>
+            </Form.Label>
             <div className="readOnly">
               <DatePicker
                 className={`w-100 ${
@@ -365,7 +371,9 @@ const DentalBenefitForm = ({
             </div>
           </Col>
           <Col lg={6} md={6} sm={12} className="mb-3">
-            <Form.Label>Tax ID </Form.Label>
+            <Form.Label>
+              Tax ID <span className="text-danger">*</span>
+            </Form.Label>
             <Form.Control
               type="text"
               placeholder="Tax ID"
@@ -379,7 +387,9 @@ const DentalBenefitForm = ({
                   </Form.Control.Feedback> */}
           </Col>
           <Col lg={6} md={6} sm={12} className="mb-3">
-            <Form.Label>Clinic Name </Form.Label>
+            <Form.Label>
+              Clinic Name<span className="text-danger">*</span>{" "}
+            </Form.Label>
             <Form.Control
               type="text"
               placeholder="Clinic Name"
@@ -410,7 +420,9 @@ const DentalBenefitForm = ({
                   </Form.Control.Feedback> */}
           </Col>
           <Col lg={6} md={6} sm={12} className="mb-3">
-            <Form.Label>Billing Address </Form.Label>
+            <Form.Label>
+              Billing Address <span className="text-danger">*</span>
+            </Form.Label>
             <Form.Control
               type="text"
               placeholder="Address"
@@ -425,7 +437,9 @@ const DentalBenefitForm = ({
                   </Form.Control.Feedback> */}
           </Col>
           <Col lg={6} md={6} sm={12} className="mb-3">
-            <Form.Label>Ins Name </Form.Label>
+            <Form.Label>
+              Ins Name <span className="text-danger">*</span>
+            </Form.Label>
             <Form.Control
               type="text"
               placeholder="Ins Name"
@@ -439,7 +453,9 @@ const DentalBenefitForm = ({
                   </Form.Control.Feedback> */}
           </Col>
           <Col lg={6} md={6} sm={12} className="mb-3">
-            <Form.Label>Patient Name </Form.Label>
+            <Form.Label>
+              Patient Name <span className="text-danger">*</span>{" "}
+            </Form.Label>
             <Form.Control
               type="text"
               placeholder="Patient Name"
@@ -476,7 +492,9 @@ const DentalBenefitForm = ({
             </div>
           </Col>
           <Col lg={6} md={6} sm={12} className="mb-3">
-            <Form.Label>Term Date</Form.Label>
+            <Form.Label>
+              Term Date <span className="text-danger">*</span>
+            </Form.Label>
             <div>
               <DatePicker
                 className={`w-100 ${formErrors.termDate ? "is-invalid" : ""}`}
@@ -491,7 +509,9 @@ const DentalBenefitForm = ({
             </div>
           </Col>
           <Col lg={6} md={6} sm={12} className="mb-3">
-            <Form.Label>Patient DOB </Form.Label>
+            <Form.Label>
+              Patient DOB <span className="text-danger">*</span>
+            </Form.Label>
             <div className="readOnly">
               <DatePicker
                 className={`w-100 ${formErrors.patientDOB ? "is-invalid" : ""}`}
@@ -509,7 +529,9 @@ const DentalBenefitForm = ({
                   </Form.Control.Feedback> */}
           </Col>
           <Col lg={6} md={6} sm={12} className="mb-3">
-            <Form.Label>Ins Mailling Address </Form.Label>
+            <Form.Label>
+              Ins Mailling Address <span className="text-danger">*</span>
+            </Form.Label>
             <Form.Control
               type="text"
               placeholder="Address"
@@ -525,7 +547,9 @@ const DentalBenefitForm = ({
                   </Form.Control.Feedback> */}
           </Col>
           <Col lg={6} md={6} sm={12} className="mb-3">
-            <Form.Label>Subscriber Name </Form.Label>
+            <Form.Label>
+              Subscriber Name <span className="text-danger">*</span>
+            </Form.Label>
             <Form.Control
               type="text"
               placeholder="Subscriber Name"
@@ -541,7 +565,9 @@ const DentalBenefitForm = ({
                   </Form.Control.Feedback> */}
           </Col>
           <Col lg={6} md={6} sm={12} className="mb-3">
-            <Form.Label>Payer ID </Form.Label>
+            <Form.Label>
+              Payer ID <span className="text-danger">*</span>
+            </Form.Label>
             <Form.Control
               type="text"
               placeholder="Payer ID"
@@ -555,7 +581,9 @@ const DentalBenefitForm = ({
                   </Form.Control.Feedback> */}
           </Col>
           <Col lg={6} md={6} sm={12} className="mb-3">
-            <Form.Label>Subscriber DOB </Form.Label>
+            <Form.Label>
+              Subscriber DOB <span className="text-danger">*</span>
+            </Form.Label>
             <div className="readOnly">
               <DatePicker
                 className={`w-100 ${
@@ -595,7 +623,9 @@ const DentalBenefitForm = ({
             </Form.Control.Feedback>
           </Col>
           <Col lg={6} md={6} sm={12} className="mb-3">
-            <Form.Label>Subscriber Member ID </Form.Label>
+            <Form.Label>
+              Subscriber Member ID<span className="text-danger">*</span>{" "}
+            </Form.Label>
             <Form.Control
               type="text"
               placeholder="Subscriber Member ID"
@@ -695,7 +725,9 @@ const DentalBenefitForm = ({
                 </Form.Control.Feedback>
               </Col>
               <Col lg={12} md={12} sm={12} className="mb-3">
-                <Form.Label>Calendar yr/Contract yr </Form.Label>
+                <Form.Label>
+                  Calendar yr/Contract yr <span className="text-danger">*</span>
+                </Form.Label>
                 <Form.Control
                   type="text"
                   placeholder="Calendar yr/Contract yr"
@@ -710,7 +742,9 @@ const DentalBenefitForm = ({
                   </Form.Control.Feedback> */}
               </Col>
               <Col lg={12} md={12} sm={12} className="mb-3">
-                <Form.Label>Ortho Max/Age Limit </Form.Label>
+                <Form.Label>
+                  Ortho Max/Age Limit <span className="text-danger">*</span>
+                </Form.Label>
                 <Form.Control
                   type="text"
                   placeholder="Ortho Max/Age Limit"
@@ -730,7 +764,9 @@ const DentalBenefitForm = ({
           <Col lg={6} md={6} sm={12} className="mb-3">
             <Row className="mt-1">
               <Col lg={12} md={12} sm={12} className="mb-3">
-                <Form.Label>Group Name </Form.Label>
+                <Form.Label>
+                  Group Name <span className="text-danger">*</span>
+                </Form.Label>
                 <Form.Control
                   type="text"
                   placeholder="Group Name"
@@ -838,7 +874,9 @@ const DentalBenefitForm = ({
                 </Form.Control.Feedback>
               </Col>
               <Col lg={12} md={12} sm={12} className="mb-3">
-                <Form.Label>CALL REF NO# </Form.Label>
+                <Form.Label>
+                  CALL REF NO# <span className="text-danger">*</span>
+                </Form.Label>
                 <Form.Control
                   type="text"
                   placeholder="CALL REF NO#"
