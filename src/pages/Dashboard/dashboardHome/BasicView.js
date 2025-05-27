@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React, { useContext, useEffect } from "react";
 import { Col, ProgressBar, Row } from "react-bootstrap";
 import {
   BsAlarmFill,
@@ -18,6 +18,7 @@ import Help from "../../../components/common/HelpMessage";
 import { MdSmsFailed } from "react-icons/md";
 import BrokenAppmtModal from "../../../components/Popup_Modals/BrokenAppointments";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
+import { fechRecall } from "../../../redux/PracticeIQSlice/DashboardDataSlice";
 
 const BasicView = () => {
   const [newPatientsAddedShow, setNewPatientsAddedShow] = useState(false);
@@ -29,12 +30,14 @@ const BasicView = () => {
     practiceIQBasiconSchedule,
     isLoadingPracticeIQBasiconSchedule,
   } = useSelector((state) => state.practiceIQList);
-  const { isModalOpen, setIsModalOpen, msg, setMsg } = useContext(Context);
+  const { isModalOpen, setIsModalOpen, msg, setMsg, inputFields } =
+    useContext(Context);
 
   const helpMsg = (e) => {
     setMsg(e);
     setIsModalOpen(true);
   };
+
   const newPtAdded = practiceIQBasic?.newPtsAddedPer || 0;
   // console.log("practiceIQBasiconSchedule", practiceIQBasiconSchedule);
   const appmtsDollarsAddedHelpText = (

@@ -8,8 +8,11 @@ import { fechsameDayTreatment } from "../../../redux/PracticeIQSlice/DashboardDa
 import { useDispatch, useSelector } from "react-redux";
 import SelectedPatientOverview from "../../PatientOverviews/SelectedPatientOverview";
 import { set } from "date-fns";
-import { Button } from "react-bootstrap";
+import { Button, Card, Col, Row } from "react-bootstrap";
 import { FaFileDownload } from "react-icons/fa";
+import { Dropdown, Menu } from "antd";
+import { BsThreeDots } from "react-icons/bs";
+import { Loader } from "../../../UI/Loader/Loader";
 
 const SameDayTreatment = () => {
   const dispatch = useDispatch();
@@ -31,7 +34,7 @@ const SameDayTreatment = () => {
   useEffect(() => {
     dispatch(fechsameDayTreatment({ startDate, endDate, inputFields }));
   }, [startDate, endDate, inputFields, dispatch]);
-  //   console.log("sameDayPlanData", sameDayPlanData);
+  console.log("sameDayPlanData", sameDayPlanData);
   const openPatientOverView = (params) => {
     setPatientInputFields(params?.data?.id);
     setPatientOverViewData(params?.data?.id);
@@ -122,7 +125,189 @@ const SameDayTreatment = () => {
   }, [inputFieldsValue]);
 
   return (
-    <div>
+    <>
+      <Card className="p-3 d-flex justify-content-between mb-1">
+        <Row>
+          <Col lg={3} md={6} className="">
+            <div className="w-100">
+              <div className="d-flex justify-content-between my-3">
+                <strong className="progress_heading text_color">
+                  Same Day Treatment
+                </strong>
+                <Dropdown
+                  placement="bottomRight"
+                  arrow
+                  trigger={["click"]}
+                  overlay={() => (
+                    <Menu
+                      items={[
+                        { label: <span>Set Goal</span>, key: "0" },
+                        { label: <span>Add to Home Page</span>, key: "1" },
+                        { label: <span>Show Detail Panel</span>, key: "3" },
+                        {
+                          label: <div>Help </div>,
+                          key: "4",
+                        },
+                      ]}
+                    />
+                  )}
+                >
+                  <BsThreeDots className="text_color cursors" />
+                </Dropdown>
+              </div>
+              <div className="mt-2">
+                <h4 className="d-flex justify-content-center mb-1">
+                  {" "}
+                  {isLoadingSameDayPlan ? (
+                    <Loader paramsHeight={10} />
+                  ) : sameDayPlanData?.data?.length > 0 ? (
+                    Number(
+                      sameDayPlanData.data[0]?.totalAmount || 0
+                    ).toLocaleString("en-US", {
+                      style: "currency",
+                      currency: "USD",
+                    })
+                  ) : (
+                    "$0.00"
+                  )}
+                </h4>
+              </div>
+            </div>
+          </Col>
+          <Col lg={3} md={6} className="">
+            <div className="w-100">
+              <div className="d-flex justify-content-between my-3">
+                <stong className="progress_heading text_color">
+                  Same Day Patient
+                </stong>
+                <Dropdown
+                  placement="bottomRight"
+                  arrow
+                  trigger={["click"]}
+                  overlay={() => (
+                    <Menu
+                      items={[
+                        { label: <span>Set Goal</span>, key: "0" },
+                        { label: <span>Add to Home Page</span>, key: "1" },
+                        { label: <span>Show Detail Panel</span>, key: "3" },
+                        {
+                          label: <div>Help </div>,
+                          key: "4",
+                        },
+                      ]}
+                    />
+                  )}
+                >
+                  <BsThreeDots className="text_color cursors" />
+                </Dropdown>
+              </div>
+              <div className="mt-2">
+                <h4 className="d-flex justify-content-center mb-1">
+                  {" "}
+                  {isLoadingSameDayPlan ? (
+                    <Loader paramsHeight={10} />
+                  ) : (
+                    <>
+                      <strong className=" mb-1">
+                        {sameDayPlanData?.data?.[0]?.sameDayPatient}
+                      </strong>
+                    </>
+                  )}
+                </h4>
+              </div>
+            </div>
+          </Col>
+          <Col lg={3} md={6} className="">
+            <div className="w-100">
+              <div className="d-flex justify-content-between my-3">
+                <stong className="progress_heading text_color">
+                  Same Day NP Treatment
+                </stong>
+                <Dropdown
+                  placement="bottomRight"
+                  arrow
+                  trigger={["click"]}
+                  overlay={() => (
+                    <Menu
+                      items={[
+                        { label: <span>Set Goal</span>, key: "0" },
+                        { label: <span>Add to Home Page</span>, key: "1" },
+                        { label: <span>Show Detail Panel</span>, key: "3" },
+                        {
+                          label: <div>Help </div>,
+                          key: "4",
+                        },
+                      ]}
+                    />
+                  )}
+                >
+                  <BsThreeDots className="text_color cursors" />
+                </Dropdown>
+              </div>
+              <div className="mt-2">
+                <h4 className="d-flex justify-content-center mb-1">
+                  {" "}
+                  {isLoadingSameDayPlan ? (
+                    <Loader paramsHeight={10} />
+                  ) : sameDayPlanData?.data?.length > 0 ? (
+                    Number(
+                      sameDayPlanData.data[0]?.sameDayNPTreatment || 0
+                    ).toLocaleString("en-US", {
+                      style: "currency",
+                      currency: "USD",
+                    })
+                  ) : (
+                    "$0.00"
+                  )}
+                </h4>
+              </div>
+            </div>
+          </Col>
+          <Col lg={3} md={6} className="">
+            <div className="w-100">
+              <div className="d-flex justify-content-between my-3">
+                <stong className="progress_heading text_color">
+                  Same Day NPs Count
+                </stong>
+                <Dropdown
+                  placement="bottomRight"
+                  arrow
+                  trigger={["click"]}
+                  overlay={() => (
+                    <Menu
+                      items={[
+                        { label: <span>Set Goal</span>, key: "0" },
+                        { label: <span>Add to Home Page</span>, key: "1" },
+                        { label: <span>Show Detail Panel</span>, key: "3" },
+                        {
+                          label: <div>Help </div>,
+                          key: "4",
+                        },
+                      ]}
+                    />
+                  )}
+                >
+                  <BsThreeDots className="text_color cursors" />
+                </Dropdown>
+              </div>
+              <div className="mt-2">
+                <h4 className="d-flex justify-content-center mb-1">
+                  {" "}
+                  {isLoadingSameDayPlan ? (
+                    <Loader paramsHeight={10} />
+                  ) : (
+                    <>
+                      <strong className=" mb-1">
+                        {sameDayPlanData?.data?.[0]?.sameDayNPPatient}
+                      </strong>
+                    </>
+                  )}
+                </h4>
+              </div>
+            </div>
+          </Col>
+        </Row>
+      </Card>
       <div className="d-flex justify-content-end">
         {rowData && rowData.length > 0 && (
           <Button
@@ -150,7 +335,7 @@ const SameDayTreatment = () => {
         setPatientOverViewModal={setPatientOverViewModal}
         patientOverViewData={patientOverViewData}
       />
-    </div>
+    </>
   );
 };
 

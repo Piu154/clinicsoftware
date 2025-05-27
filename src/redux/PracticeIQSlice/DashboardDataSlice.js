@@ -33,6 +33,11 @@ const initialState = {
   isLoadingSameDayPlan: false,
   statusSameDayPlan: "",
   isErrorSameDayPlan: null,
+  /////////////////////////
+  recallData: [],
+  isLoadingRecall: false,
+  statusRecall: "",
+  isErrorRecall: null,
 };
 
 export const fetchPatientAdded = createAsyncThunk(
@@ -135,6 +140,23 @@ export const fechsameDayTreatment = createAsyncThunk(
         `/api/Practice/get-samedaytreatment/${params.inputFields}?startDate=${params.startDate}&endDate=${params.endDate}`
       );
       // console.log("data", data);
+      return data;
+    } catch (error) {
+      return rejectWithValue("Data Not Found");
+    }
+  }
+);
+
+//https://api.dentalbookingonline.com/api/Practice/get-currentrecall/{clinicid}
+
+export const fechRecall = createAsyncThunk(
+  "RecallNpseen/recallNpseenlList",
+  async (params, { rejectWithValue }) => {
+    try {
+      const { data } = await axiosInstance.get(
+        `/api/Practice/get-currentrecall/${params.inputFields}`
+      );
+
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
@@ -298,6 +320,30 @@ const practiceIQDashboardSlice = createSlice({
       state.isLoadingSameDayPlan = false;
       state.isErrorSameDayPlan = payload;
       state.statusSameDayPlan = "bad req";
+    },
+    ///////////////////////////////////
+    [fechRecall.fulfilled]: (state, { payload }) => {
+      if (payload.isSuccess === false) {
+        state.recallData = [];
+      } else {
+        state.recallData = payload;
+      }
+      // state.AppmtBroken = payload;
+      state.isLoadingRecall = false;
+      state.statusRecall = "Success";
+      state.isErrorRecall = null;
+    },
+    [fechRecall.pending]: (state, { payload }) => {
+      state.recallData = [];
+      state.isLoadingRecall = true;
+      state.statusRecall = "";
+      state.isErrorRecall = null;
+    },
+    [fechRecall.rejected]: (state, { payload }) => {
+      state.recallData = [];
+      state.isLoadingRecall = false;
+      state.isErrorRecall = payload;
+      state.statusRecall = "bad req";
     },
   },
 });

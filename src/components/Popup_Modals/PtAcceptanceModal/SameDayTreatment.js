@@ -1,91 +1,342 @@
-
-import React from 'react'
-import Grid from '../../common/ModalGrid'
-import { useRef } from 'react'
-import { useState } from 'react'
-import moment from 'moment'
+import React, { useCallback, useContext, useEffect } from "react";
+import Grid from "../../common/ModalGrid";
+import { useRef } from "react";
+import { useState } from "react";
+import moment from "moment";
+import { Context } from "../../common/AppCentralisedDataStore";
+import { fechsameDayTreatment } from "../../../redux/PracticeIQSlice/DashboardDataSlice";
+import { useDispatch, useSelector } from "react-redux";
+import SelectedPatientOverview from "../../PatientOverviews/SelectedPatientOverview";
+import { set } from "date-fns";
+import { Button, Card, Col, Row } from "react-bootstrap";
+import { FaFileDownload } from "react-icons/fa";
+import { Dropdown, Menu } from "antd";
+import { BsThreeDots } from "react-icons/bs";
+import { Loader } from "../../../UI/Loader/Loader";
 
 const SameDayTreatment = () => {
-   const gridRef = useRef();
-   const [rowData, setRowData] = useState([]);
-   // const { startDate, setStartDate, endDate, setEndDate } = useContext(Context)
+  const dispatch = useDispatch();
+  const gridRef = useRef();
+  const [rowData, setRowData] = useState([]);
+  const {
+    startDate,
+    endDate,
+    inputFieldsValue,
+    inputFields,
+    setPatientInputFields,
+  } = useContext(Context);
+  const { sameDayPlanData, isLoadingSameDayPlan } = useSelector(
+    (state) => state.practiceIQData
+  );
 
-   const [columnDefs] = useState([
-      {
-         headerName: "Patient",
-         field: "patient",
-         floatingFilter: true,
-         width: 150,
-         minWidth: 200,
-         cellRenderer: function (params) {
-            return (
-               <p className="ag_grid_caps cursors head_td ">
-                  {params.value}
-               </p>
-            );
-         },
-      },
-      {
-         headerName: "Amount",
-         field: "cellNO",
-         width: 100,
-         minWidth: 150,
-         cellRenderer: function (params) {
-            return <p className="  cursors ">{params.value}</p>;
-         },
-      },
-      {
-         headerName: "Services",
-         field: "homeno",
-         width: 100,
-         minWidth: 150,
-         cellRenderer: function (params) {
-            return <p className="  ">{params.value}</p>;
-         },
-      },
-
-      {
-         headerName: "Seen By",
-         field: "lastseen",
-         width: 100,
-         minWidth: 150,
-         cellRenderer: function (params) {
-            return <p className="  ">
-               {/* {params.value} */}
-               {moment(params.value).format("MM-DD-YYYY")}
-            </p>;
-         },
-      },
-   ]);
-   const defaultColDef = {
-      filter: true,
-      sortable: true,
+  const [patientOverViewModal, setPatientOverViewModal] = useState(false);
+  const [patientOverViewData, setPatientOverViewData] = useState([]);
+  useEffect(() => {
+    dispatch(fechsameDayTreatment({ startDate, endDate, inputFields }));
+  }, [startDate, endDate, inputFields, dispatch]);
+  console.log("sameDayPlanData", sameDayPlanData);
+  const openPatientOverView = (params) => {
+    setPatientInputFields(params?.data?.id);
+    setPatientOverViewData(params?.data?.id);
+    setPatientOverViewModal(true);
+  };
+  const [columnDefs] = useState([
+    {
+      headerName: "Patient",
+      field: "name",
       floatingFilter: true,
-      flex: 1,
-      resizable: true,
-      height: 100,
-      minWidth: 100,
-   };
+      width: 150,
+      minWidth: 200,
+      cellRenderer: function (params) {
+        return (
+          <p
+            className="ag_grid_caps cursors head_td "
+            onClick={() => openPatientOverView(params)}
+          >
+            {params.value}
+          </p>
+        );
+      },
+    },
+    {
+      headerName: "Total Fee $",
+      field: "totalFee",
+      width: 100,
+      minWidth: 150,
+      cellRenderer: function (params) {
+        return <p className="  ag_grid_caps cursors ">{params.value}</p>;
+      },
+    },
+    {
+      headerName: "Services",
+      field: "services",
+      width: 200,
+      minWidth: 250,
+      cellRenderer: function (params) {
+        return <p className=" ag_grid_caps cursors  ">{params.value}</p>;
+      },
+    },
 
-   const onGridReady = (params) => {
-      // gridApi = params.api;
-      setRowData();
-   };
+    {
+      headerName: "Provider",
+      field: "provider",
+      width: 100,
+      minWidth: 150,
+      cellRenderer: function (params) {
+        return <p className=" ag_grid_caps cursors ">{params.value}</p>;
+      },
+    },
+    {
+      headerName: "New Patinet",
+      field: "newPatient",
+      width: 100,
+      minWidth: 150,
+      cellRenderer: function (params) {
+        return <p className="  ag_grid_caps cursors  ">{params.value}</p>;
+      },
+    },
+  ]);
+  const defaultColDef = {
+    filter: true,
+    sortable: true,
+    floatingFilter: true,
+    flex: 1,
+    resizable: true,
+    height: 100,
+    minWidth: 100,
+  };
+  useEffect(() => {
+    if (sameDayPlanData?.data) {
+      setRowData(sameDayPlanData.data);
+    }
+  }, [sameDayPlanData]);
 
-   return (
-      <div>
-         <Grid
-            header={"Same Day Treatment"}
-            onGridReady={onGridReady}
-            columnDefs={columnDefs}
-            rowData={rowData}
-            gridRef={gridRef}
-            defaultColDef={defaultColDef}
-            // isLoading={isLoadingNPSeen}
-            setRowData={setRowData}
-         />
+  const onGridReady = (params) => {
+    //  gridRef.current = params.api;
+  };
+
+  //   console.log("rowData", rowData);
+
+  const onBtnExport = useCallback(() => {
+    const params = {
+      fileName: `${inputFieldsValue} Smae Day Treatment.csv`, // Set your custom file name here
+    };
+    gridRef.current.api.exportDataAsCsv(params);
+  }, [inputFieldsValue]);
+
+  return (
+    <>
+      <Card className="p-3 d-flex justify-content-between mb-1">
+        <Row>
+          <Col lg={3} md={6} className="">
+            <div className="w-100">
+              <div className="d-flex justify-content-between my-3">
+                <strong className="progress_heading text_color">
+                  Same Day Treatment
+                </strong>
+                <Dropdown
+                  placement="bottomRight"
+                  arrow
+                  trigger={["click"]}
+                  overlay={() => (
+                    <Menu
+                      items={[
+                        { label: <span>Set Goal</span>, key: "0" },
+                        { label: <span>Add to Home Page</span>, key: "1" },
+                        { label: <span>Show Detail Panel</span>, key: "3" },
+                        {
+                          label: <div>Help </div>,
+                          key: "4",
+                        },
+                      ]}
+                    />
+                  )}
+                >
+                  <BsThreeDots className="text_color cursors" />
+                </Dropdown>
+              </div>
+              <div className="mt-2">
+                <h4 className="d-flex justify-content-center mb-1">
+                  {" "}
+                  {isLoadingSameDayPlan ? (
+                    <Loader paramsHeight={10} />
+                  ) : sameDayPlanData?.data?.length > 0 ? (
+                    Number(
+                      sameDayPlanData.data[0]?.totalAmount || 0
+                    ).toLocaleString("en-US", {
+                      style: "currency",
+                      currency: "USD",
+                    })
+                  ) : (
+                    "$0.00"
+                  )}
+                </h4>
+              </div>
+            </div>
+          </Col>
+          <Col lg={3} md={6} className="">
+            <div className="w-100">
+              <div className="d-flex justify-content-between my-3">
+                <stong className="progress_heading text_color">
+                  Same Day Patient
+                </stong>
+                <Dropdown
+                  placement="bottomRight"
+                  arrow
+                  trigger={["click"]}
+                  overlay={() => (
+                    <Menu
+                      items={[
+                        { label: <span>Set Goal</span>, key: "0" },
+                        { label: <span>Add to Home Page</span>, key: "1" },
+                        { label: <span>Show Detail Panel</span>, key: "3" },
+                        {
+                          label: <div>Help </div>,
+                          key: "4",
+                        },
+                      ]}
+                    />
+                  )}
+                >
+                  <BsThreeDots className="text_color cursors" />
+                </Dropdown>
+              </div>
+              <div className="mt-2">
+                <h4 className="d-flex justify-content-center mb-1">
+                  {" "}
+                  {isLoadingSameDayPlan ? (
+                    <Loader paramsHeight={10} />
+                  ) : (
+                    <>
+                      <strong className=" mb-1">
+                        {sameDayPlanData?.data?.[0]?.sameDayPatient}
+                      </strong>
+                    </>
+                  )}
+                </h4>
+              </div>
+            </div>
+          </Col>
+          <Col lg={3} md={6} className="">
+            <div className="w-100">
+              <div className="d-flex justify-content-between my-3">
+                <stong className="progress_heading text_color">
+                  Same Day NP Treatment
+                </stong>
+                <Dropdown
+                  placement="bottomRight"
+                  arrow
+                  trigger={["click"]}
+                  overlay={() => (
+                    <Menu
+                      items={[
+                        { label: <span>Set Goal</span>, key: "0" },
+                        { label: <span>Add to Home Page</span>, key: "1" },
+                        { label: <span>Show Detail Panel</span>, key: "3" },
+                        {
+                          label: <div>Help </div>,
+                          key: "4",
+                        },
+                      ]}
+                    />
+                  )}
+                >
+                  <BsThreeDots className="text_color cursors" />
+                </Dropdown>
+              </div>
+              <div className="mt-2">
+                <h4 className="d-flex justify-content-center mb-1">
+                  {" "}
+                  {isLoadingSameDayPlan ? (
+                    <Loader paramsHeight={10} />
+                  ) : sameDayPlanData?.data?.length > 0 ? (
+                    Number(
+                      sameDayPlanData.data[0]?.sameDayNPTreatment || 0
+                    ).toLocaleString("en-US", {
+                      style: "currency",
+                      currency: "USD",
+                    })
+                  ) : (
+                    "$0.00"
+                  )}
+                </h4>
+              </div>
+            </div>
+          </Col>
+          <Col lg={3} md={6} className="">
+            <div className="w-100">
+              <div className="d-flex justify-content-between my-3">
+                <stong className="progress_heading text_color">
+                  Same Day NPs Count
+                </stong>
+                <Dropdown
+                  placement="bottomRight"
+                  arrow
+                  trigger={["click"]}
+                  overlay={() => (
+                    <Menu
+                      items={[
+                        { label: <span>Set Goal</span>, key: "0" },
+                        { label: <span>Add to Home Page</span>, key: "1" },
+                        { label: <span>Show Detail Panel</span>, key: "3" },
+                        {
+                          label: <div>Help </div>,
+                          key: "4",
+                        },
+                      ]}
+                    />
+                  )}
+                >
+                  <BsThreeDots className="text_color cursors" />
+                </Dropdown>
+              </div>
+              <div className="mt-2">
+                <h4 className="d-flex justify-content-center mb-1">
+                  {" "}
+                  {isLoadingSameDayPlan ? (
+                    <Loader paramsHeight={10} />
+                  ) : (
+                    <>
+                      <strong className=" mb-1">
+                        {sameDayPlanData?.data?.[0]?.sameDayNPPatient}
+                      </strong>
+                    </>
+                  )}
+                </h4>
+              </div>
+            </div>
+          </Col>
+        </Row>
+      </Card>
+      <div className="d-flex justify-content-end">
+        {rowData && rowData.length > 0 && (
+          <Button
+            style={{ position: "relative", top: "1.25rem" }}
+            onClick={onBtnExport}
+            className="d-flex exportBtn align-items-center mr-3"
+          >
+            Export
+            <FaFileDownload className="mx-1" />
+          </Button>
+        )}
       </div>
-   )
-}
+      <Grid
+        header={"Same Day Treatment"}
+        onGridReady={onGridReady}
+        columnDefs={columnDefs}
+        rowData={rowData}
+        gridRef={gridRef}
+        defaultColDef={defaultColDef}
+        isLoading={isLoadingSameDayPlan}
+        setRowData={setRowData}
+      />
+      <SelectedPatientOverview
+        patientOverViewModal={patientOverViewModal}
+        setPatientOverViewModal={setPatientOverViewModal}
+        patientOverViewData={patientOverViewData}
+      />
+    </>
+  );
+};
 
-export default SameDayTreatment
+export default SameDayTreatment;

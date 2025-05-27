@@ -60,11 +60,13 @@ const PatientEliModal = ({
     // Create a URL for the Blob
     const blobUrl = URL.createObjectURL(blob);
 
-    // Open a new window or tab and set its document's body's innerHTML to an iframe that uses the blob URL
-    const pdfWindow = window.open();
-    pdfWindow.document.write(`
-        <iframe width='100%' height='100%' src='${blobUrl}'></iframe>
-      `);
+    // Create a link element
+    const link = document.createElement("a");
+    link.href = blobUrl;
+    link.download = `Eligibility_Report_${new Date().toISOString()}.pdf`; // name for the downloaded file
+    document.body.appendChild(link);
+    link.click(); // Programmatically trigger the download
+    document.body.removeChild(link); // Cleanup
   };
 
   // Helper function to convert a Base64 string to a Blob

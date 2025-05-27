@@ -1,5 +1,5 @@
 import { Dropdown, Menu, Progress } from "antd";
-import React, { useContext } from "react";
+import React, { useContext, useEffect } from "react";
 import { Col, ProgressBar, Row } from "react-bootstrap";
 import { BsThreeDots } from "react-icons/bs";
 import { useState } from "react";
@@ -11,6 +11,7 @@ import PtAcceptance from "../../../components/Popup_Modals/PtAcceptanceModal";
 import CollectionModal from "../../../components/Popup_Modals/Collections";
 import AdjProductionModal from "../../../components/Popup_Modals/AdjProduction";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
+import { fechRecall } from "../../../redux/PracticeIQSlice/DashboardDataSlice";
 
 const BigCards = () => {
   const [showModal, setShowModal] = useState(false);
@@ -27,18 +28,17 @@ const BigCards = () => {
   const { PtAccept, isLoadingPtAccept } = useSelector(
     (state) => state.practiceIQData
   );
-  const { sameDayPlanData, isLoadingSameDayPlan } = useSelector(
-    (state) => state.practiceIQData
-  );
-  const { setIsModalOpen, setMsg } = useContext(Context);
+  const { sameDayPlanData, isLoadingSameDayPlan, recallData, isLoadingRecall } =
+    useSelector((state) => state.practiceIQData);
+  const { setIsModalOpen, setMsg, inputFields } = useContext(Context);
   const { NPSeenList, isLoadingNPSeen } = useSelector(
     (state) => state.practiceIQData
   );
+
   const grosspercent = practiceIQBasic?.totalProcFeePer || 0;
   const collectionPer = practiceIQBasic?.prodCollPer || 0;
-  console.log("sameDayPlanData", sameDayPlanData);
+  console.log("recallData", recallData);
 
-  // console.log("grosspercent", grosspercent);
   // console.log("collectionPer", collectionPer);
   const npSeenPercent = NPSeenList?.[0]?.npSeenPer || 0;
   // console.log("npSeenPercent", npSeenPercent);
@@ -865,12 +865,21 @@ const BigCards = () => {
                 </Dropdown>
               </div>
               <div>
-                <span className="d-flex justify-content-center text_color">
-                  $xxxx
-                </span>
+                <h4 className="d-flex justify-content-center mb-1">
+                  {" "}
+                  {isLoadingRecall ? (
+                    <Loader paramsHeight={10} />
+                  ) : (
+                    <>
+                      <strong className=" mb-1">
+                        {recallData?.data?.activePtsCount}
+                      </strong>
+                    </>
+                  )}
+                </h4>
                 <ProgressBar
-                  now={75}
-                  label={`${75}%`}
+                  now={Number(recallData?.data?.activePtsCount || 0)}
+                  label={`${Number(recallData?.data?.activePtsCount || 0)}%`}
                   className="mt-3"
                   style={{ height: "1rem", fontSize: "0.7rem" }}
                 />
@@ -1210,25 +1219,12 @@ const BigCards = () => {
               </Dropdown>
             </div>
             {/*end card heading  */}
-            <div className="d-flex mt-2 align-items-center">
-              <div
-                className=" px-4   py-2 shadow mr-2 bg-white"
-                style={{ borderRadius: "16px", cursor: "pointer" }}
-              >
-                Hyg
-              </div>
-              <div
-                className="  px-4   py-2  mr-2 bg-white"
-                style={{ borderRadius: "16px", cursor: "pointer" }}
-              >
-                Recall
-              </div>
-            </div>
+            <div className="d-flex mt-2 align-items-center"></div>
             {/* rounded progress  */}
             <div className="border-bottom py-1 progress_card">
               <div className="d-flex align-items-center justify-content-between py-2 ">
                 <p className="progress_heading  text_color text-center">
-                  Hyg Pre-appmt
+                  Recall Current
                 </p>
                 <Dropdown
                   className="mt-4"
@@ -1264,11 +1260,23 @@ const BigCards = () => {
               </div>
               <div className="d-flex justify-content-around align-items-center">
                 <span className="d-flex justify-content-center text_color">
-                  $<h4 className="amt_data">XXXX</h4>
+                  <h4 className="amt_data">
+                    {" "}
+                    <strong className=" mb-1">
+                      {isLoadingRecall ? (
+                        <Loader paramsHeight={10} />
+                      ) : (
+                        <>
+                          {(recallData?.data?.percentage || 0)?.toFixed(2)}
+                          <span>%</span>
+                        </>
+                      )}
+                    </strong>
+                  </h4>
                 </span>
                 <Progress
                   type="dashboard"
-                  percent={75}
+                  percent={recallData?.data?.percentage || 0}
                   width={80}
                   gapDegree={180}
                   strokeColor="rgb(69, 210, 185)"
@@ -1276,6 +1284,65 @@ const BigCards = () => {
               </div>
             </div>
             {/* end rounded progress  */}
+            <div className="border-bottom py-1 progress_card">
+              <div className="d-flex align-items-center justify-content-between py-2 ">
+                <p className="progress_heading  text_color text-center">
+                  Recall Pts
+                </p>
+                <Dropdown
+                  className="mt-4"
+                  placement="topRight"
+                  arrow
+                  trigger={["click"]}
+                  overlay={() => (
+                    <Menu
+                      items={[
+                        { label: <span>Set Goal</span>, key: "0" },
+                        { label: <span>Add to Home Page</span>, key: "1" },
+                        { label: <span>Show Detail Panel</span>, key: "3" },
+                        {
+                          label: (
+                            <div
+                              onClick={() =>
+                                helpMsg(
+                                  "Total Hyp Pre-appmt for the time range being viewed."
+                                )
+                              }
+                            >
+                              Help{" "}
+                            </div>
+                          ),
+                          key: "4",
+                        },
+                      ]}
+                    />
+                  )}
+                >
+                  <BsThreeDots className="text_color hover_dots text-white" />
+                </Dropdown>
+              </div>
+              <div className="d-flex justify-content-around align-items-center">
+                <span className="d-flex justify-content-center text_color">
+                  <h4 className="amt_data">
+                    {" "}
+                    <strong className=" mb-1">
+                      {isLoadingRecall ? (
+                        <Loader paramsHeight={10} />
+                      ) : (
+                        <>{recallData?.data?.activePtsCount || 0}</>
+                      )}
+                    </strong>
+                  </h4>
+                </span>
+                {/* <Progress
+                  type="dashboard"
+                  percent={recallData?.data?.percentage || 0}
+                  width={80}
+                  gapDegree={180}
+                  strokeColor="rgb(69, 210, 185)"
+                /> */}
+              </div>
+            </div>
 
             <Row className="border-bottom py-2">
               <Col xs={6} style={{ textAlign: "right" }}>

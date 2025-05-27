@@ -13,6 +13,7 @@ import {
   fetchpracticeIQSchedule,
 } from "../../../redux/PracticeIQSlice/PracticeIQSlice";
 import {
+  fechRecall,
   fetchNPSeen,
   fetchPtAccept,
   fetchTxAccept,
@@ -42,6 +43,7 @@ const DashboardHome = () => {
     moment(new Date()).tz("America/Menominee"),
   ]);
   const dispatch = useDispatch();
+
   const hanleDateChange = (value) => {
     // console.log("value", value);
     setSelectedValue(value);
@@ -363,7 +365,11 @@ const DashboardHome = () => {
       setSelectedValue("Custom");
     }
   };
+  useEffect(() => {
+    dispatch(fechRecall({ inputFields }));
+  }, [inputFields]);
 
+  // console.log("recallData----------->", recallData);
   return (
     <div>
       <Container className="dashboard_section mt-md-4 mt-0">
