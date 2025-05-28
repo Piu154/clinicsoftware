@@ -37,7 +37,7 @@ const BigCards = () => {
 
   const grosspercent = practiceIQBasic?.totalProcFeePer || 0;
   const collectionPer = practiceIQBasic?.prodCollPer || 0;
-  console.log("recallData", recallData);
+  // console.log("recallData", recallData);
 
   // console.log("collectionPer", collectionPer);
   const npSeenPercent = NPSeenList?.[0]?.npSeenPer || 0;
@@ -365,6 +365,146 @@ const BigCards = () => {
         <strong>Total Collections = $30,000 + $20,000 = $50,000</strong>
       </p>
     </div>
+  );
+  const sameDayTreatmentHelpText = (
+    <>
+      <h5>Same Day Treatment – Help Guide</h5>
+
+      <strong>Description:</strong>
+      <div style={{ marginTop: "8px" }}>
+        The dollar amount of all treatment items completed on the same day the
+        treatment plan was created.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Details:</strong>
+      </div>
+      <div style={{ marginTop: "8px" }}>
+        It reflects how well the office converts planned treatments into revenue
+        on the same day the treatment plan is proposed.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Scope:</strong>
+      </div>
+      <div style={{ marginTop: "8px" }}>
+        Includes all treatment procedures that are completed on the same day
+        they are planned, covering various dental services.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Calculation:</strong>
+      </div>
+      <div style={{ marginTop: "8px" }}>
+        To calculate Same Day Treatment, you need to sum up the dollar amounts
+        of all treatment items that are finalized on the same day the treatment
+        plan is established.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Example:</strong>
+      </div>
+      <div style={{ marginLeft: "16px" }}>
+        Treatment A: $300
+        <br />
+        Treatment B: $150
+        <br />
+        Treatment C: $200
+      </div>
+      <p>
+        <strong>Total Same Day Treatment = $300 + $150 + $200 = $650</strong>
+      </p>
+    </>
+  );
+  const activePatientsHelpText = (
+    <>
+      <h5>Active Patients (18 M) – Help Guide</h5>
+
+      <strong>Description:</strong>
+      <div style={{ marginTop: "8px" }}>
+        The Active Patients (18 M) KPI is calculated by performing the following
+        steps:
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <ul style={{ marginLeft: "16px" }}>
+          <li>List all patient visits over the last 18 months.</li>
+          <li>
+            Identify unique patients within this list, ensuring each patient is
+            only counted once, even if they have multiple visits.
+          </li>
+          <li>
+            Count the number of unique patients identified in the previous step.
+          </li>
+        </ul>
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Example:</strong>
+      </div>
+      <div style={{ marginLeft: "16px" }}>
+        In simple math: if Patient A, Patient B, and Patient C each had multiple
+        visits in the last 18 months, they would all be counted as individual
+        unique patients, resulting in a count of 3 active patients.
+      </div>
+    </>
+  );
+  const recallCurrentHelpText = (
+    <>
+      <h5>Recall Current % – Help Guide</h5>
+
+      <strong>Description:</strong>
+      <div style={{ marginTop: "8px" }}>
+        This KPI tracks the percentage of active patients in the dental office
+        who are up-to-date with their recall appointments. Being current on
+        recall means that patients have attended their scheduled follow-up
+        dental check-ups within the recommended time frame.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <ul style={{ marginLeft: "16px" }}>
+          <li>
+            <strong>Active Patients:</strong> Patients who have visited the
+            dental office in the past 18 months and have an ongoing relationship
+            with the practice.
+          </li>
+          <li>
+            <strong>Recall Program:</strong> A system to remind and schedule
+            patients for their periodic dental check-ups, typically every 6
+            months.
+          </li>
+        </ul>
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Calculation:</strong>
+      </div>
+      <div style={{ marginTop: "8px" }}>
+        <ul style={{ marginLeft: "16px" }}>
+          <li>
+            Count the number of active patients who are up-to-date with their
+            recall appointments.
+          </li>
+          <li>Count the total number of active patients.</li>
+          <li>
+            Divide the number of patients current on their recall by the total
+            number of active patients.
+          </li>
+          <li>Multiply the result by 100 to get the percentage.</li>
+        </ul>
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Example:</strong>
+      </div>
+      <div style={{ marginLeft: "16px" }}>
+        If there are 200 active patients and 150 of them are current on their
+        recall appointments, the calculation would be:
+        <br />
+        <br />
+        <strong>(150 / 200) * 100 = 75%</strong>
+      </div>
+    </>
   );
 
   return (
@@ -846,11 +986,7 @@ const BigCards = () => {
                         {
                           label: (
                             <div
-                              onClick={() =>
-                                helpMsg(
-                                  "Total Active Pts for the time range being viewed."
-                                )
-                              }
+                              onClick={() => helpMsg(activePatientsHelpText)}
                             >
                               Help{" "}
                             </div>
@@ -1054,35 +1190,99 @@ const BigCards = () => {
               </div>
             </div>
             {/* end rounded progress  */}
-            <Row className="border-bottom py-2 d-flex align-items-center">
-              <Col xs={6} style={{ textAlign: "right" }}>
+            <Row className="border-bottom  py-2 d-flex align-items-center hover-row">
+              <Col xs={6} className="px-4 ">
                 Patients Seen{" "}
               </Col>
-              <Col xs={6}>
+              <Col xs={3} className="text-center cursors">
                 {isLoadingPtAccept ? (
                   <Loader paramsHeight={2} imgSize={"30px"} />
                 ) : (
                   PtAccept?.patientSeen || 0
                 )}
               </Col>
+              <Col xs={3} className="text-start pe-4">
+                <div className="d-flex justify-content-end icon-container">
+                  <Dropdown
+                    placement="topRight"
+                    arrow
+                    trigger={["click"]}
+                    overlay={() => (
+                      <Menu
+                        items={[
+                          { label: <span>Set Goal</span>, key: "0" },
+                          { label: <span>Add to Home Page</span>, key: "1" },
+                          { label: <span>Show Detail Panel</span>, key: "3" },
+                          {
+                            label: (
+                              <div
+                              // onClick={() =>
+                              //   helpMsg(sameDayTreatmentHelpText)
+                              // }
+                              >
+                                Help{" "}
+                              </div>
+                            ),
+                            key: "4",
+                          },
+                        ]}
+                      />
+                    )}
+                  >
+                    <BsThreeDots className="cursor-pointer three-dots-icon" />
+                  </Dropdown>
+                </div>
+              </Col>
             </Row>
-            <Row className="border-bottom py-2 d-flex align-items-center">
-              <Col xs={6} style={{ textAlign: "right" }}>
+            <Row className="border-bottom  py-2 d-flex align-items-center hover-row">
+              <Col xs={6} className="px-4 ">
                 Diag %
               </Col>
-              <Col xs={6}>
+              <Col xs={3} className="text-center cursors">
                 {isLoadingPtAccept ? (
                   <Loader paramsHeight={2} imgSize={"30px"} />
                 ) : (
                   PtAccept?.diag?.toFixed(2)
                 )}
               </Col>
+              <Col xs={3} className="text-start pe-4">
+                <div className="d-flex justify-content-end icon-container">
+                  <Dropdown
+                    placement="topRight"
+                    arrow
+                    trigger={["click"]}
+                    overlay={() => (
+                      <Menu
+                        items={[
+                          { label: <span>Set Goal</span>, key: "0" },
+                          { label: <span>Add to Home Page</span>, key: "1" },
+                          { label: <span>Show Detail Panel</span>, key: "3" },
+                          {
+                            label: (
+                              <div
+                              // onClick={() =>
+                              //   helpMsg(sameDayTreatmentHelpText)
+                              // }
+                              >
+                                Help{" "}
+                              </div>
+                            ),
+                            key: "4",
+                          },
+                        ]}
+                      />
+                    )}
+                  >
+                    <BsThreeDots className="cursor-pointer three-dots-icon" />
+                  </Dropdown>
+                </div>
+              </Col>
             </Row>
-            <Row className="border-bottom py-2 d-flex align-items-center ">
-              <Col xs={6} style={{ textAlign: "right" }}>
+            <Row className="border-bottom  py-2 d-flex align-items-center hover-row">
+              <Col xs={6} className="px-4 ">
                 Tx Presented
               </Col>
-              <Col xs={6}>
+              <Col xs={3} className="text-center cursors">
                 {isLoadingPtAccept ? (
                   <Loader paramsHeight={2} imgSize={"30px"} />
                 ) : (
@@ -1092,12 +1292,44 @@ const BigCards = () => {
                   })
                 )}
               </Col>
+              <Col xs={3} className="text-start pe-4">
+                <div className="d-flex justify-content-end icon-container">
+                  <Dropdown
+                    placement="topRight"
+                    arrow
+                    trigger={["click"]}
+                    overlay={() => (
+                      <Menu
+                        items={[
+                          { label: <span>Set Goal</span>, key: "0" },
+                          { label: <span>Add to Home Page</span>, key: "1" },
+                          { label: <span>Show Detail Panel</span>, key: "3" },
+                          {
+                            label: (
+                              <div
+                              // onClick={() =>
+                              //   helpMsg(sameDayTreatmentHelpText)
+                              // }
+                              >
+                                Help{" "}
+                              </div>
+                            ),
+                            key: "4",
+                          },
+                        ]}
+                      />
+                    )}
+                  >
+                    <BsThreeDots className="cursor-pointer three-dots-icon" />
+                  </Dropdown>
+                </div>
+              </Col>
             </Row>
-            <Row className="border-bottom py-2 d-flex align-items-center ">
-              <Col xs={6} style={{ textAlign: "right" }}>
+            <Row className="border-bottom  py-2 d-flex align-items-center hover-row">
+              <Col xs={6} className="px-4 ">
                 Tx Accepted
               </Col>
-              <Col xs={6}>
+              <Col xs={3} className="text-center cursors">
                 {isLoadingPtAccept ? (
                   <Loader paramsHeight={2} imgSize={"30px"} />
                 ) : (
@@ -1107,36 +1339,132 @@ const BigCards = () => {
                   })
                 )}
               </Col>
+              <Col xs={3} className="text-start pe-4">
+                <div className="d-flex justify-content-end icon-container">
+                  <Dropdown
+                    placement="topRight"
+                    arrow
+                    trigger={["click"]}
+                    overlay={() => (
+                      <Menu
+                        items={[
+                          { label: <span>Set Goal</span>, key: "0" },
+                          { label: <span>Add to Home Page</span>, key: "1" },
+                          { label: <span>Show Detail Panel</span>, key: "3" },
+                          {
+                            label: (
+                              <div
+                              // onClick={() =>
+                              //   helpMsg(sameDayTreatmentHelpText)
+                              // }
+                              >
+                                Help{" "}
+                              </div>
+                            ),
+                            key: "4",
+                          },
+                        ]}
+                      />
+                    )}
+                  >
+                    <BsThreeDots className="cursor-pointer three-dots-icon" />
+                  </Dropdown>
+                </div>
+              </Col>
             </Row>
-            <Row className="border-bottom py-2 d-flex align-items-center">
-              <Col xs={6} style={{ textAlign: "right" }}>
+            <Row className="border-bottom  py-2 d-flex align-items-center hover-row">
+              <Col x xs={6} className="px-4 ">
                 Pts Presented
               </Col>
-              <Col xs={6}>
+              <Col xs={3} className="text-center cursors">
                 {isLoadingPtAccept ? (
                   <Loader paramsHeight={2} imgSize={"30px"} />
                 ) : (
                   PtAccept?.ptsPresented || 0
                 )}
               </Col>
+              <Col xs={3} className="text-start pe-4">
+                <div className="d-flex justify-content-end icon-container">
+                  <Dropdown
+                    placement="topRight"
+                    arrow
+                    trigger={["click"]}
+                    overlay={() => (
+                      <Menu
+                        items={[
+                          { label: <span>Set Goal</span>, key: "0" },
+                          { label: <span>Add to Home Page</span>, key: "1" },
+                          { label: <span>Show Detail Panel</span>, key: "3" },
+                          {
+                            label: (
+                              <div
+                              // onClick={() =>
+                              //   helpMsg(sameDayTreatmentHelpText)
+                              // }
+                              >
+                                Help{" "}
+                              </div>
+                            ),
+                            key: "4",
+                          },
+                        ]}
+                      />
+                    )}
+                  >
+                    <BsThreeDots className="cursor-pointer three-dots-icon" />
+                  </Dropdown>
+                </div>
+              </Col>
             </Row>
-            <Row className="border-bottom py-2 d-flex align-items-center">
-              <Col xs={6} style={{ textAlign: "right" }}>
+            <Row className="border-bottom  py-2 d-flex align-items-center hover-row">
+              <Col xs={6} className="px-4 ">
                 Pts Accepted
               </Col>
-              <Col xs={6}>
+              <Col xs={3} className="text-center cursors">
                 {isLoadingPtAccept ? (
                   <Loader paramsHeight={2} imgSize={"30px"} />
                 ) : (
                   PtAccept?.ptsAccepted || 0
                 )}
               </Col>
+              <Col xs={3} className="text-start pe-4">
+                <div className="d-flex justify-content-end icon-container">
+                  <Dropdown
+                    placement="topRight"
+                    arrow
+                    trigger={["click"]}
+                    overlay={() => (
+                      <Menu
+                        items={[
+                          { label: <span>Set Goal</span>, key: "0" },
+                          { label: <span>Add to Home Page</span>, key: "1" },
+                          { label: <span>Show Detail Panel</span>, key: "3" },
+                          {
+                            label: (
+                              <div
+                              // onClick={() =>
+                              //   helpMsg(sameDayTreatmentHelpText)
+                              // }
+                              >
+                                Help{" "}
+                              </div>
+                            ),
+                            key: "4",
+                          },
+                        ]}
+                      />
+                    )}
+                  >
+                    <BsThreeDots className="cursor-pointer three-dots-icon" />
+                  </Dropdown>
+                </div>
+              </Col>
             </Row>
-            <Row className="border-bottom py-2 d-flex align-items-center">
-              <Col xs={6} style={{ textAlign: "right" }}>
+            <Row className="border-bottom  py-2 d-flex align-items-center hover-row">
+              <Col xs={6} className="px-4 ">
                 Avg Tx Presented
               </Col>
-              <Col xs={6}>
+              <Col xs={3} className="text-center cursors">
                 {isLoadingPtAccept ? (
                   <Loader paramsHeight={2} imgSize={"30px"} />
                 ) : (
@@ -1146,12 +1474,44 @@ const BigCards = () => {
                   })
                 )}
               </Col>
+              <Col xs={3} className="text-start pe-4">
+                <div className="d-flex justify-content-end icon-container">
+                  <Dropdown
+                    placement="topRight"
+                    arrow
+                    trigger={["click"]}
+                    overlay={() => (
+                      <Menu
+                        items={[
+                          { label: <span>Set Goal</span>, key: "0" },
+                          { label: <span>Add to Home Page</span>, key: "1" },
+                          { label: <span>Show Detail Panel</span>, key: "3" },
+                          {
+                            label: (
+                              <div
+                              // onClick={() =>
+                              //   helpMsg(sameDayTreatmentHelpText)
+                              // }
+                              >
+                                Help{" "}
+                              </div>
+                            ),
+                            key: "4",
+                          },
+                        ]}
+                      />
+                    )}
+                  >
+                    <BsThreeDots className="cursor-pointer three-dots-icon" />
+                  </Dropdown>
+                </div>
+              </Col>
             </Row>
-            <Row className="border-bottom py-2 d-flex align-items-center">
-              <Col xs={6} style={{ textAlign: "right" }}>
+            <Row className="border-bottom  py-2 d-flex align-items-center hover-row">
+              <Col xs={6} className="px-4 ">
                 Avg Tx Accepted
               </Col>
-              <Col xs={6}>
+              <Col xs={3} className="text-center cursors">
                 {isLoadingPtAccept ? (
                   <Loader paramsHeight={2} imgSize={"30px"} />
                 ) : (
@@ -1161,12 +1521,44 @@ const BigCards = () => {
                   })
                 )}
               </Col>
+              <Col xs={3} className="text-start pe-4">
+                <div className="d-flex justify-content-end icon-container">
+                  <Dropdown
+                    placement="topRight"
+                    arrow
+                    trigger={["click"]}
+                    overlay={() => (
+                      <Menu
+                        items={[
+                          { label: <span>Set Goal</span>, key: "0" },
+                          { label: <span>Add to Home Page</span>, key: "1" },
+                          { label: <span>Show Detail Panel</span>, key: "3" },
+                          {
+                            label: (
+                              <div
+                              // onClick={() =>
+                              //   helpMsg(sameDayTreatmentHelpText)
+                              // }
+                              >
+                                Help{" "}
+                              </div>
+                            ),
+                            key: "4",
+                          },
+                        ]}
+                      />
+                    )}
+                  >
+                    <BsThreeDots className="cursor-pointer three-dots-icon" />
+                  </Dropdown>
+                </div>
+              </Col>
             </Row>
-            <Row className="border-bottom py-2">
-              <Col xs={6} style={{ textAlign: "right" }}>
+            <Row className="border-bottom  py-2 d-flex align-items-center hover-row">
+              <Col xs={6} className="px-4 ">
                 Same Day Treatment
               </Col>
-              <Col xs={6}>
+              <Col xs={3} className="text-center cursors">
                 {isLoadingSameDayPlan ? (
                   <Loader paramsHeight={2} imgSize={"30px"} />
                 ) : (
@@ -1177,6 +1569,38 @@ const BigCards = () => {
                     currency: "USD",
                   })
                 )}
+              </Col>
+              <Col xs={3} className="text-start pe-4">
+                <div className="d-flex justify-content-end icon-container">
+                  <Dropdown
+                    placement="topRight"
+                    arrow
+                    trigger={["click"]}
+                    overlay={() => (
+                      <Menu
+                        items={[
+                          { label: <span>Set Goal</span>, key: "0" },
+                          { label: <span>Add to Home Page</span>, key: "1" },
+                          { label: <span>Show Detail Panel</span>, key: "3" },
+                          {
+                            label: (
+                              <div
+                                onClick={() =>
+                                  helpMsg(sameDayTreatmentHelpText)
+                                }
+                              >
+                                Help{" "}
+                              </div>
+                            ),
+                            key: "4",
+                          },
+                        ]}
+                      />
+                    )}
+                  >
+                    <BsThreeDots className="cursor-pointer three-dots-icon" />
+                  </Dropdown>
+                </div>
               </Col>
             </Row>
           </div>
@@ -1239,13 +1663,7 @@ const BigCards = () => {
                         { label: <span>Show Detail Panel</span>, key: "3" },
                         {
                           label: (
-                            <div
-                              onClick={() =>
-                                helpMsg(
-                                  "Total Hyp Pre-appmt for the time range being viewed."
-                                )
-                              }
-                            >
+                            <div onClick={() => helpMsg(recallCurrentHelpText)}>
                               Help{" "}
                             </div>
                           ),
@@ -1301,17 +1719,11 @@ const BigCards = () => {
                         { label: <span>Add to Home Page</span>, key: "1" },
                         { label: <span>Show Detail Panel</span>, key: "3" },
                         {
-                          label: (
-                            <div
-                              onClick={() =>
-                                helpMsg(
-                                  "Total Hyp Pre-appmt for the time range being viewed."
-                                )
-                              }
-                            >
-                              Help{" "}
-                            </div>
-                          ),
+                          // label: (
+                          //   <div onClick={() => helpMsg(recallCurrentHelpText)}>
+                          //     Help{" "}
+                          //   </div>
+                          // ),
                           key: "4",
                         },
                       ]}

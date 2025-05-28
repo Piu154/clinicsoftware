@@ -94,8 +94,19 @@ const DentalBenefitForm = ({
   const [formErrors, setFormErrors] = useState({});
   const validate = (values) => {
     const errors = {};
+    if (!values.staffName) errors.staffName = "Staff Name is required";
+    if (!values.repName) errors.repName = "Rep Name is required";
+    if (!values.taxID) errors.taxID = "Tax ID is required";
+    if (!values.billingAddress)
+      errors.billingAddress = "Billing Address is required";
     if (!values.insActiveDate)
       errors.insActiveDate = "Ins Active Date is required";
+    if (!values.termDate) errors.termDate = "Term Date is required";
+    if (!values.groupName) errors.groupName = "Group Name is required";
+    if (!values.calendarYr)
+      errors.calendarYr = "Calendar Yr/Contract Yr is required";
+    if (!values.orthoMax) errors.orthoMax = "Ortho Max/Age Limit is required";
+
     if (!values.planType) errors.planType = "Plan Type is required";
     if (!values.feeSchedule) errors.feeSchedule = "Fee Schedule is required";
     if (!values.group) errors.group = "Group No. is required";
@@ -112,6 +123,7 @@ const DentalBenefitForm = ({
     if (!values.major) errors.major = "Major % is required";
     if (!values.serviceHistory)
       errors.serviceHistory = "Service History is required";
+    if (!values.callRefNo) errors.callRefNo = "Call Ref is required";
     return errors;
   };
   // console.log('formErrors', formErrors)
@@ -325,8 +337,11 @@ const DentalBenefitForm = ({
               placeholder="Staff Name"
               value={formData.staffName}
               onChange={(e) => handleInputChange("staffName", e.target.value)}
-              // isInvalid={!!formErrors.staffName}
+              isInvalid={!!formErrors.staffName}
             />
+            <Form.Control.Feedback type="invalid">
+              {formErrors.staffName}
+            </Form.Control.Feedback>
             {/* <Form.Control.Feedback type="invalid">
                      {formErrors.staffName}
                   </Form.Control.Feedback> */}
@@ -340,8 +355,11 @@ const DentalBenefitForm = ({
               placeholder="Rep Name"
               value={formData.repName}
               onChange={(e) => handleInputChange("repName", e.target.value)}
-              // isInvalid={!!formErrors.repName}
+              isInvalid={!!formErrors.repName}
             />
+            <Form.Control.Feedback type="invalid">
+              {formErrors.repName}
+            </Form.Control.Feedback>
             {/* <Form.Control.Feedback type="invalid">
                      {formErrors.repName}
                   </Form.Control.Feedback> */}
@@ -379,12 +397,12 @@ const DentalBenefitForm = ({
               placeholder="Tax ID"
               value={formData.taxID}
               onChange={(e) => handleInputChange("taxID", e.target.value)}
-              // isInvalid={!!formErrors.taxID}
+              isInvalid={!!formErrors.taxID}
               disabled={!taxIdDisable}
             />
-            {/* <Form.Control.Feedback type="invalid">
-                     {formErrors.taxID}
-                  </Form.Control.Feedback> */}
+            <Form.Control.Feedback type="invalid">
+              {formErrors.taxID}
+            </Form.Control.Feedback>
           </Col>
           <Col lg={6} md={6} sm={12} className="mb-3">
             <Form.Label>
@@ -430,11 +448,11 @@ const DentalBenefitForm = ({
               onChange={(e) =>
                 handleInputChange("billingAddress", e.target.value)
               }
-              // isInvalid={!!formErrors.billingAddress}
+              isInvalid={!!formErrors.billingAddress}
             />
-            {/* <Form.Control.Feedback type="invalid">
-                     {formErrors.billingAddress}
-                  </Form.Control.Feedback> */}
+            <Form.Control.Feedback type="invalid">
+              {formErrors.billingAddress}
+            </Form.Control.Feedback>
           </Col>
           <Col lg={6} md={6} sm={12} className="mb-3">
             <Form.Label>
@@ -483,6 +501,14 @@ const DentalBenefitForm = ({
                   formData.insActiveDate ? moment(formData.insActiveDate) : null
                 }
                 allowClear={false}
+                style={{
+                  border: formErrors.insActiveDate
+                    ? "1px solid #dc3545"
+                    : undefined,
+                  borderRadius: 4,
+                  height: 38,
+                  width: "100%",
+                }}
               />
               {formErrors.insActiveDate && (
                 <div className="invalid-feedback d-block">
@@ -502,10 +528,21 @@ const DentalBenefitForm = ({
                 format="MM/DD/YYYY"
                 value={formData.termDate ? moment(formData.termDate) : null}
                 allowClear={false}
+                isInvalid={!!formErrors.termDate}
+                style={{
+                  border: formErrors.insActiveDate
+                    ? "1px solid #dc3545"
+                    : undefined,
+                  borderRadius: 4,
+                  height: 38,
+                  width: "100%",
+                }}
               />
-              {/* {formErrors.termDate && (
-                        <div className="invalid-feedback d-block">{formErrors.termDate}</div>
-                     )} */}
+              {formErrors.termDate && (
+                <div className="invalid-feedback d-block">
+                  {formErrors.termDate}
+                </div>
+              )}
             </div>
           </Col>
           <Col lg={6} md={6} sm={12} className="mb-3">
@@ -735,11 +772,11 @@ const DentalBenefitForm = ({
                   onChange={(e) =>
                     handleInputChange("calendarYr", e.target.value)
                   }
-                  // isInvalid={!!formErrors.calendarYr}
+                  isInvalid={!!formErrors.calendarYr}
                 />
-                {/* <Form.Control.Feedback type="invalid">
-                     {formErrors.calendarYr}
-                  </Form.Control.Feedback> */}
+                <Form.Control.Feedback type="invalid">
+                  {formErrors.calendarYr}
+                </Form.Control.Feedback>
               </Col>
               <Col lg={12} md={12} sm={12} className="mb-3">
                 <Form.Label>
@@ -752,11 +789,11 @@ const DentalBenefitForm = ({
                   onChange={(e) =>
                     handleInputChange("orthoMax", e.target.value)
                   }
-                  // isInvalid={!!formErrors.orthoMax}
+                  isInvalid={!!formErrors.orthoMax}
                 />
-                {/* <Form.Control.Feedback type="invalid">
-                     {formErrors.orthoMax}
-                  </Form.Control.Feedback> */}
+                <Form.Control.Feedback type="invalid">
+                  {formErrors.orthoMax}
+                </Form.Control.Feedback>
               </Col>
               {/* /////////////////////////////////// */}
             </Row>
@@ -774,11 +811,11 @@ const DentalBenefitForm = ({
                   onChange={(e) =>
                     handleInputChange("groupName", e.target.value)
                   }
-                  // isInvalid={!!formErrors.groupName}
+                  isInvalid={!!formErrors.groupName}
                 />
-                {/* <Form.Control.Feedback type="invalid">
-                     {formErrors.groupName}
-                  </Form.Control.Feedback> */}
+                <Form.Control.Feedback type="invalid">
+                  {formErrors.groupName}
+                </Form.Control.Feedback>
               </Col>
               <Col lg={12} md={12} sm={12} className="mb-3">
                 <Form.Label>
@@ -884,11 +921,11 @@ const DentalBenefitForm = ({
                   onChange={(e) =>
                     handleInputChange("callRefNo", e.target.value)
                   }
-                  // isInvalid={!!formErrors.callRefNo}
+                  isInvalid={!!formErrors.callRefNo}
                 />
-                {/* <Form.Control.Feedback type="invalid">
-                     {formErrors.callRefNo}
-                  </Form.Control.Feedback> */}
+                <Form.Control.Feedback type="invalid">
+                  {formErrors.callRefNo}
+                </Form.Control.Feedback>
               </Col>
             </Row>
           </Col>

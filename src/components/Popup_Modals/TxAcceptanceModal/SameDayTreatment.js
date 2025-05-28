@@ -34,7 +34,7 @@ const SameDayTreatment = () => {
   useEffect(() => {
     dispatch(fechsameDayTreatment({ startDate, endDate, inputFields }));
   }, [startDate, endDate, inputFields, dispatch]);
-  console.log("sameDayPlanData", sameDayPlanData);
+  // console.log("sameDayPlanData", sameDayPlanData);
   const openPatientOverView = (params) => {
     setPatientInputFields(params?.data?.id);
     setPatientOverViewData(params?.data?.id);
@@ -203,15 +203,14 @@ const SameDayTreatment = () => {
               </div>
               <div className="mt-2">
                 <h4 className="d-flex justify-content-center mb-1">
-                  {" "}
                   {isLoadingSameDayPlan ? (
                     <Loader paramsHeight={10} />
+                  ) : sameDayPlanData?.data?.length > 0 ? (
+                    <strong className="mb-1">
+                      {sameDayPlanData.data[0].sameDayPatient}
+                    </strong>
                   ) : (
-                    <>
-                      <strong className=" mb-1">
-                        {sameDayPlanData?.data?.[0]?.sameDayPatient}
-                      </strong>
-                    </>
+                    "00"
                   )}
                 </h4>
               </div>
@@ -292,15 +291,14 @@ const SameDayTreatment = () => {
               </div>
               <div className="mt-2">
                 <h4 className="d-flex justify-content-center mb-1">
-                  {" "}
                   {isLoadingSameDayPlan ? (
                     <Loader paramsHeight={10} />
+                  ) : sameDayPlanData?.data?.length > 0 ? (
+                    <strong className="mb-1">
+                      {sameDayPlanData.data[0].sameDayNPPatient}
+                    </strong>
                   ) : (
-                    <>
-                      <strong className=" mb-1">
-                        {sameDayPlanData?.data?.[0]?.sameDayNPPatient}
-                      </strong>
-                    </>
+                    "00"
                   )}
                 </h4>
               </div>
@@ -329,6 +327,12 @@ const SameDayTreatment = () => {
         defaultColDef={defaultColDef}
         isLoading={isLoadingSameDayPlan}
         setRowData={setRowData}
+        animateRows={true}
+        rowSelection="multiple"
+        enableBrowserTooltips={true}
+        pagination={true}
+        paginationPageSize={50}
+        debounceVerticalScrollbar={true}
       />
       <SelectedPatientOverview
         patientOverViewModal={patientOverViewModal}
