@@ -112,7 +112,7 @@ const AllPatients = ({ isActive }) => {
 
   useEffect(() => {
     if (isActive) {
-      console.log("trigger from patient acceptance");
+      // console.log("trigger from patient acceptance");
       dispatch(fetchTxAccpGrid({ startDate, endDate, inputFields }));
     }
   }, [isActive, startDate, endDate, inputFields, dispatch]);

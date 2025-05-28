@@ -10,7 +10,7 @@ const Details = ({ clinicId }) => {
     (state) => state.practiceIQList
   );
   const { addTagData } = useSelector((state) => state.addTagSlices);
-  console.log("practiceIQTxPatientOverview", practiceIQTxPatientOverview);
+  // console.log("practiceIQTxPatientOverview", practiceIQTxPatientOverview);
   const dispatch = useDispatch();
   const stateAbbreviation = [
     { name: "Alabama", abbreviation: "AL" },
