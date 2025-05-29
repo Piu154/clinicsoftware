@@ -2212,10 +2212,14 @@ const BigCards = () => {
       <TxAcceptanceModal
         showTxAccept={showTxAccept}
         setShowTxAccept={setShowTxAccept}
+        sameDayPlanData={sameDayPlanData}
+        isLoadingSameDayPlan={isLoadingSameDayPlan}
       />
       <PtAcceptance
         showPtAccept={showPtAccept}
         setShowPtAccept={setShowPtAccept}
+        sameDayPlanData={sameDayPlanData}
+        isLoadingSameDayPlan={isLoadingSameDayPlan}
       />
       <CollectionModal
         showCollectionModal={showCollectionModal}

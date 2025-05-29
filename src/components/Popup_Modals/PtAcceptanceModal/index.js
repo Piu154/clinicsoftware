@@ -11,7 +11,7 @@ const Recall = lazy(() => import("./Recall"));
 const Emergency = lazy(() => import("./Emergency"));
 const SameDayTreatment = lazy(() => import("./SameDayTreatment"));
 
-const PtAcceptance = ({ showPtAccept, setShowPtAccept }) => {
+const PtAcceptance = ({ showPtAccept, setShowPtAccept,sameDayPlanData,isLoadingSameDayPlan }) => {
   const { setIsModalOpen, setMsg, setPTAcceptFilter } = useContext(Context);
 
   const handleClose = () => {
@@ -271,7 +271,7 @@ const PtAcceptance = ({ showPtAccept, setShowPtAccept }) => {
                   </div>
                 }
               >
-                <SameDayTreatment />
+                <SameDayTreatment sameDayPlanData={sameDayPlanData} isLoadingSameDayPlan={isLoadingSameDayPlan}/>
               </Suspense>
             </Tabs.TabPane>
             {/* <Tabs.TabPane tab="Data" key="Tab6">

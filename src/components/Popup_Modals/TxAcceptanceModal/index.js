@@ -10,7 +10,7 @@ const Recall = lazy(() => import("./Recall"));
 const Emergency = lazy(() => import("./Emergency"));
 const SameDayTreatment = lazy(() => import("./SameDayTreatment"));
 
-const TxAcceptanceModal = ({ showTxAccept, setShowTxAccept }) => {
+const TxAcceptanceModal = ({ showTxAccept, setShowTxAccept,sameDayPlanData,isLoadingSameDayPlan }) => {
   const { setIsModalOpen, setMsg } = useContext(Context);
 
   const helpMsg = (e) => {
@@ -240,7 +240,7 @@ const TxAcceptanceModal = ({ showTxAccept, setShowTxAccept }) => {
                   </div>
                 }
               >
-                <SameDayTreatment />
+                <SameDayTreatment sameDayPlanData={sameDayPlanData} isLoadingSameDayPlan={isLoadingSameDayPlan} />
               </Suspense>
             </Tabs.TabPane>
           </Tabs>

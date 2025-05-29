@@ -14,7 +14,7 @@ import { Dropdown, Menu } from "antd";
 import { BsThreeDots } from "react-icons/bs";
 import { Loader } from "../../../UI/Loader/Loader";
 
-const SameDayTreatment = () => {
+const SameDayTreatment = ({sameDayPlanData,isLoadingSameDayPlan}) => {
   const dispatch = useDispatch();
   const gridRef = useRef();
   const [rowData, setRowData] = useState([]);
@@ -25,15 +25,15 @@ const SameDayTreatment = () => {
     inputFields,
     setPatientInputFields,
   } = useContext(Context);
-  const { sameDayPlanData, isLoadingSameDayPlan } = useSelector(
-    (state) => state.practiceIQData
-  );
+  // const { sameDayPlanData, isLoadingSameDayPlan } = useSelector(
+  //   (state) => state.practiceIQData
+  // );
 
   const [patientOverViewModal, setPatientOverViewModal] = useState(false);
   const [patientOverViewData, setPatientOverViewData] = useState([]);
-  useEffect(() => {
-    dispatch(fechsameDayTreatment({ startDate, endDate, inputFields }));
-  }, [startDate, endDate, inputFields, dispatch]);
+  // useEffect(() => {
+  //   dispatch(fechsameDayTreatment({ startDate, endDate, inputFields }));
+  // }, [startDate, endDate, inputFields, dispatch]);
   // console.log("sameDayPlanData", sameDayPlanData);
   const openPatientOverView = (params) => {
     setPatientInputFields(params?.data?.id);
