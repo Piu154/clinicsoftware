@@ -14,7 +14,7 @@ import { Dropdown, Menu } from "antd";
 import { BsThreeDots } from "react-icons/bs";
 import { Loader } from "../../../UI/Loader/Loader";
 
-const SameDayTreatment = ({sameDayPlanData,isLoadingSameDayPlan}) => {
+const SameDayTreatment = ({ sameDayPlanData, isLoadingSameDayPlan }) => {
   const dispatch = useDispatch();
   const gridRef = useRef();
   const [rowData, setRowData] = useState([]);
@@ -23,6 +23,8 @@ const SameDayTreatment = ({sameDayPlanData,isLoadingSameDayPlan}) => {
     endDate,
     inputFieldsValue,
     inputFields,
+    setIsModalOpen,
+    setMsg,
     setPatientInputFields,
   } = useContext(Context);
   // const { sameDayPlanData, isLoadingSameDayPlan } = useSelector(
@@ -87,7 +89,7 @@ const SameDayTreatment = ({sameDayPlanData,isLoadingSameDayPlan}) => {
       },
     },
     {
-      headerName: "New Patinet",
+      headerName: "New Patient",
       field: "newPatient",
       width: 100,
       minWidth: 150,
@@ -124,6 +126,61 @@ const SameDayTreatment = ({sameDayPlanData,isLoadingSameDayPlan}) => {
     gridRef.current.api.exportDataAsCsv(params);
   }, [inputFieldsValue]);
 
+  const helpMsg = (e) => {
+    setMsg(e);
+    setIsModalOpen(true);
+  };
+  const sameDayTreatmentHelpText = (
+    <>
+      <h5>Same Day Treatment – Help Guide</h5>
+
+      <strong>Description:</strong>
+      <div style={{ marginTop: "8px" }}>
+        The dollar amount of all treatment items completed on the same day the
+        treatment plan was created.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Details:</strong>
+      </div>
+      <div style={{ marginTop: "8px" }}>
+        It reflects how well the office converts planned treatments into revenue
+        on the same day the treatment plan is proposed.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Scope:</strong>
+      </div>
+      <div style={{ marginTop: "8px" }}>
+        Includes all treatment procedures that are completed on the same day
+        they are planned, covering various dental services.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Calculation:</strong>
+      </div>
+      <div style={{ marginTop: "8px" }}>
+        To calculate Same Day Treatment, you need to sum up the dollar amounts
+        of all treatment items that are finalized on the same day the treatment
+        plan is established.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Example:</strong>
+      </div>
+      <div style={{ marginLeft: "16px" }}>
+        Treatment A: $300
+        <br />
+        Treatment B: $150
+        <br />
+        Treatment C: $200
+      </div>
+      <p>
+        <strong>Total Same Day Treatment = $300 + $150 + $200 = $650</strong>
+      </p>
+    </>
+  );
+
   return (
     <>
       <Card className="p-3 d-flex justify-content-between mb-1">
@@ -145,8 +202,13 @@ const SameDayTreatment = ({sameDayPlanData,isLoadingSameDayPlan}) => {
                         { label: <span>Add to Home Page</span>, key: "1" },
                         { label: <span>Show Detail Panel</span>, key: "3" },
                         {
-                          label: <div>Help </div>,
-                          key: "4",
+                          label: (
+                            <div
+                              onClick={() => helpMsg(sameDayTreatmentHelpText)}
+                            >
+                              Help{" "}
+                            </div>
+                          ),
                         },
                       ]}
                     />

@@ -328,21 +328,21 @@ const BigCards = () => {
   const hygPatientsSeenHelpText = (
     <>
       <h5>Hyg Patients Seen – Help Guide</h5>
-  
+
       <strong>Description:</strong>
       <div style={{ marginTop: "8px" }}>
-        The "Hyg Patients Seen" KPI tracks the number of unique patients who have
-        undergone any hygiene procedure within a given time frame. This statistic
-        is valuable for understanding the reach and workload of the hygienists in
-        your dental office. The specific types of procedures counted in this metric
-        can be customized in the system settings.
+        The "Hyg Patients Seen" KPI tracks the number of unique patients who
+        have undergone any hygiene procedure within a given time frame. This
+        statistic is valuable for understanding the reach and workload of the
+        hygienists in your dental office. The specific types of procedures
+        counted in this metric can be customized in the system settings.
       </div>
-  
+
       <div style={{ marginTop: "8px" }}>
         <ul style={{ marginLeft: "16px" }}>
           <li>
-            <strong>Unique Counts:</strong> Each patient is counted once, regardless
-            of the number of procedures they undergo.
+            <strong>Unique Counts:</strong> Each patient is counted once,
+            regardless of the number of procedures they undergo.
           </li>
           <li>
             <strong>Procedure Types:</strong> Includes a variety of hygiene
@@ -350,18 +350,14 @@ const BigCards = () => {
           </li>
         </ul>
       </div>
-  
+
       <div style={{ marginTop: "8px" }}>
         <strong>Calculation:</strong>
       </div>
       <div style={{ marginTop: "8px" }}>
         <ul style={{ marginLeft: "16px" }}>
-          <li>
-            Identify all hygiene procedures performed in the period.
-          </li>
-          <li>
-            List all patients who underwent these procedures.
-          </li>
+          <li>Identify all hygiene procedures performed in the period.</li>
+          <li>List all patients who underwent these procedures.</li>
           <li>
             Remove duplicate entries of any patient to ensure each patient is
             counted only once.
@@ -372,23 +368,24 @@ const BigCards = () => {
           </li>
         </ul>
       </div>
-  
+
       <div style={{ marginTop: "8px" }}>
         <strong>Example:</strong>
       </div>
       <div style={{ marginLeft: "16px" }}>
-        If 10 patients visited the hygienist and 2 of them visited twice, you would
-        count only 10 unique patients, not 12.
+        If 10 patients visited the hygienist and 2 of them visited twice, you
+        would count only 10 unique patients, not 12.
       </div>
-  
+
       <p style={{ marginTop: "8px" }}>
-        This KPI helps in evaluating the engagement level and workload of hygienists.
-        Adjusting the procedure types in settings allows for a tailored measurement
-        that suits the dental office’s specific needs and operational goals.
+        This KPI helps in evaluating the engagement level and workload of
+        hygienists. Adjusting the procedure types in settings allows for a
+        tailored measurement that suits the dental office’s specific needs and
+        operational goals.
       </p>
     </>
   );
-  
+
   const collectionsHelpTextKpi = (
     <div style={{ lineHeight: "1.6", fontSize: "14px" }}>
       <h5>Collections – Help Guide</h5>
@@ -1805,20 +1802,21 @@ const BigCards = () => {
                       {isLoadingRecall ? (
                         <Loader paramsHeight={10} />
                       ) : (
-                        <>{recallData?.data?.activePtsCount || 0}</>
+                        <>{recallData?.data?.recallCount || 0}</>
                       )}
                     </strong>
                   </h4>
                 </span>
-               
               </div>
             </div>
 
             <Row className="border-bottom  py-2 d-flex align-items-center hover-row">
-              <Col xs={6}  className="px-4">
+              <Col xs={6} className="px-4">
                 Hyg Pts Seen
               </Col>
-              <Col xs={3} className="text-center cursors">XX</Col>
+              <Col xs={3} className="text-center cursors">
+                XX
+              </Col>
               <Col xs={3} className="text-start pe-4">
                 <div className="d-flex justify-content-end icon-container">
                   <Dropdown
@@ -1834,9 +1832,7 @@ const BigCards = () => {
                           {
                             label: (
                               <div
-                                onClick={() =>
-                                  helpMsg(hygPatientsSeenHelpText)
-                                }
+                                onClick={() => helpMsg(hygPatientsSeenHelpText)}
                               >
                                 Help{" "}
                               </div>
@@ -1856,8 +1852,10 @@ const BigCards = () => {
               <Col xs={6} className="px-4 ">
                 Hyg Not Re-appntd.
               </Col>
-              <Col xs={3} className="text-center cursors">XX</Col>
-               <Col xs={3} className="text-start pe-4">
+              <Col xs={3} className="text-center cursors">
+                XX
+              </Col>
+              <Col xs={3} className="text-start pe-4">
                 <div className="d-flex justify-content-end icon-container">
                   <Dropdown
                     placement="topRight"
@@ -1872,9 +1870,9 @@ const BigCards = () => {
                           {
                             label: (
                               <div
-                                // onClick={() =>
-                                //   helpMsg(sameDayTreatmentHelpText)
-                                // }
+                              // onClick={() =>
+                              //   helpMsg(sameDayTreatmentHelpText)
+                              // }
                               >
                                 Help{" "}
                               </div>
@@ -1894,7 +1892,9 @@ const BigCards = () => {
               <Col xs={6} className="px-4 ">
                 Hyg Pts Re-appntd.
               </Col>
-              <Col xs={3} className="text-center cursors">XX</Col>
+              <Col xs={3} className="text-center cursors">
+                XX
+              </Col>
               <Col xs={3} className="text-start pe-4">
                 <div className="d-flex justify-content-end icon-container">
                   <Dropdown
@@ -1910,9 +1910,9 @@ const BigCards = () => {
                           {
                             label: (
                               <div
-                                // onClick={() =>
-                                //   helpMsg(sameDayTreatmentHelpText)
-                                // }
+                              // onClick={() =>
+                              //   helpMsg(sameDayTreatmentHelpText)
+                              // }
                               >
                                 Help{" "}
                               </div>
