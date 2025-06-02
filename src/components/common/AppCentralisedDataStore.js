@@ -27,6 +27,7 @@ const AppCentralisedDataStore = ({ children }) => {
   const [groupByClinic, setGroupByClinic] = useState(false);
   const [isNewPatientActive, setIsNewPatientActive] = useState(false);
   const [isOpd, setIsOpd] = useState(false);
+  const [isOpdRecall, setIsOpdRecall] = useState(true);
   const [startDate, setStartDate] = useState(
     moment(new Date()).tz("America/Menominee").format("YYYY-MM-DD")
   );
@@ -105,6 +106,8 @@ const AppCentralisedDataStore = ({ children }) => {
         setLoginPassword,
         isNewPatientActive,
         setIsNewPatientActive,
+        isOpdRecall,
+        setIsOpdRecall,
       }}
     >
       {children}

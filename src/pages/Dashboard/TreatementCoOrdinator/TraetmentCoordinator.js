@@ -4,24 +4,24 @@ import React, {
   useCallback,
   useContext,
   useEffect,
-} from 'react';
-import FilterDashboard from '../dashboardHome/FilterDashboard';
-import Grid from '../../../components/common/ModalGrid';
+} from "react";
+import FilterDashboard from "../dashboardHome/FilterDashboard";
+import Grid from "../../../components/common/ModalGrid";
 
-import moment from 'moment';
-import { Button, Form } from 'react-bootstrap';
-import { FaFileDownload } from 'react-icons/fa';
-import { Context } from '../../../components/common/AppCentralisedDataStore';
-import { useDispatch, useSelector } from 'react-redux';
+import moment from "moment";
+import { Button, Form } from "react-bootstrap";
+import { FaFileDownload } from "react-icons/fa";
+import { Context } from "../../../components/common/AppCentralisedDataStore";
+import { useDispatch, useSelector } from "react-redux";
 import {
   fetchTreatmentCoOrdinator,
   getPatientTreatmentCoordinators,
   submitTreatmentCoordinators,
-} from '../../../redux/TreateMentCoOrdinatorSlice/TreatMentCoOrdinatorSlice';
-import { object } from 'yup';
-import { toast } from 'react-toastify';
-import { Loader } from '../../../UI/Loader/Loader';
-import SearchPatientOverview from '../../../components/PatientOverviews/SearchPatientOverview';
+} from "../../../redux/TreateMentCoOrdinatorSlice/TreatMentCoOrdinatorSlice";
+import { object } from "yup";
+import { toast } from "react-toastify";
+import { Loader } from "../../../UI/Loader/Loader";
+import SearchPatientOverview from "../../../components/PatientOverviews/SearchPatientOverview";
 
 const TraetmentCoordinator = () => {
   const [loading, setLoading] = useState(false);
@@ -68,8 +68,8 @@ const TraetmentCoordinator = () => {
         .unwrap()
         .then(() => {
           setLoading(false);
-          toast.success('Treatment Coordinators changed successfully!', {
-            position: 'top-right',
+          toast.success("Treatment Coordinators changed successfully!", {
+            position: "top-right",
           });
           setRoles((prev) => ({
             ...prev,
@@ -77,8 +77,8 @@ const TraetmentCoordinator = () => {
           }));
         })
         .catch((error) => {
-          toast.error('Something is wrong.', {
-            position: 'top-right',
+          toast.error("Something is wrong.", {
+            position: "top-right",
           });
           console.log(error);
           setLoading(false);
@@ -103,12 +103,13 @@ const TraetmentCoordinator = () => {
     setPatientInputFields(data?.patientid);
     // setPatientInputFields('1234');
     setIsOpd(false);
+    setIsOpd(true);
   };
 
   const columnDefs = [
     {
-      headerName: 'Patient Name',
-      field: 'patientName',
+      headerName: "Patient Name",
+      field: "patientName",
       floatingFilter: true,
       filter: true,
       width: 180,
@@ -117,7 +118,7 @@ const TraetmentCoordinator = () => {
         return (
           <p
             onClick={() => showModal(params.data)}
-            className='ag_grid_caps cursors head_td '
+            className="ag_grid_caps cursors head_td "
           >
             <div>{params.value}</div>
           </p>
@@ -125,8 +126,8 @@ const TraetmentCoordinator = () => {
       },
     },
     {
-      headerName: 'Appt Date',
-      field: 'aptdatetime',
+      headerName: "Appt Date",
+      field: "aptdatetime",
       width: 180,
       floatingFilter: false,
       filter: false,
@@ -134,29 +135,29 @@ const TraetmentCoordinator = () => {
       maxWidth: 180,
       cellRenderer: function (params) {
         const formatValue = parseFloat().toFixed(2);
-        return <p className=' '>{moment(params.value).format('MM/DD/YYYY')}</p>;
+        return <p className=" ">{moment(params.value).format("MM/DD/YYYY")}</p>;
       },
     },
     {
-      headerName: 'Treatment Plan Name',
-      field: 'planName',
+      headerName: "Treatment Plan Name",
+      field: "planName",
       floatingFilter: false,
       filter: false,
       width: 600,
       minWidth: 460,
       cellRenderer: function (params) {
-        return <p className='ag_grid_caps cursors head_td '>{params.value}</p>;
+        return <p className="ag_grid_caps cursors head_td ">{params.value}</p>;
       },
     },
     {
-      headerName: 'Treatment Co-ordinator',
-      field: 'treatmentCoordinator',
+      headerName: "Treatment Co-ordinator",
+      field: "treatmentCoordinator",
       floatingFilter: false,
       filter: false,
       width: 300,
       minWidth: 300,
       cellRenderer: (params) => (
-        <div style={{ display: 'flex', alignItems: 'center' }}>
+        <div style={{ display: "flex", alignItems: "center" }}>
           {/* {loadingStates[params.data.id] ? (
             <Loader paramsHeight={7} imgSize={'30px'} />
           ) : ( */}
@@ -166,8 +167,8 @@ const TraetmentCoordinator = () => {
               const newRoleId = e.target.value;
               handleRoleChange(params.data.id, newRoleId);
             }}
-            className='custom-select'
-            style={{ width: '230px', backgroundColor: '#fff' }}
+            className="custom-select"
+            style={{ width: "230px", backgroundColor: "#fff" }}
           >
             <option value={0}>Select</option>
             {patientTreatmentCoordinators?.map((role) => (
@@ -181,18 +182,18 @@ const TraetmentCoordinator = () => {
       ),
     },
     {
-      headerName: 'Collections',
-      field: 'collections',
+      headerName: "Collections",
+      field: "collections",
       floatingFilter: false,
       filter: false,
       width: 600,
       minWidth: 460,
       cellRenderer: function (params) {
         return (
-          <p className='ag_grid_caps cursors head_td '>
-            {params.value.toLocaleString('en-US', {
-              style: 'currency',
-              currency: 'USD',
+          <p className="ag_grid_caps cursors head_td ">
+            {params.value.toLocaleString("en-US", {
+              style: "currency",
+              currency: "USD",
             })}
           </p>
         );
@@ -243,34 +244,34 @@ const TraetmentCoordinator = () => {
 
   const onBtnExport = useCallback(() => {
     const params = {
-      fileName: 'TreatmentCoordinator.csv',
+      fileName: "TreatmentCoordinator.csv",
     };
     gridRef.current.api.exportDataAsCsv(params);
   }, []);
 
   return (
-    <div className='my-2'>
+    <div className="my-2">
       {loading ? (
         <div>
           <div
-            className='w-100 d-flex justify-content-center align-items-center'
+            className="w-100 d-flex justify-content-center align-items-center"
             style={{
-              position: 'absolute',
+              position: "absolute",
               top: 0,
               left: 0,
-              backgroundColor: 'rgba(0, 0, 0, 0.1)',
+              backgroundColor: "rgba(0, 0, 0, 0.1)",
               zIndex: 1,
-              width: '100%',
-              height: '100vh',
+              width: "100%",
+              height: "100vh",
             }}
           >
             <img
-              className='loader'
-              src='/assets/img/spinner/Spinnerloader.svg'
-              alt='affordable-spinner'
+              className="loader"
+              src="/assets/img/spinner/Spinnerloader.svg"
+              alt="affordable-spinner"
               style={{
-                marginLeft: '5rem',
-                width: '80px',
+                marginLeft: "5rem",
+                width: "80px",
                 marginBottom: ``,
               }}
             />
@@ -278,15 +279,15 @@ const TraetmentCoordinator = () => {
         </div>
       ) : null}
       <FilterDashboard />
-      <div className='d-flex justify-content-between align-items-center mt-2'>
-        <span className='text-secondary url_show mb-0'></span>
+      <div className="d-flex justify-content-between align-items-center mt-2">
+        <span className="text-secondary url_show mb-0"></span>
         {rowData && rowData.length > 0 && (
           <Button
             onClick={onBtnExport}
-            className='d-flex exportBtn align-items-center'
+            className="d-flex exportBtn align-items-center"
           >
             Export
-            <FaFileDownload className='mx-1' />
+            <FaFileDownload className="mx-1" />
           </Button>
         )}
       </div>

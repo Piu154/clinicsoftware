@@ -12,6 +12,7 @@ import CollectionModal from "../../../components/Popup_Modals/Collections";
 import AdjProductionModal from "../../../components/Popup_Modals/AdjProduction";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
 import { fechRecall } from "../../../redux/PracticeIQSlice/DashboardDataSlice";
+import RecallPtsModal from "./RecallPtsModal";
 
 const BigCards = () => {
   const [showModal, setShowModal] = useState(false);
@@ -34,6 +35,7 @@ const BigCards = () => {
   const { NPSeenList, isLoadingNPSeen } = useSelector(
     (state) => state.practiceIQData
   );
+  const [recallPtaShow, setrecallPtsShow] = useState(false);
 
   const grosspercent = practiceIQBasic?.totalProcFeePer || 0;
   const collectionPer = practiceIQBasic?.prodCollPer || 0;
@@ -1798,7 +1800,10 @@ const BigCards = () => {
                 <span className="d-flex justify-content-center text_color">
                   <h4 className="amt_data">
                     {" "}
-                    <strong className=" mb-1">
+                    <strong
+                      className=" mb-1 cursors"
+                      onClick={() => setrecallPtsShow(true)}
+                    >
                       {isLoadingRecall ? (
                         <Loader paramsHeight={10} />
                       ) : (
@@ -2374,6 +2379,11 @@ const BigCards = () => {
         setShowPtAccept={setShowPtAccept}
         sameDayPlanData={sameDayPlanData}
         isLoadingSameDayPlan={isLoadingSameDayPlan}
+      />
+      <RecallPtsModal
+        recallData={recallData}
+        recallPtaShow={recallPtaShow}
+        setrecallPtsShow={setrecallPtsShow}
       />
       <CollectionModal
         showCollectionModal={showCollectionModal}

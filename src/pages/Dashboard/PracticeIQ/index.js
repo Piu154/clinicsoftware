@@ -365,9 +365,9 @@ const DashboardHome = () => {
       setSelectedValue("Custom");
     }
   };
-  useEffect(() => {
-    dispatch(fechRecall({ inputFields }));
-  }, [inputFields]);
+  // useEffect(() => {
+  //   dispatch(fechRecall({ inputFields, startDate, endDate }));
+  // }, [inputFields]);
 
   // console.log("recallData----------->", recallData);
   return (

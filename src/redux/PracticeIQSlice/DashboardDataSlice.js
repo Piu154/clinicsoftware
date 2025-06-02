@@ -147,14 +147,14 @@ export const fechsameDayTreatment = createAsyncThunk(
   }
 );
 
-//https://api.dentalbookingonline.com/api/Practice/get-currentrecall/{clinicid}
+//https://api.dentalbookingonline.com/api/Practice/get-currentrecall/66?startDate=2025-06-02&endDate=2025-06-02
 
 export const fechRecall = createAsyncThunk(
   "RecallNpseen/recallNpseenlList",
   async (params, { rejectWithValue }) => {
     try {
       const { data } = await axiosInstance.get(
-        `/api/Practice/get-currentrecall/${params.inputFields}`
+        `/api/Practice/get-currentrecall/${params.inputFields}?startDate=${params.startDate}&enddate=${params.endDate}`
       );
 
       return data;

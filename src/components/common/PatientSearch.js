@@ -1,12 +1,12 @@
 /* eslint-disable react-hooks/exhaustive-deps */
-import { AutoComplete, Spin } from 'antd';
-import React, { useCallback, useContext, useEffect, useState } from 'react';
-import { Context } from './AppCentralisedDataStore';
-import { useDispatch, useSelector } from 'react-redux';
-import { LoadingOutlined } from '@ant-design/icons';
-import { fetchPatientsID } from '../../redux/patientsSlice/PatientsSlice';
-import SearchPatientOverview from '../PatientOverviews/SearchPatientOverview';
-import { Form } from 'react-bootstrap';
+import { AutoComplete, Spin } from "antd";
+import React, { useCallback, useContext, useEffect, useState } from "react";
+import { Context } from "./AppCentralisedDataStore";
+import { useDispatch, useSelector } from "react-redux";
+import { LoadingOutlined } from "@ant-design/icons";
+import { fetchPatientsID } from "../../redux/patientsSlice/PatientsSlice";
+import SearchPatientOverview from "../PatientOverviews/SearchPatientOverview";
+import { Form } from "react-bootstrap";
 const PatientSearch = () => {
   const dispatch = useDispatch();
   const [searchPatientOverviewModal, setSearchPatientOverviewModal] =
@@ -17,6 +17,7 @@ const PatientSearch = () => {
     setIsOpd,
     patientInputFieldsValue,
     setPatientInputFieldsValue,
+    setIsOpdRecall,
   } = useContext(Context);
   const { PatientsID, PatientsIDIsLoading } = useSelector(
     (state) => state.patientsList
@@ -28,10 +29,10 @@ const PatientSearch = () => {
       id: item?.id,
       value: item?.id, // Use unique id as the value
       label: `${item?.name} ::  ${
-        item?.phoneNumber ? item?.phoneNumber.replace(/\D/g, '') : 'N/A'
+        item?.phoneNumber ? item?.phoneNumber.replace(/\D/g, "") : "N/A"
       }`,
       name: item?.name,
-      phoneNumber: item?.phoneNumber || 'N/A',
+      phoneNumber: item?.phoneNumber || "N/A",
     }));
     setOptionsPatients(newOptions);
   }, [PatientsID]);
@@ -46,8 +47,8 @@ const PatientSearch = () => {
 
   const debouncedHandleSearchPatient = useCallback(
     debounce(async (text) => {
-      const searchText = text?.trim() || '';
-      if (searchText?.length >= 3 && inputFields !== 0 && inputFields !== '') {
+      const searchText = text?.trim() || "";
+      if (searchText?.length >= 3 && inputFields !== 0 && inputFields !== "") {
         dispatch(
           fetchPatientsID({ inputFields: inputFields, text: searchText })
         );
@@ -62,31 +63,32 @@ const PatientSearch = () => {
     setPatientInputFieldsValue(e);
     // setPatientInputFields('');
     setIsOpd(false);
+    setIsOpdRecall(true);
     if (!e) {
-      setPatientInputFields('');
-      setPatientInputFieldsValue('');
+      setPatientInputFields("");
+      setPatientInputFieldsValue("");
     }
   };
 
   const handlePaste = (e) => {
-    const pastedText = e.clipboardData.getData('Text').trim();
+    const pastedText = e.clipboardData.getData("Text").trim();
     setPatientInputFieldsValue(pastedText);
     debouncedHandleSearchPatient(pastedText);
     e.preventDefault();
   };
 
   const getPlaceholderText = () =>
-    inputFields ? 'Search Patient' : 'Please Select a Clinic First';
+    inputFields ? "Search Patient" : "Please Select a Clinic First";
   const getDisabled = () => !inputFields;
 
   return (
     <div>
-      <Form.Label className='mr-1'>Search Patient</Form.Label>
+      <Form.Label className="mr-1">Search Patient</Form.Label>
       <AutoComplete
-        style={{ width: '300px' }}
+        style={{ width: "300px" }}
         options={patientInputFieldsValue?.length < 3 ? [] : optionsPatients}
         allowClear={true}
-        className='FromClass'
+        className="FromClass"
         backfill
         onSelect={(value, option) => {
           setPatientInputFieldsValue(option.label);
@@ -102,7 +104,7 @@ const PatientSearch = () => {
           PatientsIDIsLoading ? (
             <Spin indicator={<LoadingOutlined />} />
           ) : (
-            'No Data Found'
+            "No Data Found"
           )
         }
         autoFocus={true}
@@ -112,7 +114,7 @@ const PatientSearch = () => {
           const labelValue = option.label.toUpperCase();
           const nameValue = option.name.toUpperCase();
           const phoneNumberValue = option.phoneNumber
-            .replace(/\D/g, '')
+            .replace(/\D/g, "")
             .toUpperCase();
           return (
             labelValue.indexOf(searchValue) !== -1 ||
