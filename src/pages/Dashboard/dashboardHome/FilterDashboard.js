@@ -47,6 +47,7 @@ import { fetchEnterPriseReport } from "../../../redux/enterPriseslice/EnterPrise
 import { toast } from "react-toastify";
 import { fetchDoctorDashboard } from "../../../redux/DoctorDashboardSlice/DoctorDashboardSlice";
 import { GoSearch } from "react-icons/go";
+import { fetchHygPtsSeen } from "../../../redux/hygPtsSlice/HygPtsSlice";
 const { RangePicker } = DatePicker;
 // ];
 const dateFormat = "MM-DD-YYYY";
@@ -120,6 +121,9 @@ const FilterDashboard = ({ onFilterChange, dateRange, setDateRange }) => {
 
         promises.push(
           dispatch(fechRecall({ inputFields, startDate, endDate }))
+        );
+        promises.push(
+          dispatch(fetchHygPtsSeen({ inputFields, startDate, endDate }))
         );
         promises.push(
           dispatch(fetchTxAccept({ startDate, endDate, inputFields }))
@@ -292,6 +296,9 @@ const FilterDashboard = ({ onFilterChange, dateRange, setDateRange }) => {
         );
         promises.push(
           dispatch(fechRecall({ inputFields, startDate, endDate }))
+        );
+        promises.push(
+          dispatch(fetchHygPtsSeen({ inputFields, startDate, endDate }))
         );
         promises.push(
           dispatch(fetchPtAccept({ startDate, endDate, inputFields }))

@@ -13,6 +13,7 @@ import AdjProductionModal from "../../../components/Popup_Modals/AdjProduction";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
 import { fechRecall } from "../../../redux/PracticeIQSlice/DashboardDataSlice";
 import RecallPtsModal from "./RecallPtsModal";
+import HygPtsModal from "./HygPtsModal";
 
 const BigCards = () => {
   const [showModal, setShowModal] = useState(false);
@@ -26,6 +27,9 @@ const BigCards = () => {
   const { TxAccept, isLoadingTxAccept } = useSelector(
     (state) => state.practiceIQData
   );
+  const { HygPtsSeenData, isLoadingHygPtsSeen } = useSelector(
+    (state) => state.hygPtsSeenSlices
+  );
   const { PtAccept, isLoadingPtAccept } = useSelector(
     (state) => state.practiceIQData
   );
@@ -36,10 +40,11 @@ const BigCards = () => {
     (state) => state.practiceIQData
   );
   const [recallPtaShow, setrecallPtsShow] = useState(false);
+  const [hygPtsShow, sethygPtsShow] = useState(false);
 
   const grosspercent = practiceIQBasic?.totalProcFeePer || 0;
   const collectionPer = practiceIQBasic?.prodCollPer || 0;
-  // console.log("recallData", recallData);
+  // console.log("HygPtsSeenData", HygPtsSeenData);
 
   // console.log("collectionPer", collectionPer);
   const npSeenPercent = NPSeenList?.[0]?.npSeenPer || 0;
@@ -1820,7 +1825,15 @@ const BigCards = () => {
                 Hyg Pts Seen
               </Col>
               <Col xs={3} className="text-center cursors">
-                XX
+                <span onClick={() => sethygPtsShow(true)}>
+                  {isLoadingHygPtsSeen ? (
+                    <Loader paramsHeight={4} />
+                  ) : (
+                    <>
+                      <>{HygPtsSeenData?.data?.[0]?.count || 0}</>
+                    </>
+                  )}
+                </span>
               </Col>
               <Col xs={3} className="text-start pe-4">
                 <div className="d-flex justify-content-end icon-container">
@@ -2384,6 +2397,11 @@ const BigCards = () => {
         recallData={recallData}
         recallPtaShow={recallPtaShow}
         setrecallPtsShow={setrecallPtsShow}
+      />
+      <HygPtsModal
+        HygPtsSeenData={HygPtsSeenData}
+        hygPtsShow={hygPtsShow}
+        sethygPtsShow={sethygPtsShow}
       />
       <CollectionModal
         showCollectionModal={showCollectionModal}

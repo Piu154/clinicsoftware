@@ -34,7 +34,7 @@ const RecallPtsModal = ({ recallPtaShow, setrecallPtsShow, recallData }) => {
   const { AppmtAdded, isLoadingAppmtAdded } = useSelector(
     (state) => state.practiceIQData
   );
-  //   console.log("recallData----------->", recallData);
+  // console.log("recallData----------->", recallData);
 
   useEffect(() => {
     const selectedPatient = recallData?.data?.recallpatients?.[0] ?? null;
@@ -94,8 +94,8 @@ const RecallPtsModal = ({ recallPtaShow, setrecallPtsShow, recallData }) => {
     {
       headerName: "Services",
       field: "procedures",
-      width: 300,
-      minWidth: 300,
+      width: 400,
+      minWidth: 400,
       cellRenderer: function (params) {
         return (
           <p className="  ">
@@ -111,10 +111,7 @@ const RecallPtsModal = ({ recallPtaShow, setrecallPtsShow, recallData }) => {
       width: 80,
       minWidth: 80,
       cellRenderer: function (params) {
-        const date = params.value;
-        return (
-          <p className="">{date ? moment(date).format("MM-DD-YYYY") : ""}</p>
-        );
+        return <p className="">{params.value}</p>;
       },
     },
     {

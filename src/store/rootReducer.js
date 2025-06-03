@@ -66,6 +66,7 @@ import addTagSlice from "../redux/tagSlice/AddTagSlice";
 import dataSyncSlice from "../redux/dataSyncSlice/DataSyncSlice";
 import goalSettingsSlice from "../redux/GoalSettingsSlice/GoalSettingsSlice";
 import reCallSlice from "../redux/REcallPtsSlice/RecallPatientSlice";
+import hygPtsSeenSlice from "../redux/hygPtsSlice/HygPtsSlice";
 const rootReducer = combineReducers({
   insuranceCareerList: insuranceCareerListSlice,
   insurancePlanList: insurancePlanSlice,
@@ -135,6 +136,7 @@ const rootReducer = combineReducers({
   dataSyncSlices: dataSyncSlice,
   goalSettingsSlices: goalSettingsSlice,
   reCallSlices: reCallSlice,
+  hygPtsSeenSlices: hygPtsSeenSlice,
 });
 
 export default rootReducer;
