@@ -34,6 +34,7 @@
     "moment": "^2.29.4",
     "moment-timezone": "^0.5.34",
     "multiselect-react-dropdown": "^2.0.25",
+    "rc-slider": "^11.1.8",
     "react": "^18.2.0",
     "react-big-calendar": "1.8.5",
     "react-bootstrap": "2.10.9",

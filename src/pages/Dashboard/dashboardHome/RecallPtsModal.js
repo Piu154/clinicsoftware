@@ -53,7 +53,7 @@ const RecallPtsModal = ({ recallPtaShow, setrecallPtsShow, recallData }) => {
   //  console.log('AppmtAdded', AppmtAdded)
 
   const openPatientOverView = (params) => {
-    console.log("params?.data?", params?.data);
+    // console.log("params?.data?", params?.data);
     setPatientOverViewData(params?.data?.patNum);
 
     setPatientInputFields(params?.data?.patNum);
@@ -72,7 +72,7 @@ const RecallPtsModal = ({ recallPtaShow, setrecallPtsShow, recallData }) => {
         return (
           <p
             className="ag_grid_caps cursors head_td "
-            // onClick={() => openPatientOverView(params)}
+            onClick={() => openPatientOverView(params)}
           >
             {params.value}
           </p>
@@ -200,6 +200,7 @@ const RecallPtsModal = ({ recallPtaShow, setrecallPtsShow, recallData }) => {
         patientOverViewModal={patientOverViewModal}
         setPatientOverViewModal={setPatientOverViewModal}
         patientOverViewData={patientOverViewData}
+        isOpdRecall={isOpdRecall}
       />
     </>
   );

@@ -36,6 +36,7 @@ const SelectedPatientOverview = ({
   patientOverViewData,
   setActiveDay,
   activeTab,
+  isOpdRecall,
 }) => {
   const dispatch = useDispatch();
   const [isScheduleAppmtOpen, setIsScheduleAppmtOpen] = useState(false);
@@ -44,6 +45,7 @@ const SelectedPatientOverview = ({
     endDate,
     inputFields, // 66 c
     isOpd,
+
     patientInputFields, // patient id
     setPatientInputFields,
     setPatientInputFieldsValue,
@@ -52,9 +54,9 @@ const SelectedPatientOverview = ({
   const { practiceIQTxPatientOverview, isLoadingPatientOverview } = useSelector(
     (state) => state.practiceIQList
   );
-  // console.log('patientInputFields-----', patientInputFields); //426044
 
-  // console.log('inputFields', inputFields);
+  const effectiveIsOpd = isOpdRecall ? isOpdRecall : isOpd;
+  // console.log("effectiveIsOpd", effectiveIsOpd);
 
   useEffect(() => {
     if (patientOverViewModal) {
@@ -66,11 +68,8 @@ const SelectedPatientOverview = ({
       );
       dispatch(
         fetchPracticePatientOverview({
-          // patientOverViewData,
-          // startDate,
-          // endDate,
           patientOverViewData: patientInputFields,
-          isOpd: isOpd,
+          isOpd: effectiveIsOpd,
           clinicid: inputFields,
         })
       );
