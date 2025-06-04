@@ -55,7 +55,7 @@ const SelectedPatientOverview = ({
     (state) => state.practiceIQList
   );
 
-  const effectiveIsOpd = isOpdRecall ? isOpdRecall : isOpd;
+  // const effectiveIsOpd = isOpdRecall ? isOpdRecall : isOpd;
   // console.log("effectiveIsOpd", effectiveIsOpd);
 
   useEffect(() => {
@@ -69,7 +69,7 @@ const SelectedPatientOverview = ({
       dispatch(
         fetchPracticePatientOverview({
           patientOverViewData: patientInputFields,
-          isOpd: effectiveIsOpd,
+          isOpd: isOpd,
           clinicid: inputFields,
         })
       );

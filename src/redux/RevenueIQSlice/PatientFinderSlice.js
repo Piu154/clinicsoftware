@@ -8,14 +8,15 @@ const initialState = {
   isErrorPatientFinder: null,
 };
 
-//https://api.dentalbookingonline.com/api/Revenue/patient-finder?clinicid=66&status=Active&insId=&lastvisit=05-01-2025&Gender=&Age=17&tag='test'
+//https://api.dentalbookingonline.com/api/Revenue/patient-finder?clinicid=66&status=Active&insId=0&lastvisit=&Gender=&MinAge=0&MaxAge=0&tag=&insuranc=NoInsurance
+
 export const fetchPatientFinder = createAsyncThunk(
   "PatientFinder/PatientFinderList",
   async (params, { rejectWithValue }) => {
     // console.log("params", params);
     try {
       const { data } = await axiosInstance.get(
-        `/api/Revenue/patient-finder?clinicid=${params.inputFields}&status=${params.status}&insId=${params.insurance}&lastvisit=${params.lastVisit}&Gender=${params.gender}&Age=${params.age}&tag=${params.tags}&insuranc=${params.insurenceName}`
+        `/api/Revenue/patient-finder?clinicid=${params.inputFields}&status=${params.status}&insId=${params.insurance}&lastvisit=${params.lastVisit}&Gender=${params.gender}&MinAge=${params.minAge}&MaxAge=${params.maxAge}&tag=${params.tags}&insuranc=${params.insurenceName}`
       );
       return data;
     } catch (error) {

@@ -49,9 +49,9 @@ const HygPtsModal = ({ HygPtsSeenData, hygPtsShow, sethygPtsShow }) => {
 
   const openPatientOverView = (params) => {
     // console.log("params?.data?", params?.data);
-    setPatientOverViewData(params?.data?.patNum);
+    setPatientOverViewData(params?.data?.id);
 
-    setPatientInputFields(params?.data?.patNum);
+    setPatientInputFields(params?.data?.id);
     setPatientOverViewModal(true);
   };
 

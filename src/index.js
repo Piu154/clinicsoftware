@@ -13,6 +13,7 @@ import "react-loading-skeleton/dist/skeleton.css";
 import AppCentralisedDataStore from "./components/common/AppCentralisedDataStore";
 import { serverUrl } from "./config";
 import { setupGlobalErrorHandlers } from "./utils/setupGlobalErrorHandlers";
+import { Loader } from "../src/UI/Loader/Loader";
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
 let persistor = persistStore(store);
@@ -20,7 +21,7 @@ setupGlobalErrorHandlers();
 root.render(
   <Provider store={store}>
     <AppCentralisedDataStore>
-      <PersistGate loading={null} persistor={persistor}>
+      <PersistGate loading={<Loader />} persistor={persistor}>
         <App />
       </PersistGate>
     </AppCentralisedDataStore>

@@ -24,6 +24,7 @@ import { DatePicker } from "antd";
 import { fetchAddTag } from "../../../redux/tagSlice/AddTagSlice";
 import { MdHelp } from "react-icons/md";
 import PatientFinderHelpModal from "./PatientFilnderHelpModal ";
+import AgeRangeSlider from "./AgeRangeSlider";
 
 const Status = [
   { value: "Active", title: "Active" },
@@ -54,6 +55,7 @@ const PatientFinder = () => {
   const [searchPatientOverviewModal, setSearchPatientOverviewModal] =
     useState(false);
   const { addTagData } = useSelector((state) => state.addTagSlices);
+
   // console.log("addTagData", addTagData);
   const [data, setData] = useState({
     status: "",
@@ -61,10 +63,15 @@ const PatientFinder = () => {
     insurance: "",
     employer: "",
     gender: "",
-    age: 0,
+    minAge: 0,
+    maxAge: 100,
     tags: "",
     insurenceName: "",
   });
+  // const [ageRange, setAgeRange] = useState([
+  //   data?.minAge || 0,
+  //   data?.maxAge || 100,
+  // ]);
 
   useEffect(() => {
     dispatch(
@@ -84,8 +91,16 @@ const PatientFinder = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [inputFields]);
 
-  const handleInputChange = (name, value) => {
-    setData((prev) => ({ ...prev, [name]: value }));
+  const handleInputChange = (field, value) => {
+    if (field === "age") {
+      setData((prev) => ({
+        ...prev,
+        minAge: value[0],
+        maxAge: value[1],
+      }));
+    } else {
+      setData((prev) => ({ ...prev, [field]: value }));
+    }
   };
 
   const handleSubmit = () => {
@@ -97,7 +112,8 @@ const PatientFinder = () => {
         ? moment(data?.lastVisit).format("MM-DD-YYYY")
         : "",
       gender: data?.gender || "",
-      age: data?.age || 0,
+      minAge: data?.minAge || 0,
+      maxAge: data?.maxAge || 100,
       tags: data?.tags || "",
       insurenceName: data?.insurenceName || "",
     };
@@ -375,11 +391,16 @@ const PatientFinder = () => {
               <h6 className="mb-0 ">Age </h6>
               <h6 className="mb-0 ">{data.age}</h6>
             </Form.Label>
-            <Form.Range
+            {/* <Form.Range
               className="form-range"
               style={{ fontSize: "medium" }}
               value={data.age}
               onChange={(e) => handleInputChange("age", e.target.value)}
+            /> */}
+
+            <AgeRangeSlider
+              value={[data.minAge, data.maxAge]}
+              onChange={(val) => handleInputChange("age", val)}
             />
           </Col>
           <Col lg={4} md={4} sm={6}>
