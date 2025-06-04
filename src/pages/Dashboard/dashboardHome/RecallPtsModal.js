@@ -115,7 +115,7 @@ const RecallPtsModal = ({ recallPtaShow, setrecallPtsShow, recallData }) => {
       },
     },
     {
-      headerName: "RecallDate",
+      headerName: "Recall Date",
       field: "dateDue",
       width: 80,
       minWidth: 80,

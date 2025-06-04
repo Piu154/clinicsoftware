@@ -141,14 +141,6 @@ const SameDayTreatment = ({ sameDayPlanData, isLoadingSameDayPlan }) => {
       </div>
 
       <div style={{ marginTop: "8px" }}>
-        <strong>Details:</strong>
-      </div>
-      <div style={{ marginTop: "8px" }}>
-        It reflects how well the office converts planned treatments into revenue
-        on the same day the treatment plan is proposed.
-      </div>
-
-      <div style={{ marginTop: "8px" }}>
         <strong>Scope:</strong>
       </div>
       <div style={{ marginTop: "8px" }}>
@@ -175,7 +167,7 @@ const SameDayTreatment = ({ sameDayPlanData, isLoadingSameDayPlan }) => {
         <br />
         Treatment C: $200
       </div>
-      <p>
+      <p style={{ marginTop: "8px" }}>
         <strong>Total Same Day Treatment = $300 + $150 + $200 = $650</strong>
       </p>
     </>

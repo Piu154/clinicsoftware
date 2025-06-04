@@ -338,24 +338,8 @@ const BigCards = () => {
 
       <strong>Description:</strong>
       <div style={{ marginTop: "8px" }}>
-        The "Hyg Patients Seen" KPI tracks the number of unique patients who
-        have undergone any hygiene procedure within a given time frame. This
-        statistic is valuable for understanding the reach and workload of the
-        hygienists in your dental office. The specific types of procedures
-        counted in this metric can be customized in the system settings.
-      </div>
-
-      <div style={{ marginTop: "8px" }}>
-        <ul style={{ marginLeft: "16px" }}>
-          <li>
-            <strong>Unique Counts:</strong> Each patient is counted once,
-            regardless of the number of procedures they undergo.
-          </li>
-          <li>
-            <strong>Procedure Types:</strong> Includes a variety of hygiene
-            procedures which can be adjusted as per the office’s preferences.
-          </li>
-        </ul>
+        The "Hyg Patients Seen" tracks the number of unique patients who have
+        any hygiene procedure within a given time frame.
       </div>
 
       <div style={{ marginTop: "8px" }}>
@@ -383,13 +367,6 @@ const BigCards = () => {
         If 10 patients visited the hygienist and 2 of them visited twice, you
         would count only 10 unique patients, not 12.
       </div>
-
-      <p style={{ marginTop: "8px" }}>
-        This KPI helps in evaluating the engagement level and workload of
-        hygienists. Adjusting the procedure types in settings allows for a
-        tailored measurement that suits the dental office’s specific needs and
-        operational goals.
-      </p>
     </>
   );
 
@@ -445,14 +422,6 @@ const BigCards = () => {
       </div>
 
       <div style={{ marginTop: "8px" }}>
-        <strong>Details:</strong>
-      </div>
-      <div style={{ marginTop: "8px" }}>
-        It reflects how well the office converts planned treatments into revenue
-        on the same day the treatment plan is proposed.
-      </div>
-
-      <div style={{ marginTop: "8px" }}>
         <strong>Scope:</strong>
       </div>
       <div style={{ marginTop: "8px" }}>
@@ -479,14 +448,15 @@ const BigCards = () => {
         <br />
         Treatment C: $200
       </div>
-      <p>
+      <p style={{ marginTop: "8px" }}>
         <strong>Total Same Day Treatment = $300 + $150 + $200 = $650</strong>
       </p>
     </>
   );
+
   const activePatientsHelpText = (
     <>
-      <h5>Active Patients (18 M) – Help Guide</h5>
+      <h5>Active Patients – Help Guide</h5>
 
       <strong>Description:</strong>
       <div style={{ marginTop: "8px" }}>
@@ -523,25 +493,8 @@ const BigCards = () => {
 
       <strong>Description:</strong>
       <div style={{ marginTop: "8px" }}>
-        This KPI tracks the percentage of active patients in the dental office
-        who are up-to-date with their recall appointments. Being current on
-        recall means that patients have attended their scheduled follow-up
-        dental check-ups within the recommended time frame.
-      </div>
-
-      <div style={{ marginTop: "8px" }}>
-        <ul style={{ marginLeft: "16px" }}>
-          <li>
-            <strong>Active Patients:</strong> Patients who have visited the
-            dental office in the past 18 months and have an ongoing relationship
-            with the practice.
-          </li>
-          <li>
-            <strong>Recall Program:</strong> A system to remind and schedule
-            patients for their periodic dental check-ups, typically every 6
-            months.
-          </li>
-        </ul>
+        This Section tracks the percentage of active patients in the dental
+        office who are up-to-date with their recall appointments.
       </div>
 
       <div style={{ marginTop: "8px" }}>
