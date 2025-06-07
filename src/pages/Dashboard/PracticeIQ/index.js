@@ -14,10 +14,12 @@ import {
 } from "../../../redux/PracticeIQSlice/PracticeIQSlice";
 import {
   fechRecall,
+  fechsameDayTreatment,
   fetchNPSeen,
   fetchPtAccept,
   fetchTxAccept,
 } from "../../../redux/PracticeIQSlice/DashboardDataSlice";
+import { fetchHygPtsSeen } from "../../../redux/hygPtsSlice/HygPtsSlice";
 
 const DashboardHome = () => {
   const { SwitchDashHome } = useSelector((state) => state.dashboard);
@@ -29,12 +31,8 @@ const DashboardHome = () => {
   } = useSelector((state) => state.practiceIQList);
 
   const { PtAccept } = useSelector((state) => state.practiceIQData);
-  const {
-    inputFields,
-    startDate,
-
-    endDate,
-  } = useContext(Context);
+  const { inputFields, startDate, setStartDate, setEndDate, endDate } =
+    useContext(Context);
   const [isCustomChange, setIsCustomChange] = useState(false);
   const [selectedValue, setSelectedValue] = useState("Today");
   const [dateChangeSource, setDateChangeSource] = useState("select");
@@ -51,11 +49,13 @@ const DashboardHome = () => {
 
     // Update the date range based on the selected value
     if (value === "Today") {
-      setDateRange([
-        moment(new Date()).tz("America/Menominee"),
-        moment(new Date()).tz("America/Menominee"),
-      ]);
+      const today = moment().tz("America/Menominee");
+
+      setDateRange([today, today]);
+      setStartDate(today); // or today.format("YYYY-MM-DD") depending on your usage
+      setEndDate(today); // or today.format("YYYY-MM-DD")
     }
+
     const now = moment().tz("America/Menominee");
     let startDate, endDate;
     switch (value) {
@@ -334,13 +334,24 @@ const DashboardHome = () => {
         endDate = "";
     }
     setDateRange(
-      startDate && endDate ? [moment(startDate), moment(endDate)] : [null, null]
+      startDate && endDate
+        ? [
+            moment.tz(startDate, "America/Menominee"),
+            moment.tz(endDate, "America/Menominee"),
+          ]
+        : [null, null]
     );
+
+    setStartDate(startDate);
+    setEndDate(endDate);
     dispatch(fetchPracticeIQBasic({ startDate, endDate, inputFields }));
     dispatch(fetchPtAccept({ startDate, endDate, inputFields }));
     dispatch(fetchTxAccept({ startDate, endDate, inputFields }));
     dispatch(fetchNPSeen({ startDate, endDate, inputFields }));
     dispatch(fetchpracticeIQSchedule({ inputFields, startDate, endDate }));
+    dispatch(fechRecall({ inputFields, startDate, endDate }));
+    dispatch(fechsameDayTreatment({ startDate, endDate, inputFields }));
+    dispatch(fetchHygPtsSeen({ inputFields, startDate, endDate }));
   };
   useEffect(() => {
     const today = moment().tz("America/Menominee").startOf("day");
@@ -365,11 +376,7 @@ const DashboardHome = () => {
       setSelectedValue("Custom");
     }
   };
-  // useEffect(() => {
-  //   dispatch(fechRecall({ inputFields, startDate, endDate }));
-  // }, [inputFields]);
 
-  // console.log("recallData----------->", recallData);
   return (
     <div>
       <Container className="dashboard_section mt-md-4 mt-0">
@@ -438,6 +445,7 @@ const DashboardHome = () => {
               value={selectedValue}
               placeholder="Select Date Range"
             >
+              <Option value="Custom">Custom</Option>
               <Option value="Today">Today</Option>
               <Option value="Yesterday">Yesterday</Option>
               <Option value="Month-to-Date">Month-to-Date</Option>

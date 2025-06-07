@@ -48,7 +48,7 @@ const DataSync = () => {
   const { clinicId, startDate, endDate, inputFields } = useContext(Context);
   const { clinics } = useSelector((state) => state.clinics);
   const { dataSyncCronJobData } = useSelector((state) => state.dataSyncSlices);
-  const [selectedClinic, setSelectedClinic] = useState(inputFields);
+  const [selectedClinic, setSelectedClinic] = useState(0);
   const [isChecking, setIsChecking] = useState(false);
   const handleUserTap = () => setShowPrompt(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -71,7 +71,7 @@ const DataSync = () => {
     })) || []),
   ];
   const handleChange = (value) => {
-    console.log("value", value);
+    // console.log("value", value);
     setSelectedClinic(value);
   };
 

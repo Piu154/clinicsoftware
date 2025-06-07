@@ -59,9 +59,9 @@ const Dashboard = () => {
     }
   }, [pathname, userName, setKPIAddAccess]);
 
-  useEffect(() => {
-    dispatch(fetchUsers());
-  }, [dispatch]);
+  // useEffect(() => {
+  //   dispatch(fetchUsers());
+  // }, [dispatch]);
 
   ///////// TO RELOAD THE PAGE AT MIDNIGHT 12 AM AS PER CDT TIMEZONE /////////////////
   useEffect(() => {

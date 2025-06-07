@@ -1,8 +1,8 @@
-import React from "react";
+import React, { lazy, Suspense } from "react";
 import ReactDOM from "react-dom/client";
 import "./styles/index.scss";
 
-import App from "./App";
+// import App from "./App";
 import reportWebVitals from "./reportWebVitals";
 import { Provider } from "react-redux";
 import { PersistGate } from "redux-persist/integration/react";
@@ -14,7 +14,13 @@ import AppCentralisedDataStore from "./components/common/AppCentralisedDataStore
 import { serverUrl } from "./config";
 import { setupGlobalErrorHandlers } from "./utils/setupGlobalErrorHandlers";
 import { Loader } from "../src/UI/Loader/Loader";
-
+import { checkAndUpdateBuildVersion } from "./utils/checkBuildVersion";
+const APP_VERSION = "2025-06-05-v8";
+const App = lazy(() => import("./App"));
+checkAndUpdateBuildVersion("app_build_version", "2025-06-07-v2", [
+  "isLogin",
+  "lastRoute",
+]);
 const root = ReactDOM.createRoot(document.getElementById("root"));
 let persistor = persistStore(store);
 setupGlobalErrorHandlers();
@@ -22,7 +28,9 @@ root.render(
   <Provider store={store}>
     <AppCentralisedDataStore>
       <PersistGate loading={<Loader />} persistor={persistor}>
-        <App />
+        <Suspense fallback={<Loader />}>
+          <App />
+        </Suspense>
       </PersistGate>
     </AppCentralisedDataStore>
   </Provider>

@@ -1773,14 +1773,14 @@ const BigCards = () => {
               </div>
             </div>
 
-            <Row className="border-bottom  py-2 d-flex align-items-center hover-row">
+            <Row className="border-bottom  py-3 d-flex align-items-center hover-row">
               <Col xs={6} className="px-4">
                 Hyg Pts Seen
               </Col>
               <Col xs={3} className="text-center cursors">
                 <span onClick={() => sethygPtsShow(true)}>
                   {isLoadingHygPtsSeen ? (
-                    <Loader paramsHeight={4} />
+                    <Loader paramsHeight={2} />
                   ) : (
                     <>
                       <>{HygPtsSeenData?.data?.[0]?.count || 0}</>

@@ -53,7 +53,7 @@ const RecallPtsModal = ({ recallPtaShow, setrecallPtsShow, recallData }) => {
   //  console.log('AppmtAdded', AppmtAdded)
 
   const openPatientOverView = (params) => {
-    console.log("params?.data?", params?.data);
+    // console.log("params?.data?", params?.data);
     setPatientOverViewData(params?.data?.id);
 
     setPatientInputFields(params?.data?.id);

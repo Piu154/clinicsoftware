@@ -72,8 +72,8 @@ const FilterDashboard = ({ onFilterChange, dateRange, setDateRange }) => {
   } = useContext(Context);
   // const { SwitchDashHome } = useSelector((state) => state.dashboard);
   const [loading, setLoading] = useState(false);
-  // console.log('startDate :>> ', startDate);
-  // console.log('endDate :>> ', endDate);
+  // console.log("startDate :>> ", startDate);
+  // console.log("endDate :>> ", endDate);
 
   // Maximum range for Enterprise-Dashboard (1 year)
   const MAX_DATE_RANGE = 1; // 1 year

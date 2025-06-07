@@ -14,7 +14,7 @@ import SelectedPatientOverview from "../../../components/PatientOverviews/Select
 import Grid from "../../../components/common/ModalGrid";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
 import { fetchRecallPts } from "../../../redux/REcallPtsSlice/RecallPatientSlice";
-import { fetchHygPtsSeen } from "../../../redux/hygPtsSlice/HygPtsSlice";
+// import { fetchHygPtsSeen } from "../../../redux/hygPtsSlice/HygPtsSlice";
 
 const HygPtsModal = ({ HygPtsSeenData, hygPtsShow, sethygPtsShow }) => {
   const dispatch = useDispatch();
@@ -37,13 +37,13 @@ const HygPtsModal = ({ HygPtsSeenData, hygPtsShow, sethygPtsShow }) => {
   );
   //   console.log("HygPtsSeenData----------->", HygPtsSeenData);
 
-  useEffect(() => {
-    const selectedPatient = HygPtsSeenData?.data ?? null;
+  // useEffect(() => {
+  //   const selectedPatient = HygPtsSeenData?.data ?? null;
 
-    if (selectedPatient) {
-      dispatch(fetchHygPtsSeen({ inputFields, startDate, endDate }));
-    }
-  }, [startDate, endDate, inputFields]);
+  //   if (selectedPatient) {
+  //     dispatch(fetchHygPtsSeen({ inputFields, startDate, endDate }));
+  //   }
+  // }, [startDate, endDate, inputFields]);
 
   //  console.log('AppmtAdded', AppmtAdded)
 

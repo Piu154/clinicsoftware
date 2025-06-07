@@ -199,7 +199,7 @@ const Sidebar = ({ toggle, setToggle }) => {
       : location.pathname.split("/")[2];
 
   useEffect(() => {
-    dispatch(fetchCustomDashboard());
+    // dispatch(fetchCustomDashboard());
     const email =
       userName[
         "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress"
