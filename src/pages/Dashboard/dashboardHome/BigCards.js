@@ -14,6 +14,9 @@ import { Context } from "../../../components/common/AppCentralisedDataStore";
 import { fechRecall } from "../../../redux/PracticeIQSlice/DashboardDataSlice";
 import RecallPtsModal from "./RecallPtsModal";
 import HygPtsModal from "./HygPtsModal";
+import RecallOverduePtsModal from "./RecalloverduePtsModal";
+import CurrentRecallPtsModal from "./CurrentRecallPtsModal";
+import NotOnRecallPts from "./NotOnRecallModal";
 
 const BigCards = () => {
   const [showModal, setShowModal] = useState(false);
@@ -41,10 +44,12 @@ const BigCards = () => {
   );
   const [recallPtaShow, setrecallPtsShow] = useState(false);
   const [hygPtsShow, sethygPtsShow] = useState(false);
-
+  const [recallOverduePtsShow, setRecallOverduePtsShow] = useState(false);
+  const [currentRecallPtsShow, setcurrentRecallPtsShow] = useState(false);
+  const [notOnRecallPtsShow, setNotOnRecallPtsShow] = useState(false);
   const grosspercent = practiceIQBasic?.totalProcFeePer || 0;
   const collectionPer = practiceIQBasic?.prodCollPer || 0;
-  // console.log("HygPtsSeenData", HygPtsSeenData);
+  console.log("recallData-------->", recallData);
 
   // console.log("collectionPer", collectionPer);
   const npSeenPercent = NPSeenList?.[0]?.npSeenPer || 0;
@@ -1765,7 +1770,57 @@ const BigCards = () => {
                       {isLoadingRecall ? (
                         <Loader paramsHeight={10} />
                       ) : (
-                        <>{recallData?.data?.recallCount || 0}</>
+                        <>{recallData?.data?.recallPtsCount || 0}</>
+                      )}
+                    </strong>
+                  </h4>
+                </span>
+              </div>
+            </div>
+            <div className="border-bottom py-1 progress_card">
+              <div className="d-flex align-items-center justify-content-between py-2 ">
+                <p className="progress_heading  text_color text-center">
+                  Current Recall Pts
+                </p>
+                <Dropdown
+                  className="mt-4"
+                  placement="topRight"
+                  arrow
+                  trigger={["click"]}
+                  overlay={() => (
+                    <Menu
+                      items={[
+                        { label: <span>Set Goal</span>, key: "0" },
+                        { label: <span>Add to Home Page</span>, key: "1" },
+                        { label: <span>Show Detail Panel</span>, key: "3" },
+                        {
+                          label: (
+                            // <div onClick={() => helpMsg(recallCurrentHelpText)}>
+                            //   Help{" "}
+                            // </div>
+                            <div></div>
+                          ),
+                          key: "4",
+                        },
+                      ]}
+                    />
+                  )}
+                >
+                  <BsThreeDots className="text_color hover_dots text-white" />
+                </Dropdown>
+              </div>
+              <div className="d-flex justify-content-around align-items-center">
+                <span className="d-flex justify-content-center text_color">
+                  <h4 className="amt_data">
+                    {" "}
+                    <strong
+                      className=" mb-1 cursors"
+                      onClick={() => setcurrentRecallPtsShow(true)}
+                    >
+                      {isLoadingRecall ? (
+                        <Loader paramsHeight={10} />
+                      ) : (
+                        <>{recallData?.data?.currentRecallCount || 0}</>
                       )}
                     </strong>
                   </h4>
@@ -1788,6 +1843,148 @@ const BigCards = () => {
                   )}
                 </span>
               </Col>
+
+              <Col xs={3} className="text-start pe-4">
+                <div className="d-flex justify-content-end icon-container">
+                  <Dropdown
+                    placement="topRight"
+                    arrow
+                    trigger={["click"]}
+                    overlay={() => (
+                      <Menu
+                        items={[
+                          { label: <span>Set Goal</span>, key: "0" },
+                          { label: <span>Add to Home Page</span>, key: "1" },
+                          { label: <span>Show Detail Panel</span>, key: "3" },
+                          {
+                            label: (
+                              <div
+                                onClick={() => helpMsg(hygPatientsSeenHelpText)}
+                              >
+                                Help{" "}
+                              </div>
+                            ),
+                            key: "4",
+                          },
+                        ]}
+                      />
+                    )}
+                  >
+                    <BsThreeDots className="cursor-pointer three-dots-icon" />
+                  </Dropdown>
+                </div>
+              </Col>
+            </Row>
+            <Row className="border-bottom  py-3 d-flex align-items-center hover-row">
+              <Col xs={6} className="px-4">
+                Recall Overdue Pts
+              </Col>
+              <Col xs={3} className="text-center cursors">
+                <span onClick={() => setRecallOverduePtsShow(true)}>
+                  {isLoadingRecall ? (
+                    <Loader paramsHeight={2} />
+                  ) : (
+                    <>
+                      <>{recallData?.data?.recallOverduePercentage || 0} %</>
+                    </>
+                  )}
+                </span>
+              </Col>
+
+              <Col xs={3} className="text-start pe-4">
+                <div className="d-flex justify-content-end icon-container">
+                  <Dropdown
+                    placement="topRight"
+                    arrow
+                    trigger={["click"]}
+                    overlay={() => (
+                      <Menu
+                        items={[
+                          { label: <span>Set Goal</span>, key: "0" },
+                          { label: <span>Add to Home Page</span>, key: "1" },
+                          { label: <span>Show Detail Panel</span>, key: "3" },
+                          {
+                            label: (
+                              <div
+                              // onClick={() => helpMsg(hygPatientsSeenHelpText)}
+                              >
+                                Help{" "}
+                              </div>
+                            ),
+                            key: "4",
+                          },
+                        ]}
+                      />
+                    )}
+                  >
+                    <BsThreeDots className="cursor-pointer three-dots-icon" />
+                  </Dropdown>
+                </div>
+              </Col>
+            </Row>
+            <Row className="border-bottom  py-3 d-flex align-items-center hover-row">
+              <Col xs={6} className="px-4">
+                Not on Recall
+              </Col>
+              <Col xs={3} className="text-center cursors">
+                <span onClick={() => setNotOnRecallPtsShow(true)}>
+                  {isLoadingRecall ? (
+                    <Loader paramsHeight={2} />
+                  ) : (
+                    <>
+                      <>{recallData?.data?.noRecallPtsCount || 0}</>
+                    </>
+                  )}
+                </span>
+              </Col>
+
+              <Col xs={3} className="text-start pe-4">
+                <div className="d-flex justify-content-end icon-container">
+                  <Dropdown
+                    placement="topRight"
+                    arrow
+                    trigger={["click"]}
+                    overlay={() => (
+                      <Menu
+                        items={[
+                          { label: <span>Set Goal</span>, key: "0" },
+                          { label: <span>Add to Home Page</span>, key: "1" },
+                          { label: <span>Show Detail Panel</span>, key: "3" },
+                          {
+                            label: (
+                              <div
+                                onClick={() => helpMsg(hygPatientsSeenHelpText)}
+                              >
+                                Help{" "}
+                              </div>
+                            ),
+                            key: "4",
+                          },
+                        ]}
+                      />
+                    )}
+                  >
+                    <BsThreeDots className="cursor-pointer three-dots-icon" />
+                  </Dropdown>
+                </div>
+              </Col>
+            </Row>
+            <Row className="border-bottom  py-3 d-flex align-items-center hover-row">
+              <Col xs={6} className="px-4">
+                Not on Recall %
+              </Col>
+              <Col xs={3} className="text-center cursors">
+                <span>
+                  {isLoadingRecall ? (
+                    <Loader paramsHeight={2} />
+                  ) : (
+                    <>
+                      <>{recallData?.data?.noRecallPer || 0}%</>
+                    </>
+                  )}
+                </span>
+              </Col>
+
               <Col xs={3} className="text-start pe-4">
                 <div className="d-flex justify-content-end icon-container">
                   <Dropdown
@@ -2346,10 +2543,25 @@ const BigCards = () => {
         sameDayPlanData={sameDayPlanData}
         isLoadingSameDayPlan={isLoadingSameDayPlan}
       />
+      <CurrentRecallPtsModal
+        recallData={recallData}
+        currentRecallPtsShow={currentRecallPtsShow}
+        setcurrentRecallPtsShow={setcurrentRecallPtsShow}
+      />
       <RecallPtsModal
         recallData={recallData}
         recallPtaShow={recallPtaShow}
         setrecallPtsShow={setrecallPtsShow}
+      />
+      <NotOnRecallPts
+        recallData={recallData}
+        notOnRecallPtsShow={notOnRecallPtsShow}
+        setNotOnRecallPtsShow={setNotOnRecallPtsShow}
+      />
+      <RecallOverduePtsModal
+        recallData={recallData}
+        recallOverduePtsShow={recallOverduePtsShow}
+        setRecallOverduePtsShow={setRecallOverduePtsShow}
       />
       <HygPtsModal
         HygPtsSeenData={HygPtsSeenData}

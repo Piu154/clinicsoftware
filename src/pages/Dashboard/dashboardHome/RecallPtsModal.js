@@ -48,7 +48,7 @@ const RecallPtsModal = ({ recallPtaShow, setrecallPtsShow, recallData }) => {
         })
       );
     }
-  }, [startDate, endDate, inputFields]);
+  }, []);
 
   //  console.log('AppmtAdded', AppmtAdded)
 

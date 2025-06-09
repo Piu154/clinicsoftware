@@ -17,10 +17,10 @@ import { Loader } from "../src/UI/Loader/Loader";
 import { checkAndUpdateBuildVersion } from "./utils/checkBuildVersion";
 const APP_VERSION = "2025-06-05-v8";
 const App = lazy(() => import("./App"));
-checkAndUpdateBuildVersion("app_build_version", "2025-06-07-v2", [
-  "isLogin",
-  "lastRoute",
-]);
+// checkAndUpdateBuildVersion("app_build_version", "2025-06-07-v2", [
+//   "isLogin",
+//   "lastRoute",
+// ]);
 const root = ReactDOM.createRoot(document.getElementById("root"));
 let persistor = persistStore(store);
 setupGlobalErrorHandlers();
