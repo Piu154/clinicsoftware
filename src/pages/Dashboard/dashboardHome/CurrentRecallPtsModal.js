@@ -103,15 +103,6 @@ const CurrentRecallPtsModal = ({
     },
 
     {
-      headerName: "Total Count",
-      field: "totalCount",
-      width: 150,
-      minWidth: 150,
-      cellRenderer: function (params) {
-        return <p className="">{params.value}</p>;
-      },
-    },
-    {
       headerName: "Due Date",
       field: "dateDue",
       width: 200,
@@ -194,9 +185,7 @@ const CurrentRecallPtsModal = ({
         aria-labelledby="contained-modal-title-vcenter"
       >
         <Modal.Header closeButton>
-          <Modal.Title>
-            Current Recall pts: {""}: {inputFieldsValue}
-          </Modal.Title>
+          <Modal.Title>Current Recall pts: {inputFieldsValue}</Modal.Title>
         </Modal.Header>
 
         <div className="d-flex justify-content-end mr-3 mt-2">

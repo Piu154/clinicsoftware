@@ -1711,7 +1711,9 @@ const BigCards = () => {
                         <Loader paramsHeight={10} />
                       ) : (
                         <>
-                          {(recallData?.data?.percentage || 0)?.toFixed(2)}
+                          {(recallData?.data?.currentRecallPer || 0)?.toFixed(
+                            2
+                          )}
                           <span>%</span>
                         </>
                       )}
@@ -1765,7 +1767,7 @@ const BigCards = () => {
                     {" "}
                     <strong
                       className=" mb-1 cursors"
-                      onClick={() => setrecallPtsShow(true)}
+                      onClick={() => setRecallOverduePtsShow(true)}
                     >
                       {isLoadingRecall ? (
                         <Loader paramsHeight={10} />
@@ -1880,7 +1882,7 @@ const BigCards = () => {
                 Recall Overdue Pts
               </Col>
               <Col xs={3} className="text-center cursors">
-                <span onClick={() => setRecallOverduePtsShow(true)}>
+                <span>
                   {isLoadingRecall ? (
                     <Loader paramsHeight={2} />
                   ) : (
@@ -1952,11 +1954,12 @@ const BigCards = () => {
                           { label: <span>Show Detail Panel</span>, key: "3" },
                           {
                             label: (
-                              <div
-                                onClick={() => helpMsg(hygPatientsSeenHelpText)}
-                              >
-                                Help{" "}
-                              </div>
+                              // <div
+                              //   onClick={() => helpMsg(hygPatientsSeenHelpText)}
+                              // >
+                              //   Help{" "}
+                              // </div>
+                              <div></div>
                             ),
                             key: "4",
                           },
