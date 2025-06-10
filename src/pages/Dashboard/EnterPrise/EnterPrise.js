@@ -28,7 +28,7 @@ const Dashboard = () => {
   ]);
   // const [groupBy, setGroupBy] = useState('KPI');
 
-  const { inputFields } = useContext(Context);
+  const { inputFields, setStartDate, setEndDate } = useContext(Context);
 
   const [rowData, setRowData] = useState([]);
   const dispatch = useDispatch();
@@ -728,14 +728,33 @@ const Dashboard = () => {
         startDate = "";
         endDate = "";
     }
+    setStartDate(startDate);
+    setEndDate(endDate);
     setDateRange(
       startDate && endDate ? [moment(startDate), moment(endDate)] : [null, null]
     );
     dispatch(fetchEnterPriseReport({ startDate, endDate }));
   };
-  const handleFilterChnage = () => {
-    // console.log("------------");
-    setSelectedValue("Custom");
+  // useEffect(() => {
+  //   const today = moment().tz("America/Menominee").startOf("day");
+
+  //   const isTodayRange =
+  //     dateRange[0]?.isSame(today, "day") && dateRange[1]?.isSame(today, "day");
+
+  //   // If it's exactly today, show Today in dropdown
+  //   if (isTodayRange && selectedValue !== "Today") {
+  //     setSelectedValue("Today");
+  //   }
+
+  //   // If it's not today and user didn't just use dropdown, force Custom
+  //   if (!isTodayRange && selectedValue === "Today") {
+  //     setSelectedValue("Custom");
+  //   }
+  // }, [dateRange]);
+  const handleFilterChnage = (custom = true) => {
+    if (custom) {
+      setSelectedValue("Custom");
+    }
   };
   return (
     <Container
