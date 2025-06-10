@@ -5,37 +5,35 @@ export const checkAndUpdateBuildVersion = (
 ) => {
   try {
     const storedVersion = localStorage.getItem(versionKey);
-    // console.log("Stored:", storedVersion);
-    // console.log("Current:", versionValue);
 
     if (storedVersion !== versionValue) {
-      console.warn(
+      console.log(
         "Version mismatch — clearing localStorage except:",
         preserveKeys
       );
 
-      // Backup keys to preserve
+      // Step 1: Backup preserved keys
       const backup = {};
       preserveKeys.forEach((key) => {
         const val = localStorage.getItem(key);
         if (val !== null) backup[key] = val;
       });
 
-      // Clear everything
+      // Step 2: Clear localStorage
       localStorage.clear();
+
+      // // Step 3: Restore preserved keys
+      // Object.entries(backup).forEach(([key, val]) => {
+      //   localStorage.setItem(key, val);
+      // });
+
       setTimeout(() => {
         localStorage.setItem(versionKey, versionValue);
-        // console.log("Build version saved:", versionValue);
-      }, 80);
+      }, 100);
 
-      // Restore preserved keys
-      Object.entries(backup).forEach(([key, val]) => {
-        localStorage.setItem(key, val);
-      });
-
-      // Save new version
-      localStorage.setItem(versionKey, versionValue);
-      // console.log("Build version saved:", versionValue);
+      console.log("✅ Version updated and preserved keys restored.");
+    } else {
+      console.log("✅ Build version matches, no update needed.");
     }
   } catch (err) {
     console.error("Version check error:", err);

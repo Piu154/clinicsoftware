@@ -49,7 +49,7 @@ const BigCards = () => {
   const [notOnRecallPtsShow, setNotOnRecallPtsShow] = useState(false);
   const grosspercent = practiceIQBasic?.totalProcFeePer || 0;
   const collectionPer = practiceIQBasic?.prodCollPer || 0;
-  console.log("recallData-------->", recallData);
+  // console.log("recallData-------->", recallData);
 
   // console.log("collectionPer", collectionPer);
   const npSeenPercent = NPSeenList?.[0]?.npSeenPer || 0;
@@ -371,6 +371,46 @@ const BigCards = () => {
       <div style={{ marginLeft: "16px" }}>
         If 10 patients visited the hygienist and 2 of them visited twice, you
         would count only 10 unique patients, not 12.
+      </div>
+    </>
+  );
+  const notOnRecallHelpText = (
+    <>
+      <h5>Not on Recall % – Help Guide</h5>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Calculation:</strong>
+      </div>
+      <div style={{ marginTop: "8px" }}>
+        The Not on Recall % is calculated using the following formula:
+      </div>
+      <div style={{ marginTop: "8px", marginLeft: "16px" }}>
+        <em>
+          Not on Recall % = (Number of Patients Not on Recall Program / Total
+          Number of Active Patients (18M)) × 100
+        </em>
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Example:</strong>
+      </div>
+      <div style={{ marginLeft: "16px" }}>
+        If there are 150 active patients, and 30 of them are not part of any
+        recall program:
+        <div style={{ marginTop: "4px" }}>
+          <em>Not on Recall % = (30 / 150) × 100 = 20%</em>
+        </div>
+      </div>
+    </>
+  );
+  const notOnRecallPtsHelpTest = (
+    <>
+      <h5>Not on Recall pts - Help Guide</h5>
+      <div style={{ marginTop: "8px" }}>
+        <strong>Calculation:</strong>
+      </div>
+      <div style={{ marginTop: "8px" }}>
+        Number of Patients Not on Recall Program.
       </div>
     </>
   );
@@ -1830,14 +1870,14 @@ const BigCards = () => {
               </div>
             </div>
 
-            <Row className="border-bottom  py-3 d-flex align-items-center hover-row">
-              <Col xs={6} className="px-4">
+            <Row className="border-bottom  py-2 d-flex align-items-center hover-row">
+              <Col xs={6} className="px-3">
                 Hyg Pts Seen
               </Col>
               <Col xs={3} className="text-center cursors">
                 <span onClick={() => sethygPtsShow(true)}>
                   {isLoadingHygPtsSeen ? (
-                    <Loader paramsHeight={2} />
+                    <Loader paramsHeight={4} imgSize="40px" />
                   ) : (
                     <>
                       <>{HygPtsSeenData?.data?.[0]?.count || 0}</>
@@ -1877,14 +1917,14 @@ const BigCards = () => {
                 </div>
               </Col>
             </Row>
-            <Row className="border-bottom  py-3 d-flex align-items-center hover-row">
-              <Col xs={6} className="px-4">
+            <Row className="border-bottom  py-2 d-flex align-items-center hover-row">
+              <Col xs={6} className="px-3">
                 Recall Overdue Pts
               </Col>
-              <Col xs={3} className="text-center cursors">
+              <Col xs={3} className="text-center ">
                 <span>
                   {isLoadingRecall ? (
-                    <Loader paramsHeight={2} />
+                    <Loader paramsHeight={4} imgSize="40px" />
                   ) : (
                     <>
                       <>{recallData?.data?.recallOverduePercentage || 0} %</>
@@ -1924,14 +1964,14 @@ const BigCards = () => {
                 </div>
               </Col>
             </Row>
-            <Row className="border-bottom  py-3 d-flex align-items-center hover-row">
-              <Col xs={6} className="px-4">
+            <Row className="border-bottom  py-2 d-flex align-items-center hover-row">
+              <Col xs={6} className="px-3">
                 Not on Recall
               </Col>
               <Col xs={3} className="text-center cursors">
                 <span onClick={() => setNotOnRecallPtsShow(true)}>
                   {isLoadingRecall ? (
-                    <Loader paramsHeight={2} />
+                    <Loader paramsHeight={4} imgSize="40px" />
                   ) : (
                     <>
                       <>{recallData?.data?.noRecallPtsCount || 0}</>
@@ -1954,12 +1994,11 @@ const BigCards = () => {
                           { label: <span>Show Detail Panel</span>, key: "3" },
                           {
                             label: (
-                              // <div
-                              //   onClick={() => helpMsg(hygPatientsSeenHelpText)}
-                              // >
-                              //   Help{" "}
-                              // </div>
-                              <div></div>
+                              <div
+                                onClick={() => helpMsg(notOnRecallPtsHelpTest)}
+                              >
+                                Help{" "}
+                              </div>
                             ),
                             key: "4",
                           },
@@ -1972,14 +2011,14 @@ const BigCards = () => {
                 </div>
               </Col>
             </Row>
-            <Row className="border-bottom  py-3 d-flex align-items-center hover-row">
-              <Col xs={6} className="px-4">
+            <Row className="border-bottom  py-2 d-flex align-items-center hover-row">
+              <Col xs={6} className="px-3">
                 Not on Recall %
               </Col>
               <Col xs={3} className="text-center cursors">
                 <span>
                   {isLoadingRecall ? (
-                    <Loader paramsHeight={2} />
+                    <Loader paramsHeight={4} imgSize="40px" />
                   ) : (
                     <>
                       <>{recallData?.data?.noRecallPer || 0}%</>
@@ -2002,9 +2041,7 @@ const BigCards = () => {
                           { label: <span>Show Detail Panel</span>, key: "3" },
                           {
                             label: (
-                              <div
-                                onClick={() => helpMsg(hygPatientsSeenHelpText)}
-                              >
+                              <div onClick={() => helpMsg(notOnRecallHelpText)}>
                                 Help{" "}
                               </div>
                             ),
@@ -2020,10 +2057,10 @@ const BigCards = () => {
               </Col>
             </Row>
             <Row className="border-bottom  py-2 d-flex align-items-center hover-row">
-              <Col xs={6} className="px-4 ">
+              <Col xs={6} className="px-3 ">
                 Hyg Not Re-appntd.
               </Col>
-              <Col xs={3} className="text-center cursors">
+              <Col xs={3} className="text-center ">
                 XX
               </Col>
               <Col xs={3} className="text-start pe-4">
@@ -2063,7 +2100,7 @@ const BigCards = () => {
               <Col xs={6} className="px-4 ">
                 Hyg Pts Re-appntd.
               </Col>
-              <Col xs={3} className="text-center cursors">
+              <Col xs={3} className="text-center ">
                 XX
               </Col>
               <Col xs={3} className="text-start pe-4">

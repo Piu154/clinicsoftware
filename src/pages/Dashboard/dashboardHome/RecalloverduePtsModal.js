@@ -86,7 +86,7 @@ const RecallOverduePtsModal = ({
       },
     },
     {
-      headerName: "Services",
+      headerName: "LastServices",
       field: "procedures",
       width: 450,
       minWidth: 450,
@@ -122,7 +122,7 @@ const RecallOverduePtsModal = ({
       },
     },
     {
-      headerName: "Over Due ",
+      headerName: "Overdue ",
       field: "overdue",
       width: 150,
       minWidth: 150,
@@ -130,15 +130,15 @@ const RecallOverduePtsModal = ({
         return <p className="">{params.value}</p>;
       },
     },
-    {
-      headerName: "Status",
-      field: "status",
-      width: 150,
-      minWidth: 150,
-      cellRenderer: function (params) {
-        return <p className="">{params.value}</p>;
-      },
-    },
+    // {
+    //   headerName: "Status",
+    //   field: "status",
+    //   width: 150,
+    //   minWidth: 150,
+    //   cellRenderer: function (params) {
+    //     return <p className="">{params.value}</p>;
+    //   },
+    // },
   ]);
   const defaultColDef = {
     filter: true,
