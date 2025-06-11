@@ -98,7 +98,7 @@ const HygPtsModal = ({ HygPtsSeenData, hygPtsShow, sethygPtsShow }) => {
       },
     },
     {
-      headerName: "last Visit",
+      headerName: "Last Visit",
       field: "lastVisit",
       width: 80,
       minWidth: 80,

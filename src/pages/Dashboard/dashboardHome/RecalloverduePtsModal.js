@@ -86,7 +86,7 @@ const RecallOverduePtsModal = ({
       },
     },
     {
-      headerName: "LastServices",
+      headerName: "Last Services",
       field: "procedures",
       width: 450,
       minWidth: 450,
