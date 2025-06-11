@@ -1785,7 +1785,14 @@ const BigCards = () => {
                       items={[
                         { label: <span>Set Goal</span>, key: "0" },
                         { label: <span>Add to Home Page</span>, key: "1" },
-                        { label: <span>Show Detail Panel</span>, key: "3" },
+                        {
+                          label: (
+                            <div onClick={() => setRecallOverduePtsShow(true)}>
+                              Show Detail Panel
+                            </div>
+                          ),
+                          key: "3",
+                        },
                         {
                           label: (
                             <div onClick={() => helpMsg(recallCurrentHelpText)}>
@@ -1834,13 +1841,20 @@ const BigCards = () => {
                       items={[
                         { label: <span>Set Goal</span>, key: "0" },
                         { label: <span>Add to Home Page</span>, key: "1" },
-                        { label: <span>Show Detail Panel</span>, key: "3" },
+                        {
+                          label: (
+                            <div onClick={() => setcurrentRecallPtsShow(true)}>
+                              Show Detail Panel
+                            </div>
+                          ),
+                          key: "3",
+                        },
                         {
                           label: (
                             // <div onClick={() => helpMsg(recallCurrentHelpText)}>
                             //   Help{" "}
                             // </div>
-                            <div></div>
+                            <div>Help{""}</div>
                           ),
                           key: "4",
                         },
@@ -1897,7 +1911,14 @@ const BigCards = () => {
                         items={[
                           { label: <span>Set Goal</span>, key: "0" },
                           { label: <span>Add to Home Page</span>, key: "1" },
-                          { label: <span>Show Detail Panel</span>, key: "3" },
+                          {
+                            label: (
+                              <div onClick={() => sethygPtsShow(true)}>
+                                Show Detail Panel
+                              </div>
+                            ),
+                            key: "3",
+                          },
                           {
                             label: (
                               <div
@@ -1919,7 +1940,7 @@ const BigCards = () => {
             </Row>
             <Row className="border-bottom  py-2 d-flex align-items-center hover-row">
               <Col xs={6} className="px-3">
-                Recall Overdue Pts
+                Recall Overdue %
               </Col>
               <Col xs={3} className="text-center ">
                 <span>
@@ -1944,7 +1965,10 @@ const BigCards = () => {
                         items={[
                           { label: <span>Set Goal</span>, key: "0" },
                           { label: <span>Add to Home Page</span>, key: "1" },
-                          { label: <span>Show Detail Panel</span>, key: "3" },
+                          {
+                            label: <div>Show Detail Panel</div>,
+                            key: "3",
+                          },
                           {
                             label: (
                               <div
@@ -1966,7 +1990,7 @@ const BigCards = () => {
             </Row>
             <Row className="border-bottom  py-2 d-flex align-items-center hover-row">
               <Col xs={6} className="px-3">
-                Not on Recall
+                Not on Recall Pts
               </Col>
               <Col xs={3} className="text-center cursors">
                 <span onClick={() => setNotOnRecallPtsShow(true)}>
@@ -1991,7 +2015,14 @@ const BigCards = () => {
                         items={[
                           { label: <span>Set Goal</span>, key: "0" },
                           { label: <span>Add to Home Page</span>, key: "1" },
-                          { label: <span>Show Detail Panel</span>, key: "3" },
+                          {
+                            label: (
+                              <div onClick={() => setNotOnRecallPtsShow(true)}>
+                                Show Detail Panel
+                              </div>
+                            ),
+                            key: "3",
+                          },
                           {
                             label: (
                               <div
@@ -2097,7 +2128,7 @@ const BigCards = () => {
               </Col>
             </Row>
             <Row className="border-bottom  py-2 d-flex align-items-center hover-row">
-              <Col xs={6} className="px-4 ">
+              <Col xs={6} className="px-3 ">
                 Hyg Pts Re-appntd.
               </Col>
               <Col xs={3} className="text-center ">

@@ -117,7 +117,7 @@ const CurrentRecallPtsModal = ({
       },
     },
     {
-      headerName: "last Visit",
+      headerName: "Last Visit",
       field: "lastVisit",
       width: 200,
       minWidth: 200,

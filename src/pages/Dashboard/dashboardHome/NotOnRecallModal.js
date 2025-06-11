@@ -68,7 +68,7 @@ const NotOnRecallPts = ({
       },
     },
     {
-      headerName: "last Service",
+      headerName: "Last Service",
       field: "lastServices",
       floatingFilter: true,
       width: 200,
@@ -116,9 +116,7 @@ const NotOnRecallPts = ({
         aria-labelledby="contained-modal-title-vcenter"
       >
         <Modal.Header closeButton>
-          <Modal.Title>
-            Not On Recall: {""}: {inputFieldsValue}
-          </Modal.Title>
+          <Modal.Title>Not On Recall Pts: {inputFieldsValue}</Modal.Title>
         </Modal.Header>
 
         <div className="d-flex justify-content-end mr-3 mt-2">
