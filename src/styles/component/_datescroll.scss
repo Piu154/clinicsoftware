@@ -39,6 +39,7 @@
 
 .date_scroll_container {
   position: relative;
+ 
 
   .date_scroll_calendar {
     position: absolute;
@@ -62,16 +63,6 @@
   overflow: hidden;
   transition: all 0.2s;
 
-  // .date_scroll_btn_invisible {
-  //   font-size: 12rem !important;
-  //   font-weight: 350;
-
-  // font-family: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif';
-  // }
-  // .date_scroll_container {
-  //   font-family: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif';
-  //   font-family: '';
-  // }
 
   .date_scroll_btn_visible {
     height: 100%;

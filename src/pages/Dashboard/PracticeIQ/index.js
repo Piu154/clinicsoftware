@@ -353,6 +353,8 @@ const DashboardHome = () => {
     dispatch(fechsameDayTreatment({ startDate, endDate, inputFields }));
     dispatch(fetchHygPtsSeen({ inputFields, startDate, endDate }));
   };
+  console.log("startDate", startDate);
+  console.log("endDate", endDate);
   useEffect(() => {
     const today = moment().tz("America/Menominee").startOf("day");
 

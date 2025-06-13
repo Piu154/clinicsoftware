@@ -10,8 +10,8 @@ module.exports = {
   entry: { main: ["./src/index.js"] },
   output: {
     path: path.resolve(__dirname, "dist"),
-    filename: `bundle.[contenthash].${Date.now()}.js`,
-    chunkFilename: `chunk.[contenthash].${Date.now()}.js`,
+    filename: `bundle.[contenthash].js`,
+    chunkFilename: `chunk.[contenthash].js`,
     publicPath: "/",
     clean: true,
   },

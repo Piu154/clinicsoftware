@@ -932,10 +932,11 @@ tbody tr {
 }
 .filter_enterPrice_btnContainer {
   @media (max-width: 576px) {
-    margin-left: 8px !important;
+    margin-left: 15px !important;
   
   }
 }
+
 .responsive-btn-dataSync {
   min-width: 100px;
   font-size: 14px;
@@ -1125,6 +1126,8 @@ tbody tr {
   .date_scroll_container {
     flex-wrap: nowrap;
     overflow: hidden;
+    width:154px !important;
+    //  margin-right:183px !important;
   }
 
   .date_scroll_btn {

@@ -1065,7 +1065,10 @@ const Schedule = () => {
             />
           </div>
 
-          <div style={{ marginLeft: "auto", display: "flex", gap: "1rem" }}>
+          <div
+            style={{ marginLeft: "auto", display: "flex", gap: "1rem" }}
+            className="Schedular_dropdown"
+          >
             <Dropdown
               overlay={menu}
               trigger={["click"]}

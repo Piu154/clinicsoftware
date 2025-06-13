@@ -130,15 +130,15 @@ const RecallOverduePtsModal = ({
         return <p className="">{params.value}</p>;
       },
     },
-    // {
-    //   headerName: "Status",
-    //   field: "status",
-    //   width: 150,
-    //   minWidth: 150,
-    //   cellRenderer: function (params) {
-    //     return <p className="">{params.value}</p>;
-    //   },
-    // },
+    {
+      headerName: "Is Scheduled",
+      field: "isSchedule",
+      width: 150,
+      minWidth: 150,
+      cellRenderer: function (params) {
+        return <p className="">{params.value}</p>;
+      },
+    },
   ]);
   const defaultColDef = {
     filter: true,
