@@ -27,7 +27,7 @@ const CurrentRecallPtsModal = ({
   const [rowData, setRowData] = useState([]);
   const [patientOverViewData, setPatientOverViewData] = useState([]);
   const [patientOverViewModal, setPatientOverViewModal] = useState(false);
-  const [isSheduled, setIsScheduled] = useState("yes");
+  const [isSheduled, setIsScheduled] = useState("");
   const [filteredData, setFilteredData] = useState([]);
   const {
     startDate,
@@ -189,11 +189,8 @@ const CurrentRecallPtsModal = ({
       // console.log("filtered---->", filtered);
       setFilteredData(filtered);
     } else {
-      const filtered = recallData?.data?.currentRecallPts?.filter(
-        (item) => item?.isSchedule?.toLowerCase() === "no"
-      );
       // console.log("filteredNot---->", filtered);
-      setFilteredData(filtered);
+      setFilteredData(recallData?.data?.currentRecallPts);
     }
   }, [recallData, isSheduled]);
 
