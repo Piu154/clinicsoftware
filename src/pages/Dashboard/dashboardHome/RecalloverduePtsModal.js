@@ -14,6 +14,7 @@ import SelectedPatientOverview from "../../../components/PatientOverviews/Select
 import Grid from "../../../components/common/ModalGrid";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
 import { fetchRecallPts } from "../../../redux/REcallPtsSlice/RecallPatientSlice";
+import { Switch, Tooltip } from "antd";
 // import { fetchHygPtsSeen } from "../../../redux/hygPtsSlice/HygPtsSlice";
 
 const RecallOverduePtsModal = ({
@@ -26,6 +27,8 @@ const RecallOverduePtsModal = ({
   const [rowData, setRowData] = useState([]);
   const [patientOverViewData, setPatientOverViewData] = useState([]);
   const [patientOverViewModal, setPatientOverViewModal] = useState(false);
+  const [isSheduled, setIsScheduled] = useState("yes");
+  const [filteredData, setFilteredData] = useState([]);
   const {
     startDate,
     endDate,
@@ -153,7 +156,7 @@ const RecallOverduePtsModal = ({
   const onGridReady = (params) => {
     gridRef.current.api = params.api;
     gridRef.current.columnApi = params.columnApi;
-    setRowData(recallData?.data?.recallOverduePts);
+    // setRowData(recallData?.data?.recallOverduePts);
   };
 
   const onBtnExport = useCallback(() => {
@@ -166,6 +169,25 @@ const RecallOverduePtsModal = ({
 
   const handleClose = () => {
     setRecallOverduePtsShow(false);
+  };
+  useEffect(() => {
+    if (isSheduled) {
+      const filtered = recallData?.data?.recallOverduePts?.filter(
+        (item) => item?.isSchedule?.toLowerCase() === "yes"
+      );
+      // console.log("filtered---->", filtered);
+      setFilteredData(filtered);
+    } else {
+      const filtered = recallData?.data?.recallOverduePts?.filter(
+        (item) => item?.isSchedule?.toLowerCase() === "no"
+      );
+      // console.log("filteredNot---->", filtered);
+      setFilteredData(filtered);
+    }
+  }, [recallData, isSheduled]);
+
+  const getTooltiptext = () => {
+    return isSheduled ? "Switch to not scheduled" : "Switch to scheduled";
   };
 
   return (
@@ -181,8 +203,19 @@ const RecallOverduePtsModal = ({
           <Modal.Title>Recall Overdue Pts: {inputFieldsValue}</Modal.Title>
         </Modal.Header>
 
-        <div className="d-flex justify-content-end mr-3 mt-2">
-          {rowData && rowData.length > 0 && (
+        <div className="d-flex justify-content-end mr-3 mt-2 gap-3">
+          <div className="d-flex align-items-center gap-1">
+            Is Scheduled :{"   "}
+            <Tooltip placement="rightBottom" title={getTooltiptext()}>
+              <Switch
+                size="small"
+                checked={isSheduled}
+                onChange={setIsScheduled}
+                className="switch-btn mt-1"
+              />
+            </Tooltip>
+          </div>
+          {filteredData && filteredData.length > 0 && (
             <Button
               onClick={onBtnExport}
               className="d-flex exportBtn align-items-center "
@@ -197,10 +230,11 @@ const RecallOverduePtsModal = ({
             onGridReady={onGridReady}
             onSearch={onSearch}
             columnDefs={columnDefs}
-            rowData={rowData}
+            rowData={filteredData}
             gridRef={gridRef}
             defaultColDef={defaultColDef}
             isLoading={isLoadingHygPtsSeen}
+            setRowData={setRowData}
           />
         </Modal.Body>
       </Modal>
