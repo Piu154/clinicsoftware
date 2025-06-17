@@ -31,15 +31,26 @@ const DashboardHome = () => {
   } = useSelector((state) => state.practiceIQList);
 
   const { PtAccept } = useSelector((state) => state.practiceIQData);
-  const { inputFields, startDate, setStartDate, setEndDate, endDate } =
-    useContext(Context);
+  const {
+    inputFields,
+    startDate,
+    setStartDate,
+    setEndDate,
+    endDate,
+    defaultDate,
+    setDefaultDate,
+  } = useContext(Context);
   const [isCustomChange, setIsCustomChange] = useState(false);
-  const [selectedValue, setSelectedValue] = useState("Today");
+  const [selectedValue, setSelectedValue] = useState(() => {
+    const today = moment().tz("America/Menominee").startOf("day");
+    const isTodayRange =
+      moment(startDate).isSame(today, "day") &&
+      moment(endDate).isSame(today, "day");
+
+    return isTodayRange ? "Today" : "Custom";
+  });
   const [dateChangeSource, setDateChangeSource] = useState("select");
-  const [dateRange, setDateRange] = useState([
-    moment(new Date()).tz("America/Menominee"),
-    moment(new Date()).tz("America/Menominee"),
-  ]);
+
   const dispatch = useDispatch();
 
   const hanleDateChange = (value) => {
@@ -49,7 +60,7 @@ const DashboardHome = () => {
     if (value === "Today") {
       const today = moment().tz("America/Menominee");
 
-      setDateRange([today, today]);
+      setDefaultDate([today, today]);
       setStartDate(today);
       setEndDate(today);
     }
@@ -331,7 +342,7 @@ const DashboardHome = () => {
         startDate = "";
         endDate = "";
     }
-    setDateRange(
+    setDefaultDate(
       startDate && endDate
         ? [
             moment.tz(startDate, "America/Menominee"),
@@ -352,22 +363,20 @@ const DashboardHome = () => {
     dispatch(fetchHygPtsSeen({ inputFields, startDate, endDate }));
   };
 
-  useEffect(() => {
-    const today = moment().tz("America/Menominee").startOf("day");
+  // useEffect(() => {
+  //   const today = moment().tz("America/Menominee").startOf("day");
 
-    const isTodayRange =
-      dateRange[0]?.isSame(today, "day") && dateRange[1]?.isSame(today, "day");
+  //   const isTodayRange =
+  //     dateRange[0]?.isSame(today, "day") && dateRange[1]?.isSame(today, "day");
 
-    // If it's exactly today, show Today in dropdown
-    if (isTodayRange && selectedValue !== "Today") {
-      setSelectedValue("Today");
-    }
+  //   if (isTodayRange && selectedValue !== "Today") {
+  //     setSelectedValue("Today");
+  //   }
 
-    // If it's not today and user didn't just use dropdown, force Custom
-    if (!isTodayRange && selectedValue === "Today") {
-      setSelectedValue("Custom");
-    }
-  }, [dateRange]);
+  //   if (!isTodayRange && selectedValue === "Today") {
+  //     setSelectedValue("Custom");
+  //   }
+  // }, [dateRange]);
 
   const handleFilterChnage = (custom = true) => {
     if (custom) {
@@ -489,11 +498,7 @@ const DashboardHome = () => {
               <Option value="Next Month">Next Month</Option>
             </Select>
           </Form.Group>
-          <FilterDashboard
-            onFilterChange={handleFilterChnage}
-            dateRange={dateRange}
-            setDateRange={setDateRange}
-          />
+          <FilterDashboard onFilterChange={handleFilterChnage} />
         </div>
 
         {SwitchDashHome ? <DetailedView /> : <BasicView />}

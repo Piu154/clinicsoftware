@@ -156,7 +156,7 @@ const Gross = ({ grossOpen, setGrossOpen }) => {
         aria-labelledby="contained-modal-title-vcenter"
       >
         <Modal.Header closeButton>
-          <Modal.Title> Gross </Modal.Title>
+          <Modal.Title> Gross Production </Modal.Title>
         </Modal.Header>
         <Modal.Body className="mb-1">
           <div className="overViewTabs">
@@ -272,7 +272,7 @@ const Gross = ({ grossOpen, setGrossOpen }) => {
                   </span>
                 </span>
                 <span
-                  className="spanStyle"
+                  className="spanStyles"
                   style={{
                     backgroundColor: "#63d6c3",
                     padding: "5px 0px",
@@ -332,15 +332,14 @@ const Gross = ({ grossOpen, setGrossOpen }) => {
                 </span>
               </span>
               <span
-                className="averageStyle"
+                className="spanStyles"
                 style={{
-                  // backgroundColor: '#63d6c3',
-                  // padding: '5px 0px',
-                  // borderRadius: '20px',
-                  // fontWeight: 'bold',
-                  // color: 'white',
-                  width: "100px",
-                  marginLeft: "46px",
+                  backgroundColor: "#63d6c3",
+                  padding: "5px 0px",
+                  borderRadius: "20px",
+                  fontWeight: "bold",
+                  color: "white",
+                  marginLeft: "47px",
                 }}
               >
                 <span style={{ padding: "9px" }}>

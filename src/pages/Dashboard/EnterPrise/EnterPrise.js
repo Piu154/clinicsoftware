@@ -21,21 +21,32 @@ const Dashboard = () => {
   const tableRef = useRef(null);
   const { Option } = Select;
   const [groupBy, setGroupBy] = useState("Practice");
-  const [selectedValue, setSelectedValue] = useState("Today");
-  const [dateRange, setDateRange] = useState([
-    moment(new Date()).tz("America/Menominee"),
-    moment(new Date()).tz("America/Menominee"),
-  ]);
+
   // const [groupBy, setGroupBy] = useState('KPI');
 
-  const { inputFields, setStartDate, setEndDate } = useContext(Context);
+  const {
+    inputFields,
+    setStartDate,
+    setEndDate,
+    dateRange,
+    setDefaultDate,
+    startDate,
+    endDate,
+  } = useContext(Context);
 
   const [rowData, setRowData] = useState([]);
   const dispatch = useDispatch();
   const { enterPriseReportData, isLoadingEnterPrise } = useSelector(
     (state) => state.enterPriseReportSlices
   );
+  const [selectedValue, setSelectedValue] = useState(() => {
+    const today = moment().tz("America/Menominee").startOf("day");
+    const isTodayRange =
+      moment(startDate).isSame(today, "day") &&
+      moment(endDate).isSame(today, "day");
 
+    return isTodayRange ? "Today" : "Custom";
+  });
   const { clinics } = useSelector((state) => state.clinics);
 
   const filterDateChange = (value) => {
@@ -730,7 +741,7 @@ const Dashboard = () => {
     }
     setStartDate(startDate);
     setEndDate(endDate);
-    setDateRange(
+    setDefaultDate(
       startDate && endDate ? [moment(startDate), moment(endDate)] : [null, null]
     );
     dispatch(fetchEnterPriseReport({ startDate, endDate }));
@@ -821,11 +832,7 @@ const Dashboard = () => {
               <Option value="Next Month">Next Month</Option>
             </Select>
           </Form.Group>
-          <FilterDashboard
-            onFilterChange={handleFilterChnage}
-            dateRange={dateRange}
-            setDateRange={setDateRange}
-          />
+          <FilterDashboard onFilterChange={handleFilterChnage} />
         </div>
       </div>
 

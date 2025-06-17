@@ -51,8 +51,7 @@ import { fetchHygPtsSeen } from "../../../redux/hygPtsSlice/HygPtsSlice";
 const { RangePicker } = DatePicker;
 // ];
 const dateFormat = "MM-DD-YYYY";
-const FilterDashboard = ({ onFilterChange, dateRange, setDateRange }) => {
-  console.log("dateRange->", dateRange);
+const FilterDashboard = ({ onFilterChange }) => {
   const dispatch = useDispatch();
   // const [disable, setDisable] = useState(true)
   const {
@@ -61,7 +60,7 @@ const FilterDashboard = ({ onFilterChange, dateRange, setDateRange }) => {
     endDate,
     setEndDate,
     inputFields,
-    defaultDate,
+
     setDefaultDate,
     userSelected,
     clinicId,
@@ -70,7 +69,9 @@ const FilterDashboard = ({ onFilterChange, dateRange, setDateRange }) => {
     groupByClinic,
     setGroupByClinic,
     selectedCustomDashboard,
+    defaultDate,
   } = useContext(Context);
+
   // const { SwitchDashHome } = useSelector((state) => state.dashboard);
   const [loading, setLoading] = useState(false);
   // console.log("startDate :>> ", startDate);
@@ -85,23 +86,23 @@ const FilterDashboard = ({ onFilterChange, dateRange, setDateRange }) => {
       setEndDate(defaultDate[1].format("YYYY-MM-DD"));
     }
   }, [defaultDate, setStartDate, setEndDate]);
-  useEffect(() => {
-    const path = window.location.pathname; // Get path inside useEffect
-    if (
-      startDate &&
-      endDate &&
-      (path === "/dashboard/Enterprise-Dashboard" || path === "/dashboard") &&
-      typeof setDateRange === "function"
-    ) {
-      const startMoment = moment(startDate)
-        .tz("America/Menominee", true)
-        .startOf("day");
-      const endMoment = moment(endDate)
-        .tz("America/Menominee", true)
-        .endOf("day");
-      setDateRange([startMoment, endMoment]);
-    }
-  }, [startDate, endDate]);
+  // useEffect(() => {
+  //   const path = window.location.pathname; // Get path inside useEffect
+  //   if (
+  //     startDate &&
+  //     endDate &&
+  //     (path === "/dashboard/Enterprise-Dashboard" || path === "/dashboard") &&
+  //     typeof setDefaultDate === "function"
+  //   ) {
+  //     const startMoment = moment(startDate)
+  //       .tz("America/Menominee", true)
+  //       .startOf("day");
+  //     const endMoment = moment(endDate)
+  //       .tz("America/Menominee", true)
+  //       .endOf("day");
+  //     setDefaultDate([startMoment, endMoment]);
+  //   }
+  // }, [startDate, endDate]);
 
   useEffect(() => {
     // const timer = setTimeout(() => {
@@ -260,12 +261,12 @@ const FilterDashboard = ({ onFilterChange, dateRange, setDateRange }) => {
       }
 
       // Safe to call here
-      setDateRange?.([start, end]);
+      setDefaultDate?.([start, end]);
     }
 
     if (path === "/dashboard") {
       // Safe to call here too
-      setDateRange?.([start, end]);
+      setDefaultDate?.([start, end]);
     }
 
     // Always update these regardless of route
@@ -467,7 +468,7 @@ const FilterDashboard = ({ onFilterChange, dateRange, setDateRange }) => {
                 window.location.pathname ===
                   "/dashboard/Enterprise-Dashboard" ||
                 window.location.pathname === "/dashboard"
-                  ? dateRange
+                  ? defaultDate
                   : defaultDate
               }
               className="rounded"

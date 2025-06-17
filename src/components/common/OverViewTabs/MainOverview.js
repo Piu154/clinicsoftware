@@ -12,6 +12,25 @@ const MainOverview = () => {
   const { practiceIQTxPatientOverview, isLoadingPatientOverview } = useSelector(
     (state) => state.practiceIQList
   );
+  // console.log(
+  //   "practiceIQTxPatientOverview----------->",
+  //   practiceIQTxPatientOverview
+  // );
+  function calculateAge(birthdate) {
+    const birthDate = new Date(birthdate);
+    const today = new Date();
+
+    let age = today.getFullYear() - birthDate.getFullYear();
+
+    const monthDiff = today.getMonth() - birthDate.getMonth();
+    const dayDiff = today.getDate() - birthDate.getDate();
+
+    if (monthDiff < 0 || (monthDiff === 0 && dayDiff < 0)) {
+      age--;
+    }
+
+    return age;
+  }
 
   ///////////////////////////////////////////////////////
 
@@ -58,6 +77,7 @@ const MainOverview = () => {
                 {keyName}
               </h2>
             </Col>
+
             <Col lg={11} sm={12} md={12}>
               <Row className="align-items-start">
                 {/* Top row - name and tags in one line */}
@@ -67,6 +87,16 @@ const MainOverview = () => {
                     <h2 className="mb-1">
                       {practiceIQTxPatientOverview?.name}
                     </h2>
+                    <h6
+                    // className="badge rounded-pill bg-primary ml-2 mb-2"
+                    // style={{
+                    //   fontSize: "0.8rem",
+                    //   padding: "0.5em 0.75em",
+                    // }}
+                    >
+                      Age:{" "}
+                      {calculateAge(practiceIQTxPatientOverview?.birthdate)}
+                    </h6>
                   </Col>
 
                   {/* Tags on the right */}

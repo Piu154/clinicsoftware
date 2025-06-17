@@ -16,6 +16,10 @@ const AppCentralisedDataStore = ({ children }) => {
     name: "",
     id: 0,
   });
+  const [dateRange, setDateRange] = useState([
+    moment(new Date()).tz("America/Menominee"),
+    moment(new Date()).tz("America/Menominee"),
+  ]);
   const [kpiAddAccess, setKPIAddAccess] = useState(false);
   const [patientInputFieldsValue, setPatientInputFieldsValue] = useState("");
   const [patientInputFields, setPatientInputFields] = useState(0);
@@ -58,6 +62,8 @@ const AppCentralisedDataStore = ({ children }) => {
   return (
     <Context.Provider
       value={{
+        dateRange,
+        setDateRange,
         patientInputFields,
         setPatientInputFields,
         patientInputFieldsValue,
