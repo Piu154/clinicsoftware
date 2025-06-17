@@ -43,17 +43,15 @@ const DashboardHome = () => {
   const dispatch = useDispatch();
 
   const hanleDateChange = (value) => {
-    // console.log("value", value);
     setSelectedValue(value);
     setDateChangeSource("select");
 
-    // Update the date range based on the selected value
     if (value === "Today") {
       const today = moment().tz("America/Menominee");
 
       setDateRange([today, today]);
-      setStartDate(today); // or today.format("YYYY-MM-DD") depending on your usage
-      setEndDate(today); // or today.format("YYYY-MM-DD")
+      setStartDate(today);
+      setEndDate(today);
     }
 
     const now = moment().tz("America/Menominee");
@@ -353,8 +351,7 @@ const DashboardHome = () => {
     dispatch(fechsameDayTreatment({ startDate, endDate, inputFields }));
     dispatch(fetchHygPtsSeen({ inputFields, startDate, endDate }));
   };
-  console.log("startDate", startDate);
-  console.log("endDate", endDate);
+
   useEffect(() => {
     const today = moment().tz("America/Menominee").startOf("day");
 

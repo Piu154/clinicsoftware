@@ -19,8 +19,10 @@ import { MdSmsFailed } from "react-icons/md";
 import BrokenAppmtModal from "../../../components/Popup_Modals/BrokenAppointments";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
 import { fechRecall } from "../../../redux/PracticeIQSlice/DashboardDataSlice";
+import { useNavigate } from "react-router-dom";
 
 const BasicView = () => {
+  const navigate = useNavigate();
   const [newPatientsAddedShow, setNewPatientsAddedShow] = useState(false);
   const [apptAddedShow, setApptAddedShow] = useState(false);
   const [brokenAppmtShow, setBrokenAppmtShow] = useState(false);
@@ -267,7 +269,18 @@ const BasicView = () => {
                     overlay={() => (
                       <Menu
                         items={[
-                          { label: <span>Set Goal</span>, key: "0" },
+                          {
+                            label: (
+                              <div
+                                onClick={() =>
+                                  navigate("/dashboard/Goal-Settings")
+                                }
+                              >
+                                Set Goal
+                              </div>
+                            ),
+                            key: "0",
+                          },
                           { label: <span>Add to Home Page</span>, key: "1" },
                           { label: <span>Show Detail Panel</span>, key: "3" },
                           {
@@ -325,7 +338,18 @@ const BasicView = () => {
                     overlay={() => (
                       <Menu
                         items={[
-                          { label: <span>Set Goal</span>, key: "0" },
+                          {
+                            label: (
+                              <div
+                                onClick={() =>
+                                  navigate("/dashboard/Goal-Settings")
+                                }
+                              >
+                                Set Goal
+                              </div>
+                            ),
+                            key: "0",
+                          },
                           { label: <span>Add to Home Page</span>, key: "1" },
                           { label: <span>Show Detail Panel</span>, key: "3" },
                           {
@@ -383,7 +407,18 @@ const BasicView = () => {
                     overlay={() => (
                       <Menu
                         items={[
-                          { label: <span>Set Goal</span>, key: "0" },
+                          {
+                            label: (
+                              <div
+                                onClick={() =>
+                                  navigate("/dashboard/Goal-Settings")
+                                }
+                              >
+                                Set Goal
+                              </div>
+                            ),
+                            key: "0",
+                          },
                           { label: <span>Add to Home Page</span>, key: "1" },
                           { label: <span>Show Detail Panel</span>, key: "3" },
                           {
@@ -447,7 +482,18 @@ const BasicView = () => {
                     overlay={() => (
                       <Menu
                         items={[
-                          { label: <span>Set Goal</span>, key: "0" },
+                          {
+                            label: (
+                              <div
+                                onClick={() =>
+                                  navigate("/dashboard/Goal-Settings")
+                                }
+                              >
+                                Set Goal
+                              </div>
+                            ),
+                            key: "0",
+                          },
                           { label: <span>Add to Home Page</span>, key: "1" },
                           { label: <span>Show Detail Panel</span>, key: "3" },
                           {
@@ -517,7 +563,18 @@ const BasicView = () => {
                     overlay={() => (
                       <Menu
                         items={[
-                          { label: <span>Set Goal</span>, key: "0" },
+                          {
+                            label: (
+                              <div
+                                onClick={() =>
+                                  navigate("/dashboard/Goal-Settings")
+                                }
+                              >
+                                Set Goal
+                              </div>
+                            ),
+                            key: "0",
+                          },
                           { label: <span>Add to Home Page</span>, key: "1" },
                           { label: <span>Show Detail Panel</span>, key: "3" },
                           {

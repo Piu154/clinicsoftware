@@ -5,24 +5,24 @@ import React, {
   useState,
   useRef,
   Suspense,
-} from 'react';
-import { Button, Modal } from 'react-bootstrap';
-import { useDispatch, useSelector } from 'react-redux';
-import { FaFileDownload } from 'react-icons/fa';
-import { Context } from '../../../../components/common/AppCentralisedDataStore';
-import Grid from '../../../../components/common/ModalGrid';
+} from "react";
+import { Button, Modal } from "react-bootstrap";
+import { useDispatch, useSelector } from "react-redux";
+import { FaFileDownload } from "react-icons/fa";
+import { Context } from "../../../../components/common/AppCentralisedDataStore";
+import Grid from "../../../../components/common/ModalGrid";
 
-import { Tabs } from 'antd';
-import { Loader } from '../../../../UI/Loader/Loader';
+import { Tabs } from "antd";
+import { Loader } from "../../../../UI/Loader/Loader";
 
-import { fetchDoctorDashBoard } from '../../../../redux/DoctorSlice/doctorSlice';
-import ProductionLeader from './ProductionLeader';
+import { fetchDoctorDashBoard } from "../../../../redux/DoctorSlice/doctorSlice";
+import ProductionLeader from "./ProductionLeader";
 
-import { Spin, Switch, Tooltip } from 'antd';
+import { Spin, Switch, Tooltip } from "antd";
 
-import GraphbyDate from './GraphbyDate';
-import GraphbyCode from './GraphbyCode';
-import GraphbyProduction from './GraphbyProduction';
+import GraphbyDate from "./GraphbyDate";
+import GraphbyCode from "./GraphbyCode";
+import GraphbyProduction from "./GraphbyProduction";
 
 // import GrossChart from '../../../../components/common/GrossChart';
 
@@ -56,51 +56,51 @@ const Gross = ({ grossOpen, setGrossOpen }) => {
 
   const [columnDefs] = useState([
     {
-      headerName: 'Code',
-      field: 'code',
+      headerName: "Code",
+      field: "code",
       floatingFilter: true,
       width: 250,
       minWidth: 100,
-      cellRenderer: (params) => <p className='ag_grid_caps'>{params.value}</p>,
+      cellRenderer: (params) => <p className="ag_grid_caps">{params.value}</p>,
     },
     {
-      headerName: 'Gross Production',
-      field: 'grossProduction',
+      headerName: "Gross Production",
+      field: "grossProduction",
       width: 110,
       minWidth: 180,
       cellRenderer: (params) => (
         <p>
-          {params.value?.toLocaleString('en-US', {
-            style: 'currency',
-            currency: 'USD',
+          {params.value?.toLocaleString("en-US", {
+            style: "currency",
+            currency: "USD",
           })}
         </p>
       ),
     },
     {
-      headerName: 'Count',
-      field: 'count',
+      headerName: "Count",
+      field: "count",
       width: 80,
       minWidth: 90,
       cellRenderer: (params) => <p>{params.value}</p>,
     },
     {
-      headerName: '$Per',
-      field: 'per',
+      headerName: "$Per",
+      field: "per",
       width: 80,
       minWidth: 90,
       cellRenderer: (params) => (
         <p>
-          {params.value?.toLocaleString('en-US', {
-            style: 'currency',
-            currency: 'USD',
+          {params.value?.toLocaleString("en-US", {
+            style: "currency",
+            currency: "USD",
           })}
         </p>
       ),
     },
     {
-      headerName: 'Description',
-      field: 'description',
+      headerName: "Description",
+      field: "description",
       width: 600,
       minWidth: 580,
       cellRenderer: (params) => <p>{params.value}</p>,
@@ -138,40 +138,40 @@ const Gross = ({ grossOpen, setGrossOpen }) => {
     const dta = doctorDashBoard?.map((item) => {
       // console.log('item :>> ', item);
       return startDate === endDate
-        ? item.providerName.split(' ')[0]
+        ? item.providerName.split(" ")[0]
         : item.providerName;
     });
     return dta;
   };
   const getTooltipText = () => {
-    return showZeroPer ? 'Switch to hide zero' : 'Switch to show zero';
+    return showZeroPer ? "Switch to hide zero" : "Switch to show zero";
   };
 
   return (
     <>
       <Modal
-        size='xl'
+        size="xl"
         show={grossOpen}
         onHide={handleClose}
-        aria-labelledby='contained-modal-title-vcenter'
+        aria-labelledby="contained-modal-title-vcenter"
       >
         <Modal.Header closeButton>
           <Modal.Title> Gross </Modal.Title>
         </Modal.Header>
-        <Modal.Body className='mb-1'>
-          <div className='overViewTabs'>
-            <Tabs defaultActiveKey='Tab1'>
+        <Modal.Body className="mb-1">
+          <div className="overViewTabs">
+            <Tabs defaultActiveKey="Tab1">
               {startDate === endDate ? (
-                <Tabs.TabPane tab='Graphs' key='Tab1'>
+                <Tabs.TabPane tab="Graphs" key="Tab1">
                   <Suspense fallback={<Loader />}>
-                    <div className='row'>
-                      <div className='col-lg-4 '>
+                    <div className="row">
+                      <div className="col-lg-4 ">
                         <GraphbyDate isMultiGraph={true} />
                       </div>
-                      <div className='col-lg-4 '>
+                      <div className="col-lg-4 ">
                         <GraphbyCode isMultiGraph={true} isSameDate={true} />
                       </div>
-                      <div className='col-lg-4 '>
+                      <div className="col-lg-4 ">
                         <GraphbyProduction
                           isMultiGraph={true}
                           isSameDate={true}
@@ -183,17 +183,17 @@ const Gross = ({ grossOpen, setGrossOpen }) => {
                 </Tabs.TabPane>
               ) : (
                 <>
-                  <Tabs.TabPane tab='Gross Graph' key='Tab1'>
+                  <Tabs.TabPane tab="Gross Graph" key="Tab1">
                     <Suspense fallback={<Loader />}>
                       <GraphbyDate />
                     </Suspense>
                   </Tabs.TabPane>
-                  <Tabs.TabPane tab='Proc Code Graph' key='Tab2'>
+                  <Tabs.TabPane tab="Proc Code Graph" key="Tab2">
                     <Suspense fallback={<Loader />}>
                       <GraphbyCode />
                     </Suspense>
                   </Tabs.TabPane>
-                  <Tabs.TabPane tab='Provider Graph' key='Tab3'>
+                  <Tabs.TabPane tab="Provider Graph" key="Tab3">
                     <Suspense fallback={<Loader />}>
                       <GraphbyProduction
                         // isMultiGraph={true}
@@ -207,15 +207,15 @@ const Gross = ({ grossOpen, setGrossOpen }) => {
           </div>
         </Modal.Body>
 
-        <div className='d-flex align-items-center justify-content-between mt-2 mx-3'>
-          <div className='d-flex align-items-center gap-1'>
-            Show Zero :{'   '}
-            <Tooltip placement='rightBottom' title={getTooltipText()}>
+        <div className="d-flex align-items-center justify-content-between mt-2 mx-3">
+          <div className="d-flex align-items-center gap-1">
+            Show Zero :{"   "}
+            <Tooltip placement="rightBottom" title={getTooltipText()}>
               <Switch
-                size='small'
+                size="small"
                 checked={showZeroPer}
                 onChange={setShowZeroPer}
-                className='switch-btn mt-1'
+                className="switch-btn mt-1"
               />
             </Tooltip>
           </div>
@@ -223,15 +223,15 @@ const Gross = ({ grossOpen, setGrossOpen }) => {
           {rowData && rowData.length > 0 && (
             <Button
               onClick={onBtnExport}
-              className='d-flex exportBtn align-items-center'
+              className="d-flex exportBtn align-items-center"
             >
               Export
-              <FaFileDownload className='mx-1' />
+              <FaFileDownload className="mx-1" />
             </Button>
           )}
         </div>
 
-        <Modal.Body className='mb-1 pt-0'>
+        <Modal.Body className="mb-1 pt-0">
           {/* {/ <GrossChart /> /} */}
           <Grid
             onGridReady={onGridReady}
@@ -243,68 +243,67 @@ const Gross = ({ grossOpen, setGrossOpen }) => {
             setRowData={setRowData}
           />
           <div
-            className='summary-row'
+            className="summary-row"
             style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '' }}>
-              <p style={{ fontWeight: 'bold', marginLeft: '18px' }}>Total</p>
-              <div style={{ display: 'flex', gap: '0', marginLeft: '77px' }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "" }}>
+              <p style={{ fontWeight: "bold", marginLeft: "18px" }}>Total</p>
+              <div style={{ display: "flex", gap: "0", marginLeft: "77px" }}>
                 <span
-                  className='spanStyle'
+                  className="spanStyle"
                   style={{
-                    backgroundColor: '#63d6c3',
-                    padding: '5px 0px',
-                    borderRadius: '20px',
-                    fontWeight: 'bold',
-                    color: 'white',
+                    backgroundColor: "#63d6c3",
+                    padding: "5px 0px",
+                    borderRadius: "20px",
+                    fontWeight: "bold",
+                    color: "white",
                   }}
                 >
-                  <span style={{ padding: '9px' }}>
-                    ${' '}
+                  <span style={{ padding: "9px" }}>
+                    ${" "}
                     {(grossData?.[0]?.totalSum || 0)?.toLocaleString(
-                      'en-US',
+                      "en-US",
                       {}
                     )}
                   </span>
                 </span>
                 <span
-                  className='spanStyle'
+                  className="spanStyle"
                   style={{
-                    backgroundColor: '#63d6c3',
-                    padding: '5px 0px',
-                    borderRadius: '20px',
-                    fontWeight: 'bold',
-                    color: 'white',
-                    marginLeft: '47px',
+                    backgroundColor: "#63d6c3",
+                    padding: "5px 0px",
+                    borderRadius: "20px",
+                    fontWeight: "bold",
+                    color: "white",
+                    marginLeft: "47px",
                   }}
                 >
-                  <span style={{ padding: '9px' }}>
-                    ${' '}
+                  <span style={{ padding: "9px" }}>
                     {(grossData?.[0]?.totalProcCount || 0)?.toLocaleString(
-                      'en-US',
+                      "en-US",
                       {}
                     )}
                   </span>
                 </span>
                 <span
-                  className='spanStyle'
+                  className="spanStyle"
                   style={{
-                    backgroundColor: '#63d6c3',
-                    padding: '5px 0px',
-                    borderRadius: '20px',
-                    fontWeight: 'bold',
-                    color: 'white',
-                    marginLeft: '25px',
+                    backgroundColor: "#63d6c3",
+                    padding: "5px 0px",
+                    borderRadius: "20px",
+                    fontWeight: "bold",
+                    color: "white",
+                    marginLeft: "25px",
                   }}
                 >
-                  <span style={{ padding: '9px' }}>
-                    ${' '}
+                  <span style={{ padding: "9px" }}>
+                    ${" "}
                     {(grossData?.[0]?.totalPer || 0)?.toLocaleString(
-                      'en-US',
+                      "en-US",
                       {}
                     )}
                   </span>
@@ -312,11 +311,11 @@ const Gross = ({ grossOpen, setGrossOpen }) => {
               </div>
             </div>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '' }}>
-            <p style={{ fontWeight: 'bold', marginLeft: '18px' }}>Average</p>
-            <div style={{ display: 'flex', gap: '0', marginLeft: '77px' }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "" }}>
+            <p style={{ fontWeight: "bold", marginLeft: "18px" }}>Average</p>
+            <div style={{ display: "flex", gap: "0", marginLeft: "77px" }}>
               <span
-                className='averageStyle'
+                className="averageStyle"
                 style={{
                   // backgroundColor: '#63d6c3',
                   // padding: '5px 0px',
@@ -324,36 +323,35 @@ const Gross = ({ grossOpen, setGrossOpen }) => {
                   // fontWeight: 'bold',
                   // color: 'white',
 
-                  marginLeft: '-21px',
-                  width: '100px',
+                  marginLeft: "-21px",
+                  width: "100px",
                 }}
               >
-                <span style={{ padding: '9px' }}>
-                  $ {(grossData?.[0]?.avg || 0)?.toLocaleString('en-US', {})}
+                <span style={{ padding: "9px" }}>
+                  $ {(grossData?.[0]?.avg || 0)?.toLocaleString("en-US", {})}
                 </span>
               </span>
               <span
-                className='averageStyle'
+                className="averageStyle"
                 style={{
                   // backgroundColor: '#63d6c3',
                   // padding: '5px 0px',
                   // borderRadius: '20px',
                   // fontWeight: 'bold',
                   // color: 'white',
-                  width: '100px',
-                  marginLeft: '46px',
+                  width: "100px",
+                  marginLeft: "46px",
                 }}
               >
-                <span style={{ padding: '9px' }}>
-                  ${' '}
+                <span style={{ padding: "9px" }}>
                   {(grossData?.[0]?.totalProcAvg || 0)?.toLocaleString(
-                    'en-US',
+                    "en-US",
                     {}
                   )}
                 </span>
               </span>
               <span
-                className='averageStyle'
+                className="averageStyle"
                 style={{
                   // backgroundColor: '#63d6c3',
                   // padding: '5px 0px',
@@ -361,12 +359,12 @@ const Gross = ({ grossOpen, setGrossOpen }) => {
                   // fontWeight: 'bold',
                   // color: 'white',
                   // padding:'14px',
-                  width: '100px',
-                  marginLeft: '26px',
+                  width: "100px",
+                  marginLeft: "26px",
                 }}
               >
-                <span style={{ padding: '9px' }}>
-                  $ {(grossData?.[0]?.perAvg || 0)?.toLocaleString('en-US', {})}
+                <span style={{ padding: "9px" }}>
+                  $ {(grossData?.[0]?.perAvg || 0)?.toLocaleString("en-US", {})}
                 </span>
               </span>
             </div>

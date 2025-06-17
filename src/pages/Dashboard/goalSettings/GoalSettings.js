@@ -136,6 +136,7 @@ const GoalSettings = () => {
           npSeen: Number(goal?.npSeen) || 0,
           production: Number(goal?.production) || 0,
           collections: Number(goal?.collections) || 0,
+          Id: 0,
         };
 
         return dispatch(addGoal(payload)).unwrap();

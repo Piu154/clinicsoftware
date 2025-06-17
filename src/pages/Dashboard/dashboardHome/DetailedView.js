@@ -3,8 +3,10 @@ import { Col, Row, ProgressBar } from "react-bootstrap";
 import { BsAlarmFill, BsThreeDots, BsCurrencyDollar } from "react-icons/bs";
 import { FaUserFriends, FaCalendarPlus } from "react-icons/fa";
 import { Dropdown, Menu, Popover, Progress } from "antd";
+import { useNavigate } from "react-router-dom";
 
 const DetailedView = () => {
+  const navigate = useNavigate();
   // const labels = [
   //   "January",
   //   "February",
@@ -29,7 +31,18 @@ const DetailedView = () => {
                   overlay={() => (
                     <Menu
                       items={[
-                        { label: <span>Set Goal</span>, key: "0" },
+                        {
+                          label: (
+                            <div
+                              onClick={() =>
+                                navigate("/dashboard/Goal-Settings")
+                              }
+                            >
+                              Set Goal
+                            </div>
+                          ),
+                          key: "0",
+                        },
                         { label: <span>Add to Home Page</span>, key: "1" },
                         { label: <span>Show Detail Panel</span>, key: "3" },
                         {
@@ -81,7 +94,18 @@ const DetailedView = () => {
                   overlay={() => (
                     <Menu
                       items={[
-                        { label: <span>Set Goal</span>, key: "0" },
+                        {
+                          label: (
+                            <div
+                              onClick={() =>
+                                navigate("/dashboard/Goal-Settings")
+                              }
+                            >
+                              Set Goal
+                            </div>
+                          ),
+                          key: "0",
+                        },
                         { label: <span>Add to Home Page</span>, key: "1" },
                         { label: <span>Show Detail Panel</span>, key: "3" },
                         {
@@ -133,7 +157,18 @@ const DetailedView = () => {
                   overlay={() => (
                     <Menu
                       items={[
-                        { label: <span>Set Goal</span>, key: "0" },
+                        {
+                          label: (
+                            <div
+                              onClick={() =>
+                                navigate("/dashboard/Goal-Settings")
+                              }
+                            >
+                              Set Goal
+                            </div>
+                          ),
+                          key: "0",
+                        },
                         { label: <span>Add to Home Page</span>, key: "1" },
                         { label: <span>Show Detail Panel</span>, key: "3" },
                         {
@@ -185,7 +220,18 @@ const DetailedView = () => {
                   overlay={() => (
                     <Menu
                       items={[
-                        { label: <span>Set Goal</span>, key: "0" },
+                        {
+                          label: (
+                            <div
+                              onClick={() =>
+                                navigate("/dashboard/Goal-Settings")
+                              }
+                            >
+                              Set Goal
+                            </div>
+                          ),
+                          key: "0",
+                        },
                         { label: <span>Add to Home Page</span>, key: "1" },
                         { label: <span>Show Detail Panel</span>, key: "3" },
                         {
@@ -237,7 +283,18 @@ const DetailedView = () => {
                   overlay={() => (
                     <Menu
                       items={[
-                        { label: <span>Set Goal</span>, key: "0" },
+                        {
+                          label: (
+                            <div
+                              onClick={() =>
+                                navigate("/dashboard/Goal-Settings")
+                              }
+                            >
+                              Set Goal
+                            </div>
+                          ),
+                          key: "0",
+                        },
                         { label: <span>Add to Home Page</span>, key: "1" },
                         { label: <span>Show Detail Panel</span>, key: "3" },
                         {
@@ -297,7 +354,18 @@ const DetailedView = () => {
                   overlay={() => (
                     <Menu
                       items={[
-                        { label: <span>Set Goal</span>, key: "0" },
+                        {
+                          label: (
+                            <div
+                              onClick={() =>
+                                navigate("/dashboard/Goal-Settings")
+                              }
+                            >
+                              Set Goal
+                            </div>
+                          ),
+                          key: "0",
+                        },
                         { label: <span>Add to Home Page</span>, key: "1" },
                         { label: <span>Show Detail Panel</span>, key: "3" },
                         {
@@ -339,7 +407,18 @@ const DetailedView = () => {
                     overlay={() => (
                       <Menu
                         items={[
-                          { label: <span>Set Goal</span>, key: "0" },
+                          {
+                            label: (
+                              <div
+                                onClick={() =>
+                                  navigate("/dashboard/Goal-Settings")
+                                }
+                              >
+                                Set Goal
+                              </div>
+                            ),
+                            key: "0",
+                          },
                           { label: <span>Add to Home Page</span>, key: "1" },
                           { label: <span>Show Detail Panel</span>, key: "3" },
                           {
@@ -390,7 +469,18 @@ const DetailedView = () => {
                     overlay={() => (
                       <Menu
                         items={[
-                          { label: <span>Set Goal</span>, key: "0" },
+                          {
+                            label: (
+                              <div
+                                onClick={() =>
+                                  navigate("/dashboard/Goal-Settings")
+                                }
+                              >
+                                Set Goal
+                              </div>
+                            ),
+                            key: "0",
+                          },
                           { label: <span>Add to Home Page</span>, key: "1" },
                           { label: <span>Show Detail Panel</span>, key: "3" },
                           {
@@ -443,7 +533,18 @@ const DetailedView = () => {
                     overlay={() => (
                       <Menu
                         items={[
-                          { label: <span>Set Goal</span>, key: "0" },
+                          {
+                            label: (
+                              <div
+                                onClick={() =>
+                                  navigate("/dashboard/Goal-Settings")
+                                }
+                              >
+                                Set Goal
+                              </div>
+                            ),
+                            key: "0",
+                          },
                           { label: <span>Add to Home Page</span>, key: "1" },
                           { label: <span>Show Detail Panel</span>, key: "3" },
                           {
@@ -524,7 +625,18 @@ const DetailedView = () => {
                   overlay={() => (
                     <Menu
                       items={[
-                        { label: <span>Set Goal</span>, key: "0" },
+                        {
+                          label: (
+                            <div
+                              onClick={() =>
+                                navigate("/dashboard/Goal-Settings")
+                              }
+                            >
+                              Set Goal
+                            </div>
+                          ),
+                          key: "0",
+                        },
                         { label: <span>Add to Home Page</span>, key: "1" },
                         { label: <span>Show Detail Panel</span>, key: "3" },
                         {
@@ -566,7 +678,18 @@ const DetailedView = () => {
                     overlay={() => (
                       <Menu
                         items={[
-                          { label: <span>Set Goal</span>, key: "0" },
+                          {
+                            label: (
+                              <div
+                                onClick={() =>
+                                  navigate("/dashboard/Goal-Settings")
+                                }
+                              >
+                                Set Goal
+                              </div>
+                            ),
+                            key: "0",
+                          },
                           { label: <span>Add to Home Page</span>, key: "1" },
                           { label: <span>Show Detail Panel</span>, key: "3" },
                           {
@@ -618,7 +741,18 @@ const DetailedView = () => {
                     overlay={() => (
                       <Menu
                         items={[
-                          { label: <span>Set Goal</span>, key: "0" },
+                          {
+                            label: (
+                              <div
+                                onClick={() =>
+                                  navigate("/dashboard/Goal-Settings")
+                                }
+                              >
+                                Set Goal
+                              </div>
+                            ),
+                            key: "0",
+                          },
                           { label: <span>Add to Home Page</span>, key: "1" },
                           { label: <span>Show Detail Panel</span>, key: "3" },
                           {
@@ -709,7 +843,18 @@ const DetailedView = () => {
                   overlay={() => (
                     <Menu
                       items={[
-                        { label: <span>Set Goal</span>, key: "0" },
+                        {
+                          label: (
+                            <div
+                              onClick={() =>
+                                navigate("/dashboard/Goal-Settings")
+                              }
+                            >
+                              Set Goal
+                            </div>
+                          ),
+                          key: "0",
+                        },
                         { label: <span>Add to Home Page</span>, key: "1" },
                         { label: <span>Show Detail Panel</span>, key: "3" },
                         {
@@ -752,7 +897,18 @@ const DetailedView = () => {
                     overlay={() => (
                       <Menu
                         items={[
-                          { label: <span>Set Goal</span>, key: "0" },
+                          {
+                            label: (
+                              <div
+                                onClick={() =>
+                                  navigate("/dashboard/Goal-Settings")
+                                }
+                              >
+                                Set Goal
+                              </div>
+                            ),
+                            key: "0",
+                          },
                           { label: <span>Add to Home Page</span>, key: "1" },
                           { label: <span>Show Detail Panel</span>, key: "3" },
                           {
@@ -806,7 +962,18 @@ const DetailedView = () => {
                     overlay={() => (
                       <Menu
                         items={[
-                          { label: <span>Set Goal</span>, key: "0" },
+                          {
+                            label: (
+                              <div
+                                onClick={() =>
+                                  navigate("/dashboard/Goal-Settings")
+                                }
+                              >
+                                Set Goal
+                              </div>
+                            ),
+                            key: "0",
+                          },
                           { label: <span>Add to Home Page</span>, key: "1" },
                           { label: <span>Show Detail Panel</span>, key: "3" },
                           {
@@ -902,7 +1069,18 @@ const DetailedView = () => {
                   overlay={() => (
                     <Menu
                       items={[
-                        { label: <span>Set Goal</span>, key: "0" },
+                        {
+                          label: (
+                            <div
+                              onClick={() =>
+                                navigate("/dashboard/Goal-Settings")
+                              }
+                            >
+                              Set Goal
+                            </div>
+                          ),
+                          key: "0",
+                        },
                         { label: <span>Add to Home Page</span>, key: "1" },
                         { label: <span>Show Detail Panel</span>, key: "3" },
                         {
@@ -959,7 +1137,18 @@ const DetailedView = () => {
                     overlay={() => (
                       <Menu
                         items={[
-                          { label: <span>Set Goal</span>, key: "0" },
+                          {
+                            label: (
+                              <div
+                                onClick={() =>
+                                  navigate("/dashboard/Goal-Settings")
+                                }
+                              >
+                                Set Goal
+                              </div>
+                            ),
+                            key: "0",
+                          },
                           { label: <span>Add to Home Page</span>, key: "1" },
                           { label: <span>Show Detail Panel</span>, key: "3" },
                           {
@@ -1012,7 +1201,18 @@ const DetailedView = () => {
                     overlay={() => (
                       <Menu
                         items={[
-                          { label: <span>Set Goal</span>, key: "0" },
+                          {
+                            label: (
+                              <div
+                                onClick={() =>
+                                  navigate("/dashboard/Goal-Settings")
+                                }
+                              >
+                                Set Goal
+                              </div>
+                            ),
+                            key: "0",
+                          },
                           { label: <span>Add to Home Page</span>, key: "1" },
                           { label: <span>Show Detail Panel</span>, key: "3" },
                           {
@@ -1089,7 +1289,18 @@ const DetailedView = () => {
                   overlay={() => (
                     <Menu
                       items={[
-                        { label: <span>Set Goal</span>, key: "0" },
+                        {
+                          label: (
+                            <div
+                              onClick={() =>
+                                navigate("/dashboard/Goal-Settings")
+                              }
+                            >
+                              Set Goal
+                            </div>
+                          ),
+                          key: "0",
+                        },
                         { label: <span>Add to Home Page</span>, key: "1" },
                         { label: <span>Show Detail Panel</span>, key: "3" },
                         {
@@ -1132,7 +1343,18 @@ const DetailedView = () => {
                     overlay={() => (
                       <Menu
                         items={[
-                          { label: <span>Set Goal</span>, key: "0" },
+                          {
+                            label: (
+                              <div
+                                onClick={() =>
+                                  navigate("/dashboard/Goal-Settings")
+                                }
+                              >
+                                Set Goal
+                              </div>
+                            ),
+                            key: "0",
+                          },
                           { label: <span>Add to Home Page</span>, key: "1" },
                           { label: <span>Show Detail Panel</span>, key: "3" },
                           {
@@ -1285,7 +1507,18 @@ const DetailedView = () => {
                   overlay={() => (
                     <Menu
                       items={[
-                        { label: <span>Set Goal</span>, key: "0" },
+                        {
+                          label: (
+                            <div
+                              onClick={() =>
+                                navigate("/dashboard/Goal-Settings")
+                              }
+                            >
+                              Set Goal
+                            </div>
+                          ),
+                          key: "0",
+                        },
                         { label: <span>Add to Home Page</span>, key: "1" },
                         { label: <span>Show Detail Panel</span>, key: "3" },
                         {
@@ -1342,7 +1575,18 @@ const DetailedView = () => {
                     overlay={() => (
                       <Menu
                         items={[
-                          { label: <span>Set Goal</span>, key: "0" },
+                          {
+                            label: (
+                              <div
+                                onClick={() =>
+                                  navigate("/dashboard/Goal-Settings")
+                                }
+                              >
+                                Set Goal
+                              </div>
+                            ),
+                            key: "0",
+                          },
                           { label: <span>Add to Home Page</span>, key: "1" },
                           { label: <span>Show Detail Panel</span>, key: "3" },
                           {
@@ -1394,7 +1638,18 @@ const DetailedView = () => {
                     overlay={() => (
                       <Menu
                         items={[
-                          { label: <span>Set Goal</span>, key: "0" },
+                          {
+                            label: (
+                              <div
+                                onClick={() =>
+                                  navigate("/dashboard/Goal-Settings")
+                                }
+                              >
+                                Set Goal
+                              </div>
+                            ),
+                            key: "0",
+                          },
                           { label: <span>Add to Home Page</span>, key: "1" },
                           { label: <span>Show Detail Panel</span>, key: "3" },
                           {

@@ -52,6 +52,7 @@ const { RangePicker } = DatePicker;
 // ];
 const dateFormat = "MM-DD-YYYY";
 const FilterDashboard = ({ onFilterChange, dateRange, setDateRange }) => {
+  console.log("dateRange->", dateRange);
   const dispatch = useDispatch();
   // const [disable, setDisable] = useState(true)
   const {
@@ -100,7 +101,7 @@ const FilterDashboard = ({ onFilterChange, dateRange, setDateRange }) => {
         .endOf("day");
       setDateRange([startMoment, endMoment]);
     }
-  }, [startDate, endDate]); // No need to include 'path' in the dependency array
+  }, [startDate, endDate]);
 
   useEffect(() => {
     // const timer = setTimeout(() => {

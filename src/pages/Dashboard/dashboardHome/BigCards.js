@@ -17,8 +17,10 @@ import HygPtsModal from "./HygPtsModal";
 import RecallOverduePtsModal from "./RecalloverduePtsModal";
 import CurrentRecallPtsModal from "./CurrentRecallPtsModal";
 import NotOnRecallPts from "./NotOnRecallModal";
+import { useNavigate } from "react-router-dom";
 
 const BigCards = () => {
+  const navigate = useNavigate();
   const [showModal, setShowModal] = useState(false);
   const [showTxAccept, setShowTxAccept] = useState(false);
   const [showPtAccept, setShowPtAccept] = useState(false);
@@ -590,7 +592,16 @@ const BigCards = () => {
                 overlay={() => (
                   <Menu
                     items={[
-                      { label: <span>Set Goal</span>, key: "0" },
+                      {
+                        label: (
+                          <div
+                            onClick={() => navigate("/dashboard/Goal-Settings")}
+                          >
+                            Set Goal
+                          </div>
+                        ),
+                        key: "0",
+                      },
                       { label: <span>Add to Home Page</span>, key: "1" },
                       { label: <span>Show Detail Panel</span>, key: "3" },
                       {
@@ -620,7 +631,18 @@ const BigCards = () => {
                   overlay={() => (
                     <Menu
                       items={[
-                        { label: <span>Set Goal</span>, key: "0" },
+                        {
+                          label: (
+                            <div
+                              onClick={() =>
+                                navigate("/dashboard/Goal-Settings")
+                              }
+                            >
+                              Set Goal
+                            </div>
+                          ),
+                          key: "0",
+                        },
                         { label: <span>Add to Home Page</span>, key: "1" },
                         { label: <span>Show Detail Panel</span>, key: "3" },
                         {
@@ -681,7 +703,18 @@ const BigCards = () => {
                   overlay={() => (
                     <Menu
                       items={[
-                        { label: <span>Set Goal</span>, key: "0" },
+                        {
+                          label: (
+                            <div
+                              onClick={() =>
+                                navigate("/dashboard/Goal-Settings")
+                              }
+                            >
+                              Set Goal
+                            </div>
+                          ),
+                          key: "0",
+                        },
                         { label: <span>Add to Home Page</span>, key: "1" },
                         { label: <span>Show Detail Panel</span>, key: "3" },
                         {
@@ -728,9 +761,27 @@ const BigCards = () => {
                   overlay={() => (
                     <Menu
                       items={[
-                        { label: <span>Set Goal</span>, key: "0" },
+                        {
+                          label: (
+                            <div
+                              onClick={() =>
+                                navigate("/dashboard/Goal-Settings")
+                              }
+                            >
+                              Set Goal
+                            </div>
+                          ),
+                          key: "0",
+                        },
                         { label: <span>Add to Home Page</span>, key: "1" },
-                        { label: <span>Show Detail Panel</span>, key: "3" },
+                        {
+                          label: (
+                            <span onClick={() => setShowCollectionModal(true)}>
+                              Show Detail Panel
+                            </span>
+                          ),
+                          key: "3",
+                        },
                         {
                           label: (
                             <div onClick={() => helpMsg(collectionsHelpText)}>
@@ -748,7 +799,10 @@ const BigCards = () => {
               </div>
               <div>
                 <span className="d-flex justify-content-center text_color">
-                  <h4 className="amt_data">
+                  <h4
+                    className="amt_data cursors"
+                    onClick={() => setShowCollectionModal(true)}
+                  >
                     {(
                       practiceIQBasic?.productionCollection || 0
                     )?.toLocaleString("en-US", {
@@ -803,7 +857,18 @@ const BigCards = () => {
                     overlay={() => (
                       <Menu
                         items={[
-                          { label: <span>Set Goal</span>, key: "0" },
+                          {
+                            label: (
+                              <div
+                                onClick={() =>
+                                  navigate("/dashboard/Goal-Settings")
+                                }
+                              >
+                                Set Goal
+                              </div>
+                            ),
+                            key: "0",
+                          },
                           { label: <span>Add to Home Page</span>, key: "1" },
                           { label: <span>Show Detail Panel</span>, key: "3" },
                           {
@@ -828,7 +893,7 @@ const BigCards = () => {
               </Col>
             </Row>
 
-            <Row className="border-bottom  py-2 d-flex align-items-center hover-row">
+            {/* <Row className="border-bottom  py-2 d-flex align-items-center hover-row">
               <Col xs={5} className="px-4 ">
                 Collections
               </Col>
@@ -860,7 +925,18 @@ const BigCards = () => {
                     overlay={() => (
                       <Menu
                         items={[
-                          { label: <span>Set Goal</span>, key: "0" },
+                        {
+                            label: (
+                              <div
+                                onClick={() =>
+                                  navigate("/dashboard/Goal-Settings")
+                                }
+                              >
+                                Set Goal
+                              </div>
+                            ),
+                            key: "0",
+                          },
                           { label: <span>Add to Home Page</span>, key: "1" },
                           { label: <span>Show Detail Panel</span>, key: "3" },
                           {
@@ -881,7 +957,7 @@ const BigCards = () => {
                   </Dropdown>
                 </div>
               </Col>
-            </Row>
+            </Row> */}
             <Row className="border-bottom  py-2 d-flex align-items-center hover-row">
               <Col xs={5} className="px-4 ">
                 Projection
@@ -898,7 +974,18 @@ const BigCards = () => {
                     overlay={() => (
                       <Menu
                         items={[
-                          { label: <span>Set Goal</span>, key: "0" },
+                          {
+                            label: (
+                              <div
+                                onClick={() =>
+                                  navigate("/dashboard/Goal-Settings")
+                                }
+                              >
+                                Set Goal
+                              </div>
+                            ),
+                            key: "0",
+                          },
                           { label: <span>Add to Home Page</span>, key: "1" },
                           { label: <span>Show Detail Panel</span>, key: "3" },
                           {
@@ -934,7 +1021,18 @@ const BigCards = () => {
                     overlay={() => (
                       <Menu
                         items={[
-                          { label: <span>Set Goal</span>, key: "0" },
+                          {
+                            label: (
+                              <div
+                                onClick={() =>
+                                  navigate("/dashboard/Goal-Settings")
+                                }
+                              >
+                                Set Goal
+                              </div>
+                            ),
+                            key: "0",
+                          },
                           { label: <span>Add to Home Page</span>, key: "1" },
                           { label: <span>Show Detail Panel</span>, key: "3" },
                           {
@@ -965,7 +1063,16 @@ const BigCards = () => {
                 overlay={() => (
                   <Menu
                     items={[
-                      { label: <span>Set Goal</span>, key: "0" },
+                      {
+                        label: (
+                          <div
+                            onClick={() => navigate("/dashboard/Goal-Settings")}
+                          >
+                            Set Goal
+                          </div>
+                        ),
+                        key: "0",
+                      },
                       { label: <span>Add to Home Page</span>, key: "1" },
                       { label: <span>Show Detail Panel</span>, key: "3" },
                       {
@@ -995,7 +1102,18 @@ const BigCards = () => {
                   overlay={() => (
                     <Menu
                       items={[
-                        { label: <span>Set Goal</span>, key: "0" },
+                        {
+                          label: (
+                            <div
+                              onClick={() =>
+                                navigate("/dashboard/Goal-Settings")
+                              }
+                            >
+                              Set Goal
+                            </div>
+                          ),
+                          key: "0",
+                        },
                         { label: <span>Add to Home Page</span>, key: "1" },
                         { label: <span>Show Detail Panel</span>, key: "3" },
                         {
@@ -1046,7 +1164,18 @@ const BigCards = () => {
                   overlay={() => (
                     <Menu
                       items={[
-                        { label: <span>Set Goal</span>, key: "0" },
+                        {
+                          label: (
+                            <div
+                              onClick={() =>
+                                navigate("/dashboard/Goal-Settings")
+                              }
+                            >
+                              Set Goal
+                            </div>
+                          ),
+                          key: "0",
+                        },
                         { label: <span>Add to Home Page</span>, key: "1" },
                         { label: <span>Show Detail Panel</span>, key: "3" },
                         {
@@ -1123,7 +1252,16 @@ const BigCards = () => {
                 overlay={() => (
                   <Menu
                     items={[
-                      { label: <span>Set Goal</span>, key: "0" },
+                      {
+                        label: (
+                          <div
+                            onClick={() => navigate("/dashboard/Goal-Settings")}
+                          >
+                            Set Goal
+                          </div>
+                        ),
+                        key: "0",
+                      },
                       { label: <span>Add to Home Page</span>, key: "1" },
                       { label: <span>Show Detail Panel</span>, key: "3" },
                       {
@@ -1156,7 +1294,18 @@ const BigCards = () => {
                   overlay={() => (
                     <Menu
                       items={[
-                        { label: <span>Set Goal</span>, key: "0" },
+                        {
+                          label: (
+                            <div
+                              onClick={() =>
+                                navigate("/dashboard/Goal-Settings")
+                              }
+                            >
+                              Set Goal
+                            </div>
+                          ),
+                          key: "0",
+                        },
                         { label: <span>Add to Home Page</span>, key: "1" },
                         { label: <span>Show Detail Panel</span>, key: "3" },
                         {
@@ -1212,7 +1361,18 @@ const BigCards = () => {
                   overlay={() => (
                     <Menu
                       items={[
-                        { label: <span>Set Goal</span>, key: "0" },
+                        {
+                          label: (
+                            <div
+                              onClick={() =>
+                                navigate("/dashboard/Goal-Settings")
+                              }
+                            >
+                              Set Goal
+                            </div>
+                          ),
+                          key: "0",
+                        },
                         { label: <span>Add to Home Page</span>, key: "1" },
                         { label: <span>Show Detail Panel</span>, key: "3" },
                         {
@@ -1276,7 +1436,18 @@ const BigCards = () => {
                     overlay={() => (
                       <Menu
                         items={[
-                          { label: <span>Set Goal</span>, key: "0" },
+                          {
+                            label: (
+                              <div
+                                onClick={() =>
+                                  navigate("/dashboard/Goal-Settings")
+                                }
+                              >
+                                Set Goal
+                              </div>
+                            ),
+                            key: "0",
+                          },
                           { label: <span>Add to Home Page</span>, key: "1" },
                           { label: <span>Show Detail Panel</span>, key: "3" },
                           {
@@ -1320,7 +1491,18 @@ const BigCards = () => {
                     overlay={() => (
                       <Menu
                         items={[
-                          { label: <span>Set Goal</span>, key: "0" },
+                          {
+                            label: (
+                              <div
+                                onClick={() =>
+                                  navigate("/dashboard/Goal-Settings")
+                                }
+                              >
+                                Set Goal
+                              </div>
+                            ),
+                            key: "0",
+                          },
                           { label: <span>Add to Home Page</span>, key: "1" },
                           { label: <span>Show Detail Panel</span>, key: "3" },
                           {
@@ -1367,7 +1549,18 @@ const BigCards = () => {
                     overlay={() => (
                       <Menu
                         items={[
-                          { label: <span>Set Goal</span>, key: "0" },
+                          {
+                            label: (
+                              <div
+                                onClick={() =>
+                                  navigate("/dashboard/Goal-Settings")
+                                }
+                              >
+                                Set Goal
+                              </div>
+                            ),
+                            key: "0",
+                          },
                           { label: <span>Add to Home Page</span>, key: "1" },
                           { label: <span>Show Detail Panel</span>, key: "3" },
                           {
@@ -1414,7 +1607,18 @@ const BigCards = () => {
                     overlay={() => (
                       <Menu
                         items={[
-                          { label: <span>Set Goal</span>, key: "0" },
+                          {
+                            label: (
+                              <div
+                                onClick={() =>
+                                  navigate("/dashboard/Goal-Settings")
+                                }
+                              >
+                                Set Goal
+                              </div>
+                            ),
+                            key: "0",
+                          },
                           { label: <span>Add to Home Page</span>, key: "1" },
                           { label: <span>Show Detail Panel</span>, key: "3" },
                           {
@@ -1458,7 +1662,18 @@ const BigCards = () => {
                     overlay={() => (
                       <Menu
                         items={[
-                          { label: <span>Set Goal</span>, key: "0" },
+                          {
+                            label: (
+                              <div
+                                onClick={() =>
+                                  navigate("/dashboard/Goal-Settings")
+                                }
+                              >
+                                Set Goal
+                              </div>
+                            ),
+                            key: "0",
+                          },
                           { label: <span>Add to Home Page</span>, key: "1" },
                           { label: <span>Show Detail Panel</span>, key: "3" },
                           {
@@ -1502,7 +1717,19 @@ const BigCards = () => {
                     overlay={() => (
                       <Menu
                         items={[
-                          { label: <span>Set Goal</span>, key: "0" },
+                          {
+                            label: (
+                              <div
+                                onClick={() =>
+                                  navigate("/dashboard/Goal-Settings")
+                                }
+                              >
+                                Set Goal
+                              </div>
+                            ),
+                            key: "0",
+                          },
+                          ,
                           { label: <span>Add to Home Page</span>, key: "1" },
                           { label: <span>Show Detail Panel</span>, key: "3" },
                           {
@@ -1549,7 +1776,18 @@ const BigCards = () => {
                     overlay={() => (
                       <Menu
                         items={[
-                          { label: <span>Set Goal</span>, key: "0" },
+                          {
+                            label: (
+                              <div
+                                onClick={() =>
+                                  navigate("/dashboard/Goal-Settings")
+                                }
+                              >
+                                Set Goal
+                              </div>
+                            ),
+                            key: "0",
+                          },
                           { label: <span>Add to Home Page</span>, key: "1" },
                           { label: <span>Show Detail Panel</span>, key: "3" },
                           {
@@ -1596,7 +1834,18 @@ const BigCards = () => {
                     overlay={() => (
                       <Menu
                         items={[
-                          { label: <span>Set Goal</span>, key: "0" },
+                          {
+                            label: (
+                              <div
+                                onClick={() =>
+                                  navigate("/dashboard/Goal-Settings")
+                                }
+                              >
+                                Set Goal
+                              </div>
+                            ),
+                            key: "0",
+                          },
                           { label: <span>Add to Home Page</span>, key: "1" },
                           { label: <span>Show Detail Panel</span>, key: "3" },
                           {
@@ -1645,7 +1894,18 @@ const BigCards = () => {
                     overlay={() => (
                       <Menu
                         items={[
-                          { label: <span>Set Goal</span>, key: "0" },
+                          {
+                            label: (
+                              <div
+                                onClick={() =>
+                                  navigate("/dashboard/Goal-Settings")
+                                }
+                              >
+                                Set Goal
+                              </div>
+                            ),
+                            key: "0",
+                          },
                           { label: <span>Add to Home Page</span>, key: "1" },
                           { label: <span>Show Detail Panel</span>, key: "3" },
                           {
@@ -1684,7 +1944,16 @@ const BigCards = () => {
                 overlay={() => (
                   <Menu
                     items={[
-                      { label: <span>Set Goal</span>, key: "0" },
+                      {
+                        label: (
+                          <div
+                            onClick={() => navigate("/dashboard/Goal-Settings")}
+                          >
+                            Set Goal
+                          </div>
+                        ),
+                        key: "0",
+                      },
                       { label: <span>Add to Home Page</span>, key: "1" },
                       { label: <span>Show Detail Panel</span>, key: "3" },
                       {
@@ -1724,7 +1993,18 @@ const BigCards = () => {
                   overlay={() => (
                     <Menu
                       items={[
-                        { label: <span>Set Goal</span>, key: "0" },
+                        {
+                          label: (
+                            <div
+                              onClick={() =>
+                                navigate("/dashboard/Goal-Settings")
+                              }
+                            >
+                              Set Goal
+                            </div>
+                          ),
+                          key: "0",
+                        },
                         { label: <span>Add to Home Page</span>, key: "1" },
                         { label: <span>Show Detail Panel</span>, key: "3" },
                         {
@@ -1783,7 +2063,18 @@ const BigCards = () => {
                   overlay={() => (
                     <Menu
                       items={[
-                        { label: <span>Set Goal</span>, key: "0" },
+                        {
+                          label: (
+                            <div
+                              onClick={() =>
+                                navigate("/dashboard/Goal-Settings")
+                              }
+                            >
+                              Set Goal
+                            </div>
+                          ),
+                          key: "0",
+                        },
                         { label: <span>Add to Home Page</span>, key: "1" },
                         {
                           label: (
@@ -1839,7 +2130,18 @@ const BigCards = () => {
                   overlay={() => (
                     <Menu
                       items={[
-                        { label: <span>Set Goal</span>, key: "0" },
+                        {
+                          label: (
+                            <div
+                              onClick={() =>
+                                navigate("/dashboard/Goal-Settings")
+                              }
+                            >
+                              Set Goal
+                            </div>
+                          ),
+                          key: "0",
+                        },
                         { label: <span>Add to Home Page</span>, key: "1" },
                         {
                           label: (
@@ -1909,7 +2211,18 @@ const BigCards = () => {
                     overlay={() => (
                       <Menu
                         items={[
-                          { label: <span>Set Goal</span>, key: "0" },
+                          {
+                            label: (
+                              <div
+                                onClick={() =>
+                                  navigate("/dashboard/Goal-Settings")
+                                }
+                              >
+                                Set Goal
+                              </div>
+                            ),
+                            key: "0",
+                          },
                           { label: <span>Add to Home Page</span>, key: "1" },
                           {
                             label: (
@@ -1963,7 +2276,18 @@ const BigCards = () => {
                     overlay={() => (
                       <Menu
                         items={[
-                          { label: <span>Set Goal</span>, key: "0" },
+                          {
+                            label: (
+                              <div
+                                onClick={() =>
+                                  navigate("/dashboard/Goal-Settings")
+                                }
+                              >
+                                Set Goal
+                              </div>
+                            ),
+                            key: "0",
+                          },
                           { label: <span>Add to Home Page</span>, key: "1" },
                           {
                             label: <div>Show Detail Panel</div>,
@@ -2013,7 +2337,18 @@ const BigCards = () => {
                     overlay={() => (
                       <Menu
                         items={[
-                          { label: <span>Set Goal</span>, key: "0" },
+                          {
+                            label: (
+                              <div
+                                onClick={() =>
+                                  navigate("/dashboard/Goal-Settings")
+                                }
+                              >
+                                Set Goal
+                              </div>
+                            ),
+                            key: "0",
+                          },
                           { label: <span>Add to Home Page</span>, key: "1" },
                           {
                             label: (
@@ -2067,7 +2402,18 @@ const BigCards = () => {
                     overlay={() => (
                       <Menu
                         items={[
-                          { label: <span>Set Goal</span>, key: "0" },
+                          {
+                            label: (
+                              <div
+                                onClick={() =>
+                                  navigate("/dashboard/Goal-Settings")
+                                }
+                              >
+                                Set Goal
+                              </div>
+                            ),
+                            key: "0",
+                          },
                           { label: <span>Add to Home Page</span>, key: "1" },
                           { label: <span>Show Detail Panel</span>, key: "3" },
                           {
@@ -2103,7 +2449,18 @@ const BigCards = () => {
                     overlay={() => (
                       <Menu
                         items={[
-                          { label: <span>Set Goal</span>, key: "0" },
+                          {
+                            label: (
+                              <div
+                                onClick={() =>
+                                  navigate("/dashboard/Goal-Settings")
+                                }
+                              >
+                                Set Goal
+                              </div>
+                            ),
+                            key: "0",
+                          },
                           { label: <span>Add to Home Page</span>, key: "1" },
                           { label: <span>Show Detail Panel</span>, key: "3" },
                           {
@@ -2143,7 +2500,18 @@ const BigCards = () => {
                     overlay={() => (
                       <Menu
                         items={[
-                          { label: <span>Set Goal</span>, key: "0" },
+                          {
+                            label: (
+                              <div
+                                onClick={() =>
+                                  navigate("/dashboard/Goal-Settings")
+                                }
+                              >
+                                Set Goal
+                              </div>
+                            ),
+                            key: "0",
+                          },
                           { label: <span>Add to Home Page</span>, key: "1" },
                           { label: <span>Show Detail Panel</span>, key: "3" },
                           {
@@ -2182,7 +2550,16 @@ const BigCards = () => {
                 overlay={() => (
                   <Menu
                     items={[
-                      { label: <span>Set Goal</span>, key: "0" },
+                      {
+                        label: (
+                          <div
+                            onClick={() => navigate("/dashboard/Goal-Settings")}
+                          >
+                            Set Goal
+                          </div>
+                        ),
+                        key: "0",
+                      },
                       { label: <span>Add to Home Page</span>, key: "1" },
                       { label: <span>Show Detail Panel</span>, key: "3" },
                       {
@@ -2219,7 +2596,18 @@ const BigCards = () => {
                   overlay={() => (
                     <Menu
                       items={[
-                        { label: <span>Set Goal</span>, key: "0" },
+                        {
+                          label: (
+                            <div
+                              onClick={() =>
+                                navigate("/dashboard/Goal-Settings")
+                              }
+                            >
+                              Set Goal
+                            </div>
+                          ),
+                          key: "0",
+                        },
                         { label: <span>Add to Home Page</span>, key: "1" },
                         { label: <span>Show Detail Panel</span>, key: "3" },
                         {
@@ -2268,7 +2656,18 @@ const BigCards = () => {
                   overlay={() => (
                     <Menu
                       items={[
-                        { label: <span>Set Goal</span>, key: "0" },
+                        {
+                          label: (
+                            <div
+                              onClick={() =>
+                                navigate("/dashboard/Goal-Settings")
+                              }
+                            >
+                              Set Goal
+                            </div>
+                          ),
+                          key: "0",
+                        },
                         { label: <span>Add to Home Page</span>, key: "1" },
                         { label: <span>Show Detail Panel</span>, key: "3" },
 
@@ -2344,7 +2743,18 @@ const BigCards = () => {
                   overlay={() => (
                     <Menu
                       items={[
-                        { label: <span>Set Goal</span>, key: "0" },
+                        {
+                          label: (
+                            <div
+                              onClick={() =>
+                                navigate("/dashboard/Goal-Settings")
+                              }
+                            >
+                              Set Goal
+                            </div>
+                          ),
+                          key: "0",
+                        },
                         { label: <span>Add to Home Page</span>, key: "1" },
                         { label: <span>Show Detail Panel</span>, key: "3" },
                         {
@@ -2426,7 +2836,16 @@ const BigCards = () => {
                 overlay={() => (
                   <Menu
                     items={[
-                      { label: <span>Set Goal</span>, key: "0" },
+                      {
+                        label: (
+                          <div
+                            onClick={() => navigate("/dashboard/Goal-Settings")}
+                          >
+                            Set Goal
+                          </div>
+                        ),
+                        key: "0",
+                      },
                       { label: <span>Add to Home Page</span>, key: "1" },
                       { label: <span>Show Detail Panel</span>, key: "3" },
                       {
@@ -2463,7 +2882,18 @@ const BigCards = () => {
                   overlay={() => (
                     <Menu
                       items={[
-                        { label: <span>Set Goal</span>, key: "0" },
+                        {
+                          label: (
+                            <div
+                              onClick={() =>
+                                navigate("/dashboard/Goal-Settings")
+                              }
+                            >
+                              Set Goal
+                            </div>
+                          ),
+                          key: "0",
+                        },
                         { label: <span>Add to Home Page</span>, key: "1" },
                         { label: <span>Show Detail Panel</span>, key: "3" },
                         {
@@ -2511,7 +2941,18 @@ const BigCards = () => {
                   overlay={() => (
                     <Menu
                       items={[
-                        { label: <span>Set Goal</span>, key: "0" },
+                        {
+                          label: (
+                            <div
+                              onClick={() =>
+                                navigate("/dashboard/Goal-Settings")
+                              }
+                            >
+                              Set Goal
+                            </div>
+                          ),
+                          key: "0",
+                        },
                         { label: <span>Add to Home Page</span>, key: "1" },
                         { label: <span>Show Detail Panel</span>, key: "3" },
                         {
@@ -2557,7 +2998,18 @@ const BigCards = () => {
                   overlay={() => (
                     <Menu
                       items={[
-                        { label: <span>Set Goal</span>, key: "0" },
+                        {
+                          label: (
+                            <div
+                              onClick={() =>
+                                navigate("/dashboard/Goal-Settings")
+                              }
+                            >
+                              Set Goal
+                            </div>
+                          ),
+                          key: "0",
+                        },
                         { label: <span>Add to Home Page</span>, key: "1" },
                         { label: <span>Show Detail Panel</span>, key: "3" },
                         {
