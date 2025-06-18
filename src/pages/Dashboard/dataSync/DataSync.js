@@ -137,7 +137,7 @@ const DataSync = () => {
   const { dataSyncData, isLoadingDataSync } = useSelector(
     (state) => state.dataSyncSlices
   );
-
+  // console.log("dataSyncTableRowData", dataSyncTableRowData);
   useEffect(() => {
     dispatch(fetchDataSyncCronJob());
   }, []);
@@ -202,13 +202,14 @@ const DataSync = () => {
             style={{
               padding: window.innerWidth < 768 ? "5px" : "7px",
 
-              fontSize: window.innerWidth < 768 ? "10px" : "14px",
+              fontSize: window.innerWidth < 768 ? "10px" : "11px",
               textAlign: "center",
               fontWeight: "bold",
               border: "1px solid #ccc",
               position: "sticky",
               left: "-4px",
               zIndex: 3,
+              width: "px",
             }}
           >
             Clinic Name
@@ -234,6 +235,7 @@ const DataSync = () => {
                   textAlign: "center",
                   fontWeight: "bold",
                   border: "1px solid #ccc",
+                  fontSize: "11px",
                 }}
               >
                 {formattedName}
@@ -332,7 +334,7 @@ const DataSync = () => {
             style={{
               padding: window.innerWidth < 768 ? "5px" : "7px",
 
-              fontSize: window.innerWidth < 768 ? "10px" : "14px",
+              fontSize: window.innerWidth < 768 ? "10px" : "10px",
               textAlign: "center",
               fontWeight: "bold",
               border: "1px solid #ccc",
@@ -340,6 +342,7 @@ const DataSync = () => {
               left: "-4px",
               zIndex: 3,
               backgroundColor: " #66a6ff ",
+              width: "4px",
             }}
           >
             ApiName
@@ -347,6 +350,8 @@ const DataSync = () => {
           <th
             style={{
               backgroundColor: " #66a6ff ",
+              fontSize: "10px",
+              width: "4px",
             }}
           >
             Description
@@ -354,6 +359,8 @@ const DataSync = () => {
           <th
             style={{
               backgroundColor: " #66a6ff ",
+              fontSize: "10px",
+              width: "4px",
             }}
           >
             DayStartHour
@@ -361,6 +368,8 @@ const DataSync = () => {
           <th
             style={{
               backgroundColor: " #66a6ff ",
+              fontSize: "10px",
+              width: "4px",
             }}
           >
             DayEndHour
@@ -368,6 +377,8 @@ const DataSync = () => {
           <th
             style={{
               backgroundColor: " #66a6ff ",
+              fontSize: "10px",
+              width: "4px",
             }}
           >
             DayInterval
@@ -375,6 +386,8 @@ const DataSync = () => {
           <th
             style={{
               backgroundColor: " #66a6ff ",
+              fontSize: "10px",
+              width: "4px",
             }}
           >
             NightStartHour
@@ -382,6 +395,8 @@ const DataSync = () => {
           <th
             style={{
               backgroundColor: " #66a6ff ",
+              fontSize: "10px",
+              width: "4px",
             }}
           >
             NightEndHour
@@ -389,6 +404,8 @@ const DataSync = () => {
           <th
             style={{
               backgroundColor: " #66a6ff ",
+              fontSize: "10px",
+              width: "4px",
             }}
           >
             NightInterval
@@ -396,6 +413,8 @@ const DataSync = () => {
           <th
             style={{
               backgroundColor: " #66a6ff ",
+              fontSize: "10px",
+              width: "4px",
             }}
           >
             Status
@@ -441,7 +460,7 @@ const DataSync = () => {
                   groupBy === "DataSyncTable" ? "mt-3" : ""
                 }`}
               >
-                {groupBy === "DataSyncTable" ? "Data Sync Table" : "Data Sync"}
+                {/* {groupBy === "DataSyncTable" ? "Data Sync Table" : "Data Sync"} */}
               </h6>
 
               {groupBy === "DataSync" && (
@@ -601,6 +620,7 @@ const DataSync = () => {
                                 position: "sticky",
                                 left: "-4px",
                                 zIndex: 2,
+                                fontSize: "11px",
                               }}
                             >
                               {getClinicDisplayName(clinic?.clinicName)}
@@ -625,6 +645,7 @@ const DataSync = () => {
                                       : "transparent",
                                     color: isOutdated ? "red" : "black",
                                     fontWeight: isOutdated ? "bold" : "normal",
+                                    fontSize: "11px",
                                   }}
                                 >
                                   {apiData
@@ -644,7 +665,10 @@ const DataSync = () => {
                   <table
                     className="table table-bordered mt-3 responsive-table data-sync-table"
                     ref={tableRef}
-                    style={{ minWidth: "1000px", whiteSpace: "nowrap" }}
+                    style={{
+                      minWidth: "1000px",
+                      whiteSpace: "nowrap",
+                    }}
                   >
                     {rebderDataSyncTableHeader()}
                     <tbody>
@@ -665,30 +689,83 @@ const DataSync = () => {
                                   position: "sticky",
                                   left: "-4px",
                                   zIndex: 2,
+                                  fontSize: "10px", // smaller font
                                 }}
                               >
                                 {item?.apiName}
                               </td>
-                              <td className="data-cell">{item?.description}</td>
-                              <td className="data-cell">
+                              <td
+                                className="data-cell"
+                                style={{
+                                  fontSize: "10px",
+                                }}
+                              >
+                                {item?.description
+                                  ? item?.description.charAt(0).toUpperCase() +
+                                    item?.description.slice(1)
+                                  : ""}
+                              </td>
+                              <td
+                                className="data-cell"
+                                style={{
+                                  fontSize: "10px",
+                                }}
+                              >
                                 {item?.dayStartHour}
                               </td>
-                              <td className="data-cell">{item?.dayEndHour}</td>
-                              <td className="data-cell">{item?.dayInterval}</td>
-                              <td className="data-cell">
+                              <td
+                                className="data-cell"
+                                style={{
+                                  fontSize: "10px",
+                                }}
+                              >
+                                {item?.dayEndHour}
+                              </td>
+                              <td
+                                className="data-cell"
+                                style={{
+                                  fontSize: "10px",
+                                }}
+                              >
+                                {item?.dayInterval}
+                              </td>
+                              <td
+                                className="data-cell"
+                                style={{
+                                  fontSize: "10px",
+                                }}
+                              >
                                 {item?.nightStartHour}
                               </td>
-                              <td className="data-cell">
+                              <td
+                                className="data-cell"
+                                style={{
+                                  fontSize: "10px",
+                                }}
+                              >
                                 {item?.nightEndHour}
                               </td>
-                              <td className="data-cell">
+                              <td
+                                className="data-cell"
+                                style={{
+                                  fontSize: "10px",
+                                }}
+                              >
                                 {item?.nightInterval}
                               </td>
-                              <td className="data-cell">
+                              <td
+                                className="data-cell"
+                                style={{
+                                  fontSize: "10px",
+                                }}
+                              >
                                 <span
                                   className={
                                     item?.isActive ? "Is_Active" : "In_Active"
                                   }
+                                  style={{
+                                    fontSize: "10px",
+                                  }}
                                 >
                                   {item?.isActive ? "Active" : "Inactive"}
                                 </span>

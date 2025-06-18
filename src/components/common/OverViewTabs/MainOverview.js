@@ -20,16 +20,21 @@ const MainOverview = () => {
     const birthDate = new Date(birthdate);
     const today = new Date();
 
-    let age = today.getFullYear() - birthDate.getFullYear();
+    let years = today.getFullYear() - birthDate.getFullYear();
+    let months = today.getMonth() - birthDate.getMonth();
 
-    const monthDiff = today.getMonth() - birthDate.getMonth();
-    const dayDiff = today.getDate() - birthDate.getDate();
-
-    if (monthDiff < 0 || (monthDiff === 0 && dayDiff < 0)) {
-      age--;
+    if (today.getDate() < birthDate.getDate()) {
+      months--;
     }
 
-    return age;
+    if (months < 0) {
+      years--;
+      months += 12;
+    }
+
+    return `${years} year${years !== 1 ? "" : ""} ${months} month${
+      months !== 1 ? "" : ""
+    }`;
   }
 
   ///////////////////////////////////////////////////////

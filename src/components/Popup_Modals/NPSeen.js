@@ -1,14 +1,14 @@
-import React, { useCallback, useContext } from 'react';
-import { Button, Modal } from 'react-bootstrap';
-import Grid from '../common/ModalGrid';
-import { useRef } from 'react';
-import { useState } from 'react';
-import { useSelector, useDispatch } from 'react-redux';
-import { Context } from '../common/AppCentralisedDataStore';
-import moment from 'moment';
-import SelectedPatientOverview from '../PatientOverviews/SelectedPatientOverview';
-import { FaFileDownload } from 'react-icons/fa';
-import { fetchTreatmentPlan } from '../../redux/PracticeIQSlice/PracticeIQSlice';
+import React, { useCallback, useContext } from "react";
+import { Button, Modal } from "react-bootstrap";
+import Grid from "../common/ModalGrid";
+import { useRef } from "react";
+import { useState } from "react";
+import { useSelector, useDispatch } from "react-redux";
+import { Context } from "../common/AppCentralisedDataStore";
+import moment from "moment";
+import SelectedPatientOverview from "../PatientOverviews/SelectedPatientOverview";
+import { FaFileDownload } from "react-icons/fa";
+import { fetchTreatmentPlan } from "../../redux/PracticeIQSlice/PracticeIQSlice";
 
 const NPSeen = ({ showModal, setShowModal }) => {
   const dispatch = useDispatch();
@@ -20,6 +20,7 @@ const NPSeen = ({ showModal, setShowModal }) => {
   const { NPSeenList, isLoadingNPSeen } = useSelector(
     (state) => state.practiceIQData
   );
+  // console.log("NPSeenList", NPSeenList);
 
   const openPatientOverView = (params) => {
     //  const patientId = params?.data?.patientId;
@@ -39,15 +40,15 @@ const NPSeen = ({ showModal, setShowModal }) => {
 
   const [columnDefs] = useState([
     {
-      headerName: 'Patient',
-      field: 'patient',
+      headerName: "Patient",
+      field: "patient",
       floatingFilter: true,
       width: 300,
       minWidth: 250,
       cellRenderer: function (params) {
         return (
           <p
-            className='ag_grid_caps cursors head_td '
+            className="ag_grid_caps cursors head_td "
             onClick={() => openPatientOverView(params)}
           >
             {params.value}
@@ -56,62 +57,63 @@ const NPSeen = ({ showModal, setShowModal }) => {
       },
     },
     {
-      headerName: 'Cell No.',
-      field: 'cellNO',
-      width: 100,
-      minWidth: 120,
+      headerName: "Cell No.",
+      field: "cellNO",
+      width: 140,
+      minWidth: 150,
       cellRenderer: function (params) {
-        return <p className=' '>{params.value}</p>;
+        return <p className=" ">{params.value}</p>;
       },
     },
     {
-      headerName: 'Home No.',
-      field: 'homeno',
-      width: 100,
-      minWidth: 120,
+      headerName: "Home No.",
+      field: "homeno",
+      width: 130,
+      minWidth: 140,
       cellRenderer: function (params) {
-        return <p className='  '>{params.value}</p>;
+        return <p className="  ">{params.value}</p>;
       },
     },
     {
-      headerName: 'Address',
-      field: 'address',
+      headerName: "Address",
+      field: "address",
       width: 230,
-      minWidth: 220,
+      minWidth: 240,
       cellRenderer: function (params) {
-        return <p className='  '>{params.value}</p>;
+        return <p className="  ">{params.value}</p>;
       },
     },
     {
-      headerName: 'Last Seen',
-      field: 'lastseen',
+      headerName: "Last Seen",
+      field: "lastseen",
       width: 100,
       minWidth: 120,
       cellRenderer: function (params) {
         return (
-          <p className='  '>
+          <p className="  ">
             {/* {params.value} */}
-            {moment(params.value).format('MM-DD-YYYY')}
+            {moment(params.value).format("MM-DD-YYYY")}
           </p>
         );
       },
     },
     {
-      headerName: 'Last Service',
-      field: 'lastservice',
-      width: 100,
-      minWidth: 120,
+      headerName: "Last Service",
+      field: "lastservice",
+      width: 280,
+      minWidth: 290,
       cellRenderer: function (params) {
-        return <p className='ag_grid_caps cursors '>{params.value}</p>;
+        const services = params.value?.split(" ").join(", ") || "";
+        return <p className="ag_grid_caps cursors">{services}</p>;
       },
     },
     {
-      headerName: 'Provider ',
-      field: 'provAbbr',
-      width: 100,
-      minWidth: 120,
+      headerName: "Provider ",
+      field: "provAbbr",
+      width: 470,
+      minWidth: 480,
       cellRenderer: function (params) {
-        return <p className='ag_grid_caps cursors '>{params.value}</p>;
+        return <p className="ag_grid_caps cursors ">{params.value}</p>;
       },
     },
 
@@ -162,27 +164,27 @@ const NPSeen = ({ showModal, setShowModal }) => {
   return (
     <>
       <Modal
-        size='xl'
+        size="xl"
         show={showModal}
         onHide={handleClose}
-        className=''
-        aria-labelledby='contained-modal-title-vcenter'
+        className=""
+        aria-labelledby="contained-modal-title-vcenter"
       >
         <Modal.Header closeButton>
           <Modal.Title> NP Seen</Modal.Title>
         </Modal.Header>
-        <div className='d-flex justify-content-end mt-2 mr-3'>
+        <div className="d-flex justify-content-end mt-2 mr-3">
           {rowData && rowData.length > 0 && (
             <Button
               onClick={onBtnExport}
-              className='d-flex exportBtn align-items-center '
+              className="d-flex exportBtn align-items-center "
             >
               Export
-              <FaFileDownload className='mx-1' />
+              <FaFileDownload className="mx-1" />
             </Button>
           )}
         </div>
-        <Modal.Body className='mb-1 pt-0  '>
+        <Modal.Body className="mb-1 pt-0  ">
           <Grid
             onGridReady={onGridReady}
             columnDefs={columnDefs}

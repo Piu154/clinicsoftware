@@ -780,11 +780,58 @@ tbody tr {
 .custom-margin-right {
   margin-right: 60px !important;
 }
-.custom-goal-table th,
-.custom-goal-table td {
-  padding-top: 20px;
-  padding-bottom: 14px;
+
+.goal-table-wrapper {
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+  overflow: hidden;
 }
+
+.goal-table-head {
+  table-layout: fixed;
+  width: 100%;
+}
+
+.goal-table-body-wrapper {
+  max-height: 65vh;
+  overflow-y: auto;
+}
+
+.goal-table-body {
+  table-layout: fixed;
+  width: 100%;
+}
+.goal-table-body td,
+.goal-table-head th {
+  text-align: center;
+  vertical-align: middle;
+  padding: 8px;
+}
+
+// .custom-goal-table-wrapper {
+//   max-height: 65vh;
+//   overflow-y: auto;
+// }
+
+// .custom-goal-table {
+//   border-collapse: separate;
+//   border-spacing: 0;
+//   width: 100%;
+
+//   thead th {
+//     position: sticky;
+//     top: 1000;
+    
+//     z-index: 1000;
+//   }
+
+//   th, td {
+//     text-align: center;
+//     vertical-align: middle;
+//     white-space: nowrap;
+//   }
+// }
+
 .table_goal{
   background-color: #555555 !important;
 }
@@ -1157,4 +1204,28 @@ tbody tr {
   .arr_right {
     font-size: 0.9rem;
   }
+}
+.compact-table td,
+.compact-table th {
+  padding: 6px 8px !important; // smaller padding
+  font-size: 13px !important;  // consistent small text
+}
+
+.compact-table .clinic-name {
+  background: white;
+  position: sticky;
+  left: -4px;
+  z-index: 2;
+}
+
+.compact-table .Is_Active {
+  color: green;
+  font-weight: 500;
+  font-size: 13px;
+}
+
+.compact-table .In_Active {
+  color: red;
+  font-weight: 500;
+  font-size: 13px;
 }

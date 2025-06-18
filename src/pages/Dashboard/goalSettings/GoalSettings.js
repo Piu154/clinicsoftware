@@ -1,6 +1,6 @@
 import { Select } from "antd";
 import React, { useContext, useEffect, useState } from "react";
-import { Container, Table, Form, Button } from "react-bootstrap";
+import { Container, Table, Form, Button, Card } from "react-bootstrap";
 import { useDispatch, useSelector } from "react-redux";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
 import YearPicker from "react-year-picker";
@@ -227,124 +227,136 @@ const GoalSettings = () => {
           </div>
         </div>
       </div>
-      <h5 className="mb-3">Goal Settings</h5>
+      <h5 style={{ marginTop: "-55px" }}>Goal Settings</h5>
       {isLoadingGoal ? (
         <div style={{ height: "75vh", width: "100%" }}>
           <Skeleton count={20} height={30} />
         </div>
       ) : (
-        <div
-          className="table-responsive"
-          style={{ borderRadius: "18px", overflow: "hidden" }}
-        >
-          <Table bordered responsive className="custom-goal-table">
-            <thead
-              style={{
-                backgroundColor: "#f5f8fa",
-              }}
-            >
-              <tr
-                className="table_goal"
-                style={{
-                  textAlign: "center",
-                  verticalAlign: "middle",
-                }}
-              >
-                <th>Month</th>
-                <th>Days</th>
-                <th>NP Added</th>
-                <th>NP Seen</th>
-                <th>Production</th>
-                <th>Collections</th>
-              </tr>
-            </thead>
-            <tbody>
-              {goals.map((goal, index) => {
-                const currentYear = dayjs().year();
-                const currentMonth = dayjs().month(); // 0-indexed
-                const isPastMonth =
-                  selectedYear < currentYear ||
-                  (selectedYear === currentYear && index < currentMonth);
+        <div style={{ borderRadius: "18px", overflow: "hidden" }}>
+          <Card className="mt-3 p-3 rounded_md shadow-md dataSync_card">
+            <div className="goal-table-wrapper">
+              <div>
+                <Table bordered className="goal-table-head mb-0">
+                  <thead className="table_goal">
+                    <tr>
+                      {[
+                        "Month",
+                        "Days",
+                        "NP Added",
+                        "NP Seen",
+                        "Production",
+                        "Collections",
+                      ].map((label, idx) => (
+                        <th key={idx}>{label}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                </Table>
+              </div>
+              {/* Header Table */}
 
-                return (
-                  <tr key={goal.month}>
-                    <td
-                      style={{
-                        fontSize: "14px",
-                        fontWeight: "bold",
-                        minWidth: "130px",
-                        textAlign: "center",
-                        verticalAlign: "middle",
-                      }}
-                    >
-                      {goal.month}
-                    </td>
-                    <td style={{ minWidth: "130px" }}>
-                      <Form.Control
-                        type="text"
-                        value={goal?.monthDays}
-                        max={getDaysInMonth(index, selectedYear)}
-                        onChange={(e) =>
-                          handleChangeTable(index, "monthDays", e.target.value)
-                        }
-                        disabled={isPastMonth}
-                      />
-                    </td>
-                    <td>
-                      <Form.Control
-                        type="text"
-                        value={goal.npAdded}
-                        onChange={(e) =>
-                          handleChangeTable(index, "npAdded", e.target.value)
-                        }
-                        disabled={isPastMonth}
-                      />
-                    </td>
-                    <td>
-                      <Form.Control
-                        type="text"
-                        value={goal.npSeen}
-                        onChange={(e) =>
-                          handleChangeTable(index, "npSeen", e.target.value)
-                        }
-                        disabled={isPastMonth}
-                      />
-                    </td>
-                    <td>
-                      <Form.Control
-                        type="text"
-                        value={goal.production}
-                        onChange={(e) =>
-                          handleChangeTable(index, "production", e.target.value)
-                        }
-                        disabled={isPastMonth}
-                      />
-                    </td>
-                    <td>
-                      <Form.Control
-                        type="text"
-                        value={goal.collections}
-                        onChange={(e) =>
-                          handleChangeTable(
-                            index,
-                            "collections",
-                            e.target.value
-                          )
-                        }
-                        disabled={isPastMonth}
-                      />
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </Table>
+              {/* Scrollable Body */}
+              <div className="goal-table-body-wrapper">
+                <Table bordered className="goal-table-body mb-0">
+                  <tbody>
+                    {goals.map((goal, index) => {
+                      const currentYear = dayjs().year();
+                      const currentMonth = dayjs().month();
+                      const isPastMonth =
+                        selectedYear < currentYear ||
+                        (selectedYear === currentYear && index < currentMonth);
+
+                      return (
+                        <tr key={goal.month}>
+                          <td style={{ fontWeight: "500", width: "189px" }}>
+                            {goal.month}
+                          </td>
+                          <td style={{ width: "189px" }}>
+                            <Form.Control
+                              type="text"
+                              value={goal.monthDays}
+                              max={getDaysInMonth(index, selectedYear)}
+                              onChange={(e) =>
+                                handleChangeTable(
+                                  index,
+                                  "monthDays",
+                                  e.target.value
+                                )
+                              }
+                              disabled={isPastMonth}
+                            />
+                          </td>
+                          <td style={{ width: "189px" }}>
+                            <Form.Control
+                              type="text"
+                              value={goal.npAdded}
+                              onChange={(e) =>
+                                handleChangeTable(
+                                  index,
+                                  "npAdded",
+                                  e.target.value
+                                )
+                              }
+                              disabled={isPastMonth}
+                            />
+                          </td>
+                          <td style={{ width: "189px" }}>
+                            <Form.Control
+                              type="text"
+                              value={goal.npSeen}
+                              onChange={(e) =>
+                                handleChangeTable(
+                                  index,
+                                  "npSeen",
+                                  e.target.value
+                                )
+                              }
+                              disabled={isPastMonth}
+                            />
+                          </td>
+                          <td style={{ width: "189px" }}>
+                            <Form.Control
+                              type="text"
+                              value={goal.production}
+                              onChange={(e) =>
+                                handleChangeTable(
+                                  index,
+                                  "production",
+                                  e.target.value
+                                )
+                              }
+                              disabled={isPastMonth}
+                            />
+                          </td>
+                          <td>
+                            <Form.Control
+                              type="text"
+                              value={goal.collections}
+                              onChange={(e) =>
+                                handleChangeTable(
+                                  index,
+                                  "collections",
+                                  e.target.value
+                                )
+                              }
+                              disabled={isPastMonth}
+                            />
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </Table>
+              </div>
+            </div>
+          </Card>
         </div>
       )}
 
       <div
         className="d-flex justify-content-end"
-        style={{ marginBottom: "30px" }}
+        style={{ marginTop: "10px", marginBottom: "10px" }}
       >
         <Button variant="primary" onClick={handleSave} disabled={loading}>
           {loading ? "Saving..." : "Save"}
