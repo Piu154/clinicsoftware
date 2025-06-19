@@ -57,35 +57,8 @@ const NPSeen = ({ showModal, setShowModal }) => {
       },
     },
     {
-      headerName: "Cell No.",
-      field: "cellNO",
-      width: 140,
-      minWidth: 150,
-      cellRenderer: function (params) {
-        return <p className=" ">{params.value}</p>;
-      },
-    },
-    {
-      headerName: "Home No.",
-      field: "homeno",
-      width: 130,
-      minWidth: 140,
-      cellRenderer: function (params) {
-        return <p className="  ">{params.value}</p>;
-      },
-    },
-    {
-      headerName: "Address",
-      field: "address",
-      width: 230,
-      minWidth: 240,
-      cellRenderer: function (params) {
-        return <p className="  ">{params.value}</p>;
-      },
-    },
-    {
-      headerName: "Last Seen",
-      field: "lastseen",
+      headerName: "First Seen",
+      field: "firstseen",
       width: 100,
       minWidth: 120,
       cellRenderer: function (params) {
@@ -97,21 +70,31 @@ const NPSeen = ({ showModal, setShowModal }) => {
         );
       },
     },
+
     {
-      headerName: "Last Service",
-      field: "lastservice",
-      width: 280,
-      minWidth: 290,
+      headerName: "Service",
+      field: "services",
+      width: 370,
+      minWidth: 370,
       cellRenderer: function (params) {
         const services = params.value?.split(" ").join(", ") || "";
         return <p className="ag_grid_caps cursors">{services}</p>;
       },
     },
     {
+      headerName: "$Amount ",
+      field: "procfee",
+      width: 100,
+      minWidth: 120,
+      cellRenderer: function (params) {
+        return <p className="ag_grid_caps cursors ">{params.value}</p>;
+      },
+    },
+    {
       headerName: "Provider ",
       field: "provAbbr",
-      width: 470,
-      minWidth: 480,
+      width: 500,
+      minWidth: 500,
       cellRenderer: function (params) {
         return <p className="ag_grid_caps cursors ">{params.value}</p>;
       },
