@@ -93,8 +93,8 @@ const NPSeen = ({ showModal, setShowModal }) => {
     {
       headerName: "Provider ",
       field: "provAbbr",
-      width: 500,
-      minWidth: 500,
+      width: 750,
+      minWidth: 750,
       cellRenderer: function (params) {
         return <p className="ag_grid_caps cursors ">{params.value}</p>;
       },
