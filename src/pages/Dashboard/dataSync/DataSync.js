@@ -350,7 +350,7 @@ const DataSync = () => {
           <th
             style={{
               backgroundColor: " #66a6ff ",
-              fontSize: "10px",
+              fontSize: "9px",
               width: "4px",
             }}
           >
@@ -359,7 +359,7 @@ const DataSync = () => {
           <th
             style={{
               backgroundColor: " #66a6ff ",
-              fontSize: "10px",
+              fontSize: "9px",
               width: "4px",
             }}
           >
@@ -368,7 +368,7 @@ const DataSync = () => {
           <th
             style={{
               backgroundColor: " #66a6ff ",
-              fontSize: "10px",
+              fontSize: "9px",
               width: "4px",
             }}
           >
@@ -377,7 +377,7 @@ const DataSync = () => {
           <th
             style={{
               backgroundColor: " #66a6ff ",
-              fontSize: "10px",
+              fontSize: "9px",
               width: "4px",
             }}
           >
@@ -395,7 +395,7 @@ const DataSync = () => {
           <th
             style={{
               backgroundColor: " #66a6ff ",
-              fontSize: "10px",
+              fontSize: "9px",
               width: "4px",
             }}
           >
@@ -404,7 +404,7 @@ const DataSync = () => {
           <th
             style={{
               backgroundColor: " #66a6ff ",
-              fontSize: "10px",
+              fontSize: "9px",
               width: "4px",
             }}
           >
@@ -413,7 +413,7 @@ const DataSync = () => {
           <th
             style={{
               backgroundColor: " #66a6ff ",
-              fontSize: "10px",
+              fontSize: "9px",
               width: "4px",
             }}
           >
@@ -697,7 +697,7 @@ const DataSync = () => {
                               <td
                                 className="data-cell"
                                 style={{
-                                  fontSize: "10px",
+                                  fontSize: "11px",
                                 }}
                               >
                                 {item?.description

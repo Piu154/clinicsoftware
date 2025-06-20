@@ -20,11 +20,13 @@ import BrokenAppmtModal from "../../../components/Popup_Modals/BrokenAppointment
 import { Context } from "../../../components/common/AppCentralisedDataStore";
 import { fechRecall } from "../../../redux/PracticeIQSlice/DashboardDataSlice";
 import { useNavigate } from "react-router-dom";
+import ScheduledModal from "../../../components/Popup_Modals/ScheduledModal";
 
 const BasicView = () => {
   const navigate = useNavigate();
   const [newPatientsAddedShow, setNewPatientsAddedShow] = useState(false);
   const [apptAddedShow, setApptAddedShow] = useState(false);
+  const [schedeuledModal, setIsScheduledModal] = useState(false);
   const [brokenAppmtShow, setBrokenAppmtShow] = useState(false);
   const {
     practiceIQBasic,
@@ -39,7 +41,7 @@ const BasicView = () => {
     setMsg(e);
     setIsModalOpen(true);
   };
-
+  // console.log("practiceIQBasiconSchedule", practiceIQBasiconSchedule);
   const newPtAdded = practiceIQBasic?.newPtsAddedPer || 0;
   // console.log("practiceIQBasiconSchedule", practiceIQBasiconSchedule);
   const appmtsDollarsAddedHelpText = (
@@ -246,6 +248,14 @@ const BasicView = () => {
       </div>
     </>
   );
+  const scheduledItems = practiceIQBasiconSchedule?.filter(
+    (item) => item.source === "On Schedule"
+  );
+  const appointmentItems = practiceIQBasiconSchedule?.filter(
+    (item) => item.source === "Appmts Added"
+  );
+
+  console.log("scheduledItems", scheduledItems);
 
   return (
     <>
@@ -299,12 +309,15 @@ const BasicView = () => {
                   </Dropdown>
                 </div>
                 <div className="">
-                  <h4 className="amt_data">
+                  <h4
+                    className="amt_data cursors"
+                    onClick={() => setIsScheduledModal(true)}
+                  >
                     {isLoadingPracticeIQBasiconSchedule ? (
                       <Loader paramsHeight={3.5} imgSize={"60px"} />
                     ) : (
                       (
-                        practiceIQBasiconSchedule?.totalProcFees || 0
+                        scheduledItems?.[0]?.grandTotalProcFee || 0
                       ).toLocaleString("en-US", {
                         style: "currency",
                         currency: "USD",
@@ -446,7 +459,7 @@ const BasicView = () => {
                       <Loader paramsHeight={3.5} imgSize={"60px"} />
                     ) : (
                       (
-                        practiceIQBasiconSchedule?.appmtAdded || 0
+                        appointmentItems?.[0]?.grandTotalProcFee || 0
                       ).toLocaleString("en-US", {
                         style: "currency",
                         currency: "USD",
@@ -628,6 +641,10 @@ const BasicView = () => {
       <ApptAddedModal
         apptAddedShow={apptAddedShow}
         setApptAddedShow={setApptAddedShow}
+      />
+      <ScheduledModal
+        schedeuledModal={schedeuledModal}
+        setIsScheduledModal={setIsScheduledModal}
       />
       <BrokenAppmtModal
         brokenAppmtShow={brokenAppmtShow}
