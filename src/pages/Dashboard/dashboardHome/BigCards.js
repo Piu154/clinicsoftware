@@ -3,7 +3,7 @@ import React, { useContext, useEffect } from "react";
 import { Col, ProgressBar, Row } from "react-bootstrap";
 import { BsThreeDots } from "react-icons/bs";
 import { useState } from "react";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { Loader } from "../../../UI/Loader/Loader";
 import NPSeen from "../../../components/Popup_Modals/NPSeen";
 import TxAcceptanceModal from "../../../components/Popup_Modals/TxAcceptanceModal";
@@ -11,7 +11,11 @@ import PtAcceptance from "../../../components/Popup_Modals/PtAcceptanceModal";
 import CollectionModal from "../../../components/Popup_Modals/Collections";
 import AdjProductionModal from "../../../components/Popup_Modals/AdjProduction";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
-import { fechRecall } from "../../../redux/PracticeIQSlice/DashboardDataSlice";
+import {
+  fechRecall,
+  fetchCurrentRecallPtsModalData,
+  fetchRecallOverduePts,
+} from "../../../redux/PracticeIQSlice/DashboardDataSlice";
 import RecallPtsModal from "./RecallPtsModal";
 import HygPtsModal from "./HygPtsModal";
 import RecallOverduePtsModal from "./RecalloverduePtsModal";
@@ -21,6 +25,7 @@ import { useNavigate } from "react-router-dom";
 
 const BigCards = () => {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
   const [showModal, setShowModal] = useState(false);
   const [showTxAccept, setShowTxAccept] = useState(false);
   const [showPtAccept, setShowPtAccept] = useState(false);
@@ -38,8 +43,14 @@ const BigCards = () => {
   const { PtAccept, isLoadingPtAccept } = useSelector(
     (state) => state.practiceIQData
   );
-  const { sameDayPlanData, isLoadingSameDayPlan, recallData, isLoadingRecall } =
-    useSelector((state) => state.practiceIQData);
+  const {
+    sameDayPlanData,
+    isLoadingSameDayPlan,
+    recallData,
+    isLoadingRecall,
+    recallOverduePtsData,
+    isLoadingrecallOverduePtsDatas,
+  } = useSelector((state) => state.practiceIQData);
   const { setIsModalOpen, setMsg, inputFields } = useContext(Context);
   const { NPSeenList, isLoadingNPSeen } = useSelector(
     (state) => state.practiceIQData
@@ -51,11 +62,20 @@ const BigCards = () => {
   const [notOnRecallPtsShow, setNotOnRecallPtsShow] = useState(false);
   const grosspercent = practiceIQBasic?.totalProcFeePer || 0;
   const collectionPer = practiceIQBasic?.prodCollPer || 0;
-  // console.log("recallData-------->", recallData);
 
+  useEffect(() => {
+    dispatch(fechRecall({ inputFields }));
+  }, [inputFields]);
+  useEffect(() => {
+    dispatch(fetchRecallOverduePts({ inputFields }));
+  }, [inputFields]);
+
+  useEffect(() => {
+    dispatch(fetchCurrentRecallPtsModalData({ inputFields }));
+  }, [inputFields]);
   // console.log("collectionPer", collectionPer);
   const npSeenPercent = NPSeenList?.[0]?.npSeenPer || 0;
-  // console.log("npSeenPercent", npSeenPercent);
+  // console.log("recallData", recallData);
 
   const helpMsg = (e) => {
     setMsg(e);
@@ -2110,7 +2130,7 @@ const BigCards = () => {
                       {isLoadingRecall ? (
                         <Loader paramsHeight={10} />
                       ) : (
-                        <>{recallData?.data?.recallPtsCount || 0}</>
+                        <>{recallData?.data?.recallOverduePtsCount || 0}</>
                       )}
                     </strong>
                   </h4>
@@ -3067,7 +3087,7 @@ const BigCards = () => {
         isLoadingSameDayPlan={isLoadingSameDayPlan}
       />
       <CurrentRecallPtsModal
-        recallData={recallData}
+        // recallData={recallData}
         currentRecallPtsShow={currentRecallPtsShow}
         setcurrentRecallPtsShow={setcurrentRecallPtsShow}
       />
@@ -3082,7 +3102,8 @@ const BigCards = () => {
         setNotOnRecallPtsShow={setNotOnRecallPtsShow}
       />
       <RecallOverduePtsModal
-        recallData={recallData}
+        inputFields={inputFields}
+        // recallData={recallOverduePtsData}
         recallOverduePtsShow={recallOverduePtsShow}
         setRecallOverduePtsShow={setRecallOverduePtsShow}
       />

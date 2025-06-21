@@ -10,7 +10,7 @@ import { FaUsers } from "react-icons/fa";
 import { Dropdown, Menu } from "antd";
 import BigCards from "./BigCards";
 import { useState } from "react";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import { Loader } from "../../../UI/Loader/Loader";
 import ApptAddedModal from "../../../components/Popup_Modals/ApptAddedModal";
 import NewPatientAddedModal from "../../../components/Popup_Modals/NewPatientAdded";
@@ -21,13 +21,16 @@ import { Context } from "../../../components/common/AppCentralisedDataStore";
 import { fechRecall } from "../../../redux/PracticeIQSlice/DashboardDataSlice";
 import { useNavigate } from "react-router-dom";
 import ScheduledModal from "../../../components/Popup_Modals/ScheduledModal";
+import ApptDollarModal from "../../../components/Popup_Modals/ApptDollarModal";
 
 const BasicView = () => {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
   const [newPatientsAddedShow, setNewPatientsAddedShow] = useState(false);
   const [apptAddedShow, setApptAddedShow] = useState(false);
   const [schedeuledModal, setIsScheduledModal] = useState(false);
   const [brokenAppmtShow, setBrokenAppmtShow] = useState(false);
+  const [apptDollerShow, setApptDollarShow] = useState(false);
   const {
     practiceIQBasic,
     isLoadingPracticeIQBasic,
@@ -41,6 +44,9 @@ const BasicView = () => {
     setMsg(e);
     setIsModalOpen(true);
   };
+  useEffect(() => {
+    dispatch(fechRecall({ inputFields }));
+  }, [inputFields]);
   // console.log("practiceIQBasiconSchedule", practiceIQBasiconSchedule);
   const newPtAdded = practiceIQBasic?.newPtsAddedPer || 0;
   // console.log("practiceIQBasiconSchedule", practiceIQBasiconSchedule);
@@ -255,8 +261,6 @@ const BasicView = () => {
     (item) => item.source === "Appmts Added"
   );
 
-  console.log("scheduledItems", scheduledItems);
-
   return (
     <>
       <Row className="basic_view mt-2">
@@ -454,7 +458,10 @@ const BasicView = () => {
                   </Dropdown>
                 </div>
                 <div className="">
-                  <h4 className="amt_data">
+                  <h4
+                    className="amt_data cursors "
+                    onClick={() => setApptDollarShow(true)}
+                  >
                     {isLoadingPracticeIQBasiconSchedule ? (
                       <Loader paramsHeight={3.5} imgSize={"60px"} />
                     ) : (
@@ -649,6 +656,10 @@ const BasicView = () => {
       <BrokenAppmtModal
         brokenAppmtShow={brokenAppmtShow}
         setBrokenAppmtShow={setBrokenAppmtShow}
+      />
+      <ApptDollarModal
+        setApptDollarShow={setApptDollarShow}
+        apptDollerShow={apptDollerShow}
       />
       <Help
         isModalOpen={isModalOpen}

@@ -358,7 +358,7 @@ const DashboardHome = () => {
     dispatch(fetchTxAccept({ startDate, endDate, inputFields }));
     dispatch(fetchNPSeen({ startDate, endDate, inputFields }));
     dispatch(fetchpracticeIQSchedule({ inputFields, startDate, endDate }));
-    dispatch(fechRecall({ inputFields, startDate, endDate }));
+    dispatch(fechRecall({ inputFields }));
     dispatch(fechsameDayTreatment({ startDate, endDate, inputFields }));
     dispatch(fetchHygPtsSeen({ inputFields, startDate, endDate }));
   };

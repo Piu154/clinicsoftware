@@ -15,12 +15,13 @@ import Grid from "../../../components/common/ModalGrid";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
 import { fetchRecallPts } from "../../../redux/REcallPtsSlice/RecallPatientSlice";
 import { Switch, Tooltip } from "antd";
+import { fetchRecallOverduePts } from "../../../redux/PracticeIQSlice/DashboardDataSlice";
 // import { fetchHygPtsSeen } from "../../../redux/hygPtsSlice/HygPtsSlice";
 
 const RecallOverduePtsModal = ({
-  recallData,
   recallOverduePtsShow,
   setRecallOverduePtsShow,
+  inputFields,
 }) => {
   const dispatch = useDispatch();
   const gridRef = useRef();
@@ -32,17 +33,18 @@ const RecallOverduePtsModal = ({
   const {
     startDate,
     endDate,
-    inputFields,
+    // inputFields,
     isOpdRecall,
     setIsOpdRecall,
     inputFieldsValue,
     patientInputFields,
     setPatientInputFields,
   } = useContext(Context);
-  const { isLoadingHygPtsSeen } = useSelector(
-    (state) => state.hygPtsSeenSlices
+  const { recallOverduePtsData, isLoadingrecallOverduePtsDatas } = useSelector(
+    (state) => state.practiceIQData
   );
 
+  // console.log("recallOverduePtsData", recallOverduePtsData);
   const openPatientOverView = (params) => {
     // console.log("params?.data?", params?.data);
     setPatientOverViewData(params?.data?.id);
@@ -55,7 +57,7 @@ const RecallOverduePtsModal = ({
   const [columnDefs] = useState([
     {
       headerName: "Patient",
-      field: "patient",
+      field: "patientName",
       floatingFilter: true,
       width: 200,
       minWidth: 200,
@@ -71,36 +73,8 @@ const RecallOverduePtsModal = ({
       },
     },
     {
-      headerName: "$ Amount",
-      field: "totalFee",
-      width: 150,
-      minWidth: 150,
-      cellRenderer: function (params) {
-        return (
-          <p className="">
-            {Number(params.value).toLocaleString("en-US", {
-              style: "currency",
-              currency: "USD",
-              minimumFractionDigits: 2,
-              maximumFractionDigits: 2,
-            })}
-          </p>
-        );
-      },
-    },
-    {
-      headerName: "Last Services",
-      field: "procedures",
-      width: 450,
-      minWidth: 450,
-      cellRenderer: function (params) {
-        return <p className="">{params.value}</p>;
-      },
-    },
-
-    {
-      headerName: "Due Date",
-      field: "dateDue",
+      headerName: "Recall Date",
+      field: "recallDate",
       width: 200,
       minWidth: 200,
       cellRenderer: function (params) {
@@ -112,9 +86,20 @@ const RecallOverduePtsModal = ({
         );
       },
     },
+
     {
-      headerName: "Last Visit",
-      field: "lastVisit",
+      headerName: "Services",
+      field: "services",
+      width: 450,
+      minWidth: 450,
+      cellRenderer: function (params) {
+        return <p className="">{params.value}</p>;
+      },
+    },
+
+    {
+      headerName: "Last Seen",
+      field: "lastSeen",
       width: 200,
       minWidth: 200,
       cellRenderer: function (params) {
@@ -134,12 +119,15 @@ const RecallOverduePtsModal = ({
       },
     },
     {
-      headerName: "Is Scheduled",
-      field: "isSchedule",
-      width: 150,
-      minWidth: 150,
+      headerName: "Next Appointment",
+      field: "nextAppt",
+      width: 200,
+      minWidth: 200,
       cellRenderer: function (params) {
-        return <p className="">{params.value}</p>;
+        const date = params.value;
+        return (
+          <p className="">{date ? moment(date).format("MM-DD-YYYY") : ""}</p>
+        );
       },
     },
   ]);
@@ -156,8 +144,15 @@ const RecallOverduePtsModal = ({
   const onGridReady = (params) => {
     gridRef.current.api = params.api;
     gridRef.current.columnApi = params.columnApi;
-    // setRowData(recallData?.data?.recallOverduePts);
+    // setRowData(recallOverduePtsData?.data);
   };
+  useEffect(() => {
+    if (Array.isArray(recallOverduePtsData?.data)) {
+      setRowData(recallOverduePtsData.data);
+    } else {
+      setRowData([]);
+    }
+  }, [recallOverduePtsData]);
 
   const onBtnExport = useCallback(() => {
     if (gridRef.current?.api) {
@@ -169,25 +164,6 @@ const RecallOverduePtsModal = ({
 
   const handleClose = () => {
     setRecallOverduePtsShow(false);
-  };
-  useEffect(() => {
-    if (isSheduled) {
-      const filtered = recallData?.data?.recallOverduePts?.filter(
-        (item) => item?.isSchedule?.toLowerCase() === "yes"
-      );
-      // console.log("filtered---->", filtered);
-      setFilteredData(filtered);
-    } else {
-      // const filtered = recallData?.data?.recallOverduePts?.filter(
-      //   (item) => item?.isSchedule?.toLowerCase() === "no"
-      // );
-      // console.log("filteredNot---->", filtered);
-      setFilteredData(recallData?.data?.recallOverduePts);
-    }
-  }, [recallData, isSheduled]);
-
-  const getTooltiptext = () => {
-    return isSheduled ? "Switch to not scheduled" : "Switch to scheduled";
   };
 
   return (
@@ -204,18 +180,7 @@ const RecallOverduePtsModal = ({
         </Modal.Header>
 
         <div className="d-flex justify-content-end mr-3 mt-2 gap-3">
-          <div className="d-flex align-items-center gap-1">
-            Is Scheduled :{"   "}
-            <Tooltip placement="rightBottom" title={getTooltiptext()}>
-              <Switch
-                size="small"
-                checked={isSheduled}
-                onChange={setIsScheduled}
-                className="switch-btn mt-1"
-              />
-            </Tooltip>
-          </div>
-          {filteredData && filteredData.length > 0 && (
+          {rowData && rowData.length > 0 && (
             <Button
               onClick={onBtnExport}
               className="d-flex exportBtn align-items-center "
@@ -230,10 +195,10 @@ const RecallOverduePtsModal = ({
             onGridReady={onGridReady}
             onSearch={onSearch}
             columnDefs={columnDefs}
-            rowData={filteredData}
+            rowData={rowData || []}
             gridRef={gridRef}
             defaultColDef={defaultColDef}
-            isLoading={isLoadingHygPtsSeen}
+            isLoading={isLoadingrecallOverduePtsDatas}
             setRowData={setRowData}
           />
         </Modal.Body>

@@ -18,7 +18,6 @@ import { Switch, Tooltip } from "antd";
 // import { fetchHygPtsSeen } from "../../../redux/hygPtsSlice/HygPtsSlice";
 
 const CurrentRecallPtsModal = ({
-  recallData,
   currentRecallPtsShow,
   setcurrentRecallPtsShow,
 }) => {
@@ -39,14 +38,11 @@ const CurrentRecallPtsModal = ({
     patientInputFields,
     setPatientInputFields,
   } = useContext(Context);
-  const { isLoadingHygPtsSeen } = useSelector(
-    (state) => state.hygPtsSeenSlices
-  );
 
-  // console.log(
-  //   "recallData?.data?.currentRecallPts",
-  //   recallData?.data?.currentRecallPts
-  // );
+  const { currentRecallPtsData, isLoadingcurrentRecallPtsData } = useSelector(
+    (state) => state.practiceIQData
+  );
+  // console.log("currentRecallPtsData", currentRecallPtsData);
   const openPatientOverView = (params) => {
     // console.log("params?.data?", params?.data);
     setPatientOverViewData(params?.data?.id);
@@ -59,7 +55,7 @@ const CurrentRecallPtsModal = ({
   const [columnDefs] = useState([
     {
       headerName: "Patient",
-      field: "patient",
+      field: "patientName",
       floatingFilter: true,
       width: 200,
       minWidth: 200,
@@ -75,43 +71,8 @@ const CurrentRecallPtsModal = ({
       },
     },
     {
-      headerName: "$ Amount",
-      field: "totalFee",
-      width: 150,
-      minWidth: 150,
-      cellRenderer: function (params) {
-        return (
-          <p className="">
-            {Number(params.value).toLocaleString("en-US", {
-              style: "currency",
-              currency: "USD",
-              minimumFractionDigits: 2,
-              maximumFractionDigits: 2,
-            })}
-          </p>
-        );
-      },
-    },
-    {
-      headerName: "Last Services",
-      field: "procedures",
-      width: 450,
-      minWidth: 450,
-      cellRenderer: function (params) {
-        return (
-          <p className="">
-            {params.value?.toLocaleString("en-US", {
-              style: "currency",
-              currency: "USD",
-            })}
-          </p>
-        );
-      },
-    },
-
-    {
-      headerName: "Due Date",
-      field: "dateDue",
+      headerName: "Recall Date",
+      field: "recallDate",
       width: 200,
       minWidth: 200,
       cellRenderer: function (params) {
@@ -123,9 +84,20 @@ const CurrentRecallPtsModal = ({
         );
       },
     },
+
     {
-      headerName: "Last Visit",
-      field: "lastVisit",
+      headerName: "Services",
+      field: "services",
+      width: 550,
+      minWidth: 550,
+      cellRenderer: function (params) {
+        return <p className="">{params.value}</p>;
+      },
+    },
+
+    {
+      headerName: "Last Seen",
+      field: "lastSeen",
       width: 200,
       minWidth: 200,
       cellRenderer: function (params) {
@@ -133,24 +105,6 @@ const CurrentRecallPtsModal = ({
         return (
           <p className="">{date ? moment(date).format("MM-DD-YYYY") : ""}</p>
         );
-      },
-    },
-    {
-      headerName: "Overdue ",
-      field: "overdue",
-      width: 150,
-      minWidth: 150,
-      cellRenderer: function (params) {
-        return <p className="">{params.value}</p>;
-      },
-    },
-    {
-      headerName: "Is Scheduled",
-      field: "isSchedule",
-      width: 150,
-      minWidth: 150,
-      cellRenderer: function (params) {
-        return <p className="">{params.value}</p>;
       },
     },
   ]);
@@ -167,9 +121,14 @@ const CurrentRecallPtsModal = ({
   const onGridReady = (params) => {
     gridRef.current.api = params.api;
     gridRef.current.columnApi = params.columnApi;
-    // setRowData(recallData?.data?.currentRecallPts);
   };
-
+  useEffect(() => {
+    if (Array.isArray(currentRecallPtsData?.data)) {
+      setRowData(currentRecallPtsData.data);
+    } else {
+      setRowData([]);
+    }
+  }, [currentRecallPtsData]);
   const onBtnExport = useCallback(() => {
     if (gridRef.current?.api) {
       gridRef.current.api.exportDataAsCsv({ fileName: "ReCallPts.csv" });
@@ -177,25 +136,8 @@ const CurrentRecallPtsModal = ({
       console.warn("Grid API not ready");
     }
   }, []);
-
   const handleClose = () => {
     setcurrentRecallPtsShow(false);
-  };
-  useEffect(() => {
-    if (isSheduled) {
-      const filtered = recallData?.data?.currentRecallPts?.filter(
-        (item) => item?.isSchedule?.toLowerCase() === "yes"
-      );
-      // console.log("filtered---->", filtered);
-      setFilteredData(filtered);
-    } else {
-      // console.log("filteredNot---->", filtered);
-      setFilteredData(recallData?.data?.currentRecallPts);
-    }
-  }, [recallData, isSheduled]);
-
-  const getTooltiptext = () => {
-    return isSheduled ? "Switch to not scheduled" : "Switch to scheduled";
   };
 
   return (
@@ -212,18 +154,7 @@ const CurrentRecallPtsModal = ({
         </Modal.Header>
 
         <div className="d-flex justify-content-end mr-3 mt-2 gap-3">
-          <div className="d-flex align-items-center gap-1">
-            Is Scheduled :{"   "}
-            <Tooltip placement="rightBottom" title={getTooltiptext()}>
-              <Switch
-                size="small"
-                checked={isSheduled}
-                onChange={setIsScheduled}
-                className="switch-btn mt-1"
-              />
-            </Tooltip>
-          </div>
-          {filteredData && filteredData.length > 0 && (
+          {rowData && rowData.length > 0 && (
             <Button
               onClick={onBtnExport}
               className="d-flex exportBtn align-items-center "
@@ -238,10 +169,10 @@ const CurrentRecallPtsModal = ({
             onGridReady={onGridReady}
             onSearch={onSearch}
             columnDefs={columnDefs}
-            rowData={filteredData}
+            rowData={rowData || []}
             gridRef={gridRef}
             defaultColDef={defaultColDef}
-            isLoading={isLoadingHygPtsSeen}
+            isLoading={isLoadingcurrentRecallPtsData}
             setRowData={setRowData}
           />
         </Modal.Body>

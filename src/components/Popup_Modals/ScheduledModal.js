@@ -34,7 +34,7 @@ const ScheduledModal = ({ schedeuledModal, setIsScheduledModal }) => {
 
     dispatch(fetchTreatmentPlan(payload));
   };
-  console.log("scheduledItems", scheduledItems);
+  // console.log("scheduledItems", scheduledItems);
   const [columnDefs] = useState([
     {
       headerName: "Patient",
@@ -109,22 +109,6 @@ const ScheduledModal = ({ schedeuledModal, setIsScheduledModal }) => {
         );
       },
     },
-
-    // {
-    //    headerName: "Insurance",
-    //    field: "",
-    //    width: 100,
-    //    minWidth: 150,
-    //    cellRenderer: function (params) {
-    //       return (
-    //          <div className="">
-    //             <span className={`${params.value ? "is_active" : "in_active"}`}>
-    //                {params.value ? "Active" : "Inactive"}
-    //             </span>
-    //          </div>
-    //       );
-    //    },
-    // },
   ]);
   const defaultColDef = {
     filter: true,

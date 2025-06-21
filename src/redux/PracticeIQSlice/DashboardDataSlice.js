@@ -38,6 +38,16 @@ const initialState = {
   isLoadingRecall: false,
   statusRecall: "",
   isErrorRecall: null,
+  ////////////////////
+  recallOverduePtsData: [],
+  isLoadingrecallOverduePtsData: false,
+  statusrecallOverduePtsData: "",
+  isErrorrecallOverduePtsData: null,
+  /////////////////////////
+  currentRecallPtsData: [],
+  isLoadingcurrentRecallPtsData: false,
+  statuscurrentRecallPtsData: "",
+  isErrorcurrentRecallPtsData: null,
 };
 
 export const fetchPatientAdded = createAsyncThunk(
@@ -147,14 +157,46 @@ export const fechsameDayTreatment = createAsyncThunk(
   }
 );
 
-//https://api.dentalbookingonline.com/api/Practice/get-currentrecall/66?startDate=2025-06-02&endDate=2025-06-02
+//https://api.dentalbookingonline.com/api/Practice/GetRecallBasic/66
 
 export const fechRecall = createAsyncThunk(
   "RecallNpseen/recallNpseenlList",
   async (params, { rejectWithValue }) => {
     try {
       const { data } = await axiosInstance.get(
-        `/api/Practice/get-currentrecall/${params.inputFields}?startDate=${params.startDate}&enddate=${params.endDate}`
+        `/api/Practice/GetRecallBasic/${params.inputFields}`
+      );
+
+      return data;
+    } catch (error) {
+      return rejectWithValue("Data Not Found");
+    }
+  }
+);
+/////////////////////////////////////////////////////////
+//https://api.dentalbookingonline.com/api/Practice/GetRecallOverduePts/66
+export const fetchRecallOverduePts = createAsyncThunk(
+  "RecallOverDuePts/RecallOverDuePtsList",
+  async (params, { rejectWithValue }) => {
+    try {
+      const { data } = await axiosInstance.get(
+        `/api/Practice/GetRecallOverduePts/${params.inputFields}`
+      );
+
+      return data;
+    } catch (error) {
+      return rejectWithValue("Data Not Found");
+    }
+  }
+);
+/////////////////////////////////////////////////////
+//https://api.dentalbookingonline.com/api/Practice/GetCurrentRecallPts/66
+export const fetchCurrentRecallPtsModalData = createAsyncThunk(
+  "CurrentRecallPtsModal/CurrentRecallPtsModalList",
+  async (params, { rejectWithValue }) => {
+    try {
+      const { data } = await axiosInstance.get(
+        `/api/Practice/GetCurrentRecallPts/${params.inputFields}`
       );
 
       return data;
@@ -344,6 +386,54 @@ const practiceIQDashboardSlice = createSlice({
       state.isLoadingRecall = false;
       state.isErrorRecall = payload;
       state.statusRecall = "bad req";
+    },
+    /////////////////////////////
+    [fetchRecallOverduePts.fulfilled]: (state, { payload }) => {
+      if (payload.isSuccess === false) {
+        state.recallOverduePtsData = [];
+      } else {
+        state.recallOverduePtsData = payload;
+      }
+      // state.AppmtBroken = payload;
+      state.isLoadingrecallOverduePtsData = false;
+      state.statusrecallOverduePtsData = "Success";
+      state.isErrorrecallOverduePtsData = null;
+    },
+    [fetchRecallOverduePts.pending]: (state, { payload }) => {
+      state.recallOverduePtsData = [];
+      state.isLoadingrecallOverduePtsData = true;
+      state.statusrecallOverduePtsData = "";
+      state.isErrorrecallOverduePtsData = null;
+    },
+    [fetchRecallOverduePts.rejected]: (state, { payload }) => {
+      state.recallOverduePtsData = [];
+      state.isLoadingrecallOverduePtsData = false;
+      state.isErrorrecallOverduePtsData = payload;
+      state.statusrecallOverduePtsData = "bad req";
+    },
+    ////////////////////////////////////////////
+    [fetchCurrentRecallPtsModalData.fulfilled]: (state, { payload }) => {
+      if (payload.isSuccess === false) {
+        state.currentRecallPtsData = [];
+      } else {
+        state.currentRecallPtsData = payload;
+      }
+      // state.AppmtBroken = payload;
+      state.isLoadingcurrentRecallPtsData = false;
+      state.statuscurrentRecallPtsData = "Success";
+      state.isErrorcurrentRecallPtsData = null;
+    },
+    [fetchCurrentRecallPtsModalData.pending]: (state, { payload }) => {
+      state.currentRecallPtsData = [];
+      state.isLoadingcurrentRecallPtsData = true;
+      state.statuscurrentRecallPtsData = "";
+      state.isErrorcurrentRecallPtsData = null;
+    },
+    [fetchCurrentRecallPtsModalData.rejected]: (state, { payload }) => {
+      state.currentRecallPtsData = [];
+      state.isLoadingcurrentRecallPtsData = false;
+      state.isErrorcurrentRecallPtsData = payload;
+      state.statuscurrentRecallPtsData = "bad req";
     },
   },
 });

@@ -121,9 +121,9 @@ const FilterDashboard = ({ onFilterChange }) => {
           dispatch(fetchPtAccept({ startDate, endDate, inputFields }))
         );
 
-        promises.push(
-          dispatch(fechRecall({ inputFields, startDate, endDate }))
-        );
+        // promises.push(
+        //   dispatch(fechRecall({ inputFields, startDate, endDate }))
+        // );
         promises.push(
           dispatch(fetchHygPtsSeen({ inputFields, startDate, endDate }))
         );
@@ -296,9 +296,9 @@ const FilterDashboard = ({ onFilterChange }) => {
         promises.push(
           dispatch(fetchpracticeIQSchedule({ inputFields, startDate, endDate }))
         );
-        promises.push(
-          dispatch(fechRecall({ inputFields, startDate, endDate }))
-        );
+        // promises.push(
+        //   dispatch(fechRecall({ inputFields, startDate, endDate }))
+        // );
         promises.push(
           dispatch(fetchHygPtsSeen({ inputFields, startDate, endDate }))
         );
