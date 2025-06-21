@@ -48,6 +48,11 @@ const initialState = {
   isLoadingcurrentRecallPtsData: false,
   statuscurrentRecallPtsData: "",
   isErrorcurrentRecallPtsData: null,
+  //////////////////////////////
+  accountsReceivablesData: [],
+  isLoadingaccountsReceivablesData: false,
+  statusaccountsReceivablesData: "",
+  isErroraccountsReceivablesData: null,
 };
 
 export const fetchPatientAdded = createAsyncThunk(
@@ -197,6 +202,22 @@ export const fetchCurrentRecallPtsModalData = createAsyncThunk(
     try {
       const { data } = await axiosInstance.get(
         `/api/Practice/GetCurrentRecallPts/${params.inputFields}`
+      );
+
+      return data;
+    } catch (error) {
+      return rejectWithValue("Data Not Found");
+    }
+  }
+);
+/////////////////////////////////////////
+//https://api.dentalbookingonline.com/api/Practice/GetArReport/66
+export const fetchARData = createAsyncThunk(
+  "AccountsReceivables/AccountsReceivablesList",
+  async (params, { rejectWithValue }) => {
+    try {
+      const { data } = await axiosInstance.get(
+        `/api/Practice/GetArReport/${params.inputFields}`
       );
 
       return data;
@@ -434,6 +455,30 @@ const practiceIQDashboardSlice = createSlice({
       state.isLoadingcurrentRecallPtsData = false;
       state.isErrorcurrentRecallPtsData = payload;
       state.statuscurrentRecallPtsData = "bad req";
+    },
+    ////////////////////////////////////////
+    [fetchARData.fulfilled]: (state, { payload }) => {
+      if (payload.isSuccess === false) {
+        state.accountsReceivablesData = [];
+      } else {
+        state.accountsReceivablesData = payload;
+      }
+      // state.AppmtBroken = payload;
+      state.isLoadingaccountsReceivablesData = false;
+      state.statusaccountsReceivablesData = "Success";
+      state.isErroraccountsReceivablesData = null;
+    },
+    [fetchARData.pending]: (state, { payload }) => {
+      state.accountsReceivablesData = [];
+      state.isLoadingaccountsReceivablesData = true;
+      state.statusaccountsReceivablesData = "";
+      state.isErroraccountsReceivablesData = null;
+    },
+    [fetchARData.rejected]: (state, { payload }) => {
+      state.accountsReceivablesData = [];
+      state.isLoadingaccountsReceivablesData = false;
+      state.isErroraccountsReceivablesData = payload;
+      state.statusaccountsReceivablesData = "bad req";
     },
   },
 });

@@ -16,12 +16,16 @@ import { Context } from "../../../components/common/AppCentralisedDataStore";
 import { fetchRecallPts } from "../../../redux/REcallPtsSlice/RecallPatientSlice";
 import { Switch, Tooltip } from "antd";
 import { fetchRecallOverduePts } from "../../../redux/PracticeIQSlice/DashboardDataSlice";
+import RecallTag from "./RecallTags";
+import { fetchAddTag } from "../../../redux/tagSlice/AddTagSlice";
+import { toast } from "react-toastify";
+import axiosInstance from "../../../helper/axiosInstance/axiosInstance";
 // import { fetchHygPtsSeen } from "../../../redux/hygPtsSlice/HygPtsSlice";
 
 const RecallOverduePtsModal = ({
   recallOverduePtsShow,
   setRecallOverduePtsShow,
-  inputFields,
+  clinicId,
 }) => {
   const dispatch = useDispatch();
   const gridRef = useRef();
@@ -43,8 +47,13 @@ const RecallOverduePtsModal = ({
   const { recallOverduePtsData, isLoadingrecallOverduePtsDatas } = useSelector(
     (state) => state.practiceIQData
   );
-
-  // console.log("recallOverduePtsData", recallOverduePtsData);
+  const { addTagData } = useSelector((state) => state.addTagSlices);
+  const [isLoading, setIsLoading] = useState(false);
+  const seenTagNames = new Set();
+  const uniqueTags = [];
+  const [globalTags, setGlobalTags] = useState([]);
+  const [tags, setTags] = useState([]);
+  console.log("recallOverduePtsData", recallOverduePtsData);
   const openPatientOverView = (params) => {
     // console.log("params?.data?", params?.data);
     setPatientOverViewData(params?.data?.id);
@@ -52,7 +61,32 @@ const RecallOverduePtsModal = ({
     setPatientInputFields(params?.data?.id);
     setPatientOverViewModal(true);
   };
+  useEffect(() => {
+    dispatch(
+      fetchAddTag({
+        clinicId: 0,
+        Inactive: true,
+      })
+    ).then((result) => {
+      if (result.payload?.data) {
+        for (const tag of result.payload?.data || []) {
+          if (
+            tag.isActive &&
+            (tag.clinicId === clinicId || tag.clinicId === 0)
+          ) {
+            if (!seenTagNames.has(tag.tagName)) {
+              seenTagNames.add(tag.tagName);
+              uniqueTags.push(tag);
+            }
+          }
+        }
 
+        setGlobalTags(uniqueTags);
+      }
+    });
+  }, [clinicId, dispatch]);
+
+  console.log("addTagData", addTagData);
   const onSearch = (value) => console.log(value);
   const [columnDefs] = useState([
     {
@@ -165,6 +199,71 @@ const RecallOverduePtsModal = ({
   const handleClose = () => {
     setRecallOverduePtsShow(false);
   };
+  const patId = recallOverduePtsData?.data?.map((item) => item.id) || [];
+  const tagname = tags?.[0];
+  //https://api.dentalbookingonline.com/api/Patient/postassigntag/{tagid}/{tagname}/tag
+  const handleAssignData = async () => {
+    // console.log("---------------");
+    // console.log("forapiTags", tags);
+    if (tags.length === 0) {
+      // toast.error("Please enter or select a tag", { position: "top-right" });
+      return;
+    }
+    setIsLoading(true);
+    try {
+      const response = await axiosInstance.post(
+        `/api/Patient/postassigntag/${tagname}/tag`,
+        // patId
+        [308426, 310317, 301278, 448085]
+      );
+      console.log("response", response);
+      if (response?.data?.status?.isSuccess) {
+        const data = response?.data?.data;
+        toast.success(data, { position: "top-right" });
+        setTags([]);
+        dispatch(
+          fetchAddTag({
+            clinicId: 0,
+            Inactive: true,
+          })
+        ).then((result) => {
+          // console.log("result", result);
+          if (result.payload?.data) {
+            for (const tag of result.payload?.data || []) {
+              if (
+                tag.isActive &&
+                (tag.clinicId === clinicId || tag.clinicId === 0)
+              ) {
+                if (!seenTagNames.has(tag.tagName)) {
+                  seenTagNames.add(tag.tagName);
+                  uniqueTags.push(tag);
+                }
+              }
+            }
+
+            setGlobalTags(uniqueTags);
+          }
+        });
+        // dispatch(
+        //   fetchPracticePatientOverview({
+        //     clinicid: inputFields,
+        //     patientOverViewData: patientInputFields,
+        //     isOpd: isOpd,
+        //   })
+        // );
+        setIsLoading(false);
+      } else {
+        toast.error("Failed to Add Tag", { position: "top-right" });
+        setIsLoading(false);
+      }
+    } catch (error) {
+      console.error("API Error:", error);
+      toast.error("Something went wrong. Please try again.", {
+        position: "top-right",
+      });
+      setIsLoading(false);
+    }
+  };
 
   return (
     <>
@@ -180,15 +279,42 @@ const RecallOverduePtsModal = ({
         </Modal.Header>
 
         <div className="d-flex justify-content-end mr-3 mt-2 gap-3">
-          {rowData && rowData.length > 0 && (
-            <Button
-              onClick={onBtnExport}
-              className="d-flex exportBtn align-items-center "
+          <div className="d-flex align-items-start gap-2">
+            <RecallTag
+              selectedTags={tags}
+              setSelectedTags={setTags}
+              clinicId={clinicId}
+              mergeTag={globalTags}
+              customStyle={{ marginTop: "0px" }}
+              // setForApiTags={setForApiTags}
+            />
+
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={handleAssignData}
+              disabled={isLoading}
+              style={{ height: "40px", marginTop: "1px" }} // match Select height
             >
-              Export
-              <FaFileDownload className="mx-1" />
-            </Button>
-          )}
+              {isLoading ? (
+                <span className="spinner-border spinner-border-sm"></span>
+              ) : (
+                "Assign Tag"
+              )}
+            </button>
+          </div>
+
+          <div>
+            {rowData && rowData.length > 0 && (
+              <Button
+                onClick={onBtnExport}
+                className="d-flex exportBtn align-items-center "
+              >
+                Export
+                <FaFileDownload className="mx-1" />
+              </Button>
+            )}
+          </div>
         </div>
         <Modal.Body className="mb-1 pt-0  ">
           <Grid
@@ -203,6 +329,7 @@ const RecallOverduePtsModal = ({
           />
         </Modal.Body>
       </Modal>
+      {/* <RecallTag /> */}
       <SelectedPatientOverview
         patientOverViewModal={patientOverViewModal}
         setPatientOverViewModal={setPatientOverViewModal}
