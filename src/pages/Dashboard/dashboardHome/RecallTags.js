@@ -37,14 +37,16 @@ const RecallTag = ({
   }, [mergeTag, assignedTags]);
 
   const handleSelectChange = (value) => {
-    setSelectedTags(value); // value is a single string
+    setSelectedTags(value); // string value
   };
 
   return (
     <Form form={form}>
       <Form.Item name="tags">
         <Select
+          mode="combobox"
           allowClear
+          showSearch
           className="filter_popover_tag mr-1"
           style={{
             width: "152px",
@@ -52,11 +54,14 @@ const RecallTag = ({
             marginTop: "22px",
             ...customStyle,
           }}
-          placeholder="Select a tag"
-          value={selectedTags || undefined} // ✅ single value
+          placeholder="Enter or select tag"
+          value={selectedTags || undefined}
           onChange={handleSelectChange}
           options={tagOptions}
           dropdownStyle={{ maxHeight: "400px" }}
+          filterOption={(input, option) =>
+            option?.label?.toLowerCase().includes(input.toLowerCase())
+          }
         />
       </Form.Item>
     </Form>
