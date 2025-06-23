@@ -425,39 +425,67 @@ const BigCards = () => {
     <>
       <h5>Not on Recall % – Help Guide</h5>
 
+      <strong>Description:</strong>
       <div style={{ marginTop: "8px" }}>
-        <strong>Calculation:</strong>
+        This section tracks the percentage of active patients who are not
+        currently enrolled in any recall program. It helps in identifying
+        patients who may not be receiving regular dental care, allowing for
+        targeted follow-up to improve patient health outcomes.
       </div>
+
       <div style={{ marginTop: "8px" }}>
-        The Not on Recall % is calculated using the following formula:
+        <strong>Calculation Logic:</strong>
       </div>
-      <div style={{ marginTop: "8px", marginLeft: "16px" }}>
-        <em>
-          Not on Recall % = (Number of Patients Not on Recall Program / Total
-          Number of Active Patients (18M)) × 100
-        </em>
-      </div>
+      <ul style={{ marginTop: "8px", marginLeft: "16px" }}>
+        <li>
+          <strong>Identify Not on Recall Patients:</strong> Count all active
+          patients who are not currently enrolled in any recall program.
+        </li>
+        <li>
+          <strong>Total Active Patients:</strong> Count all patients marked as
+          active in the system.
+        </li>
+        <li>
+          <strong>Calculate Percentage:</strong> (Not on Recall Patients / Total
+          Active Patients) × 100
+        </li>
+      </ul>
 
       <div style={{ marginTop: "8px" }}>
         <strong>Example:</strong>
       </div>
       <div style={{ marginLeft: "16px" }}>
-        If there are 150 active patients, and 30 of them are not part of any
-        recall program:
-        <div style={{ marginTop: "4px" }}>
-          <em>Not on Recall % = (30 / 150) × 100 = 20%</em>
-        </div>
+        If there are 200 active patients and 150 are not enrolled in any recall
+        program, the calculation would be:
+        <br />
+        <br />
+        <strong>(150 / 200) × 100 = 75%</strong>
       </div>
     </>
   );
-  const notOnRecallPtsHelpTest = (
+
+  const notOnRecallPtsHelpText = (
     <>
-      <h5>Not on Recall pts - Help Guide</h5>
+      <h5>Not on Recall Pts – Help Guide</h5>
+
+      <strong>Description:</strong>
       <div style={{ marginTop: "8px" }}>
-        <strong>Calculation:</strong>
+        This section tracks the count of active patients who are not currently
+        enrolled in any recall program. It helps in identifying patients who may
+        not be receiving regular dental care, allowing for targeted follow-up to
+        improve patient health outcomes.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Calculation Logic:</strong>
       </div>
       <div style={{ marginTop: "8px" }}>
-        Number of Patients Not on Recall Program.
+        <ul style={{ marginLeft: "16px" }}>
+          <li>
+            <strong>Identify Not on Recall Patients:</strong> Count all active
+            patients who are not currently enrolled in any recall program.
+          </li>
+        </ul>
       </div>
     </>
   );
@@ -581,29 +609,81 @@ const BigCards = () => {
   );
   const recallCurrentHelpText = (
     <>
-      <h5>Recall Current % – Help Guide</h5>
+      <h5>Recall Pts – Help Guide</h5>
 
       <strong>Description:</strong>
       <div style={{ marginTop: "8px" }}>
-        This Section tracks the percentage of active patients in the dental
-        office who are up-to-date with their recall appointments.
+        This section tracks the count of active patients who are up-to-date with
+        their recall appointments. It helps monitor how well your practice is
+        maintaining regular patient checkups.
       </div>
 
       <div style={{ marginTop: "8px" }}>
-        <strong>Calculation:</strong>
+        <strong>Calculation Logic:</strong>
       </div>
       <div style={{ marginTop: "8px" }}>
         <ul style={{ marginLeft: "16px" }}>
           <li>
-            Count the number of active patients who are up-to-date with their
-            recall appointments.
+            <strong>Identify Recall Patients:</strong> Count all active patients
+            who have a recall date before today (i.e., due or overdue).
           </li>
-          <li>Count the total number of active patients.</li>
+        </ul>
+      </div>
+    </>
+  );
+  const currentRecallPtsHelpText = (
+    <>
+      <h5>Current Recall Pts – Help Guide</h5>
+
+      <strong>Description:</strong>
+      <div style={{ marginTop: "8px" }}>
+        This section tracks the count of active patients who are up-to-date with
+        their recall appointments. It helps monitor how well your practice is
+        maintaining regular patient checkups.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Calculation Logic:</strong>
+      </div>
+      <ul style={{ marginTop: "8px", marginLeft: "16px" }}>
+        <li>
+          <strong>Identify Current Recall Patients:</strong> Count all active
+          patients who have a recall date after today (i.e., they are not due
+          yet).
+        </li>
+      </ul>
+    </>
+  );
+
+  const recallOverduePercentegaeHelpText = (
+    <>
+      <h5>Recall Overdue % – Help Guide</h5>
+
+      <strong>Description:</strong>
+      <div style={{ marginTop: "8px" }}>
+        This section tracks the percentage of active patients who are up-to-date
+        with their recall appointments. It helps monitor how well your practice
+        is maintaining regular patient checkups.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Calculation Logic:</strong>
+      </div>
+      <div style={{ marginTop: "8px" }}>
+        <ul style={{ marginLeft: "16px" }}>
           <li>
-            Divide the number of patients current on their recall by the total
-            number of active patients.
+            <strong>Identify Recall Patients:</strong> Count all active patients
+            who have a recall date before today (i.e., due or overdue).
           </li>
-          <li>Multiply the result by 100 to get the percentage.</li>
+          <li>
+            <strong>Total Active Patients:</strong> Count all patients marked as
+            active in the system.
+          </li>
+          <li>
+            <strong>Calculate Percentage:</strong> Use the formula:
+            <br />
+            <code>(Recall Patients / Total Active Patients) × 100</code>
+          </li>
         </ul>
       </div>
 
@@ -611,11 +691,11 @@ const BigCards = () => {
         <strong>Example:</strong>
       </div>
       <div style={{ marginLeft: "16px" }}>
-        If there are 200 active patients and 150 of them are current on their
-        recall appointments, the calculation would be:
+        If there are 200 active patients and 150 have a recall date before
+        today, the recall percentage is:
         <br />
         <br />
-        <strong>(150 / 200) * 100 = 75%</strong>
+        <strong>(150 / 200) × 100 = 75%</strong>
       </div>
     </>
   );
@@ -2054,7 +2134,9 @@ const BigCards = () => {
                         { label: <span>Show Detail Panel</span>, key: "3" },
                         {
                           label: (
-                            <div onClick={() => helpMsg(recallCurrentHelpText)}>
+                            <div
+                            // onClick={() => helpMsg(recallCurrentHelpText)}
+                            >
                               Help{" "}
                             </div>
                           ),
@@ -2198,10 +2280,11 @@ const BigCards = () => {
                         },
                         {
                           label: (
-                            // <div onClick={() => helpMsg(recallCurrentHelpText)}>
-                            //   Help{" "}
-                            // </div>
-                            <div>Help{""}</div>
+                            <div
+                              onClick={() => helpMsg(currentRecallPtsHelpText)}
+                            >
+                              Help{" "}
+                            </div>
                           ),
                           key: "4",
                         },
@@ -2341,7 +2424,9 @@ const BigCards = () => {
                           {
                             label: (
                               <div
-                              // onClick={() => helpMsg(hygPatientsSeenHelpText)}
+                                onClick={() =>
+                                  helpMsg(recallOverduePercentegaeHelpText)
+                                }
                               >
                                 Help{" "}
                               </div>
@@ -2406,7 +2491,7 @@ const BigCards = () => {
                           {
                             label: (
                               <div
-                                onClick={() => helpMsg(notOnRecallPtsHelpTest)}
+                                onClick={() => helpMsg(notOnRecallPtsHelpText)}
                               >
                                 Help{" "}
                               </div>

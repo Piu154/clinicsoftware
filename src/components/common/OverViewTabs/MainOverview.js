@@ -135,54 +135,57 @@ const MainOverview = () => {
               {/* Bottom row - contact details */}
               <Row className="mt-2">
                 <Col
-                  lg={6}
-                  sm={12}
-                  md={12}
-                  className="d-flex align-items-center"
+                  xs={12}
+                  md={4}
+                  className="d-flex align-items-center justify-content-start gap-2"
                 >
                   <Tooltip placement="top" title="Email">
                     <MdOutlineMarkEmailRead
-                      className="mr-2"
                       style={{ fontSize: "1.4rem", color: "#00cbe6" }}
                     />
                   </Tooltip>
-                  <h5 className="mb-0">
+                  <h5
+                    className="mb-0 text-truncate"
+                    style={{ maxWidth: "100%" }}
+                  >
                     {practiceIQTxPatientOverview?.email || "N/A"}
                   </h5>
                 </Col>
 
                 <Col
-                  lg={4}
-                  sm={12}
-                  md={12}
-                  className="d-flex align-items-center"
+                  xs={12}
+                  md={4}
+                  className="d-flex align-items-center justify-content-start gap-2"
                 >
                   <Tooltip placement="top" title="Phone Number">
                     <AiFillPhone
-                      className="mr-2"
                       style={{ fontSize: "1.4rem", color: "#00cbe6" }}
                     />
                   </Tooltip>
-                  <h5 className="mb-0">
+                  <h5
+                    className="mb-0 text-truncate"
+                    style={{ maxWidth: "100%" }}
+                  >
                     {practiceIQTxPatientOverview?.phoneNumber || "N/A"}
                   </h5>
                 </Col>
 
                 <Col
-                  lg={2}
-                  sm={12}
-                  md={12}
-                  className="d-flex align-items-center"
+                  xs={12}
+                  md={4}
+                  className="d-flex align-items-center justify-content-start gap-2"
                 >
                   <Tooltip placement="top" title="Gender">
                     <img
                       src={require("../../../assets/img/gender.svg")}
                       alt="Gender"
                       width="25px"
-                      style={{ marginRight: "0.65rem" }}
                     />
                   </Tooltip>
-                  <h5 className="mb-0">
+                  <h5
+                    className="mb-0 text-truncate"
+                    style={{ maxWidth: "100%" }}
+                  >
                     {practiceIQTxPatientOverview?.gender || "N/A"}
                   </h5>
                 </Col>

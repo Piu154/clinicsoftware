@@ -1,22 +1,25 @@
-import moment from 'moment';
-import React, { useContext, useEffect, useState } from 'react';
-import { Col, Row, Form } from 'react-bootstrap';
-import Skeleton from 'react-loading-skeleton';
-import { useDispatch, useSelector } from 'react-redux';
-import { fetchTreatmentPlan } from '../../../redux/PracticeIQSlice/PracticeIQSlice';
-import { FaClipboardCheck, FaRegClock } from 'react-icons/fa';
-import { Context } from '../../../../src/components/common/AppCentralisedDataStore';
+import moment from "moment";
+import React, { useContext, useEffect, useState } from "react";
+import { Col, Row, Form } from "react-bootstrap";
+import Skeleton from "react-loading-skeleton";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchTreatmentPlan } from "../../../redux/PracticeIQSlice/PracticeIQSlice";
+import { FaClipboardCheck, FaRegClock } from "react-icons/fa";
+import { Context } from "../../../../src/components/common/AppCentralisedDataStore";
 import {
   fetchTreatmentCoOrdinator,
   getPatientTreatmentCoordinators,
   submitTreatmentCoordinators,
-} from '../../../redux/TreateMentCoOrdinatorSlice/TreatMentCoOrdinatorSlice';
-import { toast } from 'react-toastify';
-import { fetchchangeEmployeeRole } from '../../../redux/getEmployeeSlice/getEmployeeSlice';
-import { fetchPatientAdded } from '../../../redux/PracticeIQSlice/DashboardDataSlice';
+} from "../../../redux/TreateMentCoOrdinatorSlice/TreatMentCoOrdinatorSlice";
+import { toast } from "react-toastify";
+import { fetchchangeEmployeeRole } from "../../../redux/getEmployeeSlice/getEmployeeSlice";
+import { fetchPatientAdded } from "../../../redux/PracticeIQSlice/DashboardDataSlice";
+import { MdHelp } from "react-icons/md";
+import TreatmentHelpModal from "../../../pages/Dashboard/RevenueIQ/TreatmentHelp.Modal";
 
 const Treatment = ({ patientOverViewData, modifyId }) => {
   const dispatch = useDispatch();
+
   const { practiceIQTxTratementPlan, isLoadingTratementPlan } = useSelector(
     (state) => state.practiceIQList
   );
@@ -25,13 +28,13 @@ const Treatment = ({ patientOverViewData, modifyId }) => {
   const { patientTreatmentCoordinators } = useSelector(
     (state) => state.TreatMentCoOrdinatorSlices
   );
-
+  const [showHelpModal, setShowHelpModal] = useState(false);
   const [selectedFilters, setSelectedFilters] = useState({
     SCHEDULED: true,
     COMPLETED: true,
   });
 
-  const [treatmentCo, setTreatmentCo] = useState('');
+  const [treatmentCo, setTreatmentCo] = useState("");
 
   const filterIcons = {
     SCHEDULED: <FaRegClock />,
@@ -49,7 +52,7 @@ const Treatment = ({ patientOverViewData, modifyId }) => {
     const values = {
       PatNum: plan?.patnum,
       AptNum: 0,
-      AptDate: '1900-01-01T00:00:00',
+      AptDate: "1900-01-01T00:00:00",
       EmpId: Number(newTccId),
       Plan: plan?.plan,
       clinicid: plan?.clinicid,
@@ -62,8 +65,8 @@ const Treatment = ({ patientOverViewData, modifyId }) => {
         dispatch(
           fetchTreatmentPlan({ patientOverViewData: patientInputFields })
         );
-        toast.success('Treatment Coordinator changed successfully!', {
-          position: 'top-right',
+        toast.success("Treatment Coordinator changed successfully!", {
+          position: "top-right",
         });
         dispatch(
           fetchTreatmentCoOrdinator({
@@ -88,7 +91,7 @@ const Treatment = ({ patientOverViewData, modifyId }) => {
     if (emp) {
       setTreatmentCo(emp.id);
     } else {
-      setTreatmentCo('');
+      setTreatmentCo("");
     }
   }, [patientTreatmentCoordinators]);
 
@@ -100,57 +103,66 @@ const Treatment = ({ patientOverViewData, modifyId }) => {
     !selectedFilters.SCHEDULED && !selectedFilters.COMPLETED;
 
   return (
-    <div className='d-flex justify-content-between m-2'>
-      <div style={{ width: '100%' }}>
+    <div className="d-flex justify-content-between m-2">
+      <div style={{ width: "100%" }}>
         {isLoadingTratementPlan ? (
           <Skeleton
             count={7}
-            style={{ height: '2rem' }}
-            baseColor='#f7f7f7'
-            highlightColor='#D4D4D8'
-            width='100%'
+            style={{ height: "2rem" }}
+            baseColor="#f7f7f7"
+            highlightColor="#D4D4D8"
+            width="100%"
           />
         ) : (
           <>
-            <div className='p-2'>
-              <Row className='align-items-center mb-3'>
+            <div className="p-2">
+              <Row className="align-items-center mb-3">
                 <Col xs={12}>
-                  <div className='d-flex justify-content-between align-items-center'>
-                    <h4 className='mr-3'>Treatment Plan</h4>
+                  <div className="d-flex justify-content-between align-items-center">
+                    <h4 className="mr-3">Treatment Plan</h4>
 
                     {/* Filter Buttons */}
-                    <div className='d-flex'>
+                    <div className="d-flex">
                       {Object.keys(filterIcons)?.map((filter) => (
                         <span
                           key={filter}
                           className={`log_filters_btn ${
                             selectedFilters[filter]
-                              ? 'bg-success'
-                              : 'bg-secondary'
+                              ? "bg-success"
+                              : "bg-secondary"
                           } mx-2 px-3 py-1`}
                           onClick={() => toggleFilter(filter)}
                           style={{
-                            cursor: 'pointer',
-                            borderRadius: '4px',
-                            color: 'white',
-                            fontWeight: 'bold',
+                            cursor: "pointer",
+                            borderRadius: "4px",
+                            color: "white",
+                            fontWeight: "bold",
                           }}
                         >
-                          {filterIcons[filter]}{' '}
-                          <span className='ml-1'>
-                            {filter.split('_').join(' ')}
+                          {filterIcons[filter]}{" "}
+                          <span className="ml-1">
+                            {filter.split("_").join(" ")}
                           </span>
                         </span>
                       ))}
+                      <MdHelp
+                        size={24}
+                        style={{
+                          cursor: "pointer",
+                          marginLeft: "auto",
+                        }}
+                        onClick={() => setShowHelpModal(true)}
+                        title="Service History Help"
+                      />
                     </div>
                   </div>
                 </Col>
               </Row>
 
               {noFilterSelected ? (
-                <h6 className='text_color'>Please select a log</h6>
+                <h6 className="text_color">Please select a log</h6>
               ) : practiceIQTxTratementPlan?.length === 0 ? (
-                <h6 className='text_color'>No Treatment History</h6>
+                <h6 className="text_color">No Treatment History</h6>
               ) : (
                 practiceIQTxTratementPlan?.map((plan, planIndex) => {
                   const filteredServices = plan.patServices.filter(
@@ -159,53 +171,53 @@ const Treatment = ({ patientOverViewData, modifyId }) => {
                         selectedFilters.SCHEDULED &&
                         !selectedFilters.COMPLETED
                       ) {
-                        return service.procstatus === 'TP'; // Scheduled
+                        return service.procstatus === "TP"; // Scheduled
                       }
                       if (
                         !selectedFilters.SCHEDULED &&
                         selectedFilters.COMPLETED
                       ) {
-                        return service.procstatus === 'C'; // Completed
+                        return service.procstatus === "C"; // Completed
                       }
                       return (
                         (selectedFilters.SCHEDULED &&
-                          service.procstatus === 'TP') ||
+                          service.procstatus === "TP") ||
                         (selectedFilters.COMPLETED &&
-                          service.procstatus === 'C')
+                          service.procstatus === "C")
                       );
                     }
                   );
 
                   return (
-                    <div key={planIndex} className='mt-3'>
+                    <div key={planIndex} className="mt-3">
                       <div
-                        className='d-flex align-items-center justify-content-between mb-3'
+                        className="d-flex align-items-center justify-content-between mb-3"
                         style={{
-                          padding: '7px',
-                          backgroundColor: 'aliceblue',
-                          borderRadius: '6px',
+                          padding: "7px",
+                          backgroundColor: "aliceblue",
+                          borderRadius: "6px",
                         }}
                       >
                         <h5
-                          className='text_color'
+                          className="text_color"
                           style={{
-                            marginRight: '20px',
+                            marginRight: "20px",
                           }}
                         >
                           {plan.plan
-                            .split(' ')
+                            .split(" ")
                             ?.map(
                               (name) =>
                                 name.charAt(0).toUpperCase() +
                                 name.slice(1).toLowerCase()
                             )
-                            .join(' ')}
+                            .join(" ")}
                         </h5>
 
-                        <Form.Group className='d-flex align-items-center mb-0'>
+                        <Form.Group className="d-flex align-items-center mb-0">
                           <Form.Label
-                            className='newww mr-3'
-                            style={{ fontWeight: 'bold', margin: '0px 8px' }}
+                            className="newww mr-3"
+                            style={{ fontWeight: "bold", margin: "0px 8px" }}
                           >
                             Treatment Co-ordinator:
                           </Form.Label>
@@ -214,8 +226,8 @@ const Treatment = ({ patientOverViewData, modifyId }) => {
                             onChange={(e) =>
                               handleTccChange(e.target.value, plan)
                             }
-                            className='custom-select'
-                            style={{ width: '225px', backgroundColor: '#fff' }}
+                            className="custom-select"
+                            style={{ width: "225px", backgroundColor: "#fff" }}
                           >
                             <option value={0}>No Co-ordinator available</option>
                             {patientTreatmentCoordinators?.length > 0
@@ -230,49 +242,49 @@ const Treatment = ({ patientOverViewData, modifyId }) => {
                       </div>
 
                       {filteredServices.length === 0 ? (
-                        <h6 className='text_color'>No Services Found</h6>
+                        <h6 className="text_color">No Services Found</h6>
                       ) : (
                         <>
                           <Row
-                            className='p-2'
+                            className="p-2"
                             style={{
-                              borderBottom: '1px solid #f0f0f0',
-                              fontWeight: 'bold',
+                              borderBottom: "1px solid #f0f0f0",
+                              fontWeight: "bold",
                             }}
                           >
-                            <Col xs={2} className='text_color'>
+                            <Col xs={2} className="text_color">
                               <b>Phase</b>
                             </Col>
-                            <Col xs={2} className='text_color'>
+                            <Col xs={2} className="text_color">
                               <b>Procdate</b>
                             </Col>
-                            <Col xs={2} className='text_color'>
+                            <Col xs={2} className="text_color">
                               <b>Proccode</b>
                             </Col>
-                            <Col xs={2} className='text_color'>
+                            <Col xs={2} className="text_color">
                               <b>$Procfee</b>
                             </Col>
-                            <Col xs={4} className='text_color'>
+                            <Col xs={4} className="text_color">
                               <b>Description</b>
                             </Col>
                           </Row>
 
                           {filteredServices?.map((service, serviceIndex) => (
-                            <Row key={serviceIndex} className='p-2 mb-2'>
-                              <Col xs={2} className='text_color'>
+                            <Row key={serviceIndex} className="p-2 mb-2">
+                              <Col xs={2} className="text_color">
                                 {service.phase}
                               </Col>
-                              <Col xs={2} className='text_color'>
-                                {moment(service.procDate).format('MM-DD-YYYY')}
+                              <Col xs={2} className="text_color">
+                                {moment(service.procDate).format("MM-DD-YYYY")}
                               </Col>
-                              <Col xs={2} className='text_color'>
+                              <Col xs={2} className="text_color">
                                 {service.code}
                               </Col>
-                              <Col xs={2} className='text_color'>
+                              <Col xs={2} className="text_color">
                                 ${service.procFee}
                               </Col>
-                              <Col xs={4} className='text_color'>
-                                {service.descript || 'N/A'}
+                              <Col xs={4} className="text_color">
+                                {service.descript || "N/A"}
                               </Col>
                             </Row>
                           ))}
@@ -286,6 +298,10 @@ const Treatment = ({ patientOverViewData, modifyId }) => {
           </>
         )}
       </div>
+      <TreatmentHelpModal
+        show={showHelpModal}
+        onClose={() => setShowHelpModal(false)}
+      />
     </div>
   );
 };

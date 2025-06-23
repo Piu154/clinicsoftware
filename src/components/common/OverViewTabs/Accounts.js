@@ -5,15 +5,18 @@ import { useSelector } from "react-redux";
 import { Loader } from "../../../UI/Loader/Loader";
 import { IoLockOpenOutline } from "react-icons/io5";
 import { FaClipboardCheck } from "react-icons/fa";
-import { MdOutlineCancel } from "react-icons/md";
+import { MdHelp, MdOutlineCancel } from "react-icons/md";
+import ServiceHistoryModal from "../../../pages/Dashboard/RevenueIQ/ServiceHistoryHelpModal";
+import AppointmentHelpModal from "../../../pages/Dashboard/RevenueIQ/AppitmentsHelpModal";
 const Accounts = () => {
   const { practiceIQTxPatientServices, isLoadingPatientServices } = useSelector(
     (state) => state.practiceIQList
   );
-  console.log("practiceIQTxPatientServices", practiceIQTxPatientServices);
+  // console.log("practiceIQTxPatientServices", practiceIQTxPatientServices);
   const [activeFilter, setActiveFilter] = useState("");
   const [activeServiceFilter, setActiveServiceFilter] = useState("");
-
+  const [showHelpModal, setShowHelpModal] = useState(false);
+  const [showHelpModalAppt, setShowHelpModalAppt] = useState(false);
   const handleFilter = (filter) => {
     setActiveFilter(filter === activeFilter ? "" : filter);
   };
@@ -75,7 +78,6 @@ const Accounts = () => {
                   className="fw-semibold text-muted"
                   style={{ fontSize: "17px" }}
                 >
-                  {" "}
                   Filters:
                 </span>
                 <Button
@@ -98,13 +100,28 @@ const Accounts = () => {
                 </Button>
                 <Button
                   variant={
-                    activeServiceFilter === "Adjs" ? "secondary" : "danger"
+                    activeServiceFilter === "Adjs" ? "secondary" : undefined
                   }
                   size="sm"
                   onClick={() => handleServiceFilter("Adjs")}
+                  className={
+                    activeServiceFilter === "Adjs"
+                      ? ""
+                      : "btn-custom-light-pink"
+                  }
                 >
                   Adjs
                 </Button>
+
+                <MdHelp
+                  size={24}
+                  style={{
+                    cursor: "pointer",
+                    marginLeft: "auto",
+                  }}
+                  onClick={() => setShowHelpModal(true)}
+                  title="Service History Help"
+                />
               </div>
             </div>
 
@@ -208,13 +225,26 @@ const Accounts = () => {
                 </Button>
                 <Button
                   variant={
-                    activeFilter === "CANCELLED" ? "secondary" : "danger"
+                    activeFilter === "CANCELLED" ? "secondary" : undefined
                   }
                   size="sm"
                   onClick={() => handleFilter("CANCELLED")}
+                  className={
+                    activeFilter === "CANCELLED" ? "" : "btn-custom-light-pink"
+                  }
                 >
                   Cancelled
                 </Button>
+
+                <MdHelp
+                  size={24}
+                  style={{
+                    cursor: "pointer",
+                    marginLeft: "auto",
+                  }}
+                  onClick={() => setShowHelpModalAppt(true)}
+                  title="Appointments Help"
+                />
               </div>
             </div>
 
@@ -311,6 +341,14 @@ const Accounts = () => {
           </div>
         </div>
       )}
+      <ServiceHistoryModal
+        show={showHelpModal}
+        onClose={() => setShowHelpModal(false)}
+      />
+      <AppointmentHelpModal
+        show={showHelpModalAppt}
+        onClose={() => setShowHelpModalAppt(false)}
+      />
     </>
   );
 };
