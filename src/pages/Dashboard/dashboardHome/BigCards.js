@@ -15,6 +15,7 @@ import {
   fechRecall,
   fetchARData,
   fetchCurrentRecallPtsModalData,
+  fetchNotOnRecallData,
   fetchRecallOverduePts,
 } from "../../../redux/PracticeIQSlice/DashboardDataSlice";
 import RecallPtsModal from "./RecallPtsModal";
@@ -51,6 +52,8 @@ const BigCards = () => {
     isLoadingRecall,
     accountsReceivablesData,
     isLoadingaccountsReceivablesData,
+    notOnRecalldata,
+    isLoadingnotOnRecall,
     recallOverduePtsData,
     isLoadingrecallOverduePtsDatas,
   } = useSelector((state) => state.practiceIQData);
@@ -78,6 +81,9 @@ const BigCards = () => {
   }, [inputFields]);
   useEffect(() => {
     dispatch(fetchARData({ inputFields }));
+  }, [inputFields]);
+  useEffect(() => {
+    dispatch(fetchNotOnRecallData({ inputFields }));
   }, [inputFields]);
   // console.log("accountsReceivablesData", accountsReceivablesData);
   const npSeenPercent = NPSeenList?.[0]?.npSeenPer || 0;
@@ -3415,7 +3421,8 @@ const BigCards = () => {
         setrecallPtsShow={setrecallPtsShow}
       />
       <NotOnRecallPts
-        recallData={recallData}
+        notOnRecalldata={notOnRecalldata}
+        isLoadingnotOnRecall={isLoadingnotOnRecall}
         notOnRecallPtsShow={notOnRecallPtsShow}
         setNotOnRecallPtsShow={setNotOnRecallPtsShow}
       />

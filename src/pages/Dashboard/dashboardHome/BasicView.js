@@ -654,6 +654,7 @@ const BasicView = () => {
         setIsScheduledModal={setIsScheduledModal}
       />
       <BrokenAppmtModal
+        clinicId={inputFields}
         brokenAppmtShow={brokenAppmtShow}
         setBrokenAppmtShow={setBrokenAppmtShow}
       />

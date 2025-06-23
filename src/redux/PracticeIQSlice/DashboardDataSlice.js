@@ -53,6 +53,11 @@ const initialState = {
   isLoadingaccountsReceivablesData: false,
   statusaccountsReceivablesData: "",
   isErroraccountsReceivablesData: null,
+  ///////////////////////
+  notOnRecalldata: [],
+  isLoadingnotOnRecall: false,
+  statusnotOnRecall: "",
+  isErrornotOnRecall: null,
 };
 
 export const fetchPatientAdded = createAsyncThunk(
@@ -218,6 +223,22 @@ export const fetchARData = createAsyncThunk(
     try {
       const { data } = await axiosInstance.get(
         `/api/Practice/GetArReport/${params.inputFields}`
+      );
+
+      return data;
+    } catch (error) {
+      return rejectWithValue("Data Not Found");
+    }
+  }
+);
+////////////////////////////////////////////////////
+//https://api.dentalbookingonline.com/api/Practice/GetNoRecallPts/66
+export const fetchNotOnRecallData = createAsyncThunk(
+  "NotOnRecall/NotOnRecallList",
+  async (params, { rejectWithValue }) => {
+    try {
+      const { data } = await axiosInstance.get(
+        `/api/Practice/GetNoRecallPts/${params.inputFields}`
       );
 
       return data;
@@ -479,6 +500,30 @@ const practiceIQDashboardSlice = createSlice({
       state.isLoadingaccountsReceivablesData = false;
       state.isErroraccountsReceivablesData = payload;
       state.statusaccountsReceivablesData = "bad req";
+    },
+    //////////////////////////////////////////////
+    [fetchNotOnRecallData.fulfilled]: (state, { payload }) => {
+      if (payload.isSuccess === false) {
+        state.notOnRecalldata = [];
+      } else {
+        state.notOnRecalldata = payload;
+      }
+      // state.AppmtBroken = payload;
+      state.isLoadingnotOnRecall = false;
+      state.statusnotOnRecall = "Success";
+      state.isErrornotOnRecall = null;
+    },
+    [fetchNotOnRecallData.pending]: (state, { payload }) => {
+      state.notOnRecalldata = [];
+      state.isLoadingnotOnRecall = true;
+      state.statusnotOnRecall = "";
+      state.isErrornotOnRecall = null;
+    },
+    [fetchNotOnRecallData.rejected]: (state, { payload }) => {
+      state.notOnRecalldata = [];
+      state.isLoadingnotOnRecall = false;
+      state.isErrornotOnRecall = payload;
+      state.statusnotOnRecall = "bad req";
     },
   },
 });

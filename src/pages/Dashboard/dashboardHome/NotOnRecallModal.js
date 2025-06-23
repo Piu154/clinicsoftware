@@ -17,7 +17,8 @@ import { fetchRecallPts } from "../../../redux/REcallPtsSlice/RecallPatientSlice
 // import { fetchHygPtsSeen } from "../../../redux/hygPtsSlice/HygPtsSlice";
 
 const NotOnRecallPts = ({
-  recallData,
+  notOnRecalldata,
+  isLoadingnotOnRecall,
   notOnRecallPtsShow,
   setNotOnRecallPtsShow,
 }) => {
@@ -39,7 +40,7 @@ const NotOnRecallPts = ({
   const { isLoadingHygPtsSeen } = useSelector(
     (state) => state.hygPtsSeenSlices
   );
-
+  console.log("notOnRecalldata", notOnRecalldata);
   const openPatientOverView = (params) => {
     // console.log("params?.data?", params?.data);
     setPatientOverViewData(params?.data?.id);
@@ -47,15 +48,20 @@ const NotOnRecallPts = ({
     setPatientInputFields(params?.data?.id);
     setPatientOverViewModal(true);
   };
+  useEffect(() => {
+    if (Array.isArray(notOnRecalldata?.data)) {
+      setRowData(notOnRecalldata.data);
+    }
+  }, [notOnRecalldata]);
 
   const onSearch = (value) => console.log(value);
   const [columnDefs] = useState([
     {
       headerName: "Patient",
-      field: "patient",
+      field: "patientName",
       floatingFilter: true,
-      width: 200,
-      minWidth: 200,
+      width: 150,
+      minWidth: 150,
       cellRenderer: function (params) {
         return (
           <p
@@ -68,13 +74,39 @@ const NotOnRecallPts = ({
       },
     },
     {
-      headerName: "Last Service",
-      field: "lastServices",
-      floatingFilter: true,
-      width: 200,
-      minWidth: 200,
+      headerName: "Last seen",
+      field: "lastseen",
+      width: 80,
+      minWidth: 80,
       cellRenderer: function (params) {
-        return <p className=" ">{params.value}</p>;
+        return (
+          <p className="  ">
+            {/* {params.value} */}
+            {moment(params.value).format("MM-DD-YYYY")}
+          </p>
+        );
+      },
+    },
+    {
+      headerName: "Service",
+      field: "services",
+      floatingFilter: true,
+      width: 180,
+      minWidth: 180,
+      wrapText: true,
+      autoHeight: true,
+      cellStyle: { whiteSpace: "pre-wrap", lineHeight: "1.5" },
+      cellRenderer: function (params) {
+        if (!params.value) return null;
+
+        const servicesArray = params.value.split(",").map((s) => s.trim());
+
+        const chunks = [];
+        for (let i = 0; i < servicesArray.length; i += 4) {
+          chunks.push(servicesArray.slice(i, i + 4).join(", "));
+        }
+
+        return chunks.join("\n"); // line break between chunks
       },
     },
   ]);
@@ -91,7 +123,7 @@ const NotOnRecallPts = ({
   const onGridReady = (params) => {
     gridRef.current.api = params.api;
     gridRef.current.columnApi = params.columnApi;
-    setRowData(recallData?.data?.notRecallPts);
+    setRowData(notOnRecalldata?.data || []);
   };
 
   const onBtnExport = useCallback(() => {

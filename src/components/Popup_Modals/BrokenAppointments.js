@@ -10,7 +10,10 @@ import { Context } from "../common/AppCentralisedDataStore";
 import SelectedPatientOverview from "../PatientOverviews/SelectedPatientOverview";
 import { FaFileDownload } from "react-icons/fa";
 import { useLocation } from "react-router-dom";
-
+import { fetchAddTag } from "../../redux/tagSlice/AddTagSlice";
+import axiosInstance from "../../helper/axiosInstance/axiosInstance";
+import BrokenApptTag from "../../../src/pages/Dashboard/dashboardHome/BrokenApptTag";
+import { toast } from "react-toastify";
 const stateAbbreviation = [
   { name: "Alabama", abbreviation: "AL" },
   { name: "Alaska", abbreviation: "AK" },
@@ -77,6 +80,7 @@ const BrokenAppmtModal = ({
   brokenAppmtShow,
   setBrokenAppmtShow,
   clinicName,
+  clinicId,
 }) => {
   const location = useLocation();
   const dispatch = useDispatch();
@@ -96,7 +100,14 @@ const BrokenAppmtModal = ({
   const { AppmtBroken, isLoadingAppmtBroken } = useSelector(
     (state) => state.practiceIQData
   );
+  const { addTagData } = useSelector((state) => state.addTagSlices);
+  const [isLoading, setIsLoading] = useState(false);
+  const seenTagNames = new Set();
+  const uniqueTags = [];
+  const [globalTags, setGlobalTags] = useState([]);
+  const [tags, setTags] = useState([]);
 
+  // console.log("AppmtBroken", AppmtBroken);
   const getFullState = (stateValue) => {
     if (stateValue) {
       const matchingState = stateAbbreviation.find(
@@ -106,7 +117,30 @@ const BrokenAppmtModal = ({
     }
     return stateValue;
   };
+  useEffect(() => {
+    dispatch(
+      fetchAddTag({
+        clinicId: 0,
+        Inactive: true,
+      })
+    ).then((result) => {
+      if (result.payload?.data) {
+        for (const tag of result.payload?.data || []) {
+          if (
+            tag.isActive &&
+            (tag.clinicId === clinicId || tag.clinicId === 0)
+          ) {
+            if (!seenTagNames.has(tag.tagName)) {
+              seenTagNames.add(tag.tagName);
+              uniqueTags.push(tag);
+            }
+          }
+        }
 
+        setGlobalTags(uniqueTags);
+      }
+    });
+  }, [clinicId, dispatch]);
   useEffect(() => {
     if (brokenAppmtShow) {
       const payload =
@@ -279,6 +313,73 @@ const BrokenAppmtModal = ({
       name: "",
     });
   };
+  const patId = AppmtBroken?.map((item) => item.id) || [];
+
+  // console.log("patId", patId);
+  const tagname = tags?.[0];
+  const handleAssignData = async () => {
+    // console.log("---------------");
+    // console.log("forapiTags", tags);
+    if (tags.length === 0) {
+      // toast.error("Please enter or select a tag", { position: "top-right" });
+      return;
+    }
+    setIsLoading(true);
+    try {
+      const response = await axiosInstance.post(
+        `/api/Patient/postassigntag/${tagname}/tag`,
+        patId
+        // [308426, 310317, 301278, 448085]
+      );
+      // console.log("response", response);
+      if (response?.data?.status?.isSuccess) {
+        const data = response?.data?.data;
+        toast.success(data, { position: "top-right" });
+        setTags([]);
+        dispatch(
+          fetchAddTag({
+            clinicId: 0,
+            Inactive: true,
+          })
+        ).then((result) => {
+          // console.log("result", result);
+          if (result.payload?.data) {
+            for (const tag of result.payload?.data || []) {
+              if (
+                tag.isActive &&
+                (tag.clinicId === clinicId || tag.clinicId === 0)
+              ) {
+                if (!seenTagNames.has(tag.tagName)) {
+                  seenTagNames.add(tag.tagName);
+                  uniqueTags.push(tag);
+                }
+              }
+            }
+
+            setGlobalTags(uniqueTags);
+          }
+        });
+        // dispatch(
+        //   fetchPracticePatientOverview({
+        //     clinicid: inputFields,
+        //     patientOverViewData: patientInputFields,
+        //     isOpd: isOpd,
+        //   })
+        // );
+        setIsLoading(false);
+      } else {
+        toast.error("Failed to Add Tag", { position: "top-right" });
+        setIsLoading(false);
+      }
+    } catch (error) {
+      console.error("API Error:", error);
+      toast.error("Something went wrong. Please try again.", {
+        position: "top-right",
+      });
+      setIsLoading(false);
+    }
+  };
+
   return (
     <>
       <Modal
@@ -297,15 +398,40 @@ const BrokenAppmtModal = ({
           </Modal.Title>
         </Modal.Header>
         <div className="d-flex justify-content-end mr-3 mt-2">
-          {rowData && rowData.length > 0 && (
-            <Button
-              onClick={onBtnExport}
-              className="d-flex exportBtn align-items-center "
+          <div className="d-flex align-items-start gap-4">
+            <BrokenApptTag
+              selectedTags={tags}
+              setSelectedTags={setTags}
+              clinicId={clinicId}
+              mergeTag={globalTags}
+              customStyle={{ marginTop: "0px" }}
+            />
+
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={handleAssignData}
+              disabled={isLoading}
+              style={{ height: "40px", marginTop: "1px", marginRight: "14px" }} // match Select height
             >
-              Export
-              <FaFileDownload className="mx-1" />
-            </Button>
-          )}
+              {isLoading ? (
+                <span className="spinner-border spinner-border-sm"></span>
+              ) : (
+                "Assign Tag"
+              )}
+            </button>
+          </div>
+          <div>
+            {rowData && rowData.length > 0 && (
+              <Button
+                onClick={onBtnExport}
+                className="d-flex exportBtn align-items-center "
+              >
+                Export
+                <FaFileDownload className="mx-1" />
+              </Button>
+            )}
+          </div>
         </div>
         <Modal.Body className="mb-1 pt-0  ">
           <Grid

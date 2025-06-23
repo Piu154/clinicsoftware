@@ -53,7 +53,7 @@ const RecallOverduePtsModal = ({
   const uniqueTags = [];
   const [globalTags, setGlobalTags] = useState([]);
   const [tags, setTags] = useState([]);
-  console.log("recallOverduePtsData", recallOverduePtsData);
+  // console.log("recallOverduePtsData", recallOverduePtsData);
   const openPatientOverView = (params) => {
     // console.log("params?.data?", params?.data);
     setPatientOverViewData(params?.data?.id);
@@ -86,15 +86,15 @@ const RecallOverduePtsModal = ({
     });
   }, [clinicId, dispatch]);
 
-  console.log("addTagData", addTagData);
+  // console.log("addTagData", addTagData);
   const onSearch = (value) => console.log(value);
   const [columnDefs] = useState([
     {
       headerName: "Patient",
       field: "patientName",
       floatingFilter: true,
-      width: 200,
-      minWidth: 200,
+      width: 180,
+      minWidth: 180,
       cellRenderer: function (params) {
         return (
           <p
@@ -107,10 +107,44 @@ const RecallOverduePtsModal = ({
       },
     },
     {
+      headerName: "Last Seen",
+      field: "lastSeen",
+      width: 100,
+      minWidth: 100,
+      cellRenderer: function (params) {
+        const date = params.value;
+        return (
+          <p className="">{date ? moment(date).format("MM-DD-YYYY") : ""}</p>
+        );
+      },
+    },
+
+    {
+      headerName: "Services",
+      field: "services",
+      width: 230,
+      minWidth: 230,
+      autoHeight: true,
+      wrapText: true,
+      cellStyle: { whiteSpace: "pre-wrap", lineHeight: "1.6" },
+      cellRenderer: function (params) {
+        if (!params.value) return null;
+
+        const servicesArray = params.value.split(",").map((s) => s.trim());
+
+        const chunks = [];
+        for (let i = 0; i < servicesArray.length; i += 4) {
+          chunks.push(servicesArray.slice(i, i + 4).join(", "));
+        }
+
+        return chunks.join("\n"); // AG Grid renders \n with pre-wrap
+      },
+    },
+    {
       headerName: "Recall Date",
       field: "recallDate",
-      width: 200,
-      minWidth: 200,
+      width: 130,
+      minWidth: 130,
       cellRenderer: function (params) {
         const date = params.value;
         return (
@@ -120,43 +154,37 @@ const RecallOverduePtsModal = ({
         );
       },
     },
-
     {
-      headerName: "Services",
-      field: "services",
-      width: 450,
-      minWidth: 450,
-      cellRenderer: function (params) {
-        return <p className="">{params.value}</p>;
-      },
-    },
-
-    {
-      headerName: "Last Seen",
-      field: "lastSeen",
-      width: 200,
-      minWidth: 200,
-      cellRenderer: function (params) {
-        const date = params.value;
-        return (
-          <p className="">{date ? moment(date).format("MM-DD-YYYY") : ""}</p>
-        );
-      },
-    },
-    {
-      headerName: "Overdue ",
+      headerName: "Overdue",
       field: "overdue",
       width: 150,
-      minWidth: 150,
+      minWidth: 90,
+      sortable: true, // ✅ allow user click sorting
+      comparator: (valueA, valueB) => {
+        const order = {
+          "30 Days": 1,
+          "60 Days": 2,
+          "90 Days": 3,
+          "120 Days": 4,
+          "150 Days": 5,
+          "180 Days": 6,
+          ">180 Days": 7,
+        };
+
+        const normalizedA = valueA?.trim();
+        const normalizedB = valueB?.trim();
+
+        return (order[normalizedA] || 99) - (order[normalizedB] || 99);
+      },
       cellRenderer: function (params) {
         return <p className="">{params.value}</p>;
       },
     },
     {
-      headerName: "Next Appointment",
+      headerName: "Next Appmt",
       field: "nextAppt",
-      width: 200,
-      minWidth: 200,
+      width: 110,
+      minWidth: 110,
       cellRenderer: function (params) {
         const date = params.value;
         return (
@@ -213,10 +241,10 @@ const RecallOverduePtsModal = ({
     try {
       const response = await axiosInstance.post(
         `/api/Patient/postassigntag/${tagname}/tag`,
-        // patId
-        [308426, 310317, 301278, 448085]
+        patId
+        // [308426, 310317, 301278, 448085]
       );
-      console.log("response", response);
+      // console.log("response", response);
       if (response?.data?.status?.isSuccess) {
         const data = response?.data?.data;
         toast.success(data, { position: "top-right" });
@@ -294,7 +322,7 @@ const RecallOverduePtsModal = ({
               className="btn btn-primary"
               onClick={handleAssignData}
               disabled={isLoading}
-              style={{ height: "40px", marginTop: "1px" }} // match Select height
+              style={{ height: "35px", marginTop: "1px", marginRight: "14px" }} // match Select height
             >
               {isLoading ? (
                 <span className="spinner-border spinner-border-sm"></span>
@@ -326,6 +354,8 @@ const RecallOverduePtsModal = ({
             defaultColDef={defaultColDef}
             isLoading={isLoadingrecallOverduePtsDatas}
             setRowData={setRowData}
+            // domLayout="autoHeight"
+            // getRowHeight={() => "auto"}
           />
         </Modal.Body>
       </Modal>
