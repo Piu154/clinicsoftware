@@ -160,7 +160,7 @@ const BrokenAppmtModal = ({
     location.pathname,
     clinicReport,
   ]);
-  // console.log('AppmtBroken', AppmtBroken)
+  console.log("AppmtBroken", AppmtBroken);
   const openPatientOverView = (params) => {
     setPatientOverViewData(params?.data?.id);
     setPatientInputFields(params?.data?.id);
@@ -313,16 +313,16 @@ const BrokenAppmtModal = ({
       name: "",
     });
   };
-  const patId = Array.isArray(AppmtBroken?.data)
-    ? AppmtBroken.data.map((item) => item.id)
+  const patId = Array.isArray(AppmtBroken)
+    ? AppmtBroken.map((item) => item.id)
     : [];
-  // console.log("patId", patId);
+
+  console.log("patId", patId);
+
+  console.log("patId", patId);
   const tagname = tags?.[0];
   const handleAssignData = async () => {
-    // console.log("---------------");
-    // console.log("forapiTags", tags);
     if (tags.length === 0) {
-      // toast.error("Please enter or select a tag", { position: "top-right" });
       return;
     }
     setIsLoading(true);
