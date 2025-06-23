@@ -227,7 +227,10 @@ const RecallOverduePtsModal = ({
   const handleClose = () => {
     setRecallOverduePtsShow(false);
   };
-  const patId = recallOverduePtsData?.data?.map((item) => item.id) || [];
+  const patId = Array.isArray(recallOverduePtsData?.data)
+    ? recallOverduePtsData.data.map((item) => item.id)
+    : [];
+
   const tagname = tags?.[0];
   //https://api.dentalbookingonline.com/api/Patient/postassigntag/{tagid}/{tagname}/tag
   const handleAssignData = async () => {
@@ -247,7 +250,9 @@ const RecallOverduePtsModal = ({
       // console.log("response", response);
       if (response?.data?.status?.isSuccess) {
         const data = response?.data?.data;
-        toast.success(data, { position: "top-right" });
+        toast.success("Tag Added Successfully for all patient", {
+          position: "top-right",
+        });
         setTags([]);
         dispatch(
           fetchAddTag({

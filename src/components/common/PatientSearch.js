@@ -1,6 +1,12 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import { AutoComplete, Spin } from "antd";
-import React, { useCallback, useContext, useEffect, useState } from "react";
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { Context } from "./AppCentralisedDataStore";
 import { useDispatch, useSelector } from "react-redux";
 import { LoadingOutlined } from "@ant-design/icons";
@@ -9,6 +15,8 @@ import SearchPatientOverview from "../PatientOverviews/SearchPatientOverview";
 import { Form } from "react-bootstrap";
 const PatientSearch = () => {
   const dispatch = useDispatch();
+  const inputRef = useRef(null);
+
   const [searchPatientOverviewModal, setSearchPatientOverviewModal] =
     useState(false);
   const {
@@ -82,48 +90,57 @@ const PatientSearch = () => {
   const getDisabled = () => !inputFields;
 
   return (
-    <div>
-      <Form.Label className="mr-1">Search Patient</Form.Label>
-      <AutoComplete
-        style={{ width: "300px" }}
-        options={patientInputFieldsValue?.length < 3 ? [] : optionsPatients}
-        allowClear={true}
-        className="FromClass"
-        backfill
-        onSelect={(value, option) => {
-          setPatientInputFieldsValue(option.label);
-          setPatientInputFields(value);
-          setSearchPatientOverviewModal(true);
-          setOptionsPatients([]);
-        }}
-        disabled={getDisabled()}
-        onSearch={debouncedHandleSearchPatient}
-        onChange={onChangePatient}
-        placeholder={getPlaceholderText()}
-        notFoundContent={
-          PatientsIDIsLoading ? (
-            <Spin indicator={<LoadingOutlined />} />
-          ) : (
-            "No Data Found"
-          )
-        }
-        autoFocus={true}
-        value={patientInputFieldsValue}
-        filterOption={(inputValue, option) => {
-          const searchValue = inputValue.toUpperCase();
-          const labelValue = option.label.toUpperCase();
-          const nameValue = option.name.toUpperCase();
-          const phoneNumberValue = option.phoneNumber
-            .replace(/\D/g, "")
-            .toUpperCase();
-          return (
-            labelValue.indexOf(searchValue) !== -1 ||
-            nameValue.indexOf(searchValue) !== -1 ||
-            phoneNumberValue.indexOf(searchValue) !== -1
-          );
-        }}
-        onPaste={handlePaste}
-      />
+    <div className="d-flex flex-column flex-sm-row align-items-start align-items-sm-center gap-1 gap-sm-2">
+      <Form.Label className="mb-0 mr-1">Search Patient</Form.Label>
+
+      <div style={{ width: "300px" }}>
+        <AutoComplete
+          ref={inputRef}
+          style={{ width: "100%" }}
+          options={patientInputFieldsValue?.length < 3 ? [] : optionsPatients}
+          allowClear={true}
+          className="FromClass"
+          backfill
+          onFocus={() => {
+            const inputEl = inputRef.current?.getInputElement?.();
+            inputEl?.focus(); // Only focus, don't call click
+          }}
+          onSelect={(value, option) => {
+            setPatientInputFieldsValue(option.label);
+            setPatientInputFields(value);
+            setSearchPatientOverviewModal(true);
+            setOptionsPatients([]);
+          }}
+          disabled={getDisabled()}
+          onSearch={debouncedHandleSearchPatient}
+          onChange={onChangePatient}
+          placeholder={getPlaceholderText()}
+          notFoundContent={
+            PatientsIDIsLoading ? (
+              <Spin indicator={<LoadingOutlined />} />
+            ) : (
+              "No Data Found"
+            )
+          }
+          autoFocus={true}
+          value={patientInputFieldsValue}
+          filterOption={(inputValue, option) => {
+            const searchValue = inputValue.toUpperCase();
+            const labelValue = option.label.toUpperCase();
+            const nameValue = option.name.toUpperCase();
+            const phoneNumberValue = option.phoneNumber
+              .replace(/\D/g, "")
+              .toUpperCase();
+            return (
+              labelValue.includes(searchValue) ||
+              nameValue.includes(searchValue) ||
+              phoneNumberValue.includes(searchValue)
+            );
+          }}
+          onPaste={handlePaste}
+        />
+      </div>
+
       <SearchPatientOverview
         searchPatientOverviewModal={searchPatientOverviewModal}
         setSearchPatientOverviewModal={setSearchPatientOverviewModal}

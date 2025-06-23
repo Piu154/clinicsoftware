@@ -313,8 +313,9 @@ const BrokenAppmtModal = ({
       name: "",
     });
   };
-  const patId = AppmtBroken?.map((item) => item.id) || [];
-
+  const patId = Array.isArray(AppmtBroken?.data)
+    ? AppmtBroken.data.map((item) => item.id)
+    : [];
   // console.log("patId", patId);
   const tagname = tags?.[0];
   const handleAssignData = async () => {
@@ -334,7 +335,9 @@ const BrokenAppmtModal = ({
       // console.log("response", response);
       if (response?.data?.status?.isSuccess) {
         const data = response?.data?.data;
-        toast.success(data, { position: "top-right" });
+        toast.success("Tag Added Successfully for all patient", {
+          position: "top-right",
+        });
         setTags([]);
         dispatch(
           fetchAddTag({

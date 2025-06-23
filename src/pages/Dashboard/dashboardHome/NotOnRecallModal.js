@@ -40,7 +40,7 @@ const NotOnRecallPts = ({
   const { isLoadingHygPtsSeen } = useSelector(
     (state) => state.hygPtsSeenSlices
   );
-  console.log("notOnRecalldata", notOnRecalldata);
+  // console.log("notOnRecalldata", notOnRecalldata);
   const openPatientOverView = (params) => {
     // console.log("params?.data?", params?.data);
     setPatientOverViewData(params?.data?.id);

@@ -146,7 +146,21 @@ const Dashboard = () => {
         console.error("Error copying to clipboard:", err);
       });
   };
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth >= 768) {
+        setShowSearch(false); // auto-hide mobile dropdown on desktop view
+      }
+    };
 
+    // Initial check
+    handleResize();
+
+    // Listen for resize
+    window.addEventListener("resize", handleResize);
+
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
   return (
     <>
       <div className="dashboard  d-flex">

@@ -1,4 +1,4 @@
-import React, { useContext, useEffect } from "react";
+import React, { useContext, useEffect, useRef } from "react";
 import { Context } from "./AppCentralisedDataStore";
 import { useDispatch, useSelector } from "react-redux";
 import moment from "moment";
@@ -9,6 +9,8 @@ import "moment-timezone";
 
 const ClinicSearch = () => {
   const dispatch = useDispatch();
+  const inputRef = useRef(null);
+
   const {
     setInputFields,
     inputFieldsValue,
@@ -86,27 +88,35 @@ const ClinicSearch = () => {
   };
 
   return (
-    <div className="">
-      <Form.Label className="mr-1 ">Select Clinics</Form.Label>
-      <AutoComplete
-        style={{ width: "300px" }}
-        options={options}
-        allowClear={true}
-        className="FromClass"
-        onSelect={handleSelect}
-        onSearch={handleSearchFrom}
-        onChange={onChange}
-        placeholder="Search Clinic"
-        autoFocus={true}
-        value={inputFieldsValue}
-        filterOption={(inputValue, option) =>
-          option.value.toUpperCase().indexOf(inputValue.toUpperCase()) !== -1
-        }
-        onClear={() => {
-          setInputFieldsValue("");
-          setPatientInputFieldsValue("");
-        }}
-      />
+    <div className="d-flex flex-column flex-sm-row align-items-start align-items-sm-center gap-1 gap-sm-2">
+      <Form.Label className="mb-0 mr-1">Select Clinics</Form.Label>
+
+      <div style={{ width: "300px" }}>
+        <AutoComplete
+          ref={inputRef}
+          style={{ width: "100%" }}
+          options={options}
+          allowClear={true}
+          className="FromClass"
+          onFocus={() => {
+            const inputEl = inputRef.current?.getInputElement?.();
+            inputEl?.focus(); // Only focus, no click
+          }}
+          onSelect={handleSelect}
+          onSearch={handleSearchFrom}
+          onChange={onChange}
+          placeholder="Search Clinic"
+          autoFocus={true}
+          value={inputFieldsValue}
+          filterOption={(inputValue, option) =>
+            option.value.toUpperCase().indexOf(inputValue.toUpperCase()) !== -1
+          }
+          onClear={() => {
+            setInputFieldsValue("");
+            setPatientInputFieldsValue("");
+          }}
+        />
+      </div>
     </div>
   );
 };

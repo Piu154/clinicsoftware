@@ -1229,3 +1229,8 @@ tbody tr {
   font-weight: 500;
   font-size: 13px;
 }
+@media (min-width: 768px) {
+  .mobile_search_dropdown {
+    display: none !important;
+  }
+}
