@@ -243,7 +243,7 @@ const RecallOverduePtsModal = ({
     setIsLoading(true);
     try {
       const response = await axiosInstance.post(
-        `/api/Patient/postassigntag/${tagname}/tag`,
+        `/api/Patient/postassigntag/${clinicId}/${tagname}/tag`,
         patId
         // [308426, 310317, 301278, 448085]
       );
