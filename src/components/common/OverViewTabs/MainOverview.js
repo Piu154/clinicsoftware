@@ -32,7 +32,7 @@ const MainOverview = () => {
       months += 12;
     }
 
-    return `${years} year${years !== 1 ? "" : ""} ${months} month${
+    return `${years} year${years !== 1 ? "" : ""} ${months} months${
       months !== 1 ? "" : ""
     }`;
   }
@@ -99,7 +99,7 @@ const MainOverview = () => {
                     //   padding: "0.5em 0.75em",
                     // }}
                     >
-                      Age:{" "}
+                      Age :{" "}
                       {calculateAge(practiceIQTxPatientOverview?.birthdate)}
                     </h6>
                   </Col>

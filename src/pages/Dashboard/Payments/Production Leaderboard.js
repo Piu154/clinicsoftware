@@ -113,8 +113,35 @@ const ProductionLeaderBoard = () => {
     enableAutoSizeColumns: true,
     suppressSizeToFit: true,
   };
-  const onGridReady = (params) => {
+  const totalRow = (api, data) => {
+    let result = [{}];
+    const calcTotalCols = ["total"];
+    calcTotalCols.forEach((column) => {
+      result[0][column] = 0;
+    });
+    // console.log('result', result);
+    result[0]["providerName"] = "TOTAL";
+    // result[0]["clinicName"] = "";
+
+    calcTotalCols.forEach((column) => {
+      rowData.forEach((line) => {
+        result[0][column] += line[column] || 0;
+      });
+    });
+    api.setPinnedBottomRowData(result);
+  };
+  useEffect(() => {
     setRowData(productionLeaderData);
+  }, [productionLeaderData]);
+  useEffect(() => {
+    if (gridRef.current && Array.isArray(rowData) && rowData.length > 0) {
+      totalRow(gridRef.current.api, rowData);
+    }
+  }, [rowData]);
+
+  const onGridReady = (params) => {
+    totalRow(params?.api, rowData);
+    // setRowData(productionLeaderData);
   };
   const onBtnExport = useCallback(() => {
     const params = {
@@ -144,6 +171,19 @@ const ProductionLeaderBoard = () => {
   //     setRowData(productionLeaderData?.filter((item) => item.clinicid === clinicId) || []);
   //   }
   // }, [productionLeaderData, clinicId]);
+  const gridOptions = {
+    groupTotalRow: "bottom",
+    getRowStyle: (params) => {
+      if (params.node.rowPinned) {
+        return {
+          fontWeight: 500,
+
+          background: "rgb(209 209 209)",
+          color: "black",
+        };
+      }
+    },
+  };
 
   return (
     <Container fluid className="mt-3">
@@ -190,6 +230,7 @@ const ProductionLeaderBoard = () => {
           defaultColDef={defaultColDef}
           isLoading={isLoadingProductionDataData}
           setRowData={setRowData}
+          gridOptions={gridOptions}
         />
       </div>
     </Container>

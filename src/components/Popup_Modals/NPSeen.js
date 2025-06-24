@@ -77,7 +77,10 @@ const NPSeen = ({ showModal, setShowModal }) => {
       width: 370,
       minWidth: 370,
       cellRenderer: function (params) {
-        const services = params.value?.split(" ").join(", ") || "";
+        // console.log("params.value", params.value);
+        const services = params.value?.replace(/,/g, ", ") || "";
+
+        console.log("services", services);
         return <p className="ag_grid_caps cursors">{services}</p>;
       },
     },

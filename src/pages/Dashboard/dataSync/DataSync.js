@@ -27,6 +27,7 @@ import timezone from "dayjs/plugin/timezone";
 import dayjs from "dayjs";
 import weekday from "dayjs/plugin/weekday";
 import localeData from "dayjs/plugin/localeData";
+import Grid from "../../../components/common/ModalGrid";
 // extend it
 // dayjs.extend(weekday);
 
@@ -40,6 +41,7 @@ const DataSync = () => {
   const [isMobileView, setIsMobileView] = useState(window.innerWidth <= 768);
   const [calendarOpen, setCalendarOpen] = useState(false);
 
+  const gridRef = useRef();
   const tableRef = useRef(null);
   const logTableRef = useRef(null);
   const dispatch = useDispatch();
@@ -59,7 +61,13 @@ const DataSync = () => {
   const [selectedDate, setSelectedDate] = useState(null);
   const datePickerRef = useRef(null);
   const [showCalendar, setShowCalendar] = useState(false);
-
+  const [rowData, setRowData] = useState([]);
+  const [rowDataDataSyncTable, setRowDataDataSyncTable] = useState([]);
+  const [dataSyncTableRowData, setDataSyncTableRowData] = useState([]);
+  const { dataSyncData, isLoadingDataSync } = useSelector(
+    (state) => state.dataSyncSlices
+  );
+  // console.log("dataSyncTableRowData", dataSyncTableRowData);
   const options = [
     {
       value: 0,
@@ -132,12 +140,6 @@ const DataSync = () => {
     }
   };
 
-  const [rowData, setRowData] = useState([]);
-  const [dataSyncTableRowData, setDataSyncTableRowData] = useState([]);
-  const { dataSyncData, isLoadingDataSync } = useSelector(
-    (state) => state.dataSyncSlices
-  );
-  // console.log("dataSyncTableRowData", dataSyncTableRowData);
   useEffect(() => {
     dispatch(fetchDataSyncCronJob());
   }, []);
@@ -153,6 +155,14 @@ const DataSync = () => {
       setRowData([]);
     }
   }, [dataSyncData]);
+  // console.log("rowData", rowData);
+  useEffect(() => {
+    if (dataSyncTableRowData && dataSyncTableRowData.length > 0) {
+      setRowDataDataSyncTable(dataSyncTableRowData);
+    } else {
+      setRowDataDataSyncTable([]);
+    }
+  }, [dataSyncTableRowData]);
 
   useEffect(() => {
     if (dataSyncCronJobData?.data && dataSyncCronJobData.data.length > 0) {
@@ -325,106 +335,220 @@ const DataSync = () => {
   const changeGroupByName = (type) => {
     setGroupBy(type);
   };
-  const rebderDataSyncTableHeader = () => {
-    return (
-      <thead>
-        <tr style={{ backgroundColor: "#d3d3d3" }}>
-          <th
-            className="clinic-name-header"
-            style={{
-              padding: window.innerWidth < 768 ? "5px" : "7px",
+  // const rebderDataSyncTableHeader = () => {
+  //   return (
+  //     <thead>
+  //       <tr style={{ backgroundColor: "#d3d3d3" }}>
+  //         <th
+  //           className="clinic-name-header"
+  //           style={{
+  //             padding: window.innerWidth < 768 ? "5px" : "7px",
 
-              fontSize: window.innerWidth < 768 ? "10px" : "10px",
-              textAlign: "center",
-              fontWeight: "bold",
-              border: "1px solid #ccc",
-              position: "sticky",
-              left: "-4px",
-              zIndex: 3,
-              backgroundColor: " #66a6ff ",
-              width: "4px",
-            }}
-          >
-            ApiName
-          </th>
-          <th
-            style={{
-              backgroundColor: " #66a6ff ",
-              fontSize: "9px",
-              width: "4px",
-            }}
-          >
-            Description
-          </th>
-          <th
-            style={{
-              backgroundColor: " #66a6ff ",
-              fontSize: "9px",
-              width: "4px",
-            }}
-          >
-            DayStartHour
-          </th>
-          <th
-            style={{
-              backgroundColor: " #66a6ff ",
-              fontSize: "9px",
-              width: "4px",
-            }}
-          >
-            DayEndHour
-          </th>
-          <th
-            style={{
-              backgroundColor: " #66a6ff ",
-              fontSize: "9px",
-              width: "4px",
-            }}
-          >
-            DayInterval
-          </th>
-          <th
-            style={{
-              backgroundColor: " #66a6ff ",
-              fontSize: "10px",
-              width: "4px",
-            }}
-          >
-            NightStartHour
-          </th>
-          <th
-            style={{
-              backgroundColor: " #66a6ff ",
-              fontSize: "9px",
-              width: "4px",
-            }}
-          >
-            NightEndHour
-          </th>
-          <th
-            style={{
-              backgroundColor: " #66a6ff ",
-              fontSize: "9px",
-              width: "4px",
-            }}
-          >
-            NightInterval
-          </th>
-          <th
-            style={{
-              backgroundColor: " #66a6ff ",
-              fontSize: "9px",
-              width: "4px",
-            }}
-          >
-            Status
-          </th>
-        </tr>
-      </thead>
-    );
-  };
+  //             fontSize: window.innerWidth < 768 ? "10px" : "10px",
+  //             textAlign: "center",
+  //             fontWeight: "bold",
+  //             border: "1px solid #ccc",
+  //             position: "sticky",
+  //             left: "-4px",
+  //             zIndex: 3,
+  //             backgroundColor: " #66a6ff ",
+  //             width: "4px",
+  //           }}
+  //         >
+  //           ApiName
+  //         </th>
+  //         <th
+  //           style={{
+  //             backgroundColor: " #66a6ff ",
+  //             fontSize: "9px",
+  //             width: "4px",
+  //           }}
+  //         >
+  //           Description
+  //         </th>
+  //         <th
+  //           style={{
+  //             backgroundColor: " #66a6ff ",
+  //             fontSize: "9px",
+  //             width: "4px",
+  //           }}
+  //         >
+  //           DayStartHour
+  //         </th>
+  //         <th
+  //           style={{
+  //             backgroundColor: " #66a6ff ",
+  //             fontSize: "9px",
+  //             width: "4px",
+  //           }}
+  //         >
+  //           DayEndHour
+  //         </th>
+  //         <th
+  //           style={{
+  //             backgroundColor: " #66a6ff ",
+  //             fontSize: "9px",
+  //             width: "4px",
+  //           }}
+  //         >
+  //           DayInterval
+  //         </th>
+  //         <th
+  //           style={{
+  //             backgroundColor: " #66a6ff ",
+  //             fontSize: "10px",
+  //             width: "4px",
+  //           }}
+  //         >
+  //           NightStartHour
+  //         </th>
+  //         <th
+  //           style={{
+  //             backgroundColor: " #66a6ff ",
+  //             fontSize: "9px",
+  //             width: "4px",
+  //           }}
+  //         >
+  //           NightEndHour
+  //         </th>
+  //         <th
+  //           style={{
+  //             backgroundColor: " #66a6ff ",
+  //             fontSize: "9px",
+  //             width: "4px",
+  //           }}
+  //         >
+  //           NightInterval
+  //         </th>
+  //         <th
+  //           style={{
+  //             backgroundColor: " #66a6ff ",
+  //             fontSize: "9px",
+  //             width: "4px",
+  //           }}
+  //         >
+  //           Status
+  //         </th>
+  //       </tr>
+  //     </thead>
+  //   );
+  // };
 
   // console.log("dataSyncTableRowData", dataSyncTableRowData);
+
+  const columnDefs = [
+    {
+      headerName: "ApiName",
+      field: "apiName",
+      floatingFilter: true,
+      width: 170,
+      minWidth: 170,
+      cellRenderer: function (params) {
+        return <p className="ag_grid_caps cursors head_td ">{params.value}</p>;
+      },
+    },
+    {
+      headerName: "Description",
+      field: "description",
+      width: 210,
+      minWidth: 210,
+      cellRenderer: function (params) {
+        return <p className="ag_grid_caps cursors head_td ">{params.value}</p>;
+      },
+    },
+    {
+      headerName: "DayStartHour",
+      field: "dayStartHour",
+      floatingFilter: true,
+      width: 75,
+      minWidth: 75,
+      cellRenderer: function (params) {
+        return <p className="ag_grid_caps cursors head_td ">{params.value}</p>;
+      },
+    },
+    {
+      headerName: "DayEndHour",
+      field: "dayEndHour",
+      floatingFilter: true,
+      width: 75,
+      minWidth: 75,
+      cellRenderer: function (params) {
+        return <p className="ag_grid_caps cursors head_td ">{params.value}</p>;
+      },
+    },
+    {
+      headerName: "DayInterval",
+      field: "dayInterval",
+      floatingFilter: true,
+      width: 75,
+      minWidth: 75,
+      cellRenderer: function (params) {
+        return <p className="ag_grid_caps cursors head_td ">{params.value}</p>;
+      },
+    },
+    {
+      headerName: "NightStartHour",
+      field: "nightStartHour",
+      floatingFilter: true,
+      width: 135,
+      minWidth: 135,
+      cellRenderer: function (params) {
+        return <p className="ag_grid_caps cursors head_td ">{params.value}</p>;
+      },
+    },
+    {
+      headerName: "NightEndHour",
+      field: "nightEndHour",
+      floatingFilter: true,
+      width: 130,
+      minWidth: 130,
+      cellRenderer: function (params) {
+        return <p className="ag_grid_caps cursors head_td ">{params.value}</p>;
+      },
+    },
+    {
+      headerName: "NightInterval",
+      field: "nightInterval",
+      floatingFilter: true,
+      width: 150,
+      minWidth: 150,
+      cellRenderer: function (params) {
+        return <p className="ag_grid_caps cursors head_td ">{params.value}</p>;
+      },
+    },
+    {
+      headerName: "Status",
+      field: "isActive", // this is boolean true/false
+      floatingFilter: true,
+      width: 100,
+      minWidth: 80,
+      cellRenderer: (params) => {
+        const isActive = params.value === true;
+
+        return (
+          <span className={isActive ? "Is_Active" : "In_Active"}>
+            {isActive ? "Active" : "Inactive"}
+          </span>
+        );
+      },
+    },
+  ];
+
+  const onGridReady = (params) => {
+    // totalRow(params?.api, rowData);
+    // setRowData(productionLeaderData);
+  };
+  const defaultColDef = {
+    filter: true,
+    sortable: true,
+    floatingFilter: true,
+    flex: 1,
+    resizable: true,
+    height: 100,
+    minWidth: 50,
+    enableAutoSizeColumns: true,
+    suppressSizeToFit: true,
+  };
 
   return (
     <Container fluid className="mt-2 custom-mobile-margin container-fluid">
@@ -662,119 +786,16 @@ const DataSync = () => {
                     </tbody>
                   </table>
                 ) : (
-                  <table
-                    className="table table-bordered mt-3 responsive-table data-sync-table"
-                    ref={tableRef}
-                    style={{
-                      minWidth: "1000px",
-                      whiteSpace: "nowrap",
-                    }}
-                  >
-                    {rebderDataSyncTableHeader()}
-                    <tbody>
-                      {dataSyncTableRowData.length === 0 ? (
-                        <tr>
-                          <td className="text-center">No data present here</td>
-                        </tr>
-                      ) : (
-                        [...dataSyncTableRowData]
-                          .sort((a, b) => a.apiName.localeCompare(b.apiName))
-                          .map((item, index) => (
-                            <tr key={item?.id || index}>
-                              <td
-                                className="clinic-name"
-                                style={{
-                                  whiteSpace: "nowrap",
-                                  background: "white",
-                                  position: "sticky",
-                                  left: "-4px",
-                                  zIndex: 2,
-                                  fontSize: "10px", // smaller font
-                                }}
-                              >
-                                {item?.apiName}
-                              </td>
-                              <td
-                                className="data-cell"
-                                style={{
-                                  fontSize: "11px",
-                                }}
-                              >
-                                {item?.description
-                                  ? item?.description.charAt(0).toUpperCase() +
-                                    item?.description.slice(1)
-                                  : ""}
-                              </td>
-                              <td
-                                className="data-cell"
-                                style={{
-                                  fontSize: "10px",
-                                }}
-                              >
-                                {item?.dayStartHour}
-                              </td>
-                              <td
-                                className="data-cell"
-                                style={{
-                                  fontSize: "10px",
-                                }}
-                              >
-                                {item?.dayEndHour}
-                              </td>
-                              <td
-                                className="data-cell"
-                                style={{
-                                  fontSize: "10px",
-                                }}
-                              >
-                                {item?.dayInterval}
-                              </td>
-                              <td
-                                className="data-cell"
-                                style={{
-                                  fontSize: "10px",
-                                }}
-                              >
-                                {item?.nightStartHour}
-                              </td>
-                              <td
-                                className="data-cell"
-                                style={{
-                                  fontSize: "10px",
-                                }}
-                              >
-                                {item?.nightEndHour}
-                              </td>
-                              <td
-                                className="data-cell"
-                                style={{
-                                  fontSize: "10px",
-                                }}
-                              >
-                                {item?.nightInterval}
-                              </td>
-                              <td
-                                className="data-cell"
-                                style={{
-                                  fontSize: "10px",
-                                }}
-                              >
-                                <span
-                                  className={
-                                    item?.isActive ? "Is_Active" : "In_Active"
-                                  }
-                                  style={{
-                                    fontSize: "10px",
-                                  }}
-                                >
-                                  {item?.isActive ? "Active" : "Inactive"}
-                                </span>
-                              </td>
-                            </tr>
-                          ))
-                      )}
-                    </tbody>
-                  </table>
+                  <Grid
+                    onGridReady={onGridReady}
+                    columnDefs={columnDefs}
+                    rowData={rowDataDataSyncTable}
+                    gridRef={gridRef}
+                    defaultColDef={defaultColDef}
+                    // isLoading={isLoadingProductionDataData}
+                    setRowData={setRowDataDataSyncTable}
+                    // gridOptions={gridOptions}
+                  />
                 )}
               </div>
             )}

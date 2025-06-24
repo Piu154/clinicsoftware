@@ -160,7 +160,7 @@ const BrokenAppmtModal = ({
     location.pathname,
     clinicReport,
   ]);
-  console.log("AppmtBroken", AppmtBroken);
+  // console.log("AppmtBroken", AppmtBroken);
   const openPatientOverView = (params) => {
     setPatientOverViewData(params?.data?.id);
     setPatientInputFields(params?.data?.id);
@@ -317,9 +317,6 @@ const BrokenAppmtModal = ({
     ? AppmtBroken.map((item) => item.id)
     : [];
 
-  console.log("patId", patId);
-
-  console.log("patId", patId);
   const tagname = tags?.[0];
   const handleAssignData = async () => {
     if (tags.length === 0) {

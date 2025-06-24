@@ -4,25 +4,25 @@ import React, {
   useState,
   useRef,
   useCallback,
-} from 'react';
-import FilterDashboard from '../dashboardHome/FilterDashboard';
-import Grid from '../../../components/common/ModalGrid';
-import { useDispatch, useSelector } from 'react-redux';
-import { AiOutlineAudit } from 'react-icons/ai';
-import { Button } from 'react-bootstrap';
-import { FaFileDownload } from 'react-icons/fa';
-import { Context } from '../../../components/common/AppCentralisedDataStore';
-import { fetchTccCollectionReportData } from '../../../redux/employeeprodvalueSlice/EmployeeProdValueSlice';
-import { Tooltip } from 'antd';
-import DetailedView from '../dashboardHome/DetailedView';
-import DetailedSaleseport from './DetailedSaleseport';
-import { fetchClinics } from '../../../redux/clinicsSlice/ClinicsSlice';
-import DetailedCollectionReport from './DetailedCollectionReport';
+} from "react";
+import FilterDashboard from "../dashboardHome/FilterDashboard";
+import Grid from "../../../components/common/ModalGrid";
+import { useDispatch, useSelector } from "react-redux";
+import { AiOutlineAudit } from "react-icons/ai";
+import { Button } from "react-bootstrap";
+import { FaFileDownload } from "react-icons/fa";
+import { Context } from "../../../components/common/AppCentralisedDataStore";
+import { fetchTccCollectionReportData } from "../../../redux/employeeprodvalueSlice/EmployeeProdValueSlice";
+import { Tooltip } from "antd";
+import DetailedView from "../dashboardHome/DetailedView";
+import DetailedSaleseport from "./DetailedSaleseport";
+import { fetchClinics } from "../../../redux/clinicsSlice/ClinicsSlice";
+import DetailedCollectionReport from "./DetailedCollectionReport";
 const EmployeeProdVal = () => {
   const gridRef = useRef();
   const dispatch = useDispatch();
   const { inputFields, setInputFields } = useContext(Context);
-  const [rowData, setRowData] = useState();
+  const [rowData, setRowData] = useState([]);
   const { tccCollectionReportsData, isTccReportDataLoading } = useSelector(
     (state) => state.EmployeeProdValueSlices
   );
@@ -46,26 +46,26 @@ const EmployeeProdVal = () => {
 
   const columnDefs = [
     {
-      headerName: 'TCC names',
-      field: 'providerName',
+      headerName: "TCC names",
+      field: "providerName",
       floatingFilter: true,
       width: 300,
       minWidth: 230,
       cellRenderer: function (params) {
-        return <p className='ag_grid_caps cursors  '>{params.value}</p>;
+        return <p className="ag_grid_caps cursors  ">{params.value}</p>;
       },
     },
     {
-      headerName: 'Clinic Name',
-      field: 'clinicName',
+      headerName: "Clinic Name",
+      field: "clinicName",
       minWidth: 400,
       cellRenderer: function (params) {
-        return <p className='ag_grid_caps cursors  '>{params.value}</p>;
+        return <p className="ag_grid_caps cursors  ">{params.value}</p>;
       },
     },
     {
-      headerName: 'Production Value',
-      field: 'totalAmt',
+      headerName: "Production Value",
+      field: "totalAmt",
       width: 200,
       minWidth: 150,
       filter: false,
@@ -73,12 +73,12 @@ const EmployeeProdVal = () => {
       cellRenderer: function (params) {
         return (
           <Tooltip
-            placement='top'
-            title={params?.data?.totalAmt > 0 ? 'View assigned plans' : ''}
+            placement="top"
+            title={params?.data?.totalAmt > 0 ? "View assigned plans" : ""}
           >
             <p
               className={`ag_grid_caps ${
-                params?.data?.totalAmt > 0 ? 'cursors head_td' : ''
+                params?.data?.totalAmt > 0 ? "cursors head_td" : ""
               }`}
               onClick={() => {
                 if (params?.data?.totalAmt > 0) {
@@ -86,9 +86,9 @@ const EmployeeProdVal = () => {
                 }
               }}
             >
-              {params.value.toLocaleString('en-US', {
-                style: 'currency',
-                currency: 'USD',
+              {params.value.toLocaleString("en-US", {
+                style: "currency",
+                currency: "USD",
               })}
             </p>
           </Tooltip>
@@ -97,8 +97,8 @@ const EmployeeProdVal = () => {
     },
 
     {
-      headerName: 'Collection Value',
-      field: 'totalcollections',
+      headerName: "Collection Value",
+      field: "totalcollections",
       filter: false,
       floatingFilter: true,
       width: 200,
@@ -106,16 +106,16 @@ const EmployeeProdVal = () => {
       cellRenderer: function (params) {
         return (
           <Tooltip
-            placement='top'
+            placement="top"
             title={
               params?.data?.totalcollections > 0
-                ? 'View collection details'
-                : ''
+                ? "View collection details"
+                : ""
             }
           >
             <p
               className={`ag_grid_caps ${
-                params?.data?.totalcollections > 0 ? 'cursors head_td' : ''
+                params?.data?.totalcollections > 0 ? "cursors head_td" : ""
               }`}
               onClick={() => {
                 if (params?.data?.totalcollections > 0) {
@@ -123,9 +123,9 @@ const EmployeeProdVal = () => {
                 }
               }}
             >
-              {params.value.toLocaleString('en-US', {
-                style: 'currency',
-                currency: 'USD',
+              {params.value.toLocaleString("en-US", {
+                style: "currency",
+                currency: "USD",
               })}
             </p>
           </Tooltip>
@@ -145,29 +145,69 @@ const EmployeeProdVal = () => {
     enableAutoSizeColumns: true,
     suppressSizeToFit: true,
   };
-  const onGridReady = (params) => {
+  const totalRow = (api, data) => {
+    let result = [{}];
+    const calcTotalCols = ["totalAmt", "totalcollections"];
+    calcTotalCols.forEach((column) => {
+      result[0][column] = 0;
+    });
+    // console.log('result', result);
+    result[0]["providerName"] = "TOTAL";
+    result[0]["clinicName"] = "";
+
+    calcTotalCols.forEach((column) => {
+      rowData.forEach((line) => {
+        result[0][column] += line[column] || 0;
+      });
+    });
+    api.setPinnedBottomRowData(result);
+  };
+  useEffect(() => {
     setRowData(tccCollectionReportsData);
+  }, [tccCollectionReportsData]);
+  useEffect(() => {
+    if (gridRef.current && Array.isArray(rowData) && rowData.length > 0) {
+      totalRow(gridRef.current.api, rowData);
+    }
+  }, [rowData]);
+
+  const onGridReady = (params) => {
+    totalRow(params?.api, rowData);
+    // setRowData(tccCollectionReportsData);
   };
 
   const onBtnExport = useCallback(() => {
     const params = {
-      fileName: 'ProductionLeaderbordReport.csv',
+      fileName: "ProductionLeaderbordReport.csv",
     };
     gridRef.current.api.exportDataAsCsv(params);
   }, []);
+  const gridOptions = {
+    groupTotalRow: "bottom",
+    getRowStyle: (params) => {
+      if (params.node.rowPinned) {
+        return {
+          fontWeight: 500,
+
+          background: "rgb(209 209 209)",
+          color: "black",
+        };
+      }
+    },
+  };
 
   return (
-    <div className='my-2'>
+    <div className="my-2">
       <FilterDashboard />
-      <div className='d-flex justify-content-between align-items-center mt-2'>
-        <span className='text-secondary url_show mb-0'></span>
+      <div className="d-flex justify-content-between align-items-center mt-2">
+        <span className="text-secondary url_show mb-0"></span>
         {rowData && rowData.length > 0 && (
           <Button
             onClick={onBtnExport}
-            className='d-flex exportBtn align-items-center'
+            className="d-flex exportBtn align-items-center"
           >
             Export
-            <FaFileDownload className='mx-1' />
+            <FaFileDownload className="mx-1" />
           </Button>
         )}
       </div>
@@ -179,6 +219,7 @@ const EmployeeProdVal = () => {
         defaultColDef={defaultColDef}
         isLoading={isTccReportDataLoading}
         setRowData={setRowData}
+        gridOptions={gridOptions}
       />
       <DetailedSaleseport
         setShowModal={setShowModal}

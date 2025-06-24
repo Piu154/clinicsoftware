@@ -71,23 +71,15 @@ const BigCards = () => {
 
   useEffect(() => {
     dispatch(fechRecall({ inputFields }));
-  }, [inputFields]);
-  useEffect(() => {
     dispatch(fetchRecallOverduePts({ inputFields }));
-  }, [inputFields]);
-
-  useEffect(() => {
     dispatch(fetchCurrentRecallPtsModalData({ inputFields }));
-  }, [inputFields]);
-  useEffect(() => {
     dispatch(fetchARData({ inputFields }));
-  }, [inputFields]);
-  useEffect(() => {
     dispatch(fetchNotOnRecallData({ inputFields }));
   }, [inputFields]);
+
   // console.log("accountsReceivablesData", accountsReceivablesData);
   const npSeenPercent = NPSeenList?.[0]?.npSeenPer || 0;
-  // console.log("recallData", recallData);
+  // console.log("NPSeenList?.[0]?.npSeenPer", NPSeenList?.[0]?.npSeenPer);
 
   const helpMsg = (e) => {
     setMsg(e);

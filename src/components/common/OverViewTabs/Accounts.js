@@ -60,7 +60,7 @@ const Accounts = () => {
         (item) => item?.source === getServiceStatusByFilter(activeServiceFilter)
       );
 
-  // const serviceType = filterServiceHistory?.someConditionValue;
+  // console.log("filteredAppointments", filteredAppointments);
 
   return (
     <>
@@ -271,15 +271,15 @@ const Accounts = () => {
                         lg={6}
                         md={6}
                         sm={6}
-                        className={`d-flex align-items-center gap-2 fw-semibold ${
+                        className={`d-flex align-items-center gap-2  ${
                           items?.status === "Broken"
-                            ? "text-danger"
-                            : "text_color"
+                            ? "text-danger fw-semibold"
+                            : items?.status === "Scheduled"
+                            ? " fw-bold text-dark text-dark"
+                            : "text_color fw-semibold"
                         }`}
                       >
                         {moment(items?.procDate).format("MM/DD/YYYY h:mm A")}
-
-                        {items?.status === "Broken" && <span>Broken</span>}
                       </Col>
 
                       {/* Right side: Fee */}
@@ -287,12 +287,11 @@ const Accounts = () => {
                         lg={6}
                         md={6}
                         sm={6}
-                        className={`z fw-semibold d-flex justify-content-end ${
-                          items?.status === "Broken"
-                            ? "text-danger"
-                            : "text_color"
-                        }
-                        `}
+                        className={`z d-flex justify-content-end ${
+                          items?.status === "Scheduled"
+                            ? "fw-bold text-dark"
+                            : "fw-semibold text_color"
+                        }`}
                       >
                         ${items?.totalProcedurefee ?? "0.00"}
                       </Col>
@@ -307,7 +306,9 @@ const Accounts = () => {
                           className="text_color"
                           style={{ wordWrap: "break-word" }}
                         >
-                          {items?.procedureCode}
+                          {[...new Set(items?.procedureCode?.split(","))].join(
+                            ",  "
+                          )}
                         </h6>
                       </Col>
 
