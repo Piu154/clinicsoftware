@@ -444,7 +444,7 @@ const DataSync = () => {
       width: 170,
       minWidth: 170,
       cellRenderer: function (params) {
-        return <p className="ag_grid_caps cursors head_td ">{params.value}</p>;
+        return <p className="ag_grid_caps cursors  ">{params.value}</p>;
       },
     },
     {
@@ -453,7 +453,7 @@ const DataSync = () => {
       width: 210,
       minWidth: 210,
       cellRenderer: function (params) {
-        return <p className="ag_grid_caps cursors head_td ">{params.value}</p>;
+        return <p className="ag_grid_caps cursors  ">{params.value}</p>;
       },
     },
     {
@@ -463,7 +463,7 @@ const DataSync = () => {
       width: 75,
       minWidth: 75,
       cellRenderer: function (params) {
-        return <p className="ag_grid_caps cursors head_td ">{params.value}</p>;
+        return <p className="ag_grid_caps cursors  ">{params.value}</p>;
       },
     },
     {
@@ -473,7 +473,7 @@ const DataSync = () => {
       width: 75,
       minWidth: 75,
       cellRenderer: function (params) {
-        return <p className="ag_grid_caps cursors head_td ">{params.value}</p>;
+        return <p className="ag_grid_caps cursors  ">{params.value}</p>;
       },
     },
     {
@@ -483,7 +483,7 @@ const DataSync = () => {
       width: 75,
       minWidth: 75,
       cellRenderer: function (params) {
-        return <p className="ag_grid_caps cursors head_td ">{params.value}</p>;
+        return <p className="ag_grid_caps cursors  ">{params.value}</p>;
       },
     },
     {
@@ -493,7 +493,7 @@ const DataSync = () => {
       width: 135,
       minWidth: 135,
       cellRenderer: function (params) {
-        return <p className="ag_grid_caps cursors head_td ">{params.value}</p>;
+        return <p className="ag_grid_caps cursors  ">{params.value}</p>;
       },
     },
     {
@@ -503,7 +503,7 @@ const DataSync = () => {
       width: 130,
       minWidth: 130,
       cellRenderer: function (params) {
-        return <p className="ag_grid_caps cursors head_td ">{params.value}</p>;
+        return <p className="ag_grid_caps cursors  ">{params.value}</p>;
       },
     },
     {
@@ -513,7 +513,7 @@ const DataSync = () => {
       width: 150,
       minWidth: 150,
       cellRenderer: function (params) {
-        return <p className="ag_grid_caps cursors head_td ">{params.value}</p>;
+        return <p className="ag_grid_caps cursors  ">{params.value}</p>;
       },
     },
     {

@@ -14,51 +14,85 @@ const Accounts = () => {
   );
   // console.log("practiceIQTxPatientServices", practiceIQTxPatientServices);
   const [activeFilter, setActiveFilter] = useState("");
-  const [activeServiceFilter, setActiveServiceFilter] = useState("");
+  // const [activeServiceFilter, setActiveServiceFilter] = useState("");
   const [showHelpModal, setShowHelpModal] = useState(false);
   const [showHelpModalAppt, setShowHelpModalAppt] = useState(false);
+  const [excludedFilters, setExcludedFilters] = useState(new Set());
+  const [excludeAppointment, setExcludeAppointment] = useState(new Set());
   const handleFilter = (filter) => {
-    setActiveFilter(filter === activeFilter ? "" : filter);
+    setExcludeAppointment((prev) => {
+      const newSet = new Set(prev);
+      if (newSet.has(filter)) {
+        newSet.delete(filter);
+      } else {
+        newSet.add(filter);
+      }
+      return newSet;
+    });
   };
-  const handleServiceFilter = (filter) => {
-    setActiveServiceFilter(filter === activeServiceFilter ? "" : filter);
-  };
-  const getStatusByFilter = (filter) => {
-    switch (filter) {
-      case "COMPLETED":
-        return "Complete";
-      case "OPEN":
-        return "Scheduled";
-      case "CANCELLED":
-        return "Broken";
-      default:
-        return null;
-    }
+  const handleServiceFilter = (filterKey) => {
+    setExcludedFilters((prev) => {
+      const newSet = new Set(prev);
+      if (newSet.has(filterKey)) {
+        newSet.delete(filterKey); // un-exclude
+      } else {
+        newSet.add(filterKey); // exclude
+      }
+      return newSet;
+    });
   };
 
-  const getServiceStatusByFilter = (filter) => {
-    switch (filter) {
-      case "SERVICES":
-        return "Services";
-      case "$$":
-        return "Collection";
-      case "Adjs":
-        return "Adj";
-      default:
-        return null;
-    }
-  };
-  const filteredAppointments = !activeFilter
-    ? practiceIQTxPatientServices?.appointmentsHistory || []
-    : practiceIQTxPatientServices?.appointmentsHistory?.filter(
-        (item) => item?.status === getStatusByFilter(activeFilter)
-      ) || [];
+  // const getStatusByFilter = (filter) => {
+  //   switch (filter) {
+  //     case "COMPLETED":
+  //       return "Complete";
+  //     case "OPEN":
+  //       return "Scheduled";
+  //     case "CANCELLED":
+  //       return "Broken";
+  //     default:
+  //       return null;
+  //   }
+  // };
 
-  const filterServiceHistory = !activeServiceFilter
-    ? practiceIQTxPatientServices?.serviceHistory || []
-    : practiceIQTxPatientServices?.serviceHistory?.filter(
-        (item) => item?.source === getServiceStatusByFilter(activeServiceFilter)
-      );
+  // const getServiceStatusByFilter = (filter) => {
+  //   switch (filter) {
+  //     case "SERVICES":
+  //       return "Services";
+  //     case "$$":
+  //       return "Collection";
+  //     case "Adjs":
+  //       return "Adj";
+  //     default:
+  //       return null;
+  //   }
+  // };
+  const filteredAppointments =
+    practiceIQTxPatientServices?.appointmentsHistory?.filter(
+      (item) =>
+        !excludeAppointment.has(
+          Object.entries({
+            COMPLETED: "Complete",
+            OPEN: "Scheduled",
+            CANCELLED: "Broken",
+          }).find(([key, value]) => value === item?.status)?.[0]
+        )
+    ) || [];
+  console.log(
+    "practiceIQTxPatientServices?.appointmentsHistory",
+    practiceIQTxPatientServices?.appointmentsHistory
+  );
+  const filterServiceHistory =
+    practiceIQTxPatientServices?.serviceHistory?.filter(
+      (item) =>
+        !excludedFilters.has(
+          Object.entries({
+            SERVICES: "Services",
+            $$: "Collection",
+            Adjs: "Adj",
+          }).find(([key, value]) => value === item?.source)?.[0]
+        )
+    ) || [];
 
   // console.log("filteredAppointments", filteredAppointments);
 
@@ -73,42 +107,43 @@ const Accounts = () => {
               <div>
                 <h4>Service History</h4>
               </div>
-              <div className="d-flex align-items-center gap-2 mb-3">
+              <div className="d-flex align-items-center gap-1 mb-3">
                 <span
                   className="fw-semibold text-muted"
-                  style={{ fontSize: "17px" }}
+                  style={{ fontSize: "15px" }}
                 >
                   Filters:
                 </span>
                 <Button
                   variant={
-                    activeServiceFilter === "SERVICES" ? "secondary" : "primary"
+                    excludedFilters.has("SERVICES") ? "secondary" : "primary"
                   }
                   size="sm"
                   onClick={() => handleServiceFilter("SERVICES")}
+                  style={{ padding: "2px", fontSize: "10px" }}
                 >
                   Services
                 </Button>
+
                 <Button
-                  variant={
-                    activeServiceFilter === "$$" ? "secondary" : "success"
-                  }
+                  variant={excludedFilters.has("$$") ? "secondary" : "success"}
                   size="sm"
                   onClick={() => handleServiceFilter("$$")}
+                  style={{ padding: "2px", fontSize: "10px" }}
                 >
                   $$
                 </Button>
+
                 <Button
                   variant={
-                    activeServiceFilter === "Adjs" ? "secondary" : undefined
+                    excludedFilters.has("Adjs") ? "secondary" : undefined
                   }
                   size="sm"
                   onClick={() => handleServiceFilter("Adjs")}
                   className={
-                    activeServiceFilter === "Adjs"
-                      ? ""
-                      : "btn-custom-light-pink"
+                    excludedFilters.has("Adjs") ? "" : "btn-custom-light-pink"
                   }
+                  style={{ padding: "2px", fontSize: "10px" }}
                 >
                   Adjs
                 </Button>
@@ -200,38 +235,51 @@ const Accounts = () => {
               </div>
 
               {/* Filter Pills */}
-              <div className="d-flex align-items-center gap-2 mb-3">
+              <div className="d-flex align-items-center gap-1 mb-3">
                 <span
                   className="fw-semibold text-muted"
-                  style={{ fontSize: "17px" }}
+                  style={{ fontSize: "15px" }}
                 >
                   Filters:
                 </span>
                 <Button
                   variant={
-                    activeFilter === "COMPLETED" ? "secondary" : "primary"
+                    excludeAppointment.has("COMPLETED")
+                      ? "secondary"
+                      : "primary"
                   }
                   size="sm"
                   onClick={() => handleFilter("COMPLETED")}
+                  style={{ padding: "2px", fontSize: "10px" }}
                 >
                   Completed
                 </Button>
+
                 <Button
-                  variant={activeFilter === "OPEN" ? "secondary" : "success"}
+                  variant={
+                    excludeAppointment.has("OPEN") ? "secondary" : "success"
+                  }
                   size="sm"
                   onClick={() => handleFilter("OPEN")}
+                  style={{ padding: "2px", fontSize: "10px" }}
                 >
                   Open
                 </Button>
+
                 <Button
                   variant={
-                    activeFilter === "CANCELLED" ? "secondary" : undefined
+                    excludeAppointment.has("CANCELLED")
+                      ? "secondary"
+                      : undefined
                   }
                   size="sm"
                   onClick={() => handleFilter("CANCELLED")}
                   className={
-                    activeFilter === "CANCELLED" ? "" : "btn-custom-light-pink"
+                    excludeAppointment.has("CANCELLED")
+                      ? ""
+                      : "btn-custom-light-pink"
                   }
+                  style={{ padding: "2px", fontSize: "10px" }}
                 >
                   Cancelled
                 </Button>
