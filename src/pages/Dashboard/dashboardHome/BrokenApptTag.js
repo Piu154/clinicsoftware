@@ -19,7 +19,7 @@ const BrokenApptTag = ({
   const assignedTags = practiceIQTxPatientOverview?.tags || [];
 
   const [form] = Form.useForm();
-  console.log("selectedTags", selectedTags);
+  // console.log("selectedTags", selectedTags);
   useEffect(() => {
     form.setFieldsValue({ tags: selectedTags });
   }, [selectedTags, form]);

@@ -171,9 +171,15 @@ const BrokenAppmtModal = ({
 
   const [columnDefs] = useState([
     {
+      headerName: "",
+      checkboxSelection: true,
+      headerCheckboxSelection: true,
+    },
+    {
       headerName: "Patient",
       field: "patient",
       floatingFilter: true,
+
       width: 220,
       minWidth: 250,
       cellRenderer: function (params) {
@@ -312,16 +318,25 @@ const BrokenAppmtModal = ({
       id: 0,
       name: "",
     });
+    setTags([]);
+    setIsLoading(false);
   };
-  const patId = Array.isArray(AppmtBroken)
-    ? AppmtBroken.map((item) => item.id)
-    : [];
+  const selectedRows = gridRef.current?.api?.getSelectedRows?.() || [];
+  // console.log("selectedRows", selectedRows);
+  const patId = selectedRows.map((row) => row.id);
 
   const tagname = tags?.[0];
   const handleAssignData = async () => {
     if (tags.length === 0) {
       return;
     }
+    if (patId.length === 0) {
+      toast.error("Please select at least one patient.", {
+        position: "top-right",
+      });
+      return;
+    }
+
     setIsLoading(true);
     try {
       const response = await axiosInstance.post(
@@ -442,6 +457,8 @@ const BrokenAppmtModal = ({
             gridRef={gridRef}
             defaultColDef={defaultColDef}
             isLoading={isLoadingAppmtBroken}
+            rowSelection="multiple"
+            ref={gridRef}
           />
         </Modal.Body>
       </Modal>

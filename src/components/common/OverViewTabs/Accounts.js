@@ -78,10 +78,7 @@ const Accounts = () => {
           }).find(([key, value]) => value === item?.status)?.[0]
         )
     ) || [];
-  console.log(
-    "practiceIQTxPatientServices?.appointmentsHistory",
-    practiceIQTxPatientServices?.appointmentsHistory
-  );
+
   const filterServiceHistory =
     practiceIQTxPatientServices?.serviceHistory?.filter(
       (item) =>
