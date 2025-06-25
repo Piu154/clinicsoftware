@@ -174,7 +174,13 @@ const BrokenAppmtModal = ({
       headerName: "",
       checkboxSelection: true,
       headerCheckboxSelection: true,
+      filter: false,
+      sortable: false,
+      floatingFilter: false,
+      resizable: false,
+      suppressMenu: true,
     },
+
     {
       headerName: "Patient",
       field: "patient",

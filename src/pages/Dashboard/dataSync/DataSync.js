@@ -444,7 +444,9 @@ const DataSync = () => {
       width: 170,
       minWidth: 170,
       cellRenderer: function (params) {
-        return <p className="ag_grid_caps cursors  ">{params.value}</p>;
+        return (
+          <p className="ag_grid_caps cursors  head_td_acc">{params.value}</p>
+        );
       },
     },
     {

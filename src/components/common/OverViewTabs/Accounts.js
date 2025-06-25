@@ -107,9 +107,9 @@ const Accounts = () => {
               <div className="d-flex align-items-center gap-1 mb-3">
                 <span
                   className="fw-semibold text-muted"
-                  style={{ fontSize: "15px" }}
+                  style={{ fontSize: "14px" }}
                 >
-                  Filters:
+                  Filters :
                 </span>
                 <Button
                   variant={
@@ -117,7 +117,11 @@ const Accounts = () => {
                   }
                   size="sm"
                   onClick={() => handleServiceFilter("SERVICES")}
-                  style={{ padding: "2px", fontSize: "10px" }}
+                  style={{
+                    padding: "3px",
+                    fontSize: "11px",
+                    fontWeight: "bold",
+                  }}
                 >
                   Services
                 </Button>
@@ -126,7 +130,11 @@ const Accounts = () => {
                   variant={excludedFilters.has("$$") ? "secondary" : "success"}
                   size="sm"
                   onClick={() => handleServiceFilter("$$")}
-                  style={{ padding: "2px", fontSize: "10px" }}
+                  style={{
+                    padding: "3px",
+                    fontSize: "11px",
+                    fontWeight: "bold",
+                  }}
                 >
                   $$
                 </Button>
@@ -140,13 +148,17 @@ const Accounts = () => {
                   className={
                     excludedFilters.has("Adjs") ? "" : "btn-custom-light-pink"
                   }
-                  style={{ padding: "2px", fontSize: "10px" }}
+                  style={{
+                    padding: "3px",
+                    fontSize: "11px",
+                    fontWeight: "bold",
+                  }}
                 >
                   Adjs
                 </Button>
 
                 <MdHelp
-                  size={24}
+                  size={22}
                   style={{
                     cursor: "pointer",
                     marginLeft: "auto",
@@ -235,9 +247,9 @@ const Accounts = () => {
               <div className="d-flex align-items-center gap-1 mb-3">
                 <span
                   className="fw-semibold text-muted"
-                  style={{ fontSize: "15px" }}
+                  style={{ fontSize: "14px" }}
                 >
-                  Filters:
+                  Filters :
                 </span>
                 <Button
                   variant={
@@ -247,7 +259,11 @@ const Accounts = () => {
                   }
                   size="sm"
                   onClick={() => handleFilter("COMPLETED")}
-                  style={{ padding: "2px", fontSize: "10px" }}
+                  style={{
+                    padding: "3px",
+                    fontSize: "11px",
+                    fontWeight: "bold",
+                  }}
                 >
                   Completed
                 </Button>
@@ -258,7 +274,11 @@ const Accounts = () => {
                   }
                   size="sm"
                   onClick={() => handleFilter("OPEN")}
-                  style={{ padding: "2px", fontSize: "10px" }}
+                  style={{
+                    padding: "3px",
+                    fontSize: "11px",
+                    fontWeight: "bold",
+                  }}
                 >
                   Open
                 </Button>
@@ -276,13 +296,17 @@ const Accounts = () => {
                       ? ""
                       : "btn-custom-light-pink"
                   }
-                  style={{ padding: "2px", fontSize: "10px" }}
+                  style={{
+                    padding: "3px",
+                    fontSize: "11px",
+                    fontWeight: "bold",
+                  }}
                 >
                   Cancelled
                 </Button>
 
                 <MdHelp
-                  size={24}
+                  size={22}
                   style={{
                     cursor: "pointer",
                     marginLeft: "auto",
