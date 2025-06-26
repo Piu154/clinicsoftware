@@ -107,7 +107,7 @@ const Communications = ({ patientOverViewData, clinicId }) => {
         setTags([]);
         dispatch(
           fetchAddTag({
-            clinicId: 0,
+            clinicId: clinicId,
             Inactive: true,
           })
         ).then((result) => {
@@ -160,7 +160,7 @@ const Communications = ({ patientOverViewData, clinicId }) => {
   useEffect(() => {
     dispatch(
       fetchAddTag({
-        clinicId: 0,
+        clinicId: clinicId,
         Inactive: true,
       })
     ).then((result) => {
