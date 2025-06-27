@@ -1,14 +1,14 @@
-import React, { useContext, useEffect, useRef, useState } from 'react';
-import { Button, Modal } from 'react-bootstrap';
-import Grid from '../common/ModalGrid';
-import { useDispatch, useSelector } from 'react-redux';
-import { Context } from '../common/AppCentralisedDataStore';
-import moment from 'moment';
-import { fetchPracticeIQCollection } from '../../redux/PracticeIQSlice/PracticeIQGridSlice';
-import { useCallback } from 'react';
-import { FaFileDownload } from 'react-icons/fa';
-import { useLocation } from 'react-router-dom';
-import SearchPatientOverview from '../PatientOverviews/SearchPatientOverview';
+import React, { useContext, useEffect, useRef, useState } from "react";
+import { Button, Modal } from "react-bootstrap";
+import Grid from "../common/ModalGrid";
+import { useDispatch, useSelector } from "react-redux";
+import { Context } from "../common/AppCentralisedDataStore";
+import moment from "moment";
+import { fetchPracticeIQCollection } from "../../redux/PracticeIQSlice/PracticeIQGridSlice";
+import { useCallback } from "react";
+import { FaFileDownload } from "react-icons/fa";
+import { useLocation } from "react-router-dom";
+import SearchPatientOverview from "../PatientOverviews/SearchPatientOverview";
 
 const CollectionModal = ({
   showCollectionModal,
@@ -19,7 +19,7 @@ const CollectionModal = ({
   const dispatch = useDispatch();
   const gridRef = useRef();
   const [rowData, setRowData] = useState([]);
-  const [activeTab, setActiveTab] = useState('Tab1');
+  const [activeTab, setActiveTab] = useState("Tab1");
   const {
     startDate,
     endDate,
@@ -34,10 +34,11 @@ const CollectionModal = ({
   );
   const [searchPatientOverviewModal, setSearchPatientOverviewModal] =
     useState(false);
+  // console.log("clinicName", clinicName);
   useEffect(() => {
     if (showCollectionModal) {
       const payload =
-        location.pathname === '/dashboard/Admin-Report'
+        location.pathname === "/dashboard/admin-report"
           ? { startDate, endDate, inputFields: clinicName?.id }
           : { startDate, endDate, inputFields: inputFields };
       dispatch(fetchPracticeIQCollection(payload));
@@ -59,13 +60,13 @@ const CollectionModal = ({
   const showModalPlan = (params) => {
     setSearchPatientOverviewModal(true);
     setPatientInputFields(params);
-    setActiveTab('Tab5');
+    setActiveTab("Tab5");
   };
 
   const columnDefs = [
     {
-      headerName: 'Patient',
-      field: 'patientName',
+      headerName: "Patient",
+      field: "patientName",
       floatingFilter: true,
       width: 500,
       minWidth: 500,
@@ -73,7 +74,7 @@ const CollectionModal = ({
         // console.log('params-------->', params);
         return (
           <p
-            className='ag_grid_caps cursors head_td '
+            className="ag_grid_caps cursors head_td "
             onClick={() => showModalPlan(params?.data?.patientId)}
           >
             {params.value}
@@ -82,27 +83,27 @@ const CollectionModal = ({
       },
     },
     {
-      headerName: 'Date',
-      field: 'date',
+      headerName: "Date",
+      field: "date",
       width: 100,
       minWidth: 150,
       cellRenderer: function (params) {
         return (
-          <p className='  '>{moment(params.value).format('MM-DD-YYYY')}</p>
+          <p className="  ">{moment(params.value).format("MM-DD-YYYY")}</p>
         );
       },
     },
     {
-      headerName: 'Total Amount',
-      field: 'amount',
+      headerName: "Total Amount",
+      field: "amount",
       width: 100,
       minWidth: 150,
       cellRenderer: function (params) {
         return (
-          <p className=' amtAlign '>
-            {params.value?.toLocaleString('en-US', {
-              style: 'currency',
-              currency: 'USD',
+          <p className=" amtAlign ">
+            {params.value?.toLocaleString("en-US", {
+              style: "currency",
+              currency: "USD",
             })}
           </p>
         );
@@ -128,14 +129,14 @@ const CollectionModal = ({
     setShowCollectionModal(false);
     setClinicReport({
       id: 0,
-      name: '',
+      name: "",
     });
   };
 
   const onBtnExport = useCallback(() => {
     const params = {
       fileName: `${
-        location.pathname === '/dashboard/Admin-Report'
+        location.pathname === "/dashboard/Admin-Report"
           ? clinicReport.name
           : inputFieldsValue
       } Collections.csv`, // Set your custom file name here
@@ -146,29 +147,29 @@ const CollectionModal = ({
   return (
     <>
       <Modal
-        size='xl'
+        size="xl"
         show={showCollectionModal}
         onHide={handleClose}
-        className=''
-        aria-labelledby='contained-modal-title-vcenter'
+        className=""
+        aria-labelledby="contained-modal-title-vcenter"
       >
         <Modal.Header closeButton>
           <Modal.Title>
             Collections : {clinicName?.clinicName}
-            {location.pathname === '/dashboard/Admin-Report'
+            {location.pathname === "/dashboard/Admin-Report"
               ? `: ${clinicReport.name}`
-              : ''}
+              : ""}
           </Modal.Title>
         </Modal.Header>
-        <Modal.Body className='mb-1 pt-0'>
-          <div className='d-flex justify-content-end mt-2'>
+        <Modal.Body className="mb-1 pt-0">
+          <div className="d-flex justify-content-end mt-2">
             {rowData && rowData.length > 0 && (
               <Button
                 onClick={onBtnExport}
-                className='d-flex exportBtn align-items-center '
+                className="d-flex exportBtn align-items-center "
               >
                 Export
-                <FaFileDownload className='mx-1' />
+                <FaFileDownload className="mx-1" />
               </Button>
             )}
           </div>

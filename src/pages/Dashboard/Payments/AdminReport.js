@@ -92,14 +92,17 @@ const AdminReport = () => {
         </span>
       ),
       cellRenderer: function (params) {
+        const isPinnedRow = params.node.rowPinned;
+
         return (
           <p
-            className="ag_grid_caps head_td cursors"
+            className={`ag_grid_caps head_td ${!isPinnedRow ? "cursors" : ""}`}
             onClick={() => {
-              // console.log('params', params)
-              handleClinicSelected(params.data);
-              setClinicName(params.data);
-              setApptAddedShow(true);
+              if (!isPinnedRow) {
+                handleClinicSelected(params.data);
+                setClinicName(params.data);
+                setApptAddedShow(true);
+              }
             }}
           >
             {params.value}
@@ -133,13 +136,16 @@ const AdminReport = () => {
         </span>
       ),
       cellRenderer: function (params) {
+        const isPinnedRow = params.node.rowPinned;
         return (
           <p
-            className="ag_grid_caps head_td cursors"
+            className={`ag_grid_caps head_td ${!isPinnedRow ? "cursors" : ""}`}
             onClick={() => {
-              handleClinicSelected(params.data);
-              setNewPatientsAddedShow(true);
-              setClinicName(params.data);
+              if (!isPinnedRow) {
+                handleClinicSelected(params.data);
+                setNewPatientsAddedShow(true);
+                setClinicName(params.data);
+              }
             }}
           >
             {params.value}
@@ -173,13 +179,17 @@ const AdminReport = () => {
         </span>
       ),
       cellRenderer: function (params) {
+        const isPinnedRow = params.node.rowPinned;
+
         return (
           <p
-            className="ag_grid_caps head_td cursors"
+            className={`ag_grid_caps head_td ${!isPinnedRow ? "cursors" : ""}`}
             onClick={() => {
-              handleClinicSelected(params.data);
-              setBrokenAppmtShow(true);
-              setClinicName(params.data);
+              if (!isPinnedRow) {
+                handleClinicSelected(params.data);
+                setBrokenAppmtShow(true);
+                setClinicName(params.data);
+              }
             }}
           >
             {params.value}
@@ -245,13 +255,16 @@ const AdminReport = () => {
         </span>
       ),
       cellRenderer: function (params) {
+        const isPinnedRow = params.node.rowPinned;
         return (
           <p
-            className="ag_grid_caps head_td cursors"
+            className={`ag_grid_caps head_td ${!isPinnedRow ? "cursors" : ""}`}
             onClick={() => {
-              handleClinicSelected(params.data);
-              setShowCollectionModal(true);
-              setClinicName(params.data);
+              if (!isPinnedRow) {
+                handleClinicSelected(params.data);
+                setShowCollectionModal(true);
+                setClinicName(params.data);
+              }
             }}
           >
             {params?.value?.toLocaleString("en-US", {

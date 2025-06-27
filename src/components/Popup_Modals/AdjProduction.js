@@ -8,6 +8,7 @@ import { Context } from "../common/AppCentralisedDataStore";
 import moment from "moment";
 import { fetchPracticeAdjProduction } from "../../redux/PracticeIQSlice/PracticeIQGridSlice";
 import { FaFileDownload } from "react-icons/fa";
+import SelectedPatientOverview from "../PatientOverviews/SelectedPatientOverview";
 
 const AdjProductionModal = ({
   showAdjProductionModal,
@@ -16,12 +17,25 @@ const AdjProductionModal = ({
   const dispatch = useDispatch();
   const gridRef = useRef();
   const [rowData, setRowData] = useState([]);
-  const { startDate, endDate, inputFields, inputFieldsValue } =
-    useContext(Context);
+  const [patientOverViewData, setPatientOverViewData] = useState([]);
+  const [patientOverViewModal, setPatientOverViewModal] = useState(false);
+  const {
+    startDate,
+    endDate,
+    inputFields,
+    inputFieldsValue,
+    setPatientInputFields,
+  } = useContext(Context);
   const { PracticeAdjProduction, isLoadingPracticeAdjProduction } = useSelector(
     (state) => state.TxAccpGridList
   );
+  const openPatientOverView = (params) => {
+    // console.log("params?.data?", params?.data);
+    setPatientOverViewData(params?.data?.id);
 
+    setPatientInputFields(params?.data?.id);
+    setPatientOverViewModal(true);
+  };
   useEffect(() => {
     // eslint-disable-next-line no-lone-blocks
     {
@@ -42,7 +56,14 @@ const AdjProductionModal = ({
       width: 270,
       minWidth: 300,
       cellRenderer: function (params) {
-        return <p className="ag_grid_caps cursors head_td ">{params.value}</p>;
+        return (
+          <p
+            className="ag_grid_caps cursors head_td "
+            onClick={() => openPatientOverView(params)}
+          >
+            {params.value}
+          </p>
+        );
       },
     },
     {
@@ -143,6 +164,10 @@ const AdjProductionModal = ({
             <Button
               onClick={onBtnExport}
               className="d-flex exportBtn align-items-center "
+              style={{
+                marginRight: "19px",
+                marginTop: "12px",
+              }}
             >
               Export
               <FaFileDownload className="mx-1" />
@@ -160,6 +185,11 @@ const AdjProductionModal = ({
           />
         </Modal.Body>
       </Modal>
+      <SelectedPatientOverview
+        patientOverViewModal={patientOverViewModal}
+        setPatientOverViewModal={setPatientOverViewModal}
+        patientOverViewData={patientOverViewData}
+      />
     </>
   );
 };

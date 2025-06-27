@@ -71,22 +71,23 @@ const EmployeeProdVal = () => {
       filter: false,
       floatingFilter: true,
       cellRenderer: function (params) {
+        const isPinnedRow = params?.node?.rowPinned;
+        const isClickable = !isPinnedRow && params?.data?.totalAmt > 0;
+
         return (
           <Tooltip
             placement="top"
-            title={params?.data?.totalAmt > 0 ? "View assigned plans" : ""}
+            title={isClickable ? "View assigned plans" : ""}
           >
             <p
-              className={`ag_grid_caps ${
-                params?.data?.totalAmt > 0 ? "cursors head_td" : ""
-              }`}
+              className={`ag_grid_caps ${isClickable ? "cursors head_td" : ""}`}
               onClick={() => {
-                if (params?.data?.totalAmt > 0) {
+                if (isClickable) {
                   handleModalShow(params);
                 }
               }}
             >
-              {params.value.toLocaleString("en-US", {
+              {params.value?.toLocaleString("en-US", {
                 style: "currency",
                 currency: "USD",
               })}
@@ -104,26 +105,23 @@ const EmployeeProdVal = () => {
       width: 200,
       minWidth: 170,
       cellRenderer: function (params) {
+        const isPinnedRow = params?.node?.rowPinned;
+        const isClickable = !isPinnedRow && params?.data?.totalcollections > 0;
+
         return (
           <Tooltip
             placement="top"
-            title={
-              params?.data?.totalcollections > 0
-                ? "View collection details"
-                : ""
-            }
+            title={isClickable ? "View collection details" : ""}
           >
             <p
-              className={`ag_grid_caps ${
-                params?.data?.totalcollections > 0 ? "cursors head_td" : ""
-              }`}
+              className={`ag_grid_caps ${isClickable ? "cursors head_td" : ""}`}
               onClick={() => {
-                if (params?.data?.totalcollections > 0) {
+                if (isClickable) {
                   handleCollectrionReport(params);
                 }
               }}
             >
-              {params.value.toLocaleString("en-US", {
+              {params.value?.toLocaleString("en-US", {
                 style: "currency",
                 currency: "USD",
               })}
