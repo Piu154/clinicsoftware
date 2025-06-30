@@ -9,7 +9,7 @@ const initialState = {
 };
 // console.log('PatientOverviewCommunication', initialState.PatientOverviewCommunication)
 
-
+//https://api.dentalbookingonline.com/api/Patient/get-patientcommunication/{Patnum}?isopd=true&clinicid=66
 
 export const fetchPracticePatientOverviewCommunication = createAsyncThunk(
    "PatientOverviewCommunicationList/PatientOverviewCommunication",
@@ -17,7 +17,7 @@ export const fetchPracticePatientOverviewCommunication = createAsyncThunk(
       // console.log('params', params)
       try {
          const { data } = await axiosInstance.get(
-            `/api/Patient/get-patientcommunication/${params}`
+            `/api/Patient/get-patientcommunication/${params}?isopd=${isopd}&clinicid=${params.clinicid}`
          );
          return data;
       } catch (error) {

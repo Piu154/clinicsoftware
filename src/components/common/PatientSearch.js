@@ -145,6 +145,7 @@ const PatientSearch = () => {
         searchPatientOverviewModal={searchPatientOverviewModal}
         setSearchPatientOverviewModal={setSearchPatientOverviewModal}
         setOptionsPatients={setOptionsPatients}
+        isOpd={false}
       />
     </div>
   );

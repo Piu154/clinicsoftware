@@ -176,6 +176,7 @@ const ScheduledModal = ({ schedeuledModal, setIsScheduledModal }) => {
         patientOverViewModal={patientOverViewModal}
         setPatientOverViewModal={setPatientOverViewModal}
         patientOverViewData={patientOverViewData}
+        isOpd={false}
       />
     </>
   );

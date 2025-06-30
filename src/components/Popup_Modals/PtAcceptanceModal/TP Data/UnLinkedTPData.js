@@ -718,6 +718,7 @@ const UnLinkedTPData = ({ tab }) => {
         patientOverViewModal={patientOverViewModal}
         setPatientOverViewModal={setPatientOverViewModal}
         patientOverViewData={patientOverViewData}
+        isOpd={false}
       />
     </div>
   );

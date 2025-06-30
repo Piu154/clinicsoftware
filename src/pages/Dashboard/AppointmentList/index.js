@@ -432,6 +432,7 @@ const Appointment = () => {
         patientOverViewModal={patientOverViewModal}
         setPatientOverViewModal={setPatientOverViewModal}
         patientOverViewData={patientOverViewData}
+        isOpd={false}
       />
     </>
   );

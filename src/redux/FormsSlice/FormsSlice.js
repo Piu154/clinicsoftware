@@ -8,13 +8,13 @@ const initialState = {
    statusFormsHistory: "",
 };
 
-
+//https://api.dentalbookingonline.com/api/Patient/get-documents/{Patnum}?isopd=true&clinicid=66
 export const fetchFormsHistory = createAsyncThunk(
    "FormsHistoryList/FormsHistory",
    async (params, { rejectWithValue }) => {
       try {
          const { data } = await axiosInstance.get(
-            `/api/Patient/get-documents/${params}`
+            `/api/Patient/get-documents/${params}&isopd=${isopd}clinicid=${params.clinicid}`
          );
          return data;
       } catch (error) {

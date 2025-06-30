@@ -624,6 +624,7 @@ const Insurance = () => {
         searchPatientOverviewModal={searchPatientOverviewModal}
         setSearchPatientOverviewModal={setSearchPatientOverviewModal}
         activeTab={activeTab}
+        isOpd={false}
         setActiveTab={setActiveTab}
       />
       <PatientEliModal

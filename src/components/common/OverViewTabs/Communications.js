@@ -19,7 +19,7 @@ import TagFilter from "./TagFilter";
 import { fetchPracticePatientOverview } from "../../../redux/PracticeIQSlice/PracticeIQSlice";
 import { Context } from "../AppCentralisedDataStore";
 
-const Communications = ({ patientOverViewData, clinicId }) => {
+const Communications = ({ patientOverViewData, clinicId,isopd }) => {
   // console.log("clinicId", clinicId);
   const { addTagData, isLoadingAddTag } = useSelector(
     (state) => state.addTagSlices
@@ -84,7 +84,8 @@ const Communications = ({ patientOverViewData, clinicId }) => {
   // console.log('selectedFilters', selectedFilters)
   useEffect(() => {
     dispatch(resetData());
-    dispatch(fetchPracticePatientOverviewCommunication(patientOverViewData));
+    dispatch(fetchPracticePatientOverviewCommunication({patientOverViewData,isopd: isopd,
+      clinicid: clinicId}));
   }, [dispatch, patientOverViewData]);
 
   const handleRefreshCommunication = () => {

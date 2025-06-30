@@ -303,6 +303,7 @@ const TraetmentCoordinator = () => {
       <SearchPatientOverview
         searchPatientOverviewModal={searchPatientOverviewModal}
         setSearchPatientOverviewModal={setSearchPatientOverviewModal}
+        isOpd={false}
         // setOptionsPatients={setOptionsPatients}
       />
     </div>

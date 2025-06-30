@@ -37,6 +37,7 @@ const SelectedPatientOverview = ({
   setActiveDay,
   activeTab,
   isOpdRecall,
+  isOpd
 }) => {
   const dispatch = useDispatch();
   const [isScheduleAppmtOpen, setIsScheduleAppmtOpen] = useState(false);
@@ -44,7 +45,7 @@ const SelectedPatientOverview = ({
     startDate,
     endDate,
     inputFields, // 66 c
-    isOpd,
+   
 
     patientInputFields, // patient id
     setPatientInputFields,
@@ -56,14 +57,15 @@ const SelectedPatientOverview = ({
   );
 
   // const effectiveIsOpd = isOpdRecall ? isOpdRecall : isOpd;
-  // console.log("effectiveIsOpd", effectiveIsOpd);
+   console.log(" isOpd",  isOpd);
 
   useEffect(() => {
     if (patientOverViewModal) {
-      dispatch(fetchTreatmentPlan({ patientOverViewData: patientInputFields }));
+      dispatch(fetchTreatmentPlan({ patientOverViewData: patientInputFields,isopd: isOpd, clinicid: inputFields}));
       dispatch(
         fetchPracticePatientServices({
           patientOverViewData: patientInputFields,
+          isopd: isOpd, clinicid: inputFields
         })
       );
       dispatch(
@@ -80,6 +82,7 @@ const SelectedPatientOverview = ({
           // startDate,
           // endDate,
           patientOverViewData: patientInputFields,
+          isopd: isOpd, clinicid: inputFields,
           startDate: startDate,
 
           endDate: endDate,
@@ -205,7 +208,7 @@ const SelectedPatientOverview = ({
                     </div>
                   }
                 >
-                  <DocHistory patientOverViewData={patientInputFields} />
+                  <DocHistory patientOverViewData={patientInputFields}   clinicId={inputFields}/>
                 </Suspense>
               </Tabs.TabPane>
               <Tabs.TabPane tab="Sent SMS" key="Tab8" className="">

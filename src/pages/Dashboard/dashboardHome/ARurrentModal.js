@@ -219,6 +219,7 @@ const ARurrentModal = ({
         patientOverViewModal={patientOverViewModal}
         setPatientOverViewModal={setPatientOverViewModal}
         patientOverViewData={patientOverViewData}
+       isOpd={true}
         // isOpdRecall={isOpdRecall}
       />
     </>

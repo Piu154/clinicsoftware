@@ -189,6 +189,7 @@ const AdjProductionModal = ({
         patientOverViewModal={patientOverViewModal}
         setPatientOverViewModal={setPatientOverViewModal}
         patientOverViewData={patientOverViewData}
+        isOpd={false}
       />
     </>
   );

@@ -186,6 +186,7 @@ const NPSeen = ({ showModal, setShowModal }) => {
         patientOverViewModal={patientOverViewModal}
         setPatientOverViewModal={setPatientOverViewModal}
         patientOverViewData={patientOverViewData}
+        isOpd={false}
       />
     </>
   );

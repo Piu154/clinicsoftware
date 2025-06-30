@@ -198,6 +198,7 @@ const ApptAddedModal = ({ apptAddedShow, setApptAddedShow, clinicName }) => {
         patientOverViewModal={patientOverViewModal}
         setPatientOverViewModal={setPatientOverViewModal}
         patientOverViewData={patientOverViewData}
+        isOpd={false}
       />
     </>
   );

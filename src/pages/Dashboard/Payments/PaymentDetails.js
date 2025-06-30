@@ -196,6 +196,7 @@ const PaymentDetails = () => {
         setSearchPatientOverviewModal={setSearchPatientOverviewModal}
         activeTab={activeTab}
         setActiveTab={setActiveTab}
+        isOpd={false}
       />
     </>
   );

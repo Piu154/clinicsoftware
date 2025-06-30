@@ -254,7 +254,7 @@ export const fetchNotOnRecallData = createAsyncThunk(
     }
   }
 );
-// https://api.dentalbookingonline.com/api/Practice/GetArReportData/66
+
 
 export const fetchARReportData = createAsyncThunk(
   "ARReportData/ARReportDataList",

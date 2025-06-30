@@ -149,6 +149,7 @@ const DetailedSaleseport = ({
         setSearchPatientOverviewModal={setSearchPatientOverviewModal}
         activeTab={activeTab}
         setActiveTab={setActiveTab}
+        isOpd={false}
       />
     </>
   );

@@ -12,7 +12,7 @@ import { fetchFormsHistory } from '../../../redux/FormsSlice/FormsSlice';
 import axiosInstance from '../../../helper/axiosInstance/axiosInstance';
 import { toast } from 'react-toastify';
 
-const DocHistory = ({ patientOverViewData }) => {
+const DocHistory = ({ patientOverViewData,isopd,clinicId }) => {
    const gridRef = useRef();
    const dispatch = useDispatch();
    const [isPDFModalOpen, setIsPDFModalOpen] = useState(false)
@@ -23,7 +23,8 @@ const DocHistory = ({ patientOverViewData }) => {
    const { FormsHistory, isLoadingFormsHistory } = useSelector((state) => state.FormsSlice);
 
    useEffect(() => {
-      dispatch(fetchFormsHistory(patientOverViewData))
+      dispatch(fetchFormsHistory({patientOverViewData,isopd: isopd,
+         clinicid: clinicId}))
       // eslint-disable-next-line react-hooks/exhaustive-deps
    }, [patientOverViewData])
 

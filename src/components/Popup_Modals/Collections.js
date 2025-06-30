@@ -188,6 +188,7 @@ const CollectionModal = ({
         setSearchPatientOverviewModal={setSearchPatientOverviewModal}
         activeTab={activeTab}
         setActiveTab={setActiveTab}
+        isOpd={false}
       />
     </>
   );

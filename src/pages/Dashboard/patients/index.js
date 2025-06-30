@@ -268,6 +268,7 @@ const Patients = () => {
           patientOverViewData={patientOverViewData}
           activeTab={activeTab}
           setActiveDay={setActiveDay}
+          isOpd={false}
         />
       </div>
     </>

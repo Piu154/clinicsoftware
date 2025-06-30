@@ -392,6 +392,7 @@ const SameDayTreatment = ({ sameDayPlanData, isLoadingSameDayPlan }) => {
         patientOverViewModal={patientOverViewModal}
         setPatientOverViewModal={setPatientOverViewModal}
         patientOverViewData={patientOverViewData}
+        isOpd={false}
       />
     </>
   );

@@ -37,6 +37,7 @@ const SearchPatientOverview = ({
   setActiveTab,
   setActiveTabCollection,
   activetabCollection,
+  isOpd
 }) => {
   const dispatch = useDispatch();
   const [isScheduleAppmtOpen, setIsScheduleAppmtOpen] = useState(false);
@@ -44,7 +45,7 @@ const SearchPatientOverview = ({
     startDate,
     endDate,
     inputFields,
-    isOpd,
+   
     patientInputFields,
     setPatientInputFields,
     setPatientInputFieldsValue,
@@ -60,6 +61,7 @@ const SearchPatientOverview = ({
       dispatch(
         fetchPracticePatientServices({
           patientOverViewData: patientInputFields,
+          isopd: isOpd, clinicid: inputFields
         })
       );
       dispatch(
@@ -69,11 +71,16 @@ const SearchPatientOverview = ({
           isOpd: isOpd,
         })
       );
-      dispatch(fetchTreatmentPlan({ patientOverViewData: patientInputFields }));
+      dispatch(fetchTreatmentPlan({ patientOverViewData: patientInputFields,isopd: isOpd, clinicid: inputFields}));
       dispatch(
         fetchPracticePatientOverviewCollection({
-          startDate: startDate,
+          // patientOverViewData,
+          // startDate,
+          // endDate,
           patientOverViewData: patientInputFields,
+          isopd: isOpd, clinicid: inputFields,
+          startDate: startDate,
+
           endDate: endDate,
         })
       );
@@ -201,7 +208,8 @@ const SearchPatientOverview = ({
                     </div>
                   }
                 >
-                  <DocHistory patientOverViewData={patientInputFields} />
+                  
+                  <DocHistory patientOverViewData={patientInputFields} clinicId={inputFields}/>
                 </Suspense>
               </Tabs.TabPane>
               <Tabs.TabPane tab="Sent SMS" key="Tab8" className="">

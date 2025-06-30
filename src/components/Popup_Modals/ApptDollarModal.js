@@ -174,6 +174,7 @@ const ApptDollarModal = ({ apptDollerShow, setApptDollarShow }) => {
         patientOverViewModal={patientOverViewModal}
         setPatientOverViewModal={setPatientOverViewModal}
         patientOverViewData={patientOverViewData}
+        isOpd={false}
       />
     </>
   );

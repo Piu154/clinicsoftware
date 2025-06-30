@@ -463,6 +463,7 @@ const PatientFinder = () => {
       <SearchPatientOverview
         searchPatientOverviewModal={searchPatientOverviewModal}
         setSearchPatientOverviewModal={setSearchPatientOverviewModal}
+        isOpd={false}
       />
       <PatientFinderHelpModal
         show={showHelpModal}

@@ -71,8 +71,9 @@ export const fetchPracticePatientServices = createAsyncThunk(
     // console.log('params', params)
     try {
       const { data } = await axiosInstance.get(
-        // https://api.dentalbookingonline.com/api/Practice/get-patientview?Id=309621&startdate=2023-06-23&enddate=2023-06-23
-        `/api/Patient/get-patientservices/${params.patientOverViewData}`
+        //  https://api.dentalbookingonline.com/api/Patient/get-patientservices/{Patnum}?isopd=true&clinicid=66
+ 
+        `/api/Patient/get-patientservices/${params.patientOverViewData}?isopd=${isopd}&clinicid=${params.clinicid}`
       );
       return data;
     } catch (error) {
@@ -87,8 +88,8 @@ export const fetchPracticePatientOverviewCollection = createAsyncThunk(
     // console.log('params', params)
     try {
       const { data } = await axiosInstance.get(
-        // https://api.dentalbookingonline.com/api/Practice/get-patientcollection?Id=309621&startdate=2023-06-23&enddate=2023-06-23
-        `/api/Patient/get-patientcollection?Id=${params.patientOverViewData}&startdate=${params.startDate}&enddate=${params.endDate}`
+        // https://api.dentalbookingonline.com/api/Patient/get-patientcollection?{Patnum}&isopd=true&clinicid=66&startdate=2025-06-25&enddate=2025-06-30
+        `/api/Patient/get-patientcollection?${params.patientOverViewData}&isopd=${isopd}clinicid=${params.clinicid}&startdate=${params.startDate}&enddate=${params.endDate}`
       );
       return data;
     } catch (error) {
@@ -102,11 +103,11 @@ export const fetchPracticePatientOverviewCollection = createAsyncThunk(
 export const fetchTreatmentPlan = createAsyncThunk(
   "practiceIQTTratementPlan/practiceIQTxTratementPlan",
   async (params, { rejectWithValue }) => {
-    // console.log('params------------------------------------------' , params)
+    console.log('params------------------------------------------' , params)
     try {
       const { data } = await axiosInstance.get(
-        // https://api.dentalbookingonline.com/api/Practice/get-patientcollection?Id=309621&startdate=2023-06-23&enddate=2023-06-23
-        `/api/Patient/get-patientplans/${params.patientOverViewData}`
+        // // https://api.dentalbookingonline.com/api/Patient/get-patientplans/{Patnum}?isopd=true&clinicid=66
+        `/api/Patient/get-patientplans/${params.patientOverViewData}?isopd=${params.isopd}&clinicid=${params.clinicid}`
       );
       return data;
     } catch (error) {

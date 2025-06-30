@@ -179,6 +179,7 @@ const NotOnRecallPts = ({
         setPatientOverViewModal={setPatientOverViewModal}
         patientOverViewData={patientOverViewData}
         isOpdRecall={isOpdRecall}
+        isOpd={false}
       />
     </>
   );

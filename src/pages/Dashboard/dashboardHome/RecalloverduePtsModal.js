@@ -370,6 +370,7 @@ const RecallOverduePtsModal = ({
         setPatientOverViewModal={setPatientOverViewModal}
         patientOverViewData={patientOverViewData}
         isOpdRecall={isOpdRecall}
+        isOpd={false}
       />
     </>
   );
