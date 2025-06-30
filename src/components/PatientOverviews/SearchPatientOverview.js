@@ -84,6 +84,7 @@ const SearchPatientOverview = ({
           endDate: endDate,
         })
       );
+      
     }
   }, [
     searchPatientOverviewModal,
@@ -92,6 +93,7 @@ const SearchPatientOverview = ({
     patientInputFields,
     patientOverViewData,
     dispatch,
+    inputFields
   ]);
   // console.log('practiceIQTxPatientOverview', practiceIQTxPatientOverview)
 

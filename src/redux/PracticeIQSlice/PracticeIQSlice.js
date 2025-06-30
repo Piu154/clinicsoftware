@@ -73,7 +73,7 @@ export const fetchPracticePatientServices = createAsyncThunk(
       const { data } = await axiosInstance.get(
         //  https://api.dentalbookingonline.com/api/Patient/get-patientservices/{Patnum}?isopd=true&clinicid=66
  
-        `/api/Patient/get-patientservices/${params.patientOverViewData}?isopd=${isopd}&clinicid=${params.clinicid}`
+        `/api/Patient/get-patientservices/${params.patientOverViewData}?isopd=${params.isopd}&clinicid=${params.clinicid}`
       );
       return data;
     } catch (error) {

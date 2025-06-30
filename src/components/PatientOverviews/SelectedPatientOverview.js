@@ -57,23 +57,19 @@ const SelectedPatientOverview = ({
   );
 
   // const effectiveIsOpd = isOpdRecall ? isOpdRecall : isOpd;
-   console.log(" isOpd",  isOpd);
+ 
 
   useEffect(() => {
     if (patientOverViewModal) {
       dispatch(fetchTreatmentPlan({ patientOverViewData: patientInputFields,isopd: isOpd, clinicid: inputFields}));
       dispatch(
-        fetchPracticePatientServices({
-          patientOverViewData: patientInputFields,
-          isopd: isOpd, clinicid: inputFields
-        })
-      );
-      dispatch(
         fetchPracticePatientOverview({
           patientOverViewData: patientInputFields,
           isOpd: isOpd,
           clinicid: inputFields,
-        })
+        }) 
+
+
       );
 
       dispatch(
@@ -88,14 +84,28 @@ const SelectedPatientOverview = ({
           endDate: endDate,
         })
       );
+      dispatch(
+        fetchPracticePatientServices({
+          patientOverViewData: patientInputFields,
+          isopd: isOpd, clinicid: inputFields
+        })
+      );
     }
+    dispatch(
+      fetchPracticePatientServices({
+        patientOverViewData: patientInputFields,
+        isopd: isOpd, clinicid: inputFields
+      })
+    );
+
   }, [
     dispatch,
     patientOverViewModal,
     patientOverViewData,
     startDate,
     endDate,
-    patientInputFields,
+    patientInputFields,inputFields
+
   ]);
 
   const handleClose = () => {

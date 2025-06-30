@@ -2823,7 +2823,7 @@ const BigCards = () => {
                           key: "0",
                         },
                         { label: <span>Add to Home Page</span>, key: "1" },
-                        { label: <span>Show Detail Panel</span>, key: "3" },
+                        { label: <span onClick={() => setARurrentShow(true)}>Show Detail Panel</span>, key: "3" },
 
                         {
                           label: (
