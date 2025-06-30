@@ -22,7 +22,7 @@ const PatientSearch = () => {
   const {
     inputFields,
     setPatientInputFields,
-    setIsOpd,
+    // setIsOpd,
     patientInputFieldsValue,
     setPatientInputFieldsValue,
     setIsOpdRecall,
@@ -68,9 +68,10 @@ const PatientSearch = () => {
   );
 
   const onChangePatient = (e) => {
+    console.log("e",e)
     setPatientInputFieldsValue(e);
     // setPatientInputFields('');
-    setIsOpd(false);
+    // setIsOpd(false);
     setIsOpdRecall(true);
     if (!e) {
       setPatientInputFields("");

@@ -54,7 +54,7 @@ const SearchPatientOverview = ({
     (state) => state.practiceIQList
   );
 
-  // console.log("inputFields", inputFields);
+ console.log("isOpd", isOpd);
 
   useEffect(() => {
     if (searchPatientOverviewModal) {

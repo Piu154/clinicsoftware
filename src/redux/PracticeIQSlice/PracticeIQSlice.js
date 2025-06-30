@@ -103,7 +103,7 @@ export const fetchPracticePatientOverviewCollection = createAsyncThunk(
 export const fetchTreatmentPlan = createAsyncThunk(
   "practiceIQTTratementPlan/practiceIQTxTratementPlan",
   async (params, { rejectWithValue }) => {
-    console.log('params------------------------------------------' , params)
+    // console.log('params------------------------------------------' , params)
     try {
       const { data } = await axiosInstance.get(
         // // https://api.dentalbookingonline.com/api/Patient/get-patientplans/{Patnum}?isopd=true&clinicid=66
