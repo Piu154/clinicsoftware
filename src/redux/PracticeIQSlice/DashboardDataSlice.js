@@ -58,6 +58,11 @@ const initialState = {
   isLoadingnotOnRecall: false,
   statusnotOnRecall: "",
   isErrornotOnRecall: null,
+  /////////////////////////
+  ARReportdata: [],
+  isLoadingARReport: false,
+  statusARReport: "",
+  isErrorARReport: null,
 };
 
 export const fetchPatientAdded = createAsyncThunk(
@@ -217,6 +222,8 @@ export const fetchCurrentRecallPtsModalData = createAsyncThunk(
 );
 /////////////////////////////////////////
 //https://api.dentalbookingonline.com/api/Practice/GetArReport/66
+
+
 export const fetchARData = createAsyncThunk(
   "AccountsReceivables/AccountsReceivablesList",
   async (params, { rejectWithValue }) => {
@@ -239,6 +246,22 @@ export const fetchNotOnRecallData = createAsyncThunk(
     try {
       const { data } = await axiosInstance.get(
         `/api/Practice/GetNoRecallPts/${params.inputFields}`
+      );
+
+      return data;
+    } catch (error) {
+      return rejectWithValue("Data Not Found");
+    }
+  }
+);
+// https://api.dentalbookingonline.com/api/Practice/GetArReportData/66
+
+export const fetchARReportData = createAsyncThunk(
+  "ARReportData/ARReportDataList",
+  async (params, { rejectWithValue }) => {
+    try {
+      const { data } = await axiosInstance.get(
+        `/api/Practice/GetArReportData/${params.inputFields}`
       );
 
       return data;
@@ -524,6 +547,30 @@ const practiceIQDashboardSlice = createSlice({
       state.isLoadingnotOnRecall = false;
       state.isErrornotOnRecall = payload;
       state.statusnotOnRecall = "bad req";
+    },
+    //////////////////////////////////////////////////
+    [fetchARReportData.fulfilled]: (state, { payload }) => {
+      if (payload.isSuccess === false) {
+        state.ARReportdata = [];
+      } else {
+        state.ARReportdata = payload;
+      }
+      // state.AppmtBroken = payload;
+      state.isLoadingARReport = false;
+      state.statusARReport = "Success";
+      state.isErrorARReport = null;
+    },
+    [fetchARReportData.pending]: (state, { payload }) => {
+      state.ARReportdata = [];
+      state.isLoadingARReport = true;
+      state.statusARReport = "";
+      state.isErrorARReport = null;
+    },
+    [fetchARReportData.rejected]: (state, { payload }) => {
+      state.ARReportdata = [];
+      state.isLoadingARReport = false;
+      state.isErrorARReport = payload;
+      state.statusARReport = "bad req";
     },
   },
 });

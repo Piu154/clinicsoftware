@@ -14,6 +14,7 @@ import { Context } from "../../../components/common/AppCentralisedDataStore";
 import {
   fechRecall,
   fetchARData,
+  fetchARReportData,
   fetchCurrentRecallPtsModalData,
   fetchNotOnRecallData,
   fetchRecallOverduePts,
@@ -24,6 +25,7 @@ import RecallOverduePtsModal from "./RecalloverduePtsModal";
 import CurrentRecallPtsModal from "./CurrentRecallPtsModal";
 import NotOnRecallPts from "./NotOnRecallModal";
 import { useNavigate } from "react-router-dom";
+import ARurrentModal from "./ARurrentModal";
 
 const BigCards = () => {
   const navigate = useNavigate();
@@ -56,6 +58,7 @@ const BigCards = () => {
     isLoadingnotOnRecall,
     recallOverduePtsData,
     isLoadingrecallOverduePtsDatas,
+   
   } = useSelector((state) => state.practiceIQData);
   const { setIsModalOpen, setMsg, inputFields } = useContext(Context);
   const { NPSeenList, isLoadingNPSeen } = useSelector(
@@ -64,7 +67,9 @@ const BigCards = () => {
   const [recallPtaShow, setrecallPtsShow] = useState(false);
   const [hygPtsShow, sethygPtsShow] = useState(false);
   const [recallOverduePtsShow, setRecallOverduePtsShow] = useState(false);
-  const [currentRecallPtsShow, setcurrentRecallPtsShow] = useState(false);
+  const [currentRecallPtsShow, setcurrentRecallPtsShow] = useState(false);  
+  const [ARurrentShow, setARurrentShow] = useState(false);
+
   const [notOnRecallPtsShow, setNotOnRecallPtsShow] = useState(false);
   const grosspercent = practiceIQBasic?.totalProcFeePer || 0;
   const collectionPer = practiceIQBasic?.prodCollPer || 0;
@@ -74,10 +79,11 @@ const BigCards = () => {
     dispatch(fetchRecallOverduePts({ inputFields }));
     dispatch(fetchCurrentRecallPtsModalData({ inputFields }));
     dispatch(fetchARData({ inputFields }));
+    dispatch(fetchARReportData({ inputFields }));
     dispatch(fetchNotOnRecallData({ inputFields }));
   }, [inputFields]);
 
-  // console.log("accountsReceivablesData", accountsReceivablesData);
+  // console.log("ARReportdata", ARReportdata);
   const npSeenPercent = NPSeenList?.[0]?.npSeenPer || 0;
   // console.log("NPSeenList?.[0]?.npSeenPer", NPSeenList?.[0]?.npSeenPer);
 
@@ -2782,7 +2788,11 @@ const BigCards = () => {
             <div className="border-bottom py-2 progress_card">
               <div className="d-flex align-items-center justify-content-between py-2 ">
                 <p className="progress_heading text_color">AR (Current)</p>
-                <div>
+                <div
+                className=" mb-1 cursors"
+                onClick={() => setARurrentShow(true)}
+                
+                >
                   {" "}
                   {isLoadingaccountsReceivablesData ? (
                     <Loader paramsHeight={10} />
@@ -3491,6 +3501,11 @@ const BigCards = () => {
         // recallData={recallData}
         currentRecallPtsShow={currentRecallPtsShow}
         setcurrentRecallPtsShow={setcurrentRecallPtsShow}
+      />
+      <ARurrentModal
+      ARurrentShow={ARurrentShow}
+      setARurrentShow={setARurrentShow}
+
       />
       <RecallPtsModal
         recallData={recallData}
