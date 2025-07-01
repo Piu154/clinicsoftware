@@ -56,6 +56,7 @@ const ARurrentModal = ({ ARurrentShow, setARurrentShow }) => {
           <p
             className="ag_grid_caps cursors head_td "
             onClick={() => openPatientOverView(params)}
+            style={{ margin: 0 }}
           >
             {params.value}
           </p>
@@ -68,7 +69,11 @@ const ARurrentModal = ({ ARurrentShow, setARurrentShow }) => {
       width: 180,
       minWidth: 180,
       cellRenderer: function (params) {
-        return <p className="">{params.value}</p>;
+        return (
+          <p className="" style={{ margin: 0 }}>
+            {params.value}
+          </p>
+        );
       },
     },
 
@@ -78,7 +83,11 @@ const ARurrentModal = ({ ARurrentShow, setARurrentShow }) => {
       width: 150,
       minWidth: 150,
       cellRenderer: function (params) {
-        return <p className="">{params.value}</p>;
+        return (
+          <p className="" style={{ margin: 0 }}>
+            {params.value}
+          </p>
+        );
       },
     },
 
@@ -88,7 +97,11 @@ const ARurrentModal = ({ ARurrentShow, setARurrentShow }) => {
       width: 180,
       minWidth: 180,
       cellRenderer: function (params) {
-        return <p className="">{params.value}</p>;
+        return (
+          <p className="" style={{ margin: 0 }}>
+            {params.value}
+          </p>
+        );
       },
     },
 
@@ -98,7 +111,11 @@ const ARurrentModal = ({ ARurrentShow, setARurrentShow }) => {
       width: 180,
       minWidth: 180,
       cellRenderer: function (params) {
-        return <p className="">{params.value}</p>;
+        return (
+          <p className="" style={{ margin: 0 }}>
+            {params.value}
+          </p>
+        );
       },
     },
 
@@ -109,7 +126,11 @@ const ARurrentModal = ({ ARurrentShow, setARurrentShow }) => {
       minWidth: 180,
       cellRenderer: function (params) {
         // console.log("cellRenderer params:", params);
-        return <p className="">{params.value}</p>;
+        return (
+          <p className="" style={{ margin: 0 }}>
+            {params.value}
+          </p>
+        );
       },
     },
     // {
@@ -206,6 +227,7 @@ const ARurrentModal = ({ ARurrentShow, setARurrentShow }) => {
             defaultColDef={defaultColDef}
             isLoading={isLoadingARReport}
             setRowData={setRowData}
+            rowHeight={40}
           />
         </Modal.Body>
       </Modal>

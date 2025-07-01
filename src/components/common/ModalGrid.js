@@ -14,6 +14,7 @@ const Grid = ({
   defaultColDef,
   gridOptions,
   createbtn,
+  rowHeight,
   // domLayout,
   // getRowHeight,
 }) => {
@@ -48,6 +49,7 @@ const Grid = ({
             pagination={true}
             paginationPageSize={50}
             debounceVerticalScrollbar={true}
+            rowHeight={rowHeight}
             // domLayout={domLayout} // ✅ pass down prop
             // getRowHeight={getRowHeight}
             {...gridOptions}
