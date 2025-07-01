@@ -13,6 +13,7 @@ import {
 
 import { Context } from "../common/AppCentralisedDataStore";
 import { Loader } from "../../UI/Loader/Loader";
+import { fetchTreatmentCoOrdinator } from "../../redux/TreateMentCoOrdinatorSlice/TreatMentCoOrdinatorSlice";
 const Overview = lazy(() => import("../common/OverViewTabs/Overview"));
 const Accounts = lazy(() => import("../common/OverViewTabs/Accounts"));
 const Treatment = lazy(() => import("../common/OverViewTabs/Treatment"));
@@ -54,7 +55,9 @@ const SelectedPatientOverview = ({
   const { practiceIQTxPatientOverview, isLoadingPatientOverview } = useSelector(
     (state) => state.practiceIQList
   );
-
+  const { patientTreatmentCoordinators } = useSelector(
+    (state) => state.TreatMentCoOrdinatorSlices
+  );
   // const effectiveIsOpd = isOpdRecall ? isOpdRecall : isOpd;
   // console.log("----------------------");
   useEffect(() => {
@@ -94,14 +97,14 @@ const SelectedPatientOverview = ({
           clinicid: inputFields,
         })
       );
+      dispatch(
+        fetchTreatmentCoOrdinator({
+          startDate,
+          endDate,
+          id: inputFields,
+        })
+      );
     }
-    // dispatch(
-    //   fetchPracticePatientServices({
-    //     patientOverViewData: patientInputFields,
-    //     isopd: isOpd,
-    //     clinicid: inputFields,
-    //   })
-    // );
   }, [
     dispatch,
     patientOverViewModal,
@@ -170,7 +173,9 @@ const SelectedPatientOverview = ({
                     </div>
                   }
                 >
-                  <Treatment patientOverViewData={patientInputFields} />
+                  <Treatment
+                    patientTreatmentCoordinators={patientTreatmentCoordinators}
+                  />
                 </Suspense>
               </Tabs.TabPane>
               <Tabs.TabPane tab="Details" key="Tab4" className="">
@@ -194,7 +199,9 @@ const SelectedPatientOverview = ({
                     </div>
                   }
                 >
-                  <PaymentCollection patientOverViewData={patientInputFields} />
+                  <PaymentCollection
+                    patientTreatmentCoordinators={patientTreatmentCoordinators}
+                  />
                 </Suspense>
               </Tabs.TabPane>
               <Tabs.TabPane tab="Communications" key="Tab6" className="">

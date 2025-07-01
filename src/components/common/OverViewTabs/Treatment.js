@@ -17,7 +17,11 @@ import { fetchPatientAdded } from "../../../redux/PracticeIQSlice/DashboardDataS
 import { MdHelp } from "react-icons/md";
 import TreatmentHelpModal from "../../../pages/Dashboard/RevenueIQ/TreatmentHelp.Modal";
 
-const Treatment = ({ patientOverViewData, modifyId }) => {
+const Treatment = ({
+  patientOverViewData,
+  modifyId,
+  patientTreatmentCoordinators,
+}) => {
   const dispatch = useDispatch();
 
   const { practiceIQTxTratementPlan, isLoadingTratementPlan } = useSelector(
@@ -25,9 +29,10 @@ const Treatment = ({ patientOverViewData, modifyId }) => {
   );
   const { inputFields, patientInputFields, startDate, endDate } =
     useContext(Context);
-  const { patientTreatmentCoordinators } = useSelector(
-    (state) => state.TreatMentCoOrdinatorSlices
-  );
+  // const { patientTreatmentCoordinators } = useSelector(
+  //   (state) => state.TreatMentCoOrdinatorSlices
+  // );
+  // console.log("patientTreatmentCoordinators", patientTreatmentCoordinators);
   const [showHelpModal, setShowHelpModal] = useState(false);
   const [selectedFilters, setSelectedFilters] = useState({
     SCHEDULED: true,
@@ -68,13 +73,7 @@ const Treatment = ({ patientOverViewData, modifyId }) => {
         toast.success("Treatment Coordinator changed successfully!", {
           position: "top-right",
         });
-        dispatch(
-          fetchTreatmentCoOrdinator({
-            startDate,
-            endDate,
-            id: inputFields,
-          })
-        );
+
         dispatch(fetchPatientAdded({ inputFields, startDate, endDate }));
         setTreatmentCo(newTccId);
       })

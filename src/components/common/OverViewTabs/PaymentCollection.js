@@ -1,21 +1,24 @@
-import React, { useCallback, useContext, useEffect } from 'react';
-import { useState } from 'react';
-import { useRef } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import Grid from '../ModalGrid';
-import Skeleton from 'react-loading-skeleton';
-import moment from 'moment';
-import { FaFileDownload } from 'react-icons/fa';
-import { Button, Form } from 'react-bootstrap';
+import React, { useCallback, useContext, useEffect } from "react";
+import { useState } from "react";
+import { useRef } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import Grid from "../ModalGrid";
+import Skeleton from "react-loading-skeleton";
+import moment from "moment";
+import { FaFileDownload } from "react-icons/fa";
+import { Button, Form } from "react-bootstrap";
 import {
   fetchTreatmentCoOrdinator,
   getPatientTreatmentCoordinators,
-} from '../../../redux/TreateMentCoOrdinatorSlice/TreatMentCoOrdinatorSlice';
-import { Context } from '../AppCentralisedDataStore';
-import { fetchCollectionReportPayment } from '../../../redux/CollectionPaymentSlice/CollectionPaymentSlice';
-import { toast } from 'react-toastify';
-import { fetchPracticePatientOverviewCollection } from '../../../redux/PracticeIQSlice/PracticeIQSlice';
-const PaymentCollection = ({ patientOverViewData }) => {
+} from "../../../redux/TreateMentCoOrdinatorSlice/TreatMentCoOrdinatorSlice";
+import { Context } from "../AppCentralisedDataStore";
+import { fetchCollectionReportPayment } from "../../../redux/CollectionPaymentSlice/CollectionPaymentSlice";
+import { toast } from "react-toastify";
+import { fetchPracticePatientOverviewCollection } from "../../../redux/PracticeIQSlice/PracticeIQSlice";
+const PaymentCollection = ({
+  patientOverViewData,
+  patientTreatmentCoordinators,
+}) => {
   const gridRef = useRef();
   const [rowData, setRowData] = useState([]);
   const { practiceIQTxPatientOverview } = useSelector(
@@ -25,11 +28,12 @@ const PaymentCollection = ({ patientOverViewData }) => {
     practiceIQTxPatientOverviewCollection,
     isLoadingPatientOverviewCollection,
   } = useSelector((state) => state.practiceIQList);
-
-  const { patientTreatmentCoordinators } = useSelector(
-    (state) => state.TreatMentCoOrdinatorSlices
-  );
-  const [treatmentCo, setTreatmentCo] = useState('');
+  // console.log("patientTreatmentCoordinators", patientTreatmentCoordinators);
+  // console.log(
+  //   "practiceIQTxPatientOverviewCollection",
+  //   practiceIQTxPatientOverviewCollection
+  // );
+  const [treatmentCo, setTreatmentCo] = useState("");
   const { inputFields, startDate, endDate, patientInputFields } =
     useContext(Context);
   const dispatch = useDispatch();
@@ -56,17 +60,17 @@ const PaymentCollection = ({ patientOverViewData }) => {
             endDate: endDate,
           })
         );
-        toast.success('Treatment Coordinator changed successfully!', {
-          position: 'top-right',
+        toast.success("Treatment Coordinator changed successfully!", {
+          position: "top-right",
         });
 
-        dispatch(
-          fetchTreatmentCoOrdinator({
-            startDate,
-            endDate,
-            id: inputFields,
-          })
-        );
+        // dispatch(
+        //   fetchTreatmentCoOrdinator({
+        //     startDate,
+        //     endDate,
+        //     id: inputFields,
+        //   })
+        // );
 
         setTreatmentCo(newval);
       })
@@ -79,61 +83,61 @@ const PaymentCollection = ({ patientOverViewData }) => {
 
   const [columnDefs] = useState([
     {
-      headerName: 'Created On',
-      field: 'createdOn',
+      headerName: "Created On",
+      field: "createdOn",
       floatingFilter: true,
       width: 250,
       minWidth: 250,
       // checkboxSelection: true,
       cellRenderer: function (params) {
         return (
-          <p className='ag_grid_caps'>
+          <p className="ag_grid_caps">
             {/* {moment(params.value).format("MM-DD-YYYY")} */}
             {params.value === null
-              ? '...'
-              : moment(params.value).format('MM-DD-YYYY')}
+              ? "..."
+              : moment(params.value).format("MM-DD-YYYY")}
           </p>
         );
       },
     },
     {
-      headerName: 'Date',
-      field: 'date',
+      headerName: "Date",
+      field: "date",
       width: 150,
       minWidth: 150,
       cellRenderer: function (params) {
         return (
-          <p className=' '>
+          <p className=" ">
             {params.value === null
-              ? '...'
-              : moment(params.value).format('MM-DD-YYYY')}
+              ? "..."
+              : moment(params.value).format("MM-DD-YYYY")}
           </p>
         );
       },
     },
     {
-      headerName: 'Amount $',
-      field: 'amount',
+      headerName: "Amount $",
+      field: "amount",
       width: 140,
       minWidth: 250,
       cellRenderer: function (params) {
-        return <p className=' '>${params.value}</p>;
+        return <p className=" ">${params.value}</p>;
       },
     },
     {
-      field: '',
-      headerName: 'Treatment Co-ordinator',
+      field: "",
+      headerName: "Treatment Co-ordinator",
       width: 350,
       minWidth: 350,
       filter: false,
       sortable: false,
       cellRenderer: (params) => (
-        <div style={{ display: 'flex', alignItems: 'center' }}>
+        <div style={{ display: "flex", alignItems: "center" }}>
           <Form.Select
             value={params?.data?.empId}
             onChange={(e) => handleTccChange(e.target.value, params?.data)}
-            className='custom-select'
-            style={{ width: '225px', backgroundColor: '#fff' }}
+            className="custom-select"
+            style={{ width: "225px", backgroundColor: "#fff" }}
           >
             <option value={0}>No Co-ordinator available</option>
             {patientTreatmentCoordinators?.length > 0
@@ -189,26 +193,26 @@ const PaymentCollection = ({ patientOverViewData }) => {
   return (
     <>
       {isLoadingPatientOverviewCollection ? (
-        <div className='mt-2' style={{ height: '80vh', width: '100%' }}>
-          {' '}
+        <div className="mt-2" style={{ height: "80vh", width: "100%" }}>
+          {" "}
           <Skeleton
             count={15}
-            style={{ height: '2rem' }}
-            baseColor='#f7f7f7'
-            highlightColor='#D4D4D8'
-            width='100%'
+            style={{ height: "2rem" }}
+            baseColor="#f7f7f7"
+            highlightColor="#D4D4D8"
+            width="100%"
           />
         </div>
       ) : (
         <>
-          <div className='d-flex justify-content-end'>
+          <div className="d-flex justify-content-end">
             {rowData && rowData.length > 0 && (
               <Button
                 onClick={onBtnExport}
-                className='d-flex exportBtn align-items-center'
+                className="d-flex exportBtn align-items-center"
               >
                 Export
-                <FaFileDownload className='mx-1' />
+                <FaFileDownload className="mx-1" />
               </Button>
             )}
           </div>

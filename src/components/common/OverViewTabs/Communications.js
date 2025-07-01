@@ -82,16 +82,27 @@ const Communications = ({ patientOverViewData, clinicId, isopd }) => {
     return `${baseClass} ${colorClass}`;
   };
   // console.log('selectedFilters', selectedFilters)
+  // useEffect(() => {
+  //   dispatch(resetData());
+  //   dispatch(
+  //     fetchPracticePatientOverviewCommunication({
+  //       patientOverViewData: patientOverViewData,
+  //       isopd: isopd,
+  //       clinicid: clinicId,
+  //     })
+  //   );
+  // }, [dispatch, patientOverViewData]);
   useEffect(() => {
-    dispatch(resetData());
-    dispatch(
-      fetchPracticePatientOverviewCommunication({
-        patientOverViewData: patientOverViewData,
-        isopd: isopd,
-        clinicid: clinicId,
-      })
-    );
-  }, [dispatch, patientOverViewData]);
+    if (patientOverViewData && patientOverViewData !== 0 && clinicId) {
+      dispatch(
+        fetchPracticePatientOverviewCommunication({
+          patientOverViewData: patientOverViewData,
+          isopd: isopd,
+          clinicid: clinicId,
+        })
+      );
+    }
+  }, [patientOverViewData, clinicId, isopd]);
 
   const handleRefreshCommunication = () => {
     dispatch(

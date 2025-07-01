@@ -58,7 +58,6 @@ const BigCards = () => {
     isLoadingnotOnRecall,
     recallOverduePtsData,
     isLoadingrecallOverduePtsDatas,
-   
   } = useSelector((state) => state.practiceIQData);
   const { setIsModalOpen, setMsg, inputFields } = useContext(Context);
   const { NPSeenList, isLoadingNPSeen } = useSelector(
@@ -67,7 +66,7 @@ const BigCards = () => {
   const [recallPtaShow, setrecallPtsShow] = useState(false);
   const [hygPtsShow, sethygPtsShow] = useState(false);
   const [recallOverduePtsShow, setRecallOverduePtsShow] = useState(false);
-  const [currentRecallPtsShow, setcurrentRecallPtsShow] = useState(false);  
+  const [currentRecallPtsShow, setcurrentRecallPtsShow] = useState(false);
   const [ARurrentShow, setARurrentShow] = useState(false);
 
   const [notOnRecallPtsShow, setNotOnRecallPtsShow] = useState(false);
@@ -1543,7 +1542,7 @@ const BigCards = () => {
               <Col xs={6} className="px-4 ">
                 Patients Seen{" "}
               </Col>
-              <Col xs={3} className="text-center cursors">
+              <Col xs={3} className="text-center ">
                 {isLoadingPtAccept ? (
                   <Loader paramsHeight={2} imgSize={"30px"} />
                 ) : (
@@ -1598,7 +1597,7 @@ const BigCards = () => {
               <Col xs={6} className="px-4 ">
                 Diag %
               </Col>
-              <Col xs={3} className="text-center cursors">
+              <Col xs={3} className="text-center ">
                 {isLoadingPtAccept ? (
                   <Loader paramsHeight={2} imgSize={"30px"} />
                 ) : (
@@ -1653,7 +1652,7 @@ const BigCards = () => {
               <Col xs={6} className="px-4 ">
                 Tx Presented
               </Col>
-              <Col xs={3} className="text-center cursors">
+              <Col xs={3} className="text-center ">
                 {isLoadingPtAccept ? (
                   <Loader paramsHeight={2} imgSize={"30px"} />
                 ) : (
@@ -1711,7 +1710,7 @@ const BigCards = () => {
               <Col xs={6} className="px-4 ">
                 Tx Accepted
               </Col>
-              <Col xs={3} className="text-center cursors">
+              <Col xs={3} className="text-center ">
                 {isLoadingPtAccept ? (
                   <Loader paramsHeight={2} imgSize={"30px"} />
                 ) : (
@@ -1769,7 +1768,7 @@ const BigCards = () => {
               <Col x xs={6} className="px-4 ">
                 Pts Presented
               </Col>
-              <Col xs={3} className="text-center cursors">
+              <Col xs={3} className="text-center ">
                 {isLoadingPtAccept ? (
                   <Loader paramsHeight={2} imgSize={"30px"} />
                 ) : (
@@ -1824,7 +1823,7 @@ const BigCards = () => {
               <Col xs={6} className="px-4 ">
                 Pts Accepted
               </Col>
-              <Col xs={3} className="text-center cursors">
+              <Col xs={3} className="text-center ">
                 {isLoadingPtAccept ? (
                   <Loader paramsHeight={2} imgSize={"30px"} />
                 ) : (
@@ -1880,7 +1879,7 @@ const BigCards = () => {
               <Col xs={6} className="px-4 ">
                 Avg Tx Presented
               </Col>
-              <Col xs={3} className="text-center cursors">
+              <Col xs={3} className="text-center ">
                 {isLoadingPtAccept ? (
                   <Loader paramsHeight={2} imgSize={"30px"} />
                 ) : (
@@ -1938,7 +1937,7 @@ const BigCards = () => {
               <Col xs={6} className="px-4 ">
                 Avg Tx Accepted
               </Col>
-              <Col xs={3} className="text-center cursors">
+              <Col xs={3} className="text-center ">
                 {isLoadingPtAccept ? (
                   <Loader paramsHeight={2} imgSize={"30px"} />
                 ) : (
@@ -1996,7 +1995,7 @@ const BigCards = () => {
               <Col xs={6} className="px-4 ">
                 Same Day Treatment
               </Col>
-              <Col xs={3} className="text-center cursors">
+              <Col xs={3} className="text-center ">
                 {isLoadingSameDayPlan ? (
                   <Loader paramsHeight={2} imgSize={"30px"} />
                 ) : (
@@ -2509,7 +2508,7 @@ const BigCards = () => {
               <Col xs={6} className="px-3">
                 Not on Recall %
               </Col>
-              <Col xs={3} className="text-center cursors">
+              <Col xs={3} className="text-center ">
                 <span>
                   {isLoadingRecall ? (
                     <Loader paramsHeight={4} imgSize="40px" />
@@ -2789,9 +2788,8 @@ const BigCards = () => {
               <div className="d-flex align-items-center justify-content-between py-2 ">
                 <p className="progress_heading text_color">AR (Current)</p>
                 <div
-                className=" mb-1 cursors"
-                onClick={() => setARurrentShow(true)}
-                
+                  className=" mb-1 cursors"
+                  onClick={() => setARurrentShow(true)}
                 >
                   {" "}
                   {isLoadingaccountsReceivablesData ? (
@@ -2823,7 +2821,14 @@ const BigCards = () => {
                           key: "0",
                         },
                         { label: <span>Add to Home Page</span>, key: "1" },
-                        { label: <span onClick={() => setARurrentShow(true)}>Show Detail Panel</span>, key: "3" },
+                        {
+                          label: (
+                            <span onClick={() => setARurrentShow(true)}>
+                              Show Detail Panel
+                            </span>
+                          ),
+                          key: "3",
+                        },
 
                         {
                           label: (
@@ -2920,7 +2925,7 @@ const BigCards = () => {
               <Col xs={6} className="px-3">
                 AR Ratio
               </Col>
-              <Col xs={3} className="text-center cursors">
+              <Col xs={3} className="text-center ">
                 <span
                 //  onClick={() => sethygPtsShow(true)}
                 >
@@ -2983,7 +2988,7 @@ const BigCards = () => {
               <Col xs={6} className="px-3">
                 Total AR
               </Col>
-              <Col xs={3} className="text-center cursors">
+              <Col xs={3} className="text-center ">
                 <span
                 //  onClick={() => sethygPtsShow(true)}
                 >
@@ -3053,7 +3058,7 @@ const BigCards = () => {
               <Col xs={6} className="px-3">
                 Insurance AR
               </Col>
-              <Col xs={3} className="text-center cursors">
+              <Col xs={3} className="text-center ">
                 <span
                 //  onClick={() => sethygPtsShow(true)}
                 >
@@ -3123,7 +3128,7 @@ const BigCards = () => {
               <Col xs={6} className="px-3">
                 Patient AR
               </Col>
-              <Col xs={3} className="text-center cursors">
+              <Col xs={3} className="text-center ">
                 <span
                 //  onClick={() => sethygPtsShow(true)}
                 >
@@ -3193,7 +3198,7 @@ const BigCards = () => {
               <Col xs={6} className="px-3">
                 Patient Credits
               </Col>
-              <Col xs={3} className="text-center cursors">
+              <Col xs={3} className="text-center ">
                 <span
                 //  onClick={() => sethygPtsShow(true)}
                 >
@@ -3503,9 +3508,8 @@ const BigCards = () => {
         setcurrentRecallPtsShow={setcurrentRecallPtsShow}
       />
       <ARurrentModal
-      ARurrentShow={ARurrentShow}
-      setARurrentShow={setARurrentShow}
-
+        ARurrentShow={ARurrentShow}
+        setARurrentShow={setARurrentShow}
       />
       <RecallPtsModal
         recallData={recallData}

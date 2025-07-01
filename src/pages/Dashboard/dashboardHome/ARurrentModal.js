@@ -63,17 +63,17 @@ const ARurrentModal = ({ ARurrentShow, setARurrentShow }) => {
       },
     },
     {
-      headerName: "Bal_0_30",
+      headerName: "Bal 0-30",
       field: "bal_0_30",
-      width: 200,
-      minWidth: 200,
+      width: 180,
+      minWidth: 180,
       cellRenderer: function (params) {
         return <p className="">{params.value}</p>;
       },
     },
 
     {
-      headerName: "Bal_31_60",
+      headerName: "Bal 31-60",
       field: "bal_31_60",
       width: 150,
       minWidth: 150,
@@ -83,62 +83,62 @@ const ARurrentModal = ({ ARurrentShow, setARurrentShow }) => {
     },
 
     {
-      headerName: "Bal_61_90",
+      headerName: "Bal 61-90",
       field: "bal_61_90",
-      width: 200,
-      minWidth: 200,
+      width: 180,
+      minWidth: 180,
       cellRenderer: function (params) {
         return <p className="">{params.value}</p>;
       },
     },
 
     {
-      headerName: "BalOver90",
+      headerName: "Bal Over 90",
       field: "balOver90",
-      width: 200,
-      minWidth: 200,
+      width: 180,
+      minWidth: 180,
       cellRenderer: function (params) {
         return <p className="">{params.value}</p>;
       },
     },
 
     {
-      headerName: "BalTotal",
+      headerName: "Total Bal",
       field: "balTotal",
-      width: 200,
-      minWidth: 200,
+      width: 180,
+      minWidth: 180,
       cellRenderer: function (params) {
         // console.log("cellRenderer params:", params);
         return <p className="">{params.value}</p>;
       },
     },
-    {
-      headerName: "InsWoEst",
-      field: "insWoEst",
-      width: 200,
-      minWidth: 200,
-      cellRenderer: function (params) {
-        return <p className="">{params.value}</p>;
-      },
-    },
-    {
-      headerName: "InsPayEst",
-      field: "insPayEst",
-      width: 200,
-      minWidth: 200,
-      cellRenderer: function (params) {
-        return <p className="">{params.value}</p>;
-      },
-    },
-    {
-      headerName: "$pat",
-      field: "pat",
-      width: 200,
-      minWidth: 200,
-      cellRenderer: function (params) {
-        return <p className="">{params.value}</p>;
-      },
-    },
+    // {
+    //   headerName: "InsWoEst",
+    //   field: "insWoEst",
+    //   width: 200,
+    //   minWidth: 200,
+    //   cellRenderer: function (params) {
+    //     return <p className="">{params.value}</p>;
+    //   },
+    // },
+    // {
+    //   headerName: "InsPayEst",
+    //   field: "insPayEst",
+    //   width: 200,
+    //   minWidth: 200,
+    //   cellRenderer: function (params) {
+    //     return <p className="">{params.value}</p>;
+    //   },
+    // },
+    // {
+    //   headerName: "$pat",
+    //   field: "pat",
+    //   width: 200,
+    //   minWidth: 200,
+    //   cellRenderer: function (params) {
+    //     return <p className="">{params.value}</p>;
+    //   },
+    // },
   ]);
   const defaultColDef = {
     filter: true,
