@@ -336,7 +336,7 @@ const BrokenAppmtModal = ({
         setTags([]);
         dispatch(
           fetchAddTag({
-            clinicId: 0,
+            clinicId: clinicId,
             Inactive: true,
           })
         ).then((result) => {

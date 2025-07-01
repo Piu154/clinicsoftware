@@ -223,8 +223,8 @@ const RecallOverduePtsModal = ({
     try {
       const response = await axiosInstance.post(
         `/api/Patient/postassigntag/${clinicId}/${tagname}/tag`,
-        //patId
-        [308426, 310317, 301278, 448085]
+        patId
+        //[308426, 310317, 301278, 448085]
       );
       // console.log("response", response);
       if (response?.data?.status?.isSuccess) {
@@ -276,30 +276,7 @@ const RecallOverduePtsModal = ({
       setIsLoading(false);
     }
   };
-  // useEffect(() => {
-  //   dispatch(
-  //     fetchAddTag({
-  //       clinicId: clinicId,
-  //       Inactive: true,
-  //     })
-  //   ).then((result) => {
-  //     if (result.payload?.data) {
-  //       for (const tag of result.payload?.data || []) {
-  //         if (
-  //           tag.isActive &&
-  //           (tag.clinicId === clinicId || tag.clinicId === 0)
-  //         ) {
-  //           if (!seenTagNames.has(tag.tagName)) {
-  //             seenTagNames.add(tag.tagName);
-  //             uniqueTags.push(tag);
-  //           }
-  //         }
-  //       }
 
-  //       setGlobalTags(uniqueTags);
-  //     }
-  //   });
-  // }, [clinicId, dispatch]);
   useEffect(() => {
     dispatch(
       fetchAddTag({
