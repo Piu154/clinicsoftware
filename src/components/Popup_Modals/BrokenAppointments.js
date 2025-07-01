@@ -117,30 +117,7 @@ const BrokenAppmtModal = ({
     }
     return stateValue;
   };
-  useEffect(() => {
-    dispatch(
-      fetchAddTag({
-        clinicId: 0,
-        Inactive: true,
-      })
-    ).then((result) => {
-      if (result.payload?.data) {
-        for (const tag of result.payload?.data || []) {
-          if (
-            tag.isActive &&
-            (tag.clinicId === clinicId || tag.clinicId === 0)
-          ) {
-            if (!seenTagNames.has(tag.tagName)) {
-              seenTagNames.add(tag.tagName);
-              uniqueTags.push(tag);
-            }
-          }
-        }
 
-        setGlobalTags(uniqueTags);
-      }
-    });
-  }, [clinicId, dispatch]);
   useEffect(() => {
     if (brokenAppmtShow) {
       const payload =
@@ -400,7 +377,30 @@ const BrokenAppmtModal = ({
       setIsLoading(false);
     }
   };
+  useEffect(() => {
+    dispatch(
+      fetchAddTag({
+        clinicId: clinicId,
+        Inactive: true,
+      })
+    ).then((result) => {
+      if (result.payload?.data) {
+        for (const tag of result.payload?.data || []) {
+          if (
+            tag.isActive &&
+            (tag.clinicId === clinicId || tag.clinicId === 0)
+          ) {
+            if (!seenTagNames.has(tag.tagName)) {
+              seenTagNames.add(tag.tagName);
+              uniqueTags.push(tag);
+            }
+          }
+        }
 
+        setGlobalTags(uniqueTags);
+      }
+    });
+  }, [clinicId, dispatch]);
   return (
     <>
       <Modal
@@ -412,7 +412,7 @@ const BrokenAppmtModal = ({
       >
         <Modal.Header closeButton>
           <Modal.Title>
-            Broken Appointments:
+            Broken Appointments :{" "}
             {location.pathname === "/dashboard/admin-report"
               ? clinicName?.clinicName
               : inputFieldsValue}

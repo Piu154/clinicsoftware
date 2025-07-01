@@ -16,7 +16,13 @@ const mode = [
   { value: "PhoneAndText", title: "Phone And Text" },
 ];
 
-const AddCommNotes = ({ newCommLogOpen, setNewCommLogOpen, patientID }) => {
+const AddCommNotes = ({
+  newCommLogOpen,
+  setNewCommLogOpen,
+  patientID,
+  isopd,
+  clinicid,
+}) => {
   const dispatch = useDispatch();
   const [loading, setLoading] = useState(false);
   const [validationError, setValidationError] = useState({
@@ -69,7 +75,13 @@ const AddCommNotes = ({ newCommLogOpen, setNewCommLogOpen, patientID }) => {
           commNotes: "",
           mode: "",
         });
-        dispatch(fetchPracticePatientOverviewCommunication(patientID));
+        dispatch(
+          fetchPracticePatientOverviewCommunication({
+            patientOverViewData: patientID,
+            isopd: isopd,
+            clinicid: clinicid,
+          })
+        );
         setNewCommLogOpen(false);
       } else {
         toast.error(`Failed to Add Note`, { position: "top-right" });

@@ -68,7 +68,7 @@ const PatientSearch = () => {
   );
 
   const onChangePatient = (e) => {
-    console.log("e",e)
+    // console.log("e",e)
     setPatientInputFieldsValue(e);
     // setPatientInputFields('');
     // setIsOpd(false);

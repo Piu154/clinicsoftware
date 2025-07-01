@@ -72,7 +72,7 @@ export const fetchPracticePatientServices = createAsyncThunk(
     try {
       const { data } = await axiosInstance.get(
         //  https://api.dentalbookingonline.com/api/Patient/get-patientservices/{Patnum}?isopd=true&clinicid=66
- 
+
         `/api/Patient/get-patientservices/${params.patientOverViewData}?isopd=${params.isopd}&clinicid=${params.clinicid}`
       );
       return data;
@@ -85,11 +85,11 @@ export const fetchPracticePatientServices = createAsyncThunk(
 export const fetchPracticePatientOverviewCollection = createAsyncThunk(
   "practiceIQPatientOverviewCollection/practiceIQTxPatientOverviewCollection",
   async (params, { rejectWithValue }) => {
-    // console.log('params', params)
+    // console.log("params", params);
     try {
       const { data } = await axiosInstance.get(
-        // https://api.dentalbookingonline.com/api/Patient/get-patientcollection?{Patnum}&isopd=true&clinicid=66&startdate=2025-06-25&enddate=2025-06-30
-        `/api/Patient/get-patientcollection?${params.patientOverViewData}&isopd=${isopd}clinicid=${params.clinicid}&startdate=${params.startDate}&enddate=${params.endDate}`
+        // https://api.dentalbookingonline.com/api/Patient/get-patientcollection?Id=409381&isopd=false&clinicid=66&startdate=2025-06-25&enddate=2025-06-30
+        `/api/Patient/get-patientcollection?Id=${params.patientOverViewData}&isopd=${params.isOpd}&clinicid=${params.clinicid}&startdate=${params.startDate}&enddate=${params.endDate}`
       );
       return data;
     } catch (error) {

@@ -37,7 +37,7 @@ const SearchPatientOverview = ({
   setActiveTab,
   setActiveTabCollection,
   activetabCollection,
-  isOpd
+  isOpd,
 }) => {
   const dispatch = useDispatch();
   const [isScheduleAppmtOpen, setIsScheduleAppmtOpen] = useState(false);
@@ -45,7 +45,7 @@ const SearchPatientOverview = ({
     startDate,
     endDate,
     inputFields,
-   
+
     patientInputFields,
     setPatientInputFields,
     setPatientInputFieldsValue,
@@ -54,14 +54,15 @@ const SearchPatientOverview = ({
     (state) => state.practiceIQList
   );
 
- console.log("isOpd", isOpd);
+  //  console.log("isOpd", isOpd);
 
   useEffect(() => {
     if (searchPatientOverviewModal) {
       dispatch(
         fetchPracticePatientServices({
           patientOverViewData: patientInputFields,
-          isopd: isOpd, clinicid: inputFields
+          isopd: isOpd,
+          clinicid: inputFields,
         })
       );
       dispatch(
@@ -71,20 +72,26 @@ const SearchPatientOverview = ({
           isOpd: isOpd,
         })
       );
-      dispatch(fetchTreatmentPlan({ patientOverViewData: patientInputFields,isopd: isOpd, clinicid: inputFields}));
+      dispatch(
+        fetchTreatmentPlan({
+          patientOverViewData: patientInputFields,
+          isopd: isOpd,
+          clinicid: inputFields,
+        })
+      );
       dispatch(
         fetchPracticePatientOverviewCollection({
           // patientOverViewData,
           // startDate,
           // endDate,
           patientOverViewData: patientInputFields,
-          isopd: isOpd, clinicid: inputFields,
+          isOpd: isOpd,
+          clinicid: inputFields,
           startDate: startDate,
 
           endDate: endDate,
         })
       );
-      
     }
   }, [
     searchPatientOverviewModal,
@@ -93,7 +100,7 @@ const SearchPatientOverview = ({
     patientInputFields,
     patientOverViewData,
     dispatch,
-    inputFields
+    inputFields,
   ]);
   // console.log('practiceIQTxPatientOverview', practiceIQTxPatientOverview)
 
@@ -198,6 +205,7 @@ const SearchPatientOverview = ({
                   <Communications
                     patientOverViewData={patientInputFields}
                     clinicId={inputFields}
+                    isopd={false}
                   />
                 </Suspense>
               </Tabs.TabPane>
@@ -210,8 +218,11 @@ const SearchPatientOverview = ({
                     </div>
                   }
                 >
-                  
-                  <DocHistory patientOverViewData={patientInputFields} clinicId={inputFields}/>
+                  <DocHistory
+                    patientOverViewData={patientInputFields}
+                    clinicId={inputFields}
+                    isopd={false}
+                  />
                 </Suspense>
               </Tabs.TabPane>
               <Tabs.TabPane tab="Sent SMS" key="Tab8" className="">
@@ -223,7 +234,7 @@ const SearchPatientOverview = ({
                     </div>
                   }
                 >
-                  <SentSMS />
+                  <SentSMS state={patientInputFields} />
                 </Suspense>
               </Tabs.TabPane>
             </Tabs>

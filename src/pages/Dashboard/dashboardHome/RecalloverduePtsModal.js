@@ -53,7 +53,7 @@ const RecallOverduePtsModal = ({
   const uniqueTags = [];
   const [globalTags, setGlobalTags] = useState([]);
   const [tags, setTags] = useState([]);
-  // console.log("recallOverduePtsData", recallOverduePtsData);
+  // console.log("addTagData", addTagData);
   const openPatientOverView = (params) => {
     // console.log("params?.data?", params?.data);
     setPatientOverViewData(params?.data?.id);
@@ -61,30 +61,11 @@ const RecallOverduePtsModal = ({
     setPatientInputFields(params?.data?.id);
     setPatientOverViewModal(true);
   };
-  useEffect(() => {
-    dispatch(
-      fetchAddTag({
-        clinicId: 0,
-        Inactive: true,
-      })
-    ).then((result) => {
-      if (result.payload?.data) {
-        for (const tag of result.payload?.data || []) {
-          if (
-            tag.isActive &&
-            (tag.clinicId === clinicId || tag.clinicId === 0)
-          ) {
-            if (!seenTagNames.has(tag.tagName)) {
-              seenTagNames.add(tag.tagName);
-              uniqueTags.push(tag);
-            }
-          }
-        }
-
-        setGlobalTags(uniqueTags);
-      }
-    });
-  }, [clinicId, dispatch]);
+  // dispatch(
+  //          fetchAddTag({
+  //           clinicId: clinicId,
+  //           Inactive: true,
+  //         })
 
   // console.log("addTagData", addTagData);
   const onSearch = (value) => console.log(value);
@@ -232,20 +213,18 @@ const RecallOverduePtsModal = ({
     : [];
 
   const tagname = tags?.[0];
+
   //https://api.dentalbookingonline.com/api/Patient/postassigntag/{tagid}/{tagname}/tag
   const handleAssignData = async () => {
-    // console.log("---------------");
-    // console.log("forapiTags", tags);
     if (tags.length === 0) {
-      // toast.error("Please enter or select a tag", { position: "top-right" });
       return;
     }
     setIsLoading(true);
     try {
       const response = await axiosInstance.post(
         `/api/Patient/postassigntag/${clinicId}/${tagname}/tag`,
-        patId
-        // [308426, 310317, 301278, 448085]
+        //patId
+        [308426, 310317, 301278, 448085]
       );
       // console.log("response", response);
       if (response?.data?.status?.isSuccess) {
@@ -256,7 +235,7 @@ const RecallOverduePtsModal = ({
         setTags([]);
         dispatch(
           fetchAddTag({
-            clinicId: 0,
+            clinicId: clinicId,
             Inactive: true,
           })
         ).then((result) => {
@@ -297,7 +276,54 @@ const RecallOverduePtsModal = ({
       setIsLoading(false);
     }
   };
+  // useEffect(() => {
+  //   dispatch(
+  //     fetchAddTag({
+  //       clinicId: clinicId,
+  //       Inactive: true,
+  //     })
+  //   ).then((result) => {
+  //     if (result.payload?.data) {
+  //       for (const tag of result.payload?.data || []) {
+  //         if (
+  //           tag.isActive &&
+  //           (tag.clinicId === clinicId || tag.clinicId === 0)
+  //         ) {
+  //           if (!seenTagNames.has(tag.tagName)) {
+  //             seenTagNames.add(tag.tagName);
+  //             uniqueTags.push(tag);
+  //           }
+  //         }
+  //       }
 
+  //       setGlobalTags(uniqueTags);
+  //     }
+  //   });
+  // }, [clinicId, dispatch]);
+  useEffect(() => {
+    dispatch(
+      fetchAddTag({
+        clinicId: clinicId,
+        Inactive: true,
+      })
+    ).then((result) => {
+      if (result.payload?.data) {
+        for (const tag of result.payload?.data || []) {
+          if (
+            tag.isActive &&
+            (tag.clinicId === clinicId || tag.clinicId === 0)
+          ) {
+            if (!seenTagNames.has(tag.tagName)) {
+              seenTagNames.add(tag.tagName);
+              uniqueTags.push(tag);
+            }
+          }
+        }
+
+        setGlobalTags(uniqueTags);
+      }
+    });
+  }, [clinicId, dispatch]);
   return (
     <>
       <Modal

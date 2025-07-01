@@ -37,7 +37,7 @@ const SelectedPatientOverview = ({
   setActiveDay,
   activeTab,
   isOpdRecall,
-  isOpd
+  isOpd,
 }) => {
   const dispatch = useDispatch();
   const [isScheduleAppmtOpen, setIsScheduleAppmtOpen] = useState(false);
@@ -45,7 +45,6 @@ const SelectedPatientOverview = ({
     startDate,
     endDate,
     inputFields, // 66 c
-   
 
     patientInputFields, // patient id
     setPatientInputFields,
@@ -57,19 +56,22 @@ const SelectedPatientOverview = ({
   );
 
   // const effectiveIsOpd = isOpdRecall ? isOpdRecall : isOpd;
- 
-
+  // console.log("----------------------");
   useEffect(() => {
     if (patientOverViewModal) {
-      dispatch(fetchTreatmentPlan({ patientOverViewData: patientInputFields,isopd: isOpd, clinicid: inputFields}));
+      dispatch(
+        fetchTreatmentPlan({
+          patientOverViewData: patientInputFields,
+          isopd: isOpd,
+          clinicid: inputFields,
+        })
+      );
       dispatch(
         fetchPracticePatientOverview({
           patientOverViewData: patientInputFields,
           isOpd: isOpd,
           clinicid: inputFields,
-        }) 
-
-
+        })
       );
 
       dispatch(
@@ -78,7 +80,8 @@ const SelectedPatientOverview = ({
           // startDate,
           // endDate,
           patientOverViewData: patientInputFields,
-          isopd: isOpd, clinicid: inputFields,
+          isOpd: isOpd,
+          clinicid: inputFields,
           startDate: startDate,
 
           endDate: endDate,
@@ -87,25 +90,25 @@ const SelectedPatientOverview = ({
       dispatch(
         fetchPracticePatientServices({
           patientOverViewData: patientInputFields,
-          isopd: isOpd, clinicid: inputFields
+          isopd: isOpd,
+          clinicid: inputFields,
         })
       );
     }
-    dispatch(
-      fetchPracticePatientServices({
-        patientOverViewData: patientInputFields,
-        isopd: isOpd, clinicid: inputFields
-      })
-    );
-
+    // dispatch(
+    //   fetchPracticePatientServices({
+    //     patientOverViewData: patientInputFields,
+    //     isopd: isOpd,
+    //     clinicid: inputFields,
+    //   })
+    // );
   }, [
     dispatch,
     patientOverViewModal,
     patientOverViewData,
     startDate,
     endDate,
-    patientInputFields,inputFields
-
+    patientInputFields,
   ]);
 
   const handleClose = () => {
@@ -206,6 +209,7 @@ const SelectedPatientOverview = ({
                   <Communications
                     patientOverViewData={patientInputFields}
                     clinicId={inputFields}
+                    isopd={isOpd || false}
                   />
                 </Suspense>
               </Tabs.TabPane>
@@ -218,7 +222,11 @@ const SelectedPatientOverview = ({
                     </div>
                   }
                 >
-                  <DocHistory patientOverViewData={patientInputFields}   clinicId={inputFields}/>
+                  <DocHistory
+                    patientOverViewData={patientInputFields}
+                    clinicId={inputFields}
+                    isopd={isOpd || false}
+                  />
                 </Suspense>
               </Tabs.TabPane>
               <Tabs.TabPane tab="Sent SMS" key="Tab8" className="">
@@ -230,7 +238,7 @@ const SelectedPatientOverview = ({
                     </div>
                   }
                 >
-                  <SentSMS />
+                  <SentSMS state={patientInputFields} />
                 </Suspense>
               </Tabs.TabPane>
             </Tabs>

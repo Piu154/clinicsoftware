@@ -1,246 +1,246 @@
-import React, { useCallback, useEffect } from 'react'
-import { useState } from 'react';
-import { useRef } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import Grid from '../ModalGrid';
-import Skeleton from 'react-loading-skeleton';
-import moment from 'moment';
-import { FaFileDownload, FaWpforms } from 'react-icons/fa';
-import { Button, Modal } from 'react-bootstrap';
+import React, { useCallback, useEffect } from "react";
+import { useState } from "react";
+import { useRef } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import Grid from "../ModalGrid";
+import Skeleton from "react-loading-skeleton";
+import moment from "moment";
+import { FaFileDownload, FaWpforms } from "react-icons/fa";
+import { Button, Modal } from "react-bootstrap";
 import { Tooltip } from "antd";
-import { fetchFormsHistory } from '../../../redux/FormsSlice/FormsSlice';
-import axiosInstance from '../../../helper/axiosInstance/axiosInstance';
-import { toast } from 'react-toastify';
+import { fetchFormsHistory } from "../../../redux/FormsSlice/FormsSlice";
+import axiosInstance from "../../../helper/axiosInstance/axiosInstance";
+import { toast } from "react-toastify";
 
-const DocHistory = ({ patientOverViewData,isopd,clinicId }) => {
-   const gridRef = useRef();
-   const dispatch = useDispatch();
-   const [isPDFModalOpen, setIsPDFModalOpen] = useState(false)
-   const [rowData, setRowData] = useState([]);
-   const [pdfUrl, setPdfUrl] = useState('');
-   const [pdfName, setPdfName] = useState('');
-   const { practiceIQTxPatientOverview } = useSelector((state) => state.practiceIQList);
-   const { FormsHistory, isLoadingFormsHistory } = useSelector((state) => state.FormsSlice);
+const DocHistory = ({ patientOverViewData, isopd, clinicId }) => {
+  const gridRef = useRef();
+  const dispatch = useDispatch();
+  const [isPDFModalOpen, setIsPDFModalOpen] = useState(false);
+  const [rowData, setRowData] = useState([]);
+  const [pdfUrl, setPdfUrl] = useState("");
+  const [pdfName, setPdfName] = useState("");
+  const { practiceIQTxPatientOverview } = useSelector(
+    (state) => state.practiceIQList
+  );
+  const { FormsHistory, isLoadingFormsHistory } = useSelector(
+    (state) => state.FormsSlice
+  );
 
-   useEffect(() => {
-      dispatch(fetchFormsHistory({patientOverViewData,isopd: isopd,
-         clinicid: clinicId}))
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-   }, [patientOverViewData])
+  useEffect(() => {
+    dispatch(
+      fetchFormsHistory({
+        patientOverViewData: patientOverViewData,
+        isopd: isopd,
+        clinicid: clinicId,
+      })
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [patientOverViewData]);
 
-   const formDownload = async (params) => {
-      setPdfName(params.docDetails)
-      try {
-         const response = await axiosInstance.get(
-            `/api/Patient/view-document/${params.id}`
-         );
-         // console.log('response', response)
-         if (response?.data?.status?.isSuccess === false) {
-            toast.error("An Error Occured", {
-               position: "top-right",
-            });
-         } else {
-            const blob = base64ToBlob(response?.data?.data);
-            const blobUrl = URL.createObjectURL(blob);
-            setPdfUrl(blobUrl);
-            setIsPDFModalOpen(true);
-         }
-      } catch (error) {
-         console.error("API Call Failed:", error);
-         // setSendLoading(false);
-         toast.error("An Error Occured", {
-            position: "top-right",
-         });
-      }
-   }
-
-
-
-   const base64ToBlob = (base64) => {
-      const binaryString = window.atob(base64); // Decode base64 format
-      const len = binaryString.length;
-      const bytes = new Uint8Array(len);
-      for (let i = 0; i < len; i++) {
-         bytes[i] = binaryString.charCodeAt(i);
-      }
-      return new Blob([bytes], { type: 'application/pdf' });
-   };
-
-   // const downloadPDF = () => {
-   //    // Create an anchor element and trigger download
-   //    const link = document.createElement('a');
-   //    link.href = pdfUrl;
-   //    link.download = pdfName.replace(/ /g, '_') + '.pdf'; // Optional: Replace spaces with underscores and add file extension
-   //    document.body.appendChild(link);
-   //    link.click();
-   //    document.body.removeChild(link);
-   // };
-
-   const [columnDefs] = useState([
-      {
-         headerName: "Doc Type",
-         field: "remarks",
-         width: 230,
-         minWidth: 230,
-         // checkboxSelection: true,
-         cellRenderer: function (params) {
-            return (
-               <p className="ag_grid_caps ">
-                  {params.value}
-               </p>
-            );
-         },
-      },
-      {
-         headerName: "Form",
-         field: "docDetails",
-         width: 400,
-         minWidth: 400,
-         // checkboxSelection: true,
-         cellRenderer: function (params) {
-            return (
-               <p className="ag_grid_caps ">
-                  {params.value}
-               </p>
-            );
-         },
-      },
-      {
-         headerName: "Sent On",
-         field: "createdOn",
-         width: 160,
-         minWidth: 160,
-         cellRenderer: function (params) {
-            return <p className=" ">
-               {moment(params.value).format("MM-DD-YYYY")}
-            </p>;
-         },
-      },
-      {
-         headerName: "Submitted On",
-         field: "modifiedOn",
-         width: 160,
-         minWidth: 160,
-         cellRenderer: function (params) {
-            return <p className=" ">
-               {moment(params.value).format("MM-DD-YYYY")}
-            </p>;
-         },
-      },
-      {
-         headerName: "Action",
-         field: "",
-         width: 110,
-         minWidth: 110,
-         cellRenderer: function (params) {
-            return (
-               <>
-                  <Tooltip placement="top" title="View Form">
-                     <FaWpforms
-                        // id={`${accessEdit === true ? "showTabs" : "dnone"}`}
-                        className="mx-2 edit_btn"
-                        onClick={() => formDownload(params.data)}
-                        style={{
-                           fontSize: "1.6rem",
-                           cursor: "pointer",
-                        }}
-                     />
-                  </Tooltip>
-               </>
-            )
-         },
-      },
-   ]);
-
-   const defaultColDef = {
-      filter: true,
-      sortable: true,
-      floatingFilter: true,
-      flex: 1,
-      resizable: true,
-      height: 100,
-      minWidth: 100,
-
-   };
-
-   const onGridReady = (params) => {
-      if (FormsHistory?.status?.isSuccess === true) {
-         setRowData(FormsHistory?.data)
-      } else {
-         setRowData([])
-      }
-   };
-
-   const onBtnExport = useCallback(() => {
-      const params = {
-         fileName: `${practiceIQTxPatientOverview.name} FormHistory.csv`, // Set your custom file name here
-      };
-      gridRef.current.api.exportDataAsCsv(params);
-   }, [practiceIQTxPatientOverview.name]);
-
-   const FormPDF = () => {
-      return (
-         <Modal
-            size="xl"
-            show={isPDFModalOpen}
-            onHide={() => {
-               setIsPDFModalOpen(false);
-               URL.revokeObjectURL(pdfUrl); // Clean up the blob URL
-               setPdfUrl('');
-            }}
-            centered
-            aria-labelledby="contained-modal-title-vcenter"
-         >
-            <Modal.Header closeButton>
-               <Modal.Title>{pdfName}</Modal.Title>
-            </Modal.Header>
-            <Modal.Body>
-               {pdfUrl && <embed src={pdfUrl + "#toolbar=0"} style={{ width: '100%', height: '80vh' }} frameBorder="0"></embed>}
-            </Modal.Body>
-
-         </Modal>
+  const formDownload = async (params) => {
+    setPdfName(params.docDetails);
+    try {
+      const response = await axiosInstance.get(
+        `/api/Patient/view-document/${params.id}`
       );
-   }
+      // console.log('response', response)
+      if (response?.data?.status?.isSuccess === false) {
+        toast.error("An Error Occured", {
+          position: "top-right",
+        });
+      } else {
+        const blob = base64ToBlob(response?.data?.data);
+        const blobUrl = URL.createObjectURL(blob);
+        setPdfUrl(blobUrl);
+        setIsPDFModalOpen(true);
+      }
+    } catch (error) {
+      console.error("API Call Failed:", error);
+      // setSendLoading(false);
+      toast.error("An Error Occured", {
+        position: "top-right",
+      });
+    }
+  };
 
+  const base64ToBlob = (base64) => {
+    const binaryString = window.atob(base64); // Decode base64 format
+    const len = binaryString.length;
+    const bytes = new Uint8Array(len);
+    for (let i = 0; i < len; i++) {
+      bytes[i] = binaryString.charCodeAt(i);
+    }
+    return new Blob([bytes], { type: "application/pdf" });
+  };
 
-   return (
-      <>
-         {isLoadingFormsHistory ? (
-            <div className="mt-2" style={{ height: "80vh", width: "100%" }}>
-               {" "}
-               <Skeleton
-                  count={15}
-                  style={{ height: "2rem" }}
-                  baseColor="#f7f7f7"
-                  highlightColor="#D4D4D8"
-                  width="100%"
-               />
-            </div>
-         ) : (<>
-            <div className='d-flex justify-content-end'>
-               {rowData && rowData.length > 0 && (
-                  <Button
-                     onClick={onBtnExport}
-                     className="d-flex exportBtn align-items-center"
-                  >
-                     Export
-                     <FaFileDownload className="mx-1" />
-                  </Button>
-               )}</div>
-            <Grid
-               onGridReady={onGridReady}
-               columnDefs={columnDefs}
-               rowData={rowData}
-               gridRef={gridRef}
-               defaultColDef={defaultColDef}
-               isLoading={isLoadingFormsHistory}
-               setRowData={setRowData}
-            />
-         </>
-         )}
-         <FormPDF />
-      </>
-   )
-}
+  // const downloadPDF = () => {
+  //    // Create an anchor element and trigger download
+  //    const link = document.createElement('a');
+  //    link.href = pdfUrl;
+  //    link.download = pdfName.replace(/ /g, '_') + '.pdf'; // Optional: Replace spaces with underscores and add file extension
+  //    document.body.appendChild(link);
+  //    link.click();
+  //    document.body.removeChild(link);
+  // };
 
-export default DocHistory
+  const [columnDefs] = useState([
+    {
+      headerName: "Doc Type",
+      field: "remarks",
+      width: 230,
+      minWidth: 230,
+      // checkboxSelection: true,
+      cellRenderer: function (params) {
+        return <p className="ag_grid_caps ">{params.value}</p>;
+      },
+    },
+    {
+      headerName: "Form",
+      field: "docDetails",
+      width: 400,
+      minWidth: 400,
+      // checkboxSelection: true,
+      cellRenderer: function (params) {
+        return <p className="ag_grid_caps ">{params.value}</p>;
+      },
+    },
+    {
+      headerName: "Sent On",
+      field: "createdOn",
+      width: 160,
+      minWidth: 160,
+      cellRenderer: function (params) {
+        return <p className=" ">{moment(params.value).format("MM-DD-YYYY")}</p>;
+      },
+    },
+    {
+      headerName: "Submitted On",
+      field: "modifiedOn",
+      width: 160,
+      minWidth: 160,
+      cellRenderer: function (params) {
+        return <p className=" ">{moment(params.value).format("MM-DD-YYYY")}</p>;
+      },
+    },
+    {
+      headerName: "Action",
+      field: "",
+      width: 110,
+      minWidth: 110,
+      cellRenderer: function (params) {
+        return (
+          <>
+            <Tooltip placement="top" title="View Form">
+              <FaWpforms
+                // id={`${accessEdit === true ? "showTabs" : "dnone"}`}
+                className="mx-2 edit_btn"
+                onClick={() => formDownload(params.data)}
+                style={{
+                  fontSize: "1.6rem",
+                  cursor: "pointer",
+                }}
+              />
+            </Tooltip>
+          </>
+        );
+      },
+    },
+  ]);
+
+  const defaultColDef = {
+    filter: true,
+    sortable: true,
+    floatingFilter: true,
+    flex: 1,
+    resizable: true,
+    height: 100,
+    minWidth: 100,
+  };
+
+  const onGridReady = (params) => {
+    if (FormsHistory?.status?.isSuccess === true) {
+      setRowData(FormsHistory?.data);
+    } else {
+      setRowData([]);
+    }
+  };
+
+  const onBtnExport = useCallback(() => {
+    const params = {
+      fileName: `${practiceIQTxPatientOverview.name} FormHistory.csv`, // Set your custom file name here
+    };
+    gridRef.current.api.exportDataAsCsv(params);
+  }, [practiceIQTxPatientOverview.name]);
+
+  const FormPDF = () => {
+    return (
+      <Modal
+        size="xl"
+        show={isPDFModalOpen}
+        onHide={() => {
+          setIsPDFModalOpen(false);
+          URL.revokeObjectURL(pdfUrl); // Clean up the blob URL
+          setPdfUrl("");
+        }}
+        centered
+        aria-labelledby="contained-modal-title-vcenter"
+      >
+        <Modal.Header closeButton>
+          <Modal.Title>{pdfName}</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          {pdfUrl && (
+            <embed
+              src={pdfUrl + "#toolbar=0"}
+              style={{ width: "100%", height: "80vh" }}
+              frameBorder="0"
+            ></embed>
+          )}
+        </Modal.Body>
+      </Modal>
+    );
+  };
+
+  return (
+    <>
+      {isLoadingFormsHistory ? (
+        <div className="mt-2" style={{ height: "80vh", width: "100%" }}>
+          {" "}
+          <Skeleton
+            count={15}
+            style={{ height: "2rem" }}
+            baseColor="#f7f7f7"
+            highlightColor="#D4D4D8"
+            width="100%"
+          />
+        </div>
+      ) : (
+        <>
+          <div className="d-flex justify-content-end">
+            {rowData && rowData.length > 0 && (
+              <Button
+                onClick={onBtnExport}
+                className="d-flex exportBtn align-items-center"
+              >
+                Export
+                <FaFileDownload className="mx-1" />
+              </Button>
+            )}
+          </div>
+          <Grid
+            onGridReady={onGridReady}
+            columnDefs={columnDefs}
+            rowData={rowData}
+            gridRef={gridRef}
+            defaultColDef={defaultColDef}
+            isLoading={isLoadingFormsHistory}
+            setRowData={setRowData}
+          />
+        </>
+      )}
+      <FormPDF />
+    </>
+  );
+};
+
+export default DocHistory;

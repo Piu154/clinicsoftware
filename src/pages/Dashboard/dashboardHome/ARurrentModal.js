@@ -17,10 +17,7 @@ import { fetchRecallPts } from "../../../redux/REcallPtsSlice/RecallPatientSlice
 import { Switch, Tooltip } from "antd";
 // import { fetchHygPtsSeen } from "../../../redux/hygPtsSlice/HygPtsSlice";
 
-const ARurrentModal = ({
-    ARurrentShow,
-    setARurrentShow,
-}) => {
+const ARurrentModal = ({ ARurrentShow, setARurrentShow }) => {
   const dispatch = useDispatch();
   const gridRef = useRef();
   const [rowData, setRowData] = useState([]);
@@ -29,15 +26,12 @@ const ARurrentModal = ({
   const [isSheduled, setIsScheduled] = useState("");
   const [filteredData, setFilteredData] = useState([]);
   const {
-   
-   
     inputFieldsValue,
-    
+
     setPatientInputFields,
   } = useContext(Context);
 
-  const {  ARReportdata,
-    isLoadingARReport} = useSelector(
+  const { ARReportdata, isLoadingARReport } = useSelector(
     (state) => state.practiceIQData
   );
   // console.log("currentRecallPtsData", currentRecallPtsData);
@@ -89,62 +83,62 @@ const ARurrentModal = ({
     },
 
     {
-        headerName: "Bal_61_90",
-        field: "bal_61_90",
-        width: 200,
-        minWidth: 200,
-        cellRenderer: function (params) {
-          return <p className="">{params.value}</p>;
-        },
-      }, 
-      
+      headerName: "Bal_61_90",
+      field: "bal_61_90",
+      width: 200,
+      minWidth: 200,
+      cellRenderer: function (params) {
+        return <p className="">{params.value}</p>;
+      },
+    },
+
     {
-        headerName: "BalOver90",
-        field: "balOver90",
-        width: 200,
-        minWidth: 200,
-        cellRenderer: function (params) {
-          return <p className="">{params.value}</p>;
-        },
+      headerName: "BalOver90",
+      field: "balOver90",
+      width: 200,
+      minWidth: 200,
+      cellRenderer: function (params) {
+        return <p className="">{params.value}</p>;
       },
-      
+    },
+
     {
-        headerName: "BalTotal",
-        field: "balTotal",
-        width: 200,
-        minWidth: 200,
-        cellRenderer: function (params) {
-            // console.log("cellRenderer params:", params); 
-            return <p className="">{params.value}</p>;
-          },
+      headerName: "BalTotal",
+      field: "balTotal",
+      width: 200,
+      minWidth: 200,
+      cellRenderer: function (params) {
+        // console.log("cellRenderer params:", params);
+        return <p className="">{params.value}</p>;
       },
-      {
-        headerName: "InsWoEst",
-        field: "insWoEst",
-        width: 200,
-        minWidth: 200,
-        cellRenderer: function (params) {
-          return <p className="">{params.value}</p>;
-        },
+    },
+    {
+      headerName: "InsWoEst",
+      field: "insWoEst",
+      width: 200,
+      minWidth: 200,
+      cellRenderer: function (params) {
+        return <p className="">{params.value}</p>;
       },
-      {
-        headerName: "InsPayEst",
-        field: "insPayEst",
-        width: 200,
-        minWidth: 200,
-        cellRenderer: function (params) {
-          return <p className="">{params.value}</p>;
-        },
+    },
+    {
+      headerName: "InsPayEst",
+      field: "insPayEst",
+      width: 200,
+      minWidth: 200,
+      cellRenderer: function (params) {
+        return <p className="">{params.value}</p>;
       },
-      {
-        headerName: "$pat",
-        field: "pat",
-        width: 200,
-        minWidth: 200,
-        cellRenderer: function (params) {
-          return <p className="">{params.value}</p>;
-        },
+    },
+    {
+      headerName: "$pat",
+      field: "pat",
+      width: 200,
+      minWidth: 200,
+      cellRenderer: function (params) {
+        return <p className="">{params.value}</p>;
       },
+    },
   ]);
   const defaultColDef = {
     filter: true,
@@ -219,7 +213,7 @@ const ARurrentModal = ({
         patientOverViewModal={patientOverViewModal}
         setPatientOverViewModal={setPatientOverViewModal}
         patientOverViewData={patientOverViewData}
-       isOpd={true}
+        isOpd={true}
         // isOpdRecall={isOpdRecall}
       />
     </>

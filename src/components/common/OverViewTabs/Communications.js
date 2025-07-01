@@ -19,13 +19,13 @@ import TagFilter from "./TagFilter";
 import { fetchPracticePatientOverview } from "../../../redux/PracticeIQSlice/PracticeIQSlice";
 import { Context } from "../AppCentralisedDataStore";
 
-const Communications = ({ patientOverViewData, clinicId,isopd }) => {
-  // console.log("clinicId", clinicId);
+const Communications = ({ patientOverViewData, clinicId, isopd }) => {
+  // console.log("patientOverViewData", patientOverViewData);
   const { addTagData, isLoadingAddTag } = useSelector(
     (state) => state.addTagSlices
   );
 
-  const { inputFields, isOpd, patientInputFields } = useContext(Context);
+  const { inputFields, patientInputFields } = useContext(Context);
   const dispatch = useDispatch();
   const {
     PatientOverviewCommunication,
@@ -84,12 +84,23 @@ const Communications = ({ patientOverViewData, clinicId,isopd }) => {
   // console.log('selectedFilters', selectedFilters)
   useEffect(() => {
     dispatch(resetData());
-    dispatch(fetchPracticePatientOverviewCommunication({patientOverViewData,isopd: isopd,
-      clinicid: clinicId}));
+    dispatch(
+      fetchPracticePatientOverviewCommunication({
+        patientOverViewData: patientOverViewData,
+        isopd: isopd,
+        clinicid: clinicId,
+      })
+    );
   }, [dispatch, patientOverViewData]);
 
   const handleRefreshCommunication = () => {
-    dispatch(fetchPracticePatientOverviewCommunication(patientOverViewData));
+    dispatch(
+      fetchPracticePatientOverviewCommunication({
+        patientOverViewData: patientOverViewData,
+        isopd: isopd,
+        clinicid: clinicId,
+      })
+    );
   };
   const handleAssignData = async () => {
     // console.log("forapiTags", tags);
@@ -133,7 +144,7 @@ const Communications = ({ patientOverViewData, clinicId,isopd }) => {
           fetchPracticePatientOverview({
             clinicid: inputFields,
             patientOverViewData: patientInputFields,
-            isOpd: isOpd,
+            isOpd: isopd,
           })
         );
         setIsLoading(false);
@@ -529,6 +540,8 @@ const Communications = ({ patientOverViewData, clinicId,isopd }) => {
         newCommLogOpen={newCommLogOpen}
         setNewCommLogOpen={setNewCommLogOpen}
         patientID={patientOverViewData}
+        isopd={false}
+        clinicid={clinicId}
       />
     </div>
   );
