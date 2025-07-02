@@ -304,15 +304,21 @@ const BrokenAppmtModal = ({
     setTags([]);
     setIsLoading(false);
   };
-  const selectedRows = gridRef.current?.api?.getSelectedRows?.() || [];
-  // console.log("selectedRows", selectedRows);
-  const patId = selectedRows.map((row) => row.id);
+  // const selectedRows = gridRef.current?.api?.getSelectedRows?.() || [];
+  // // console.log("selectedRows", selectedRows);
+  // const patId = selectedRows.map((row) => row.id);
 
   const tagname = tags?.[0];
   const handleAssignData = async () => {
+    const selectedRows = gridRef.current?.api?.getSelectedRows?.() || [];
+    const patId = selectedRows.map((row) => row.id); // ✅ moved inside
+
+    // console.log("Current patId:", patId);
+
     if (tags.length === 0) {
       return;
     }
+
     if (patId.length === 0) {
       toast.error("Please select at least one patient.", {
         position: "top-right",
@@ -323,24 +329,22 @@ const BrokenAppmtModal = ({
     setIsLoading(true);
     try {
       const response = await axiosInstance.post(
-        `/api/Patient/postassigntag/${clinicId}/${tagname}/tag`,
+        `/api/Patient/postassigntag/${clinicId}/${tags?.[0]}/tag`,
         patId
-        // [308426, 310317, 301278, 448085]
       );
-      // console.log("response", response);
+
       if (response?.data?.status?.isSuccess) {
-        const data = response?.data?.data;
         toast.success("Tag Added Successfully for all patient", {
           position: "top-right",
         });
         setTags([]);
+
         dispatch(
           fetchAddTag({
-            clinicId: clinicId,
+            clinicId,
             Inactive: true,
           })
         ).then((result) => {
-          // console.log("result", result);
           if (result.payload?.data) {
             for (const tag of result.payload?.data || []) {
               if (
@@ -353,17 +357,10 @@ const BrokenAppmtModal = ({
                 }
               }
             }
-
             setGlobalTags(uniqueTags);
           }
         });
-        // dispatch(
-        //   fetchPracticePatientOverview({
-        //     clinicid: inputFields,
-        //     patientOverViewData: patientInputFields,
-        //     isOpd: isOpd,
-        //   })
-        // );
+
         setIsLoading(false);
       } else {
         toast.error("Failed to Add Tag", { position: "top-right" });
@@ -377,6 +374,7 @@ const BrokenAppmtModal = ({
       setIsLoading(false);
     }
   };
+
   useEffect(() => {
     dispatch(
       fetchAddTag({

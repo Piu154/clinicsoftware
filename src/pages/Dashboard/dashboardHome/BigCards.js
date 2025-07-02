@@ -2788,10 +2788,21 @@ const BigCards = () => {
               <div className="d-flex align-items-center justify-content-between py-2 ">
                 <p className="progress_heading text_color">AR (Current)</p>
                 <div
-                  className=" mb-1 cursors"
-                  onClick={() => setARurrentShow(true)}
+                  className={`mb-1 ${
+                    accountsReceivablesData?.data?.items?.[0]?.total_Bal_0_30 >
+                    0
+                      ? "cursors"
+                      : ""
+                  }`}
+                  onClick={() => {
+                    const totalBal =
+                      accountsReceivablesData?.data?.items?.[0]
+                        ?.total_Bal_0_30 || 0;
+                    if (totalBal > 0) {
+                      setARurrentShow(true);
+                    }
+                  }}
                 >
-                  {" "}
                   {isLoadingaccountsReceivablesData ? (
                     <Loader paramsHeight={10} />
                   ) : (
@@ -2801,6 +2812,7 @@ const BigCards = () => {
                     </>
                   )}
                 </div>
+
                 <Dropdown
                   placement="topRight"
                   arrow
