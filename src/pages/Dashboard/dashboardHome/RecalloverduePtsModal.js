@@ -206,6 +206,10 @@ const RecallOverduePtsModal = ({
   }, []);
 
   const handleClose = () => {
+    setTags([]);
+
+    setIsLoading(false);
+
     setRecallOverduePtsShow(false);
   };
   const patId = Array.isArray(recallOverduePtsData?.data)
@@ -256,13 +260,7 @@ const RecallOverduePtsModal = ({
             setGlobalTags(uniqueTags);
           }
         });
-        // dispatch(
-        //   fetchPracticePatientOverview({
-        //     clinicid: inputFields,
-        //     patientOverViewData: patientInputFields,
-        //     isOpd: isOpd,
-        //   })
-        // );
+
         setIsLoading(false);
       } else {
         toast.error("Failed to Add Tag", { position: "top-right" });
