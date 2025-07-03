@@ -34,7 +34,7 @@ const ARurrentModal = ({ ARurrentShow, setARurrentShow }) => {
   const { ARReportdata, isLoadingARReport } = useSelector(
     (state) => state.practiceIQData
   );
-  // console.log("currentRecallPtsData", currentRecallPtsData);
+  // console.log("ARReportdata", ARReportdata);
   const openPatientOverView = (params) => {
     // console.log("params?.data?", params);
     setPatientOverViewData(params?.data?.patnum);
@@ -66,8 +66,8 @@ const ARurrentModal = ({ ARurrentShow, setARurrentShow }) => {
     {
       headerName: "Bal 0-30",
       field: "bal_0_30",
-      width: 180,
-      minWidth: 180,
+      width: 120,
+      minWidth: 120,
       cellRenderer: function (params) {
         return (
           <p className="" style={{ margin: 0 }}>
@@ -80,8 +80,8 @@ const ARurrentModal = ({ ARurrentShow, setARurrentShow }) => {
     {
       headerName: "Bal 31-60",
       field: "bal_31_60",
-      width: 150,
-      minWidth: 150,
+      width: 120,
+      minWidth: 120,
       cellRenderer: function (params) {
         return (
           <p className="" style={{ margin: 0 }}>
@@ -94,8 +94,8 @@ const ARurrentModal = ({ ARurrentShow, setARurrentShow }) => {
     {
       headerName: "Bal 61-90",
       field: "bal_61_90",
-      width: 180,
-      minWidth: 180,
+      width: 120,
+      minWidth: 120,
       cellRenderer: function (params) {
         return (
           <p className="" style={{ margin: 0 }}>
@@ -108,8 +108,8 @@ const ARurrentModal = ({ ARurrentShow, setARurrentShow }) => {
     {
       headerName: "Bal Over 90",
       field: "balOver90",
-      width: 180,
-      minWidth: 180,
+      width: 120,
+      minWidth: 120,
       cellRenderer: function (params) {
         return (
           <p className="" style={{ margin: 0 }}>
@@ -118,12 +118,24 @@ const ARurrentModal = ({ ARurrentShow, setARurrentShow }) => {
         );
       },
     },
-
+    {
+      headerName: "Insurance Pay",
+      field: "insPayEst",
+      width: 120,
+      minWidth: 120,
+      cellRenderer: function (params) {
+        return (
+          <p className="" style={{ margin: 0 }}>
+            {params.value}
+          </p>
+        );
+      },
+    },
     {
       headerName: "Total Bal",
       field: "balTotal",
-      width: 180,
-      minWidth: 180,
+      width: 140,
+      minWidth: 140,
       cellRenderer: function (params) {
         // console.log("cellRenderer params:", params);
         return (
