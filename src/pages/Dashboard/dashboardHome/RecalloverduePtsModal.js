@@ -71,6 +71,17 @@ const RecallOverduePtsModal = ({
   const onSearch = (value) => console.log(value);
   const [columnDefs] = useState([
     {
+      headerName: "",
+      checkboxSelection: true,
+      headerCheckboxSelection: true,
+      filter: false,
+      sortable: false,
+      floatingFilter: false,
+      resizable: false,
+      suppressMenu: true,
+    },
+
+    {
       headerName: "Patient",
       field: "patientName",
       floatingFilter: true,
@@ -187,7 +198,7 @@ const RecallOverduePtsModal = ({
   const onGridReady = (params) => {
     gridRef.current.api = params.api;
     gridRef.current.columnApi = params.columnApi;
-    // setRowData(recallOverduePtsData?.data);
+    setRowData(recallOverduePtsData?.data);
   };
   useEffect(() => {
     if (Array.isArray(recallOverduePtsData?.data)) {
@@ -212,21 +223,31 @@ const RecallOverduePtsModal = ({
 
     setRecallOverduePtsShow(false);
   };
-  const patId = Array.isArray(recallOverduePtsData?.data)
-    ? recallOverduePtsData.data.map((item) => item.id)
-    : [];
+  // const patId = Array.isArray(recallOverduePtsData?.data)
+  //   ? recallOverduePtsData.data.map((item) => item.id)
+  //   : [];
 
-  const tagname = tags?.[0];
+  // const tagname = tags?.[0];
 
   //https://api.dentalbookingonline.com/api/Patient/postassigntag/{tagid}/{tagname}/tag
   const handleAssignData = async () => {
+    const selectedRows = gridRef.current?.api?.getSelectedRows?.() || [];
+    // console.log("selectedRows", selectedRows);
+    const patId = selectedRows.map((row) => row.id);
     if (tags.length === 0) {
       return;
     }
+    if (patId.length === 0) {
+      toast.error("Please select at least one patient.", {
+        position: "top-right",
+      });
+      return;
+    }
+
     setIsLoading(true);
     try {
       const response = await axiosInstance.post(
-        `/api/Patient/postassigntag/${clinicId}/${tagname}/tag`,
+        `/api/Patient/postassigntag/${clinicId}/${tags?.[0]}/tag`,
         patId
         //[308426, 310317, 301278, 448085]
       );
@@ -360,6 +381,8 @@ const RecallOverduePtsModal = ({
             defaultColDef={defaultColDef}
             isLoading={isLoadingrecallOverduePtsDatas}
             setRowData={setRowData}
+            rowSelection="multiple"
+            ref={gridRef}
             // domLayout="autoHeight"
             // getRowHeight={() => "auto"}
           />

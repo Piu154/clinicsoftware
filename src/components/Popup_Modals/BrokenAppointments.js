@@ -311,7 +311,7 @@ const BrokenAppmtModal = ({
   const tagname = tags?.[0];
   const handleAssignData = async () => {
     const selectedRows = gridRef.current?.api?.getSelectedRows?.() || [];
-    const patId = selectedRows.map((row) => row.id); // ✅ moved inside
+    const patId = selectedRows.map((row) => row.id);
 
     // console.log("Current patId:", patId);
 
