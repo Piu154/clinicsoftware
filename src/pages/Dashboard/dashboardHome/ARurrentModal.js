@@ -118,19 +118,7 @@ const ARurrentModal = ({ ARurrentShow, setARurrentShow }) => {
         );
       },
     },
-    {
-      headerName: "Insurance Pay",
-      field: "insPayEst",
-      width: 120,
-      minWidth: 120,
-      cellRenderer: function (params) {
-        return (
-          <p className="" style={{ margin: 0 }}>
-            {params.value}
-          </p>
-        );
-      },
-    },
+
     {
       headerName: "Total Bal",
       field: "balTotal",

@@ -1,0 +1,162 @@
+import React, { useContext, useEffect } from "react";
+import { Button, Modal } from "react-bootstrap";
+
+import { useRef } from "react";
+import { useState } from "react";
+
+import { useDispatch, useSelector } from "react-redux";
+
+import moment from "moment";
+
+import { FaFileDownload } from "react-icons/fa";
+import { useCallback } from "react";
+import SelectedPatientOverview from "../../../components/PatientOverviews/SelectedPatientOverview";
+import Grid from "../../../components/common/ModalGrid";
+import { Context } from "../../../components/common/AppCentralisedDataStore";
+import { fetchRecallPts } from "../../../redux/REcallPtsSlice/RecallPatientSlice";
+import { Switch, Tooltip } from "antd";
+// import { fetchHygPtsSeen } from "../../../redux/hygPtsSlice/HygPtsSlice";
+
+const InsurenceArModal = ({ InsurenceARShow, setInsurenceARShow }) => {
+  const dispatch = useDispatch();
+  const gridRef = useRef();
+  const [rowData, setRowData] = useState([]);
+  const [patientOverViewData, setPatientOverViewData] = useState([]);
+  const [patientOverViewModal, setPatientOverViewModal] = useState(false);
+  const [isSheduled, setIsScheduled] = useState("");
+  const [filteredData, setFilteredData] = useState([]);
+  const {
+    inputFieldsValue,
+
+    setPatientInputFields,
+  } = useContext(Context);
+
+  const { ARReportdata, isLoadingARReport } = useSelector(
+    (state) => state.practiceIQData
+  );
+  // console.log("ARReportdata", ARReportdata);
+  const openPatientOverView = (params) => {
+    // console.log("params?.data?", params);
+    setPatientOverViewData(params?.data?.patnum);
+
+    setPatientInputFields(params?.data?.patnum);
+    setPatientOverViewModal(true);
+  };
+
+  const onSearch = (value) => console.log(value);
+  const [columnDefs] = useState([
+    {
+      headerName: "Patient Name",
+      field: "patName",
+      floatingFilter: true,
+      width: 200,
+      minWidth: 200,
+      cellRenderer: function (params) {
+        return (
+          <p
+            className="ag_grid_caps cursors head_td "
+            onClick={() => openPatientOverView(params)}
+            style={{ margin: 0 }}
+          >
+            {params.value}
+          </p>
+        );
+      },
+    },
+
+    {
+      headerName: "Insurance Pay",
+      field: "insPayEst",
+      width: 100,
+      minWidth: 100,
+      cellRenderer: function (params) {
+        return (
+          <p className="" style={{ margin: 0 }}>
+            {params.value}
+          </p>
+        );
+      },
+    },
+  ]);
+  const defaultColDef = {
+    filter: true,
+    sortable: true,
+    floatingFilter: true,
+    flex: 1,
+    resizable: true,
+    height: 100,
+    minWidth: 100,
+  };
+
+  const onGridReady = (params) => {
+    gridRef.current.api = params.api;
+    gridRef.current.columnApi = params.columnApi;
+  };
+  useEffect(() => {
+    if (Array.isArray(ARReportdata?.data)) {
+      setRowData(ARReportdata?.data);
+    } else {
+      setRowData([]);
+    }
+  }, [ARReportdata]);
+  const onBtnExport = useCallback(() => {
+    if (gridRef.current?.api) {
+      gridRef.current.api.exportDataAsCsv({ fileName: "AR (Current).csv" });
+    } else {
+      console.warn("Grid API not ready");
+    }
+  }, []);
+  const handleClose = () => {
+    setInsurenceARShow(false);
+  };
+
+  return (
+    <>
+      <Modal
+        size="xl"
+        show={InsurenceARShow}
+        onHide={handleClose}
+        className=""
+        aria-labelledby="contained-modal-title-vcenter"
+      >
+        <Modal.Header closeButton>
+          <Modal.Title>Insurance AR: {inputFieldsValue}</Modal.Title>
+        </Modal.Header>
+
+        <div className="d-flex justify-content-end mr-3 mt-2 gap-3">
+          {rowData && rowData.length > 0 && (
+            <Button
+              onClick={onBtnExport}
+              className="d-flex exportBtn align-items-center "
+            >
+              Export
+              <FaFileDownload className="mx-1" />
+            </Button>
+          )}
+        </div>
+        <Modal.Body className="mb-1 pt-0  ">
+          <Grid
+            onGridReady={onGridReady}
+            onSearch={onSearch}
+            columnDefs={columnDefs}
+            rowData={rowData || []}
+            gridRef={gridRef}
+            defaultColDef={defaultColDef}
+            isLoading={isLoadingARReport}
+            setRowData={setRowData}
+            rowHeight={40}
+          />
+        </Modal.Body>
+      </Modal>
+      <SelectedPatientOverview
+        patientOverViewModal={patientOverViewModal}
+        setPatientOverViewModal={setPatientOverViewModal}
+        patientOverViewData={patientOverViewData}
+        isOpd={true}
+        // isOpdRecall={isOpdRecall}
+      />
+    </>
+  );
+};
+
+export default InsurenceArModal;

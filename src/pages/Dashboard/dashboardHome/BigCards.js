@@ -26,7 +26,7 @@ import CurrentRecallPtsModal from "./CurrentRecallPtsModal";
 import NotOnRecallPts from "./NotOnRecallModal";
 import { useNavigate } from "react-router-dom";
 import ARurrentModal from "./ARurrentModal";
-
+import InsurenceArModal from "./InsurenceArModal";
 const BigCards = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -68,7 +68,7 @@ const BigCards = () => {
   const [recallOverduePtsShow, setRecallOverduePtsShow] = useState(false);
   const [currentRecallPtsShow, setcurrentRecallPtsShow] = useState(false);
   const [ARurrentShow, setARurrentShow] = useState(false);
-
+  const [InsurenceARShow, setInsurenceARShow] = useState(false);
   const [notOnRecallPtsShow, setNotOnRecallPtsShow] = useState(false);
   const grosspercent = practiceIQBasic?.totalProcFeePer || 0;
   const collectionPer = practiceIQBasic?.prodCollPer || 0;
@@ -3072,7 +3072,8 @@ const BigCards = () => {
               </Col>
               <Col xs={3} className="text-center ">
                 <span
-                //  onClick={() => sethygPtsShow(true)}
+                  onClick={() => setInsurenceARShow(true)}
+                  className="cursors "
                 >
                   {isLoadingaccountsReceivablesData ? (
                     <Loader paramsHeight={4} imgSize="40px" />
@@ -3522,6 +3523,10 @@ const BigCards = () => {
       <ARurrentModal
         ARurrentShow={ARurrentShow}
         setARurrentShow={setARurrentShow}
+      />
+      <InsurenceArModal
+        setInsurenceARShow={setInsurenceARShow}
+        InsurenceARShow={InsurenceARShow}
       />
       <RecallPtsModal
         recallData={recallData}
