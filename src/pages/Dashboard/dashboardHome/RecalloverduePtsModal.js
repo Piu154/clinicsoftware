@@ -53,6 +53,8 @@ const RecallOverduePtsModal = ({
   const uniqueTags = [];
   const [globalTags, setGlobalTags] = useState([]);
   const [tags, setTags] = useState([]);
+  const originalDataRef = useRef([]);
+
   // console.log("addTagData", addTagData);
   const openPatientOverView = (params) => {
     // console.log("params?.data?", params?.data);
@@ -61,13 +63,7 @@ const RecallOverduePtsModal = ({
     setPatientInputFields(params?.data?.id);
     setPatientOverViewModal(true);
   };
-  // dispatch(
-  //          fetchAddTag({
-  //           clinicId: clinicId,
-  //           Inactive: true,
-  //         })
 
-  // console.log("addTagData", addTagData);
   const onSearch = (value) => console.log(value);
   const [columnDefs] = useState([
     {
@@ -193,6 +189,7 @@ const RecallOverduePtsModal = ({
     resizable: true,
     height: 100,
     minWidth: 100,
+    suppressRowTransform: true,
   };
 
   const onGridReady = (params) => {
@@ -200,11 +197,37 @@ const RecallOverduePtsModal = ({
     gridRef.current.columnApi = params.columnApi;
     setRowData(recallOverduePtsData?.data);
   };
+  const onSelectionChanged = () => {
+    if (!gridRef.current?.api) return;
+
+    const selectedNodes = gridRef.current.api.getSelectedNodes();
+    const selectedIds = new Set(selectedNodes.map((node) => node.data?.id));
+
+    // Use original order as base
+    const reorderedData = [
+      ...originalDataRef.current.filter((row) => selectedIds.has(row.id)),
+      ...originalDataRef.current.filter((row) => !selectedIds.has(row.id)),
+    ];
+
+    setRowData(reorderedData);
+
+    // Re-select previously selected rows
+    setTimeout(() => {
+      gridRef.current.api.forEachNode((node) => {
+        if (selectedIds.has(node.data.id)) {
+          node.setSelected(true);
+        }
+      });
+    }, 0);
+  };
+
   useEffect(() => {
     if (Array.isArray(recallOverduePtsData?.data)) {
       setRowData(recallOverduePtsData.data);
+      originalDataRef.current = recallOverduePtsData.data; // <-- Store original order
     } else {
       setRowData([]);
+      originalDataRef.current = [];
     }
   }, [recallOverduePtsData]);
 
@@ -383,6 +406,8 @@ const RecallOverduePtsModal = ({
             setRowData={setRowData}
             rowSelection="multiple"
             ref={gridRef}
+            onSelectionChanged={onSelectionChanged}
+            suppressRowTransform={true}
             // domLayout="autoHeight"
             // getRowHeight={() => "auto"}
           />

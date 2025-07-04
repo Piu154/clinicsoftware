@@ -15,6 +15,8 @@ const Grid = ({
   gridOptions,
   createbtn,
   rowHeight,
+  onSelectionChanged,
+  suppressRowTransform,
   // domLayout,
   // getRowHeight,
 }) => {
@@ -50,6 +52,8 @@ const Grid = ({
             paginationPageSize={50}
             debounceVerticalScrollbar={true}
             rowHeight={rowHeight}
+            onSelectionChanged={onSelectionChanged}
+            suppressRowTransform={true}
             // domLayout={domLayout} // ✅ pass down prop
             // getRowHeight={getRowHeight}
             {...gridOptions}

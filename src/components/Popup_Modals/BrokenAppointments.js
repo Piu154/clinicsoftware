@@ -106,6 +106,7 @@ const BrokenAppmtModal = ({
   const uniqueTags = [];
   const [globalTags, setGlobalTags] = useState([]);
   const [tags, setTags] = useState([]);
+  const originalDataRef = useRef([]);
 
   // console.log("AppmtBroken", AppmtBroken);
   const getFullState = (stateValue) => {
@@ -280,10 +281,43 @@ const BrokenAppmtModal = ({
   };
 
   const onGridReady = (params) => {
-    // gridApi = params.api;
+    gridRef.current.api = params.api;
+    gridRef.current.columnApi = params.columnApi;
     setRowData(AppmtBroken);
   };
+  const onSelectionChanged = () => {
+    if (!gridRef.current?.api) return;
 
+    const selectedNodes = gridRef.current.api.getSelectedNodes();
+    const selectedIds = new Set(selectedNodes.map((node) => node.data?.id));
+
+    // Use original order as base
+    const reorderedData = [
+      ...originalDataRef.current.filter((row) => selectedIds.has(row.id)),
+      ...originalDataRef.current.filter((row) => !selectedIds.has(row.id)),
+    ];
+
+    setRowData(reorderedData);
+
+    // Re-select previously selected rows
+    setTimeout(() => {
+      gridRef.current.api.forEachNode((node) => {
+        if (selectedIds.has(node.data.id)) {
+          node.setSelected(true);
+        }
+      });
+    }, 0);
+  };
+
+  useEffect(() => {
+    if (Array.isArray(AppmtBroken)) {
+      setRowData(AppmtBroken);
+      originalDataRef.current = AppmtBroken; // <-- Store original order
+    } else {
+      setRowData([]);
+      originalDataRef.current = [];
+    }
+  }, [AppmtBroken]);
   const onBtnExport = useCallback(() => {
     const params = {
       fileName: `${
@@ -463,6 +497,7 @@ const BrokenAppmtModal = ({
             isLoading={isLoadingAppmtBroken}
             rowSelection="multiple"
             ref={gridRef}
+            onSelectionChanged={onSelectionChanged}
           />
         </Modal.Body>
       </Modal>

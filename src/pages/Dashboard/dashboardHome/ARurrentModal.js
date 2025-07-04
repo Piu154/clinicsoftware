@@ -133,33 +133,6 @@ const ARurrentModal = ({ ARurrentShow, setARurrentShow }) => {
         );
       },
     },
-    // {
-    //   headerName: "InsWoEst",
-    //   field: "insWoEst",
-    //   width: 200,
-    //   minWidth: 200,
-    //   cellRenderer: function (params) {
-    //     return <p className="">{params.value}</p>;
-    //   },
-    // },
-    // {
-    //   headerName: "InsPayEst",
-    //   field: "insPayEst",
-    //   width: 200,
-    //   minWidth: 200,
-    //   cellRenderer: function (params) {
-    //     return <p className="">{params.value}</p>;
-    //   },
-    // },
-    // {
-    //   headerName: "$pat",
-    //   field: "pat",
-    //   width: 200,
-    //   minWidth: 200,
-    //   cellRenderer: function (params) {
-    //     return <p className="">{params.value}</p>;
-    //   },
-    // },
   ]);
   const defaultColDef = {
     filter: true,
