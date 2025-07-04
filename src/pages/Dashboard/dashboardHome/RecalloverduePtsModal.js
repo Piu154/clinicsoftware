@@ -197,11 +197,6 @@ const RecallOverduePtsModal = ({
   const onGridReady = (params) => {
     gridRef.current.api = params.api;
     gridRef.current.columnApi = params.columnApi;
-
-    // Ensure proper data loading
-    if (recallOverduePtsData?.data) {
-      setRowData(recallOverduePtsData.data);
-    }
   };
 
   const onSelectionChanged = useCallback(() => {
