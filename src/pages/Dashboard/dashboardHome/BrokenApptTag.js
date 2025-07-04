@@ -9,6 +9,9 @@ const BrokenApptTag = ({
   mergeTag,
   setForApiTags,
   customStyle = {},
+  gridRef,
+  setRowData, // Add this prop to update row data from parent
+  setIsReordering,
 }) => {
   const dispatch = useDispatch();
   const { addTagData } = useSelector((state) => state.addTagSlices);
@@ -35,9 +38,69 @@ const BrokenApptTag = ({
         })) || []
     );
   }, [mergeTag, assignedTags]);
+  const reorderGridWithSelectedOnTop = (api, setRowData) => {
+    if (setIsReordering) setIsReordering(true);
 
+    const selectedRowData = [];
+    const unselectedRowData = [];
+
+    api.forEachNode((node) => {
+      if (node.isSelected()) {
+        selectedRowData.push(node.data);
+      } else {
+        unselectedRowData.push(node.data);
+      }
+    });
+
+    if (selectedRowData.length > 0) {
+      const reorderedData = [...selectedRowData, ...unselectedRowData];
+
+      const selectedIds = new Set(selectedRowData.map((row) => row.id));
+
+      setRowData(reorderedData);
+
+      setTimeout(() => {
+        api.paginationGoToPage(0);
+
+        setTimeout(() => {
+          api.forEachNode((node) => {
+            if (selectedIds.has(node.data.id)) {
+              node.setSelected(true);
+            }
+          });
+
+          api.ensureIndexVisible(0, "top");
+
+          api.refreshCells({ force: true });
+
+          if (setIsReordering) setIsReordering(false);
+        }, 50);
+      }, 100);
+    } else {
+      console.log("No selected rows found");
+
+      if (setIsReordering) setIsReordering(false);
+    }
+  };
   const handleSelectChange = (value) => {
-    setSelectedTags(value); // string value
+    setSelectedTags(value);
+
+    if (value && value.length > 0 && gridRef?.current?.api) {
+      const api = gridRef.current.api;
+
+      const selectedNodes = api.getSelectedNodes();
+
+      if (selectedNodes.length > 0) {
+        setTimeout(() => {
+          reorderGridWithSelectedOnTop(api, setRowData);
+        }, 100);
+      } else {
+        api.paginationGoToPage(0);
+        setTimeout(() => {
+          api.ensureIndexVisible(0, "top");
+        }, 0);
+      }
+    }
   };
 
   return (

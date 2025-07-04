@@ -88,6 +88,7 @@ const BrokenAppmtModal = ({
   const [rowData, setRowData] = useState([]);
   const [patientOverViewData, setPatientOverViewData] = useState([]);
   const [patientOverViewModal, setPatientOverViewModal] = useState(false);
+
   const {
     startDate,
     endDate,
@@ -107,7 +108,8 @@ const BrokenAppmtModal = ({
   const [globalTags, setGlobalTags] = useState([]);
   const [tags, setTags] = useState([]);
   const originalDataRef = useRef([]);
-
+  const selectionTimeoutRef = useRef(null);
+  const [isGridReordering, setIsGridReordering] = useState(false);
   // console.log("AppmtBroken", AppmtBroken);
   const getFullState = (stateValue) => {
     if (stateValue) {
@@ -150,6 +152,7 @@ const BrokenAppmtModal = ({
   const [columnDefs] = useState([
     {
       headerName: "",
+      field: "checkbox",
       checkboxSelection: true,
       headerCheckboxSelection: true,
       filter: false,
@@ -157,6 +160,14 @@ const BrokenAppmtModal = ({
       floatingFilter: false,
       resizable: false,
       suppressMenu: true,
+      cellClass: "ag-center-cols-cell",
+      cellStyle: { cursor: "pointer" },
+      onCellClicked: (params) => {
+        const api = params.api;
+        const node = params.node;
+
+        node.setSelected(!node.isSelected());
+      },
     },
 
     {
@@ -278,41 +289,28 @@ const BrokenAppmtModal = ({
     resizable: true,
     height: 100,
     minWidth: 100,
+    suppressRowTransform: true,
   };
 
   const onGridReady = (params) => {
     gridRef.current.api = params.api;
     gridRef.current.columnApi = params.columnApi;
+
     setRowData(AppmtBroken);
   };
-  const onSelectionChanged = () => {
-    if (!gridRef.current?.api) return;
+  const onSelectionChanged = useCallback(() => {
+    const api = gridRef.current?.api;
+    if (!api) return;
 
-    const selectedNodes = gridRef.current.api.getSelectedNodes();
-    const selectedIds = new Set(selectedNodes.map((node) => node.data?.id));
+    const selectedNodes = api.getSelectedNodes();
 
-    // Use original order as base
-    const reorderedData = [
-      ...originalDataRef.current.filter((row) => selectedIds.has(row.id)),
-      ...originalDataRef.current.filter((row) => !selectedIds.has(row.id)),
-    ];
-
-    setRowData(reorderedData);
-
-    // Re-select previously selected rows
-    setTimeout(() => {
-      gridRef.current.api.forEachNode((node) => {
-        if (selectedIds.has(node.data.id)) {
-          node.setSelected(true);
-        }
-      });
-    }, 0);
-  };
+    api.refreshCells({ force: true });
+  }, []);
 
   useEffect(() => {
     if (Array.isArray(AppmtBroken)) {
       setRowData(AppmtBroken);
-      originalDataRef.current = AppmtBroken; // <-- Store original order
+      originalDataRef.current = AppmtBroken;
     } else {
       setRowData([]);
       originalDataRef.current = [];
@@ -338,18 +336,15 @@ const BrokenAppmtModal = ({
     setTags([]);
     setIsLoading(false);
   };
-  // const selectedRows = gridRef.current?.api?.getSelectedRows?.() || [];
-  // // console.log("selectedRows", selectedRows);
-  // const patId = selectedRows.map((row) => row.id);
 
-  const tagname = tags?.[0];
   const handleAssignData = async () => {
     const selectedRows = gridRef.current?.api?.getSelectedRows?.() || [];
-    const patId = selectedRows.map((row) => row.id);
-
-    // console.log("Current patId:", patId);
+    const patId = [...new Set(selectedRows.map((row) => row.id))];
 
     if (tags.length === 0) {
+      toast.error("Please select at least one tag.", {
+        position: "top-right",
+      });
       return;
     }
 
@@ -359,7 +354,7 @@ const BrokenAppmtModal = ({
       });
       return;
     }
-
+    gridRef.current.api.paginationGoToPage(0);
     setIsLoading(true);
     try {
       const response = await axiosInstance.post(
@@ -458,6 +453,8 @@ const BrokenAppmtModal = ({
               clinicId={clinicId}
               mergeTag={globalTags}
               customStyle={{ marginTop: "0px" }}
+              gridRef={gridRef}
+              setRowData={setRowData}
             />
 
             <button
@@ -498,6 +495,7 @@ const BrokenAppmtModal = ({
             rowSelection="multiple"
             ref={gridRef}
             onSelectionChanged={onSelectionChanged}
+            suppressRowClickSelection={true}
           />
         </Modal.Body>
       </Modal>

@@ -17,6 +17,7 @@ const Grid = ({
   rowHeight,
   onSelectionChanged,
   suppressRowTransform,
+  suppressRowClickSelection,
   // domLayout,
   // getRowHeight,
 }) => {
@@ -54,6 +55,7 @@ const Grid = ({
             rowHeight={rowHeight}
             onSelectionChanged={onSelectionChanged}
             suppressRowTransform={true}
+            suppressRowClickSelection={true}
             // domLayout={domLayout} // ✅ pass down prop
             // getRowHeight={getRowHeight}
             {...gridOptions}

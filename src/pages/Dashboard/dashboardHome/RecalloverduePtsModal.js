@@ -20,7 +20,6 @@ import RecallTag from "./RecallTags";
 import { fetchAddTag } from "../../../redux/tagSlice/AddTagSlice";
 import { toast } from "react-toastify";
 import axiosInstance from "../../../helper/axiosInstance/axiosInstance";
-// import { fetchHygPtsSeen } from "../../../redux/hygPtsSlice/HygPtsSlice";
 
 const RecallOverduePtsModal = ({
   recallOverduePtsShow,
@@ -34,16 +33,17 @@ const RecallOverduePtsModal = ({
   const [patientOverViewModal, setPatientOverViewModal] = useState(false);
   const [isSheduled, setIsScheduled] = useState("");
   const [filteredData, setFilteredData] = useState([]);
+  const originalDataRef = useRef([]); // Keep reference to original data order
   const {
     startDate,
     endDate,
-    // inputFields,
     isOpdRecall,
     setIsOpdRecall,
     inputFieldsValue,
     patientInputFields,
     setPatientInputFields,
   } = useContext(Context);
+
   const { recallOverduePtsData, isLoadingrecallOverduePtsDatas } = useSelector(
     (state) => state.practiceIQData
   );
@@ -53,21 +53,21 @@ const RecallOverduePtsModal = ({
   const uniqueTags = [];
   const [globalTags, setGlobalTags] = useState([]);
   const [tags, setTags] = useState([]);
-  const originalDataRef = useRef([]);
 
-  // console.log("addTagData", addTagData);
+  // Removed originalDataRef and isGridReordering as they're causing issues
+
   const openPatientOverView = (params) => {
-    // console.log("params?.data?", params?.data);
     setPatientOverViewData(params?.data?.id);
-
     setPatientInputFields(params?.data?.id);
     setPatientOverViewModal(true);
   };
 
   const onSearch = (value) => console.log(value);
+
   const [columnDefs] = useState([
     {
       headerName: "",
+      field: "checkbox",
       checkboxSelection: true,
       headerCheckboxSelection: true,
       filter: false,
@@ -75,8 +75,15 @@ const RecallOverduePtsModal = ({
       floatingFilter: false,
       resizable: false,
       suppressMenu: true,
-    },
+      cellClass: "ag-center-cols-cell",
+      cellStyle: { cursor: "pointer" },
+      onCellClicked: (params) => {
+        const api = params.api;
+        const node = params.node;
 
+        node.setSelected(!node.isSelected());
+      },
+    },
     {
       headerName: "Patient",
       field: "patientName",
@@ -106,7 +113,6 @@ const RecallOverduePtsModal = ({
         );
       },
     },
-
     {
       headerName: "Services",
       field: "services",
@@ -119,13 +125,11 @@ const RecallOverduePtsModal = ({
         if (!params.value) return null;
 
         const servicesArray = params.value.split(",").map((s) => s.trim());
-
         const chunks = [];
         for (let i = 0; i < servicesArray.length; i += 4) {
           chunks.push(servicesArray.slice(i, i + 4).join(", "));
         }
-
-        return chunks.join("\n"); // AG Grid renders \n with pre-wrap
+        return chunks.join("\n");
       },
     },
     {
@@ -136,9 +140,7 @@ const RecallOverduePtsModal = ({
       cellRenderer: function (params) {
         const date = params.value;
         return (
-          <p className="  ">
-            <p className="">{date ? moment(date).format("MM-DD-YYYY") : ""}</p>
-          </p>
+          <p className="">{date ? moment(date).format("MM-DD-YYYY") : ""}</p>
         );
       },
     },
@@ -147,7 +149,7 @@ const RecallOverduePtsModal = ({
       field: "overdue",
       width: 150,
       minWidth: 90,
-      sortable: true, // ✅ allow user click sorting
+      sortable: true,
       comparator: (valueA, valueB) => {
         const order = {
           "30 Days": 1,
@@ -181,13 +183,13 @@ const RecallOverduePtsModal = ({
       },
     },
   ]);
+
   const defaultColDef = {
     filter: true,
     sortable: true,
     floatingFilter: true,
     flex: 1,
     resizable: true,
-    height: 100,
     minWidth: 100,
     suppressRowTransform: true,
   };
@@ -195,36 +197,26 @@ const RecallOverduePtsModal = ({
   const onGridReady = (params) => {
     gridRef.current.api = params.api;
     gridRef.current.columnApi = params.columnApi;
-    setRowData(recallOverduePtsData?.data);
+
+    // Ensure proper data loading
+    if (recallOverduePtsData?.data) {
+      setRowData(recallOverduePtsData.data);
+    }
   };
-  const onSelectionChanged = () => {
-    if (!gridRef.current?.api) return;
 
-    const selectedNodes = gridRef.current.api.getSelectedNodes();
-    const selectedIds = new Set(selectedNodes.map((node) => node.data?.id));
+  const onSelectionChanged = useCallback(() => {
+    const api = gridRef.current?.api;
+    if (!api) return;
 
-    // Use original order as base
-    const reorderedData = [
-      ...originalDataRef.current.filter((row) => selectedIds.has(row.id)),
-      ...originalDataRef.current.filter((row) => !selectedIds.has(row.id)),
-    ];
+    const selectedNodes = api.getSelectedNodes();
 
-    setRowData(reorderedData);
-
-    // Re-select previously selected rows
-    setTimeout(() => {
-      gridRef.current.api.forEachNode((node) => {
-        if (selectedIds.has(node.data.id)) {
-          node.setSelected(true);
-        }
-      });
-    }, 0);
-  };
+    api.refreshCells({ force: true });
+  }, []);
 
   useEffect(() => {
     if (Array.isArray(recallOverduePtsData?.data)) {
       setRowData(recallOverduePtsData.data);
-      originalDataRef.current = recallOverduePtsData.data; // <-- Store original order
+      originalDataRef.current = recallOverduePtsData.data; // Store original order
     } else {
       setRowData([]);
       originalDataRef.current = [];
@@ -241,25 +233,27 @@ const RecallOverduePtsModal = ({
 
   const handleClose = () => {
     setTags([]);
-
     setIsLoading(false);
+
+    // Reset grid to original order when closing
+    if (gridRef.current?.api && originalDataRef.current) {
+      gridRef.current.api.setRowData(originalDataRef.current);
+    }
 
     setRecallOverduePtsShow(false);
   };
-  // const patId = Array.isArray(recallOverduePtsData?.data)
-  //   ? recallOverduePtsData.data.map((item) => item.id)
-  //   : [];
 
-  // const tagname = tags?.[0];
-
-  //https://api.dentalbookingonline.com/api/Patient/postassigntag/{tagid}/{tagname}/tag
   const handleAssignData = async () => {
     const selectedRows = gridRef.current?.api?.getSelectedRows?.() || [];
-    // console.log("selectedRows", selectedRows);
-    const patId = selectedRows.map((row) => row.id);
+    const patId = [...new Set(selectedRows.map((row) => row.id))];
+
     if (tags.length === 0) {
+      toast.error("Please select at least one tag.", {
+        position: "top-right",
+      });
       return;
     }
+
     if (patId.length === 0) {
       toast.error("Please select at least one patient.", {
         position: "top-right",
@@ -268,40 +262,42 @@ const RecallOverduePtsModal = ({
     }
 
     setIsLoading(true);
+
     try {
       const response = await axiosInstance.post(
         `/api/Patient/postassigntag/${clinicId}/${tags?.[0]}/tag`,
         patId
-        //[308426, 310317, 301278, 448085]
       );
-      // console.log("response", response);
+
       if (response?.data?.status?.isSuccess) {
-        const data = response?.data?.data;
         toast.success("Tag Added Successfully for all patient", {
           position: "top-right",
         });
         setTags([]);
+
+        // Refresh tags
         dispatch(
           fetchAddTag({
             clinicId: clinicId,
             Inactive: true,
           })
         ).then((result) => {
-          // console.log("result", result);
           if (result.payload?.data) {
+            const newUniqueTags = [];
+            const newSeenTagNames = new Set();
+
             for (const tag of result.payload?.data || []) {
               if (
                 tag.isActive &&
                 (tag.clinicId === clinicId || tag.clinicId === 0)
               ) {
-                if (!seenTagNames.has(tag.tagName)) {
-                  seenTagNames.add(tag.tagName);
-                  uniqueTags.push(tag);
+                if (!newSeenTagNames.has(tag.tagName)) {
+                  newSeenTagNames.add(tag.tagName);
+                  newUniqueTags.push(tag);
                 }
               }
             }
-
-            setGlobalTags(uniqueTags);
+            setGlobalTags(newUniqueTags);
           }
         });
 
@@ -327,22 +323,25 @@ const RecallOverduePtsModal = ({
       })
     ).then((result) => {
       if (result.payload?.data) {
+        const newUniqueTags = [];
+        const newSeenTagNames = new Set();
+
         for (const tag of result.payload?.data || []) {
           if (
             tag.isActive &&
             (tag.clinicId === clinicId || tag.clinicId === 0)
           ) {
-            if (!seenTagNames.has(tag.tagName)) {
-              seenTagNames.add(tag.tagName);
-              uniqueTags.push(tag);
+            if (!newSeenTagNames.has(tag.tagName)) {
+              newSeenTagNames.add(tag.tagName);
+              newUniqueTags.push(tag);
             }
           }
         }
-
-        setGlobalTags(uniqueTags);
+        setGlobalTags(newUniqueTags);
       }
     });
   }, [clinicId, dispatch]);
+
   return (
     <>
       <Modal
@@ -364,7 +363,8 @@ const RecallOverduePtsModal = ({
               clinicId={clinicId}
               mergeTag={globalTags}
               customStyle={{ marginTop: "0px" }}
-              // setForApiTags={setForApiTags}
+              gridRef={gridRef}
+              setRowData={setRowData} // Pass setRowData function
             />
 
             <button
@@ -372,7 +372,7 @@ const RecallOverduePtsModal = ({
               className="btn btn-primary"
               onClick={handleAssignData}
               disabled={isLoading}
-              style={{ height: "35px", marginTop: "1px", marginRight: "14px" }} // match Select height
+              style={{ height: "35px", marginTop: "1px", marginRight: "14px" }}
             >
               {isLoading ? (
                 <span className="spinner-border spinner-border-sm"></span>
@@ -394,7 +394,8 @@ const RecallOverduePtsModal = ({
             )}
           </div>
         </div>
-        <Modal.Body className="mb-1 pt-0  ">
+
+        <Modal.Body className="mb-1 pt-0">
           <Grid
             onGridReady={onGridReady}
             onSearch={onSearch}
@@ -408,12 +409,16 @@ const RecallOverduePtsModal = ({
             ref={gridRef}
             onSelectionChanged={onSelectionChanged}
             suppressRowTransform={true}
-            // domLayout="autoHeight"
-            // getRowHeight={() => "auto"}
+            // Additional props for better performance
+            animateRows={true}
+            enableCellChangeFlash={false}
+            suppressScrollOnNewData={true}
+            getRowId={(params) => params.data.id}
+            suppressRowClickSelection={true}
           />
         </Modal.Body>
       </Modal>
-      {/* <RecallTag /> */}
+
       <SelectedPatientOverview
         patientOverViewModal={patientOverViewModal}
         setPatientOverViewModal={setPatientOverViewModal}
