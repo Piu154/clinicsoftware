@@ -82,7 +82,7 @@ const BigCards = () => {
     dispatch(fetchNotOnRecallData({ inputFields }));
   }, [inputFields]);
 
-  // console.log("ARReportdata", ARReportdata);
+  // console.log("accountsReceivablesData", accountsReceivablesData);
   const npSeenPercent = NPSeenList?.[0]?.npSeenPer || 0;
   // console.log("NPSeenList?.[0]?.npSeenPer", NPSeenList?.[0]?.npSeenPer);
 
@@ -90,19 +90,24 @@ const BigCards = () => {
     setMsg(e);
     setIsModalOpen(true);
   };
-  const items = accountsReceivablesData?.data?.items?.[0];
-  const percent31to60 = items
+  const items = accountsReceivablesData?.data?.[0];
+
+  const percent31to60 = items?.total_BalTotal
     ? (items.total_Bal_31_60 / items.total_BalTotal) * 100
     : 0;
-  const percent61to90 = items
+
+  const percent61to90 = items?.total_BalTotal
     ? (items.total_Bal_61_90 / items.total_BalTotal) * 100
     : 0;
-  const percentOver90 = items
+
+  const percentOver90 = items?.total_BalTotal
     ? (items.total_BalOver90 / items.total_BalTotal) * 100
     : 0;
+
   const percent0to30 = items?.total_BalTotal
     ? (items.total_Bal_0_30 / items.total_BalTotal) * 100
     : 0;
+
   const productionGrossHelpText = (
     <>
       <h5>Production (Gross) – Help Guide</h5>
@@ -2759,19 +2764,18 @@ const BigCards = () => {
                 </Dropdown>
               </div>
               <div>
-                <span className="d-flex justify-content-center text_color">
-                  $<h4 className="amt_data">XXXX</h4>
-                  {/* <strong className="mb-1 cursors">
-                      $
+                <span className="d-flex justify-content-center ">
+                  {/* $<h4 className="amt_data">XXXX</h4> */}
+                  <h4 className="amt_data">
+                    {" "}
+                    <strong className="mb-1 ">
                       {isLoadingaccountsReceivablesData ? (
                         <Loader paramsHeight={10} />
                       ) : (
-                        <>
-                          {accountsReceivablesData?.data?.items?.[0]
-                            ?.total_BalTotal || 0}
-                        </>
+                        <> ${accountsReceivablesData?.data?.[0]?.arDays || 0}</>
                       )}
-                    </strong> */}
+                    </strong>
+                  </h4>
                 </span>
 
                 <ProgressBar
@@ -2789,15 +2793,13 @@ const BigCards = () => {
                 <p className="progress_heading text_color">AR (Current)</p>
                 <div
                   className={`mb-1 ${
-                    accountsReceivablesData?.data?.items?.[0]?.total_Bal_0_30 >
-                    0
+                    accountsReceivablesData?.data?.[0]?.total_BalTotal > 0
                       ? "cursors"
                       : ""
                   }`}
                   onClick={() => {
                     const totalBal =
-                      accountsReceivablesData?.data?.items?.[0]
-                        ?.total_Bal_0_30 || 0;
+                      accountsReceivablesData?.data?.[0]?.total_BalTotal || 0;
                     if (totalBal > 0) {
                       setARurrentShow(true);
                     }
@@ -2807,8 +2809,7 @@ const BigCards = () => {
                     <Loader paramsHeight={10} />
                   ) : (
                     <>
-                      {accountsReceivablesData?.data?.items?.[0]
-                        ?.total_Bal_0_30 || 0}
+                      {accountsReceivablesData?.data?.[0]?.total_BalTotal || 0}
                     </>
                   )}
                 </div>
@@ -2938,10 +2939,12 @@ const BigCards = () => {
                 AR Ratio
               </Col>
               <Col xs={3} className="text-center ">
-                <span
-                //  onClick={() => sethygPtsShow(true)}
-                >
-                  {0}
+                <span>
+                  {isLoadingaccountsReceivablesData ? (
+                    <Loader paramsHeight={4} imgSize="40px" />
+                  ) : (
+                    <>{accountsReceivablesData?.data?.[0]?.arRatio || 0}</>
+                  )}
                 </span>
               </Col>
 
@@ -3001,15 +3004,12 @@ const BigCards = () => {
                 Total AR
               </Col>
               <Col xs={3} className="text-center ">
-                <span
-                //  onClick={() => sethygPtsShow(true)}
-                >
+                <span>
                   {isLoadingaccountsReceivablesData ? (
                     <Loader paramsHeight={4} imgSize="40px" />
                   ) : (
                     <>
-                      {accountsReceivablesData?.data?.items?.[0]
-                        ?.total_BalTotal || 0}
+                      {accountsReceivablesData?.data?.[0]?.total_BalTotal || 0}
                     </>
                   )}
                 </span>
@@ -3073,14 +3073,13 @@ const BigCards = () => {
               <Col xs={3} className="text-center ">
                 <span
                   onClick={() => setInsurenceARShow(true)}
-                  className="cursors "
+                  className="cursors"
                 >
                   {isLoadingaccountsReceivablesData ? (
                     <Loader paramsHeight={4} imgSize="40px" />
                   ) : (
                     <>
-                      {accountsReceivablesData?.data?.items?.[0]
-                        ?.total_InsPayEst || 0}
+                      {accountsReceivablesData?.data?.[0]?.total_InsPayEst || 0}
                     </>
                   )}
                 </span>
@@ -3142,18 +3141,17 @@ const BigCards = () => {
                 Patient AR
               </Col>
               <Col xs={3} className="text-center ">
-                <span
-                //  onClick={() => sethygPtsShow(true)}
-                >
+                <span>{0}</span>
+                {/* <span>
                   {isLoadingaccountsReceivablesData ? (
                     <Loader paramsHeight={4} imgSize="40px" />
                   ) : (
                     <>
-                      {accountsReceivablesData?.data?.items?.[0]
-                        ?.total_PatientOwes || 0}
+                      {accountsReceivablesData?.data?.[0]?.total_PatientOwes ||
+                        0}
                     </>
                   )}
-                </span>
+                </span> */}
               </Col>
 
               <Col xs={3} className="text-start pe-4">
@@ -3212,10 +3210,15 @@ const BigCards = () => {
                 Patient Credits
               </Col>
               <Col xs={3} className="text-center ">
-                <span
-                //  onClick={() => sethygPtsShow(true)}
-                >
-                  {0}
+                <span>
+                  {isLoadingaccountsReceivablesData ? (
+                    <Loader paramsHeight={4} imgSize="40px" />
+                  ) : (
+                    <>
+                      {accountsReceivablesData?.data?.[0]?.total_PatientOwes ||
+                        0}
+                    </>
+                  )}
                 </span>
               </Col>
 
