@@ -2772,7 +2772,7 @@ const BigCards = () => {
                       {isLoadingaccountsReceivablesData ? (
                         <Loader paramsHeight={10} />
                       ) : (
-                        <> ${accountsReceivablesData?.data?.[0]?.arDays || 0}</>
+                        <> {accountsReceivablesData?.data?.[0]?.arDays || 0}</>
                       )}
                     </strong>
                   </h4>
