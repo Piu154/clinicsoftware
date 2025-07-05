@@ -25,12 +25,47 @@ const ClinicSearch = () => {
   } = useContext(Context);
 
   const { clinics } = useSelector((state) => state.clinics);
+  const { token } = useSelector((state) => state.OtpSlices);
+
+  function parseJwt(token) {
+    try {
+      if (!token) return null;
+
+      const base64Url = token.split(".")[1];
+      if (!base64Url) return null;
+
+      const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
+
+      const jsonPayload = decodeURIComponent(
+        atob(base64)
+          .split("")
+          .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
+          .join("")
+      );
+
+      return JSON.parse(jsonPayload);
+    } catch (error) {
+      console.error("Invalid token:", error);
+      return null;
+    }
+  }
+
+  const decoded = parseJwt(token);
+
+  const role =
+    decoded?.["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"];
 
   useEffect(() => {
     dispatch(fetchClinics(true));
   }, [dispatch]);
 
   useEffect(() => {
+    if (role === "Basic User") {
+      const firstClinic = clinics[0];
+      setInputFieldsValue(firstClinic?.clinicName);
+      setInputFields(firstClinic?.id);
+      return;
+    }
     setInputFieldsValue("");
     setInputFields(66);
     if (clinics && clinics.length > 0) {

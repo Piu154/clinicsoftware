@@ -6,6 +6,7 @@ import { patch } from "@mui/material";
 const initialState = {
   userName: null,
   authData: null,
+  token: null,
   isLoadingOtpData: false,
   isError: null,
   isLogin: false,
@@ -54,12 +55,13 @@ const otpSlice = createSlice({
   },
   extraReducers: {
     [submitOtp.fulfilled]: (state, { payload }) => {
-      // console.log('payload', payload);
-      // if (payload?.token) {
-      //   // localStorage.setItem("user", JSON.stringify(payload));
-      // }
+      // console.log("payload", payload);
+      if (payload?.token) {
+        state.token = payload?.token;
+      }
       state.authData = payload?.pageUrl;
       state.userName = getUser();
+
       state.isLogin = true;
       state.isLoadingOtpData = false;
       state.status = "Success";
