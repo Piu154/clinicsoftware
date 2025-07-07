@@ -31,6 +31,11 @@ const initialState = {
   isLoadingPracticeIQBasiconSchedule: false,
   isErrorPracticeIQBasiconSchedule: null,
   statusPracticeIQBasiconSchedule: "",
+  ////////////////////////////////////////////
+  appmtData: [],
+  isLoadingAppmt: false,
+  isErrorAppmt: null,
+  statusAppmt: "",
 };
 
 export const fetchPracticeIQBasic = createAsyncThunk(
@@ -124,6 +129,22 @@ export const fetchpracticeIQSchedule = createAsyncThunk(
     try {
       const { data } = await axiosInstance.get(
         `/api/practice/get-dashboardbasic/${params.inputFields}?startDate=${params.startDate}&endDate=${params.endDate}`
+      );
+      // console.log("data-------------->", data);
+      return data;
+    } catch (error) {
+      return rejectWithValue("Data Not Found");
+    }
+  }
+);
+//https://api.dentalbookingonline.com/api/Practice/GetProductionData{ClinicId}?Date=2025-07-01
+export const fetchAppmt = createAsyncThunk(
+  "AppmtData/AppmtDataList",
+  async (params, { rejectWithValue }) => {
+    // console.log("params------------------------------------------", params);
+    try {
+      const { data } = await axiosInstance.get(
+        `/api/Practice/GetProductionData/${params.inputFields}?Date=${params.currentDate}`
       );
       // console.log("data-------------->", data);
       return data;
@@ -283,6 +304,32 @@ const productionSlice = createSlice({
       state.isErrorPracticeIQBasiconSchedule =
         payload || error.message || "An error occurred";
       state.statusPracticeIQBasiconSchedule = "bad req";
+    },
+    ///////////////////////////
+    [fetchAppmt.fulfilled]: (state, { payload }) => {
+      // console.log("payload", payload);
+      if (Array.isArray(payload?.data) && payload.data.length > 0) {
+        state.appmtData = payload.data;
+      } else {
+        state.appmtData = [];
+      }
+
+      state.isLoadingAppmt = false;
+      state.statusAppmt = "Success";
+      state.isErrorAppmt = null;
+    },
+
+    [fetchAppmt.pending]: (state, { payload }) => {
+      state.appmtData = [];
+      state.isLoadingAppmt = true;
+      state.statusAppmt = "";
+      state.isErrorAppmt = null;
+    },
+    [fetchAppmt.rejected]: (state, { payload, error }) => {
+      state.appmtData = [];
+      state.isLoadingAppmt = false;
+      state.isErrorAppmt = error.message;
+      state.statusAppmt = "bad req";
     },
   },
 });

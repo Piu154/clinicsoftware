@@ -27,6 +27,8 @@ import NotOnRecallPts from "./NotOnRecallModal";
 import { useNavigate } from "react-router-dom";
 import ARurrentModal from "./ARurrentModal";
 import InsurenceArModal from "./InsurenceArModal";
+import { fetchAppmt } from "../../../redux/PracticeIQSlice/PracticeIQSlice";
+import moment from "moment";
 const BigCards = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -35,9 +37,12 @@ const BigCards = () => {
   const [showPtAccept, setShowPtAccept] = useState(false);
   const [showCollectionModal, setShowCollectionModal] = useState(false);
   const [showAdjProductionModal, setShowAdjProductionModal] = useState(false);
-  const { practiceIQBasic, isLoadingPracticeIQBasic } = useSelector(
-    (state) => state.practiceIQList
-  );
+  const {
+    practiceIQBasic,
+    isLoadingPracticeIQBasic,
+    appmtData,
+    isLoadingAppmt,
+  } = useSelector((state) => state.practiceIQList);
   const { TxAccept, isLoadingTxAccept } = useSelector(
     (state) => state.practiceIQData
   );
@@ -56,7 +61,9 @@ const BigCards = () => {
     isLoadingaccountsReceivablesData,
     notOnRecalldata,
     isLoadingnotOnRecall,
+
     recallOverduePtsData,
+    startDate,
     isLoadingrecallOverduePtsDatas,
   } = useSelector((state) => state.practiceIQData);
   const { setIsModalOpen, setMsg, inputFields } = useContext(Context);
@@ -72,6 +79,16 @@ const BigCards = () => {
   const [notOnRecallPtsShow, setNotOnRecallPtsShow] = useState(false);
   const grosspercent = practiceIQBasic?.totalProcFeePer || 0;
   const collectionPer = practiceIQBasic?.prodCollPer || 0;
+  const [currentDate, setCurrentDate] = useState("");
+  useEffect(() => {
+    const myInterval = setInterval(() => {
+      const now = moment(new Date()).tz("America/Menominee");
+
+      setCurrentDate(now.format("YYYY-MM-DD"));
+    }, 1000);
+
+    return () => clearInterval(myInterval);
+  }, []);
 
   useEffect(() => {
     dispatch(fechRecall({ inputFields }));
@@ -82,7 +99,11 @@ const BigCards = () => {
     dispatch(fetchNotOnRecallData({ inputFields }));
   }, [inputFields]);
 
-  // console.log("accountsReceivablesData", accountsReceivablesData);
+  useEffect(() => {
+    dispatch(fetchAppmt({ inputFields, currentDate }));
+  }, [inputFields, currentDate]);
+
+  // console.log("appmtData", appmtData);
   const npSeenPercent = NPSeenList?.[0]?.npSeenPer || 0;
   // console.log("NPSeenList?.[0]?.npSeenPer", NPSeenList?.[0]?.npSeenPer);
 
@@ -533,6 +554,66 @@ const BigCards = () => {
       </p>
     </div>
   );
+  const productionPerAppointmentHelpTextKpi = (
+    <div style={{ lineHeight: "1.6", fontSize: "14px" }}>
+      <h5>Production / Appointment (adj) – Help Guide</h5>
+
+      <p>
+        This KPI evaluates how much adjusted production (revenue after
+        adjustments) is being generated per appointment over a specified time
+        range. It helps in assessing provider efficiency and production value
+        relative to the number of appointments.
+      </p>
+
+      <h6 style={{ marginTop: "16px" }}>KPI Calculation Explanation</h6>
+      <p>
+        Adjusted production reflects true revenue after applying necessary
+        financial adjustments, and is normalized over the number of appointments
+        and total days.
+      </p>
+
+      <ul style={{ paddingLeft: "20px", marginBottom: "16px" }}>
+        <li>
+          <strong>Adjusted Production:</strong> Revenue after accounting for
+          discounts, write-offs, or non-billable procedures.
+        </li>
+        <li>
+          <strong>Total Appointments:</strong> The number of completed or
+          scheduled appointments in the selected time range.
+        </li>
+        <li>
+          <strong>Total Days:</strong> The number of calendar days in the
+          selected month or reporting range.
+        </li>
+      </ul>
+
+      <p>
+        <strong>Formula:</strong>
+        <br />
+        Adjusted Production = Gross Production − Adjustments − Write-Offs +
+        Credits
+        <br />
+        Production / Appointment (adj) = (Adjusted Production ÷ Total
+        Appointments) × Total Days
+      </p>
+
+      <h6 style={{ marginTop: "16px" }}>Example</h6>
+      <ul style={{ paddingLeft: "20px", marginBottom: "16px" }}>
+        <li>Gross Production = $80,000</li>
+        <li>Adjustments + Write-Offs = $10,000</li>
+        <li>Credits = $2,000</li>
+        <li>Adjusted Production = $80,000 − $10,000 + $2,000 = $72,000</li>
+        <li>Total Appointments = 900</li>
+        <li>Total Days = 30</li>
+      </ul>
+      <p>
+        <strong>
+          Production / Appointment (adj) = ($72,000 ÷ 900) × 30 = $2,400
+        </strong>
+      </p>
+    </div>
+  );
+
   const sameDayTreatmentHelpText = (
     <>
       <h5>Same Day Treatment – Help Guide</h5>
@@ -700,6 +781,61 @@ const BigCards = () => {
         <strong>(150 / 200) × 100 = 75%</strong>
       </div>
     </>
+  );
+  const totalArRatioHelpTextKpi = (
+    <div style={{ lineHeight: "1.6", fontSize: "14px" }}>
+      <h5>Total AR Ratio – Help Guide</h5>
+
+      <p>
+        The Total AR Ratio helps evaluate how well the practice is collecting
+        revenue by comparing outstanding accounts receivables to average
+        production. A high AR ratio may indicate delays in collections or
+        billing inefficiencies.
+      </p>
+
+      <h6 style={{ marginTop: "16px" }}>KPI Calculation Explanation</h6>
+      <ul style={{ paddingLeft: "20px", marginBottom: "16px" }}>
+        <li>
+          <strong>Total Accounts Receivables:</strong> The total amount of money
+          owed by patients to the dental practice for services already provided.
+        </li>
+        <li>
+          <strong>Average Monthly Production (Last 12 Months):</strong> The
+          average revenue generated per month based on the last 12 months of
+          production data.
+        </li>
+      </ul>
+
+      <p>
+        <strong>Formula:</strong>
+        <br />
+        Total AR Ratio = Total Accounts Receivables ÷ Average Monthly Production
+        (last 12 months)
+      </p>
+
+      <h6 style={{ marginTop: "16px" }}>In Simple Terms:</h6>
+      <ol style={{ paddingLeft: "20px", marginBottom: "16px" }}>
+        <li>Sum up all outstanding Accounts Receivables.</li>
+        <li>
+          Calculate production for each of the last 12 months and divide the
+          total by 12 to get the average.
+        </li>
+        <li>
+          Divide the total Accounts Receivables by the calculated average
+          monthly production.
+        </li>
+      </ol>
+
+      <h6 style={{ marginTop: "16px" }}>Example</h6>
+      <ul style={{ paddingLeft: "20px", marginBottom: "16px" }}>
+        <li>Total Accounts Receivables = $120,000</li>
+        <li>Total Production (last 12 months) = $960,000</li>
+        <li>Average Monthly Production = $960,000 ÷ 12 = $80,000</li>
+      </ul>
+      <p>
+        <strong>Total AR Ratio = $120,000 ÷ $80,000 = 1.5</strong>
+      </p>
+    </div>
   );
 
   return (
@@ -966,7 +1102,7 @@ const BigCards = () => {
                 ) : (
                   <span className="">
                     {(
-                      practiceIQBasic?.adjustmentCollection || 0
+                      appmtData?.[0]?.adjustedCollectionPerMonth || 0
                     ).toLocaleString("en-US", {
                       style: "currency",
                       currency: "USD",
@@ -1134,10 +1270,22 @@ const BigCards = () => {
               </Col>
               <Col
                 xs={4}
-                className="text-center cursors"
-                onClick={() => setShowCollectionModal(true)}
+                className="text-center "
+                // onClick={() => setShowCollectionModal(true)}
               >
-                $xxxxx
+                {isLoadingAppmt ? (
+                  <Loader paramsHeight={2} imgSize={"30px"} />
+                ) : (
+                  <span className="">
+                    {(appmtData[0]?.adjustmentCollection || 0).toLocaleString(
+                      "en-US",
+                      {
+                        style: "currency",
+                        currency: "USD",
+                      }
+                    )}
+                  </span>
+                )}
               </Col>
               <Col xs={3} className="text-start pe-4">
                 <div className="d-flex justify-content-end icon-container">
@@ -1162,8 +1310,17 @@ const BigCards = () => {
                           },
                           { label: <span>Add to Home Page</span>, key: "1" },
                           { label: <span>Show Detail Panel</span>, key: "3" },
+
                           {
-                            label: <div>Help</div>,
+                            label: (
+                              <div
+                                onClick={() =>
+                                  helpMsg(productionPerAppointmentHelpTextKpi)
+                                }
+                              >
+                                Help{" "}
+                              </div>
+                            ),
                             key: "4",
                           },
                         ]}
@@ -2983,7 +3140,7 @@ const BigCards = () => {
                           {
                             label: (
                               <div
-                              // onClick={() => helpMsg(hygPatientsSeenHelpText)}
+                                onClick={() => helpMsg(totalArRatioHelpTextKpi)}
                               >
                                 Help{" "}
                               </div>
