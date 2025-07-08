@@ -159,7 +159,12 @@ const productionSlice = createSlice({
   initialState,
   extraReducers: {
     [fetchPracticeIQBasic.fulfilled]: (state, { payload }) => {
-      if (payload.status.isSuccess === true) {
+      // console.log("payload", payload);
+      if (
+        payload?.status?.isSuccess === true &&
+        typeof payload.data === "object" &&
+        payload.data !== null
+      ) {
         state.practiceIQBasic = payload.data;
       } else {
         state.practiceIQBasic = [];
@@ -256,6 +261,7 @@ const productionSlice = createSlice({
     },
     /////////////////
     [fetchTreatmentPlan.fulfilled]: (state, { payload }) => {
+      // console.log("payload", payload);
       if (payload?.status?.isSuccess) {
         state.practiceIQTxTratementPlan = payload.data;
       } else {
@@ -282,7 +288,7 @@ const productionSlice = createSlice({
     ///////////////////////////
     [fetchpracticeIQSchedule.fulfilled]: (state, { payload }) => {
       // console.log("payload--->", payload);
-      if (payload?.status?.isSuccess) {
+      if (Array.isArray(payload?.data) && payload.data.length > 0) {
         state.practiceIQBasiconSchedule = payload.data;
       } else {
         state.practiceIQBasiconSchedule = [];

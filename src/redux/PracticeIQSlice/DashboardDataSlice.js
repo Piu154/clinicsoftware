@@ -223,7 +223,6 @@ export const fetchCurrentRecallPtsModalData = createAsyncThunk(
 /////////////////////////////////////////
 //https://api.dentalbookingonline.com/api/Practice/GetArReport/66
 
-
 export const fetchARData = createAsyncThunk(
   "AccountsReceivables/AccountsReceivablesList",
   async (params, { rejectWithValue }) => {
@@ -254,7 +253,6 @@ export const fetchNotOnRecallData = createAsyncThunk(
     }
   }
 );
-
 
 export const fetchARReportData = createAsyncThunk(
   "ARReportData/ARReportDataList",
@@ -406,10 +404,10 @@ const practiceIQDashboardSlice = createSlice({
     //////////////////////////////
     [fechsameDayTreatment.fulfilled]: (state, { payload }) => {
       // console.log("payload------------->", payload);
-      if (payload.isSuccess === false) {
-        state.sameDayPlanData = [];
-      } else {
+      if (payload?.status?.isSuccess === true && Array.isArray(payload?.data)) {
         state.sameDayPlanData = payload;
+      } else {
+        state.sameDayPlanData = [];
       }
       // state.AppmtBroken = payload;
       state.isLoadingSameDayPlan = false;
@@ -430,6 +428,7 @@ const practiceIQDashboardSlice = createSlice({
     },
     ///////////////////////////////////
     [fechRecall.fulfilled]: (state, { payload }) => {
+      // console.log("payload", payload)
       if (payload.isSuccess === false) {
         state.recallData = [];
       } else {
@@ -502,10 +501,11 @@ const practiceIQDashboardSlice = createSlice({
     },
     ////////////////////////////////////////
     [fetchARData.fulfilled]: (state, { payload }) => {
-      if (payload.isSuccess === false) {
-        state.accountsReceivablesData = [];
-      } else {
+      // console.log("payload", payload);
+      if (payload?.status?.isSuccess === true && Array.isArray(payload?.data)) {
         state.accountsReceivablesData = payload;
+      } else {
+        state.accountsReceivablesData = [];
       }
       // state.AppmtBroken = payload;
       state.isLoadingaccountsReceivablesData = false;
@@ -526,11 +526,13 @@ const practiceIQDashboardSlice = createSlice({
     },
     //////////////////////////////////////////////
     [fetchNotOnRecallData.fulfilled]: (state, { payload }) => {
-      if (payload.isSuccess === false) {
-        state.notOnRecalldata = [];
+      // console.log("payload", payload);
+      if (payload?.status?.isSuccess === true && Array.isArray(payload?.data)) {
+        state.notOnRecalldata = payload.data;
       } else {
-        state.notOnRecalldata = payload;
+        state.notOnRecalldata = [];
       }
+
       // state.AppmtBroken = payload;
       state.isLoadingnotOnRecall = false;
       state.statusnotOnRecall = "Success";
