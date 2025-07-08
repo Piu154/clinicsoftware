@@ -559,57 +559,32 @@ const BigCards = () => {
       <h5>Production / Appointment (adj) – Help Guide</h5>
 
       <p>
-        This KPI evaluates how much adjusted production (revenue after
-        adjustments) is being generated per appointment over a specified time
-        range. It helps in assessing provider efficiency and production value
-        relative to the number of appointments.
+        This KPI is useful for evaluating how much adjusted production (i.e.,
+        revenue after adjustments) is being generated per appointment over a
+        specified time range. It helps assess the efficiency and revenue output
+        of each scheduled appointment.
       </p>
 
-      <h6 style={{ marginTop: "16px" }}>KPI Calculation Explanation</h6>
-      <p>
-        Adjusted production reflects true revenue after applying necessary
-        financial adjustments, and is normalized over the number of appointments
-        and total days.
-      </p>
-
+      <h6 style={{ marginTop: "16px" }}>Definitions</h6>
       <ul style={{ paddingLeft: "20px", marginBottom: "16px" }}>
         <li>
           <strong>Adjusted Production:</strong> Revenue after accounting for
-          discounts, write-offs, or non-billable procedures.
+          adjustments such as discounts, write-offs, or non-billable procedures.
+          <br />
+          <strong>Formula:</strong> Adjusted Production = Gross Production −
+          Adjustments − Write-Offs + Credits
         </li>
         <li>
-          <strong>Total Appointments:</strong> The number of completed or
-          scheduled appointments in the selected time range.
-        </li>
-        <li>
-          <strong>Total Days:</strong> The number of calendar days in the
-          selected month or reporting range.
+          <strong>Total Appointments:</strong> The count of all completed or
+          scheduled appointments within the selected date range.
         </li>
       </ul>
 
       <p>
         <strong>Formula:</strong>
         <br />
-        Adjusted Production = Gross Production − Adjustments − Write-Offs +
-        Credits
-        <br />
-        Production / Appointment (adj) = (Adjusted Production ÷ Total
-        Appointments) × Total Days
-      </p>
-
-      <h6 style={{ marginTop: "16px" }}>Example</h6>
-      <ul style={{ paddingLeft: "20px", marginBottom: "16px" }}>
-        <li>Gross Production = $80,000</li>
-        <li>Adjustments + Write-Offs = $10,000</li>
-        <li>Credits = $2,000</li>
-        <li>Adjusted Production = $80,000 − $10,000 + $2,000 = $72,000</li>
-        <li>Total Appointments = 900</li>
-        <li>Total Days = 30</li>
-      </ul>
-      <p>
-        <strong>
-          Production / Appointment (adj) = ($72,000 ÷ 900) × 30 = $2,400
-        </strong>
+        Production / Appointment (adj) = Adjusted Production ÷ Total
+        Appointments
       </p>
     </div>
   );
@@ -1225,7 +1200,7 @@ const BigCards = () => {
               <Col xs={5} className="px-4 ">
                 Projection
               </Col>
-              <Col xs={4} className="text-center cursors">
+              <Col xs={4} className="text-center ">
                 $xxxxx
               </Col>
               <Col xs={3} className="text-start pe-4">
