@@ -15,6 +15,7 @@ import {
   fetchTxAccept,
   fechsameDayTreatment,
   fechRecall,
+  fetchRevenueLostData,
 } from "../../../redux/PracticeIQSlice/DashboardDataSlice";
 import { fetchFinancialBasic } from "../../../redux/PracticeIQSlice/FinancialSlice";
 import { fetchAppointment } from "../../../redux/AppointmentSlice/AppointmentSlice";
@@ -121,9 +122,9 @@ const FilterDashboard = ({ onFilterChange }) => {
           dispatch(fetchPtAccept({ startDate, endDate, inputFields }))
         );
 
-        // promises.push(
-        //   dispatch(fechRecall({ inputFields, startDate, endDate }))
-        // );
+        promises.push(
+          dispatch(fetchRevenueLostData({ inputFields, startDate, endDate }))
+        );
         promises.push(
           dispatch(fetchHygPtsSeen({ inputFields, startDate, endDate }))
         );
@@ -296,9 +297,9 @@ const FilterDashboard = ({ onFilterChange }) => {
         promises.push(
           dispatch(fetchpracticeIQSchedule({ inputFields, startDate, endDate }))
         );
-        // promises.push(
-        //   dispatch(fechRecall({ inputFields, startDate, endDate }))
-        // );
+        promises.push(
+          dispatch(fetchRevenueLostData({ inputFields, startDate, endDate }))
+        );
         promises.push(
           dispatch(fetchHygPtsSeen({ inputFields, startDate, endDate }))
         );

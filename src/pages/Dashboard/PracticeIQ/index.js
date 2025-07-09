@@ -17,6 +17,7 @@ import {
   fechsameDayTreatment,
   fetchNPSeen,
   fetchPtAccept,
+  fetchRevenueLostData,
   fetchTxAccept,
 } from "../../../redux/PracticeIQSlice/DashboardDataSlice";
 import { fetchHygPtsSeen } from "../../../redux/hygPtsSlice/HygPtsSlice";
@@ -361,6 +362,7 @@ const DashboardHome = () => {
     dispatch(fechRecall({ inputFields }));
     dispatch(fechsameDayTreatment({ startDate, endDate, inputFields }));
     dispatch(fetchHygPtsSeen({ inputFields, startDate, endDate }));
+    dispatch(fetchRevenueLostData({ inputFields, startDate, endDate }));
   };
 
   // useEffect(() => {

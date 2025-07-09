@@ -63,6 +63,11 @@ const initialState = {
   isLoadingARReport: false,
   statusARReport: "",
   isErrorARReport: null,
+  ///////////////////////////////
+  revenueLostData: [],
+  isLoadingRevenueLost: false,
+  revenueLostStatus: "",
+  revenueLostError: null,
 };
 
 export const fetchPatientAdded = createAsyncThunk(
@@ -260,6 +265,22 @@ export const fetchARReportData = createAsyncThunk(
     try {
       const { data } = await axiosInstance.get(
         `/api/Practice/GetArReportData/${params.inputFields}`
+      );
+
+      return data;
+    } catch (error) {
+      return rejectWithValue("Data Not Found");
+    }
+  }
+);
+//https://api.dentalbookingonline.com/api/Practice/GetFailedAppointmentData/66?startDate=2025-07-01&endDate=2025-07-09
+
+export const fetchRevenueLostData = createAsyncThunk(
+  "revenueLostData/revenueLostDataList",
+  async (params, { rejectWithValue }) => {
+    try {
+      const { data } = await axiosInstance.get(
+        `/api/Practice/GetFailedAppointmentData/${params.inputFields}?startDate=${params.startDate}&endDate=${params.endDate}`
       );
 
       return data;
@@ -573,6 +594,30 @@ const practiceIQDashboardSlice = createSlice({
       state.isLoadingARReport = false;
       state.isErrorARReport = payload;
       state.statusARReport = "bad req";
+    },
+    ///////////////////////////////////////
+    [fetchRevenueLostData.fulfilled]: (state, { payload }) => {
+      if (payload.isSuccess === false) {
+        state.revenueLostData = [];
+      } else {
+        state.revenueLostData = payload;
+      }
+      // state.AppmtBroken = payload;
+      state.isLoadingRevenueLost = false;
+      state.revenueLostStatus = "Success";
+      state.revenueLostError = null;
+    },
+    [fetchRevenueLostData.pending]: (state, { payload }) => {
+      state.revenueLostData = [];
+      state.isLoadingRevenueLost = true;
+      state.revenueLostStatus = "";
+      state.revenueLostError = null;
+    },
+    [fetchRevenueLostData.rejected]: (state, { payload }) => {
+      state.revenueLostData = [];
+      state.isLoadingRevenueLost = false;
+      state.revenueLostError = payload;
+      state.revenueLostStatus = "bad req";
     },
   },
 });

@@ -29,6 +29,7 @@ import ARurrentModal from "./ARurrentModal";
 import InsurenceArModal from "./InsurenceArModal";
 import { fetchAppmt } from "../../../redux/PracticeIQSlice/PracticeIQSlice";
 import moment from "moment";
+import RevenueLostModal from "./RevenueLostModal";
 const BigCards = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -61,7 +62,8 @@ const BigCards = () => {
     isLoadingaccountsReceivablesData,
     notOnRecalldata,
     isLoadingnotOnRecall,
-
+    revenueLostData,
+    isLoadingRevenueLost,
     recallOverduePtsData,
     startDate,
     isLoadingrecallOverduePtsDatas,
@@ -75,6 +77,7 @@ const BigCards = () => {
   const [recallOverduePtsShow, setRecallOverduePtsShow] = useState(false);
   const [currentRecallPtsShow, setcurrentRecallPtsShow] = useState(false);
   const [ARurrentShow, setARurrentShow] = useState(false);
+  const [revenueLostShow, setRevenueLost] = useState(false);
   const [InsurenceARShow, setInsurenceARShow] = useState(false);
   const [notOnRecallPtsShow, setNotOnRecallPtsShow] = useState(false);
   const grosspercent = practiceIQBasic?.totalProcFeePer || 0;
@@ -103,7 +106,7 @@ const BigCards = () => {
     dispatch(fetchAppmt({ inputFields, currentDate }));
   }, [inputFields, currentDate]);
 
-  // console.log("appmtData", appmtData);
+  // console.log("revenueLostData", revenueLostData);
   const npSeenPercent = NPSeenList?.[0]?.npSeenPer || 0;
   // console.log("NPSeenList?.[0]?.npSeenPer", NPSeenList?.[0]?.npSeenPer);
 
@@ -3413,7 +3416,7 @@ const BigCards = () => {
             {/*card heading  */}
             <div className="d-flex px-2 justify-content-between ">
               <h6 className="font_bold">Revenue Lost</h6>
-              <Dropdown
+              {/* <Dropdown
                 placement="topRight"
                 arrow
                 trigger={["click"]}
@@ -3451,66 +3454,12 @@ const BigCards = () => {
                 )}
               >
                 <BsThreeDots className="text_color" />
-              </Dropdown>
+              </Dropdown> */}
             </div>
             {/*end card heading  */}
 
             {/* progress  */}
-            <div className="border-bottom py-2 progress_card">
-              <div className="d-flex align-items-center justify-content-between py-2 ">
-                <p className="progress_heading text_color">Lost $$s</p>
-                <Dropdown
-                  placement="topRight"
-                  arrow
-                  trigger={["click"]}
-                  overlay={() => (
-                    <Menu
-                      items={[
-                        {
-                          label: (
-                            <div
-                              onClick={() =>
-                                navigate("/dashboard/Goal-Settings")
-                              }
-                            >
-                              Set Goal
-                            </div>
-                          ),
-                          key: "0",
-                        },
-                        { label: <span>Add to Home Page</span>, key: "1" },
-                        { label: <span>Show Detail Panel</span>, key: "3" },
-                        {
-                          label: (
-                            <div
-                              onClick={() =>
-                                helpMsg(
-                                  "Total Lost $$ for the time range being viewed"
-                                )
-                              }
-                            >
-                              Help{" "}
-                            </div>
-                          ),
-                          key: "4",
-                        },
-                      ]}
-                    />
-                  )}
-                >
-                  <BsThreeDots className="text_color hover_dots text-white" />
-                </Dropdown>
-              </div>
-              <div>
-                <span className=" py-2 text_color">$XX</span>
-                <ProgressBar
-                  now={55}
-                  label={`${55}%`}
-                  className="mt-3"
-                  style={{ height: "1rem", fontSize: "0.7rem" }}
-                />
-              </div>
-            </div>
+
             {/* end progress  */}
             {/* progress  */}
             <div className="border-bottom py-2 progress_card">
@@ -3538,7 +3487,14 @@ const BigCards = () => {
                           key: "0",
                         },
                         { label: <span>Add to Home Page</span>, key: "1" },
-                        { label: <span>Show Detail Panel</span>, key: "3" },
+                        {
+                          label: (
+                            <span onClick={() => setRevenueLost(true)}>
+                              Show Detail Panel
+                            </span>
+                          ),
+                          key: "3",
+                        },
                         {
                           label: (
                             <div
@@ -3560,11 +3516,24 @@ const BigCards = () => {
                   <BsThreeDots className="text_color hover_dots text-white" />
                 </Dropdown>
               </div>
-              <div>
-                <span className="text_color py-2">$XXX</span>
+              <div onClick={() => setRevenueLost(true)}>
+                <span className="d-flex justify-content-center cursors">
+                  {/* $<h4 className="amt_data">XXXX</h4> */}
+                  <h4 className="amt_data">
+                    {" "}
+                    <strong className="mb-1 ">
+                      {isLoadingRevenueLost ? (
+                        <Loader paramsHeight={10} />
+                      ) : (
+                        <> ${revenueLostData?.data?.totalAmount || 0}</>
+                      )}
+                    </strong>
+                  </h4>
+                </span>
+
                 <ProgressBar
-                  now={0}
-                  label={`${0}%`}
+                  now={revenueLostData?.data?.totalAmount || 0}
+                  label={`${revenueLostData?.data?.totalAmount || 0}%`}
                   className="mt-3"
                   style={{ height: "1rem", fontSize: "0.7rem" }}
                 />
@@ -3620,8 +3589,8 @@ const BigCards = () => {
               <div>
                 <span className=" py-2 text_color">$XXX</span>
                 <ProgressBar
-                  now={30}
-                  label={`${30}%`}
+                  now={0}
+                  label={`${0}%`}
                   className="mt-3"
                   style={{ height: "1rem", fontSize: "0.7rem" }}
                 />
@@ -3658,6 +3627,12 @@ const BigCards = () => {
       <ARurrentModal
         ARurrentShow={ARurrentShow}
         setARurrentShow={setARurrentShow}
+      />
+      <RevenueLostModal
+        revenueLostShow={revenueLostShow}
+        setRevenueLost={setRevenueLost}
+        revenueLostData={revenueLostData}
+        isLoadingRevenueLost={isLoadingRevenueLost}
       />
       <InsurenceArModal
         setInsurenceARShow={setInsurenceARShow}
