@@ -159,7 +159,7 @@ const productionSlice = createSlice({
   initialState,
   extraReducers: {
     [fetchPracticeIQBasic.fulfilled]: (state, { payload }) => {
-      // console.log("payload", payload);
+      // console.log("payload----->", payload);
       if (
         payload?.status?.isSuccess === true &&
         typeof payload.data === "object" &&

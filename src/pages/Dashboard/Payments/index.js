@@ -194,6 +194,9 @@ const Payments = () => {
             paginationPageSize={50}
             debounceVerticalScrollbar={true}
             gridOptions={gridOptions}
+            // style={{
+            //   fontSize: window.innerWidth < 768 ? "12px" : "14px",
+            // }}
             // paginationAutoPageSize={true}
           />
         </div>
