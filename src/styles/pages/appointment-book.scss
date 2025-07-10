@@ -23,3 +23,53 @@
   display: flex;
   position: relative;
 }
+@media (max-width: 576px) {
+  .responsive-title-h4 {
+    font-size: 0.65rem !important;
+    font-weight: 650;
+    margin-bottom: 0.25rem;
+    margin-left: -10px !important;
+  }
+// .appt_label{
+//   margin-top: 17px !important;
+// }
+  .responsive-container {
+    flex-direction: column !important;
+  }
+
+  .responsive-column {
+    width: 100% !important;
+    margin-bottom: 1rem;
+  }
+
+  .filter-header-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .filter-buttons {
+    flex-wrap: wrap;
+    gap: 0.25rem !important;
+    margin-left: 0.25rem;
+    margin-top: 0.25rem;
+  }
+
+  .filter-buttons .filters_label,
+  .filters_label {
+    font-size: 12px !important;
+    // margin-top: 12px !important;
+    display: inline-block;
+  }
+
+  .filter-buttons button {
+    font-size: 10px !important;
+    padding: 2px 5px !important;
+  }
+
+  .filter-buttons svg {
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+  }
+}

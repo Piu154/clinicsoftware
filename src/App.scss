@@ -342,9 +342,55 @@
     padding: 7px 16px;
   }
 }
-.overViewTabs .ant-tabs-nav-list {
-  width: 100% !important;
+.overViewTabs {
+  position: relative;
+
+  .appmtBookingBtn {
+    position: absolute;
+    top: 0.25rem;
+    right: 0.25rem;
+
+    @media (max-width: 576px) {
+      font-size: 0.75rem;
+      padding: 4px 10px;
+    }
+  }
+
+  // Ensure full tab bar is scrollable
+  .ant-tabs-nav {
+    overflow-x: auto !important;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    flex-wrap: nowrap !important;
+
+  
+    // @media (max-width: 576px) {
+    //   scrollbar-width: none; 
+    //   &::-webkit-scrollbar {
+    //     display: none; 
+    //   }
+    // }
+  }
+
+  
+  .ant-tabs-nav-list {
+    display: flex;
+    flex-wrap: nowrap;
+    width: max-content; 
+  }
+
+  .ant-tabs-tab {
+    white-space: nowrap;
+    flex: 0 0 auto;
+
+    @media (max-width: 576px) {
+      font-size: 0.75rem;
+      padding: 4px 10px;
+    }
+  }
 }
+
+
 
 .ant-dropdown.ant-dropdown-show-arrow {
   z-index: 2000 !important;
@@ -495,18 +541,27 @@
     }
   }
 }
-.overViewTabs {
-  position: relative;
-  .appmtBookingBtn {
-    position: absolute;
-    top: 0.25rem;
-    right: 0.25rem;
-  }
-}
+// .overViewTabs {
+//   position: relative;
+//   .appmtBookingBtn {
+//     position: absolute;
+//     top: 0.25rem;
+//     right: 0.25rem;
+//   }
+// }
 .head_bar {
   border-left: 5px solid #00cbe6;
   padding-left: 1rem;
+
+  h6 {
+    font-size: 1rem; 
+
+    @media (max-width: 576px) {
+      font-size: 0.65rem;
+    }
+  }
 }
+
 @media screen and (max-width: 1200px) {
   .communication_body {
     overflow-x: auto;

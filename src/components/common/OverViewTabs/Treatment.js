@@ -118,18 +118,18 @@ const Treatment = ({
               <Row className="align-items-center mb-3">
                 <Col xs={12}>
                   <div className="d-flex justify-content-between align-items-center">
-                    <h4 className="mr-3">Treatment Plan</h4>
+                    <h4 className="mr-3 treatment-heading">Treatment Plan</h4>
 
                     {/* Filter Buttons */}
                     <div className="d-flex">
                       {Object.keys(filterIcons)?.map((filter) => (
                         <span
                           key={filter}
-                          className={`log_filters_btn ${
+                          className={`log_filters_btn d-inline-flex align-items-center ${
                             selectedFilters[filter]
                               ? "bg-success"
                               : "bg-secondary"
-                          } mx-2 px-3 py-1`}
+                          } mx-2 px-3 py-1 mobile-filter-btn`}
                           onClick={() => toggleFilter(filter)}
                           style={{
                             cursor: "pointer",
@@ -138,12 +138,15 @@ const Treatment = ({
                             fontWeight: "bold",
                           }}
                         >
-                          {filterIcons[filter]}{" "}
-                          <span className="ml-1">
-                            {filter.split("_").join(" ")}
+                          <span className="d-flex align-items-center">
+                            {filterIcons[filter]}
+                            <span className="ml-1 filter-label-text">
+                              {filter.split("_").join(" ")}
+                            </span>
                           </span>
                         </span>
                       ))}
+
                       <MdHelp
                         size={24}
                         style={{
@@ -188,7 +191,7 @@ const Treatment = ({
                   );
 
                   return (
-                    <div key={planIndex} className="mt-3">
+                    <div key={planIndex} className="mt-3 plan-section-mobile">
                       <div
                         className="d-flex align-items-center justify-content-between mb-3"
                         style={{

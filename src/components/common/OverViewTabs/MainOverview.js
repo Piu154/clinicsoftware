@@ -63,7 +63,6 @@ const MainOverview = () => {
       <Card className="mb-2">
         {isLoadingPatientOverview ? (
           <div className="mt-2" style={{ height: "30vh", width: "100%" }}>
-            {" "}
             <Skeleton
               count={6}
               style={{ height: "2rem" }}
@@ -73,125 +72,209 @@ const MainOverview = () => {
             />
           </div>
         ) : (
-          <Row className="" style={{ padding: "0.5rem" }}>
-            <Col lg={1} sm={1} md={1} className="m-0 mr-2 keyname_box">
-              <h2
-                className="d-flex justify-content-center align-items-center keyname mb-0"
-                style={{ height: "85px", width: "85px" }}
-              >
-                {keyName}
-              </h2>
-            </Col>
+          <>
+            {/* === DESKTOP VIEW === */}
+            <Row className="d-none d-sm-flex" style={{ padding: "0.5rem" }}>
+              <Col lg={1} sm={1} md={1} className="m-0 mr-2 keyname_box">
+                <h2
+                  className="d-flex justify-content-center align-items-center keyname mb-0"
+                  style={{ height: "85px", width: "85px" }}
+                >
+                  {keyName}
+                </h2>
+              </Col>
 
-            <Col lg={11} sm={12} md={12}>
-              <Row className="align-items-start">
-                {/* Top row - name and tags in one line */}
+              <Col lg={11} sm={12} md={12}>
                 <Row className="align-items-start">
-                  {/* Name on the left */}
-                  <Col lg={6} sm={12} md={12}>
-                    <h2 className="mb-1">
-                      {practiceIQTxPatientOverview?.name}
-                    </h2>
-                    <h6
-                    // className="badge rounded-pill bg-primary ml-2 mb-2"
-                    // style={{
-                    //   fontSize: "0.8rem",
-                    //   padding: "0.5em 0.75em",
-                    // }}
+                  {/* Top row - name and tags in one line */}
+                  <Row className="align-items-start">
+                    <Col lg={6} sm={12} md={12}>
+                      <h2 className="mb-1">
+                        {practiceIQTxPatientOverview?.name}
+                      </h2>
+                      <h6>
+                        Age :{" "}
+                        {calculateAge(practiceIQTxPatientOverview?.birthdate)}
+                      </h6>
+                    </Col>
+
+                    <Col
+                      lg={6}
+                      sm={12}
+                      md={12}
+                      className="d-flex justify-content-end align-items-start flex-wrap"
+                      style={{ minHeight: "85px" }}
                     >
-                      Age :{" "}
-                      {calculateAge(practiceIQTxPatientOverview?.birthdate)}
-                    </h6>
+                      {practiceIQTxPatientOverview?.tags?.length ? (
+                        practiceIQTxPatientOverview.tags.map((tag, idx) => (
+                          <span
+                            key={idx}
+                            className="badge rounded-pill bg-primary ml-2 mb-2"
+                            style={{
+                              fontSize: "0.8rem",
+                              padding: "0.5em 0.75em",
+                            }}
+                          >
+                            {tag}
+                          </span>
+                        ))
+                      ) : (
+                        <span className="text-muted">No tags assigned</span>
+                      )}
+                    </Col>
+                  </Row>
+                </Row>
+
+                {/* Bottom row - contact details */}
+                <Row className="mt-2">
+                  <Col
+                    xs={12}
+                    md={4}
+                    className="d-flex align-items-center justify-content-start gap-2"
+                  >
+                    <Tooltip placement="top" title="Email">
+                      <MdOutlineMarkEmailRead
+                        style={{ fontSize: "1.4rem", color: "#00cbe6" }}
+                      />
+                    </Tooltip>
+                    <h5
+                      className="mb-0 text-truncate"
+                      style={{ maxWidth: "100%" }}
+                    >
+                      {practiceIQTxPatientOverview?.email || "N/A"}
+                    </h5>
                   </Col>
 
-                  {/* Tags on the right */}
                   <Col
-                    lg={6}
-                    sm={12}
-                    md={12}
-                    className="d-flex justify-content-end align-items-start flex-wrap"
-                    style={{ minHeight: "85px" }}
+                    xs={12}
+                    md={4}
+                    className="d-flex align-items-center justify-content-start gap-2"
                   >
-                    {practiceIQTxPatientOverview?.tags?.length ? (
-                      practiceIQTxPatientOverview.tags.map((tag, idx) => (
-                        <span
-                          key={idx}
-                          className="badge rounded-pill bg-primary ml-2 mb-2"
-                          style={{
-                            fontSize: "0.8rem",
-                            padding: "0.5em 0.75em",
-                          }}
-                        >
-                          {tag}
-                        </span>
-                      ))
-                    ) : (
-                      <span className="text-muted">No tags assigned</span>
-                    )}
+                    <Tooltip placement="top" title="Phone Number">
+                      <AiFillPhone
+                        style={{ fontSize: "1.4rem", color: "#00cbe6" }}
+                      />
+                    </Tooltip>
+                    <h5
+                      className="mb-0 text-truncate"
+                      style={{ maxWidth: "100%" }}
+                    >
+                      {practiceIQTxPatientOverview?.phoneNumber || "N/A"}
+                    </h5>
+                  </Col>
+
+                  <Col
+                    xs={12}
+                    md={4}
+                    className="d-flex align-items-center justify-content-start gap-2"
+                  >
+                    <Tooltip placement="top" title="Gender">
+                      <img
+                        src={require("../../../assets/img/gender.svg")}
+                        alt="Gender"
+                        width="25px"
+                      />
+                    </Tooltip>
+                    <h5
+                      className="mb-0 text-truncate"
+                      style={{ maxWidth: "100%" }}
+                    >
+                      {practiceIQTxPatientOverview?.gender || "N/A"}
+                    </h5>
                   </Col>
                 </Row>
-              </Row>
+              </Col>
+            </Row>
 
-              {/* Bottom row - contact details */}
-              <Row className="mt-2">
-                <Col
-                  xs={12}
-                  md={4}
-                  className="d-flex align-items-center justify-content-start gap-2"
-                >
-                  <Tooltip placement="top" title="Email">
-                    <MdOutlineMarkEmailRead
-                      style={{ fontSize: "1.4rem", color: "#00cbe6" }}
-                    />
-                  </Tooltip>
-                  <h5
-                    className="mb-0 text-truncate"
-                    style={{ maxWidth: "100%" }}
+            {/* === MOBILE VIEW ONLY === */}
+            <div className="d-flex d-sm-none px-2 py-2 flex-column">
+              <div className="d-flex justify-content-between align-items-start w-100 flex-wrap">
+                {/* Left: Name and Age stacked */}
+                <div className="d-flex flex-column">
+                  <h6
+                    className="mb-0"
+                    style={{ fontSize: "1rem", fontWeight: "600" }}
                   >
+                    {practiceIQTxPatientOverview?.name}
+                  </h6>
+                  <span style={{ fontSize: "0.85rem" }}>
+                    Age: {calculateAge(practiceIQTxPatientOverview?.birthdate)}
+                  </span>
+                </div>
+
+                {/* Right: Tags */}
+                <div
+                  className="d-flex flex-wrap justify-content-end mt-1"
+                  style={{ minHeight: "40px", gap: "4px" }}
+                >
+                  {practiceIQTxPatientOverview?.tags?.length ? (
+                    practiceIQTxPatientOverview.tags.map((tag, idx) => (
+                      <span
+                        key={idx}
+                        className="badge rounded-pill bg-primary"
+                        style={{
+                          fontSize: "0.7rem",
+                          padding: "0.3em 0.6em",
+                          whiteSpace: "nowrap",
+                        }}
+                      >
+                        {tag}
+                      </span>
+                    ))
+                  ) : (
+                    <span
+                      className="text-muted"
+                      style={{ fontSize: "0.75rem" }}
+                    >
+                      No tags assigned
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {/* Contact line for mobile */}
+              <div
+                className="d-flex justify-content-start mt-2 flex-wrap"
+                style={{ gap: "10px" }}
+              >
+                <div
+                  className="d-flex align-items-center"
+                  style={{ gap: "6px" }}
+                >
+                  <MdOutlineMarkEmailRead
+                    style={{ fontSize: "1.1rem", color: "#00cbe6" }}
+                  />
+                  <span style={{ fontSize: "0.8rem" }}>
                     {practiceIQTxPatientOverview?.email || "N/A"}
-                  </h5>
-                </Col>
-
-                <Col
-                  xs={12}
-                  md={4}
-                  className="d-flex align-items-center justify-content-start gap-2"
+                  </span>
+                </div>
+                <div
+                  className="d-flex align-items-center"
+                  style={{ gap: "6px" }}
                 >
-                  <Tooltip placement="top" title="Phone Number">
-                    <AiFillPhone
-                      style={{ fontSize: "1.4rem", color: "#00cbe6" }}
-                    />
-                  </Tooltip>
-                  <h5
-                    className="mb-0 text-truncate"
-                    style={{ maxWidth: "100%" }}
-                  >
+                  <AiFillPhone
+                    style={{ fontSize: "1.1rem", color: "#00cbe6" }}
+                  />
+                  <span style={{ fontSize: "0.8rem" }}>
                     {practiceIQTxPatientOverview?.phoneNumber || "N/A"}
-                  </h5>
-                </Col>
-
-                <Col
-                  xs={12}
-                  md={4}
-                  className="d-flex align-items-center justify-content-start gap-2"
+                  </span>
+                </div>
+                <div
+                  className="d-flex align-items-center"
+                  style={{ gap: "6px" }}
                 >
-                  <Tooltip placement="top" title="Gender">
-                    <img
-                      src={require("../../../assets/img/gender.svg")}
-                      alt="Gender"
-                      width="25px"
-                    />
-                  </Tooltip>
-                  <h5
-                    className="mb-0 text-truncate"
-                    style={{ maxWidth: "100%" }}
-                  >
+                  <img
+                    src={require("../../../assets/img/gender.svg")}
+                    alt="Gender"
+                    width="18px"
+                  />
+                  <span style={{ fontSize: "0.8rem" }}>
                     {practiceIQTxPatientOverview?.gender || "N/A"}
-                  </h5>
-                </Col>
-              </Row>
-            </Col>
-          </Row>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </>
         )}
       </Card>
     </>

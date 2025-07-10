@@ -98,15 +98,17 @@ const Accounts = () => {
       {isLoadingPatientServices ? (
         <Loader />
       ) : (
-        <div className="d-flex justify-content-between m-2">
-          <div style={{ width: "48%" }}>
+        <div className="d-flex justify-content-between m-2 responsive-container">
+          <div style={{ width: "48%" }} className="responsive-column">
             <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <div>
-                <h4>Service History</h4>
+              <div className="filter-header-wrapper">
+                <h4 className="responsive-title-h4 service_label">
+                  Service History
+                </h4>
               </div>
-              <div className="d-flex align-items-center gap-1 mb-3">
+              <div className="d-flex align-items-center gap-1 mb-3 filter-buttons">
                 <span
-                  className="fw-semibold text-muted"
+                  className="fw-semibold text-muted filters_label"
                   style={{ fontSize: "14px" }}
                 >
                   Filters :
@@ -237,16 +239,16 @@ const Accounts = () => {
               })
             )}
           </div>
-          <div style={{ width: "48%" }}>
+          <div style={{ width: "48%" }} className="responsive-column">
             <div style={{ display: "flex", justifyContent: "space-between" }}>
               <div>
-                <h4 className="mb-2">Appointments</h4>
+                <h4 className="responsive-title-h4 appt_label">Appointments</h4>
               </div>
 
               {/* Filter Pills */}
-              <div className="d-flex align-items-center gap-1 mb-3">
+              <div className="d-flex align-items-center gap-1 mb-3 filter-buttons">
                 <span
-                  className="fw-semibold text-muted"
+                  className="fw-semibold text-muted filters_label"
                   style={{ fontSize: "14px" }}
                 >
                   Filters :
