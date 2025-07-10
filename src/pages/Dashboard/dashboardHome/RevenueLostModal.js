@@ -109,7 +109,7 @@ const RevenueLostModal = ({
     },
 
     {
-      headerName: "Amount",
+      headerName: "$ Amount",
       field: "amount",
       width: 120,
       minWidth: 120,

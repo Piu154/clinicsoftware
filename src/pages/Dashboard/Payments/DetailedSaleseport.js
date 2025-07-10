@@ -1,11 +1,11 @@
-import React, { useCallback, useContext, useRef, useState } from 'react';
-import { Button, Modal } from 'react-bootstrap';
-import { Context } from '../../../components/common/AppCentralisedDataStore';
-import { AiOutlineAudit } from 'react-icons/ai';
-import Grid from '../../../components/common/ModalGrid';
-import SearchPatientOverview from '../../../components/PatientOverviews/SearchPatientOverview';
-import moment from 'moment';
-import { FaFileDownload } from 'react-icons/fa';
+import React, { useCallback, useContext, useRef, useState } from "react";
+import { Button, Modal } from "react-bootstrap";
+import { Context } from "../../../components/common/AppCentralisedDataStore";
+import { AiOutlineAudit } from "react-icons/ai";
+import Grid from "../../../components/common/ModalGrid";
+import SearchPatientOverview from "../../../components/PatientOverviews/SearchPatientOverview";
+import moment from "moment";
+import { FaFileDownload } from "react-icons/fa";
 
 const DetailedSaleseport = ({
   setShowModal,
@@ -19,11 +19,11 @@ const DetailedSaleseport = ({
 
   const gridRef = useRef();
   const [rowData, setRowData] = useState();
-  const [activeTab, setActiveTab] = useState('Tab1');
+  const [activeTab, setActiveTab] = useState("Tab1");
   const showModalPlan = (params) => {
     setSearchPatientOverviewModal(true);
     setPatientInputFields(params);
-    setActiveTab('Tab3');
+    setActiveTab("Tab3");
   };
 
   const closeModal = () => {
@@ -32,13 +32,13 @@ const DetailedSaleseport = ({
   };
   const columnDefs = [
     {
-      headerName: 'Patient Name',
-      field: 'patientName',
+      headerName: "Patient Name",
+      field: "patientName",
       cellRenderer: function (params) {
         return (
           <p
-            className='ag_grid_caps cursors head_td'
-            style={{ cursor: 'pointer' }}
+            className="ag_grid_caps cursors head_td"
+            style={{ cursor: "pointer" }}
             onClick={() => showModalPlan(params.data.patientId)}
           >
             {params.value}
@@ -47,35 +47,35 @@ const DetailedSaleseport = ({
       },
     },
     {
-      headerName: 'Plan Name',
-      field: 'plan',
+      headerName: "Plan Name",
+      field: "plan",
       // maxWidth: 200,
       minWidth: 500,
       cellRenderer: function (params) {
-        return <p className='ag_grid_caps cursors '>{params.value}</p>;
+        return <p className="ag_grid_caps cursors ">{params.value}</p>;
       },
     },
     {
-      headerName: 'Amount',
-      field: 'amount',
+      headerName: "$ Amount",
+      field: "amount",
       cellRenderer: function (params) {
         return (
-          <p className='ag_grid_caps cursors '>
-            {params.value.toLocaleString('en-US', {
-              style: 'currency',
-              currency: 'USD',
+          <p className="ag_grid_caps cursors ">
+            {params.value.toLocaleString("en-US", {
+              style: "currency",
+              currency: "USD",
             })}
           </p>
         );
       },
     },
     {
-      headerName: 'Created On',
-      field: 'createdOn',
+      headerName: "Created On",
+      field: "createdOn",
       cellRenderer: function (params) {
         return (
-          <p className='ag_grid_caps cursors '>
-            {moment(params.value).format('MM-DD-YYYY')}
+          <p className="ag_grid_caps cursors ">
+            {moment(params.value).format("MM-DD-YYYY")}
           </p>
         );
       },
@@ -96,7 +96,7 @@ const DetailedSaleseport = ({
   };
   const onBtnExport = useCallback(() => {
     const params = {
-      fileName: 'AssignedPlanInSalesReport.csv',
+      fileName: "AssignedPlanInSalesReport.csv",
     };
     gridRef.current.api.exportDataAsCsv(params);
   }, []);
@@ -104,28 +104,28 @@ const DetailedSaleseport = ({
   return (
     <>
       <Modal
-        size='xl'
+        size="xl"
         show={showModal}
         onHide={closeModal}
-        className='pr'
+        className="pr"
         centered
-        aria-labelledby='contained-modal-title-vcenter'
+        aria-labelledby="contained-modal-title-vcenter"
       >
-        <div className='d-flex justify-content-between align-items-center mt-4 px-4'>
-          <Modal.Title className='mb-0'>
+        <div className="d-flex justify-content-between align-items-center mt-4 px-4">
+          <Modal.Title className="mb-0">
             {selectedRowData?.providerName} - Patient Treatment Plan
           </Modal.Title>
-          <div className='d-flex align-items-center'>
+          <div className="d-flex align-items-center">
             {rowData && rowData?.length > 0 && (
               <Button
-                className='d-flex exportBtn align-items-center me-3 mt-2'
+                className="d-flex exportBtn align-items-center me-3 mt-2"
                 onClick={onBtnExport}
               >
                 Export
-                <FaFileDownload className='mx-1' />
+                <FaFileDownload className="mx-1" />
               </Button>
             )}
-            <Modal.Header closeButton className='p-0 border-0' />
+            <Modal.Header closeButton className="p-0 border-0" />
           </div>
         </div>
 

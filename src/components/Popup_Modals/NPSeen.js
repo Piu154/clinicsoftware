@@ -85,7 +85,7 @@ const NPSeen = ({ showModal, setShowModal }) => {
       },
     },
     {
-      headerName: "$Amount ",
+      headerName: "$ Amount ",
       field: "procfee",
       width: 100,
       minWidth: 120,

@@ -116,7 +116,7 @@ const PaymentCollection = ({
       },
     },
     {
-      headerName: "Amount $",
+      headerName: "$ Amount",
       field: "amount",
       width: 140,
       minWidth: 250,

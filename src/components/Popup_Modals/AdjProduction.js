@@ -113,7 +113,7 @@ const AdjProductionModal = ({
       },
     },
     {
-      headerName: "Amount $",
+      headerName: "$ Amount",
       field: "amount",
       width: 100,
       minWidth: 120,

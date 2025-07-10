@@ -78,7 +78,7 @@ const ScheduledModal = ({ schedeuledModal, setIsScheduledModal }) => {
       },
     },
     {
-      headerName: "$Amount ",
+      headerName: "$ Amount ",
       field: "totalProcFee",
       width: 100,
       minWidth: 120,
