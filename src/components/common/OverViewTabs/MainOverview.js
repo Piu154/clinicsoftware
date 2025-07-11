@@ -60,7 +60,7 @@ const MainOverview = () => {
 
   return (
     <>
-      <Card className="mb-2">
+      <Card className="mb-2 mainViewCard">
         {isLoadingPatientOverview ? (
           <div className="mt-2" style={{ height: "30vh", width: "100%" }}>
             <Skeleton

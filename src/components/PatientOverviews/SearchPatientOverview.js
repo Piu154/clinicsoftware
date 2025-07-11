@@ -1,9 +1,14 @@
-import React, { Suspense, lazy } from "react";
-import { useEffect } from "react";
+import React, {
+  Suspense,
+  lazy,
+  useRef,
+  useState,
+  useEffect,
+  useContext,
+} from "react";
 import { Modal, Button } from "react-bootstrap";
+import { Tabs } from "antd";
 import { useDispatch, useSelector } from "react-redux";
-import { useState } from "react";
-import { useContext } from "react";
 import { Context } from "../common/AppCentralisedDataStore";
 import {
   fetchPracticePatientOverview,
@@ -11,14 +16,14 @@ import {
   fetchPracticePatientServices,
   fetchTreatmentPlan,
 } from "../../redux/PracticeIQSlice/PracticeIQSlice";
-import { Tabs } from "antd";
 import { Loader } from "../../UI/Loader/Loader";
 import SentSMS from "../../pages/Dashboard/patients/PatientDetails/SentSMS";
+
+// Lazy Tabs
 const Overview = lazy(() => import("../common/OverViewTabs/Overview"));
 const Accounts = lazy(() => import("../common/OverViewTabs/Accounts"));
 const Treatment = lazy(() => import("../common/OverViewTabs/Treatment"));
 const Details = lazy(() => import("../common/OverViewTabs/Details"));
-
 const PaymentCollection = lazy(() =>
   import("../common/OverViewTabs/PaymentCollection")
 );
@@ -33,8 +38,8 @@ const SearchPatientOverview = ({
   searchPatientOverviewModal,
   setSearchPatientOverviewModal,
   patientOverViewData,
-  activeTab,
-  setActiveTab,
+  activeTab: propActiveTab,
+  setActiveTab: propSetActiveTab,
   setActiveTabCollection,
   activetabCollection,
   isOpd,
@@ -45,16 +50,73 @@ const SearchPatientOverview = ({
     startDate,
     endDate,
     inputFields,
-
     patientInputFields,
     setPatientInputFields,
     setPatientInputFieldsValue,
   } = useContext(Context);
+  const tabsContainerRef = useRef(null);
   const { practiceIQTxPatientOverview, isLoadingPatientOverview } = useSelector(
     (state) => state.practiceIQList
   );
 
-  //  console.log("isOpd", isOpd);
+  const tabKeys = [
+    "Tab1", // Overview
+    "Tab2", // Account
+    "Tab3", // Treatment
+    "Tab4", // Details
+    "Tab5", // Collection
+    "Tab6", // Communications
+    "Tab7", // Doc History
+    "Tab8", // Sent SMS
+  ];
+
+  // Controlled or Uncontrolled
+  const [internalActiveTab, setInternalActiveTab] = useState("Tab1");
+  const isControlled =
+    typeof propSetActiveTab === "function" && propActiveTab !== undefined;
+  const activeTab = isControlled ? propActiveTab : internalActiveTab;
+  const setActiveTab = isControlled ? propSetActiveTab : setInternalActiveTab;
+
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  const currentTabIndex = tabKeys.indexOf(activeTab);
+
+  const scrollActiveTabIntoView = () => {
+    const activeTabEl = tabsContainerRef.current?.querySelector(
+      ".ant-tabs-tab-active"
+    );
+    if (activeTabEl) {
+      activeTabEl.scrollIntoView({
+        behavior: "smooth",
+        inline: "center",
+        block: "nearest",
+      });
+    }
+  };
+
+  const goToPrevTab = () => {
+    if (currentTabIndex > 0) {
+      const newIndex = currentTabIndex - 1;
+      setActiveTab(tabKeys[newIndex]);
+      setTimeout(scrollActiveTabIntoView, 100);
+    }
+  };
+
+  const goToNextTab = () => {
+    if (currentTabIndex < tabKeys.length - 1) {
+      const newIndex = currentTabIndex + 1;
+      setActiveTab(tabKeys[newIndex]);
+      setTimeout(scrollActiveTabIntoView, 100);
+    }
+  };
 
   useEffect(() => {
     if (searchPatientOverviewModal) {
@@ -81,15 +143,11 @@ const SearchPatientOverview = ({
       );
       dispatch(
         fetchPracticePatientOverviewCollection({
-          // patientOverViewData,
-          // startDate,
-          // endDate,
           patientOverViewData: patientInputFields,
           isOpd: isOpd,
           clinicid: inputFields,
-          startDate: startDate,
-
-          endDate: endDate,
+          startDate,
+          endDate,
         })
       );
     }
@@ -98,11 +156,10 @@ const SearchPatientOverview = ({
     startDate,
     endDate,
     patientInputFields,
-    patientOverViewData,
     dispatch,
     inputFields,
+    isOpd,
   ]);
-  // console.log('practiceIQTxPatientOverview', practiceIQTxPatientOverview)
 
   const handleClose = () => {
     setSearchPatientOverviewModal(false);
@@ -110,7 +167,28 @@ const SearchPatientOverview = ({
     setPatientInputFieldsValue("");
   };
 
-  const activekey = activeTab === "Tab3" || "Tab5";
+  useEffect(() => {
+    if (!isMobile) return;
+    const navWrap =
+      tabsContainerRef.current?.querySelector(".ant-tabs-nav-wrap");
+    const activeTabEl = tabsContainerRef.current?.querySelector(
+      ".ant-tabs-tab-active"
+    );
+    if (navWrap && activeTabEl) {
+      const navRect = navWrap.getBoundingClientRect();
+      const tabRect = activeTabEl.getBoundingClientRect();
+      if (tabRect.left < navRect.left || tabRect.right > navRect.right) {
+        const offset = tabRect.left - navRect.left - 16;
+        navWrap.scrollBy({ left: offset, behavior: "smooth" });
+      }
+    }
+  }, [activeTab]);
+
+  useEffect(() => {
+    if (isMobile) {
+      setTimeout(scrollActiveTabIntoView, 100);
+    }
+  }, [activeTab]);
 
   return (
     <>
@@ -118,7 +196,6 @@ const SearchPatientOverview = ({
         size="xl"
         show={searchPatientOverviewModal}
         onHide={handleClose}
-        className=""
         aria-labelledby="contained-modal-title-vcenter"
       >
         <Modal.Header closeButton>
@@ -127,121 +204,89 @@ const SearchPatientOverview = ({
         <Modal.Body className="mb-1">
           <MainOverview />
           <div className="overViewTabs">
-            <Tabs
-              defaultActiveKey="Tab1"
-              activeKey={activeTab}
-              activeKeyCollection={activetabCollection}
-              onChange={setActiveTab}
-            >
-              <Tabs.TabPane tab="Overview" key="Tab1">
-                <Suspense
-                  fallback={
-                    <div>
-                      {" "}
-                      <Loader />{" "}
-                    </div>
-                  }
-                >
-                  <Overview />
-                </Suspense>
-              </Tabs.TabPane>
-              <Tabs.TabPane tab="Account" key="Tab2" className="">
-                <Suspense
-                  fallback={
-                    <div>
-                      {" "}
-                      <Loader />{" "}
-                    </div>
-                  }
-                >
-                  <Accounts />
-                </Suspense>
-              </Tabs.TabPane>
-              <Tabs.TabPane tab="Treatment" key="Tab3">
-                <Suspense
-                  fallback={
-                    <div>
-                      {" "}
-                      <Loader />{" "}
-                    </div>
-                  }
-                >
-                  <Treatment patientOverViewData={patientInputFields} />
-                </Suspense>
-              </Tabs.TabPane>
-              <Tabs.TabPane tab="Details" key="Tab4" className="">
-                <Suspense
-                  fallback={
-                    <div>
-                      {" "}
-                      <Loader />{" "}
-                    </div>
-                  }
-                >
-                  <Details clinicId={inputFields} />
-                </Suspense>
-              </Tabs.TabPane>
-              <Tabs.TabPane tab="Collection" key="Tab5" className="">
-                <Suspense
-                  fallback={
-                    <div>
-                      {" "}
-                      <Loader />{" "}
-                    </div>
-                  }
-                >
-                  <PaymentCollection patientOverViewData={patientInputFields} />
-                </Suspense>
-              </Tabs.TabPane>
-              <Tabs.TabPane tab="Communications" key="Tab6" className="">
-                <Suspense
-                  fallback={
-                    <div>
-                      {" "}
-                      <Loader />{" "}
-                    </div>
-                  }
-                >
-                  <Communications
-                    patientOverViewData={patientInputFields}
-                    clinicId={inputFields}
-                    isopd={false}
-                  />
-                </Suspense>
-              </Tabs.TabPane>
-              <Tabs.TabPane tab="Doc History" key="Tab7" className="">
-                <Suspense
-                  fallback={
-                    <div>
-                      {" "}
-                      <Loader />{" "}
-                    </div>
-                  }
-                >
-                  <DocHistory
-                    patientOverViewData={patientInputFields}
-                    clinicId={inputFields}
-                    isopd={false}
-                  />
-                </Suspense>
-              </Tabs.TabPane>
-              <Tabs.TabPane tab="Sent SMS" key="Tab8" className="">
-                <Suspense
-                  fallback={
-                    <div>
-                      {" "}
-                      <Loader />{" "}
-                    </div>
-                  }
-                >
-                  <SentSMS state={patientInputFields} />
-                </Suspense>
-              </Tabs.TabPane>
-            </Tabs>
+            <div className="tab-scroll-container" ref={tabsContainerRef}>
+              <Tabs
+                activeKey={activeTab}
+                onChange={setActiveTab}
+                tabBarExtraContent={
+                  isMobile
+                    ? {
+                        left: (
+                          <button
+                            onClick={goToPrevTab}
+                            className="tab-nav-arrow"
+                          >
+                            ‹
+                          </button>
+                        ),
+                        right: (
+                          <button
+                            onClick={goToNextTab}
+                            className="tab-nav-arrow"
+                          >
+                            ›
+                          </button>
+                        ),
+                      }
+                    : null
+                }
+              >
+                <Tabs.TabPane tab="Overview" key="Tab1">
+                  <Suspense fallback={<Loader />}>
+                    <Overview />
+                  </Suspense>
+                </Tabs.TabPane>
+                <Tabs.TabPane tab="Account" key="Tab2">
+                  <Suspense fallback={<Loader />}>
+                    <Accounts />
+                  </Suspense>
+                </Tabs.TabPane>
+                <Tabs.TabPane tab="Treatment" key="Tab3">
+                  <Suspense fallback={<Loader />}>
+                    <Treatment patientOverViewData={patientInputFields} />
+                  </Suspense>
+                </Tabs.TabPane>
+                <Tabs.TabPane tab="Details" key="Tab4">
+                  <Suspense fallback={<Loader />}>
+                    <Details clinicId={inputFields} />
+                  </Suspense>
+                </Tabs.TabPane>
+                <Tabs.TabPane tab="Collection" key="Tab5">
+                  <Suspense fallback={<Loader />}>
+                    <PaymentCollection
+                      patientOverViewData={patientInputFields}
+                    />
+                  </Suspense>
+                </Tabs.TabPane>
+                <Tabs.TabPane tab="Communications" key="Tab6">
+                  <Suspense fallback={<Loader />}>
+                    <Communications
+                      patientOverViewData={patientInputFields}
+                      clinicId={inputFields}
+                      isopd={false}
+                    />
+                  </Suspense>
+                </Tabs.TabPane>
+                <Tabs.TabPane tab="Doc History" key="Tab7">
+                  <Suspense fallback={<Loader />}>
+                    <DocHistory
+                      patientOverViewData={patientInputFields}
+                      clinicId={inputFields}
+                      isopd={false}
+                    />
+                  </Suspense>
+                </Tabs.TabPane>
+                <Tabs.TabPane tab="Sent SMS" key="Tab8">
+                  <Suspense fallback={<Loader />}>
+                    <SentSMS state={patientInputFields} />
+                  </Suspense>
+                </Tabs.TabPane>
+              </Tabs>
+            </div>
             {!isLoadingPatientOverview && (
               <Button
-                onClick={() => setIsScheduleAppmtOpen(true)}
                 className="appmtBookingBtn"
+                onClick={() => setIsScheduleAppmtOpen(true)}
               >
                 Book Appointment
               </Button>

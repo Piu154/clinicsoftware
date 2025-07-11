@@ -491,41 +491,65 @@ input:focus {
 .overViewTabs {
   position: relative;
 
-  // Allow horizontal scroll
-  .ant-tabs-nav {
-    margin: 0;
+  .tab-scroll-container {
+    position: relative;
+    overflow: hidden;
+
+    .scroll-btn {
+      display: none; // Hide by default
+
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 2;
+      background: transparent;
+      border: none;
+      font-size: 22px;
+      font-weight: bold;
+      color: #333;
+      cursor: pointer;
+      padding: 0 8px;
+
+      &:disabled {
+        opacity: 0.3;
+        cursor: not-allowed;
+      }
+    }
+
+    .scroll-btn.left {
+      left: 0;
+    }
+
+    .scroll-btn.right {
+      right: 0;
+    }
   }
 
-  .ant-tabs-nav-wrap {
-    overflow-x: auto !important;
-    overflow-y: hidden;
-    -webkit-overflow-scrolling: touch;
-  }
+  @media (max-width: 768px) {
+    .tab-scroll-container {
+      .scroll-btn {
+        display: block; // Only show on mobile
+      }
 
-  .ant-tabs-nav-list {
-    display: flex !important;
-    flex-wrap: nowrap !important;
-    width: max-content !important;
-  }
+      .ant-tabs-nav {
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+      }
 
-  .ant-tabs-tab {
-    white-space: nowrap;
-    flex: 0 0 auto;
+      .ant-tabs-nav-list {
+        display: flex !important;
+        flex-wrap: nowrap;
+        width: max-content;
+      }
+
+      .ant-tabs-tab {
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+    }
   }
 }
-@media (max-width: 768px) {
-  .overViewTabs .ant-tabs-tab {
-    padding: 6px 10px;
-    font-size: 13px;
-  }
 
-  .overViewTabs .ant-tabs-nav {
-    padding: 0;
-  }
-}
-.overViewTabs {
-  overflow-x: auto;
-}
 h4.treatment-heading {
    @media (max-width: 576px) {
     font-size: 0.75rem; 
@@ -606,4 +630,34 @@ h4.treatment-heading {
       margin-bottom: 6px !important;
     }
   }
+}
+.overViewTabs .ant-tabs-nav-wrap {
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch;
+}
+
+.overViewTabs .ant-tabs-nav-list {
+  display: flex;
+  flex-wrap: nowrap;
+  width: max-content;
+}
+
+.overViewTabs .ant-tabs-tab {
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+.mainViewCard {
+  order: 0;
+
+  @media (max-width: 768px) {
+    order: -1; // Move it to the top on mobile view
+    margin-bottom: 2rem !important;
+  }
+}
+.tab-nav-arrow {
+  background: transparent;
+  border: none;
+  font-size: 20px;
+  padding: 4px 8px;
+  cursor: pointer;
 }
