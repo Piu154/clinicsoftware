@@ -27,3 +27,42 @@
 //   .ag_grid_caps{
 //     font-weight: 500;
 //   }
+// Assuming your grid is wrapped in a class like .admin-report-grid
+@media (max-width: 768px) {
+  .ag-theme-alpine {
+    .ag-header-cell-label,
+    .ag-header-cell-text {
+      font-size: 10px !important; // Header font size
+    }
+
+    .ag-cell {
+      font-size: 10px !important; // Cell font size
+      padding: 6px 4px !important;
+    }
+
+    .ag-floating-filter-input {
+      font-size: 10px !important;
+    }
+
+    .head_td {
+      font-size: 10px !important;
+    }
+
+    .admin_report_popup,
+    .admin_report_popup_span {
+      font-size: 10px !important;
+    }
+
+    .ag-header,
+    .ag-header-viewport,
+    .ag-header-container {
+      min-height: 32px !important;
+      height: auto !important;
+    }
+  }
+}
+@media (max-width: 768px) {
+  .admin_report_popup_span {
+    font-size: 10rem !important;
+  }
+}

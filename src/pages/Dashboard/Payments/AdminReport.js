@@ -27,7 +27,7 @@ const AdminReport = () => {
   const [showCollectionModal, setShowCollectionModal] = useState(false);
   const [rowData, setRowData] = useState([]);
   const [clinicName, setClinicName] = useState("");
-
+  const isMobile = window.innerWidth <= 768;
   const { setClinicReport, setInputFieldsValue, setInputFields } =
     useContext(Context);
   const gridRef = useRef();
@@ -49,8 +49,8 @@ const AdminReport = () => {
       headerName: "Clinic Name",
       field: "clinicName",
       floatingFilter: true,
-      width: 500,
-      minWidth: 550,
+      width: isMobile ? 220 : 500,
+      minWidth: isMobile ? 220 : 550,
       cellRenderer: function (params) {
         return (
           <p
@@ -69,8 +69,9 @@ const AdminReport = () => {
     {
       headerName: "Appt Added",
       field: "appmtsAdded",
-      width: 170,
-      minWidth: 170,
+      width: isMobile ? 110 : 170,
+      minWidth: isMobile ? 110 : 170,
+
       headerComponent: () => (
         <span className="admin_report_popup ">
           Appt Added{" "}
@@ -113,8 +114,9 @@ const AdminReport = () => {
     {
       headerName: "New Patients Added",
       field: "newPatientsAdded",
-      width: 210,
-      minWidth: 200,
+      width: isMobile ? 150 : 210,
+      minWidth: isMobile ? 150 : 200,
+
       headerComponent: () => (
         <span className="admin_report_popup">
           New Patients Added{" "}
@@ -156,8 +158,9 @@ const AdminReport = () => {
     {
       headerName: "Broken Appts",
       field: "brokenAppmtsAdded",
-      width: 190,
-      minWidth: 180,
+      width: isMobile ? 120 : 190,
+      minWidth: isMobile ? 120 : 180,
+
       headerComponent: () => (
         <span className="admin_report_popup">
           Broken Appts{" "}
@@ -200,8 +203,9 @@ const AdminReport = () => {
     {
       headerName: "Production",
       field: "totalProcFee",
-      width: 170,
-      minWidth: 140,
+      width: isMobile ? 120 : 170,
+      minWidth: isMobile ? 110 : 140,
+
       headerComponent: () => (
         <span className="admin_report_popup">
           Production{" "}
@@ -234,10 +238,11 @@ const AdminReport = () => {
     {
       headerName: "Collections",
       field: "collections",
-      width: 170,
-      minWidth: 140,
+      width: isMobile ? 130 : 170,
+      minWidth: isMobile ? 120 : 140,
+
       headerComponent: () => (
-        <span>
+        <span className="admin_report_popup_span ">
           Collections{" "}
           <Popover
             placement="bottomLeft"
