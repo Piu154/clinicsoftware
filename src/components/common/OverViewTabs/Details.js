@@ -225,301 +225,173 @@ const Details = ({ clinicId }) => {
 
   return (
     <div>
+      {/* FIRST DETAIL ROW */}
       <Row className="patient_basic_details p-2">
-        <Col lg={4} sm={4} md={4} className="detail">
-          {" "}
-          Date Entered{" "}
-        </Col>{" "}
-        <Col lg={8} sm={8} md={8} className="detail">
-          : &nbsp; &nbsp;{" "}
-          {practiceIQTxPatientOverview?.dateEntered === null
-            ? "...."
-            : moment(practiceIQTxPatientOverview?.dateEntered).format(
-                "MM-DD-YYYY"
-              )}{" "}
-        </Col>
-        <Col lg={4} sm={4} md={4} className="detail">
-          {" "}
-          Date Of Birth{" "}
-        </Col>{" "}
-        <Col lg={8} sm={8} md={8} className="detail">
-          : &nbsp; &nbsp;{" "}
-          {practiceIQTxPatientOverview?.birthdate === ""
-            ? "...."
-            : moment(practiceIQTxPatientOverview?.birthdate).format(
-                "MM-DD-YYYY"
-              )}{" "}
-        </Col>
-        <Col lg={4} sm={4} md={4} className="detail">
-          {" "}
-          Social Security Number{" "}
-        </Col>{" "}
-        <Col lg={8} sm={8} md={8} className="detail">
-          : &nbsp; &nbsp;{" "}
-          {practiceIQTxPatientOverview?.ssn === null
-            ? "...."
-            : practiceIQTxPatientOverview?.ssn}{" "}
-        </Col>
-        <Col lg={4} sm={4} md={4} className="detail">
-          {" "}
-          Address{" "}
-        </Col>{" "}
-        <Col lg={8} sm={8} md={8} className="detail">
-          : &nbsp; &nbsp;{" "}
-          {practiceIQTxPatientOverview?.address === ""
-            ? "...."
-            : practiceIQTxPatientOverview?.address}{" "}
-        </Col>
-        <Col lg={4} sm={4} md={4} className="detail">
-          {" "}
-          City{" "}
-        </Col>{" "}
-        <Col lg={8} sm={8} md={8} className="detail">
-          : &nbsp; &nbsp;{" "}
-          {practiceIQTxPatientOverview?.city === ""
-            ? "...."
-            : practiceIQTxPatientOverview?.city}{" "}
-        </Col>
-        <Col lg={4} sm={4} md={4} className="detail">
-          {" "}
-          State{" "}
-        </Col>{" "}
-        <Col lg={8} sm={8} md={8} className="detail">
-          : &nbsp; &nbsp;{" "}
-          {practiceIQTxPatientOverview?.state === ""
-            ? "...."
-            : getFullState(practiceIQTxPatientOverview?.state)}{" "}
-        </Col>
-        <Col lg={4} sm={4} md={4} className="detail">
-          {" "}
-          Zipcode{" "}
-        </Col>{" "}
-        <Col lg={8} sm={8} md={8} className="detail">
-          : &nbsp; &nbsp;{" "}
-          {practiceIQTxPatientOverview?.zipcode === ""
-            ? "...."
-            : practiceIQTxPatientOverview?.zipcode}{" "}
-        </Col>
+        {[
+          {
+            label: "Date Entered",
+            value: practiceIQTxPatientOverview?.dateEntered
+              ? moment(practiceIQTxPatientOverview?.dateEntered).format(
+                  "MM-DD-YYYY"
+                )
+              : "....",
+          },
+          {
+            label: "Date Of Birth",
+            value: practiceIQTxPatientOverview?.birthdate
+              ? moment(practiceIQTxPatientOverview?.birthdate).format(
+                  "MM-DD-YYYY"
+                )
+              : "....",
+          },
+          {
+            label: "Social Security Number",
+            value: practiceIQTxPatientOverview?.ssn || "....",
+          },
+          {
+            label: "Address",
+            value: practiceIQTxPatientOverview?.address || "....",
+          },
+          { label: "City", value: practiceIQTxPatientOverview?.city || "...." },
+          {
+            label: "State",
+            value: getFullState(practiceIQTxPatientOverview?.state) || "....",
+          },
+          {
+            label: "Zipcode",
+            value: practiceIQTxPatientOverview?.zipcode || "....",
+          },
+        ].map((item, index) => (
+          <Col
+            key={index}
+            xs={12}
+            className="d-flex mb-2 align-items-center detail-line"
+          >
+            <div className="label flex-shrink-0" style={{ width: "40%" }}>
+              {item.label}
+            </div>
+            <div
+              className="value"
+              style={{ width: "60%", display: "flex", gap: "0.25rem" }}
+            >
+              <span>:</span>
+              <span>{item.value}</span>
+            </div>
+          </Col>
+        ))}
       </Row>
-      <div className="d-flex">
-        <Tooltip placement="top" title="United Credit">
-          <Button
-            onClick={redirectUnitedCredit}
-            className="mr-1 shadow rounded align-items-center d-flex "
-            style={{
-              backgroundColor: "white",
-              borderColor: "white",
-            }}
-          >
-            <img
-              src={require("../../../assets/img/unitedcreditlogo1.png")}
-              alt="a"
-              style={{ width: "2rem" }}
-            />
-          </Button>
-        </Tooltip>
-        <Tooltip placement="top" title="Flexxbuy">
-          <Button
-            onClick={redirectFlexxbuy}
-            className="mr-1 shadow rounded align-items-center d-flex "
-            style={{
-              backgroundColor: "white",
-              borderColor: "white",
-            }}
-          >
-            <img
-              src={require("../../../assets/img/Flexbuy.png")}
-              alt="a"
-              style={{ width: "3rem" }}
-            />
-          </Button>
-        </Tooltip>
-        <Tooltip placement="top" title="I Softpull">
-          <Button
-            onClick={redirectiSoftPull}
-            className="mr-1 shadow rounded align-items-center d-flex "
-            style={{
-              backgroundColor: "white",
-              borderColor: "white",
-            }}
-          >
-            <img
-              src={require("../../../assets/img/iSoftpull.png")}
-              alt="a"
-              style={{ width: "2rem" }}
-            />
-          </Button>
-        </Tooltip>
-        <Tooltip placement="top" title="Dental Financing">
-          <Button
-            onClick={redirectDentalFinancing}
-            className="mr-1 shadow rounded align-items-center d-flex "
-            style={{
-              backgroundColor: "white",
-              borderColor: "white",
-            }}
-          >
-            <img
-              src={require("../../../assets/img/DentalFinancing.png")}
-              alt="a"
-              style={{ width: "2rem" }}
-            />
-          </Button>
-        </Tooltip>
-        <Tooltip placement="top" title="Lending Club">
-          <Button
-            onClick={redirectLendingClub}
-            className="mr-1 shadow rounded align-items-center d-flex "
-            style={{
-              backgroundColor: "white",
-              borderColor: "white",
-            }}
-          >
-            <img
-              src={require("../../../assets/img/LendingClub.png")}
-              alt="a"
-              style={{ width: "3rem" }}
-            />
-          </Button>
-        </Tooltip>
-        <Tooltip placement="top" title="Sunbit">
-          <Button
-            onClick={redirectSunbit}
-            className="mr-1 shadow rounded align-items-center d-flex "
-            style={{
-              backgroundColor: "white",
-              borderColor: "white",
-            }}
-          >
-            <img
-              src={require("../../../assets/img/Sunbit.png")}
-              alt="a"
-              style={{ width: "2.5rem" }}
-            />
-          </Button>
-        </Tooltip>
-        <Tooltip placement="top" title="Proceed Finance">
-          <Button
-            onClick={redirectProceedFinance}
-            className="mr-1 shadow rounded align-items-center d-flex "
-            style={{
-              backgroundColor: "white",
-              borderColor: "white",
-            }}
-          >
-            <img
-              src="https://encrypted-tbn1.gstatic.com/favicon-tbn?q=tbn%3AANd9GcTlQI3zkuybIqUiRYEu6TcpkRJP7ImCJswapx-o_Kgbcdju6kqVwV3DUWkCqtHDjp3ayRlqZzHMdEeIHPIi2v22iFHsJggzYG-xBw4AUcQt8vQ"
-              alt="a"
-              style={{ width: "2rem" }}
-            />
-          </Button>
-        </Tooltip>
-        <Tooltip placement="top" title="Cherry">
-          <Button
-            onClick={redirectCherry}
-            className="mr-1 shadow rounded align-items-center d-flex "
-            style={{
-              backgroundColor: "white",
-              borderColor: "white",
-            }}
-          >
-            <img
-              src={require("../../../assets/img/Cherry.png")}
-              alt="a"
-              style={{ width: "3rem" }}
-            />
-          </Button>
-        </Tooltip>
-        <Tooltip placement="top" title="Care Credit">
-          <Button
-            onClick={redirectCareCredit}
-            className="mr-1 shadow rounded align-items-center d-flex "
-            style={{
-              backgroundColor: "white",
-              borderColor: "white",
-            }}
-          >
-            <img
-              src={require("../../../assets/img/CareCredit.png")}
-              alt="a"
-              style={{ width: "3rem" }}
-            />
-          </Button>
-        </Tooltip>
+
+      {/* PAYMENT TOOLS */}
+      <div className="d-flex flex-wrap justify-content-start gap-2 mt-3 mb-3">
+        {[
+          {
+            title: "United Credit",
+            src: require("../../../assets/img/unitedcreditlogo1.png"),
+            onClick: redirectUnitedCredit,
+          },
+          {
+            title: "Flexxbuy",
+            src: require("../../../assets/img/Flexbuy.png"),
+            onClick: redirectFlexxbuy,
+            width: "3rem",
+          },
+          {
+            title: "I Softpull",
+            src: require("../../../assets/img/iSoftpull.png"),
+            onClick: redirectiSoftPull,
+          },
+          {
+            title: "Dental Financing",
+            src: require("../../../assets/img/DentalFinancing.png"),
+            onClick: redirectDentalFinancing,
+          },
+          {
+            title: "Lending Club",
+            src: require("../../../assets/img/LendingClub.png"),
+            onClick: redirectLendingClub,
+            width: "3rem",
+          },
+          {
+            title: "Sunbit",
+            src: require("../../../assets/img/Sunbit.png"),
+            onClick: redirectSunbit,
+            width: "2.5rem",
+          },
+          {
+            title: "Proceed Finance",
+            src: "https://encrypted-tbn1.gstatic.com/favicon-tbn?q=tbn%3AANd9GcTlQI3zkuybIqUiRYEu6TcpkRJP7ImCJswapx-o_Kgbcdju6kqVwV3DUWkCqtHDjp3ayRlqZzHMdEeIHPIi2v22iFHsJggzYG-xBw4AUcQt8vQ",
+            onClick: redirectProceedFinance,
+          },
+          {
+            title: "Cherry",
+            src: require("../../../assets/img/Cherry.png"),
+            onClick: redirectCherry,
+            width: "3rem",
+          },
+          {
+            title: "Care Credit",
+            src: require("../../../assets/img/CareCredit.png"),
+            onClick: redirectCareCredit,
+            width: "3rem",
+          },
+        ].map((tool, index) => (
+          <Tooltip key={index} placement="top" title={tool.title}>
+            <Button
+              onClick={tool.onClick}
+              className="shadow rounded d-flex align-items-center justify-content-center"
+              style={{
+                backgroundColor: "white",
+                borderColor: "white",
+                padding: "0.5rem",
+                width: "4.5rem",
+                height: "4.5rem",
+              }}
+            >
+              <img
+                src={tool.src}
+                alt={tool.title}
+                style={{ width: tool.width || "2rem", objectFit: "contain" }}
+              />
+            </Button>
+          </Tooltip>
+        ))}
       </div>
 
-      <br />
+      {/* SECOND DETAIL ROW */}
       <Row className="patient_basic_details p-2">
-        <Col lg={4} sm={4} md={4} className="detail">
-          {" "}
-          Referral{" "}
-        </Col>{" "}
-        <Col lg={8} sm={8} md={8} className="detail">
-          : &nbsp; &nbsp; ....{" "}
-        </Col>
-        <Col lg={4} sm={4} md={4} className="detail">
-          {" "}
-          Insurance{" "}
-        </Col>{" "}
-        <Col lg={8} sm={8} md={8} className="detail">
-          : &nbsp; &nbsp; ....{" "}
-        </Col>
-        <Col lg={4} sm={4} md={4} className="detail">
-          {" "}
-          Benefits{" "}
-        </Col>{" "}
-        <Col lg={8} sm={8} md={8} className="detail">
-          : &nbsp; &nbsp; ....{" "}
-        </Col>
-        <Col lg={4} sm={4} md={4} className="detail">
-          {" "}
-          Deductible{" "}
-        </Col>{" "}
-        <Col lg={8} sm={8} md={8} className="detail">
-          : &nbsp; &nbsp; ....{" "}
-        </Col>
-        <Col lg={4} sm={4} md={4} className="detail">
-          {" "}
-          Group Name{" "}
-        </Col>{" "}
-        <Col lg={8} sm={8} md={8} className="detail">
-          : &nbsp; &nbsp; ....
-        </Col>
-        <Col lg={4} sm={4} md={4} className="detail">
-          {" "}
-          Group Number{" "}
-        </Col>{" "}
-        <Col lg={8} sm={8} md={8} className="detail">
-          : &nbsp; &nbsp; ....{" "}
-        </Col>
-        <Col lg={4} sm={4} md={4} className="detail">
-          {" "}
-          Member ID{" "}
-        </Col>{" "}
-        <Col lg={8} sm={8} md={8} className="detail">
-          : &nbsp; &nbsp; ....{" "}
-        </Col>
-        <Col lg={4} sm={4} md={4} className="detail">
-          {" "}
-          Tag Added{" "}
-        </Col>{" "}
-        <Col
-          col-12
-          lg={8}
-          sm={4}
-          md={4}
-          className="detail"
-          style={{
-            display: "flex ",
-          }}
-        >
-          <p>: &nbsp; &nbsp; &nbsp;</p>
-          <p style={{ fontSize: "19px", marginLeft: "-5px" }}>
-            {practiceIQTxPatientOverview?.tags?.length
-              ? practiceIQTxPatientOverview.tags.join(", ")
-              : "...."}
-          </p>
-        </Col>
+        {[
+          { label: "Referral", value: "...." },
+          { label: "Insurance", value: "...." },
+          { label: "Benefits", value: "...." },
+          { label: "Deductible", value: "...." },
+          { label: "Group Name", value: "...." },
+          { label: "Group Number", value: "...." },
+          { label: "Member ID", value: "...." },
+          {
+            label: "Tag Added",
+            value:
+              practiceIQTxPatientOverview?.tags?.length > 0
+                ? practiceIQTxPatientOverview.tags.join(", ")
+                : "....",
+          },
+        ].map((item, index) => (
+          <Col
+            key={index}
+            xs={12}
+            className="d-flex mb-2 align-items-center detail-line"
+          >
+            <div className="label flex-shrink-0" style={{ width: "40%" }}>
+              {item.label}
+            </div>
+            <div
+              className="value"
+              style={{ width: "60%", display: "flex", gap: "0.25rem" }}
+            >
+              <span>:</span>
+              <span>{item.value}</span>
+            </div>
+          </Col>
+        ))}
       </Row>
     </div>
   );

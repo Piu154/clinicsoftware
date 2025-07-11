@@ -66,3 +66,57 @@
     font-size: 10rem !important;
   }
 }
+.detail-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 0.5rem;
+
+  .label {
+   
+    font-size: 0.9rem;
+    color: #555;
+  }
+
+  .value {
+    font-size: 0.9rem;
+    color: #333;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+// Mobile tweaks
+@media (max-width: 768px) {
+  .detail-row {
+    flex-wrap: nowrap;
+
+    .label,
+    .value {
+      font-size: 0.85rem;
+    }
+  }
+}
+.detail-line {
+  font-size: 0.9rem;
+
+  .label {
+   
+    color: #6c757d;
+    white-space: nowrap;
+  }
+
+  .value {
+    color: #212529;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 768px) {
+    font-size: 0.85rem;
+    .label, .value {
+      width: auto;
+    }
+  }
+}
