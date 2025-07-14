@@ -55,14 +55,15 @@ const ProductionLeaderBoard = () => {
   // useEffect(() => {
   //   dispatch(fetchProducionLeaderBoard({ inputFields, startDate, endDate }));
   // }, [inputFields, startDate, endDate]);
-
+  const isMobile = window.innerWidth <= 768;
   const columnDefs = [
     {
       headerName: "Provider Name",
       field: "providerName",
       floatingFilter: true,
-      width: window.innerWidth < 768 ? 340 : 300,
-      minWidth: window.innerWidth < 768 ? 340 : 250,
+      width: isMobile ? 290 : 340,
+      minWidth: isMobile ? 220 : 340,
+   
       cellRenderer: function (params) {
         return <p className="ag_grid_caps cursors head_td ">{params.value}</p>;
       },
@@ -70,8 +71,9 @@ const ProductionLeaderBoard = () => {
     {
       headerName: "Total Production",
       field: "total",
-      width: window.innerWidth < 768 ? 150 : 100,
-      minWidth: window.innerWidth < 768 ? 150 : 120,
+      width: isMobile ? 120 : 150,
+      minWidth: isMobile ? 120 : 150,
+ 
       cellRenderer: function (params) {
         return (
           <p className="  ">
@@ -87,8 +89,9 @@ const ProductionLeaderBoard = () => {
       headerName: "Clinic Name",
       field: "clinicName",
       floatingFilter: true,
-      width: window.innerWidth < 768 ? 380 : 300,
-      minWidth: window.innerWidth < 768 ? 380 : 250,
+      width: isMobile ? 200 : 380,
+      minWidth: isMobile ? 150 : 380,
+      
       cellRenderer: function (params) {
         return <p className="ag_grid_caps cursors head_td ">{params.value}</p>;
       },

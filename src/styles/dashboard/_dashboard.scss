@@ -198,24 +198,30 @@
   // }
 }
 .filter_dashboard_left_side {
-  flex-wrap: wrap; 
-  
+  flex-wrap: wrap;
 
-  @media (max-width: 412px) { 
-    flex-wrap: nowrap; 
+  @media (max-width: 412px) {
+    flex-wrap: nowrap;
+
     .ant-picker {
       margin-left: -10px !important;
-      width: 220px !important; // Reduce RangePicker size on mobile
+      width: 220px !important;
     }
-    // gap: 2px; 
   }
-
-  
 
   .ant-btn {
-    white-space: nowrap; // Prevents button text from breaking
+    white-space: nowrap;
   }
 }
+
+/* ✅ Specific style override for this instance only */
+@media (max-width: 412px) {
+  .narrow-rangepicker .filter_dashboard_left_side .filtered_date .ant-picker {
+    width: 245px !important;
+    margin-left: -10px !important;
+  }
+}
+
 
 
 @media screen and (max-width: 1000px) {

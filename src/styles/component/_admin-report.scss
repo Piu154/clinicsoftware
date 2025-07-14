@@ -120,3 +120,28 @@
     }
   }
 }
+@media (max-width: 768px) {
+  .ag-theme-alpine {
+    .ag_grid_content_small {
+      font-size: 10px !important;
+      line-height: 1.4;
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .clinic-select {
+    width: 313px !important;
+  }
+}
+
+
+
+@media (max-width: 768px) {
+  .responsive-note-text {
+    font-size: 11.33px !important; /* slightly smaller on mobile */
+  }
+  .group_by{
+    font-size: 10px !important;
+  }
+}

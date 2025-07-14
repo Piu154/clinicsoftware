@@ -30,7 +30,7 @@ const Payments = () => {
   const { paymentsList, isLoading } = useSelector(
     (state) => state.paymentsList
   );
-
+  const isMobile = window.innerWidth <= 768;
   const { authData } = useSelector((state) => state.OtpSlices);
 
   const getPaymentDetailsView = () => {
@@ -63,8 +63,9 @@ const Payments = () => {
     {
       headerName: "Clinic Name",
       field: "clinicName",
-      width: 600,
-      minWidth: 560,
+      width: isMobile ? 210 : 600,
+      minWidth: isMobile ? 210 : 560,
+    
       cellRenderer: function (params) {
         return <p className="ag_grid_cap ">{params.value}</p>;
       },
@@ -72,8 +73,9 @@ const Payments = () => {
     {
       headerName: "Date",
       field: "date",
-      width: 160,
-      minWidth: 120,
+      width: isMobile ? 100 : 160,
+      minWidth: isMobile ? 80 : 120,
+
       cellRenderer: function (params) {
         return (
           <p className=" ">
@@ -86,8 +88,9 @@ const Payments = () => {
     {
       headerName: "Collection Amount",
       field: "amount",
-      width: window.innerWidth < 768 ? 180 : 120,
-      minWidth: window.innerWidth < 768 ? 180 : 90,
+      width: isMobile ? 170 : 180,
+      minWidth: isMobile ? 130 : 180,
+
       cellRenderer: function (params) {
         return (
           <p className="  ">
@@ -104,8 +107,9 @@ const Payments = () => {
     },
     {
       headerName: "Actions",
-      width: 120,
-      maxWidth: 290,
+      width: isMobile ? 80 : 120,
+      minWidth: isMobile ? 150 : 290,
+    
       filter: false,
       cellRenderer: function (params) {
         return (
@@ -155,18 +159,22 @@ const Payments = () => {
 
   return (
     <>
-      <div className="d-flex justify-content-between align-items-center  mb-2">
-        <FilterDashboard />
-        {rowData && rowData.length > 0 && (
-          <Button
-            onClick={onBtnExport}
-            className="d-flex exportBtn align-items-center"
-          >
-            Export
-            <FaFileDownload className="mx-1" />
-          </Button>
-        )}
-      </div>
+ <div className="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-2 w-100 narrow-rangepicker">
+  <FilterDashboard />
+  {rowData && rowData.length > 0 && (
+    <div className="mt-2 mt-md-0 w-100 d-flex justify-content-md-end justify-content-end">
+      <Button
+        onClick={onBtnExport}
+        className="d-flex exportBtn align-items-center"
+      >
+        Export
+        <FaFileDownload className="mx-1" />
+      </Button>
+    </div>
+  )}
+</div>
+
+
       {isLoading ? (
         <div className="mt-2" style={{ height: "80vh", width: "100%" }}>
           <Skeleton
