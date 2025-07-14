@@ -815,7 +815,48 @@ const BigCards = () => {
       </p>
     </div>
   );
-
+  const appmtsLostHelpText = (
+    <>
+      <h5>Appmts Lost $ – Help Guide</h5>
+  
+      <strong>Description:</strong>
+      <div style={{ marginTop: "8px" }}>
+        The total  amount of lost for all <strong>Cancelled</strong> and <strong>Failed</strong> appointment.
+      </div>
+  
+      <div style={{ marginTop: "8px" }}>
+        <strong>Calculation:</strong>
+      </div>
+      <div style={{ marginTop: "8px" }}>
+        <ul style={{ marginLeft: "16px" }}>
+          <li>Identify all cancelled and failed appointments within the given time range.</li>
+          <li>Sum the monetary value assigned to each of these appointments.</li>
+        </ul>
+      </div>
+  
+      <div style={{ marginTop: "8px" }}>
+        <strong>Calculation Example:</strong>
+      </div>
+      <div style={{ marginLeft: "16px" }}>
+        If a dental office had:
+        <ul style={{ marginLeft: "16px", marginTop: "4px" }}>
+          <li>5 cancelled appointments worth: $200, $150, $300, $100, and $250</li>
+          <li>3 failed appointments worth: $400, $350, and $200</li>
+        </ul>
+        Then the calculation would be:
+        <div style={{ marginTop: "4px" }}>
+          <strong>Appmts Lost $</strong> = (200 + 150 + 300 + 100 + 250) + (400 + 350 + 200)  
+          <br />
+          <strong>Appmts Lost $</strong> = $1000 + $950 = <strong>$1950</strong>
+        </div>
+      </div>
+  
+      <div style={{ marginTop: "8px" }}>
+        Tracking the <strong>'Appmts Lost $'</strong> KPI enables the dental office to gauge the financial consequences of appointment cancellations and no-shows, and to implement measures to mitigate these issues.
+      </div>
+      </>
+  );
+  
   return (
     <div className="big_cards mt-2">
       <Row className="justify-content-center mt-3">
@@ -3500,7 +3541,7 @@ const BigCards = () => {
                             <div
                               onClick={() =>
                                 helpMsg(
-                                  "Total Failed or Cancelled $$ for the time range being viewed"
+                                  appmtsLostHelpText
                                 )
                               }
                             >
