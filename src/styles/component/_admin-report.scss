@@ -36,12 +36,12 @@
     }
 
     .ag-cell {
-      font-size: 10px !important; // Cell font size
+      font-size: 12px !important; // Cell font size
       padding: 6px 4px !important;
     }
 
     .ag-floating-filter-input {
-      font-size: 10px !important;
+      font-size: 12px !important;
     }
 
     .head_td {
@@ -123,7 +123,7 @@
 @media (max-width: 768px) {
   .ag-theme-alpine {
     .ag_grid_content_small {
-      font-size: 10px !important;
+      font-size: 12px !important;
       line-height: 1.4;
     }
   }
@@ -139,9 +139,141 @@
 
 @media (max-width: 768px) {
   .responsive-note-text {
-    font-size: 11.33px !important; /* slightly smaller on mobile */
+    font-size: 12px !important; /* slightly smaller on mobile */
   }
   .group_by{
-    font-size: 10px !important;
+    font-size: 12px !important;
+  }
+}
+@media (max-width: 768px) {
+  .ag_provider_name_cell {
+    font-size: 12px !important; /* smaller font on mobile */
+  }
+}
+@media (max-width: 768px) {
+  .responsive-insurance-select.ant-select-single:not(.ant-select-customize-input) 
+  .ant-select-selector {
+    width: 70% !important;
+    height: 27px !important;
+    padding: 0 11px !important;
+    margin-top: 3px !important;
+    font-size: 12px;
+  }
+}
+
+/* Mobile styles */
+.action_icon {
+  font-size: 1.5rem;
+}
+
+.form_icon {
+  width: 26px;
+}
+
+.action_button {
+  padding: 4px 6px;
+}
+
+/* Mobile styles */
+@media (max-width: 768px) {
+  .action_icon {
+    font-size: 1.2rem;
+  }
+
+  .form_icon {
+    width: 20px;
+  }
+
+  .action_button {
+    padding: 2px 4px;
+  }
+}
+@media (max-width: 768px) {
+  .ag_provider_name_cell {
+    font-size: 12px !important;
+  }
+}
+@media (max-width: 768px) {
+  .ag_book_btn {
+    font-size: 12px !important;
+    padding: 2px 10px !important;
+  }
+}
+.ag_edit_clinic_icon {
+  font-size: 1.6rem;
+}
+
+/* Mobile (≤768px) */
+@media (max-width: 768px) {
+  .ag_edit_clinic_icon {
+    font-size: 1.2rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .ag_icon_img {
+    width: 1.2rem !important;
+  }
+
+  .ag_icon_schedule {
+    font-size: 1rem !important;
+  }
+
+  .ag_action_btn {
+    padding: 2px 4px !important;
+  }
+}
+@media (max-width: 768px) {
+  .button_group_actions .action_btn {
+    font-size: 12px !important;
+    padding: 4px 10px !important;
+  }
+}
+
+/* Extra small devices */
+@media (max-width: 412px) {
+  .button_group_actions .action_btn {
+    font-size: 11px !important;
+    padding: 3px 8px !important;
+  }
+}
+.ag_edit_org_icon {
+  font-size: 1.8rem !important;
+}
+
+.ag_active_status_text {
+  font-size: 17px !important;
+  // font-weight: 500;
+}
+
+@media (max-width: 768px) {
+  .ag_edit_org_icon {
+    font-size: 1.2rem !important;
+  }
+}
+@media (max-width: 768px) {
+  .ag_active_status_text {
+    font-size: 12px !important;
+  }
+}
+.ag_status_toggle_text {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* Mobile view (≤768px) */
+@media (max-width: 768px) {
+  .ag_status_toggle_text {
+    font-size: 12px !important;
+  }
+}
+.ag_edit_status_icon {
+  font-size: 1.6rem !important;
+}
+
+/* Mobile (≤768px) */
+@media (max-width: 768px) {
+  .ag_edit_status_icon {
+    font-size: 1.3rem  !important;
   }
 }

@@ -65,7 +65,7 @@ const Payments = () => {
       field: "clinicName",
       width: isMobile ? 210 : 600,
       minWidth: isMobile ? 210 : 560,
-    
+
       cellRenderer: function (params) {
         return <p className="ag_grid_cap ">{params.value}</p>;
       },
@@ -109,7 +109,7 @@ const Payments = () => {
       headerName: "Actions",
       width: isMobile ? 80 : 120,
       minWidth: isMobile ? 150 : 290,
-    
+
       filter: false,
       cellRenderer: function (params) {
         return (
@@ -159,21 +159,20 @@ const Payments = () => {
 
   return (
     <>
- <div className="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-2 w-100 narrow-rangepicker">
-  <FilterDashboard />
-  {rowData && rowData.length > 0 && (
-    <div className="mt-2 mt-md-0 w-100 d-flex justify-content-md-end justify-content-end">
-      <Button
-        onClick={onBtnExport}
-        className="d-flex exportBtn align-items-center"
-      >
-        Export
-        <FaFileDownload className="mx-1" />
-      </Button>
-    </div>
-  )}
-</div>
-
+      <div className="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-2 w-100 narrow-rangepicker">
+        <FilterDashboard />
+        {rowData && rowData.length > 0 && (
+          <div className="mt-2 mt-md-0 w-100 d-flex justify-content-md-end justify-content-end">
+            <Button
+              onClick={onBtnExport}
+              className="d-flex exportBtn align-items-center"
+            >
+              Export
+              <FaFileDownload className="mx-1" />
+            </Button>
+          </div>
+        )}
+      </div>
 
       {isLoading ? (
         <div className="mt-2" style={{ height: "80vh", width: "100%" }}>

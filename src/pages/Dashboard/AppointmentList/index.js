@@ -52,6 +52,7 @@ const Appointment = () => {
   const [paramsData, setParamsdata] = useState([]);
   const [allData, setAlldata] = useState([]);
   const [accessSendForm, setAccessSendForm] = useState();
+  const isMobile = window.innerWidth <= 768;
   // console.log("", appointments);
   const openPatientOverView = (params) => {
     setPatientInputFields(params?.data?.patientId);
@@ -96,58 +97,53 @@ const Appointment = () => {
       headerName: "Actions",
       // field: "howHeard",
       filter: false,
-      width: 210,
-      minWidth: 210,
+      width: isMobile ? 120 : 210,
+      minWidth: isMobile ? 120 : 210,
+
       cellRenderer: function (params) {
         return (
-          <>
-            <div className="d-flex align-items-center">
-              <Tooltip placement="left" title="Edit Appointment">
-                <BiEditAlt
-                  className="mx-2 edit_btn"
-                  onClick={() => handelEditShow(params)}
+          <div className="d-flex align-items-center ag_action_column">
+            <Tooltip placement="left" title="Edit Appointment">
+              <BiEditAlt
+                className="mx-2 edit_btn action_icon"
+                onClick={() => handelEditShow(params)}
+                style={{
+                  cursor: "pointer",
+                }}
+              />
+            </Tooltip>
+
+            {params.data.accessSendForm && (
+              <Tooltip placement="top" title="Forms">
+                <Button
+                  onClick={() => openModal(params)}
+                  className="actions_ag_grid_btn shadow rounded align-items-center d-flexo-row forms action_button"
                   style={{
-                    fontSize: "1.5rem",
                     cursor: "pointer",
+                    backgroundColor: "transparent",
                   }}
-                />
+                >
+                  <img
+                    src={require("../../../assets/img/Form/form.svg")}
+                    alt="form"
+                    className="form_icon"
+                    style={{ marginBottom: "5px" }}
+                  />
+                </Button>
               </Tooltip>
-              {params.data.accessSendForm && (
-                <Tooltip placement="top" title="Forms">
-                  <Button
-                    onClick={() => openModal(params)}
-                    className=" actions_ag_grid_btn shadow rounded align-items-center d-flexo-row forms"
-                    style={{
-                      fontSize: "1.4rem",
-                      cursor: "pointer",
-                      backgroundColor: "transparent",
-                    }}
-                  >
-                    <img
-                      // src='\assets\img\Form\form.svg'
-                      src={require("../../../assets/img/Form/form.svg")}
-                      alt="a"
-                      width="26px"
-                      style={{ marginBottom: "5px" }}
-                    />
-                  </Button>
-                </Tooltip>
-              )}
-              <>
-                <InsuranceCompany params={params} />
-              </>
-            </div>
-          </>
+            )}
+
+            <InsuranceCompany params={params} />
+          </div>
         );
       },
     },
     {
       headerName: "Appointment Time",
       field: "startTime",
-      // filter: "agDateColumnFilter",
-      // filterParams: dateFilterParams,
-      width: 100,
-      minWidth: 200,
+      width: isMobile ? 130 : 100,
+      minWidth: isMobile ? 130 : 200,
+
       cellRenderer: function (params) {
         return (
           <p className="">
@@ -161,17 +157,21 @@ const Appointment = () => {
     {
       headerName: "Provider Name",
       field: "providerName",
-      width: 100,
-      minWidth: 150,
+      width: isMobile ? 130 : 100,
+      minWidth: isMobile ? 130 : 150,
+
       cellRenderer: function (params) {
-        return <p className="ag_grid_caps">{params.value}</p>;
+        return (
+          <p className="ag_grid_caps ag_provider_name_cell">{params.value}</p>
+        );
       },
     },
     {
       headerName: "Name",
       field: "name",
-      width: 130,
-      minWidth: 180,
+      width: isMobile ? 80 : 130,
+      minWidth: isMobile ? 80 : 180,
+
       cellRenderer: function (params) {
         return (
           <p
@@ -186,17 +186,21 @@ const Appointment = () => {
     {
       headerName: "Phone Number",
       field: "phoneNumber",
-      width: 100,
-      minWidth: 150,
+      width: isMobile ? 130 : 100,
+      minWidth: isMobile ? 130 : 150,
+
       cellRenderer: function (params) {
-        return <p className="ag_grid_caps  ">{params.value}</p>;
+        return (
+          <p className="ag_grid_caps  ag_provider_name_cell">{params.value}</p>
+        );
       },
     },
     {
       headerName: "Email",
       field: "email",
-      width: 300,
-      minWidth: 260,
+      width: isMobile ? 130 : 300,
+      minWidth: isMobile ? 130 : 260,
+
       cellRenderer: function (params) {
         return <p className="  ">{params.value}</p>;
       },
@@ -214,30 +218,33 @@ const Appointment = () => {
     {
       headerName: "Appointment Type",
       field: "appointmentType",
-      width: 100,
-      minWidth: 150,
+      width: isMobile ? 130 : 100,
+      minWidth: isMobile ? 130 : 150,
+
       cellRenderer: function (params) {
-        return <p className="ag_grid_caps">{params.value}</p>;
+        return (
+          <p className="ag_grid_caps ag_provider_name_cell">{params.value}</p>
+        );
       },
     },
     {
       headerName: "Status",
       field: "status",
-      width: 100,
-      minWidth: 150,
+      width: isMobile ? 90 : 100,
+      minWidth: isMobile ? 90 : 150,
+
       cellRenderer: function (params) {
+        const statusClass =
+          params.value === "Open"
+            ? "status_open"
+            : params.value === "Complete"
+            ? "status_complete"
+            : params.value === "Broken"
+            ? "status_broken"
+            : "status_scheduled";
+
         return (
-          <span
-            className={
-              params.value === "Open"
-                ? "status_open"
-                : params.value === "Complete"
-                ? "status_complete"
-                : params.value === "Broken"
-                ? "status_broken"
-                : "status_scheduled"
-            }
-          >
+          <span className={`${statusClass} ag_provider_name_cell`}>
             {params.value}
           </span>
         );
@@ -246,29 +253,36 @@ const Appointment = () => {
     {
       headerName: "Notes",
       field: "howHeard",
-      width: 250,
-      minWidth: 219,
+      width: isMobile ? 260 : 250,
+      minWidth: isMobile ? 220 : 219,
+
       cellRenderer: function (params) {
-        return <p className="ag_grid_caps">{params.value}</p>;
+        return (
+          <p className="ag_grid_caps ag_provider_name_cell">{params.value}</p>
+        );
       },
     },
     {
       headerName: "Booking From",
       field: "bookingFrom",
-      width: 150,
-      minWidth: 140,
+      width: isMobile ? 120 : 150,
+      minWidth: isMobile ? 120 : 140,
+
       cellRenderer: function (params) {
-        return <p className="ag_grid_caps">{params.value}</p>;
+        return (
+          <p className="ag_grid_caps ag_provider_name_cell">{params.value}</p>
+        );
       },
     },
     {
       headerName: "End Time",
       field: "endTime",
-      width: 200,
-      minWidth: 199,
+      width: isMobile ? 140 : 200,
+      minWidth: isMobile ? 140 : 199,
+
       cellRenderer: function (params) {
         return (
-          <p className="ag_grid_caps">
+          <p className="ag_grid_caps ag_provider_name_cell">
             {params.value === null
               ? "..."
               : moment(params.value).format("MM-DD-YYYY h:mm A")}
@@ -284,7 +298,7 @@ const Appointment = () => {
       minWidth: 219,
       cellRenderer: function (params) {
         return (
-          <p className="ag_grid_caps">
+          <p className="ag_grid_caps ag_provider_name_cell">
             {params.value === null
               ? "..."
               : moment(new Date(params.value)).format("MM-DD-YYYY h:mm A")}

@@ -384,7 +384,7 @@
     white-space: nowrap;
     flex: 0 0 auto;
 
-    @media (max-width: 576px) {
+    @media (max-width: 768px) {
       font-size: 0.75rem;
       padding: 4px 10px;
     }
@@ -412,7 +412,7 @@
 .ant-dropdown {
   z-index: 999;
 }
-@media only screen and (max-width: 1200px) {
+@media only screen and (max-width: 768px) {
   .keyname_box {
     display: none;
   }
@@ -557,13 +557,13 @@
   h6 {
     font-size: 1rem; 
 
-    @media (max-width: 576px) {
+    @media (max-width: 768px) {
       font-size: 0.65rem; // Smaller font on mobile
     }
   }
 }
 
-@media screen and (max-width: 1200px) {
+@media screen and (max-width: 768px) {
   .communication_body {
     overflow-x: auto;
   }
@@ -579,7 +579,7 @@
   }
 }
 
-@media (max-width: 576px) {
+@media (max-width: 768px) {
   .xxxxxxxxxx {
     grid-template-columns: 1fr; /* Single column layout */
     margin-top: 0px !important;
@@ -647,6 +647,14 @@
   color: #4a4a4a;
   appearance: none;
 }
+@media (max-width: 768px) {
+  .custom-select {
+    width: 169px !important;
+    padding: 2px 9px !important;
+   
+  }
+}
+
 
 .custom-select.editing {
   pointer-events: none;
@@ -727,7 +735,7 @@ tbody tr {
   height: 100px; // adjust based on your image
   object-fit: contain;
 }
-@media(max-width:420px){
+@media(max-width:768px){
   .fixed-logo{
     width:280px;
     height: 80px;
@@ -740,7 +748,7 @@ tbody tr {
   height: 100px; // adjust based on your image
   object-fit: contain;
 }
-@media(max-width:420px){
+@media(max-width:768px){
   .fixed_logo_otp{
     width:280px;
     height: 80px;
@@ -748,7 +756,7 @@ tbody tr {
   }
  
 }
-@media(max-width:420px){
+@media(max-width:768px){
   .otp_text{
     font-size: 20px !important;
   }
@@ -762,14 +770,14 @@ tbody tr {
   // Default (desktop)
   width: auto;
 
-  @media (max-width: 767.98px) {
+  @media (max-width: 768px) {
     width: 100px;
   }
 }
 .responsive-check-btn {
   width: auto;
 
-  @media (max-width: 767.98px) {
+  @media (max-width: 768px) {
     width: 160px;
     font-size: 12px; 
     // padding: 0.375rem 0.5rem; 
@@ -782,17 +790,17 @@ tbody tr {
 .custom-mobile-margin {
   margin-top: 0.5rem; 
 
-  @media (max-width: 412px) {
+  @media (max-width: 768px) {
     margin-top: 3rem !important;
   }
 }
 .no-gap-mobile {
-  @media (max-width: 412px) {
+  @media (max-width: 768px) {
     gap: 0 !important;
   }
 }
 
-@media (max-width: 340px) {
+@media (max-width: 768px) {
   .export-btn,
   .responsive-check-btn {
     width: 100% !important;
@@ -905,7 +913,7 @@ tbody tr {
 }
 
 /* Mobile view adjustments */
-@media (max-width: 420px) {
+@media (max-width: 768px) {
   .otp-input {
     width: 2rem;
     height: 2rem;
@@ -913,7 +921,7 @@ tbody tr {
     margin: 0.3rem;
   }
 }
- @media(max-width:420px){
+ @media(max-width:768px){
   .text_center{
     font-size: "0.8rem",
   }
@@ -1022,7 +1030,7 @@ tbody tr {
   font-size: 1rem;
   padding: 0.5rem 1rem;
 
-  @media (max-width: 576px) {
+  @media (max-width: 768px) {
     font-size: 0.75rem;
     padding: 0.25rem 0.5rem;
     width: auto; // Optional: or set fixed width like 80px
@@ -1030,14 +1038,14 @@ tbody tr {
 }
 
 .exportbtnorg {
-  @media (max-width: 576px) {
+  @media (max-width: 768px) {
     margin-top: -2px !important;
     font-size: 0.75rem;
     padding: 0.25rem 0.5rem;
   }
 }
 .filter_enterPrice_btnContainer {
-  @media (max-width: 576px) {
+  @media (max-width: 768px) {
     margin-left: 15px !important;
   
   }
@@ -1051,14 +1059,14 @@ tbody tr {
   overflow: hidden;
   text-overflow: ellipsis;
 
-  @media (max-width: 576px) {
+  @media (max-width: 768px) {
     font-size: 14px;
     padding: 2px 6px;
     flex: 1 1 30%; // grow & shrink with some width
     min-width: 80px;
   }
 
-  @media (max-width: 340px) {
+  @media (max-width: 768px) {
     flex: 1 1 100%;
     font-size: 9px;
     padding: 1px 5px;
@@ -1067,7 +1075,7 @@ tbody tr {
   }
 }
 
-  @media (max-width: 576px) {
+  @media (max-width: 768px) {
     .zzzzzzzzz {
       gap: 0.2rem !important; // override Bootstrap gap-2
       margin-left: -13px !important;
@@ -1156,7 +1164,7 @@ tbody tr {
     
     
     // 👇 Mobile-only overrides
-    @media (max-width: 576px) {
+    @media (max-width: 768px) {
       flex-wrap: wrap;
       justify-content: center;
   
@@ -1186,7 +1194,7 @@ tbody tr {
       }
     }
   }
-  @media(max-width:576px){
+  @media(max-width:768px){
     
     .tag_add_export_button{
       margin-bottom: 17px !important;

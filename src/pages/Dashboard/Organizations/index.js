@@ -38,7 +38,7 @@ const Organizations = () => {
   const { organizations, isLoading } = useSelector(
     (state) => state.organizations
   );
-
+  const isMobile = window.innerWidth <= 768;
   const { authData } = useSelector((state) => state.OtpSlices);
 
   const getAppointCreate = () => {
@@ -82,8 +82,8 @@ const Organizations = () => {
     {
       headerName: "Organization Name",
       field: "organizationName",
-      width: 300,
-      minWidth: 290,
+      width: isMobile ? 150 : 300,
+      minWidth: isMobile ? 150 : 290,
 
       cellRenderer: function (params) {
         return (
@@ -99,10 +99,13 @@ const Organizations = () => {
     {
       headerName: "Nexhealth Subdomain",
       field: "nexHealthSubdomain",
-      width: 300,
-      minWidth: 290,
+      width: isMobile ? 160 : 300,
+      minWidth: isMobile ? 160 : 290,
+
       cellRenderer: function (params) {
-        return <p className="ag_grid_caps">{params.value}</p>;
+        return (
+          <p className="ag_grid_caps ag_provider_name_cell">{params.value}</p>
+        );
       },
     },
     {
@@ -113,11 +116,10 @@ const Organizations = () => {
       cellRenderer: function (params) {
         return (
           <div className="">
-            {/* new code  */}
             <span
-              className={`  ${
+              className={`${
                 params.value ? "status_complete" : "status_broken"
-              } startTime`}
+              } startTime ag_active_status_text`}
             >
               {params.data.active ? "Active" : "Inactive"}
             </span>
@@ -125,14 +127,16 @@ const Organizations = () => {
         );
       },
     },
-
     {
       headerName: "Created On",
       field: "created",
-      width: 90,
-      minWidth: 80,
+      width: isMobile ? 105 : 90,
+      minWidth: isMobile ? 105 : 80,
+
       cellRenderer: function (params) {
-        return <p className="ag_grid_caps">{params.value}</p>;
+        return (
+          <p className="ag_grid_caps ag_provider_name_cell">{params.value}</p>
+        );
       },
     },
     {
@@ -144,7 +148,7 @@ const Organizations = () => {
       cellRenderer: function (params) {
         return (
           <div
-            className="ag_grid_caps edit_btn"
+            className="ag_grid_caps edit_btn ag_edit_org_wrapper"
             style={{
               marginLeft: 20,
               whiteSpace: "nowrap",
@@ -154,6 +158,7 @@ const Organizations = () => {
               <Tooltip placement="top" title="Edit Organization">
                 <BiEditAlt
                   onClick={() => handelEditShow(params)}
+                  className="ag_edit_org_icon"
                   style={{
                     fontSize: "1.5rem",
                     cursor: "pointer",
@@ -161,28 +166,6 @@ const Organizations = () => {
                 />
               </Tooltip>
             )}
-            {/* {params.data.active ? (
-              <Tooltip placement="top" title="Edit Organization">
-                <FiEdit
-                  onClick={() => handelEditShow(params)}
-                  style={{
-                    fontSize: "1.3rem",
-                    color: "blue",
-                    cursor: "pointer",
-                  }}
-                />
-              </Tooltip>
-            ) : (
-              <Tooltip placement="top" title="Edit Organization">
-                <FiEdit
-                  style={{
-                    fontSize: "1.3rem",
-                    color: "gray",
-                    cursor: "pointer",
-                  }}
-                />
-              </Tooltip>
-            )} */}
           </div>
         );
       },

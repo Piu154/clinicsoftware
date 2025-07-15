@@ -153,7 +153,7 @@ const Clinics = () => {
     setShowEdit(true);
     setModifyId(params?.data);
   };
-
+  const isMobile = window.innerWidth <= 768;
   const [columnDefs] = useState([
     {
       headerName: "Book",
@@ -161,14 +161,18 @@ const Clinics = () => {
       filter: false,
       sortable: false,
       floatingFilter: true,
-      width: 100,
-      minWidth: 100,
+      width: isMobile ? 80 : 100,
+      minWidth: isMobile ? 80 : 100,
+
       cellRenderer: function (params) {
         return (
-          <div className="" style={{ marginTop: "0.15rem" }}>
+          <div
+            className="ag_grid_book_btn_wrapper"
+            style={{ marginTop: "0.15rem" }}
+          >
             {params.data.active === !true ? (
               <Tooltip placement="top" title="Book Appointment">
-                <Button className=" active_btn px-3 active_btn_false  rounded align-items-center  d-flex">
+                <Button className="active_btn px-3 active_btn_false rounded align-items-center d-flex ag_book_btn">
                   Book
                 </Button>
               </Tooltip>
@@ -178,7 +182,7 @@ const Clinics = () => {
                 target="_blank"
               >
                 <Tooltip placement="top" title="Book Appointment">
-                  <Button className="active_btn px-3  active_btn_active my-auto  rounded align-items-center d-flex">
+                  <Button className="active_btn px-3 active_btn_active my-auto rounded align-items-center d-flex ag_book_btn">
                     Book
                   </Button>
                 </Tooltip>
@@ -194,19 +198,18 @@ const Clinics = () => {
       filter: false,
       sortable: false,
       floatingFilter: false,
-      width: 70,
-      minWidth: 70,
+      width: isMobile ? 55 : 70,
+      minWidth: isMobile ? 55 : 70,
+
       cellRenderer: function (params) {
         return (
           <>
             {params?.data?.accessEdit && (
               <Tooltip placement="top" title="Edit Clinic">
                 <BiEditAlt
-                  // id={`${accessEdit === true ? "showTabs" : "dnone"}`}
-                  className="mx-2 edit_btn"
+                  className="mx-2 edit_btn ag_edit_clinic_icon"
                   onClick={() => handelEditShow(params)}
                   style={{
-                    fontSize: "1.6rem",
                     cursor: "pointer",
                   }}
                 />
@@ -219,10 +222,9 @@ const Clinics = () => {
     {
       headerName: "Clinic Name",
       field: "clinicName",
-      width: 330,
-      // wrapText: true,
-      // autoHeight: true,
-      minWidth: 320,
+      width: isMobile ? 200 : 330,
+      minWidth: isMobile ? 200 : 320,
+
       cellRenderer: function (params) {
         return (
           <p
@@ -237,37 +239,48 @@ const Clinics = () => {
     {
       headerName: "Address",
       field: "address",
-      width: 100,
-      minWidth: 250,
+      width: isMobile ? 90 : 100,
+      minWidth: isMobile ? 150 : 250,
+
       cellRenderer: function (params) {
-        return <p className="ag_grid_caps">{params.value}</p>;
+        return (
+          <p className="ag_grid_caps ag_provider_name_cell">{params.value}</p>
+        );
       },
     },
     {
       headerName: "City",
       field: "city",
-      width: 100,
-      minWidth: 130,
+      width: isMobile ? 80 : 100,
+      minWidth: isMobile ? 80 : 130,
+
       cellRenderer: function (params) {
-        return <p className="ag_grid_caps">{params.value}</p>;
+        return (
+          <p className="ag_grid_caps ag_provider_name_cell">{params.value}</p>
+        );
       },
     },
     {
       headerName: "State",
       field: "state",
-      width: 100,
-      minWidth: 120,
+      width: isMobile ? 80 : 100,
+      minWidth: isMobile ? 80 : 120,
       cellRenderer: function (params) {
-        return <p className="ag_grid_caps">{params.value}</p>;
+        return (
+          <p className="ag_grid_caps ag_provider_name_cell">{params.value}</p>
+        );
       },
     },
     {
       headerName: "Zip",
       field: "zip",
-      width: 100,
-      minWidth: 120,
+      width: isMobile ? 80 : 100,
+      minWidth: isMobile ? 80 : 120,
+
       cellRenderer: function (params) {
-        return <p className="ag_grid_caps">{params.value}</p>;
+        return (
+          <p className="ag_grid_caps ag_provider_name_cell">{params.value}</p>
+        );
       },
     },
     {
@@ -290,20 +303,23 @@ const Clinics = () => {
     {
       headerName: "Phone Number",
       field: "phoneNumber",
-      width: 100,
-      minWidth: 130,
+      width: isMobile ? 120 : 100,
+      minWidth: isMobile ? 120 : 130,
       cellRenderer: function (params) {
-        return <p className="ag_grid_caps">{params.value} </p>;
+        return (
+          <p className="ag_grid_caps ag_provider_name_cell">{params.value} </p>
+        );
       },
     },
     {
       headerName: "Url",
       field: "redirectionUrlOnAppointment",
-      width: 360,
-      minWidth: 350,
+      width: isMobile ? 260 : 360,
+      minWidth: isMobile ? 250 : 350,
+
       cellRenderer: function (params) {
         // console.log('params :>> ', params);
-        return <p className="">{params.value} </p>;
+        return <p className="ag_provider_name_cell">{params.value} </p>;
       },
     },
 
@@ -333,11 +349,12 @@ const Clinics = () => {
     {
       headerName: "Created On",
       field: "createdOn",
-      width: 200,
-      minWidth: 200,
+      width: isMobile ? 170 : 200,
+      minWidth: isMobile ? 170 : 200,
+
       cellRenderer: function (params) {
         return (
-          <p className="ag_grid_caps">
+          <p className="ag_grid_caps ag_provider_name_cell">
             {params.value === null
               ? "..."
               : moment(new Date(params.value)).format("MM-DD-YYYY  hh:mm A")}
@@ -351,40 +368,37 @@ const Clinics = () => {
       minWidth: 230,
       filter: false,
       cellRenderer: function (params) {
-        console.log("params", params);
         let title;
         return (
           <div
             style={{ marginTop: "3px" }}
-            className="d-flex align-items-center actions_ag_grid"
+            className="d-flex align-items-center actions_ag_grid ag_view_actions"
           >
             {params?.data?.accessOperatories && (
               <Tooltip placement="left" title="View Operatories">
                 <Button
                   onClick={() => handleShow(params, (title = "Operatory"))}
-                  className="mr-1 actions_ag_grid_btn shadow rounded align-items-center d-flex "
+                  className="mr-1 actions_ag_grid_btn shadow rounded align-items-center d-flex ag_action_btn"
                 >
                   <img
-                    // src="/assets/img/life-icon/dentist-chair.svg"
                     src={require("../../../assets/img/life-icon/dentist-chair.svg")}
-                    alt="a"
-                    style={{ width: "1.9rem" }}
+                    alt="Operatory"
+                    className="ag_icon_img"
                   />
                 </Button>
               </Tooltip>
             )}
+
             {params?.data?.accessProviders && (
               <Tooltip placement="top" title="View Providers">
                 <Button
-                  // id={`${accessProviders === true ? "showTabs" : "dnone"}`}
                   onClick={() => handleShow(params, (title = "Provider"))}
-                  className="mr-1 actions_ag_grid_btn shadow align-items-center rounded"
+                  className="mr-1 actions_ag_grid_btn shadow align-items-center rounded ag_action_btn"
                 >
                   <img
-                    // src="/assets/img/life-icon/dentist.svg"
                     src={require("../../../../src/assets/img/life-icon/dentist.svg")}
-                    alt=""
-                    style={{ width: "1.8rem" }}
+                    alt="Provider"
+                    className="ag_icon_img"
                   />
                 </Button>
               </Tooltip>
@@ -393,12 +407,9 @@ const Clinics = () => {
             <Tooltip placement="top" title="View Schedule">
               <Button
                 onClick={() => viewSchedule(params)}
-                className="actions_ag_grid_btn mr-1 shadow align-items-center rounded"
+                className="actions_ag_grid_btn mr-1 shadow align-items-center rounded ag_action_btn"
               >
-                <AiOutlineSchedule
-                  className="text-dark"
-                  style={{ fontSize: "1.6rem" }}
-                />
+                <AiOutlineSchedule className="text-dark ag_icon_schedule" />
               </Button>
             </Tooltip>
           </div>
@@ -448,25 +459,29 @@ const Clinics = () => {
 
   return (
     <div className=" mt-2">
-      <div className="justify-content-between  d-flex">
+      <div className="justify-content-between d-flex button_group_actions">
         <div>
           {pageVisibility.accessCreate && (
-            <Button onClick={handleAddModal}>Add Clinic</Button>
+            <Button className="action_btn" onClick={handleAddModal}>
+              Add Clinic
+            </Button>
           )}
-          <Button className="ml-2" onClick={() => setGuide(true)}>
+          <Button className="ml-2 action_btn" onClick={() => setGuide(true)}>
             Guide
           </Button>
         </div>
+
         {rowData && rowData?.length > 0 && (
           <Button
             onClick={onBtnExport}
-            className="d-flex align-items-center  phoneButton"
+            className="d-flex align-items-center phoneButton action_btn"
           >
             Export
             <FaFileDownload className="mx-1" />
           </Button>
         )}
       </div>
+
       <div className="px-3 py-2 shadow-lg rounded bg-light mt-3">
         <Row>
           <Col lg={3}>

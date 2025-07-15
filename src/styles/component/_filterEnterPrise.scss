@@ -4,7 +4,7 @@
 .filter_popover .ant-select-selection-placeholder {
   margin-left: 1.5px;
 }
-@media (max-width: 412px) {
+@media (max-width: 768px) {
   .filter_button {
     display: none;
   }
@@ -16,19 +16,19 @@
     margin-right: -12px !important;
   }
 }
-@media(max-width:412px){
+@media(max-width:768px){
   .filtered_date{
     gap:9px !important
   }
 }
 
-@media(max-width:412px){
+@media(max-width:768px){
   .form_select{
     margin-right: 15px !important;
     width:80px !important
   }
 }
-@media(max-width:412px){
+@media(max-width:768px){
   .custom_dropdown{
     width:118px !important
   }

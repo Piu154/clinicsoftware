@@ -200,7 +200,7 @@
 .filter_dashboard_left_side {
   flex-wrap: wrap;
 
-  @media (max-width: 412px) {
+  @media (max-width: 768px) {
     flex-wrap: nowrap;
 
     .ant-picker {
@@ -215,7 +215,7 @@
 }
 
 /* ✅ Specific style override for this instance only */
-@media (max-width: 412px) {
+@media (max-width: 768px) {
   .narrow-rangepicker .filter_dashboard_left_side .filtered_date .ant-picker {
     width: 245px !important;
     margin-left: -10px !important;
@@ -557,7 +557,7 @@ input:focus {
 }
 
 h4.treatment-heading {
-   @media (max-width: 576px) {
+   @media (max-width: 768px) {
     font-size: 0.75rem; 
     font-weight: 600;
   }
@@ -565,25 +565,25 @@ h4.treatment-heading {
 .log_filter_btn {
 
 
-   @media (max-width: 576px) {
+   @media (max-width: 768px) {
     font-size: 8px;
     padding: 1px 3px;
     margin: 2px !important;
   }
 }
 .mobile-filter-btn {
-  @media (max-width: 576px) {
+  @media (max-width: 768px) {
     padding: 0px 3px !important;
     margin: 0 4px !important;
     font-size: 0.75rem;
   }
 }
 .filter-label-text {
-  @media (max-width: 576px) {
+  @media (max-width: 768px) {
     font-size: 9px;
   }
 }
-@media (max-width: 576px) {
+@media (max-width: 768px) {
   .plan-section-mobile {
     font-size: 12px; // Shrink all text
 

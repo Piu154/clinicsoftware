@@ -57,7 +57,7 @@ const Insurance = () => {
     insurancePatient,
     isLoadingInsurancePatient,
   } = useSelector((state) => state.insurancePageSlice);
-
+  const isMobile = window.innerWidth <= 768;
   const helpMsg = (e) => {
     setMsg(e);
     setIsModalOpen(true);
@@ -119,8 +119,9 @@ const Insurance = () => {
       {
         headerName: "Patient",
         field: "name",
-        width: 300,
-        minWidth: 350,
+        width: isMobile ? 120 : 300,
+        minWidth: isMobile ? 120 : 350,
+
         cellRenderer: function (params) {
           // console.log("params", params);
           return (
@@ -136,11 +137,12 @@ const Insurance = () => {
       {
         headerName: "Insurance Company",
         field: "carrierName",
-        width: 200,
-        minWidth: 250,
+        width: isMobile ? 150 : 200,
+        minWidth: isMobile ? 150 : 250,
+
         cellRenderer: function (params) {
           return (
-            <p className="ag_grid_caps">
+            <p className="ag_grid_caps ag_provider_name_cell">
               {params.value === null ? "..." : params.value}
             </p>
           );
@@ -149,11 +151,13 @@ const Insurance = () => {
       {
         headerName: "Payer",
         field: "carrierName",
-        width: 200,
-        minWidth: 250,
+        width: isMobile ? 200 : 200,
+        minWidth: isMobile ? 200 : 250,
+
         cellRenderer: function (params) {
           return (
             <Select
+              className="responsive-insurance-select"
               style={{ width: "99%" }}
               defaultValue={params.data.carrierName}
               placeholder="No Payer Selected"
@@ -170,11 +174,12 @@ const Insurance = () => {
       {
         headerName: "Subscriber ID",
         field: "subscriberId",
-        width: 180,
-        minWidth: 230,
+        width: isMobile ? 100 : 180,
+        minWidth: isMobile ? 100 : 230,
+
         cellRenderer: function (params) {
           return (
-            <p className="ag_grid_caps">
+            <p className="ag_grid_caps ag_provider_name_cell">
               {params.value === null ? "..." : params.value}
             </p>
           );
@@ -183,20 +188,20 @@ const Insurance = () => {
       {
         headerName: "Actions",
         field: "",
-        width: 100,
-        minWidth: 100,
+        width: isMobile ? 90 : 100,
+        minWidth: isMobile ? 90 : 100,
+
         filter: false,
         cellRenderer: function (params) {
           return (
-            <div className="ag_grid_caps">
+            <div className="ag_grid_caps ag_action_buttons">
               {params.data.subscriberId && params.data.carrierName && (
                 <>
                   <Tooltip placement="left" title="Check Eligibility">
                     <BsCheck2Square
-                      className="mx-2 edit_btn"
+                      className="mx-2 edit_btn action_icon"
                       onClick={() => handelEligibility(params)}
                       style={{
-                        fontSize: "1.4rem",
                         cursor: "pointer",
                       }}
                     />
@@ -207,17 +212,16 @@ const Insurance = () => {
                         setSelected(params.data);
                         setDentalBenefitFormOpen(true);
                       }}
-                      className="actions_ag_grid_btn shadow rounded align-items-center forms"
+                      className="actions_ag_grid_btn shadow rounded align-items-center forms action_button"
                       style={{
                         cursor: "pointer",
                         backgroundColor: "transparent",
                       }}
                     >
                       <img
-                        // src="/assets/img/Form/form.svg"
                         src={require("../../../../assets/img/Form/form.svg")}
-                        alt="a"
-                        width="26px"
+                        alt="form"
+                        className="form_icon"
                       />
                     </Button>
                   </Tooltip>

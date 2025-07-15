@@ -48,7 +48,7 @@ const Patients = () => {
   const [modifyData, setModifyData] = useState({});
   const [searchPatientOverviewModal, setSearchPatientOverviewModal] =
     useState(false);
-
+  const isMobile = window.innerWidth <= 768;
   const handelEditShow = (params) => {
     setModifyData(params.data);
     setShow(true);
@@ -71,8 +71,9 @@ const Patients = () => {
     {
       headerName: "Name",
       field: "name",
-      width: 190,
-      minWidth: 190,
+      width: isMobile ? 100 : 190,
+      minWidth: isMobile ? 100 : 190,
+
       cellRenderer: function (params) {
         // console.log("params",params)
         return (
@@ -91,8 +92,9 @@ const Patients = () => {
     {
       headerName: "Email",
       field: "email",
-      width: 100,
-      minWidth: 250,
+      width: isMobile ? 110 : 100,
+      minWidth: isMobile ? 110 : 250,
+
       cellRenderer: function (params) {
         return <p className="lowercase_email ">{params.value}</p>;
       },
@@ -100,8 +102,9 @@ const Patients = () => {
     {
       headerName: "Phone Number",
       field: "phoneNumber",
-      width: 80,
-      minWidth: 200,
+      width: isMobile ? 110 : 80,
+      minWidth: isMobile ? 110 : 200,
+
       cellRenderer: function (params) {
         return <p className="lowercase_email ">{params.value}</p>;
       },
@@ -110,18 +113,22 @@ const Patients = () => {
       headerName: "City",
       field: "city",
       // hide: true,
-      width: 100,
-      minWidth: 150,
+      width: isMobile ? 80 : 100,
+      minWidth: isMobile ? 80 : 150,
+
       cellRenderer: function (params) {
-        return <p className="ag_grid_caps ">{params.value}</p>;
+        return (
+          <p className="ag_grid_caps ag_provider_name_cell">{params.value}</p>
+        );
       },
     },
     {
       headerName: "State",
       field: "state",
       hide: true,
-      width: 100,
-      minWidth: 150,
+      width: isMobile ? 80 : 100,
+      minWidth: isMobile ? 80 : 150,
+
       cellRenderer: function (params) {
         return <p className="  ">{params.value}</p>;
       },
@@ -129,8 +136,9 @@ const Patients = () => {
     {
       headerName: "Date of Birth",
       field: "birthdate",
-      width: 100,
-      minWidth: 150,
+      width: isMobile ? 90 : 100,
+      minWidth: isMobile ? 130 : 150,
+
       cellRenderer: function (params) {
         return (
           <p className="  ">
@@ -142,21 +150,25 @@ const Patients = () => {
     {
       headerName: "ZIP Code ",
       field: "zipCode",
-      width: 100,
-
-      minWidth: 150,
+      width: isMobile ? 85 : 100,
+      minWidth: isMobile ? 85 : 150,
       cellRenderer: function (params) {
-        return <p className="ag_grid_caps cursors ">{params.value}</p>;
+        return (
+          <p className="ag_grid_caps cursors ag_provider_name_cell">
+            {params.value}
+          </p>
+        );
       },
     },
     {
       headerName: "Created On",
       field: "createdOn",
-      width: 120,
-      minWidth: 170,
+      width: isMobile ? 130 : 120,
+      minWidth: isMobile ? 130 : 170,
+
       cellRenderer: function (params) {
         return (
-          <p className="ag_grid_caps cursors ">
+          <p className="ag_grid_caps cursors ag_provider_name_cell">
             {moment(new Date(params.value)).format("MM-DD-YYYY")}
           </p>
         );

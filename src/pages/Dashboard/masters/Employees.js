@@ -33,7 +33,7 @@ const Employees = () => {
   const [roles, setRoles] = useState({});
   const [editModal, setEditModal] = useState(false);
   const [selectedEmployee, setSelectedEmployee] = useState(null);
-
+  const isMobile = window.innerWidth <= 768;
   const validationSchema = Yup.object().shape({
     active: Yup.boolean().required("Status is required"),
   });
@@ -129,14 +129,14 @@ const Employees = () => {
       field: "providerName",
       headerName: "Provider Name",
       sortable: true,
-      width: 350,
-      minWidth: 350,
+      width: isMobile ? 220 : 350,
+      minWidth: isMobile ? 220 : 350,
     },
     {
       field: "roleId",
       headerName: "Provider Role",
-      width: 350,
-      minWidth: 350,
+      width: isMobile ? 220 : 350,
+      minWidth: isMobile ? 220 : 350,
       filter: false,
       sortable: false,
       cellRenderer: (params) => (
@@ -169,7 +169,11 @@ const Employees = () => {
       filter: "agTextColumnFilter",
       valueGetter: (params) => (params.data.status ? "Active" : "Inactive"),
       cellRenderer: (params) => (
-        <span className={`${params.data.status ? "is_active" : "in_active"}`}>
+        <span
+          className={`${
+            params.data.status ? "is_active" : "in_active"
+          } ag_status_toggle_text`}
+        >
           {params.data.status ? "Active" : "Inactive"}
         </span>
       ),
@@ -183,7 +187,7 @@ const Employees = () => {
       cellRenderer: (params) => (
         <Tooltip placement="top" title="Edit Status">
           <BiEditAlt
-            className="mx-2 edit_btn"
+            className="mx-2 edit_btn ag_edit_status_icon"
             onClick={() => handleEditStatus(params.data)}
             style={{ fontSize: "1.6rem", cursor: "pointer" }}
           />
