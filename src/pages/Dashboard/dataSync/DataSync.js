@@ -618,7 +618,7 @@ const DataSync = () => {
                       <Button
                         onClick={handleDownloadClick}
                         disabled={isLoading}
-                        className="responsive-btn-dataSync"
+                        className="responsive-btn-dataSyncc"
                       >
                         {isLoading ? "Downloading..." : "Download Logs"}
                       </Button>

@@ -80,6 +80,8 @@ const Tags = ({ clinicId }) => {
       headerName: "Actions",
       field: "",
       filter: false,
+      width: 100,
+      minWidth: 100,
       sortable: false,
       cellRenderer: (params) => (
         <Tooltip placement="top" title="Edit Tags">
