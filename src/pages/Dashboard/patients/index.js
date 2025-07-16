@@ -92,8 +92,8 @@ const Patients = () => {
     {
       headerName: "Email",
       field: "email",
-      width: isMobile ? 110 : 100,
-      minWidth: isMobile ? 110 : 250,
+      width: isMobile ? 150 : 100,
+      minWidth: isMobile ? 150 : 250,
 
       cellRenderer: function (params) {
         return <p className="lowercase_email ">{params.value}</p>;
@@ -136,8 +136,8 @@ const Patients = () => {
     {
       headerName: "Date of Birth",
       field: "birthdate",
-      width: isMobile ? 90 : 100,
-      minWidth: isMobile ? 130 : 150,
+      width: isMobile ? 100 : 100,
+      minWidth: isMobile ? 100 : 150,
 
       cellRenderer: function (params) {
         return (
@@ -163,8 +163,8 @@ const Patients = () => {
     {
       headerName: "Created On",
       field: "createdOn",
-      width: isMobile ? 130 : 120,
-      minWidth: isMobile ? 130 : 170,
+      width: isMobile ? 100 : 120,
+      minWidth: isMobile ? 100 : 170,
 
       cellRenderer: function (params) {
         return (
@@ -176,8 +176,9 @@ const Patients = () => {
     },
     {
       headerName: "Actions ",
-      width: 100,
-      minWidth: 150,
+      width: isMobile ? 90 : 100,
+      minWidth: isMobile ? 90 : 150,
+
       cellRenderer: function (params) {
         return (
           <div className="ag_grid_caps   ">

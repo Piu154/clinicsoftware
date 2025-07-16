@@ -197,7 +197,7 @@ const Accounts = () => {
                           lg={4}
                           md={4}
                           sm={4}
-                          className="text_color mb-0"
+                          className="text_color mb-0 mobile-text-sm"
                           style={{
                             borderLeft: `5px solid ${borderColor}`,
                             paddingLeft: "1rem",
@@ -205,14 +205,19 @@ const Accounts = () => {
                         >
                           {moment(items?.procdate).format("MM-DD-YYYY")}
                         </Col>
-                        <Col lg={4} md={4} sm={4} className="text_color mb-0">
+                        <Col
+                          lg={4}
+                          md={4}
+                          sm={4}
+                          className="text_color mb-0 mobile-text-sm"
+                        >
                           {items?.proccode}
                         </Col>
                         <Col
                           lg={4}
                           md={4}
                           sm={4}
-                          className="text_color mb-0 d-flex justify-content-end"
+                          className="text_color mb-0 d-flex justify-content-end mobile-text-sm"
                         >
                           ${items?.procfee ?? "0.00"}
                         </Col>
@@ -223,13 +228,20 @@ const Accounts = () => {
                           <h6 className="text_color">Description</h6>
                         </Col>
                         <Col lg={8} md={8} sm={8} className="mb-2">
-                          <h6 className="text_color">{items?.descript}</h6>
+                          <h6 className="text_color mobile-text-sm">
+                            {items?.descript}
+                          </h6>
                         </Col>
 
                         <Col lg={4} md={4} sm={4}>
                           <h6 className="text_color">Provider</h6>
                         </Col>
-                        <Col lg={8} md={8} sm={8} className="mb-2 text_color">
+                        <Col
+                          lg={8}
+                          md={8}
+                          sm={8}
+                          className="mb-2 text_color mobile-text-sm"
+                        >
                           {items?.providerName || " ..."}
                         </Col>
                       </Row>
@@ -327,7 +339,7 @@ const Accounts = () => {
                 <Row className="" key={id}>
                   <Col lg={12} md={12} sm={12} className="mb-4">
                     <Row
-                      className="p-2 mb-2 align-items-center justify-content-between"
+                      className="p-2 mb-2 align-items-center justify-content-between mobile-text-sm"
                       style={{
                         borderRadius: "6px",
                         backgroundColor: moment(items?.procDate).isBefore(
@@ -348,7 +360,7 @@ const Accounts = () => {
                             : items?.status === "Scheduled"
                             ? " fw-bold text-dark text-dark"
                             : "text_color fw-semibold"
-                        }`}
+                        } mobile-text-sm`}
                       >
                         {moment(items?.procDate).format("MM/DD/YYYY h:mm A")}
                       </Col>
@@ -362,7 +374,7 @@ const Accounts = () => {
                           items?.status === "Scheduled"
                             ? "fw-bold text-dark"
                             : "fw-semibold text_color"
-                        }`}
+                        } mobile-text-sm`}
                       >
                         ${items?.totalProcedurefee ?? "0.00"}
                       </Col>
@@ -370,11 +382,11 @@ const Accounts = () => {
 
                     <Row>
                       <Col lg={4} md={4} sm={4} className="mb-2">
-                        <h6 className="text_color">Services</h6>
+                        <h6 className="text_color mobile-text-sm">Services</h6>
                       </Col>
                       <Col lg={8} md={8} sm={8} className="mb-2">
                         <h6
-                          className="text_color"
+                          className="text_color mobile-text-sm"
                           style={{ wordWrap: "break-word" }}
                         >
                           {[...new Set(items?.procedureCode?.split(","))].join(
@@ -384,14 +396,16 @@ const Accounts = () => {
                       </Col>
 
                       <Col lg={4} md={4} sm={4} className="mb-2">
-                        <h6 className="text_color">Description</h6>
+                        <h6 className="text_color mobile-text-sm">
+                          Description
+                        </h6>
                       </Col>
                       <Col lg={8} md={8} sm={8} className="mb-2">
                         <h6 className="text_color">...</h6>
                       </Col>
 
                       <Col lg={4} md={4} sm={4} className="mb-2">
-                        <h6 className="text_color">Provider</h6>
+                        <h6 className="text_color mobile-text-sm">Provider</h6>
                       </Col>
                       <Col lg={8} md={8} sm={8} className="mb-2">
                         <h6 className="text_color">
@@ -400,7 +414,7 @@ const Accounts = () => {
                       </Col>
 
                       <Col lg={4} md={4} sm={4} className="mb-2">
-                        <h6 className="text_color">Notes</h6>
+                        <h6 className="text_color mobile-text-sm">Notes</h6>
                       </Col>
                       <Col lg={8} md={8} sm={8} className="mb-2">
                         <h6 className="text_color">{items?.notes}</h6>

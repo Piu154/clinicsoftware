@@ -34,6 +34,7 @@ const PaymentCollection = ({
   //   practiceIQTxPatientOverviewCollection
   // );
   const [treatmentCo, setTreatmentCo] = useState("");
+  const isMobile = window.innerWidth <= 768;
   const { inputFields, startDate, endDate, patientInputFields } =
     useContext(Context);
   const dispatch = useDispatch();
@@ -86,12 +87,13 @@ const PaymentCollection = ({
       headerName: "Created On",
       field: "createdOn",
       floatingFilter: true,
-      width: 250,
-      minWidth: 250,
+      width: isMobile ? 200 : 250,
+      minWidth: isMobile ? 200 : 250,
+
       // checkboxSelection: true,
       cellRenderer: function (params) {
         return (
-          <p className="ag_grid_caps">
+          <p className="ag_grid_caps ag_provider_name_cell">
             {/* {moment(params.value).format("MM-DD-YYYY")} */}
             {params.value === null
               ? "..."
@@ -103,8 +105,9 @@ const PaymentCollection = ({
     {
       headerName: "Date",
       field: "date",
-      width: 150,
-      minWidth: 150,
+      width: isMobile ? 120 : 150,
+      minWidth: isMobile ? 120 : 150,
+
       cellRenderer: function (params) {
         return (
           <p className=" ">
@@ -118,8 +121,9 @@ const PaymentCollection = ({
     {
       headerName: "$ Amount",
       field: "amount",
-      width: 140,
-      minWidth: 250,
+      width: isMobile ? 100 : 140,
+      minWidth: isMobile ? 100 : 250,
+
       cellRenderer: function (params) {
         return <p className=" ">${params.value}</p>;
       },

@@ -272,7 +272,7 @@ const Details = ({ clinicId }) => {
             </div>
             <div
               className="value"
-              style={{ width: "60%", display: "flex", gap: "0.25rem" }}
+              style={{ width: "60%", display: "flex", gap: "0.35rem" }}
             >
               <span>:</span>
               <span>{item.value}</span>

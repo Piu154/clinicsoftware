@@ -1,10 +1,10 @@
-import React, { useContext, useEffect, useState, useRef } from 'react';
-import FilterDashboard from '../dashboardHome/FilterDashboard';
-import Grid from '../../../components/common/ModalGrid';
-import { useDispatch, useSelector } from 'react-redux';
+import React, { useContext, useEffect, useState, useRef } from "react";
+import FilterDashboard from "../dashboardHome/FilterDashboard";
+import Grid from "../../../components/common/ModalGrid";
+import { useDispatch, useSelector } from "react-redux";
 
-import { Context } from '../../../components/common/AppCentralisedDataStore';
-import moment from 'moment';
+import { Context } from "../../../components/common/AppCentralisedDataStore";
+import moment from "moment";
 
 const Exception = () => {
   const gridRef = useRef();
@@ -56,53 +56,67 @@ const Exception = () => {
     //   },
     // },
     {
-      headerName: 'Exception',
-      field: 'exception',
-      cellStyle: { wordBreak: 'normal' },
+      headerName: "Exception",
+      field: "exception",
+      cellStyle: { wordBreak: "normal" },
       wrapText: true,
       autoHeight: true,
       cellRenderer: function (params) {
         return (
-          <div className='cell_wrap_wrap '>
+          <div className="cell_wrap_wrap custom-cell">
             <div
               style={{
-                display: 'flex',
-                alignItems: 'center',
+                display: "flex",
+                alignItems: "center",
+                flexWrap: "wrap", // helps with mobile layout
               }}
             >
-              <p style={{ display: 'flex', alignItems: 'center' }}>
-                <span class='text-primary' style={{ fontWeight: 'bold' }}>
-                  ID:{' '}
-                </span>{' '}
-                <span class='text-primary ml-1'> {params.data.id}</span>{' '}
+              <p
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  marginRight: "1rem",
+                }}
+              >
+                <span
+                  className="text-primary custom-cell"
+                  style={{ fontWeight: "bold" }}
+                >
+                  ID:{" "}
+                </span>
+                <span className="text-primary ml-1 custom-cell">
+                  {params.data.id}
+                </span>
               </p>
 
               <p
                 style={{
-                  marginRight: '54px',
-                  marginLeft: '54px',
-                  display: 'flex',
-                  alignItems: 'center',
+                  marginRight: "1rem",
+                  display: "flex",
+                  alignItems: "center",
                 }}
               >
-                <span class='text-primary' style={{ fontWeight: 'bold' }}>
-                  Date:{' '}
-                </span>{' '}
-                <span class='text-primary ml-1'>
-                  {' '}
-                  {moment(params.data.createdDate).format('MM-DD-YYYY hh:mm A')}
-                </span>{' '}
+                <span
+                  className="text-primary custom-cell"
+                  style={{ fontWeight: "bold" }}
+                >
+                  Date:{" "}
+                </span>
+                <span className="text-primary ml-1 custom-cell">
+                  {moment(params.data.createdDate).format("MM-DD-YYYY hh:mm A")}
+                </span>
               </p>
-              <p
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                }}
-              >
-                <span class='text-primary' style={{ fontWeight: 'bold' }}>
-                  Logged By:{' '}
-                </span>{' '}
-                <span class='text-primary ml-1'> {params.data.loggedBy}</span>{' '}
+
+              <p style={{ display: "flex", alignItems: "center" }}>
+                <span
+                  className="text-primary custom-cell"
+                  style={{ fontWeight: "bold" }}
+                >
+                  Logged By:{" "}
+                </span>
+                <span className="text-primary ml-1 custom-cell">
+                  {params.data.loggedBy}
+                </span>
               </p>
             </div>
             <p>{params.value}</p>
@@ -128,7 +142,7 @@ const Exception = () => {
   };
 
   return (
-    <div className='my-2'>
+    <div className="my-2">
       <FilterDashboard />
       <Grid
         onGridReady={onGridReady}

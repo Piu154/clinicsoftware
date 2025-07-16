@@ -129,14 +129,14 @@ const Employees = () => {
       field: "providerName",
       headerName: "Provider Name",
       sortable: true,
-      width: isMobile ? 220 : 350,
-      minWidth: isMobile ? 220 : 350,
+      width: isMobile ? 200 : 350,
+      minWidth: isMobile ? 200 : 350,
     },
     {
       field: "roleId",
       headerName: "Provider Role",
-      width: isMobile ? 220 : 350,
-      minWidth: isMobile ? 220 : 350,
+      width: isMobile ? 210 : 350,
+      minWidth: isMobile ? 210 : 350,
       filter: false,
       sortable: false,
       cellRenderer: (params) => (

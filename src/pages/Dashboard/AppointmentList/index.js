@@ -198,8 +198,8 @@ const Appointment = () => {
     {
       headerName: "Email",
       field: "email",
-      width: isMobile ? 130 : 300,
-      minWidth: isMobile ? 130 : 260,
+      width: isMobile ? 135 : 300,
+      minWidth: isMobile ? 135 : 260,
 
       cellRenderer: function (params) {
         return <p className="  ">{params.value}</p>;
@@ -218,7 +218,7 @@ const Appointment = () => {
     {
       headerName: "Appointment Type",
       field: "appointmentType",
-      width: isMobile ? 130 : 100,
+      width: isMobile ? 130 : 130,
       minWidth: isMobile ? 130 : 150,
 
       cellRenderer: function (params) {
@@ -230,8 +230,8 @@ const Appointment = () => {
     {
       headerName: "Status",
       field: "status",
-      width: isMobile ? 90 : 100,
-      minWidth: isMobile ? 90 : 150,
+      width: isMobile ? 100 : 100,
+      minWidth: isMobile ? 100 : 150,
 
       cellRenderer: function (params) {
         const statusClass =
@@ -253,8 +253,8 @@ const Appointment = () => {
     {
       headerName: "Notes",
       field: "howHeard",
-      width: isMobile ? 260 : 250,
-      minWidth: isMobile ? 220 : 219,
+      width: isMobile ? 310 : 250,
+      minWidth: isMobile ? 310 : 219,
 
       cellRenderer: function (params) {
         return (
@@ -294,8 +294,9 @@ const Appointment = () => {
     {
       headerName: "Created On",
       field: "createdOn",
-      width: 220,
-      minWidth: 219,
+      width: isMobile ? 190 : 220,
+      minWidth: isMobile ? 190 : 219,
+
       cellRenderer: function (params) {
         return (
           <p className="ag_grid_caps ag_provider_name_cell">

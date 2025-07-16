@@ -11,7 +11,7 @@ const Overview = () => {
 
   return (
     <>
-      <h4>Patient</h4>
+      <h4 className="responsive-heading">Patient</h4>
       <Row className="">
         <Col lg={4} md={4} sm={4} className="mb-4">
           <div className="head_bar">

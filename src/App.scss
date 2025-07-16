@@ -649,7 +649,7 @@
 }
 @media (max-width: 768px) {
   .custom-select {
-    width: 169px !important;
+    width: 193px !important;
     padding: 2px 9px !important;
    
   }
@@ -1240,8 +1240,12 @@ tbody tr {
   .date_scroll_container {
     flex-wrap: nowrap;
     overflow: hidden;
-    width:178px !important;
-      margin-right:183px !important;
+    width:163px !important;
+      margin-right:158px !important;
+  }
+  .hoverable-span{
+width:5rem !important;
+margin-right: -8px !important;
   }
 
   .date_scroll_btn {
@@ -1306,5 +1310,114 @@ tbody tr {
 
   &:hover {
     background-color: #f1b0b7 !important; // slightly darker pink
+  }
+}
+.responsive-heading {
+ 
+  @media (max-width: 768px) {
+    font-size: 0.8rem !important;
+  }
+}
+.mobile-text-sm {
+  
+
+  @media (max-width: 768px) {
+    font-size: 0.65rem;
+  }
+
+}
+.patient_basic_details {
+  
+
+  @media (max-width: 768px) {
+    margin-right: -91px !important;
+  }
+
+}
+.custom-cell {
+  
+
+  @media (max-width: 768px) {
+    font-size: 0.65rem;
+  }
+
+ 
+}
+.responsive-goal-header {
+  @media (max-width: 768px) {
+    display: flex;
+    flex-direction: column;
+    // gap: 1rem;
+
+    .d-flex.ms-auto {
+      flex-direction: column;
+      align-items: flex-start;
+      // gap: 1rem;
+    }
+
+    .goal-settings-heading {
+      margin-top: 0 !important;
+    }
+  }
+}
+.goal_month{
+   @media (max-width: 768px) {
+    width:75px !important
+  }
+}
+.goal-table-body-scroll-wrapper {
+  width: 100%;
+  overflow-x: auto;
+
+  @media (max-width: 768px) {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .goal-table-body-wrapper {
+    min-width: 600px; // This is the real fix — set according to total column widths
+  }
+
+  table {
+    white-space: nowrap;
+    width: 100%;
+  }
+
+  td {
+    min-width: 150px;
+    padding: 0.5rem !important;
+    vertical-align: middle;
+  }
+
+  input.form-control {
+    width: 100%;
+    min-width: 100px;
+    padding: 4px 8px;
+    font-size: 0.9rem;
+     @media (max-width: 768px) {
+  width: 94%;
+    min-width: 79px;
+  }
+  }
+ 
+}
+.goal-table-head-scroll-wrapper {
+  width: 100%;
+  overflow-x: auto;
+
+  @media (max-width: 768px) {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .goal-table-head {
+    min-width: 600px; // Match the body width
+    table-layout: fixed;
+
+    th {
+      white-space: nowrap;
+      min-width: 150px;
+      padding: 0.5rem 1rem;
+      text-align: center;
+      font-weight: 600;
+    }
   }
 }

@@ -178,56 +178,62 @@ const GoalSettings = () => {
 
   return (
     <Container className="mt-4">
-      <div className="d-flex flex-wrap align-items-center justify-content-between">
-        <div className="d-flex ms-auto flex-wrap align-items-center gap-3">
-          <div className="d-flex align-items-center gap-2 mb-3">
-            <label
-              style={{ fontWeight: "bold", marginBottom: 0, color: "#555" }}
-            >
-              Select Year
-            </label>
+      <div className="responsive-goal-header">
+        <div className="d-flex flex-wrap align-items-center justify-content-between">
+          <div className="d-flex ms-auto flex-wrap align-items-center gap-3">
+            <div className="d-flex align-items-center gap-2 mb-3">
+              <label
+                style={{ fontWeight: "bold", marginBottom: 0, color: "#555" }}
+              >
+                Select Year
+              </label>
 
-            <DatePicker
-              picker="year"
-              value={dayjs().year(selectedYear)}
-              onChange={(date) => {
-                if (dayjs.isDayjs(date)) {
-                  setSelectedYear(date.year());
-                }
-              }}
-              style={{
-                width: 200,
-                height: 38,
-                borderRadius: "25px",
-                fontWeight: "500",
-                fontSize: "14px",
-                borderColor: "#ced4da",
-                boxShadow: "none",
-              }}
-              dropdownClassName="custom-year-dropdown"
-            />
-          </div>
-
-          <div className="filter-item mb-3">
-            <Form.Group>
-              <Form.Label style={{ marginRight: "9px" }}>
-                Select Clinic
-              </Form.Label>
-              <Select
-                defaultValue={inputFields}
-                value={selectedClinic}
-                style={{ width: "310px" }}
-                onChange={handleChange}
-                options={options}
-                dropdownClassName="custom-dropdown"
-                dropdownStyle={{ width: "210px" }}
-                popupMatchSelectWidth={false}
+              <DatePicker
+                picker="year"
+                value={dayjs().year(selectedYear)}
+                onChange={(date) => {
+                  if (dayjs.isDayjs(date)) {
+                    setSelectedYear(date.year());
+                  }
+                }}
+                style={{
+                  width: 200,
+                  height: 38,
+                  borderRadius: "25px",
+                  fontWeight: "500",
+                  fontSize: "14px",
+                  borderColor: "#ced4da",
+                  boxShadow: "none",
+                }}
+                dropdownClassName="custom-year-dropdown"
               />
-            </Form.Group>
+            </div>
+
+            <div className="filter-item mb-3">
+              <Form.Group>
+                <Form.Label style={{ marginRight: "9px" }}>
+                  Select Clinic
+                </Form.Label>
+                <Select
+                  defaultValue={inputFields}
+                  value={selectedClinic}
+                  style={{ width: "310px" }}
+                  onChange={handleChange}
+                  options={options}
+                  dropdownClassName="custom-dropdown"
+                  dropdownStyle={{ width: "210px" }}
+                  popupMatchSelectWidth={false}
+                />
+              </Form.Group>
+            </div>
           </div>
         </div>
+
+        <h5 className="goal-settings-heading" style={{ marginTop: "-55px" }}>
+          Goal Settings
+        </h5>
       </div>
-      <h5 style={{ marginTop: "-55px" }}>Goal Settings</h5>
+
       {isLoadingGoal ? (
         <div style={{ height: "75vh", width: "100%" }}>
           <Skeleton count={20} height={30} />
@@ -236,7 +242,7 @@ const GoalSettings = () => {
         <div style={{ borderRadius: "18px", overflow: "hidden" }}>
           <Card className="mt-3 p-3 rounded_md shadow-md dataSync_card">
             <div className="goal-table-wrapper">
-              <div>
+              <div className="goal-table-head-scroll-wrapper">
                 <Table bordered className="goal-table-head mb-0">
                   <thead className="table_goal">
                     <tr>
@@ -254,100 +260,119 @@ const GoalSettings = () => {
                   </thead>
                 </Table>
               </div>
+
               {/* Header Table */}
 
               {/* Scrollable Body */}
-              <div className="goal-table-body-wrapper">
-                <Table bordered className="goal-table-body mb-0">
-                  <tbody>
-                    {goals.map((goal, index) => {
-                      const currentYear = dayjs().year();
-                      const currentMonth = dayjs().month();
-                      const isPastMonth =
-                        selectedYear < currentYear ||
-                        (selectedYear === currentYear && index < currentMonth);
+              <div className="goal-table-body-scroll-wrapper">
+                <div className="goal-table-body-wrapper">
+                  <Table bordered className="goal-table-body mb-0">
+                    <tbody>
+                      {goals.map((goal, index) => {
+                        const currentYear = dayjs().year();
+                        const currentMonth = dayjs().month();
+                        const isPastMonth =
+                          selectedYear < currentYear ||
+                          (selectedYear === currentYear &&
+                            index < currentMonth);
 
-                      return (
-                        <tr key={goal.month}>
-                          <td style={{ fontWeight: "500", width: "189px" }}>
-                            {goal.month}
-                          </td>
-                          <td style={{ width: "189px" }}>
-                            <Form.Control
-                              type="text"
-                              value={goal.monthDays}
-                              max={getDaysInMonth(index, selectedYear)}
-                              onChange={(e) =>
-                                handleChangeTable(
-                                  index,
-                                  "monthDays",
-                                  e.target.value
-                                )
-                              }
-                              disabled={isPastMonth}
-                            />
-                          </td>
-                          <td style={{ width: "189px" }}>
-                            <Form.Control
-                              type="text"
-                              value={goal.npAdded}
-                              onChange={(e) =>
-                                handleChangeTable(
-                                  index,
-                                  "npAdded",
-                                  e.target.value
-                                )
-                              }
-                              disabled={isPastMonth}
-                            />
-                          </td>
-                          <td style={{ width: "189px" }}>
-                            <Form.Control
-                              type="text"
-                              value={goal.npSeen}
-                              onChange={(e) =>
-                                handleChangeTable(
-                                  index,
-                                  "npSeen",
-                                  e.target.value
-                                )
-                              }
-                              disabled={isPastMonth}
-                            />
-                          </td>
-                          <td style={{ width: "189px" }}>
-                            <Form.Control
-                              type="text"
-                              value={goal.production}
-                              onChange={(e) =>
-                                handleChangeTable(
-                                  index,
-                                  "production",
-                                  e.target.value
-                                )
-                              }
-                              disabled={isPastMonth}
-                            />
-                          </td>
-                          <td>
-                            <Form.Control
-                              type="text"
-                              value={goal.collections}
-                              onChange={(e) =>
-                                handleChangeTable(
-                                  index,
-                                  "collections",
-                                  e.target.value
-                                )
-                              }
-                              disabled={isPastMonth}
-                            />
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </Table>
+                        return (
+                          <tr key={goal.month} className="goal_month">
+                            <td
+                              style={{ fontWeight: "500", width: "189px" }}
+                              className="goal_month"
+                            >
+                              {goal.month}
+                            </td>
+                            <td
+                              style={{ width: "189px" }}
+                              className="goal_month"
+                            >
+                              <Form.Control
+                                type="text"
+                                value={goal.monthDays}
+                                max={getDaysInMonth(index, selectedYear)}
+                                onChange={(e) =>
+                                  handleChangeTable(
+                                    index,
+                                    "monthDays",
+                                    e.target.value
+                                  )
+                                }
+                                disabled={isPastMonth}
+                              />
+                            </td>
+                            <td
+                              style={{ width: "189px" }}
+                              className="goal_month"
+                            >
+                              <Form.Control
+                                type="text"
+                                value={goal.npAdded}
+                                onChange={(e) =>
+                                  handleChangeTable(
+                                    index,
+                                    "npAdded",
+                                    e.target.value
+                                  )
+                                }
+                                disabled={isPastMonth}
+                              />
+                            </td>
+                            <td
+                              style={{ width: "189px" }}
+                              className="goal_month"
+                            >
+                              <Form.Control
+                                type="text"
+                                value={goal.npSeen}
+                                onChange={(e) =>
+                                  handleChangeTable(
+                                    index,
+                                    "npSeen",
+                                    e.target.value
+                                  )
+                                }
+                                disabled={isPastMonth}
+                              />
+                            </td>
+                            <td
+                              style={{ width: "189px" }}
+                              className="goal_month"
+                            >
+                              <Form.Control
+                                type="text"
+                                value={goal.production}
+                                onChange={(e) =>
+                                  handleChangeTable(
+                                    index,
+                                    "production",
+                                    e.target.value
+                                  )
+                                }
+                                disabled={isPastMonth}
+                              />
+                            </td>
+                            <td className="goal_month">
+                              <Form.Control
+                                type="text"
+                                value={goal.collections}
+                                onChange={(e) =>
+                                  handleChangeTable(
+                                    index,
+                                    "collections",
+                                    e.target.value
+                                  )
+                                }
+                                disabled={isPastMonth}
+                              />
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </Table>
+                </div>
               </div>
             </div>
           </Card>
