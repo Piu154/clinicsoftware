@@ -174,8 +174,8 @@ const Insurance = () => {
       {
         headerName: "Subscriber ID",
         field: "subscriberId",
-        width: isMobile ? 100 : 180,
-        minWidth: isMobile ? 100 : 230,
+        width: isMobile ? 130 : 180,
+        minWidth: isMobile ? 130 : 230,
 
         cellRenderer: function (params) {
           return (
@@ -188,8 +188,8 @@ const Insurance = () => {
       {
         headerName: "Actions",
         field: "",
-        width: isMobile ? 90 : 100,
-        minWidth: isMobile ? 90 : 100,
+        width: isMobile ? 120 : 100,
+        minWidth: isMobile ? 120 : 100,
 
         filter: false,
         cellRenderer: function (params) {

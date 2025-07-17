@@ -20,7 +20,7 @@ const Tags = ({ clinicId }) => {
   const [modifyId, setModifyId] = useState(null);
   const [tagOpen, setNewTagtOpen] = useState(false);
   const { isLoadingDocuments } = useSelector((state) => state.DocumentSlice);
-
+  const isMobile = window.innerWidth <= 768;
   const handleEditTags = (params) => {
     setShowEdit(true);
     setModifyId(params);
@@ -80,8 +80,9 @@ const Tags = ({ clinicId }) => {
       headerName: "Actions",
       field: "",
       filter: false,
-      width: 100,
-      minWidth: 100,
+      width: isMobile ? 200 : 100,
+      minWidth: isMobile ? 200 : 100,
+
       sortable: false,
       cellRenderer: (params) => (
         <Tooltip placement="top" title="Edit Tags">
@@ -102,7 +103,7 @@ const Tags = ({ clinicId }) => {
     flex: 1,
     resizable: true,
     height: 100,
-    minWidth: 100,
+    minWidth: 200,
   };
 
   const onBtnExport = useCallback(() => {

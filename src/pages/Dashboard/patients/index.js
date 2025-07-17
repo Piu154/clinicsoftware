@@ -102,8 +102,8 @@ const Patients = () => {
     {
       headerName: "Phone Number",
       field: "phoneNumber",
-      width: isMobile ? 110 : 80,
-      minWidth: isMobile ? 110 : 200,
+      width: isMobile ? 130 : 80,
+      minWidth: isMobile ? 130 : 200,
 
       cellRenderer: function (params) {
         return <p className="lowercase_email ">{params.value}</p>;
@@ -113,8 +113,8 @@ const Patients = () => {
       headerName: "City",
       field: "city",
       // hide: true,
-      width: isMobile ? 80 : 100,
-      minWidth: isMobile ? 80 : 150,
+      width: isMobile ? 100 : 100,
+      minWidth: isMobile ? 100 : 150,
 
       cellRenderer: function (params) {
         return (
@@ -126,8 +126,8 @@ const Patients = () => {
       headerName: "State",
       field: "state",
       hide: true,
-      width: isMobile ? 80 : 100,
-      minWidth: isMobile ? 80 : 150,
+      width: isMobile ? 100 : 100,
+      minWidth: isMobile ? 100 : 150,
 
       cellRenderer: function (params) {
         return <p className="  ">{params.value}</p>;
@@ -136,8 +136,8 @@ const Patients = () => {
     {
       headerName: "Date of Birth",
       field: "birthdate",
-      width: isMobile ? 100 : 100,
-      minWidth: isMobile ? 100 : 150,
+      width: isMobile ? 120 : 100,
+      minWidth: isMobile ? 120 : 150,
 
       cellRenderer: function (params) {
         return (
@@ -150,8 +150,8 @@ const Patients = () => {
     {
       headerName: "ZIP Code ",
       field: "zipCode",
-      width: isMobile ? 85 : 100,
-      minWidth: isMobile ? 85 : 150,
+      width: isMobile ? 105 : 100,
+      minWidth: isMobile ? 105 : 150,
       cellRenderer: function (params) {
         return (
           <p className="ag_grid_caps cursors ag_provider_name_cell">
@@ -163,8 +163,8 @@ const Patients = () => {
     {
       headerName: "Created On",
       field: "createdOn",
-      width: isMobile ? 100 : 120,
-      minWidth: isMobile ? 100 : 170,
+      width: isMobile ? 120 : 120,
+      minWidth: isMobile ? 120 : 170,
 
       cellRenderer: function (params) {
         return (
@@ -176,8 +176,8 @@ const Patients = () => {
     },
     {
       headerName: "Actions ",
-      width: isMobile ? 90 : 100,
-      minWidth: isMobile ? 90 : 150,
+      width: isMobile ? 110 : 100,
+      minWidth: isMobile ? 110 : 150,
 
       cellRenderer: function (params) {
         return (
@@ -205,7 +205,7 @@ const Patients = () => {
     flex: 1,
     resizable: true,
     height: 100,
-    minWidth: 100,
+    minWidth: 200,
   };
 
   const onGridReady = (params) => {

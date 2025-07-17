@@ -49,29 +49,37 @@ const EmployeeProdVal = () => {
       headerName: "TCC names",
       field: "providerName",
       floatingFilter: true,
-      width: isMobile ? 200 : 300,
-      minWidth: isMobile ? 120 : 230,
-  
+      width: isMobile ? 190 : 300,
+      minWidth: isMobile ? 190 : 230,
+
       cellRenderer: function (params) {
-        return <p className="ag_grid_caps cursors  ag_grid_content_small">{params.value}</p>;
+        return (
+          <p className="ag_grid_caps cursors  ag_grid_content_small">
+            {params.value}
+          </p>
+        );
       },
     },
     {
       headerName: "Clinic Name",
       field: "clinicName",
-      width: isMobile ? 230 : 400,
-      minWidth: isMobile ? 230 : 400,
-  
+      width: isMobile ? 250 : 400,
+      minWidth: isMobile ? 250 : 400,
+
       cellRenderer: function (params) {
-        return <p className="ag_grid_caps cursors  ag_grid_content_small">{params.value}</p>;
+        return (
+          <p className="ag_grid_caps cursors  ag_grid_content_small">
+            {params.value}
+          </p>
+        );
       },
     },
     {
       headerName: "Production Value",
       field: "totalAmt",
-      width: isMobile ? 150 : 200,
-      minWidth: isMobile ? 120 : 150,
-    
+      width: isMobile ? 160 : 200,
+      minWidth: isMobile ? 160 : 150,
+
       filter: false,
       floatingFilter: true,
       cellRenderer: function (params) {
@@ -84,7 +92,9 @@ const EmployeeProdVal = () => {
             title={isClickable ? "View assigned plans" : ""}
           >
             <p
-              className={`ag_grid_caps ${isClickable ? "cursors head_td" : ""} ag_grid_content_small`}
+              className={`ag_grid_caps ${
+                isClickable ? "cursors head_td" : ""
+              } ag_grid_content_small`}
               onClick={() => {
                 if (isClickable) {
                   handleModalShow(params);
@@ -106,9 +116,9 @@ const EmployeeProdVal = () => {
       field: "totalcollections",
       filter: false,
       floatingFilter: true,
-      width: isMobile ? 130 : 200,
-      minWidth: isMobile ? 130 : 170,
- 
+      width: isMobile ? 140 : 200,
+      minWidth: isMobile ? 140 : 170,
+
       cellRenderer: function (params) {
         const isPinnedRow = params?.node?.rowPinned;
         const isClickable = !isPinnedRow && params?.data?.totalcollections > 0;
@@ -119,7 +129,9 @@ const EmployeeProdVal = () => {
             title={isClickable ? "View collection details" : ""}
           >
             <p
-              className={`ag_grid_caps ${isClickable ? "cursors head_td" : ""} ag_grid_content_small`}
+              className={`ag_grid_caps ${
+                isClickable ? "cursors head_td" : ""
+              } ag_grid_content_small`}
               onClick={() => {
                 if (isClickable) {
                   handleCollectrionReport(params);

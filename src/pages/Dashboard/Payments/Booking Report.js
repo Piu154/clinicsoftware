@@ -48,32 +48,35 @@ const BookingReport = () => {
   // const [groupByClinic, setGroupByClinic] = useState(false);
   // console.log('clinicId', clinicId);
   // const generateColumnDefs = () => {
-    const isMobile = window.innerWidth <= 768;
+  const isMobile = window.innerWidth <= 768;
   const columnDefs = [
     {
       headerName: "User Name",
       field: "userName",
-      width: isMobile ? 140 : 190,
-      minWidth: isMobile ? 90 : 140,
-    
+      width: isMobile ? 150 : 190,
+      minWidth: isMobile ? 150 : 140,
+
       // hide: groupByClinic,
-      cellRenderer: (params) => <p className="ag_grid_caps ag-header-cell-text">{params.value}</p>,
+      cellRenderer: (params) => (
+        <p className="ag_grid_caps ag-header-cell-text">{params.value}</p>
+      ),
     },
     {
       headerName: "Clinic Name",
       width: isMobile ? 200 : 400,
       minWidth: isMobile ? 250 : 350,
-   
+
       field: "clinicName",
       hide: groupByClinic,
-      cellRenderer: (params) => <p className="ag_grid_caps ag-header-cell-text">{params.value}</p>,
+      cellRenderer: (params) => (
+        <p className="ag_grid_caps ag-header-cell-text">{params.value}</p>
+      ),
     },
     {
       headerName: "Date",
       field: "date",
       width: isMobile ? 150 : 190,
       minWidth: isMobile ? 100 : 140,
-   
 
       hide: groupByDate,
       cellRenderer: (params) => {
@@ -85,8 +88,10 @@ const BookingReport = () => {
       field: "aptBooked",
       width: isMobile ? 150 : 190,
       minWidth: isMobile ? 110 : 140,
-  
-      cellRenderer: (params) => <p className="ag_grid_caps ag-header-cell-text">{params.value}</p>,
+
+      cellRenderer: (params) => (
+        <p className="ag_grid_caps ag-header-cell-text">{params.value}</p>
+      ),
       aggFunc: "sum",
     },
     {
@@ -94,14 +99,16 @@ const BookingReport = () => {
       field: "aptShowed",
       width: isMobile ? 160 : 190,
       minWidth: isMobile ? 110 : 140,
-      cellRenderer: (params) => <p className="ag_grid_caps ag-header-cell-text">{params.value}</p>,
+      cellRenderer: (params) => (
+        <p className="ag_grid_caps ag-header-cell-text">{params.value}</p>
+      ),
       aggFunc: "sum",
     },
     {
       headerName: "New Patient Added",
       field: "newPt",
-      width: isMobile ? 160 : 190,
-      minWidth: isMobile ? 130 : 170,
+      width: isMobile ? 170 : 190,
+      minWidth: isMobile ? 170 : 170,
       cellRenderer: (params) => (
         <p className="ag_grid_caps ag-header-cell-text">{params.value || 0}</p>
       ),
@@ -110,8 +117,8 @@ const BookingReport = () => {
     {
       headerName: "New Patient Showed",
       field: "newPtShowed",
-      width: isMobile ? 170 : 190,
-      minWidth: isMobile ? 140 : 170,
+      width: isMobile ? 180 : 190,
+      minWidth: isMobile ? 180 : 170,
       cellRenderer: (params) => (
         <p className="ag_grid_caps ag-header-cell-text">{params.value || 0}</p>
       ),
@@ -332,7 +339,7 @@ const BookingReport = () => {
                 Select Clinic
               </Form.Label>
               <Select
-              className="clinic-select"
+                className="clinic-select"
                 value={clinicId}
                 style={{ width: "313px" }}
                 onChange={handleChange}
@@ -367,14 +374,19 @@ const BookingReport = () => {
           justifyContent: "space-between",
         }}
       >
-        <p style={{ margin: 0, flexGrow: 1 }} >
+        <p style={{ margin: 0, flexGrow: 1 }}>
           <span style={{ fontWeight: "bold" }}>Note :</span>{" "}
-          <span style={{ color: "#6C757D", fontWeight: "bold" }} className="responsive-note-text">
+          <span
+            style={{ color: "#6C757D", fontWeight: "bold" }}
+            className="responsive-note-text"
+          >
             Report shows data booked only from DentalBooking System
           </span>
         </p>
         <div className="ml-3">
-          <span style={{ marginRight: "8px" }} className="group_by">Group by Clinic:</span>
+          <span style={{ marginRight: "8px" }} className="group_by">
+            Group by Clinic:
+          </span>
           <Tooltip
             placement="bottom"
             title={
@@ -392,7 +404,9 @@ const BookingReport = () => {
           </Tooltip>
         </div>
         <div className="ml-3">
-          <span style={{ marginRight: "8px" }} className="group_by">Group by Date:</span>
+          <span style={{ marginRight: "8px" }} className="group_by">
+            Group by Date:
+          </span>
           <Tooltip
             placement="bottom"
             title={
@@ -408,7 +422,9 @@ const BookingReport = () => {
           </Tooltip>
         </div>
         <div className="ml-3">
-          <span style={{ marginRight: "8px" }} className="group_by">New Patients:</span>
+          <span style={{ marginRight: "8px" }} className="group_by">
+            New Patients:
+          </span>
           <Tooltip
             placement="bottom"
             title={

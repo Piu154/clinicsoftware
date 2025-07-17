@@ -921,8 +921,9 @@ const Dashboard = () => {
           >
             {groupBy === "Practice" ? (
               <table
-                className="table table-bordered mt-md-3 mt-0 p-3"
+                className="table table-bordered mt-md-3 mt-0 p-3 w-20"
                 ref={tableRef}
+                // style={{ minWidth: "900px" }}
               >
                 <thead>{renderTableHeader()}</thead>
                 <tbody>

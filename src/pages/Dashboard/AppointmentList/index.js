@@ -141,8 +141,8 @@ const Appointment = () => {
     {
       headerName: "Appointment Time",
       field: "startTime",
-      width: isMobile ? 130 : 100,
-      minWidth: isMobile ? 130 : 200,
+      width: isMobile ? 150 : 100,
+      minWidth: isMobile ? 150 : 200,
 
       cellRenderer: function (params) {
         return (
@@ -157,8 +157,8 @@ const Appointment = () => {
     {
       headerName: "Provider Name",
       field: "providerName",
-      width: isMobile ? 130 : 100,
-      minWidth: isMobile ? 130 : 150,
+      width: isMobile ? 150 : 100,
+      minWidth: isMobile ? 150 : 150,
 
       cellRenderer: function (params) {
         return (
@@ -169,8 +169,8 @@ const Appointment = () => {
     {
       headerName: "Name",
       field: "name",
-      width: isMobile ? 80 : 130,
-      minWidth: isMobile ? 80 : 180,
+      width: isMobile ? 100 : 130,
+      minWidth: isMobile ? 100 : 180,
 
       cellRenderer: function (params) {
         return (
@@ -186,8 +186,8 @@ const Appointment = () => {
     {
       headerName: "Phone Number",
       field: "phoneNumber",
-      width: isMobile ? 130 : 100,
-      minWidth: isMobile ? 130 : 150,
+      width: isMobile ? 150 : 100,
+      minWidth: isMobile ? 150 : 150,
 
       cellRenderer: function (params) {
         return (
@@ -198,8 +198,8 @@ const Appointment = () => {
     {
       headerName: "Email",
       field: "email",
-      width: isMobile ? 135 : 300,
-      minWidth: isMobile ? 135 : 260,
+      width: isMobile ? 155 : 300,
+      minWidth: isMobile ? 155 : 260,
 
       cellRenderer: function (params) {
         return <p className="  ">{params.value}</p>;
@@ -208,9 +208,9 @@ const Appointment = () => {
     {
       headerName: "Operatory Id",
       field: "operatoryId",
-      width: 100,
+      width: 120,
       hide: true,
-      minWidth: 150,
+      minWidth: 170,
       cellRenderer: function (params) {
         return <p className="ag_grid_caps head_td">{params.value}</p>;
       },
@@ -218,8 +218,8 @@ const Appointment = () => {
     {
       headerName: "Appointment Type",
       field: "appointmentType",
-      width: isMobile ? 130 : 130,
-      minWidth: isMobile ? 130 : 150,
+      width: isMobile ? 150 : 130,
+      minWidth: isMobile ? 150 : 150,
 
       cellRenderer: function (params) {
         return (
@@ -230,8 +230,8 @@ const Appointment = () => {
     {
       headerName: "Status",
       field: "status",
-      width: isMobile ? 100 : 100,
-      minWidth: isMobile ? 100 : 150,
+      width: isMobile ? 120 : 100,
+      minWidth: isMobile ? 120 : 150,
 
       cellRenderer: function (params) {
         const statusClass =
@@ -253,8 +253,8 @@ const Appointment = () => {
     {
       headerName: "Notes",
       field: "howHeard",
-      width: isMobile ? 310 : 250,
-      minWidth: isMobile ? 310 : 219,
+      width: isMobile ? 330 : 250,
+      minWidth: isMobile ? 330 : 219,
 
       cellRenderer: function (params) {
         return (
@@ -265,8 +265,8 @@ const Appointment = () => {
     {
       headerName: "Booking From",
       field: "bookingFrom",
-      width: isMobile ? 120 : 150,
-      minWidth: isMobile ? 120 : 140,
+      width: isMobile ? 130 : 150,
+      minWidth: isMobile ? 130 : 140,
 
       cellRenderer: function (params) {
         return (
@@ -277,8 +277,8 @@ const Appointment = () => {
     {
       headerName: "End Time",
       field: "endTime",
-      width: isMobile ? 140 : 200,
-      minWidth: isMobile ? 140 : 199,
+      width: isMobile ? 160 : 200,
+      minWidth: isMobile ? 160 : 199,
 
       cellRenderer: function (params) {
         return (
@@ -294,8 +294,8 @@ const Appointment = () => {
     {
       headerName: "Created On",
       field: "createdOn",
-      width: isMobile ? 190 : 220,
-      minWidth: isMobile ? 190 : 219,
+      width: isMobile ? 210 : 220,
+      minWidth: isMobile ? 210 : 219,
 
       cellRenderer: function (params) {
         return (
@@ -321,7 +321,7 @@ const Appointment = () => {
     flex: 1,
     resizable: true,
     domLayout: "autoHeight",
-    minWidth: 100,
+    minWidth: 200,
     getRowHeight: () => 50,
   };
 

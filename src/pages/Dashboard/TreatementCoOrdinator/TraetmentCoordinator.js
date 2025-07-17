@@ -46,7 +46,7 @@ const TraetmentCoordinator = () => {
   useEffect(() => {
     dispatch(getPatientTreatmentCoordinators(inputFields));
   }, [inputFields]);
-
+  const isMobile = window.innerWidth <= 768;
   useEffect(() => {
     setRowData(treatmentCoOrdinatorData);
   }, [treatmentCoOrdinatorData]);
@@ -112,8 +112,9 @@ const TraetmentCoordinator = () => {
       field: "patientName",
       floatingFilter: true,
       filter: true,
-      width: 180,
-      minWidth: 180,
+      width: isMobile ? 150 : 180,
+      minWidth: isMobile ? 150 : 180,
+
       cellRenderer: function (params) {
         return (
           <p
@@ -131,8 +132,9 @@ const TraetmentCoordinator = () => {
       width: 180,
       floatingFilter: false,
       filter: false,
-      minWidth: 180,
-      maxWidth: 180,
+      width: isMobile ? 150 : 180,
+      minWidth: isMobile ? 150 : 180,
+
       cellRenderer: function (params) {
         const formatValue = parseFloat().toFixed(2);
         return <p className=" ">{moment(params.value).format("MM/DD/YYYY")}</p>;
@@ -143,8 +145,9 @@ const TraetmentCoordinator = () => {
       field: "planName",
       floatingFilter: false,
       filter: false,
-      width: 600,
-      minWidth: 460,
+      width: isMobile ? 250 : 600,
+      minWidth: isMobile ? 250 : 460,
+
       cellRenderer: function (params) {
         return <p className="ag_grid_caps cursors head_td ">{params.value}</p>;
       },
@@ -154,8 +157,9 @@ const TraetmentCoordinator = () => {
       field: "treatmentCoordinator",
       floatingFilter: false,
       filter: false,
-      width: 300,
-      minWidth: 300,
+      width: isMobile ? 200 : 300,
+      minWidth: isMobile ? 200 : 300,
+
       cellRenderer: (params) => (
         <div style={{ display: "flex", alignItems: "center" }}>
           {/* {loadingStates[params.data.id] ? (
@@ -186,8 +190,9 @@ const TraetmentCoordinator = () => {
       field: "collections",
       floatingFilter: false,
       filter: false,
-      width: 600,
-      minWidth: 460,
+      width: isMobile ? 200 : 600,
+      minWidth: isMobile ? 200 : 460,
+
       cellRenderer: function (params) {
         return (
           <p className="ag_grid_caps cursors head_td ">

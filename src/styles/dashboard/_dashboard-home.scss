@@ -83,10 +83,10 @@ $timer-color:rgb(187, 189, 48);
             
       }
 
-      .ant-picker {
-        flex: 1;
-        min-width: 160px;
-      }
+      // .ant-picker {
+      //   flex: 1;
+      //   min-width: 160px;
+      // }
 
       .filter_button {
         flex-shrink: 0;
@@ -106,7 +106,7 @@ $timer-color:rgb(187, 189, 48);
     }
 
     .ant-picker {
-      padding: 0.5rem 0.8rem !important;
+      padding: 3.5px 6.8px !important;
       border-radius: 20px !important;
       border: none !important;
     }

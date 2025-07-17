@@ -63,8 +63,8 @@ const Payments = () => {
     {
       headerName: "Clinic Name",
       field: "clinicName",
-      width: isMobile ? 210 : 600,
-      minWidth: isMobile ? 210 : 560,
+      width: isMobile ? 250 : 600,
+      minWidth: isMobile ? 250 : 560,
 
       cellRenderer: function (params) {
         return <p className="ag_grid_cap ">{params.value}</p>;
@@ -74,7 +74,7 @@ const Payments = () => {
       headerName: "Date",
       field: "date",
       width: isMobile ? 100 : 160,
-      minWidth: isMobile ? 80 : 120,
+      minWidth: isMobile ? 100 : 120,
 
       cellRenderer: function (params) {
         return (
@@ -88,8 +88,8 @@ const Payments = () => {
     {
       headerName: "Collection Amount",
       field: "amount",
-      width: isMobile ? 170 : 180,
-      minWidth: isMobile ? 130 : 180,
+      width: isMobile ? 160 : 180,
+      minWidth: isMobile ? 160 : 180,
 
       cellRenderer: function (params) {
         return (
@@ -107,7 +107,7 @@ const Payments = () => {
     },
     {
       headerName: "Actions",
-      width: isMobile ? 80 : 120,
+      width: isMobile ? 100 : 120,
       minWidth: isMobile ? 150 : 290,
 
       filter: false,

@@ -63,7 +63,7 @@ const ProductionLeaderBoard = () => {
       floatingFilter: true,
       width: isMobile ? 290 : 340,
       minWidth: isMobile ? 220 : 340,
-   
+
       cellRenderer: function (params) {
         return <p className="ag_grid_caps cursors head_td ">{params.value}</p>;
       },
@@ -71,9 +71,9 @@ const ProductionLeaderBoard = () => {
     {
       headerName: "Total Production",
       field: "total",
-      width: isMobile ? 120 : 150,
-      minWidth: isMobile ? 120 : 150,
- 
+      width: isMobile ? 160 : 150,
+      minWidth: isMobile ? 160 : 150,
+
       cellRenderer: function (params) {
         return (
           <p className="  ">
@@ -89,9 +89,9 @@ const ProductionLeaderBoard = () => {
       headerName: "Clinic Name",
       field: "clinicName",
       floatingFilter: true,
-      width: isMobile ? 200 : 380,
-      minWidth: isMobile ? 150 : 380,
-      
+      width: isMobile ? 245 : 380,
+      minWidth: isMobile ? 245 : 380,
+
       cellRenderer: function (params) {
         return <p className="ag_grid_caps cursors head_td ">{params.value}</p>;
       },

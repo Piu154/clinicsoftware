@@ -161,8 +161,8 @@ const Clinics = () => {
       filter: false,
       sortable: false,
       floatingFilter: true,
-      width: isMobile ? 80 : 100,
-      minWidth: isMobile ? 80 : 100,
+      width: isMobile ? 100 : 100,
+      minWidth: isMobile ? 100 : 100,
 
       cellRenderer: function (params) {
         return (
@@ -198,8 +198,8 @@ const Clinics = () => {
       filter: false,
       sortable: false,
       floatingFilter: false,
-      width: isMobile ? 55 : 70,
-      minWidth: isMobile ? 55 : 70,
+      width: isMobile ? 75 : 70,
+      minWidth: isMobile ? 75 : 70,
 
       cellRenderer: function (params) {
         return (
@@ -222,8 +222,8 @@ const Clinics = () => {
     {
       headerName: "Clinic Name",
       field: "clinicName",
-      width: isMobile ? 200 : 330,
-      minWidth: isMobile ? 200 : 320,
+      width: isMobile ? 220 : 330,
+      minWidth: isMobile ? 220 : 320,
 
       cellRenderer: function (params) {
         return (
@@ -239,8 +239,8 @@ const Clinics = () => {
     {
       headerName: "Address",
       field: "address",
-      width: isMobile ? 90 : 100,
-      minWidth: isMobile ? 150 : 250,
+      width: isMobile ? 110 : 100,
+      minWidth: isMobile ? 170 : 250,
 
       cellRenderer: function (params) {
         return (
@@ -251,8 +251,8 @@ const Clinics = () => {
     {
       headerName: "City",
       field: "city",
-      width: isMobile ? 80 : 100,
-      minWidth: isMobile ? 80 : 130,
+      width: isMobile ? 100 : 100,
+      minWidth: isMobile ? 100 : 130,
 
       cellRenderer: function (params) {
         return (
@@ -263,8 +263,8 @@ const Clinics = () => {
     {
       headerName: "State",
       field: "state",
-      width: isMobile ? 80 : 100,
-      minWidth: isMobile ? 80 : 120,
+      width: isMobile ? 100 : 100,
+      minWidth: isMobile ? 100 : 120,
       cellRenderer: function (params) {
         return (
           <p className="ag_grid_caps ag_provider_name_cell">{params.value}</p>
@@ -274,8 +274,8 @@ const Clinics = () => {
     {
       headerName: "Zip",
       field: "zip",
-      width: isMobile ? 80 : 100,
-      minWidth: isMobile ? 80 : 120,
+      width: isMobile ? 100 : 100,
+      minWidth: isMobile ? 100 : 120,
 
       cellRenderer: function (params) {
         return (
@@ -303,8 +303,8 @@ const Clinics = () => {
     {
       headerName: "Phone Number",
       field: "phoneNumber",
-      width: isMobile ? 120 : 100,
-      minWidth: isMobile ? 120 : 130,
+      width: isMobile ? 140 : 100,
+      minWidth: isMobile ? 140 : 130,
       cellRenderer: function (params) {
         return (
           <p className="ag_grid_caps ag_provider_name_cell">{params.value} </p>
@@ -314,8 +314,8 @@ const Clinics = () => {
     {
       headerName: "Url",
       field: "redirectionUrlOnAppointment",
-      width: isMobile ? 260 : 360,
-      minWidth: isMobile ? 250 : 350,
+      width: isMobile ? 280 : 360,
+      minWidth: isMobile ? 270 : 350,
 
       cellRenderer: function (params) {
         // console.log('params :>> ', params);
@@ -349,8 +349,8 @@ const Clinics = () => {
     {
       headerName: "Created On",
       field: "createdOn",
-      width: isMobile ? 170 : 200,
-      minWidth: isMobile ? 170 : 200,
+      width: isMobile ? 190 : 200,
+      minWidth: isMobile ? 190 : 200,
 
       cellRenderer: function (params) {
         return (
