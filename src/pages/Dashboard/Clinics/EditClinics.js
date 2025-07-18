@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Formik } from "formik";
 import { Button, Col, Form, Modal, Row } from "react-bootstrap";
 import { TextInput } from "../../../components/common/inputField";
@@ -36,7 +36,61 @@ const EditClinics = ({ modifyId, showEdit, setShowEdit, orgId }) => {
   const [treatmentCo, setTreatmentCo] = useState("");
   const [tagOpen, setNewTagtOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("Tab 1");
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+  const tabsContainerRef = useRef(null);
+  const tabKeys = [
+    "Tab1", // Overview
+    "Tab2", // Account
+    "Tab3", // Treatment
+    "Tab4", // Details
+    "Tab5", // Collection
+    "Tab6", // Communications
+    "Tab7", // Doc History
+    "Tab8", // Sent SMS
+  ];
   // console.log("modifyId", modifyId);
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+  useEffect(() => {
+    if (!isMobile) return;
+    const navWrap =
+      tabsContainerRef.current?.querySelector(".ant-tabs-nav-wrap");
+    const activeTabEl = tabsContainerRef.current?.querySelector(
+      ".ant-tabs-tab-active"
+    );
+    if (navWrap && activeTabEl) {
+      const navRect = navWrap.getBoundingClientRect();
+      const tabRect = activeTabEl.getBoundingClientRect();
+      if (tabRect.left < navRect.left || tabRect.right > navRect.right) {
+        const offset = tabRect.left - navRect.left - 16;
+        navWrap.scrollBy({ left: offset, behavior: "smooth" });
+      }
+    }
+  }, [activeTab]);
+  const currentTabIndex = tabKeys.indexOf(activeTab);
+  const scrollActiveTabIntoView = () => {
+    const activeTabEl = tabsContainerRef.current?.querySelector(
+      ".ant-tabs-tab-active"
+    );
+    if (activeTabEl) {
+      activeTabEl.scrollIntoView({
+        behavior: "smooth",
+        inline: "center",
+        block: "nearest",
+      });
+    }
+  };
+
+  useEffect(() => {
+    if (isMobile) {
+      setTimeout(scrollActiveTabIntoView, 100);
+    }
+  }, [activeTab]);
   const EditClinicSubmit = async (values, { resetForm }) => {
     // console.log("values", values);
     const finalValues = {
@@ -219,6 +273,22 @@ const EditClinics = ({ modifyId, showEdit, setShowEdit, orgId }) => {
       setTreatmentCo("");
     }
   }, [modifyId]);
+  const goToPrevTab = () => {
+    if (currentTabIndex > 0) {
+      const newIndex = currentTabIndex - 1;
+      setActiveTab(tabKeys[newIndex]);
+      setTimeout(scrollActiveTabIntoView, 100);
+    }
+  };
+
+  const goToNextTab = () => {
+    if (currentTabIndex < tabKeys.length - 1) {
+      const newIndex = currentTabIndex + 1;
+      setActiveTab(tabKeys[newIndex]);
+      setTimeout(scrollActiveTabIntoView, 100);
+    }
+  };
+
   // console.log("selectOptions", selectOptions);
   return (
     <>
@@ -250,209 +320,236 @@ const EditClinics = ({ modifyId, showEdit, setShowEdit, orgId }) => {
               <Form onSubmit={handleSubmit} className="px-3">
                 <Row>
                   {/* BASIC DETAILS */}
-                  <Tabs activeKey={activeTab} onChange={setActiveTab}>
-                    <Tabs.TabPane
-                      tab="Basic Details"
-                      key="Tab 1"
-                      className="pb-3"
+                  <div className="tab-scroll-container" ref={tabsContainerRef}>
+                    <Tabs
+                      activeKey={activeTab}
+                      onChange={setActiveTab}
+                      tabBarExtraContent={
+                        isMobile
+                          ? {
+                              left: (
+                                <button
+                                  type="button"
+                                  onClick={goToPrevTab}
+                                  className="tab-nav-arroww"
+                                ></button>
+                              ),
+                              right: (
+                                <button
+                                  type="button"
+                                  onClick={goToNextTab}
+                                  className="tab-nav-arroww"
+                                ></button>
+                              ),
+                            }
+                          : null
+                      }
                     >
-                      <Row className="my-2">
-                        <Col lg={6}>
-                          <TextInput
-                            name="clinicName"
-                            type="text"
-                            placeholder="Clinic name"
-                            display="Clinic Name"
-                            onChange={handleChange}
-                            onBlur={handleBlur}
-                            value={values.clinicName}
-                            error={errors.clinicName}
-                            touched={touched.clinicName}
-                            required
-                          />
-                        </Col>
-                        <Col lg={6}>
-                          <div className="mt-1 mb-3">
-                            <Form.Label>
-                              Organization Name{" "}
-                              <span className="text-danger">*</span>{" "}
-                            </Form.Label>
-                            <Form.Select
-                              aria-label="Default select example"
-                              name="organizationId"
+                      <Tabs.TabPane
+                        tab="Basic Details"
+                        key="Tab 1"
+                        className="pb-3"
+                      >
+                        <Row className="my-2">
+                          <Col lg={6}>
+                            <TextInput
+                              name="clinicName"
                               type="text"
-                              placeholder="Organization Name"
-                              display="Organization Name"
+                              placeholder="Clinic name"
+                              display="Clinic Name"
                               onChange={handleChange}
                               onBlur={handleBlur}
-                              value={values.organizationId}
-                              error={errors.organizationId}
-                              touched={touched.organizationId}
-                              isInvalid={
-                                touched.organizationId &&
-                                !!errors.organizationId
-                              }
-                              isValid={
-                                touched.organizationId && !errors.organizationId
-                              }
-                            >
-                              <option value="">Select Organization Name</option>
-                              {organizations?.map((items, index) => (
-                                <option
-                                  className="selectOptions"
-                                  key={index}
-                                  value={items.id}
-                                >
-                                  {items.organizationName}
-                                </option>
-                              ))}
-                            </Form.Select>
-                            {touched.organizationId &&
-                              errors.organizationId && (
-                                <small className="text-danger error_field">
-                                  {errors.organizationId}
-                                </small>
-                              )}
-                          </div>
-                        </Col>
-                        <Col lg={6}>
-                          <TextInput
-                            name="phoneNumber"
-                            type="text"
-                            placeholder="Phone number"
-                            display="Phone Number"
-                            onChange={handleChange}
-                            onBlur={handleBlur}
-                            value={values.phoneNumber}
-                            error={errors.phoneNumber}
-                            touched={touched.phoneNumber}
-                            required
-                          />
-                        </Col>
-                        <Col lg={6}>
-                          <TextInput
-                            name="city"
-                            type="text"
-                            placeholder="City"
-                            display="City"
-                            onChange={handleChange}
-                            onBlur={handleBlur}
-                            value={values.city}
-                            error={errors.city}
-                            touched={touched.city}
-                          />
-                        </Col>
-                        <Col lg={6}>
-                          <TextInput
-                            name="address"
-                            type="text"
-                            placeholder="Address"
-                            display="Address"
-                            onChange={handleChange}
-                            onBlur={handleBlur}
-                            value={values.address}
-                            error={errors.address}
-                            touched={touched.address}
-                          />
-                        </Col>
-                        <Col lg={6}>
-                          <TextInput
-                            name="zip"
-                            type="text"
-                            placeholder="ZIP code"
-                            display="ZIP code"
-                            onChange={handleChange}
-                            onBlur={handleBlur}
-                            value={values.zip}
-                            error={errors.zip}
-                            touched={touched.zip}
-                          />
-                        </Col>
-                        <Col lg={6}>
-                          <TextInput
-                            name="state"
-                            type="text"
-                            placeholder="State"
-                            display="State"
-                            onChange={handleChange}
-                            onBlur={handleBlur}
-                            value={values.state}
-                            error={errors.state}
-                            touched={touched.state}
-                          />
-                        </Col>
-                        <Col lg={6}>
-                          <TextInput
-                            name="longitude"
-                            type="text"
-                            placeholder="Longitude"
-                            display="Longitude"
-                            onChange={handleChange}
-                            onBlur={handleBlur}
-                            value={values.longitude}
-                            error={errors.longitude}
-                            touched={touched.longitude}
-                          />
-                        </Col>
-                        <Col lg={6}>
-                          <TextInput
-                            name="latitude"
-                            type="text"
-                            placeholder="Latitude"
-                            display="Latitude"
-                            onChange={handleChange}
-                            onBlur={handleBlur}
-                            value={values.latitude}
-                            error={errors.latitude}
-                            touched={touched.latitude}
-                          />
-                        </Col>
-                        <Col lg={6}>
-                          <TextInput
-                            name="officeUserEmail"
-                            type="text"
-                            placeholder="Office User Email"
-                            display="Office User Email"
-                            onChange={handleChange}
-                            onBlur={handleBlur}
-                            value={values.officeUserEmail}
-                            error={errors.officeUserEmail}
-                            touched={touched.officeUserEmail}
-                          />
-                        </Col>
-                        <Col lg={6}>
-                          <Form.Group>
-                            <Form.Label className="mt-2">
-                              Redirection URL
-                            </Form.Label>
-
-                            <Form.Control
-                              name="redirectionUrlOnAppointment"
-                              type="text"
-                              // pattern="((ftp|http|https):\/\/)?"
-                              placeholder="example.com"
-                              onChange={handleChange}
-                              onBlur={handleBlur}
-                              value={values.redirectionUrlOnAppointment}
-                              error={errors.redirectionUrlOnAppointment}
-                              touched={touched.redirectionUrlOnAppointment}
-                              isInvalid={
-                                touched.redirectionUrlOnAppointment &&
-                                !!errors.redirectionUrlOnAppointment
-                              }
-                              isValid={
-                                touched.redirectionUrlOnAppointment &&
-                                !errors.redirectionUrlOnAppointment
-                              }
+                              value={values.clinicName}
+                              error={errors.clinicName}
+                              touched={touched.clinicName}
+                              required
                             />
-                            {touched.redirectionUrlOnAppointment &&
-                              errors.redirectionUrlOnAppointment && (
-                                <small className="text-danger error_field">
-                                  {errors.redirectionUrlOnAppointment}
-                                </small>
-                              )}
-                          </Form.Group>
-                          {/* <TextInput
+                          </Col>
+                          <Col lg={6}>
+                            <div className="mt-1 mb-3">
+                              <Form.Label>
+                                Organization Name{" "}
+                                <span className="text-danger">*</span>{" "}
+                              </Form.Label>
+                              <Form.Select
+                                aria-label="Default select example"
+                                name="organizationId"
+                                type="text"
+                                placeholder="Organization Name"
+                                display="Organization Name"
+                                onChange={handleChange}
+                                onBlur={handleBlur}
+                                value={values.organizationId}
+                                error={errors.organizationId}
+                                touched={touched.organizationId}
+                                isInvalid={
+                                  touched.organizationId &&
+                                  !!errors.organizationId
+                                }
+                                isValid={
+                                  touched.organizationId &&
+                                  !errors.organizationId
+                                }
+                              >
+                                <option value="">
+                                  Select Organization Name
+                                </option>
+                                {organizations?.map((items, index) => (
+                                  <option
+                                    className="selectOptions"
+                                    key={index}
+                                    value={items.id}
+                                  >
+                                    {items.organizationName}
+                                  </option>
+                                ))}
+                              </Form.Select>
+                              {touched.organizationId &&
+                                errors.organizationId && (
+                                  <small className="text-danger error_field">
+                                    {errors.organizationId}
+                                  </small>
+                                )}
+                            </div>
+                          </Col>
+                          <Col lg={6}>
+                            <TextInput
+                              name="phoneNumber"
+                              type="text"
+                              placeholder="Phone number"
+                              display="Phone Number"
+                              onChange={handleChange}
+                              onBlur={handleBlur}
+                              value={values.phoneNumber}
+                              error={errors.phoneNumber}
+                              touched={touched.phoneNumber}
+                              required
+                            />
+                          </Col>
+                          <Col lg={6}>
+                            <TextInput
+                              name="city"
+                              type="text"
+                              placeholder="City"
+                              display="City"
+                              onChange={handleChange}
+                              onBlur={handleBlur}
+                              value={values.city}
+                              error={errors.city}
+                              touched={touched.city}
+                            />
+                          </Col>
+                          <Col lg={6}>
+                            <TextInput
+                              name="address"
+                              type="text"
+                              placeholder="Address"
+                              display="Address"
+                              onChange={handleChange}
+                              onBlur={handleBlur}
+                              value={values.address}
+                              error={errors.address}
+                              touched={touched.address}
+                            />
+                          </Col>
+                          <Col lg={6}>
+                            <TextInput
+                              name="zip"
+                              type="text"
+                              placeholder="ZIP code"
+                              display="ZIP code"
+                              onChange={handleChange}
+                              onBlur={handleBlur}
+                              value={values.zip}
+                              error={errors.zip}
+                              touched={touched.zip}
+                            />
+                          </Col>
+                          <Col lg={6}>
+                            <TextInput
+                              name="state"
+                              type="text"
+                              placeholder="State"
+                              display="State"
+                              onChange={handleChange}
+                              onBlur={handleBlur}
+                              value={values.state}
+                              error={errors.state}
+                              touched={touched.state}
+                            />
+                          </Col>
+                          <Col lg={6}>
+                            <TextInput
+                              name="longitude"
+                              type="text"
+                              placeholder="Longitude"
+                              display="Longitude"
+                              onChange={handleChange}
+                              onBlur={handleBlur}
+                              value={values.longitude}
+                              error={errors.longitude}
+                              touched={touched.longitude}
+                            />
+                          </Col>
+                          <Col lg={6}>
+                            <TextInput
+                              name="latitude"
+                              type="text"
+                              placeholder="Latitude"
+                              display="Latitude"
+                              onChange={handleChange}
+                              onBlur={handleBlur}
+                              value={values.latitude}
+                              error={errors.latitude}
+                              touched={touched.latitude}
+                            />
+                          </Col>
+                          <Col lg={6}>
+                            <TextInput
+                              name="officeUserEmail"
+                              type="text"
+                              placeholder="Office User Email"
+                              display="Office User Email"
+                              onChange={handleChange}
+                              onBlur={handleBlur}
+                              value={values.officeUserEmail}
+                              error={errors.officeUserEmail}
+                              touched={touched.officeUserEmail}
+                            />
+                          </Col>
+                          <Col lg={6}>
+                            <Form.Group>
+                              <Form.Label className="mt-2">
+                                Redirection URL
+                              </Form.Label>
+
+                              <Form.Control
+                                name="redirectionUrlOnAppointment"
+                                type="text"
+                                // pattern="((ftp|http|https):\/\/)?"
+                                placeholder="example.com"
+                                onChange={handleChange}
+                                onBlur={handleBlur}
+                                value={values.redirectionUrlOnAppointment}
+                                error={errors.redirectionUrlOnAppointment}
+                                touched={touched.redirectionUrlOnAppointment}
+                                isInvalid={
+                                  touched.redirectionUrlOnAppointment &&
+                                  !!errors.redirectionUrlOnAppointment
+                                }
+                                isValid={
+                                  touched.redirectionUrlOnAppointment &&
+                                  !errors.redirectionUrlOnAppointment
+                                }
+                              />
+                              {touched.redirectionUrlOnAppointment &&
+                                errors.redirectionUrlOnAppointment && (
+                                  <small className="text-danger error_field">
+                                    {errors.redirectionUrlOnAppointment}
+                                  </small>
+                                )}
+                            </Form.Group>
+                            {/* <TextInput
                       name="redirectionUrlOnAppointment"
                       type="url"
                       placeholder="Redirection URL"
@@ -464,116 +561,116 @@ const EditClinics = ({ modifyId, showEdit, setShowEdit, orgId }) => {
                       touched={touched.redirectionUrlOnAppointment}
                       required
                     /> */}
-                        </Col>
-                        <Col lg={6}>
-                          <Form.Label>
-                            Active <span className="text-danger">*</span>
-                          </Form.Label>
-                          <Form.Select
-                            aria-label="Default select example"
-                            name="active"
-                            type="number"
-                            placeholder="Active"
-                            display="Active"
-                            onChange={handleChange}
-                            onBlur={handleBlur}
-                            value={values.active}
-                            error={errors.active}
-                            isInvalid={touched.active && !!errors.active}
-                            isValid={touched.active && !errors.active}
-                          >
-                            {selectOptions?.map((items, index) => (
-                              <option
-                                className="selectOptions"
-                                key={index}
-                                value={items.id}
-                              >
-                                {items.text}
-                              </option>
-                            ))}
-                          </Form.Select>
-                        </Col>
-
-                        <Col lg={6} className="mt-3">
-                          <Form.Label>Data Sync Active </Form.Label>
-                          <Form.Select
-                            aria-label="Default select example"
-                            name="dataSync"
-                            type="number"
-                            onChange={(e) => {
-                              const value = e.target.value === "true";
-                              handleChange(e); // Formik handler
-                              if (value) {
-                                handleChange({
-                                  target: {
-                                    name: "dataSyncPostOpdUpgrade",
-                                    value: false,
-                                  },
-                                }); // Set other field to Inactive
-                              }
-                            }}
-                            onBlur={handleBlur}
-                            value={String(values.dataSync)}
-                            error={errors.active}
-                            isInvalid={touched.dataSync && !!errors.dataSync}
-                            isValid={touched.dataSync && !errors.dataSync}
-                            // disabled={values.dataSyncPostOpdUpgrade}
-                          >
-                            {selectOptions.map((item, index) => (
-                              <option
-                                key={index}
-                                value={item.id}
-                                // disabled={
-                                //   item.id === true &&
-                                //   values.dataSyncPostOpdUpgrade
-                                // }
-                              >
-                                {item.text}
-                              </option>
-                            ))}
-                          </Form.Select>
-                        </Col>
-                        <Col lg={6} className="mt-3">
-                          <Form.Label>Data Sync Post OPD Upgrade </Form.Label>
-                          <Form.Select
-                            aria-label="Default select example"
-                            name="dataSyncPostOpdUpgrade"
-                            type="number"
-                            onChange={(e) => {
-                              const value = e.target.value === "true"; // Convert string to boolean
-                              handleChange(e); // Formik handler
-                              if (value) {
-                                handleChange({
-                                  target: { name: "dataSync", value: false },
-                                }); // Set other field to Inactive
-                              }
-                            }}
-                            onBlur={handleBlur}
-                            value={String(values.dataSyncPostOpdUpgrade)}
-                            error={errors.active}
-                            isInvalid={
-                              touched.dataSyncPostOpdUpgrade &&
-                              !!errors.dataSyncPostOpdUpgrade
-                            }
-                            isValid={
-                              touched.dataSyncPostOpdUpgrade &&
-                              !errors.dataSyncPostOpdUpgrade
-                            }
-                          >
-                            {selectOptions.map((item, index) => (
-                              <option key={index} value={item.id}>
-                                {item.text}
-                              </option>
-                            ))}
-                          </Form.Select>
-                        </Col>
-                        <Col lg={6} className="mt-3">
-                          <Form.Group>
-                            <Form.Label className="newww">
-                              {" "}
-                              Treatment Co-ordinator
+                          </Col>
+                          <Col lg={6}>
+                            <Form.Label>
+                              Active <span className="text-danger">*</span>
                             </Form.Label>
-                            {/* <Form.Control
+                            <Form.Select
+                              aria-label="Default select example"
+                              name="active"
+                              type="number"
+                              placeholder="Active"
+                              display="Active"
+                              onChange={handleChange}
+                              onBlur={handleBlur}
+                              value={values.active}
+                              error={errors.active}
+                              isInvalid={touched.active && !!errors.active}
+                              isValid={touched.active && !errors.active}
+                            >
+                              {selectOptions?.map((items, index) => (
+                                <option
+                                  className="selectOptions"
+                                  key={index}
+                                  value={items.id}
+                                >
+                                  {items.text}
+                                </option>
+                              ))}
+                            </Form.Select>
+                          </Col>
+
+                          <Col lg={6} className="mt-3">
+                            <Form.Label>Data Sync Active </Form.Label>
+                            <Form.Select
+                              aria-label="Default select example"
+                              name="dataSync"
+                              type="number"
+                              onChange={(e) => {
+                                const value = e.target.value === "true";
+                                handleChange(e); // Formik handler
+                                if (value) {
+                                  handleChange({
+                                    target: {
+                                      name: "dataSyncPostOpdUpgrade",
+                                      value: false,
+                                    },
+                                  }); // Set other field to Inactive
+                                }
+                              }}
+                              onBlur={handleBlur}
+                              value={String(values.dataSync)}
+                              error={errors.active}
+                              isInvalid={touched.dataSync && !!errors.dataSync}
+                              isValid={touched.dataSync && !errors.dataSync}
+                              // disabled={values.dataSyncPostOpdUpgrade}
+                            >
+                              {selectOptions.map((item, index) => (
+                                <option
+                                  key={index}
+                                  value={item.id}
+                                  // disabled={
+                                  //   item.id === true &&
+                                  //   values.dataSyncPostOpdUpgrade
+                                  // }
+                                >
+                                  {item.text}
+                                </option>
+                              ))}
+                            </Form.Select>
+                          </Col>
+                          <Col lg={6} className="mt-3">
+                            <Form.Label>Data Sync Post OPD Upgrade </Form.Label>
+                            <Form.Select
+                              aria-label="Default select example"
+                              name="dataSyncPostOpdUpgrade"
+                              type="number"
+                              onChange={(e) => {
+                                const value = e.target.value === "true"; // Convert string to boolean
+                                handleChange(e); // Formik handler
+                                if (value) {
+                                  handleChange({
+                                    target: { name: "dataSync", value: false },
+                                  }); // Set other field to Inactive
+                                }
+                              }}
+                              onBlur={handleBlur}
+                              value={String(values.dataSyncPostOpdUpgrade)}
+                              error={errors.active}
+                              isInvalid={
+                                touched.dataSyncPostOpdUpgrade &&
+                                !!errors.dataSyncPostOpdUpgrade
+                              }
+                              isValid={
+                                touched.dataSyncPostOpdUpgrade &&
+                                !errors.dataSyncPostOpdUpgrade
+                              }
+                            >
+                              {selectOptions.map((item, index) => (
+                                <option key={index} value={item.id}>
+                                  {item.text}
+                                </option>
+                              ))}
+                            </Form.Select>
+                          </Col>
+                          <Col lg={6} className="mt-3">
+                            <Form.Group>
+                              <Form.Label className="newww">
+                                {" "}
+                                Treatment Co-ordinator
+                              </Form.Label>
+                              {/* <Form.Control
                               type='text'
                               value={
                                 modifyId?.treatmentCoOrdinator &&
@@ -589,200 +686,205 @@ const EditClinics = ({ modifyId, showEdit, setShowEdit, orgId }) => {
                               readOnly
                             /> */}
 
-                            <Form.Select
-                              value={treatmentCo}
-                              onChange={(e) => {
-                                const newTccId = e.target.value;
-                                handleTccChange(newTccId);
-                              }}
-                            >
-                              <option value={""}>
-                                No Co-ordinator available
-                              </option>
-                              {modifyId?.treatmentCoOrdinator &&
-                              modifyId.treatmentCoOrdinator.length > 0
-                                ? modifyId.treatmentCoOrdinator?.map(
-                                    (coordinator) => (
-                                      <option
-                                        key={coordinator.id}
-                                        value={coordinator.id}
-                                      >
-                                        {coordinator.employeeName}
-                                      </option>
+                              <Form.Select
+                                value={treatmentCo}
+                                onChange={(e) => {
+                                  const newTccId = e.target.value;
+                                  handleTccChange(newTccId);
+                                }}
+                              >
+                                <option value={""}>
+                                  No Co-ordinator available
+                                </option>
+                                {modifyId?.treatmentCoOrdinator &&
+                                modifyId.treatmentCoOrdinator.length > 0
+                                  ? modifyId.treatmentCoOrdinator?.map(
+                                      (coordinator) => (
+                                        <option
+                                          key={coordinator.id}
+                                          value={coordinator.id}
+                                        >
+                                          {coordinator.employeeName}
+                                        </option>
+                                      )
                                     )
-                                  )
-                                : null}
-                            </Form.Select>
-                          </Form.Group>
-                        </Col>
-                      </Row>
-                    </Tabs.TabPane>
+                                  : null}
+                              </Form.Select>
+                            </Form.Group>
+                          </Col>
+                        </Row>
+                      </Tabs.TabPane>
 
-                    {/* API DETAILS */}
-                    <Tabs.TabPane tab="API Details" key="Tab 2">
-                      <Row className="apiDetails d-flex justify-content-between flex-wrap py-2">
-                        <Col lg={6}>
-                          <TextInput
-                            name="nexHealthlocationId"
-                            type="text"
-                            placeholder="NexHealth location Id"
-                            display="NexHealth location Id"
-                            onChange={handleChange}
-                            onBlur={handleBlur}
-                            value={values.nexHealthlocationId}
-                            error={errors.nexHealthlocationId}
-                            touched={touched.nexHealthlocationId}
-                          />
-                        </Col>
-                        <Col lg={6}>
-                          <TextInput
-                            name="opdApikey"
-                            type="text"
-                            placeholder="Open Dental Api key "
-                            display="Open Dental Api key "
-                            onChange={handleChange}
-                            onBlur={handleBlur}
-                            value={values.opdApikey}
-                            error={errors.opdApikey}
-                            touched={touched.opdApikey}
-                            required
-                          />
-                        </Col>
-                        <Col lg={6}>
-                          <TextInput
-                            name="goHighLevelAPIToken"
-                            type="text"
-                            placeholder="Go High Level API Token"
-                            display="Go High Level API Token"
-                            onChange={handleChange}
-                            onBlur={handleBlur}
-                            value={values.goHighLevelAPIToken}
-                            error={errors.goHighLevelAPIToken}
-                            touched={touched.goHighLevelAPIToken}
-                          />
-                        </Col>
-                        <Col lg={6}>
-                          <TextInput
-                            name="newPatientTag"
-                            type="text"
-                            placeholder="Tag to be used for Go High Level API Token"
-                            display="New Patient Tag"
-                            onChange={handleChange}
-                            onBlur={handleBlur}
-                            value={values.newPatientTag}
-                            error={errors.newPatientTag}
-                            touched={touched.newPatientTag}
-                          />
-                        </Col>
-                        <Col lg={6}>
-                          <TextInput
-                            name="npi"
-                            type="text"
-                            placeholder="Provider NPI"
-                            display="Provider NPI"
-                            onChange={handleChange}
-                            onBlur={handleBlur}
-                            value={values.npi}
-                            error={errors.npi}
-                            touched={touched.npi}
-                          />
-                        </Col>
-                        <Col lg={6}>
-                          <TextInput
-                            name="taxId"
-                            type="text"
-                            placeholder="Provider TAXID"
-                            display="Provider TAXID"
-                            onChange={handleChange}
-                            onBlur={handleBlur}
-                            value={values.taxId}
-                            error={errors.taxId}
-                            touched={touched.taxId}
-                          />
-                        </Col>
-                      </Row>
-                      <Row>
-                        <Col lg={4} md={4}>
-                          <Button
-                            className="ne_btn ne_btn_primary d-flex justify-content-center align-items-center mb-2"
-                            style={{
-                              textTransform: "capitalize",
-                              width: "80%",
-                            }}
-                            onClick={() =>
-                              handelSyncConfirmation("Provider/Operatory")
-                            }
+                      {/* API DETAILS */}
+                      <Tabs.TabPane tab="API Details" key="Tab 2">
+                        <Row className="apiDetails d-flex justify-content-between flex-wrap py-2">
+                          <Col lg={6}>
+                            <TextInput
+                              name="nexHealthlocationId"
+                              type="text"
+                              placeholder="NexHealth location Id"
+                              display="NexHealth location Id"
+                              onChange={handleChange}
+                              onBlur={handleBlur}
+                              value={values.nexHealthlocationId}
+                              error={errors.nexHealthlocationId}
+                              touched={touched.nexHealthlocationId}
+                            />
+                          </Col>
+                          <Col lg={6}>
+                            <TextInput
+                              name="opdApikey"
+                              type="text"
+                              placeholder="Open Dental Api key "
+                              display="Open Dental Api key "
+                              onChange={handleChange}
+                              onBlur={handleBlur}
+                              value={values.opdApikey}
+                              error={errors.opdApikey}
+                              touched={touched.opdApikey}
+                              required
+                            />
+                          </Col>
+                          <Col lg={6}>
+                            <TextInput
+                              name="goHighLevelAPIToken"
+                              type="text"
+                              placeholder="Go High Level API Token"
+                              display="Go High Level API Token"
+                              onChange={handleChange}
+                              onBlur={handleBlur}
+                              value={values.goHighLevelAPIToken}
+                              error={errors.goHighLevelAPIToken}
+                              touched={touched.goHighLevelAPIToken}
+                            />
+                          </Col>
+                          <Col lg={6}>
+                            <TextInput
+                              name="newPatientTag"
+                              type="text"
+                              placeholder="Tag to be used for Go High Level API Token"
+                              display="New Patient Tag"
+                              onChange={handleChange}
+                              onBlur={handleBlur}
+                              value={values.newPatientTag}
+                              error={errors.newPatientTag}
+                              touched={touched.newPatientTag}
+                            />
+                          </Col>
+                          <Col lg={6}>
+                            <TextInput
+                              name="npi"
+                              type="text"
+                              placeholder="Provider NPI"
+                              display="Provider NPI"
+                              onChange={handleChange}
+                              onBlur={handleBlur}
+                              value={values.npi}
+                              error={errors.npi}
+                              touched={touched.npi}
+                            />
+                          </Col>
+                          <Col lg={6}>
+                            <TextInput
+                              name="taxId"
+                              type="text"
+                              placeholder="Provider TAXID"
+                              display="Provider TAXID"
+                              onChange={handleChange}
+                              onBlur={handleBlur}
+                              value={values.taxId}
+                              error={errors.taxId}
+                              touched={touched.taxId}
+                            />
+                          </Col>
+                        </Row>
+                        <Row>
+                          <Col lg={4} md={4}>
+                            <Button
+                              className="ne_btn ne_btn_primary d-flex justify-content-center align-items-center mb-2"
+                              style={{
+                                textTransform: "capitalize",
+                                width: "80%",
+                              }}
+                              onClick={() =>
+                                handelSyncConfirmation("Provider/Operatory")
+                              }
+                            >
+                              Sync Provider/Operatory
+                            </Button>
+                          </Col>
+                          <Col
+                            lg={4}
+                            md={4}
+                            className="d-flex justify-content-end"
                           >
-                            Sync Provider/Operatory
-                          </Button>
-                        </Col>
-                        <Col
-                          lg={4}
-                          md={4}
-                          className="d-flex justify-content-end"
-                        >
-                          <Button
-                            className="ne_btn ne_btn_primary d-flex justify-content-center align-items-center mb-2"
-                            style={{
-                              textTransform: "capitalize",
-                              width: "80%",
-                            }}
-                            onClick={() => handelSyncConfirmation("Schedule")}
+                            <Button
+                              className="ne_btn ne_btn_primary d-flex justify-content-center align-items-center mb-2"
+                              style={{
+                                textTransform: "capitalize",
+                                width: "80%",
+                              }}
+                              onClick={() => handelSyncConfirmation("Schedule")}
+                            >
+                              Sync Schedule
+                            </Button>
+                          </Col>
+                          <Col
+                            lg={4}
+                            md={4}
+                            className="d-flex justify-content-end"
                           >
-                            Sync Schedule
-                          </Button>
-                        </Col>
-                        <Col
-                          lg={4}
-                          md={4}
-                          className="d-flex justify-content-end"
-                        >
-                          <Button
-                            className="ne_btn ne_btn_primary d-flex justify-content-center align-items-center mb-2"
-                            style={{
-                              textTransform: "capitalize",
-                              width: "80%",
-                            }}
-                            onClick={() =>
-                              handelSyncConfirmation("DocCategory")
-                            }
-                          >
-                            Sync Doc Category
-                          </Button>
-                        </Col>
-                      </Row>
-                    </Tabs.TabPane>
+                            <Button
+                              className="ne_btn ne_btn_primary d-flex justify-content-center align-items-center mb-2"
+                              style={{
+                                textTransform: "capitalize",
+                                width: "80%",
+                              }}
+                              onClick={() =>
+                                handelSyncConfirmation("DocCategory")
+                              }
+                            >
+                              Sync Doc Category
+                            </Button>
+                          </Col>
+                        </Row>
+                      </Tabs.TabPane>
 
-                    {/* FORMS */}
-                    <Tabs.TabPane tab="Forms" key="Tab 3" className="pb-4">
-                      <ClinicFormsClinics
-                        showEdit={showEdit}
-                        clinicId={modifyId}
-                      />
-                    </Tabs.TabPane>
-                    {/* FORMS */}
-                    {/* FORMS */}
-                    <Tabs.TabPane tab="Documents" key="Tab 4" className="pb-2">
-                      <Documents
-                        clinic={{
-                          clinicId: modifyId.id,
-                          clinicName: modifyId.clinicName,
-                        }}
-                      />
-                    </Tabs.TabPane>
-                    <Tabs.TabPane
-                      tab="Tag Details"
-                      key="Tab 5"
-                      className="pb-2"
-                    >
-                      <Tags
-                        clinicId={modifyId?.id}
-                        // newTagOpen={tagOpen}
-                        // setNewTagOpen={setNewTagtOpen}
-                      />
-                    </Tabs.TabPane>
-                    {/* FORMS */}
-                  </Tabs>
+                      {/* FORMS */}
+                      <Tabs.TabPane tab="Forms" key="Tab 3" className="pb-4">
+                        <ClinicFormsClinics
+                          showEdit={showEdit}
+                          clinicId={modifyId}
+                        />
+                      </Tabs.TabPane>
+                      {/* FORMS */}
+                      {/* FORMS */}
+                      <Tabs.TabPane
+                        tab="Documents"
+                        key="Tab 4"
+                        className="pb-2"
+                      >
+                        <Documents
+                          clinic={{
+                            clinicId: modifyId.id,
+                            clinicName: modifyId.clinicName,
+                          }}
+                        />
+                      </Tabs.TabPane>
+                      <Tabs.TabPane
+                        tab="Tag Details"
+                        key="Tab 5"
+                        className="pb-2"
+                      >
+                        <Tags
+                          clinicId={modifyId?.id}
+                          // newTagOpen={tagOpen}
+                          // setNewTagOpen={setNewTagtOpen}
+                        />
+                      </Tabs.TabPane>
+                      {/* FORMS */}
+                    </Tabs>
+                  </div>
                 </Row>
                 {activeTab !== "Tab 5" && (
                   <Row className="justify-content-center my-4">

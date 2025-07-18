@@ -56,7 +56,9 @@ const ClinicFormsClinics = ({ showEdit, clinicId }) => {
       width: 200,
       minWidth: 200,
       cellRenderer: function (params) {
-        return <p className="ag_grid_caps ">{params.value}</p>;
+        return (
+          <p className="ag_grid_caps ag_provider_name_cell">{params.value}</p>
+        );
       },
     },
     {
@@ -65,7 +67,7 @@ const ClinicFormsClinics = ({ showEdit, clinicId }) => {
       width: 500,
       minWidth: 500,
       cellRenderer: function (params) {
-        return <p className=" ">{params.value}</p>;
+        return <p className=" ag_provider_name_cell">{params.value}</p>;
       },
     },
     {
@@ -74,7 +76,7 @@ const ClinicFormsClinics = ({ showEdit, clinicId }) => {
       width: 200,
       minWidth: 200,
       cellRenderer: function (params) {
-        return <p className="">{params.value}</p>;
+        return <p className="ag_provider_name_cell">{params.value}</p>;
       },
     },
     {

@@ -32,14 +32,18 @@ const Tags = ({ clinicId }) => {
       field: "tagName",
       width: 250,
       minWidth: 250,
-      cellRenderer: (params) => <p className="mb-0">{params.value}</p>,
+      cellRenderer: (params) => (
+        <p className="mb-0 ag_provider_name_cell">{params.value}</p>
+      ),
     },
     {
       headerName: "Created By",
       field: "createdBy",
       width: 150,
       minWidth: 150,
-      cellRenderer: (params) => <p className="mb-0">{params?.value}</p>,
+      cellRenderer: (params) => (
+        <p className="mb-0 ag_provider_name_cell">{params?.value}</p>
+      ),
     },
     {
       headerName: "Created On",
@@ -47,7 +51,7 @@ const Tags = ({ clinicId }) => {
       width: 150,
       minWidth: 150,
       cellRenderer: (params) => (
-        <p className="mb-0">
+        <p className="mb-0 ag_provider_name_cell">
           {moment(params?.value).format("MM-DD-YYYY h:mm A")}
         </p>
       ),

@@ -1,15 +1,15 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { fetchDocuments } from '../../../../redux/clinicsSlice/DocumentSlice';
-import { Tooltip } from 'antd';
-import Grid from '../../../../components/common/ModalGrid';
-import { FaFileDownload } from 'react-icons/fa';
-import { Button, Col, Row } from 'react-bootstrap';
-import { AiOutlineDelete } from 'react-icons/ai';
-import AddDocuments from './AddDocuments';
-import { BiEditAlt } from 'react-icons/bi';
-import EditDocument from './EditDocuments';
-import DeleteDocument from './DeleteDocuments';
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchDocuments } from "../../../../redux/clinicsSlice/DocumentSlice";
+import { Tooltip } from "antd";
+import Grid from "../../../../components/common/ModalGrid";
+import { FaFileDownload } from "react-icons/fa";
+import { Button, Col, Row } from "react-bootstrap";
+import { AiOutlineDelete } from "react-icons/ai";
+import AddDocuments from "./AddDocuments";
+import { BiEditAlt } from "react-icons/bi";
+import EditDocument from "./EditDocuments";
+import DeleteDocument from "./DeleteDocuments";
 
 const Documents = ({ clinic }) => {
   const gridRef = useRef();
@@ -43,53 +43,57 @@ const Documents = ({ clinic }) => {
 
   const [columnDefs] = useState([
     {
-      headerName: 'Document',
-      field: 'formName',
+      headerName: "Document",
+      field: "formName",
       width: 450,
       minWidth: 450,
       cellRenderer: function (params) {
-        return <p className='ag_grid_caps mb-0'>{params.value}</p>;
+        return (
+          <p className="ag_grid_caps mb-0 ag_provider_name_cell">
+            {params.value}
+          </p>
+        );
       },
     },
     {
-      headerName: 'Doc Category',
-      field: 'docName',
+      headerName: "Doc Category",
+      field: "docName",
       width: 450,
       minWidth: 450,
       cellRenderer: function (params) {
-        return <p className='mb-0'>{params.value}</p>;
+        return <p className="mb-0 ag_provider_name_cell">{params.value}</p>;
       },
     },
     {
-      headerName: 'Actions',
+      headerName: "Actions",
       width: 200,
       minWidth: 200,
       filter: false,
       cellRenderer: function (params) {
         return (
-          <div className='d-flex align-items-center p-1 actions_ag_grid'>
-            <Tooltip placement='top' title='Edit'>
+          <div className="d-flex align-items-center p-1 actions_ag_grid">
+            <Tooltip placement="top" title="Edit">
               <BiEditAlt
-                className='edit_btn mx-2'
+                className="edit_btn mx-2"
                 onClick={() => handleUpdateClick(params.data)}
                 style={{
-                  fontSize: '1.6rem',
-                  cursor: 'pointer',
+                  fontSize: "1.6rem",
+                  cursor: "pointer",
                 }}
               />
             </Tooltip>
             <Tooltip>
               <AiOutlineDelete
-                className='mx-2'
+                className="mx-2"
                 onClick={() => {
                   setSelectedData(params.data);
                   setOpenDelete(true);
                 }}
                 // id={`${accessDelete === true ? "showTabs" : "dnone"}`}
                 style={{
-                  fontSize: '1.4rem',
-                  color: '#EF4444',
-                  cursor: 'pointer',
+                  fontSize: "1.4rem",
+                  color: "#EF4444",
+                  cursor: "pointer",
                 }}
               />
             </Tooltip>
@@ -123,23 +127,23 @@ const Documents = ({ clinic }) => {
   return (
     <div>
       <div
-        className='my-3'
-        style={{ display: 'flex', justifyContent: 'space-between' }}
+        className="my-3"
+        style={{ display: "flex", justifyContent: "space-between" }}
       >
         <Button
-          className='ne_btn ne_btn_primary'
+          className="ne_btn ne_btn_primary"
           onClick={() => setNewDocumentOpen(true)}
         >
           Add Document
         </Button>
-        <div className=''>
+        <div className="">
           {rowData && rowData.length > 0 && (
             <Button
               onClick={onBtnExport}
-              className='d-flex exportBtn align-items-center'
+              className="d-flex exportBtn align-items-center"
             >
               Export
-              <FaFileDownload className='mx-1' />
+              <FaFileDownload className="mx-1" />
             </Button>
           )}
         </div>
