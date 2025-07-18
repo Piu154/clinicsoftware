@@ -63,6 +63,11 @@
   flex-grow: 1;
   min-width: 200px;
 }
+@media(max-width:768px){
+  .filter_popover_tag{
+    width:183px !important
+  }
+}
 
 @media (max-width: 1101px) {
   .second-col {
