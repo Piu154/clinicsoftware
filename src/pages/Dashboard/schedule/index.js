@@ -1078,6 +1078,7 @@ const Schedule = () => {
               style={{
                 width: "160px",
               }}
+              getPopupContainer={() => document.body}
             >
               <span className="hoverable-span">
                 {isDayClosed ? "Open Day" : "Close Day"}
@@ -1210,6 +1211,8 @@ const Schedule = () => {
                 borderRadiusXS={6}
                 open={open}
                 onOpenChange={handlePopoverVisibility}
+                getPopupContainer={() => document.body}
+                className="filter_popover"
                 content={
                   <FilterModal
                     open={open}
@@ -1252,41 +1255,39 @@ const Schedule = () => {
             />
           </div>
         ) : (
-          <div
-            className="ag-theme-alpine mt-1"
-            style={{ height: "100vh", width: "100%" }}
-          >
-            {checkInput() && checkInput().length > 0 ? (
-              <Calendar
-                min={new Date(2023, 0, 1, 6, 0, 0)}
-                max={new Date(2023, 0, 1, 20, 0, 0)}
-                defaultDate={currentDate}
-                dayLayoutAlgorithm="no-overlap"
-                timeslots={1}
-                step={30}
-                onNavigate={(date, view) => {
-                  onDateChange(date, view);
-                }}
-                events={events || []}
-                localizer={localizer}
-                resourceIdAccessor="resourceId"
-                resources={resourceMap || []}
-                // Correctly maps to resourceId in resourceMap
-                resourceTitleAccessor="resourceTitle"
-                defaultView={view}
-                views={["month", "day"]}
-                onView={(e) => setView(e)}
-                selectable={true}
-                onSelectSlot={handleSlotClick}
-                eventPropGetter={(event) => eventStyleGetter(event, view)}
-                BackgroundWrapper="white"
-                style={{ height: "100vh" }}
-                dayPropGetter={calendarStyle}
-                components={{
-                  event: Event,
-                }}
-              />
-            ) : null}
+          <div className="ag-theme-alpine mt-1">
+            <div className="calendar-scroll-wrapper">
+              {checkInput() && checkInput().length > 0 ? (
+                <Calendar
+                  min={new Date(2023, 0, 1, 6, 0, 0)}
+                  max={new Date(2023, 0, 1, 20, 0, 0)}
+                  defaultDate={currentDate}
+                  dayLayoutAlgorithm="no-overlap"
+                  timeslots={1}
+                  step={30}
+                  onNavigate={(date, view) => {
+                    onDateChange(date, view);
+                  }}
+                  events={events || []}
+                  localizer={localizer}
+                  resourceIdAccessor="resourceId"
+                  resources={resourceMap || []}
+                  resourceTitleAccessor="resourceTitle"
+                  defaultView={view}
+                  views={["month", "day"]}
+                  onView={(e) => setView(e)}
+                  selectable={true}
+                  onSelectSlot={handleSlotClick}
+                  eventPropGetter={(event) => eventStyleGetter(event, view)}
+                  BackgroundWrapper="white"
+                  style={{ height: "100vh" }}
+                  dayPropGetter={calendarStyle}
+                  components={{
+                    event: Event,
+                  }}
+                />
+              ) : null}
+            </div>
           </div>
         )}
       </div>

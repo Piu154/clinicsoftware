@@ -145,220 +145,86 @@ const InsuranceCompany = ({ params }) => {
     <>
       <Tooltip placement="right" title="Insurance Company">
         <Dropdown
-          placement="topRight"
+          placement="topLeft"
           arrow
           trigger={["click"]}
-          overlay={() => (
-            <Menu
-              className="horizontal-menu"
-              items={[
+          overlay={
+            <div className="insurance-dropdown-container">
+              {[
                 {
-                  label: (
-                    <Tooltip placement="top" title="United Credit">
-                      <Button
-                        onClick={() => redirectUnitedCredit()}
-                        className=" shadow rounded "
-                        style={{
-                          backgroundColor: "white",
-                          borderColor: "white",
-                        }}
-                      >
-                        <img
-                          // src="/assets/img/unitedcreditlogo1.png"
-                          src={require("../../../assets/img/unitedcreditlogo1.png")}
-                          alt="a"
-                          style={{ width: "3rem" }}
-                        />
-                      </Button>
-                    </Tooltip>
-                  ),
-                  key: "0",
+                  src: require("../../../assets/img/unitedcreditlogo1.png"),
+                  title: "United Credit",
+                  action: redirectUnitedCredit,
+                  width: "3rem",
                 },
                 {
-                  label: (
-                    <Tooltip placement="top" title="Flexxbuy">
-                      <Button
-                        onClick={() => redirectiFlexbuy()}
-                        className=" shadow rounded "
-                        style={{
-                          backgroundColor: "white",
-                          borderColor: "white",
-                        }}
-                      >
-                        <img
-                          //   src="/assets/img/flexbuy.png"
-                          src={require("../../../assets/img/Flexbuy.png")}
-                          alt="a"
-                          style={{ width: "4rem" }}
-                        />
-                      </Button>
-                    </Tooltip>
-                  ),
-                  key: "1",
+                  src: require("../../../assets/img/Flexbuy.png"),
+                  title: "Flexxbuy",
+                  action: redirectiFlexbuy,
+                  width: "4rem",
                 },
                 {
-                  label: (
-                    <Tooltip placement="top" title="I Softpull">
-                      <Button
-                        onClick={() => redirectiSoftPull()}
-                        className=" shadow rounded "
-                        style={{
-                          backgroundColor: "white",
-                          borderColor: "white",
-                        }}
-                      >
-                        <img
-                          //   src="/assets/img/iSoftpull.png"
-                          src={require("../../../assets/img/iSoftpull.png")}
-                          alt="a"
-                          style={{ width: "3rem" }}
-                        />
-                      </Button>
-                    </Tooltip>
-                  ),
-                  key: "3",
+                  src: require("../../../assets/img/iSoftpull.png"),
+                  title: "I Softpull",
+                  action: redirectiSoftPull,
+                  width: "3rem",
                 },
                 {
-                  label: (
-                    <Tooltip placement="top" title="Dental Financing">
-                      <Button
-                        onClick={() => redirectDentalFinancing()}
-                        className=" shadow rounded "
-                        style={{
-                          backgroundColor: "white",
-                          borderColor: "white",
-                        }}
-                      >
-                        <img
-                          //   src="/assets/img/DentalFinancing.png"
-                          src={require("../../../assets/img/DentalFinancing.png")}
-                          alt="a"
-                          style={{ width: "3rem" }}
-                        />
-                      </Button>
-                    </Tooltip>
-                  ),
-                  key: "4",
+                  src: require("../../../assets/img/DentalFinancing.png"),
+                  title: "Dental Financing",
+                  action: redirectDentalFinancing,
+                  width: "3rem",
                 },
                 {
-                  label: (
-                    <Tooltip placement="top" title="Lending Club">
-                      <Button
-                        onClick={() => redirectLendingClub()}
-                        className=" shadow rounded "
-                        style={{
-                          backgroundColor: "white",
-                          borderColor: "white",
-                        }}
-                      >
-                        <img
-                          //   src="/assets/img/LendingClub.png"
-                          src={require("../../../assets/img/LendingClub.png")}
-                          alt="a"
-                          style={{ width: "4rem" }}
-                        />
-                      </Button>
-                    </Tooltip>
-                  ),
-                  key: "5",
+                  src: require("../../../assets/img/LendingClub.png"),
+                  title: "Lending Club",
+                  action: redirectLendingClub,
+                  width: "4rem",
                 },
                 {
-                  label: (
-                    <Tooltip placement="top" title="Sunbit">
-                      <Button
-                        onClick={() => redirectSunbit()}
-                        className=" shadow rounded "
-                        style={{
-                          backgroundColor: "white",
-                          borderColor: "white",
-                        }}
-                      >
-                        <img
-                          //   src="/assets/img/Sunbit.png"
-                          src={require("../../../assets/img/Sunbit.png")}
-                          alt="a"
-                          style={{ width: "3.5rem" }}
-                        />
-                      </Button>
-                    </Tooltip>
-                  ),
-                  key: "6",
+                  src: require("../../../assets/img/Sunbit.png"),
+                  title: "Sunbit",
+                  action: redirectSunbit,
+                  width: "3.5rem",
                 },
                 {
-                  label: (
-                    <Tooltip placement="top" title="Proceed Finance">
-                      <Button
-                        onClick={() => redirectProceedFinance()}
-                        className=" shadow rounded "
-                        style={{
-                          backgroundColor: "white",
-                          borderColor: "white",
-                        }}
-                      >
-                        <img
-                          src="https://encrypted-tbn1.gstatic.com/favicon-tbn?q=tbn%3AANd9GcTlQI3zkuybIqUiRYEu6TcpkRJP7ImCJswapx-o_Kgbcdju6kqVwV3DUWkCqtHDjp3ayRlqZzHMdEeIHPIi2v22iFHsJggzYG-xBw4AUcQt8vQ"
-                          alt="a"
-                          style={{ width: "2rem" }}
-                        />
-                      </Button>
-                    </Tooltip>
-                  ),
-                  key: "7",
+                  src: "https://encrypted-tbn1.gstatic.com/favicon-tbn?q=tbn%3AANd9GcTlQI3zkuybIqUiRYEu6TcpkRJP7ImCJswapx-o_Kgbcdju6kqVwV3DUWkCqtHDjp3ayRlqZzHMdEeIHPIi2v22iFHsJggzYG-xBw4AUcQt8vQ",
+                  title: "Proceed Finance",
+                  action: redirectProceedFinance,
+                  width: "2rem",
                 },
                 {
-                  label: (
-                    <Tooltip placement="top" title="Cherry">
-                      <Button
-                        onClick={() => redirectCherry()}
-                        className=" shadow rounded "
-                        style={{
-                          backgroundColor: "white",
-                          borderColor: "white",
-                        }}
-                      >
-                        <img
-                          //   src="/assets/img/Cherry.png"
-                          src={require("../../../assets/img/Cherry.png")}
-                          alt="a"
-                          style={{ width: "4rem" }}
-                        />
-                      </Button>
-                    </Tooltip>
-                  ),
-                  key: "8",
+                  src: require("../../../assets/img/Cherry.png"),
+                  title: "Cherry",
+                  action: redirectCherry,
+                  width: "4rem",
                 },
                 {
-                  label: (
-                    <Tooltip placement="top" title="Care Credit">
-                      <Button
-                        onClick={() => redirectCareCredit()}
-                        className="shadow rounded "
-                        style={{
-                          backgroundColor: "white",
-                          borderColor: "white",
-                        }}
-                      >
-                        <img
-                          //   src="/assets/img/CareCredit.png"
-                          src={require("../../../assets/img/CareCredit.png")}
-                          alt="a"
-                          style={{ width: "3rem" }}
-                        />
-                      </Button>
-                    </Tooltip>
-                  ),
-                  key: "9",
+                  src: require("../../../assets/img/CareCredit.png"),
+                  title: "Care Credit",
+                  action: redirectCareCredit,
+                  width: "3rem",
                 },
-              ]}
-            />
-          )}
+              ].map((item, idx) => (
+                <Tooltip key={idx} placement="top" title={item.title}>
+                  <Button
+                    onClick={item.action}
+                    className="shadow rounded insurance-logo-btn"
+                  >
+                    <img
+                      src={item.src}
+                      alt={item.title}
+                      style={{ width: item.width }}
+                    />
+                  </Button>
+                </Tooltip>
+              ))}
+            </div>
+          }
         >
           <FaMoneyCheck
             className="mx-2 edit_btn"
-            style={{
-              fontSize: "1.5rem",
-              cursor: "pointer",
-            }}
+            style={{ fontSize: "1.5rem", cursor: "pointer" }}
           />
         </Dropdown>
       </Tooltip>

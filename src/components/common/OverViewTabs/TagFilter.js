@@ -48,7 +48,7 @@ const TagFilter = ({
   };
 
   return (
-    <Form form={form}>
+    <Form form={form} className="filter_popover_tag_form">
       <Form.Item name="tags">
         <Select
           mode="tags"

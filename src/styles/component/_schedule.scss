@@ -187,9 +187,20 @@
 }
 
 
+
 .custom-modal-width {
-  max-width: 430px; // Fixed width
+  z-index: 1050 !important;
+   max-width: 430px; // Fixed width
   width: 90%;
+}
+
+.ant-popover {
+  z-index: 1050 !important;
+}
+
+.Schedular_dropdown {
+  z-index: 1060; // even higher
+  position: relative;
 }
 
 .modal-body-scroll {

@@ -18,6 +18,15 @@
 .modal-content .dropdown {
   margin-right: 10px;
 }
+.custom-modal-width {
+  .modal-content {
+    // Only apply on mobile
+    @media (max-width: 575.98px) {
+      margin-top: 124px !important;
+    }
+  }
+}
+
 // #highcharts-nshekdm-0 .highcharts-root {
 //   margin-top: 22px;
 // }
@@ -41,10 +50,19 @@
 //   top: 0 !important;
 //   // left: 0 !important;
 // }
-// .ant-popover-placement-bottomRight {
-//   top: 0 !important;
-//   // left: 0 !important;
-// }
+.ant-popover-placement-bottomRight {
+  top:73px !important;
+  // left: 0 !important;
+}
+@media (max-width: 575.98px) {
+  .filter_popover {
+    .ant-popover-placement-bottomRight {
+      left:73px !important; 
+      top: 73px !important;
+      
+    }
+  }
+}
 
 .multiselect {
   width: 30%;
@@ -526,7 +544,13 @@
     color: white;
     cursor: pointer;
   }
+   @media (max-width: 575.98px) {
+    .log_filters_btn {
+      padding: 8px 24px !important;
+    }
+  }
 }
+
 .form-label {
   font-weight: bold;
   color: #555;
@@ -1260,43 +1284,43 @@ tbody tr {
     display: none; /* Optional: hide the date on mobile */
   }
 }
-@media (max-width: 768px) {
-  .date_scroll_container {
-    flex-wrap: nowrap;
-    overflow: hidden;
-    width:144px !important;
-      margin-right:171px !important;
-  }
-  .hoverable-span{
-width:6rem !important;
-margin-right: -13px !important;
-  }
+// @media (max-width: 768px) {
+//   .date_scroll_container {
+//     flex-wrap: nowrap;
+//     overflow: hidden;
+//     width:144px !important;
+//       margin-right:171px !important;
+//   }
+//   .hoverable-span{
+// width:6rem !important;
+// margin-right: -13px !important;
+//   }
 
-  .date_scroll_btn {
-    max-width: 180px;  /* Or adjust to what fits */
-    padding: 0.25rem 0.5rem;
-    font-size: 0.75rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
+//   .date_scroll_btn {
+//     max-width: 180px;  /* Or adjust to what fits */
+//     padding: 0.25rem 0.5rem;
+//     font-size: 0.75rem;
+//     white-space: nowrap;
+//     overflow: hidden;
+//     text-overflow: ellipsis;
+//   }
 
-  .date_scroll_btn_visible,
-  .date_scroll_btn_invisible {
-    font-size: 0.75rem;
-    text-align: center;
-    flex-shrink: 1;
-  }
+//   .date_scroll_btn_visible,
+//   .date_scroll_btn_invisible {
+//     font-size: 0.75rem;
+//     text-align: center;
+//     flex-shrink: 1;
+//   }
 
-  .date_scroll_btn .date_scroll_btn_visible {
-    display: inline-flex;
-  }
+//   .date_scroll_btn .date_scroll_btn_visible {
+//     display: inline-flex;
+//   }
 
-  .ne_arrow,
-  .arr_right {
-    font-size: 0.9rem;
-  }
-}
+//   .ne_arrow,
+//   .arr_right {
+//     font-size: 0.9rem;
+//   }
+// }
 .compact-table td,
 .compact-table th {
   padding: 6px 8px !important; // smaller padding

@@ -388,3 +388,46 @@
     margin-bottom: 8px;
   }
 }
+.filter_popover_tag_form{
+  @media (max-width: 575.98px) {
+    margin-Left: 5px !important;
+  }
+}
+.row_left{
+   @media (max-width: 575.98px) {
+    margin-Left: 5px !important;
+  }
+}
+.insurance-dropdown-container {
+  display: flex;
+  white-space: nowrap;
+  overflow-x: auto;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  background: #fff;
+  border-radius: 12px;
+  max-width: 90vw;
+
+  .insurance-logo-btn {
+    background-color: white;
+    border-color: white;
+    padding: 0.4rem;
+    flex-shrink: 0;
+  }
+
+  // Mobile View: Convert to grid
+  @media (max-width: 767px) {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+    white-space: normal;
+    overflow-x: hidden;
+    overflow-y: auto;
+    max-height: 300px;
+    gap: 0.5rem;
+    justify-items: center;
+
+    .insurance-logo-btn {
+      width: 100%;
+    }
+  }
+}

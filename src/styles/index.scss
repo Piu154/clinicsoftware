@@ -180,58 +180,63 @@ input {
   justify-content: center;
   align-items: center;
 }
-// .sidebar {
-//   overflow: hidden;
-//   transition: 0.4s all ease-in-out;
-//   &_items {
-//     padding: 1rem;
-//     margin: 0;
-//     li {
-//       padding: 0;
-//       border: 1px solid gray;
-//       a {
-//         width: 100%;
-//         display: flex;
-//       }
-//     }
-//   }
-// }
-// .nav_bar {
-//   cursor: pointer;
-//   font-size: 1.8rem;
-// }
-// .sidebar_width {
-//   position: absolute;
-//   transition: 0.4s all ease-in-out;
-//   left: -100%;
-//   width: 0;
-// }
+@media (max-width: 575.98px) {
+  .scheduler_date {
+    position: fixed;
+    top: 75px; 
+    left: 28%;
+    transform: translateX(-50%);
+    width: 100%;
+    justify-content: center;
+    z-index: 1050; 
+    
+    padding: 0.5rem 0;
+  }
 
-// @media only screen and (max-width: 600px) {
-//   .sidebar_mobile_view {
-//     position: absolute;
-//     transition: 0.4s all ease-in-out;
-//     left: 0%;
-//     height: 100%;
-//     width: 200px !important;
+  .scheduler_date .ant-picker-dropdown,
+  .scheduler_date .ant-popover {
+    z-index: 1070 !important;
+  }
+}
+@media (max-width: 768px) {
+  .calendar-scroll-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
 
-//     z-index: 10;
-//     background: #ffff;
-//   }
-//   .sidebar_mobile_view_res {
-//     position: absolute;
-//     transition: 0.4s all ease-in-out;
-//     left: -100%;
-//     width: 0;
-//   }
-// }
+  .calendar-scroll-wrapper .rbc-calendar {
+    min-width: 1100px; // Or however wide your full calendar is
+  }
 
-// .sidebar_normal {
-//   width: 15%;
-// }
-// .right_side {
-//   width: 85%;
-// }
-// .right_side_toggle {
-//   width: 100%;
-// }
+  .rbc-event {
+    font-size: 0.65rem;
+    padding: 2px;
+  }
+
+  .rbc-time-content {
+    min-width: 900px; // Applies to "day" view
+  }
+}
+@media (max-width: 768px) {
+  .react-calendar {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto;
+    padding: 0.5rem;
+    font-size: 0.75rem; /* smaller inner text */
+  }
+
+  .react-calendar__tile {
+    padding: 6px 2px; /* smaller day cells */
+    font-size: 0.7rem;
+  }
+
+  .react-calendar__navigation button {
+    font-size: 0.75rem;
+    padding: 0.3rem;
+  }
+
+  .react-calendar__month-view__weekdays {
+    font-size: 0.65rem;
+  }
+}

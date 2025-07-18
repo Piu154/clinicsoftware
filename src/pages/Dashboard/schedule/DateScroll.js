@@ -5,24 +5,24 @@ import {
   getDaysInMonth,
   startOfMonth,
   subMonths,
-} from 'date-fns';
-import React, { useEffect, useState } from 'react';
-import { Col, Row } from 'react-bootstrap';
+} from "date-fns";
+import React, { useEffect, useState } from "react";
+import { Col, Row } from "react-bootstrap";
 import {
   MdOutlineArrowBackIosNew,
   MdOutlineArrowForwardIos,
-} from 'react-icons/md';
+} from "react-icons/md";
 
-import Calendar from 'react-calendar';
-import 'react-calendar/dist/Calendar.css';
-import { useLocation } from 'react-router';
-import moment from 'moment';
-import { use } from 'react';
+import Calendar from "react-calendar";
+import "react-calendar/dist/Calendar.css";
+import { useLocation } from "react-router";
+import moment from "moment";
+import { use } from "react";
 
 export function getDayName(dateStr, locale) {
   var date = new Date(dateStr);
   // console.log('date', date);
-  return date.toLocaleDateString(locale, { weekday: 'short' });
+  return date.toLocaleDateString(locale, { weekday: "short" });
 }
 
 export const getSlashDate = (d) => {
@@ -32,8 +32,8 @@ export const getSlashDate = (d) => {
   }
 
   const allDaysInMonth = getDaysInMonth(d);
-  const activeDate = format(d, 'yyyy MMM');
-  const dateArr = activeDate.split(' ');
+  const activeDate = format(d, "yyyy MMM");
+  const dateArr = activeDate.split(" ");
   const activeYear = dateArr[0];
   const activeMonth = dateArr[1]?.toLowerCase();
 
@@ -89,7 +89,7 @@ const DateScroll = (props) => {
   const [activeMonthCount, setActiveMonthCount] = useState(
     getDaysInMonth(new Date())
   );
-  const [selectedDateChange, setSelectedDateChange] = useState('');
+  const [selectedDateChange, setSelectedDateChange] = useState("");
   const [showCalander, setShowCalander] = useState(false);
   useEffect(() => {
     setDate();
@@ -114,7 +114,7 @@ const DateScroll = (props) => {
     // console.log('newDate', newDate);
     setSelectedDateChange(newDate);
     const date = newDate || new Date();
-    const formattedDate = moment(date).format('ddd MMM DD YYYY');
+    const formattedDate = moment(date).format("ddd MMM DD YYYY");
     props.selectedDate(date);
 
     if (props.fetchData) {
@@ -146,7 +146,7 @@ const DateScroll = (props) => {
 
   return (
     <div
-      className='date_scroll_container d-flex align-items-center pb-2'
+      className="date_scroll_container d-flex align-items-center pb-2"
       onMouseLeave={() => {
         setDateTable(false);
         setShowCalander(false);
@@ -158,27 +158,27 @@ const DateScroll = (props) => {
     >
       <div onClick={getPreviousDate}>
         <MdOutlineArrowBackIosNew
-          className='ne_arrow'
+          className="ne_arrow"
           onClick={getPreviousDate}
         />
       </div>
       <button
         onClick={() => setDate(new Date())}
-        className='date_scroll_btn mx-3'
+        className="date_scroll_btn mx-3"
       >
-        <span className='date_scroll_btn_visible d-flex justify-content-center align-items-center'>
+        <span className="date_scroll_btn_visible d-flex justify-content-center align-items-center">
           {`${selectedDate?.substring(0, 3)} ${selectedDate?.substring(3, 15)}`}
         </span>
-        <span className='date_scroll_btn_invisible d-flex justify-content-center align-items-center'>
+        <span className="date_scroll_btn_invisible d-flex justify-content-center align-items-center">
           Go to Today
         </span>
       </button>
 
       <div onClick={() => getNextDate()}>
-        <MdOutlineArrowForwardIos className='arr_right ' />
+        <MdOutlineArrowForwardIos className="arr_right " />
       </div>
       {dateTable ? (
-        <div className='date_scroll_calendar'>
+        <div className="date_scroll_calendar">
           {showCalander ? (
             <Calendar
               onChange={(value, event) => {

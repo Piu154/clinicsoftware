@@ -232,7 +232,7 @@ const Communications = ({ patientOverViewData, clinicId, isopd }) => {
           </Row>
         </Col>
         <Col lg={6} md={12} sm={12} className="mb-0 p-0 second-col">
-          <Row className="d-flex flex-column flex-md-row justify-content-between align-items-center">
+          <Row className="d-flex flex-column flex-md-row justify-content-between align-items-center ">
             <Col
               sm={12}
               md={6}
@@ -320,7 +320,7 @@ const Communications = ({ patientOverViewData, clinicId, isopd }) => {
             <>
               {isSMSEmailProcSelected && (
                 <Row
-                  className="p-2 mb-2"
+                  className="p-2 mb-2 row_left"
                   style={{ borderRadius: "6px", backgroundColor: "aliceblue" }}
                 >
                   <Col
@@ -410,7 +410,7 @@ const Communications = ({ patientOverViewData, clinicId, isopd }) => {
                   </h2>
                 ) : (
                   data?.procNote?.map((item, id) => (
-                    <Row className="mb-3" key={id}>
+                    <Row className="mb-3 " key={id}>
                       <Col
                         lg={1}
                         md={1}
@@ -445,7 +445,7 @@ const Communications = ({ patientOverViewData, clinicId, isopd }) => {
               {selectedFilters?.COMMLOG && (
                 <>
                   <Row
-                    className="p-2 mb-2"
+                    className="p-2 mb-2 "
                     style={{
                       borderRadius: "6px",
                       backgroundColor: "aliceblue",
