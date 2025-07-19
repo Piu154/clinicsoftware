@@ -217,7 +217,7 @@ const ProductionLeaderBoard = () => {
             {rowData && rowData.length > 0 && (
               <Button
                 onClick={onBtnExport}
-                className="d-flex exportBtn align-items-center"
+                className="d-flex exportBtn  exportBtnn align-items-center"
               >
                 Export <FaFileDownload className="mx-1" />
               </Button>

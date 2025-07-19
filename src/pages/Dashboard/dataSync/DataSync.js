@@ -32,11 +32,6 @@ import Grid from "../../../components/common/ModalGrid";
 // dayjs.extend(weekday);
 
 const DataSync = () => {
-  // dayjs.extend(utc);
-  // dayjs.extend(timezone);
-  // dayjs.extend(localeData);
-  // const timezoneStr = "America/Menominee";
-  // useOrientationLock("landscape");
   const [showPrompt, setShowPrompt] = useState(true);
   const [isMobileView, setIsMobileView] = useState(window.innerWidth <= 768);
   const [calendarOpen, setCalendarOpen] = useState(false);
@@ -335,106 +330,6 @@ const DataSync = () => {
   const changeGroupByName = (type) => {
     setGroupBy(type);
   };
-  // const rebderDataSyncTableHeader = () => {
-  //   return (
-  //     <thead>
-  //       <tr style={{ backgroundColor: "#d3d3d3" }}>
-  //         <th
-  //           className="clinic-name-header"
-  //           style={{
-  //             padding: window.innerWidth < 768 ? "5px" : "7px",
-
-  //             fontSize: window.innerWidth < 768 ? "10px" : "10px",
-  //             textAlign: "center",
-  //             fontWeight: "bold",
-  //             border: "1px solid #ccc",
-  //             position: "sticky",
-  //             left: "-4px",
-  //             zIndex: 3,
-  //             backgroundColor: " #66a6ff ",
-  //             width: "4px",
-  //           }}
-  //         >
-  //           ApiName
-  //         </th>
-  //         <th
-  //           style={{
-  //             backgroundColor: " #66a6ff ",
-  //             fontSize: "9px",
-  //             width: "4px",
-  //           }}
-  //         >
-  //           Description
-  //         </th>
-  //         <th
-  //           style={{
-  //             backgroundColor: " #66a6ff ",
-  //             fontSize: "9px",
-  //             width: "4px",
-  //           }}
-  //         >
-  //           DayStartHour
-  //         </th>
-  //         <th
-  //           style={{
-  //             backgroundColor: " #66a6ff ",
-  //             fontSize: "9px",
-  //             width: "4px",
-  //           }}
-  //         >
-  //           DayEndHour
-  //         </th>
-  //         <th
-  //           style={{
-  //             backgroundColor: " #66a6ff ",
-  //             fontSize: "9px",
-  //             width: "4px",
-  //           }}
-  //         >
-  //           DayInterval
-  //         </th>
-  //         <th
-  //           style={{
-  //             backgroundColor: " #66a6ff ",
-  //             fontSize: "10px",
-  //             width: "4px",
-  //           }}
-  //         >
-  //           NightStartHour
-  //         </th>
-  //         <th
-  //           style={{
-  //             backgroundColor: " #66a6ff ",
-  //             fontSize: "9px",
-  //             width: "4px",
-  //           }}
-  //         >
-  //           NightEndHour
-  //         </th>
-  //         <th
-  //           style={{
-  //             backgroundColor: " #66a6ff ",
-  //             fontSize: "9px",
-  //             width: "4px",
-  //           }}
-  //         >
-  //           NightInterval
-  //         </th>
-  //         <th
-  //           style={{
-  //             backgroundColor: " #66a6ff ",
-  //             fontSize: "9px",
-  //             width: "4px",
-  //           }}
-  //         >
-  //           Status
-  //         </th>
-  //       </tr>
-  //     </thead>
-  //   );
-  // };
-
-  // console.log("dataSyncTableRowData", dataSyncTableRowData);
 
   const columnDefs = [
     {
@@ -443,6 +338,7 @@ const DataSync = () => {
       floatingFilter: true,
       width: 170,
       minWidth: 170,
+      pinned: "left",
       cellRenderer: function (params) {
         return (
           <p className="ag_grid_caps cursors  head_td_acc">{params.value}</p>

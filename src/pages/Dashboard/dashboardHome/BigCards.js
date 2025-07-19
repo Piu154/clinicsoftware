@@ -3635,10 +3635,22 @@ const BigCards = () => {
                 </Dropdown>
               </div>
               <div>
-                <span className=" py-2 text_color">$XXX</span>
+                <span className="d-flex justify-content-center cursors">
+                  {/* $<h4 className="amt_data">XXXX</h4> */}
+                  <h4 className="amt_data">
+                    {" "}
+                    <strong className="mb-1 ">
+                      {isLoadingRevenueLost ? (
+                        <Loader paramsHeight={10} />
+                      ) : (
+                        <> ${revenueLostData?.data?.totalReamount || 0}</>
+                      )}
+                    </strong>
+                  </h4>
+                </span>
                 <ProgressBar
-                  now={0}
-                  label={`${0}%`}
+                  now={revenueLostData?.data?.totalReamount || 0}
+                  label={`${revenueLostData?.data?.totalReamount || 0}%`}
                   className="mt-3"
                   style={{ height: "1rem", fontSize: "0.7rem" }}
                 />

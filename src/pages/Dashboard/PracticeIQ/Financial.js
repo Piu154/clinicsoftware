@@ -958,18 +958,16 @@ const Financial = () => {
                     />
                   )}
                 >
-                  <Button
-                    className="addOne mb-2"
-                    style={{ width: "max-content" }}
-                  >
+                  <Button className="addOne mb-2" style={{ width: "115px" }}>
                     <strong>Create +</strong>
                   </Button>
                 </Dropdown>
-                <Search
-                  placeholder="input search text"
-                  onSearch={onSearch}
-                  style={{ width: 200 }}
-                />
+                <div className="search_wrapper">
+                  <Search
+                    placeholder="input search text search_financial"
+                    onSearch={onSearch}
+                  />
+                </div>
               </div>
               <div
                 className="ag-theme-alpine mt-1"
@@ -995,75 +993,79 @@ const Financial = () => {
           {/* ------------------------Claims Data------------------------ */}
           <div className="mb-3">
             <h5 className="text_color">Claims Data</h5>
-            <Card className="p-3 mt-2">
-              <strong className="mb-3">Open Claims Avg Age</strong>
-              <div className="d-flex justify-content-between">
-                <div>
-                  <h5 className=" text_color">Open Claims Avg Age</h5>
-                  <h5 className="text-center">104</h5>
-                  <ProgressBar
-                    now={75}
-                    label={`${75}%`}
-                    className="my-2"
-                    style={{ height: "0.6rem" }}
-                  />
-                </div>
-                <div>
-                  <h5 className=" text_color">No. of Open Claims </h5>
-                  <h5 className="text-center">615</h5>
-                  <ProgressBar
-                    now={75}
-                    label={`${75}%`}
-                    className="my-2"
-                    style={{ height: "0.6rem" }}
-                  />
-                </div>
-                <div style={{ width: "50%" }}>
-                  <h5 className=" text_color">Open Claims Summary</h5>
-                  {/* <h5 className='text-center'>615</h5> */}
-                  <Table
-                    responsive="sm"
-                    className="mt-3"
-                    style={{ color: "#1b2a55", width: "100%" }}
-                  >
-                    <thead
-                      className="table_head"
-                      style={{
-                        backgroundColor: "#e0e1e5",
-                        border: "none !impotent",
-                      }}
+            <div className="open_claims_wrapper">
+              {" "}
+              <Card className="p-3 mt-2">
+                <strong className="mb-3">Open Claims Avg Age</strong>
+                <div className="d-flex justify-content-between">
+                  <div>
+                    <h5 className=" text_color">Open Claims Avg Age</h5>
+                    <h5 className="text-center">104</h5>
+                    <ProgressBar
+                      now={75}
+                      label={`${75}%`}
+                      className="my-2"
+                      style={{ height: "0.6rem" }}
+                    />
+                  </div>
+                  <div>
+                    <h5 className=" text_color">No. of Open Claims </h5>
+                    <h5 className="text-center">615</h5>
+                    <ProgressBar
+                      now={75}
+                      label={`${75}%`}
+                      className="my-2"
+                      style={{ height: "0.6rem" }}
+                    />
+                  </div>
+                  <div style={{ width: "50%" }}>
+                    <h5 className=" text_color">Open Claims Summary</h5>
+                    {/* <h5 className='text-center'>615</h5> */}
+                    <Table
+                      responsive="sm"
+                      className="mt-3"
+                      style={{ color: "#1b2a55", width: "100%" }}
                     >
-                      <tr>
-                        <th>Claims Age</th>
-                        <th>#</th>
-                        <th>Primary Est</th>
-                        <th>Secondary Est</th>
-                        {/* <th>Due Soon</th>
+                      <thead
+                        className="table_head"
+                        style={{
+                          backgroundColor: "#e0e1e5",
+                          border: "none !impotent",
+                        }}
+                      >
+                        <tr>
+                          <th>Claims Age</th>
+                          <th>#</th>
+                          <th>Primary Est</th>
+                          <th>Secondary Est</th>
+                          {/* <th>Due Soon</th>
                                  <th>All</th> */}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {dueThisWeek?.map((e, indx) => (
-                        <tr key={indx}>
-                          <td>{e.claimAge}</td>
-                          <td>{e.overdue}</td>
-                          <td>{e.primaryEst}</td>
-                          <td>{e.secondaryEst}</td>
-                          {/* {/* <td>{e.deuSoon}</td> */}
-                          {/* <td>{e.all}</td> */}
                         </tr>
-                      ))}
-                      <tr style={{ fontWeight: "bold" }}>
-                        <td>Totals</td>
-                        <td>xxxx</td>
-                        <td>xxxx</td>
-                        <td>xxxx</td>
-                      </tr>
-                    </tbody>
-                  </Table>
+                      </thead>
+                      <tbody>
+                        {dueThisWeek?.map((e, indx) => (
+                          <tr key={indx}>
+                            <td>{e.claimAge}</td>
+                            <td>{e.overdue}</td>
+                            <td>{e.primaryEst}</td>
+                            <td>{e.secondaryEst}</td>
+                            {/* {/* <td>{e.deuSoon}</td> */}
+                            {/* <td>{e.all}</td> */}
+                          </tr>
+                        ))}
+                        <tr style={{ fontWeight: "bold" }}>
+                          <td>Totals</td>
+                          <td>xxxx</td>
+                          <td>xxxx</td>
+                          <td>xxxx</td>
+                        </tr>
+                      </tbody>
+                    </Table>
+                  </div>
                 </div>
-              </div>
-            </Card>
+              </Card>
+            </div>
+
             <Card className="p-3 mt-2">
               <strong className="mb-3">Open Claims Avg Age</strong>
               <div
@@ -1105,18 +1107,16 @@ const Financial = () => {
                     />
                   )}
                 >
-                  <Button
-                    className="addOne mb-2"
-                    style={{ width: "max-content" }}
-                  >
+                  <Button className="addOne mb-2" style={{ width: "115px" }}>
                     <strong>Create +</strong>
                   </Button>
                 </Dropdown>
-                <Search
-                  placeholder="input search text"
-                  onSearch={onSearch}
-                  style={{ width: 200 }}
-                />
+                <div className="search_wrapper">
+                  <Search
+                    placeholder="input search text search_financial"
+                    onSearch={onSearch}
+                  />
+                </div>
               </div>
               <div
                 className="ag-theme-alpine mt-1"

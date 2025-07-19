@@ -32,6 +32,9 @@
   .custom_dropdown{
     width:118px !important
   }
+  // .custom_dropdown{
+  //   margin-right: 55px !important;
+  // }
 }
 
 .filter_popover_tag .ant-select-selector {
@@ -66,6 +69,9 @@
 @media(max-width:768px){
   .filter_popover_tag{
      min-width:177px !important
+  }
+  .exportBtnn{
+    margin-right: 62px !important;
   }
 }
 
