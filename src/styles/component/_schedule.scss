@@ -141,7 +141,7 @@
   background-color: #eeeeee !important;
 }
 .date_scroll_btn_visible {
-  font-size: 0.7rem !important;
+  font-size: 0.6rem !important;
   font-weight: 450 !important;
 }
 .react-calendar__month-view__weekdays__weekday abbr {
@@ -197,11 +197,12 @@
 .ant-popover {
   z-index: 1050 !important;
 }
+// @media (max-width: 576px) {
+//   .Schedular_dropdown {
+//     z-index: 2000 !important;
+//   }
+// }
 
-.Schedular_dropdown {
-  z-index: 1060; // even higher
-  position: relative;
-}
 
 .modal-body-scroll {
   max-height: 60vh; // Adjust height as needed

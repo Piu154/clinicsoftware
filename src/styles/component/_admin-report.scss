@@ -390,12 +390,17 @@
 }
 .filter_popover_tag_form{
   @media (max-width: 575.98px) {
-    margin-Left: 5px !important;
+    margin-Left: 4px !important;
   }
 }
 .row_left{
    @media (max-width: 575.98px) {
     margin-Left: 5px !important;
+  }
+}
+.button_refresh{
+   @media (max-width: 575.98px) {
+    margin-Left: 8px !important;
   }
 }
 .insurance-dropdown-container {

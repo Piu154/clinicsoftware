@@ -1067,7 +1067,9 @@ const Schedule = () => {
 
           <div
             style={{ marginLeft: "auto", display: "flex", gap: "1rem" }}
-            className="Schedular_dropdown"
+            className={`Schedular_dropdown ${
+              dropdownVisible ? "dropdown-active" : ""
+            }`}
           >
             <Dropdown
               overlay={menu}

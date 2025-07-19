@@ -16,6 +16,9 @@
   &:hover {
     cursor: pointer;
   }
+   @media (max-width: 576px) {
+    font-size: 0.7rem;
+  }
 }
 .arr_right {
   font-size: 1rem;
@@ -23,6 +26,9 @@
   color: #141617;
   &:hover {
     cursor: pointer;
+  }
+   @media (max-width: 576px) {
+    font-size: 0.7rem;
   }
 }
 .table th,

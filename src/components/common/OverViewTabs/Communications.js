@@ -270,7 +270,7 @@ const Communications = ({ patientOverViewData, clinicId, isopd }) => {
               <button
                 disabled={isLoadingPatientOverviewCommunication}
                 type="button"
-                className="btn btn-primary"
+                className="btn btn-primary button_refresh"
                 style={{ padding: "0.20rem 0.65rem", minWidth: "7rem" }}
                 onClick={handleRefreshCommunication}
               >
