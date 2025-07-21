@@ -222,3 +222,56 @@ strong:hover .circle-hover {
   opacity: 0;
   transition: opacity 0.3s ease;
 }
+@media (max-width: 768px) {
+  .patient_basic_details {
+    .col-sm-12,
+    .col-sm-6 {
+      flex: 0 0 50%;
+      max-width: 70%;
+    }
+
+    h6 {
+      font-size: 0.7rem !important;
+    }
+
+    // Optional: Add vertical spacing between rows
+    .col-sm-6,
+    .col-sm-12 {
+      margin-bottom: 1rem;
+    }
+  }
+}
+.campName_input_wrapper .form-control {
+  width: 100% !important;
+}
+@media (max-width: 768px) {
+  .campName_input_wrapper .form-control {
+    width: 135% !important;
+  }
+}
+@media (max-width: 768px) {
+  .campName_Date_wrapper .ant-picker-range {
+    width: 80% !important;
+  }
+}
+@media (max-width: 768px) {
+  .status_mobile_wrap {
+    justify-content: start !important;
+    margin-left: 193px;
+    margin-top: -54px;
+
+    h6 {
+      font-size: 0.8rem;
+    }
+
+    select.selectTime {
+      
+      font-size: 0.75rem;
+    }
+  }
+}
+@media (max-width: 768px){
+  .exportBtnnn{
+    padding:15px !important;
+  }
+}

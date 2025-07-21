@@ -63,8 +63,8 @@ const EmployeeProdVal = () => {
     {
       headerName: "Clinic Name",
       field: "clinicName",
-      width: isMobile ? 250 : 400,
-      minWidth: isMobile ? 250 : 400,
+      width: isMobile ? 260 : 400,
+      minWidth: isMobile ? 260 : 400,
 
       cellRenderer: function (params) {
         return (

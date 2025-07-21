@@ -3635,7 +3635,7 @@ const BigCards = () => {
                 </Dropdown>
               </div>
               <div>
-                <span className="d-flex justify-content-center cursors">
+                <span className="d-flex justify-content-center ">
                   {/* $<h4 className="amt_data">XXXX</h4> */}
                   <h4 className="amt_data">
                     {" "}

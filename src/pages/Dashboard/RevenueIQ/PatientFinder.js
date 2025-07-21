@@ -430,7 +430,7 @@ const PatientFinder = () => {
         <div className="mt-2">
           <div className="d-flex justify-content-end mr-3  gap-3">
             <div className="d-flex justify-content-end ">
-              <Button onClick={() => handleSubmit()} className="mt-2">
+              <Button onClick={() => handleSubmit()} className="mt-2 exportBtn">
                 Search
               </Button>
             </div>
@@ -438,7 +438,7 @@ const PatientFinder = () => {
               {rowData && rowData.length > 0 && (
                 <Button
                   onClick={onBtnExport}
-                  className="d-flex exportBtn align-items-center mt-2"
+                  className="d-flex exportBtn align-items-center mt-2 exportBtnnn"
                 >
                   Export
                   <FaFileDownload className="mx-1" />

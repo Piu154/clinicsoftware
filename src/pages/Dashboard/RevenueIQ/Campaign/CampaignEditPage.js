@@ -342,95 +342,114 @@ const CampaignEdit = () => {
         <Button onClick={SettingsView}>Go Back</Button>
       </div>
       <Container>
-        <Row className='patient_basic_details mb-3'>
-          <Col
-            lg={4}
-            md={6}
-            sm={12}
-            className='d-flex align-items-center'
-            style={{ height: 'minContent' }}
-          >
-            <h6 className='mb-0'> Name </h6> &nbsp; &nbsp;
-            {!isLoadingFollowUpCampData && (
-              <Form.Control
-                name='campName'
-                type='text'
-                placeholder='Campaign Name'
-                className='fit'
-                style={{ width: '100%' }}
-                value={data.campName}
-                onChange={(e) => handleDataChange('campName', e.target.value)}
-              />
-            )}
-          </Col>
-          <Col lg={4} md={6} sm={12} className='d-flex align-items-center '>
-            <h6 className='mb-0'> Campaign Date </h6> &nbsp; &nbsp;
-            {!isLoadingFollowUpCampData && (
-              <DatePicker.RangePicker
-                format='MM-DD-YYYY'
-                value={[
-                  selectedStartDate
-                    ? moment(selectedStartDate, 'MM-DD-YYYY')
-                    : null,
-                  selectedEndDate
-                    ? moment(selectedEndDate, 'MM-DD-YYYY')
-                    : null,
-                ]}
-                onChange={handleDateChange}
-                allowClear={true}
-              />
-            )}
-          </Col>
-          <Col
-            lg={2}
-            md={6}
-            sm={6}
-            className='d-flex justify-content-center align-items-center'
-          >
-            <input
-              type='checkbox'
-              // disabled={true}
-              checked={data.isToday}
-              name='isToday'
-              onChange={() => handleDataChange('isToday', !data.isToday)}
-              // disabled={restrict}
-            />
-            &nbsp;
-            <h6 className='mb-0'> Run for Today only </h6>
-          </Col>
-          <Col
-            lg={2}
-            md={3}
-            sm={12}
-            className='d-flex justify-content-end align-items-center'
-          >
-            <h6 className='mb-0'> Status </h6>&nbsp; &nbsp;{' '}
-            {!isLoadingFollowUpCampData && (
-              <select
-                name='campStatus'
-                className={`${
-                  data.CampStatus === 'Active'
-                    ? 'status_complete'
-                    : 'status_broken'
-                } selectTime`}
-                style={{ fontSize: 'medium' }}
-                defaultValue={data.CampStatus}
-                onChange={(e) => handleDataChange('campStatus', e.target.value)}
-              >
-                {CampStatusList?.map((x, id) => (
-                  <option
-                    className='selectOptions'
-                    style={{ color: 'black' }}
-                    key={id}
-                    value={x.value}
-                  >
-                    {x.title}
-                  </option>
-                ))}
-              </select>
-            )}
-          </Col>
-        </Row>
+      <Row className='patient_basic_details mb-3'>
+  {/* First Column - Full width on mobile */}
+  <Col
+    xs={12}
+    md={6}
+    lg={4}
+    className='d-flex align-items-center mb-3'
+    style={{ height: 'minContent' }}
+  >
+    <h6 className='mb-0'> Name </h6> &nbsp; &nbsp;
+    {!isLoadingFollowUpCampData && (
+     <div className="campName_input_wrapper">
+     <Form.Control
+       name='campName'
+       type='text'
+       placeholder='Campaign Name'
+       className='fit'
+       value={data.campName}
+       onChange={(e) => handleDataChange('campName', e.target.value)}
+     />
+   </div>
+   
+    )}
+  </Col>
+
+  {/* Second Column - Full width on mobile */}
+  <Col
+    xs={12}
+    md={6}
+    lg={4}
+    className='d-flex align-items-center mb-3'
+  >
+    <h6 className='mb-0'> Campaign Date </h6> &nbsp; &nbsp;
+    {!isLoadingFollowUpCampData && (
+      <div className="campName_Date_wrapper">
+            <DatePicker.RangePicker
+        format='MM-DD-YYYY'
+        value={[
+          selectedStartDate ? moment(selectedStartDate, 'MM-DD-YYYY') : null,
+          selectedEndDate ? moment(selectedEndDate, 'MM-DD-YYYY') : null,
+        ]}
+        onChange={handleDateChange}
+        allowClear={true}
+      />
+      </div>
+     
+    )}
+  </Col>
+
+  {/* Wrap Column 3 & 4 inside a nested Row */}
+  <Col xs={12} className="d-md-flex">
+    <Row className="w-100">
+      {/* Third Column - half width on mobile */}
+      <Col
+        xs={6}
+        md={6}
+        lg={6}
+        className='d-flex align-items-center mb-3 mb-md-0'
+      >
+        <input
+          type='checkbox'
+          checked={data.isToday}
+          name='isToday'
+          onChange={() => handleDataChange('isToday', !data.isToday)}
+        />
+        &nbsp;
+        <h6 className='mb-0'> Run for Today only </h6>
+      </Col>
+
+      {/* Fourth Column - half width on mobile */}
+      <Col
+  xs={12}
+  md={6}
+  lg={6}
+  className='d-flex justify-content-end align-items-center status_mobile_wrap'
+>
+  <h6 className='mb-0'> Status </h6>&nbsp;&nbsp;
+  {!isLoadingFollowUpCampData && (
+    <select
+      name='campStatus'
+      className={`${
+        data.CampStatus === 'Active'
+          ? 'status_complete'
+          : 'status_broken'
+      } selectTime`}
+      style={{ fontSize: 'medium' }}
+      defaultValue={data.CampStatus}
+      onChange={(e) => handleDataChange('campStatus', e.target.value)}
+    >
+      {CampStatusList?.map((x, id) => (
+        <option
+          className='selectOptions'
+          style={{ color: 'black' }}
+          key={id}
+          value={x.value}
+        >
+          {x.title}
+        </option>
+      ))}
+    </select>
+  )}
+</Col>
+
+    </Row>
+  </Col>
+</Row>
+
+
         <div className='bg-primary rounded-top p-2'>
           <h5 className='text-white bg-primary mb-0 ml-2'>Audience</h5>
         </div>

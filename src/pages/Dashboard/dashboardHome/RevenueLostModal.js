@@ -36,7 +36,7 @@ const RevenueLostModal = ({
     setPatientInputFields,
   } = useContext(Context);
 
-  // console.log("revenueLostData", revenueLostData);
+  console.log("revenueLostData", revenueLostData);
   const openPatientOverView = (params) => {
     // console.log("param", params);
     setPatientOverViewData(params?.data?.id);
@@ -49,7 +49,7 @@ const RevenueLostModal = ({
   const [columnDefs] = useState([
     {
       headerName: "Patient ",
-      field: "name",
+      field: "patientName",
       floatingFilter: true,
       width: 200,
       minWidth: 200,
@@ -80,23 +80,23 @@ const RevenueLostModal = ({
       },
     },
 
-    {
-      headerName: "Status",
-      field: "status",
-      width: 120,
-      minWidth: 120,
-      cellRenderer: function (params) {
-        return (
-          <p className="" style={{ margin: 0 }}>
-            {params.value}
-          </p>
-        );
-      },
-    },
+    // {
+    //   headerName: "Status",
+    //   field: "status",
+    //   width: 120,
+    //   minWidth: 120,
+    //   cellRenderer: function (params) {
+    //     return (
+    //       <p className="" style={{ margin: 0 }}>
+    //         {params.value}
+    //       </p>
+    //     );
+    //   },
+    // },
 
     {
       headerName: "Codes",
-      field: "codes",
+      field: "procedures",
       width: 120,
       minWidth: 120,
       cellRenderer: function (params) {
@@ -110,7 +110,7 @@ const RevenueLostModal = ({
 
     {
       headerName: "$ Amount",
-      field: "amount",
+      field: "totalFee",
       width: 120,
       minWidth: 120,
       cellRenderer: function (params) {
@@ -121,7 +121,20 @@ const RevenueLostModal = ({
         );
       },
     },
-
+    {
+      headerName: "Last Visit",
+      field: "lastVisit",
+      width: 140,
+      minWidth: 140,
+      cellRenderer: function (params) {
+        const date = params.value;
+        return (
+          <p className="" style={{ margin: 0 }}>
+            {date ? moment(date).format("MM-DD-YYYY") : ""}
+          </p>
+        );
+      },
+    },
     {
       headerName: "Next Date",
       field: "nextAppmt",

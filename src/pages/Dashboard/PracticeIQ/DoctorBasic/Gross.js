@@ -32,7 +32,7 @@ const Gross = ({ grossOpen, setGrossOpen }) => {
   const [rowData, setRowData] = useState([]);
   const [filteredData, setFilteredData] = useState([]);
   const [showZeroPer, setShowZeroPer] = useState(true); // True to show rows with 0.00 by default
-
+  const isMobile = window.innerWidth <= 768;
   const { inputFieldsValue, inputFields, startDate, endDate } =
     useContext(Context);
   const { grossData, isLoadinggrossData } = useSelector(
@@ -59,15 +59,17 @@ const Gross = ({ grossOpen, setGrossOpen }) => {
       headerName: "Code",
       field: "code",
       floatingFilter: true,
-      width: 250,
-      minWidth: 100,
+      width: isMobile ? 220 : 250,
+      minWidth: isMobile ? 80 : 100,
+     
       cellRenderer: (params) => <p className="ag_grid_caps">{params.value}</p>,
     },
     {
       headerName: "Gross Production",
       field: "grossProduction",
-      width: 110,
-      minWidth: 180,
+      width: isMobile ? 90 : 110,
+      minWidth: isMobile ? 90 : 180,
+     
       cellRenderer: (params) => (
         <p>
           {params.value?.toLocaleString("en-US", {
@@ -80,13 +82,16 @@ const Gross = ({ grossOpen, setGrossOpen }) => {
     {
       headerName: "Count",
       field: "count",
-      width: 80,
-      minWidth: 90,
+      width: isMobile ? 75 : 80,
+      minWidth: isMobile ? 75 : 90,
+     
       cellRenderer: (params) => <p>{params.value}</p>,
     },
     {
       headerName: "$Per",
       field: "per",
+      width: isMobile ? 70 : 80,
+      minWidth: isMobile ? 70 : 90,
       width: 80,
       minWidth: 90,
       cellRenderer: (params) => (
@@ -243,7 +248,7 @@ const Gross = ({ grossOpen, setGrossOpen }) => {
             setRowData={setRowData}
           />
           <div
-            className="summary-row"
+            
             style={{
               display: "flex",
               justifyContent: "space-between",
@@ -252,7 +257,7 @@ const Gross = ({ grossOpen, setGrossOpen }) => {
           >
             <div style={{ display: "flex", alignItems: "center", gap: "" }}>
               <p style={{ fontWeight: "bold", marginLeft: "18px" }}>Total</p>
-              <div style={{ display: "flex", gap: "0", marginLeft: "77px" }}>
+              <div style={{ display: "flex", gap: "0", marginLeft: "77px" }} className="summary-row" >
                 <span
                   className="spanStyle"
                   style={{
@@ -313,7 +318,7 @@ const Gross = ({ grossOpen, setGrossOpen }) => {
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "" }}>
             <p style={{ fontWeight: "bold", marginLeft: "18px" }}>Average</p>
-            <div style={{ display: "flex", gap: "0", marginLeft: "77px" }}>
+            <div style={{ display: "flex", gap: "0", marginLeft: "77px" }} className="average-row">
               <span
                 className="averageStyle"
                 style={{
