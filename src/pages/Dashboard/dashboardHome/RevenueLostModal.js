@@ -36,7 +36,7 @@ const RevenueLostModal = ({
     setPatientInputFields,
   } = useContext(Context);
 
-  console.log("revenueLostData", revenueLostData);
+  // console.log("revenueLostData", revenueLostData);
   const openPatientOverView = (params) => {
     // console.log("param", params);
     setPatientOverViewData(params?.data?.id);
@@ -67,9 +67,9 @@ const RevenueLostModal = ({
     },
     {
       headerName: "Original Date",
-      field: "date",
-      width: 120,
-      minWidth: 120,
+      field: "lastVisit",
+      width: 90,
+      minWidth: 90,
       cellRenderer: function (params) {
         return (
           <p className="" style={{ margin: 0 }}>
@@ -111,8 +111,8 @@ const RevenueLostModal = ({
     {
       headerName: "$ Amount",
       field: "totalFee",
-      width: 120,
-      minWidth: 120,
+      width: 60,
+      minWidth: 60,
       cellRenderer: function (params) {
         return (
           <p className="" style={{ margin: 0 }}>
@@ -121,25 +121,25 @@ const RevenueLostModal = ({
         );
       },
     },
+    // {
+    //   headerName: "Last Visit",
+    //   field: "lastVisit",
+    //   width: 140,
+    //   minWidth: 140,
+    //   cellRenderer: function (params) {
+    //     const date = params.value;
+    //     return (
+    //       <p className="" style={{ margin: 0 }}>
+    //         {date ? moment(date).format("MM-DD-YYYY") : ""}
+    //       </p>
+    //     );
+    //   },
+    // },
     {
-      headerName: "Last Visit",
-      field: "lastVisit",
-      width: 140,
-      minWidth: 140,
-      cellRenderer: function (params) {
-        const date = params.value;
-        return (
-          <p className="" style={{ margin: 0 }}>
-            {date ? moment(date).format("MM-DD-YYYY") : ""}
-          </p>
-        );
-      },
-    },
-    {
-      headerName: "Next Date",
-      field: "nextAppmt",
-      width: 140,
-      minWidth: 140,
+      headerName: "Next Appointment",
+      field: "nextAppt",
+      width: 100,
+      minWidth: 100,
       cellRenderer: function (params) {
         const date = params.value;
         return (
