@@ -998,7 +998,7 @@ const Financial = () => {
               <Card className="p-3 mt-2">
                 <strong className="mb-3">Open Claims Avg Age</strong>
                 <div className="d-flex justify-content-between">
-                  <div>
+                  <div className="financial_text">
                     <h5 className=" text_color">Open Claims Avg Age</h5>
                     <h5 className="text-center">104</h5>
                     <ProgressBar
@@ -1008,7 +1008,7 @@ const Financial = () => {
                       style={{ height: "0.6rem" }}
                     />
                   </div>
-                  <div>
+                  <div className="financial_text">
                     <h5 className=" text_color">No. of Open Claims </h5>
                     <h5 className="text-center">615</h5>
                     <ProgressBar
@@ -1018,7 +1018,7 @@ const Financial = () => {
                       style={{ height: "0.6rem" }}
                     />
                   </div>
-                  <div style={{ width: "50%" }}>
+                  <div style={{ width: "50%" }} className="financial_text">
                     <h5 className=" text_color">Open Claims Summary</h5>
                     {/* <h5 className='text-center'>615</h5> */}
                     <Table
@@ -1072,7 +1072,7 @@ const Financial = () => {
                 className="d-flex justify-content-between"
                 style={{ width: "50%" }}
               >
-                <div>
+                <div className="financial_text">
                   <h5 className=" text_color">Unsubmitted</h5>
                   <h5 className="text-center">63</h5>
                   <ProgressBar
@@ -1082,7 +1082,7 @@ const Financial = () => {
                     style={{ height: "0.6rem" }}
                   />
                 </div>
-                <div>
+                <div className="financial_text">
                   <h5 className=" text_color">Unsubmitted $</h5>
                   <h5 className="text-center">$4163</h5>
                   <ProgressBar

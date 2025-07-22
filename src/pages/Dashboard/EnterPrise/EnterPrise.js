@@ -847,7 +847,7 @@ const Dashboard = () => {
               </div>
 
               {/* Export Button */}
-              <div className="w-100 d-flex justify-content-end justify-content-md-end">
+              <div className="w-100 d-flex justify-content-end export-btn-wrapper">
                 {rowData.length > 0 && (
                   <DownloadTableExcel
                     filename="EnterpriseReport"

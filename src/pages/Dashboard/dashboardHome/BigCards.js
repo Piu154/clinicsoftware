@@ -3579,12 +3579,12 @@ const BigCards = () => {
                   </h4>
                 </span>
 
-                <ProgressBar
+                {/* <ProgressBar
                   now={revenueLostData?.data?.totalAmount || 0}
                   label={`${revenueLostData?.data?.totalAmount || 0}%`}
                   className="mt-3"
                   style={{ height: "1rem", fontSize: "0.7rem" }}
-                />
+                /> */}
               </div>
             </div>
             {/* end progress  */}

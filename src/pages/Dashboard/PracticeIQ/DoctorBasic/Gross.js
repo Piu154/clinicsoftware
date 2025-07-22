@@ -38,6 +38,9 @@ const Gross = ({ grossOpen, setGrossOpen }) => {
   const { grossData, isLoadinggrossData } = useSelector(
     (state) => state.doctorSlice
   );
+  const tabsContainerRef = useRef(null);
+  const [activeTab, setActiveTab] = useState("Tab1"); // ✅ Fix
+
   const { doctorDashBoard } = useSelector((state) => state.doctorSlice);
   useEffect(() => {
     if (grossOpen) {
@@ -53,7 +56,7 @@ const Gross = ({ grossOpen, setGrossOpen }) => {
       setFilteredData(filtered);
     }
   }, [grossData, showZeroPer]);
-
+  const tabKeys = ["Tab1", "Tab2", "Tab3"];
   const [columnDefs] = useState([
     {
       headerName: "Code",
@@ -61,15 +64,17 @@ const Gross = ({ grossOpen, setGrossOpen }) => {
       floatingFilter: true,
       width: isMobile ? 220 : 250,
       minWidth: isMobile ? 80 : 100,
-     
-      cellRenderer: (params) => <p className="ag_grid_caps">{params.value}</p>,
+
+      cellRenderer: (params) => (
+        <p className="ag_grid_caps ag_provider_name_cell">{params.value}</p>
+      ),
     },
     {
       headerName: "Gross Production",
       field: "grossProduction",
       width: isMobile ? 90 : 110,
       minWidth: isMobile ? 90 : 180,
-     
+
       cellRenderer: (params) => (
         <p>
           {params.value?.toLocaleString("en-US", {
@@ -84,7 +89,7 @@ const Gross = ({ grossOpen, setGrossOpen }) => {
       field: "count",
       width: isMobile ? 75 : 80,
       minWidth: isMobile ? 75 : 90,
-     
+
       cellRenderer: (params) => <p>{params.value}</p>,
     },
     {
@@ -151,6 +156,53 @@ const Gross = ({ grossOpen, setGrossOpen }) => {
   const getTooltipText = () => {
     return showZeroPer ? "Switch to hide zero" : "Switch to show zero";
   };
+  const currentTabIndex = tabKeys.indexOf(activeTab);
+  const scrollActiveTabIntoView = () => {
+    const activeTabEl = tabsContainerRef.current?.querySelector(
+      ".ant-tabs-tab-active"
+    );
+    if (activeTabEl) {
+      activeTabEl.scrollIntoView({
+        behavior: "smooth",
+        inline: "center",
+        block: "nearest",
+      });
+    }
+  };
+
+  const goToPrevTab = () => {
+    if (currentTabIndex > 0) {
+      setActiveTab(tabKeys[currentTabIndex - 1]);
+    }
+  };
+
+  const goToNextTab = () => {
+    if (currentTabIndex < tabKeys.length - 1) {
+      setActiveTab(tabKeys[currentTabIndex + 1]);
+    }
+  };
+  useEffect(() => {
+    if (!isMobile) return;
+    const navWrap =
+      tabsContainerRef.current?.querySelector(".ant-tabs-nav-wrap");
+    const activeTabEl = tabsContainerRef.current?.querySelector(
+      ".ant-tabs-tab-active"
+    );
+    if (navWrap && activeTabEl) {
+      const navRect = navWrap.getBoundingClientRect();
+      const tabRect = activeTabEl.getBoundingClientRect();
+      if (tabRect.left < navRect.left || tabRect.right > navRect.right) {
+        const offset = tabRect.left - navRect.left - 16;
+        navWrap.scrollBy({ left: offset, behavior: "smooth" });
+      }
+    }
+  }, [activeTab]);
+
+  useEffect(() => {
+    if (isMobile) {
+      setTimeout(scrollActiveTabIntoView, 100);
+    }
+  }, [activeTab]);
 
   return (
     <>
@@ -165,50 +217,77 @@ const Gross = ({ grossOpen, setGrossOpen }) => {
         </Modal.Header>
         <Modal.Body className="mb-1">
           <div className="overViewTabs">
-            <Tabs defaultActiveKey="Tab1">
-              {startDate === endDate ? (
-                <Tabs.TabPane tab="Graphs" key="Tab1">
-                  <Suspense fallback={<Loader />}>
-                    <div className="row">
-                      <div className="col-lg-4 ">
-                        <GraphbyDate isMultiGraph={true} />
+            <div className="tab-scroll-container" ref={tabsContainerRef}>
+              <Tabs
+                activeKey={activeTab}
+                onChange={setActiveTab}
+                tabBarExtraContent={
+                  isMobile
+                    ? {
+                        left: (
+                          <button
+                            onClick={goToPrevTab}
+                            className="tab-nav-arrow"
+                          >
+                            ‹
+                          </button>
+                        ),
+                        right: (
+                          <button
+                            onClick={goToNextTab}
+                            className="tab-nav-arrow"
+                          >
+                            ›
+                          </button>
+                        ),
+                      }
+                    : null
+                }
+              >
+                {startDate === endDate ? (
+                  <Tabs.TabPane tab="Graphs" key="Tab1">
+                    <Suspense fallback={<Loader />}>
+                      <div className="row">
+                        <div className="col-lg-4 ">
+                          <GraphbyDate isMultiGraph={true} />
+                        </div>
+                        <div className="col-lg-4 ">
+                          <GraphbyCode isMultiGraph={true} isSameDate={true} />
+                        </div>
+                        <div className="col-lg-4 ">
+                          <GraphbyProduction
+                            isMultiGraph={true}
+                            isSameDate={true}
+                            providerNames={getFirstName()}
+                          />
+                        </div>
                       </div>
-                      <div className="col-lg-4 ">
-                        <GraphbyCode isMultiGraph={true} isSameDate={true} />
-                      </div>
-                      <div className="col-lg-4 ">
+                    </Suspense>
+                  </Tabs.TabPane>
+                ) : (
+                  <>
+                    <Tabs.TabPane tab="Gross Graph" key="Tab1">
+                      <Suspense fallback={<Loader />}>
+                        <GraphbyDate />
+                      </Suspense>
+                    </Tabs.TabPane>
+                    <Tabs.TabPane tab="Proc Code Graph" key="Tab2">
+                      <Suspense fallback={<Loader />}>
+                        <GraphbyCode />
+                      </Suspense>
+                    </Tabs.TabPane>
+                    <Tabs.TabPane tab="Provider Graph" key="Tab3">
+                      <Suspense fallback={<Loader />}>
                         <GraphbyProduction
-                          isMultiGraph={true}
-                          isSameDate={true}
+                          // isMultiGraph={true}
                           providerNames={getFirstName()}
                         />
-                      </div>
-                    </div>
-                  </Suspense>
-                </Tabs.TabPane>
-              ) : (
-                <>
-                  <Tabs.TabPane tab="Gross Graph" key="Tab1">
-                    <Suspense fallback={<Loader />}>
-                      <GraphbyDate />
-                    </Suspense>
-                  </Tabs.TabPane>
-                  <Tabs.TabPane tab="Proc Code Graph" key="Tab2">
-                    <Suspense fallback={<Loader />}>
-                      <GraphbyCode />
-                    </Suspense>
-                  </Tabs.TabPane>
-                  <Tabs.TabPane tab="Provider Graph" key="Tab3">
-                    <Suspense fallback={<Loader />}>
-                      <GraphbyProduction
-                        // isMultiGraph={true}
-                        providerNames={getFirstName()}
-                      />
-                    </Suspense>
-                  </Tabs.TabPane>
-                </>
-              )}
-            </Tabs>
+                      </Suspense>
+                    </Tabs.TabPane>
+                  </>
+                )}
+              </Tabs>
+            </div>
           </div>
         </Modal.Body>
 
@@ -248,7 +327,6 @@ const Gross = ({ grossOpen, setGrossOpen }) => {
             setRowData={setRowData}
           />
           <div
-            
             style={{
               display: "flex",
               justifyContent: "space-between",
@@ -257,7 +335,10 @@ const Gross = ({ grossOpen, setGrossOpen }) => {
           >
             <div style={{ display: "flex", alignItems: "center", gap: "" }}>
               <p style={{ fontWeight: "bold", marginLeft: "18px" }}>Total</p>
-              <div style={{ display: "flex", gap: "0", marginLeft: "77px" }} className="summary-row" >
+              <div
+                style={{ display: "flex", gap: "0", marginLeft: "77px" }}
+                className="summary-row"
+              >
                 <span
                   className="spanStyle"
                   style={{
@@ -295,7 +376,7 @@ const Gross = ({ grossOpen, setGrossOpen }) => {
                   </span>
                 </span>
                 <span
-                  className="spanStyle"
+                  className="spanStyle parSpan"
                   style={{
                     backgroundColor: "#63d6c3",
                     padding: "5px 0px",
@@ -318,7 +399,10 @@ const Gross = ({ grossOpen, setGrossOpen }) => {
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "" }}>
             <p style={{ fontWeight: "bold", marginLeft: "18px" }}>Average</p>
-            <div style={{ display: "flex", gap: "0", marginLeft: "77px" }} className="average-row">
+            <div
+              style={{ display: "flex", gap: "0", marginLeft: "77px" }}
+              className="average-row"
+            >
               <span
                 className="averageStyle"
                 style={{

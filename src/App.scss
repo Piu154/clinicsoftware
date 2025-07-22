@@ -861,8 +861,16 @@ tbody tr {
     width: 152% !important;
   }
 }
-
-
+@media (max-width: 768px) {
+ .responsive-btn-dataSync.d-flex.flex-sm-row .ne_btn,
+  .d-flex.flex-sm-row .export-btn {
+    width: 100% !important;
+   
+  }
+   .d-flex.flex-sm-row {
+   width:331px !important
+  }
+}
 /////////////////////////////goal--settings----
 
 .custom-margin-right {
@@ -1126,7 +1134,7 @@ tbody tr {
   @media (max-width: 768px) {
     .zzzzzzzzz {
       gap: 0.2rem !important; // override Bootstrap gap-2
-      margin-left: -13px !important;
+      // margin-left: 47px !important;
     }
   
    
@@ -1481,21 +1489,24 @@ tbody tr {
 
     .spanStyle,
     .spanStyles {
-      padding: 2px 0 !important;
-      font-size: 12px !important;
+      padding: 1px 0 !important;
+      font-size: 10px !important;
       border-radius: 10px !important;
-      width: 77px !important;
+      width: 75px !important;
     }
 
     .spanStyle span,
     .spanStyles span {
       padding: 4px !important;
+          font-size: 10px !important;
     }
 
     .spanStyles {
       margin-left: 0 !important;
     }
-
+.parSpan{
+  margin-left: 4px !important;
+}
     .spanStyle + .spanStyle {
       margin-left: 0 !important;
     }
@@ -1503,20 +1514,21 @@ tbody tr {
 }
 @media (max-width: 768px) {
   .average-row {
-    margin-left: 40px !important;
+    margin-left: 2px !important;
     gap: 6px !important;
 
     .averageStyle,
     .spanStyles {
-      padding: 2px 0 !important;
-      font-size: 12px !important;
-      width: 80px !important;
+      padding: 1px 0 !important;
+      font-size: 10px !important;
+      width: 75px !important;
       border-radius: 10px !important;
     }
 
     .averageStyle span,
     .spanStyles span {
       padding: 5px !important;
+       font-size: 10px !important;
     }
 
     .spanStyles {
@@ -1527,8 +1539,11 @@ tbody tr {
       margin-left: 0 !important;
     }
 
-    .averageStyle + .averageStyle {
-      margin-left: 6px !important;
-    }
+ 
+  }
+}
+@media (max-width: 768px) {
+  .financial_text h5 {
+    font-size: 0.7rem;
   }
 }

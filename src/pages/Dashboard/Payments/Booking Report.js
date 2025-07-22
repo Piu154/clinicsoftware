@@ -333,7 +333,7 @@ const BookingReport = () => {
             </Form.Group>
           </div>
 
-          <div className="filter-item mb-3">
+          <div className="filter-item mb-3 booking_report_clinic">
             <Form.Group>
               <Form.Label style={{ marginRight: "9px" }}>
                 Select Clinic
@@ -353,7 +353,7 @@ const BookingReport = () => {
 
           <div className="filter-item mb-3">
             {rowData.length > 0 && (
-              <div className="d-flex justify-content-end w-100">
+              <div className="d-flex justify-content-end w-100 justify-content-md-end">
                 <Button
                   onClick={onBtnExport}
                   className="d-flex exportBtn align-items-center"

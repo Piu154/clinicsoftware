@@ -71,28 +71,15 @@ const RevenueLostModal = ({
       width: 90,
       minWidth: 90,
       cellRenderer: function (params) {
+        const date = params.value;
         return (
           <p className="" style={{ margin: 0 }}>
             {" "}
-            {moment(params.value).format("MM-DD-YYYY")}
+            {date ? moment(date).format("MM-DD-YYYY") : ""}
           </p>
         );
       },
     },
-
-    // {
-    //   headerName: "Status",
-    //   field: "status",
-    //   width: 120,
-    //   minWidth: 120,
-    //   cellRenderer: function (params) {
-    //     return (
-    //       <p className="" style={{ margin: 0 }}>
-    //         {params.value}
-    //       </p>
-    //     );
-    //   },
-    // },
 
     {
       headerName: "Codes",
@@ -121,20 +108,7 @@ const RevenueLostModal = ({
         );
       },
     },
-    // {
-    //   headerName: "Last Visit",
-    //   field: "lastVisit",
-    //   width: 140,
-    //   minWidth: 140,
-    //   cellRenderer: function (params) {
-    //     const date = params.value;
-    //     return (
-    //       <p className="" style={{ margin: 0 }}>
-    //         {date ? moment(date).format("MM-DD-YYYY") : ""}
-    //       </p>
-    //     );
-    //   },
-    // },
+
     {
       headerName: "Next Appointment",
       field: "nextAppt",
@@ -150,6 +124,25 @@ const RevenueLostModal = ({
       },
     },
   ]);
+  const totalRow = (api, data) => {
+    let result = [{}];
+    const calcTotalCols = ["totalFee"];
+    calcTotalCols.forEach((column) => {
+      result[0][column] = 0;
+    });
+    // console.log('result', result);
+    result[0]["patientName"] = "TOTAL";
+    result[0]["lastVisit"] = "";
+    // result[0]["procedures"] = "";
+    // result[0]["nextAppt"] = "";
+    calcTotalCols.forEach((column) => {
+      rowData.forEach((line) => {
+        result[0][column] += line[column] || 0;
+      });
+    });
+    api.setPinnedBottomRowData(result);
+  };
+
   const defaultColDef = {
     filter: true,
     sortable: true,
@@ -161,8 +154,9 @@ const RevenueLostModal = ({
   };
 
   const onGridReady = (params) => {
-    gridRef.current.api = params.api;
-    gridRef.current.columnApi = params.columnApi;
+    // gridRef.current.api = params.api;
+    // gridRef.current.columnApi = params.columnApi;
+    totalRow(params.api, rowData);
   };
   useEffect(() => {
     if (Array.isArray(revenueLostData?.data?.records)) {
@@ -171,6 +165,12 @@ const RevenueLostModal = ({
       setRowData([]);
     }
   }, [revenueLostData]);
+  useEffect(() => {
+    if (gridRef.current && rowData.length > 0) {
+      totalRow(gridRef.current.api, rowData);
+    }
+  }, [rowData]);
+
   const onBtnExport = useCallback(() => {
     if (gridRef.current?.api) {
       gridRef.current.api.exportDataAsCsv({ fileName: "Revenue Lost.csv" });
@@ -180,6 +180,19 @@ const RevenueLostModal = ({
   }, []);
   const handleClose = () => {
     setRevenueLost(false);
+  };
+  const gridOptions = {
+    groupTotalRow: "bottom",
+    getRowStyle: (params) => {
+      if (params.node.rowPinned) {
+        return {
+          fontWeight: 500,
+
+          background: "rgb(209 209 209)",
+          color: "black",
+        };
+      }
+    },
   };
 
   return (
@@ -217,6 +230,7 @@ const RevenueLostModal = ({
             isLoading={isLoadingRevenueLost}
             setRowData={setRowData}
             rowHeight={40}
+            gridOptions={gridOptions}
           />
         </Modal.Body>
       </Modal>
