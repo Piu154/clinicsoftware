@@ -16,7 +16,7 @@ const BlockoutModal = ({
 }) => {
   const { inputFields } = useContext(Context);
   const dispatch = useDispatch();
-
+  console.log("schedulars", schedulars);
   const [currentDate, setCurrentDate] = useState(() =>
     location?.state
       ? moment(location.state).tz("America/Menominee").format("YYYY-MM-DD")
@@ -27,8 +27,8 @@ const BlockoutModal = ({
     try {
       const res = await dispatch(
         blockappmnt({
-          clinicId: schedulars?.[0]?.clinicId,
-          patientId: schedulars?.[0]?.patientId,
+          clinicId: schedulars?.clinicId,
+          patientId: schedulars?.patientId,
         })
       ).unwrap();
       // .then((res) => {

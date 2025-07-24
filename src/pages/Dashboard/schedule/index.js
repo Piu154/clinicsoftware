@@ -1304,7 +1304,7 @@ const Schedule = () => {
       )}
       {alternateModal && (
         <BlockoutModal
-          schedulars={schedulars}
+          schedulars={originalEvents}
           setAlternateModalVisible={setAlternateModalVisible}
           alternateModal={alternateModal}
           onRefresh={refreshScheduler}
