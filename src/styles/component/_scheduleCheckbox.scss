@@ -34,7 +34,40 @@
 // .ant-popover-inner-content {
 //   height: 520px;
 // }
+.popover_containerr {
+  padding: 3px 15px;
+  align-items: center;
 
+  width: 250px;
+  max-height: 660px;
+  border-radius: 20px;
+  background-color: #fff;
+  cursor: pointer;
+
+  .drop_container {
+    margin-top: 1rem;
+    // position: relative;
+    // height:200px;
+    &_title {
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+    &_outline {
+      width: 123px;
+      padding: 0.4rem;
+      border: 1px solid #ddd;
+      border-radius: 25px;
+      text-align: center;
+      cursor: pointer;
+      margin-left: -18px !important;
+      background-color: #fff;
+      box-shadow: inset 0px 2px 4px rgba(0, 0, 0, 0.1);
+      p {
+        margin: 0;
+      }
+    }
+  }
+}
 .sch_checkbox_container {
   position: absolute;
   padding: 10px;
@@ -42,7 +75,7 @@
   border-radius: 10px;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
   background-color: #fff;
-  width: 230px;
+  width: 150px;
   max-height: 260px;
   font-family: Arial, sans-serif;
   font-size: 14px;

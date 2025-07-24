@@ -1,21 +1,19 @@
-import React, { useContext, useEffect } from "react";
+import React, {
+  useState,
+  useEffect,
+  useRef,
+  useContext,
+  useCallback,
+} from "react";
 import { Button, Modal } from "react-bootstrap";
-
-import { useRef } from "react";
-import { useState } from "react";
-
-import { useDispatch, useSelector } from "react-redux";
-
+import { Checkbox } from "antd";
+import { useDispatch } from "react-redux";
 import moment from "moment";
-
 import { FaFileDownload } from "react-icons/fa";
-import { useCallback } from "react";
-import SelectedPatientOverview from "../../../components/PatientOverviews/SelectedPatientOverview";
+
 import Grid from "../../../components/common/ModalGrid";
+import SelectedPatientOverview from "../../../components/PatientOverviews/SelectedPatientOverview";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
-import { fetchRecallPts } from "../../../redux/REcallPtsSlice/RecallPatientSlice";
-import { Switch, Tooltip } from "antd";
-// import { fetchHygPtsSeen } from "../../../redux/hygPtsSlice/HygPtsSlice";
 
 const RevenueLostModal = ({
   revenueLostShow,
@@ -25,123 +23,93 @@ const RevenueLostModal = ({
 }) => {
   const dispatch = useDispatch();
   const gridRef = useRef();
+
   const [rowData, setRowData] = useState([]);
+
   const [patientOverViewData, setPatientOverViewData] = useState([]);
   const [patientOverViewModal, setPatientOverViewModal] = useState(false);
-  const [isSheduled, setIsScheduled] = useState("");
+
+  const { inputFieldsValue, setPatientInputFields } = useContext(Context);
+
+  const nextApptOptions = [
+    { id: "yes", name: "Yes" },
+    { id: "no", name: "No" },
+  ];
+  const [openDropdown, setOpenDropdown] = useState(false);
+  const [selectedItems, setSelectedItems] = useState([]);
+  const [selectAll, setSelectAll] = useState(false);
   const [filteredData, setFilteredData] = useState([]);
-  const {
-    inputFieldsValue,
 
-    setPatientInputFields,
-  } = useContext(Context);
+  const dropdownRef = useRef(null);
 
-  // console.log("revenueLostData", revenueLostData);
+  const options = [
+    { label: "Yes", value: "yes" },
+    { label: "No", value: "no" },
+  ];
+  const handleClose = () => {
+    setRevenueLost(false);
+  };
+
   const openPatientOverView = (params) => {
-    // console.log("param", params);
     setPatientOverViewData(params?.data?.id);
-
     setPatientInputFields(params?.data?.id);
     setPatientOverViewModal(true);
   };
 
-  const onSearch = (value) => console.log(value);
-  const [columnDefs] = useState([
+  const columnDefs = [
     {
       headerName: "Patient ",
       field: "patientName",
       floatingFilter: true,
       width: 200,
       minWidth: 200,
-      cellRenderer: function (params) {
-        return (
-          <p
-            className="ag_grid_caps cursors head_td "
-            onClick={() => openPatientOverView(params)}
-            style={{ margin: 0 }}
-          >
-            {params.value}
-          </p>
-        );
-      },
+      cellRenderer: (params) => (
+        <p
+          className="ag_grid_caps cursors head_td"
+          onClick={() => openPatientOverView(params)}
+          style={{ margin: 0 }}
+        >
+          {params.value}
+        </p>
+      ),
     },
     {
       headerName: "Original Date",
       field: "lastVisit",
       width: 90,
       minWidth: 90,
-      cellRenderer: function (params) {
-        const date = params.value;
-        return (
-          <p className="" style={{ margin: 0 }}>
-            {" "}
-            {date ? moment(date).format("MM-DD-YYYY") : ""}
-          </p>
-        );
-      },
+      cellRenderer: (params) => (
+        <p style={{ margin: 0 }}>
+          {params.value ? moment(params.value).format("MM-DD-YYYY") : ""}
+        </p>
+      ),
     },
-
     {
       headerName: "Codes",
       field: "procedures",
       width: 120,
       minWidth: 120,
-      cellRenderer: function (params) {
-        return (
-          <p className="" style={{ margin: 0 }}>
-            {params.value}
-          </p>
-        );
-      },
+      cellRenderer: (params) => <p style={{ margin: 0 }}>{params.value}</p>,
     },
-
     {
       headerName: "$ Amount",
       field: "totalFee",
       width: 60,
       minWidth: 60,
-      cellRenderer: function (params) {
-        return (
-          <p className="" style={{ margin: 0 }}>
-            {params.value}
-          </p>
-        );
-      },
+      cellRenderer: (params) => <p style={{ margin: 0 }}>{params.value}</p>,
     },
-
     {
       headerName: "Next Appointment",
       field: "nextAppt",
       width: 100,
       minWidth: 100,
-      cellRenderer: function (params) {
-        const date = params.value;
-        return (
-          <p className="" style={{ margin: 0 }}>
-            {date ? moment(date).format("MM-DD-YYYY") : ""}
-          </p>
-        );
-      },
+      cellRenderer: (params) => (
+        <p style={{ margin: 0 }}>
+          {params.value ? moment(params.value).format("MM-DD-YYYY") : ""}
+        </p>
+      ),
     },
-  ]);
-  const totalRow = (api, data) => {
-    let result = [{}];
-    const calcTotalCols = ["totalFee"];
-    calcTotalCols.forEach((column) => {
-      result[0][column] = 0;
-    });
-    // console.log('result', result);
-    result[0]["patientName"] = "TOTAL";
-    result[0]["lastVisit"] = "";
-    // result[0]["procedures"] = "";
-    // result[0]["nextAppt"] = "";
-    calcTotalCols.forEach((column) => {
-      rowData.forEach((line) => {
-        result[0][column] += line[column] || 0;
-      });
-    });
-    api.setPinnedBottomRowData(result);
-  };
+  ];
 
   const defaultColDef = {
     filter: true,
@@ -149,25 +117,24 @@ const RevenueLostModal = ({
     floatingFilter: true,
     flex: 1,
     resizable: true,
-    height: 100,
     minWidth: 100,
   };
 
   const onGridReady = (params) => {
-    // gridRef.current.api = params.api;
-    // gridRef.current.columnApi = params.columnApi;
-    totalRow(params.api, rowData);
+    totalRow(params.api);
   };
-  useEffect(() => {
-    if (Array.isArray(revenueLostData?.data?.records)) {
-      setRowData(revenueLostData?.data?.records);
-    } else {
-      setRowData([]);
-    }
-  }, [revenueLostData]);
+
+  const totalRow = (api) => {
+    const result = [{ patientName: "TOTAL", lastVisit: "", totalFee: 0 }];
+    rowData.forEach((line) => {
+      result[0].totalFee += line.totalFee || 0;
+    });
+    api.setPinnedBottomRowData(result);
+  };
+
   useEffect(() => {
     if (gridRef.current && rowData.length > 0) {
-      totalRow(gridRef.current.api, rowData);
+      totalRow(gridRef.current.api);
     }
   }, [rowData]);
 
@@ -178,21 +145,50 @@ const RevenueLostModal = ({
       console.warn("Grid API not ready");
     }
   }, []);
-  const handleClose = () => {
-    setRevenueLost(false);
-  };
-  const gridOptions = {
-    groupTotalRow: "bottom",
-    getRowStyle: (params) => {
-      if (params.node.rowPinned) {
-        return {
-          fontWeight: 500,
 
-          background: "rgb(209 209 209)",
-          color: "black",
-        };
+  // const handleCheckboxChange = (checkedValues) => {
+  //   setSelectedItems(checkedValues);
+  //   setSelectAll(checkedValues.length === nextApptOptions.length);
+  // };
+
+  useEffect(() => {
+    const records = revenueLostData?.data?.records || [];
+
+    if (selectedItems.includes("yes") && !selectedItems.includes("no")) {
+      setFilteredData(records.filter((item) => item?.nextAppt !== null));
+    } else if (!selectedItems.includes("yes") && selectedItems.includes("no")) {
+      setFilteredData(records.filter((item) => item?.nextAppt === null));
+    } else {
+      // Either both selected or none => show all
+      setFilteredData(records);
+    }
+  }, [revenueLostData, selectedItems]);
+
+  // 👇 Close on outside click
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setOpenDropdown(false);
       }
-    },
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const handleCheckboxChange = (checkedValues) => {
+    setSelectedItems(checkedValues);
+
+    if (checkedValues.includes("yes") && checkedValues.includes("no")) {
+      setSelectAll(true);
+    } else {
+      setSelectAll(false);
+    }
+  };
+
+  const handleSelectAll = (e) => {
+    const checked = e.target.checked;
+    setSelectAll(checked);
+    setSelectedItems(checked ? ["yes", "no"] : []);
   };
 
   return (
@@ -201,45 +197,96 @@ const RevenueLostModal = ({
         size="xl"
         show={revenueLostShow}
         onHide={handleClose}
-        className=""
         aria-labelledby="contained-modal-title-vcenter"
       >
         <Modal.Header closeButton>
           <Modal.Title>Revenue Lost : {inputFieldsValue}</Modal.Title>
         </Modal.Header>
 
-        <div className="d-flex justify-content-end mr-3 mt-2 gap-3">
-          {rowData && rowData.length > 0 && (
+        <div className="d-flex align-items-center justify-content-between mt-2 mx-3">
+          <div className="popover_containerr" ref={dropdownRef}>
+            <div
+              className="drop_trigger"
+              onClick={() => setOpenDropdown((prev) => !prev)}
+            >
+              <div className="drop_container_outline">
+                <p className="filter-label">Has Next Appt</p>
+              </div>
+            </div>
+
+            {openDropdown && (
+              <div
+                className="drop_container"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div
+                  className="sch_checkbox_container"
+                  style={{
+                    marginTop: -13,
+                    fontWeight: "bold",
+                    marginLeft: -19,
+                  }}
+                >
+                  <Checkbox checked={selectAll} onChange={handleSelectAll}>
+                    Select all
+                  </Checkbox>
+
+                  <Checkbox.Group
+                    options={options}
+                    value={selectedItems}
+                    onChange={handleCheckboxChange}
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      // paddingLeft: 10,
+                    }}
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+
+          {filteredData?.length > 0 && (
             <Button
               onClick={onBtnExport}
-              className="d-flex exportBtn align-items-center "
+              className="d-flex exportBtn align-items-center"
             >
               Export
               <FaFileDownload className="mx-1" />
             </Button>
           )}
         </div>
-        <Modal.Body className="mb-1 pt-0  ">
+
+        <Modal.Body className="mb-1 pt-0">
           <Grid
             onGridReady={onGridReady}
-            onSearch={onSearch}
             columnDefs={columnDefs}
-            rowData={rowData || []}
+            rowData={filteredData}
             gridRef={gridRef}
             defaultColDef={defaultColDef}
             isLoading={isLoadingRevenueLost}
             setRowData={setRowData}
             rowHeight={40}
-            gridOptions={gridOptions}
+            gridOptions={{
+              groupTotalRow: "bottom",
+              getRowStyle: (params) =>
+                params.node.rowPinned
+                  ? {
+                      fontWeight: 500,
+                      background: "rgb(209 209 209)",
+                      color: "black",
+                    }
+                  : {},
+            }}
           />
         </Modal.Body>
       </Modal>
+
       <SelectedPatientOverview
         patientOverViewModal={patientOverViewModal}
         setPatientOverViewModal={setPatientOverViewModal}
         patientOverViewData={patientOverViewData}
         isOpd={false}
-        // isOpdRecall={isOpdRecall}
       />
     </>
   );
