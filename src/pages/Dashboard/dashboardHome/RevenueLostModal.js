@@ -105,7 +105,9 @@ const RevenueLostModal = ({
       minWidth: 100,
       cellRenderer: (params) => (
         <p style={{ margin: 0 }}>
-          {params.value ? moment(params.value).format("MM-DD-YYYY") : ""}
+          {params.value
+            ? moment(params.value).format("YYYY-MM-DD HH:mm:ss")
+            : ""}
         </p>
       ),
     },
@@ -119,9 +121,27 @@ const RevenueLostModal = ({
     resizable: true,
     minWidth: 100,
   };
+  const updatePinnedTotalRow = (data = []) => {
+    const api = gridRef.current?.api;
+    if (!api) return;
 
+    const totalFee = data.reduce((sum, item) => sum + (item.totalFee || 0), 0);
+    const pinnedRow = [
+      {
+        patientName: "TOTAL",
+        totalFee: totalFee.toFixed(2),
+        lastVisit: "",
+        procedures: "",
+        nextAppt: "",
+      },
+    ];
+    api.setPinnedBottomRowData(pinnedRow);
+  };
+
+  // Run on grid ready
   const onGridReady = (params) => {
-    totalRow(params.api);
+    gridRef.current = params;
+    updatePinnedTotalRow(filteredData); // Set total when grid first renders
   };
 
   const totalRow = (api) => {
@@ -146,25 +166,35 @@ const RevenueLostModal = ({
     }
   }, []);
 
-  // const handleCheckboxChange = (checkedValues) => {
-  //   setSelectedItems(checkedValues);
-  //   setSelectAll(checkedValues.length === nextApptOptions.length);
-  // };
+  // useEffect(() => {
+  //   const records = revenueLostData?.data?.records || [];
+  //   let filtered = records;
+  //   if (selectedItems.includes("yes") && !selectedItems.includes("no")) {
+  //     setFilteredData(records.filter((item) => item?.nextAppt !== null));
+  //   } else if (!selectedItems.includes("yes") && selectedItems.includes("no")) {
+  //     setFilteredData(records.filter((item) => item?.nextAppt === null));
+  //     updatePinnedTotalRow(filtered);
+  //   } else {
+  //     // Either both selected or none => show all
+  //     setFilteredData(records);
+  //     updatePinnedTotalRow(filtered);
+  //   }
+  // }, [revenueLostData, selectedItems]);
 
   useEffect(() => {
     const records = revenueLostData?.data?.records || [];
+    let filtered = records;
 
     if (selectedItems.includes("yes") && !selectedItems.includes("no")) {
-      setFilteredData(records.filter((item) => item?.nextAppt !== null));
+      filtered = records.filter((item) => item?.nextAppt !== null);
     } else if (!selectedItems.includes("yes") && selectedItems.includes("no")) {
-      setFilteredData(records.filter((item) => item?.nextAppt === null));
-    } else {
-      // Either both selected or none => show all
-      setFilteredData(records);
+      filtered = records.filter((item) => item?.nextAppt === null);
     }
+
+    setFilteredData(filtered);
+    updatePinnedTotalRow(filtered);
   }, [revenueLostData, selectedItems]);
 
-  // 👇 Close on outside click
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {

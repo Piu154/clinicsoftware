@@ -41,13 +41,14 @@ import {
 import { changeConfirmLocale } from "antd/lib/modal/locale";
 import { Col, Container, Modal, ModalBody, Row } from "react-bootstrap";
 import { toast } from "react-toastify";
+import BlockoutModal from "../../../components/PatientOverviews/BlockoutModal";
 
 moment.locale("America/Menominee");
 
 const localizer = momentLocalizer(moment);
 
 const eventStyleGetter = (event, view) => {
-  // console.log('event', event);
+  // console.log("event", event);
   const backgroundColor = event.hexColor;
   const style = {
     backgroundColor:
@@ -89,7 +90,7 @@ const Schedule = () => {
   const { operatories, providers } = useSelector(
     (state) => state.operatoriesList
   );
-
+  // console.log("----", schedulars);
   const { clinics } = useSelector((state) => state.clinics);
 
   const { monthsData, isLoadingMonthsData } = useSelector(
@@ -135,7 +136,7 @@ const Schedule = () => {
   const [prevMonth, setPrevMonth] = useState(null);
   const [openModal, setOpenModal] = useState(false);
   const [originalOrder, setOriginalOrder] = useState([]);
-
+  const [alternateModal, setAlternateModalVisible] = useState(false);
   const handleYes = async () => {
     try {
       const values = {
@@ -247,29 +248,6 @@ const Schedule = () => {
     }
   }, [inputFields, view, currentDate, prevMonth]);
 
-  // useEffect(() => {
-  //   const startOfMonth = moment(currentDate)
-  //     .startOf('month')
-  //     .format('YYYY-MM-DD');
-
-  //   const values = {
-  //     OperatoryIds: [],
-  //     ProviderIds: [],
-  //     Status: [],
-  //     Services: [],
-  //     StartTime: '',
-  //     EndTime: '',
-  //   };
-  //   dispatch(
-  //     fetchMonthsData({
-  //       inputFields,
-  //       currentDate: startOfMonth,
-  //       IsFilter: false,
-  //       values,
-  //     })
-  //   );
-  // }, []);
-
   useEffect(() => {
     if (inputFields == 0) {
       return;
@@ -322,26 +300,9 @@ const Schedule = () => {
     { id: "06:30 PM", name: "06:30 PM" },
     { id: "07:00 PM", name: "07:00 PM" },
     { id: "07:30 PM", name: "07:30 PM" },
-    // { id: '08:00 PM', name: '08:00 PM' },
-    // { id: '08:30 PM', name: '08:30 PM' },
-    // { id: '09:00 PM', name: '09:00 PM' },
-    // { id: '09:30 PM', name: '09:30 PM' },
   ];
 
   const toTimeOptions = [
-    // { id: '00:00 AM', name: '12:00 AM' },
-    // { id: '00:30 AM', name: '12:30 AM' },
-    // { id: '01:00 AM', name: '01:00 AM' },
-    // { id: '01:30 AM', name: '01:30 AM' },
-    // { id: '02:00 AM', name: '02:00 AM' },
-    // { id: '02:30 AM', name: '02:30 AM' },
-    // { id: '03:00 AM', name: '03:00 AM' },
-    // { id: '03:30 AM', name: '03:30 AM' },
-    // { id: '04:00 AM', name: '04:00 AM' },
-    // { id: '04:30 AM', name: '04:30 AM' },
-    // { id: '05:00 AM', name: '05:00 AM' },
-    // { id: '05:30 AM', name: '05:30 AM' },
-    // { id: '06:00 AM', name: '06:00 AM' },
     { id: "06:30 AM", name: "06:30 AM" },
     { id: "07:00 AM", name: "07:00 AM" },
     { id: "07:30 AM", name: "07:30 AM" },
@@ -636,10 +597,18 @@ const Schedule = () => {
           <p
             className="title event-title cursors"
             style={{ color: "#000", fontSize: "0.8rem", marginBottom: "0px" }}
-            onClick={() => openPatientOverView(event)}
+            onClick={(e) => {
+              e.stopPropagation();
+              if (event?.procCode === 0) {
+                setAlternateModalVisible(event);
+              } else {
+                openPatientOverView(event);
+              }
+            }}
           >
             {event.title}
           </p>
+
           <p
             className="mt-2 note event-note"
             style={{ color: "#000", fontSize: "0.6rem" }}
@@ -673,16 +642,33 @@ const Schedule = () => {
     }
   }
 
+  // const openPatientOverView = (event) => {
+  //   if (view !== "month") {
+  //     setPatientInputFields(event?.patientId);
+  //     setPatientOverViewData(event?.patientId);
+  //     if (event?.providerId !== 0) {
+  //       setPatientOverViewModal(true);
+  //     }
+  //     const patientId = event?.patientId;
+  //     const payload = { patientOverViewData: patientId };
+  //     dispatch(fetchTreatmentPlan(payload));
+  //   }
+  // };
   const openPatientOverView = (event) => {
     if (view !== "month") {
-      setPatientInputFields(event?.patientId);
-      setPatientOverViewData(event?.patientId);
-      if (event?.providerId !== 0) {
-        setPatientOverViewModal(true);
-      }
       const patientId = event?.patientId;
+
+      setPatientInputFields(patientId);
+      setPatientOverViewData(patientId);
+
       const payload = { patientOverViewData: patientId };
       dispatch(fetchTreatmentPlan(payload));
+
+      if (event?.providerId === 0) {
+        setAlternateModalVisible(true);
+      } else {
+        setPatientOverViewModal(true);
+      }
     }
   };
 
@@ -1038,6 +1024,14 @@ const Schedule = () => {
     setToggledOperatories([]);
     setUpdateOperatories(operatories);
   };
+  const refreshScheduler = () => {
+    dispatch(
+      fetchSchedular({
+        inputFields,
+        currentDate: moment(clickedDate).format("YYYY-MM-DD"),
+      })
+    );
+  };
 
   return (
     <>
@@ -1306,6 +1300,14 @@ const Schedule = () => {
           setPatientOverViewModal={setPatientOverViewModal}
           patientOverViewData={patientOverViewData}
           isOpd={false}
+        />
+      )}
+      {alternateModal && (
+        <BlockoutModal
+          schedulars={schedulars}
+          setAlternateModalVisible={setAlternateModalVisible}
+          alternateModal={alternateModal}
+          onRefresh={refreshScheduler}
         />
       )}
     </>

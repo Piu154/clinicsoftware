@@ -1,24 +1,28 @@
-import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
-import axiosInstance from '../../helper/axiosInstance/axiosInstance';
+import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import axiosInstance from "../../helper/axiosInstance/axiosInstance";
 
 const initialState = {
   schedulars: [],
   isLoading: false,
   isError: null,
-  status: '',
+  status: "",
 
   isLoadingBookAppmtSchedular: false,
-  statusBookAppmtSchedular: '',
-  isErrorBookAppmtSchedular: '',
+  statusBookAppmtSchedular: "",
+  isErrorBookAppmtSchedular: "",
 
   ////////////////////
   appoitmentSchedularData: [],
   isLoadingAppoitmentSchedular: false,
-  statusAppoitmentSchedular: '',
-  isErrorAppoitmentSchedular: '',
+  statusAppoitmentSchedular: "",
+  isErrorAppoitmentSchedular: "",
+  /////////////////////////////////
+  isLoadingblockappmnt: false,
+  statusblockappmnt: "",
+  isErrorblockappmnt: "",
 };
 export const fetchSchedular = createAsyncThunk(
-  'schedulars/schedule',
+  "schedulars/schedule",
   async (newParams, { rejectWithValue }) => {
     // console.log('newParams', newParams);
     try {
@@ -28,17 +32,17 @@ export const fetchSchedular = createAsyncThunk(
       // console.log('data :>> ', data);
       return data;
     } catch (error) {
-      return rejectWithValue('data Not Found');
+      return rejectWithValue("data Not Found");
     }
   }
 );
 
 export const fetchBookAppmtSchedular = createAsyncThunk(
-  'BookAppmtSchedular/BookAppmtSchedularList',
+  "BookAppmtSchedular/BookAppmtSchedularList",
   async (values, { rejectWithValue }) => {
     try {
       const data = await axiosInstance.post(
-        '/api/Front/book-appointmentscheduler',
+        "/api/Front/book-appointmentscheduler",
         values
       );
       // console.log('data2 :>> ', data);
@@ -50,7 +54,7 @@ export const fetchBookAppmtSchedular = createAsyncThunk(
 );
 
 export const fetchAppoitmnetchedular = createAsyncThunk(
-  'appoitmnetSchedulars/appoitmnetSchedularsList',
+  "appoitmnetSchedulars/appoitmnetSchedularsList",
   async (newParams, { rejectWithValue }) => {
     // console.log('newParams', newParams);
     try {
@@ -61,13 +65,30 @@ export const fetchAppoitmnetchedular = createAsyncThunk(
       // console.log('data :>> ', data);
       return data;
     } catch (error) {
-      return rejectWithValue('data Not Found');
+      return rejectWithValue("data Not Found");
+    }
+  }
+);
+
+//https://api.dentalbookingonline.com/api/Appointment/get-scheduler?ClinicId=66&currentDate=2025-07-24
+export const blockappmnt = createAsyncThunk(
+  "blockappmnt/listblockappmnt",
+  async (values, { rejectWithValue }) => {
+    // console.log("values", values);
+    try {
+      const data = await axiosInstance.post(
+        `/api/Appointment/Post/${values.clinicId}/Schedule/${values.patientId}`
+      );
+      // console.log('data2 :>> ', data);
+      return data;
+    } catch (error) {
+      return rejectWithValue(error);
     }
   }
 );
 
 const schedularSlice = createSlice({
-  name: 'schedule',
+  name: "schedule",
   initialState,
   extraReducers: {
     [fetchSchedular.fulfilled]: (state, { payload }) => {
@@ -77,35 +98,35 @@ const schedularSlice = createSlice({
         state.schedulars = [];
       }
       state.isLoading = false;
-      state.status = 'Success';
+      state.status = "Success";
       state.isError = null;
     },
     [fetchSchedular.pending]: (state, { payload }) => {
       state.schedulars = [];
       state.isLoading = true;
-      state.status = 'request';
+      state.status = "request";
       state.isError = null;
     },
     [fetchSchedular.rejected]: (state, { payload }) => {
       state.schedulars = [];
       state.isLoading = false;
       state.isError = payload;
-      state.status = 'bad req';
+      state.status = "bad req";
     },
     [fetchBookAppmtSchedular.fulfilled]: (state, action) => {
       state.isLoadingBookAppmtSchedular = false;
-      state.statusBookAppmtSchedular = 'Success';
-      state.isErrorBookAppmtSchedular = '';
+      state.statusBookAppmtSchedular = "Success";
+      state.isErrorBookAppmtSchedular = "";
     },
     [fetchBookAppmtSchedular.pending]: (state, action) => {
       state.isLoadingBookAppmtSchedular = true;
-      state.statusBookAppmtSchedular = 'pending';
-      state.isErrorBookAppmtSchedular = '';
+      state.statusBookAppmtSchedular = "pending";
+      state.isErrorBookAppmtSchedular = "";
     },
     [fetchBookAppmtSchedular.rejected]: (state, { payload }) => {
       state.isLoadingBookAppmtSchedular = false;
-      state.isErrorBookAppmtSchedular = 'Rejected';
-      state.statusBookAppmtSchedular = 'Rejected';
+      state.isErrorBookAppmtSchedular = "Rejected";
+      state.statusBookAppmtSchedular = "Rejected";
     },
     ///////////////////
     [fetchAppoitmnetchedular.fulfilled]: (state, { payload }) => {
@@ -116,20 +137,36 @@ const schedularSlice = createSlice({
         state.appoitmentSchedularData = [];
       }
       state.isLoadingAppoitmentSchedular = false;
-      state.statusAppoitmentSchedular = 'Success';
+      state.statusAppoitmentSchedular = "Success";
       state.isErrorAppoitmentSchedular = null;
     },
     [fetchAppoitmnetchedular.pending]: (state, { payload }) => {
       state.appoitmentSchedularData = [];
       state.isLoadingAppoitmentSchedular = true;
-      state.statusAppoitmentSchedular = 'request';
+      state.statusAppoitmentSchedular = "request";
       state.isErrorAppoitmentSchedular = null;
     },
     [fetchAppoitmnetchedular.rejected]: (state, { payload }) => {
       state.appoitmentSchedularData = [];
       state.isLoadingAppoitmentSchedular = false;
       state.isErrorAppoitmentSchedular = payload;
-      state.statusAppoitmentSchedular = 'bad req';
+      state.statusAppoitmentSchedular = "bad req";
+    },
+    /////////////////////////////
+    [blockappmnt.fulfilled]: (state, action) => {
+      state.isLoadingblockappmnt = false;
+      state.statusblockappmnt = "Success";
+      state.isErrorblockappmnt = "";
+    },
+    [blockappmnt.pending]: (state, action) => {
+      state.isLoadingblockappmnt = true;
+      state.statusblockappmnt = "pending";
+      state.isErrorblockappmnt = "";
+    },
+    [blockappmnt.rejected]: (state, { payload }) => {
+      state.isLoadingblockappmnt = false;
+      state.isErrorblockappmnt = "Rejected";
+      state.statusblockappmnt = "Rejected";
     },
   },
 });
