@@ -13,10 +13,12 @@ const BlockoutModal = ({
   setAlternateModalVisible,
   schedulars,
   refreshScheduler,
+  patientOverViewData,
+
 }) => {
   const { inputFields } = useContext(Context);
   const dispatch = useDispatch();
-  console.log("schedulars", schedulars);
+  // console.log("patientOverViewData", patientOverViewData);
   const [currentDate, setCurrentDate] = useState(() =>
     location?.state
       ? moment(location.state).tz("America/Menominee").format("YYYY-MM-DD")
@@ -27,22 +29,22 @@ const BlockoutModal = ({
     try {
       const res = await dispatch(
         blockappmnt({
-          clinicId: schedulars?.clinicId,
-          patientId: schedulars?.patientId,
+          clinicId: inputFields,
+          patientId: patientOverViewData,
         })
-      ).unwrap();
-      // .then((res) => {
-      //   // console.log("111111111111");
-      //   if (res?.status == 200) {
-      //     dispatch(
-      //       fetchSchedular({
-      //         inputFields,
-      //         currentDate: moment(currentDate).format("YYYY-MM-DD"),
-      //       })
-      //     );
-      //   }
-      // })
-      // .catch((er) => console.log("er", er));
+      ).unwrap()
+      .then((res) => {
+        // console.log("111111111111");
+        if (res?.data?.status?.isSuccess ) {
+          dispatch(
+            fetchSchedular({
+              inputFields,
+              currentDate: moment(currentDate).format("YYYY-MM-DD"),
+            })
+          );
+        }
+      })
+      .catch((er) => console.log("er", er));
     } catch (error) {
       console.error("Error while submitting block day:", error);
     }

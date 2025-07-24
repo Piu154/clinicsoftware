@@ -666,6 +666,7 @@ const Schedule = () => {
 
       if (event?.providerId === 0) {
         setAlternateModalVisible(true);
+        setPatientOverViewData(patientId);
       } else {
         setPatientOverViewModal(true);
       }
@@ -1308,6 +1309,7 @@ const Schedule = () => {
           setAlternateModalVisible={setAlternateModalVisible}
           alternateModal={alternateModal}
           onRefresh={refreshScheduler}
+          patientOverViewData={patientOverViewData}
         />
       )}
     </>
