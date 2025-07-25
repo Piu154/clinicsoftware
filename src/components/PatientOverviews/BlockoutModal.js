@@ -7,24 +7,24 @@ import {
   fetchSchedular,
 } from "../../redux/schedularSlice/schedularSlice";
 import { Context } from "../common/AppCentralisedDataStore";
+import { toast } from "react-toastify";
 
 const BlockoutModal = ({
   alternateModal,
   setAlternateModalVisible,
-  schedulars,
-  refreshScheduler,
+  currentDate,
   patientOverViewData,
-
 }) => {
   const { inputFields } = useContext(Context);
   const dispatch = useDispatch();
   // console.log("patientOverViewData", patientOverViewData);
-  const [currentDate, setCurrentDate] = useState(() =>
-    location?.state
-      ? moment(location.state).tz("America/Menominee").format("YYYY-MM-DD")
-      : moment().tz("America/Menominee").format("YYYY-MM-DD HH:mm:ss")
-  );
-
+  // const [currentDate, setCurrentDate] = useState(() =>
+  //   location?.state
+  //     ? moment(location.state).tz("America/Menominee").format("YYYY-MM-DD")
+  //     : moment().tz("America/Menominee").format("YYYY-MM-DD HH:mm:ss")
+  // );
+  // console.log("patientOverViewData", patientOverViewData);
+  // console.log("currentDate", currentDate);
   const handleYes = async () => {
     try {
       const res = await dispatch(
@@ -32,24 +32,29 @@ const BlockoutModal = ({
           clinicId: inputFields,
           patientId: patientOverViewData,
         })
-      ).unwrap()
-      .then((res) => {
-        // console.log("111111111111");
-        if (res?.data?.status?.isSuccess ) {
-          dispatch(
-            fetchSchedular({
-              inputFields,
-              currentDate: moment(currentDate).format("YYYY-MM-DD"),
-            })
-          );
-        }
-      })
-      .catch((er) => console.log("er", er));
+      ).unwrap();
+
+      if (res?.data?.status?.isSuccess) {
+        await dispatch(
+          fetchSchedular({
+            inputFields,
+            currentDate: moment(currentDate).format("YYYY-MM-DD"),
+          })
+        );
+
+        toast.success("Block Out Updated Successfully", {
+          position: "top-right",
+        });
+      } else {
+        console.error("Block appointment failed", res);
+      }
     } catch (error) {
       console.error("Error while submitting block day:", error);
+    } finally {
+      setAlternateModalVisible(false);
     }
-    setAlternateModalVisible(false);
   };
+
   const handleNo = () => {
     setAlternateModalVisible(false);
   };
@@ -62,11 +67,18 @@ const BlockoutModal = ({
       centered
       maskClosable={true} // closes on outside click
       onCancel={handleNo} // ESC or outside click
-      width={300}
+      width={307}
     >
-      <div style={{ textAlign: "center" }}>
-        <p style={{ marginBottom: 20, color: "#333", fontSize: "14px" }}>
-          Are you sure you want to block this off?
+      <div>
+        <p
+          style={{
+            marginBottom: 20,
+            color: "#333",
+            fontSize: "14px",
+            marginRight: "2px ",
+          }}
+        >
+          Are you sure you want remove this block out?
         </p>
         <div style={{ display: "flex", justifyContent: "center", gap: "10px" }}>
           <Button

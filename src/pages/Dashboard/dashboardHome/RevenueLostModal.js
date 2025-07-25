@@ -6,14 +6,15 @@ import React, {
   useCallback,
 } from "react";
 import { Button, Modal } from "react-bootstrap";
-import { Checkbox } from "antd";
 import { useDispatch } from "react-redux";
 import moment from "moment";
-import { FaFileDownload } from "react-icons/fa";
+import { FaFileDownload, FaFilter } from "react-icons/fa";
 
 import Grid from "../../../components/common/ModalGrid";
 import SelectedPatientOverview from "../../../components/PatientOverviews/SelectedPatientOverview";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
+
+import RevenueLostFilter from "./RevenueLostFilter";
 
 const RevenueLostModal = ({
   revenueLostShow,
@@ -23,29 +24,19 @@ const RevenueLostModal = ({
 }) => {
   const dispatch = useDispatch();
   const gridRef = useRef();
+  const filterBoxRef = useRef();
 
   const [rowData, setRowData] = useState([]);
+  const [filteredData, setFilteredData] = useState([]);
 
   const [patientOverViewData, setPatientOverViewData] = useState([]);
   const [patientOverViewModal, setPatientOverViewModal] = useState(false);
 
   const { inputFieldsValue, setPatientInputFields } = useContext(Context);
 
-  const nextApptOptions = [
-    { id: "yes", name: "Yes" },
-    { id: "no", name: "No" },
-  ];
-  const [openDropdown, setOpenDropdown] = useState(false);
   const [selectedItems, setSelectedItems] = useState([]);
-  const [selectAll, setSelectAll] = useState(false);
-  const [filteredData, setFilteredData] = useState([]);
+  const [showFilter, setShowFilter] = useState(false);
 
-  const dropdownRef = useRef(null);
-
-  const options = [
-    { label: "Yes", value: "yes" },
-    { label: "No", value: "no" },
-  ];
   const handleClose = () => {
     setRevenueLost(false);
   };
@@ -60,7 +51,6 @@ const RevenueLostModal = ({
     {
       headerName: "Patient ",
       field: "patientName",
-      floatingFilter: true,
       width: 200,
       minWidth: 200,
       cellRenderer: (params) => (
@@ -105,9 +95,7 @@ const RevenueLostModal = ({
       minWidth: 100,
       cellRenderer: (params) => (
         <p style={{ margin: 0 }}>
-          {params.value
-            ? moment(params.value).format("YYYY-MM-DD HH:mm:ss")
-            : ""}
+          {params.value ? moment(params.value).format("MM-DD-YYYY h:mm A") : ""}
         </p>
       ),
     },
@@ -121,11 +109,13 @@ const RevenueLostModal = ({
     resizable: true,
     minWidth: 100,
   };
+
   const updatePinnedTotalRow = (data = []) => {
     const api = gridRef.current?.api;
     if (!api) return;
 
     const totalFee = data.reduce((sum, item) => sum + (item.totalFee || 0), 0);
+    const averageFee = data.length ? totalFee / data.length : 0;
     const pinnedRow = [
       {
         patientName: "TOTAL",
@@ -134,53 +124,29 @@ const RevenueLostModal = ({
         procedures: "",
         nextAppt: "",
       },
+      {
+        patientName: "AVERAGE",
+        lastVisit: "",
+        procedures: "",
+        nextAppt: "",
+        totalFee: averageFee.toFixed(2),
+      },
     ];
     api.setPinnedBottomRowData(pinnedRow);
   };
 
-  // Run on grid ready
   const onGridReady = (params) => {
     gridRef.current = params;
-    updatePinnedTotalRow(filteredData); // Set total when grid first renders
+    updatePinnedTotalRow(filteredData);
   };
-
-  const totalRow = (api) => {
-    const result = [{ patientName: "TOTAL", lastVisit: "", totalFee: 0 }];
-    rowData.forEach((line) => {
-      result[0].totalFee += line.totalFee || 0;
-    });
-    api.setPinnedBottomRowData(result);
-  };
-
-  useEffect(() => {
-    if (gridRef.current && rowData.length > 0) {
-      totalRow(gridRef.current.api);
-    }
-  }, [rowData]);
 
   const onBtnExport = useCallback(() => {
     if (gridRef.current?.api) {
       gridRef.current.api.exportDataAsCsv({ fileName: "Revenue Lost.csv" });
-    } else {
-      console.warn("Grid API not ready");
     }
   }, []);
 
-  // useEffect(() => {
-  //   const records = revenueLostData?.data?.records || [];
-  //   let filtered = records;
-  //   if (selectedItems.includes("yes") && !selectedItems.includes("no")) {
-  //     setFilteredData(records.filter((item) => item?.nextAppt !== null));
-  //   } else if (!selectedItems.includes("yes") && selectedItems.includes("no")) {
-  //     setFilteredData(records.filter((item) => item?.nextAppt === null));
-  //     updatePinnedTotalRow(filtered);
-  //   } else {
-  //     // Either both selected or none => show all
-  //     setFilteredData(records);
-  //     updatePinnedTotalRow(filtered);
-  //   }
-  // }, [revenueLostData, selectedItems]);
-
+  // Filter logic
   useEffect(() => {
     const records = revenueLostData?.data?.records || [];
     let filtered = records;
@@ -195,31 +161,19 @@ const RevenueLostModal = ({
     updatePinnedTotalRow(filtered);
   }, [revenueLostData, selectedItems]);
 
+  // Close filter on outside click
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
-        setOpenDropdown(false);
+      if (
+        filterBoxRef.current &&
+        !filterBoxRef.current.contains(event.target)
+      ) {
+        setShowFilter(false);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
-
-  const handleCheckboxChange = (checkedValues) => {
-    setSelectedItems(checkedValues);
-
-    if (checkedValues.includes("yes") && checkedValues.includes("no")) {
-      setSelectAll(true);
-    } else {
-      setSelectAll(false);
-    }
-  };
-
-  const handleSelectAll = (e) => {
-    const checked = e.target.checked;
-    setSelectAll(checked);
-    setSelectedItems(checked ? ["yes", "no"] : []);
-  };
 
   return (
     <>
@@ -233,45 +187,41 @@ const RevenueLostModal = ({
           <Modal.Title>Revenue Lost : {inputFieldsValue}</Modal.Title>
         </Modal.Header>
 
-        <div className="d-flex align-items-center justify-content-between mt-2 mx-3">
-          <div className="popover_containerr" ref={dropdownRef}>
-            <div
-              className="drop_trigger"
-              onClick={() => setOpenDropdown((prev) => !prev)}
-            >
-              <div className="drop_container_outline">
-                <p className="filter-label">Has Next Appt</p>
-              </div>
-            </div>
+        <div
+          className="d-flex align-items-center justify-content-end mt-2 mx-3"
+          style={{ position: "relative", gap: "12px" }}
+        >
+          <div style={{ position: "relative" }}>
+            <FaFilter
+              size={20}
+              style={{ cursor: "pointer" }}
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowFilter((prev) => !prev);
+              }}
+            />
 
-            {openDropdown && (
+            {showFilter && (
               <div
-                className="drop_container"
-                onClick={(e) => e.stopPropagation()}
+                ref={filterBoxRef}
+                style={{
+                  position: "absolute",
+                  top: "30px",
+                  right: "-76px",
+                  zIndex: 9999,
+                  backgroundColor: "#fff",
+                  boxShadow: "0 4px 12px rgba(0, 0, 0, 0.15)",
+                  padding: "16px",
+                  borderRadius: "8px",
+                  minWidth: "130px",
+                }}
               >
-                <div
-                  className="sch_checkbox_container"
-                  style={{
-                    marginTop: -13,
-                    fontWeight: "bold",
-                    marginLeft: -19,
-                  }}
-                >
-                  <Checkbox checked={selectAll} onChange={handleSelectAll}>
-                    Select all
-                  </Checkbox>
-
-                  <Checkbox.Group
-                    options={options}
-                    value={selectedItems}
-                    onChange={handleCheckboxChange}
-                    style={{
-                      display: "flex",
-                      flexDirection: "column",
-                      // paddingLeft: 10,
-                    }}
-                  />
-                </div>
+                <RevenueLostFilter
+                  open={showFilter}
+                  selectedItems={selectedItems}
+                  onChange={setSelectedItems}
+                  setOpen={setShowFilter}
+                />
               </div>
             )}
           </div>

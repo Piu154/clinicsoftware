@@ -433,6 +433,7 @@ const Schedule = () => {
       } else {
         if (schedulars && schedulars?.length > 0) {
           setShowLoading(true);
+          // console.log("schedulars", schedulars);
           const updatedEvents = schedulars?.map((item, index) => ({
             patientId: item.patientId,
             id: item.id,
@@ -1148,30 +1149,6 @@ const Schedule = () => {
                         </div>
                       ))}
                     </Col>
-
-                    {/* <Col xs={2} className="text-center">
-                      {updateOperatories?.map((_, index) => (
-                        <div key={index} className="mb-2">
-                          =
-                        </div>
-                      ))}
-                    </Col> */}
-
-                    {/* <Col xs={5}>
-                      {providers?.map((val, index) => (
-                        <div
-                          key={index}
-                          className="d-flex align-items-center mb-2"
-                        >
-                          <Tooltip title="Toggle">
-                            <Switch size="small" checked={val?.inactive} />
-                          </Tooltip>
-                          <span className="provider-name ms-2">
-                            {val?.providerName}
-                          </span>
-                        </div>
-                      ))}
-                    </Col> */}
                   </Row>
                 </div>
               </Modal.Body>
@@ -1305,11 +1282,11 @@ const Schedule = () => {
       )}
       {alternateModal && (
         <BlockoutModal
-          schedulars={originalEvents}
           setAlternateModalVisible={setAlternateModalVisible}
           alternateModal={alternateModal}
           onRefresh={refreshScheduler}
           patientOverViewData={patientOverViewData}
+          currentDate={currentDate}
         />
       )}
     </>

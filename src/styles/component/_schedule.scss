@@ -140,10 +140,7 @@
 .rbc-header {
   background-color: #eeeeee !important;
 }
-.date_scroll_btn_visible {
-  font-size: 0.6rem !important;
-  font-weight: 450 !important;
-}
+
 .react-calendar__month-view__weekdays__weekday abbr {
   font-size: 0.8rem !important;
   font-weight: bold !important;
@@ -218,4 +215,12 @@
   border-radius: 20px;
   padding: 5px 15px;
   font-size: 14px;
+}
+.date_scroll_btn_visible {
+  font-size: 0.8rem !important;
+  font-weight: 450 !important;
+
+  @media (max-width: 768px) {
+    font-size: 0.6rem !important;
+  }
 }

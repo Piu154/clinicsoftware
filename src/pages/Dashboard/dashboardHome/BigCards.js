@@ -3658,10 +3658,19 @@ const BigCards = () => {
             </div>
             {/* end progress  */}
             <Row className="border-bottom py-2">
-              <Col xs={6} style={{ textAlign: "right" }}>
-                Lost Appmts
+              <Col xs={6} className="px-3">
+                Lost Appmts%
               </Col>
-              <Col xs={6}>XX%</Col>
+              <Col xs={3} className="text-center ">
+                <span className="  ">
+                  {/* $<h4 className="amt_data">XXXX</h4> */}{" "}
+                  {isLoadingRevenueLost ? (
+                    <Loader paramsHeight={4} imgSize="40px" />
+                  ) : (
+                    <> {revenueLostData?.data?.lostApptPer || 0}%</>
+                  )}
+                </span>
+              </Col>
             </Row>
           </div>
         </Col>
