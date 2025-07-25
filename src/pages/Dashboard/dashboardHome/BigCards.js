@@ -53,6 +53,8 @@ const BigCards = () => {
   const { PtAccept, isLoadingPtAccept } = useSelector(
     (state) => state.practiceIQData
   );
+  const [activeTab, setActiveTab] = useState("total");
+
   const {
     sameDayPlanData,
     isLoadingSameDayPlan,
@@ -3470,208 +3472,560 @@ const BigCards = () => {
             {/*card heading  */}
             <div className="d-flex px-2 justify-content-between ">
               <h6 className="font_bold">Revenue Lost</h6>
-              {/* <Dropdown
-                placement="topRight"
-                arrow
-                trigger={["click"]}
-                overlay={() => (
-                  <Menu
-                    items={[
-                      {
-                        label: (
-                          <div
-                            onClick={() => navigate("/dashboard/Goal-Settings")}
-                          >
-                            Set Goal
-                          </div>
-                        ),
-                        key: "0",
-                      },
-                      { label: <span>Add to Home Page</span>, key: "1" },
-                      { label: <span>Show Detail Panel</span>, key: "3" },
-                      {
-                        label: (
-                          <div
-                            onClick={() =>
-                              helpMsg(
-                                "Total Revenue Lost for the time range being viewed."
-                              )
-                            }
-                          >
-                            Help{" "}
-                          </div>
-                        ),
-                        key: "4",
-                      },
-                    ]}
-                  />
-                )}
+            </div>
+            <div className="d-flex mb-3">
+              <div
+                className={`px-4 py-2 mr-2 ${
+                  activeTab === "total" ? "active-tab-pill shadow" : "bg-white"
+                }`}
+                style={{ borderRadius: "16px", cursor: "pointer" }}
+                onClick={() => setActiveTab("total")}
               >
-                <BsThreeDots className="text_color" />
-              </Dropdown> */}
-            </div>
-            {/*end card heading  */}
-
-            {/* progress  */}
-
-            {/* end progress  */}
-            {/* progress  */}
-            <div className="border-bottom py-2 progress_card">
-              <div className="d-flex align-items-center justify-content-between py-2 ">
-                <p className="progress_heading text_color">
-                  Failed or Cancelled $$s
-                </p>
-                <Dropdown
-                  placement="topRight"
-                  arrow
-                  trigger={["click"]}
-                  overlay={() => (
-                    <Menu
-                      items={[
-                        {
-                          label: (
-                            <div
-                              onClick={() =>
-                                navigate("/dashboard/Goal-Settings")
-                              }
-                            >
-                              Set Goal
-                            </div>
-                          ),
-                          key: "0",
-                        },
-                        { label: <span>Add to Home Page</span>, key: "1" },
-                        {
-                          label: (
-                            <span onClick={() => setRevenueLost(true)}>
-                              Show Detail Panel
-                            </span>
-                          ),
-                          key: "3",
-                        },
-                        {
-                          label: (
-                            <div onClick={() => helpMsg(appmtsLostHelpText)}>
-                              Help{" "}
-                            </div>
-                          ),
-                          key: "4",
-                        },
-                      ]}
-                    />
-                  )}
-                >
-                  <BsThreeDots className="text_color hover_dots text-white" />
-                </Dropdown>
+                Total
               </div>
-              <div onClick={() => setRevenueLost(true)}>
-                <span className="d-flex justify-content-center cursors">
-                  {/* $<h4 className="amt_data">XXXX</h4> */}
-                  <h4 className="amt_data">
-                    {" "}
-                    <strong className="mb-1 ">
-                      {isLoadingRevenueLost ? (
-                        <Loader paramsHeight={10} />
-                      ) : (
-                        <> ${revenueLostData?.data?.totalAmount || 0}</>
+
+              <div
+                className={`px-4 py-2 ${
+                  activeTab === "detailed"
+                    ? "active-tab-pill shadow"
+                    : "bg-white"
+                }`}
+                style={{ borderRadius: "16px", cursor: "pointer" }}
+                onClick={() => setActiveTab("detailed")}
+              >
+                Detailed $$
+              </div>
+            </div>
+            <>
+              {activeTab === "total" ? (
+                <div className=" py-2 progress_card">
+                  <div className="d-flex align-items-center justify-content-between py-2border-bottom ">
+                    <p className="progress_heading text_color">
+                      Failed or Cancelled $$s
+                    </p>
+                    <Dropdown
+                      placement="topRight"
+                      arrow
+                      trigger={["click"]}
+                      overlay={() => (
+                        <Menu
+                          items={[
+                            {
+                              label: (
+                                <div
+                                  onClick={() =>
+                                    navigate("/dashboard/Goal-Settings")
+                                  }
+                                >
+                                  Set Goal
+                                </div>
+                              ),
+                              key: "0",
+                            },
+                            { label: <span>Add to Home Page</span>, key: "1" },
+                            {
+                              label: (
+                                <span onClick={() => setRevenueLost(true)}>
+                                  Show Detail Panel
+                                </span>
+                              ),
+                              key: "3",
+                            },
+                            {
+                              label: (
+                                <div
+                                  onClick={() => helpMsg(appmtsLostHelpText)}
+                                >
+                                  Help
+                                </div>
+                              ),
+                              key: "4",
+                            },
+                          ]}
+                        />
                       )}
-                    </strong>
-                  </h4>
-                </span>
+                    >
+                      <BsThreeDots className="text_color hover_dots text-white" />
+                    </Dropdown>
+                  </div>
+                  <div
+                    onClick={() => setRevenueLost(true)}
+                    className="border-bottom"
+                  >
+                    <span className="d-flex justify-content-center cursors">
+                      <h4 className="amt_data">
+                        <strong className="mb-1 ">
+                          {isLoadingRevenueLost ? (
+                            <Loader paramsHeight={10} />
+                          ) : (
+                            <> ${revenueLostData?.data?.totalAmount || 0}</>
+                          )}
+                        </strong>
+                      </h4>
+                    </span>
+                  </div>
+                  {/* progress  */}
+                  <div className="border-bottom py-2 progress_card">
+                    <div className="d-flex align-items-center justify-content-between py-2 ">
+                      <p className="progress_heading text_color">
+                        Rescheduled $$s
+                      </p>
+                      <Dropdown
+                        placement="topRight"
+                        arrow
+                        trigger={["click"]}
+                        overlay={() => (
+                          <Menu
+                            items={[
+                              {
+                                label: (
+                                  <div
+                                    onClick={() =>
+                                      navigate("/dashboard/Goal-Settings")
+                                    }
+                                  >
+                                    Set Goal
+                                  </div>
+                                ),
+                                key: "0",
+                              },
+                              {
+                                label: <span>Add to Home Page</span>,
+                                key: "1",
+                              },
+                              {
+                                label: <span>Show Detail Panel</span>,
+                                key: "3",
+                              },
+                              {
+                                label: (
+                                  <div
+                                    onClick={() =>
+                                      helpMsg(
+                                        "Total Rescheduled for the time range being viewed"
+                                      )
+                                    }
+                                  >
+                                    Help{" "}
+                                  </div>
+                                ),
+                                key: "4",
+                              },
+                            ]}
+                          />
+                        )}
+                      >
+                        <BsThreeDots className="text_color hover_dots text-white" />
+                      </Dropdown>
+                    </div>
+                    <div>
+                      <span className="d-flex justify-content-center ">
+                        {/* $<h4 className="amt_data">XXXX</h4> */}
+                        <h4 className="amt_data">
+                          {" "}
+                          <strong className="mb-1 ">
+                            {isLoadingRevenueLost ? (
+                              <Loader paramsHeight={10} />
+                            ) : (
+                              <> ${revenueLostData?.data?.totalReamount || 0}</>
+                            )}
+                          </strong>
+                        </h4>
+                      </span>
+                      <ProgressBar
+                        now={revenueLostData?.data?.totalReamount || 0}
+                        label={`${revenueLostData?.data?.totalReamount || 0}%`}
+                        className="mt-3"
+                        style={{ height: "1rem", fontSize: "0.7rem" }}
+                      />
+                    </div>
+                  </div>
+                  {/* end progress  */}
+                  <Row className=" py-2">
+                    <Col xs={6} className="px-3">
+                      Lost Appmts %
+                    </Col>
+                    <Col xs={3} className="text-center ">
+                      <span className="  ">
+                        {/* $<h4 className="amt_data">XXXX</h4> */}{" "}
+                        {isLoadingRevenueLost ? (
+                          <Loader paramsHeight={4} imgSize="40px" />
+                        ) : (
+                          <> {revenueLostData?.data?.lostApptPer || 0} %</>
+                        )}
+                      </span>
+                    </Col>
+                  </Row>
+                </div>
+              ) : (
+                <div className="container-fluid ">
+                  <div className="row text-center border-bottom">
+                    <div className="col-6 ">
+                      <p className="mb-1 text-muted">Failed Lost $$s</p>
+                      <h4 className="">
+                        <strong>
+                          {isLoadingRevenueLost ? (
+                            <Loader paramsHeight={10} />
+                          ) : (
+                            <>
+                              $
+                              {Math.max(
+                                (revenueLostData?.data?.totalAmount || 0) -
+                                  (revenueLostData?.data?.totalReamount || 0),
+                                0
+                              ).toLocaleString()}
+                            </>
+                          )}
+                        </strong>
+                      </h4>
+                      <ProgressBar
+                        now={Math.max(
+                          (revenueLostData?.data?.totalAmount || 0) -
+                            (revenueLostData?.data?.totalReamount || 0),
+                          0
+                        )}
+                        label={`${Math.max(
+                          (revenueLostData?.data?.totalAmount || 0) -
+                            (revenueLostData?.data?.totalReamount || 0),
+                          0
+                        ).toLocaleString()}%`}
+                        className="mt-3"
+                        style={{ height: "0.7rem", fontSize: "0.5rem" }}
+                      />
+                    </div>
+                    <div className="col-6 mb-3">
+                      <p className="mb-1 text-muted">Cancelled Lost $$s</p>
+                      <h4 className="">$ 0</h4>
+                      <div
+                        className="progress bg-light"
+                        style={{ height: "6px" }}
+                      >
+                        <div
+                          className="progress-bar bg-info"
+                          style={{ width: "0%" }}
+                        ></div>
+                      </div>
+                    </div>
+                  </div>
 
-                {/* <ProgressBar
-                  now={revenueLostData?.data?.totalAmount || 0}
-                  label={`${revenueLostData?.data?.totalAmount || 0}%`}
-                  className="mt-3"
-                  style={{ height: "1rem", fontSize: "0.7rem" }}
-                /> */}
-              </div>
-            </div>
-            {/* end progress  */}
-            {/* progress  */}
-            <div className="border-bottom py-2 progress_card">
-              <div className="d-flex align-items-center justify-content-between py-2 ">
-                <p className="progress_heading text_color">Rescheduled $$s</p>
-                <Dropdown
-                  placement="topRight"
-                  arrow
-                  trigger={["click"]}
-                  overlay={() => (
-                    <Menu
-                      items={[
-                        {
-                          label: (
-                            <div
-                              onClick={() =>
-                                navigate("/dashboard/Goal-Settings")
-                              }
-                            >
-                              Set Goal
-                            </div>
-                          ),
-                          key: "0",
-                        },
-                        { label: <span>Add to Home Page</span>, key: "1" },
-                        { label: <span>Show Detail Panel</span>, key: "3" },
-                        {
-                          label: (
-                            <div
-                              onClick={() =>
-                                helpMsg(
-                                  "Total Rescheduled for the time range being viewed"
-                                )
-                              }
-                            >
-                              Help{" "}
-                            </div>
-                          ),
-                          key: "4",
-                        },
-                      ]}
-                    />
-                  )}
-                >
-                  <BsThreeDots className="text_color hover_dots text-white" />
-                </Dropdown>
-              </div>
-              <div>
-                <span className="d-flex justify-content-center ">
-                  {/* $<h4 className="amt_data">XXXX</h4> */}
-                  <h4 className="amt_data">
-                    {" "}
-                    <strong className="mb-1 ">
-                      {isLoadingRevenueLost ? (
-                        <Loader paramsHeight={10} />
-                      ) : (
-                        <> ${revenueLostData?.data?.totalReamount || 0}</>
-                      )}
-                    </strong>
-                  </h4>
-                </span>
-                <ProgressBar
-                  now={revenueLostData?.data?.totalReamount || 0}
-                  label={`${revenueLostData?.data?.totalReamount || 0}%`}
-                  className="mt-3"
-                  style={{ height: "1rem", fontSize: "0.7rem" }}
-                />
-              </div>
-            </div>
-            {/* end progress  */}
-            <Row className="border-bottom py-2">
-              <Col xs={6} className="px-3">
-                Lost Appmts%
-              </Col>
-              <Col xs={3} className="text-center ">
-                <span className="  ">
-                  {/* $<h4 className="amt_data">XXXX</h4> */}{" "}
-                  {isLoadingRevenueLost ? (
+                  <div className="row text-center  ">
+                    <div className="col-6   border-bottom ">
+                      <p className=" text-muted mb-1 ">Failed $$s</p>
+                      <span>
+                        <h4 className=" ">
+                          {" "}
+                          <strong>
+                            {isLoadingRevenueLost ? (
+                              <Loader paramsHeight={10} />
+                            ) : (
+                              <> ${revenueLostData?.data?.totalAmount || 0}</>
+                            )}
+                          </strong>
+                        </h4>
+                      </span>
+
+                      <ProgressBar
+                        now={revenueLostData?.data?.totalAmount || 0}
+                        label={`${revenueLostData?.data?.totalAmount || 0}%`}
+                        style={{ height: "12px", fontSize: "0.5rem" }}
+                      />
+                    </div>
+
+                    <div className="col-6  border-bottom ">
+                      <p className="mb-1 text-muted">Cancelled $$s</p>
+                      <h4 className="">$ 0</h4>
+                      <div
+                        className="progress bg-light"
+                        style={{ height: "6px" }}
+                      >
+                        <div
+                          className="progress-bar bg-info"
+                          style={{ width: "0%" }}
+                        ></div>
+                      </div>
+                    </div>
+                    <Row className="border-bottom  py-2 d-flex align-items-center hover-row ">
+                      <Col xs={6} className="px-3">
+                        Failed Recovered
+                      </Col>
+                      <Col xs={3} className="text-center ">
+                        <span className=" ">
+                          {/* $<h4 className="amt_data">XXXX</h4> */}{" "}
+                          {isLoadingRevenueLost ? (
+                            <Loader paramsHeight={4} imgSize="40px" />
+                          ) : (
+                            <> ${revenueLostData?.data?.totalReamount || 0}</>
+                          )}
+                        </span>
+                      </Col>
+
+                      <Col xs={3} className="text-start pe-4">
+                        <div className="d-flex justify-content-end icon-container">
+                          <Dropdown
+                            placement="topRight"
+                            arrow
+                            trigger={["click"]}
+                            overlay={() => (
+                              <Menu
+                                items={[
+                                  {
+                                    label: (
+                                      <div
+                                        onClick={() =>
+                                          navigate("/dashboard/Goal-Settings")
+                                        }
+                                      >
+                                        Set Goal
+                                      </div>
+                                    ),
+                                    key: "0",
+                                  },
+                                  {
+                                    label: <span>Add to Home Page</span>,
+                                    key: "1",
+                                  },
+                                  {
+                                    label: (
+                                      <div
+                                      // onClick={() => sethygPtsShow(true)}
+                                      >
+                                        Show Detail Panel
+                                      </div>
+                                    ),
+                                    key: "3",
+                                  },
+                                  {
+                                    label: (
+                                      <div
+                                      // onClick={() =>
+                                      //   helpMsg(totalArRatioHelpTextKpi)
+                                      // }
+                                      >
+                                        Help{" "}
+                                      </div>
+                                    ),
+                                    key: "4",
+                                  },
+                                ]}
+                              />
+                            )}
+                          >
+                            <BsThreeDots className="cursor-pointer three-dots-icon" />
+                          </Dropdown>
+                        </div>
+                      </Col>
+                    </Row>
+                    <Row className="border-bottom  py-2 d-flex align-items-center hover-row">
+                      <Col xs={6} className="px-3">
+                        Cancelled Recovered
+                      </Col>
+                      <Col xs={3} className="text-center ">
+                        <span>$ 0</span>
+                      </Col>
+
+                      <Col xs={3} className="text-start pe-4">
+                        <div className="d-flex justify-content-end icon-container">
+                          <Dropdown
+                            placement="topRight"
+                            arrow
+                            trigger={["click"]}
+                            overlay={() => (
+                              <Menu
+                                items={[
+                                  {
+                                    label: (
+                                      <div
+                                        onClick={() =>
+                                          navigate("/dashboard/Goal-Settings")
+                                        }
+                                      >
+                                        Set Goal
+                                      </div>
+                                    ),
+                                    key: "0",
+                                  },
+                                  {
+                                    label: <span>Add to Home Page</span>,
+                                    key: "1",
+                                  },
+                                  {
+                                    label: (
+                                      <div
+                                      // onClick={() => sethygPtsShow(true)}
+                                      >
+                                        Show Detail Panel
+                                      </div>
+                                    ),
+                                    key: "3",
+                                  },
+                                  {
+                                    label: (
+                                      <div
+                                      // onClick={() => helpMsg(hygPatientsSeenHelpText)}
+                                      >
+                                        Help{" "}
+                                      </div>
+                                    ),
+                                    key: "4",
+                                  },
+                                ]}
+                              />
+                            )}
+                          >
+                            <BsThreeDots className="cursor-pointer three-dots-icon" />
+                          </Dropdown>
+                        </div>
+                      </Col>
+                    </Row>
+                    <Row className="border-bottom  py-2 d-flex align-items-center hover-row">
+                      <Col xs={6} className="px-3">
+                        Failed %
+                      </Col>
+                      <Col xs={3} className="text-center ">
+                        <span
+                          // onClick={() => setInsurenceARShow(true)}
+                          className=""
+                        >
+                          {isLoadingRevenueLost ? (
+                            <Loader paramsHeight={4} imgSize="40px" />
+                          ) : (
+                            <> {revenueLostData?.data?.lostApptPer || 0} %</>
+                          )}
+                        </span>
+                      </Col>
+
+                      <Col xs={3} className="text-start pe-4">
+                        <div className="d-flex justify-content-end icon-container">
+                          <Dropdown
+                            placement="topRight"
+                            arrow
+                            trigger={["click"]}
+                            overlay={() => (
+                              <Menu
+                                items={[
+                                  {
+                                    label: (
+                                      <div
+                                        onClick={() =>
+                                          navigate("/dashboard/Goal-Settings")
+                                        }
+                                      >
+                                        Set Goal
+                                      </div>
+                                    ),
+                                    key: "0",
+                                  },
+                                  {
+                                    label: <span>Add to Home Page</span>,
+                                    key: "1",
+                                  },
+                                  {
+                                    label: (
+                                      <div
+                                      // onClick={() => sethygPtsShow(true)}
+                                      >
+                                        Show Detail Panel
+                                      </div>
+                                    ),
+                                    key: "3",
+                                  },
+                                  {
+                                    label: (
+                                      <div
+                                      // onClick={() => helpMsg(hygPatientsSeenHelpText)}
+                                      >
+                                        Help{" "}
+                                      </div>
+                                    ),
+                                    key: "4",
+                                  },
+                                ]}
+                              />
+                            )}
+                          >
+                            <BsThreeDots className="cursor-pointer three-dots-icon" />
+                          </Dropdown>
+                        </div>
+                      </Col>
+                    </Row>
+                    <Row className="border-bottom  py-2 d-flex align-items-center hover-row">
+                      <Col xs={6} className="px-3">
+                        Cancelled %
+                      </Col>
+                      <Col xs={3} className="text-center ">
+                        <span>0 %</span>
+                        {/* <span>
+                  {isLoadingaccountsReceivablesData ? (
                     <Loader paramsHeight={4} imgSize="40px" />
                   ) : (
-                    <> {revenueLostData?.data?.lostApptPer || 0}%</>
+                    <>
+                      {accountsReceivablesData?.data?.[0]?.total_PatientOwes ||
+                        0}
+                    </>
                   )}
-                </span>
-              </Col>
-            </Row>
+                </span> */}
+                      </Col>
+
+                      <Col xs={3} className="text-start pe-4">
+                        <div className="d-flex justify-content-end icon-container">
+                          <Dropdown
+                            placement="topRight"
+                            arrow
+                            trigger={["click"]}
+                            overlay={() => (
+                              <Menu
+                                items={[
+                                  {
+                                    label: (
+                                      <div
+                                        onClick={() =>
+                                          navigate("/dashboard/Goal-Settings")
+                                        }
+                                      >
+                                        Set Goal
+                                      </div>
+                                    ),
+                                    key: "0",
+                                  },
+                                  {
+                                    label: <span>Add to Home Page</span>,
+                                    key: "1",
+                                  },
+                                  {
+                                    label: (
+                                      <div
+                                      // onClick={() => sethygPtsShow(true)}
+                                      >
+                                        Show Detail Panel
+                                      </div>
+                                    ),
+                                    key: "3",
+                                  },
+                                  {
+                                    label: (
+                                      <div
+                                      // onClick={() => helpMsg(hygPatientsSeenHelpText)}
+                                      >
+                                        Help{" "}
+                                      </div>
+                                    ),
+                                    key: "4",
+                                  },
+                                ]}
+                              />
+                            )}
+                          >
+                            <BsThreeDots className="cursor-pointer three-dots-icon" />
+                          </Dropdown>
+                        </div>
+                      </Col>
+                    </Row>
+                  </div>
+                </div>
+              )}
+            </>
+
+            {/* end progress  */}
           </div>
         </Col>
       </Row>
