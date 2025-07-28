@@ -817,6 +817,56 @@ const BigCards = () => {
       </p>
     </div>
   );
+  const failedAppointmentsHelpTextKpi = (
+    <div style={{ lineHeight: "1.6", fontSize: "14px" }}>
+      <h5>Failed Appointments % – Help Guide</h5>
+
+      <p>
+        The Failed Appointments % indicates the proportion of appointments that
+        were removed from the schedule due to a <strong>Failed</strong> status.
+        This KPI helps assess the reliability and success rate of appointment
+        scheduling within the dental office.
+      </p>
+
+      <h6 style={{ marginTop: "16px" }}>KPI Calculation Explanation</h6>
+      <ul style={{ paddingLeft: "20px", marginBottom: "16px" }}>
+        <li>
+          <strong>Number of Failed Appointments:</strong> The total count of
+          appointments marked with a <em>Failed</em> status during the selected
+          time period.
+        </li>
+        <li>
+          <strong>Total Scheduled Appointments:</strong> The total count of all
+          appointments that were scheduled during the same time period.
+        </li>
+      </ul>
+
+      <p>
+        <strong>Formula:</strong>
+        <br />
+        Failed Appointments % = (Number of Failed Appointments ÷ Total Scheduled
+        Appointments) × 100
+      </p>
+
+      <h6 style={{ marginTop: "16px" }}>In Simple Terms:</h6>
+      <ol style={{ paddingLeft: "20px", marginBottom: "16px" }}>
+        <li>Count how many appointments were marked as Failed.</li>
+        <li>Count the total number of scheduled appointments.</li>
+        <li>Divide the failed count by the total scheduled count.</li>
+        <li>Multiply the result by 100 to get a percentage.</li>
+      </ol>
+
+      <h6 style={{ marginTop: "16px" }}>Example</h6>
+      <ul style={{ paddingLeft: "20px", marginBottom: "16px" }}>
+        <li>Failed Appointments = 25</li>
+        <li>Total Scheduled Appointments = 500</li>
+      </ul>
+      <p>
+        <strong>Failed Appointments % = (25 ÷ 500) × 100 = 5%</strong>
+      </p>
+    </div>
+  );
+
   const appmtsLostHelpText = (
     <>
       <h5>Appmts Lost $ – Help Guide</h5>
@@ -3641,7 +3691,7 @@ const BigCards = () => {
                     </div>
                   </div>
                   {/* end progress  */}
-                  <Row className=" py-2">
+                  <Row className=" py-2  hover-row">
                     <Col xs={6} className="px-3">
                       Lost Appmts %
                     </Col>
@@ -3654,6 +3704,61 @@ const BigCards = () => {
                           <> {revenueLostData?.data?.lostApptPer || 0} %</>
                         )}
                       </span>
+                    </Col>
+                    <Col xs={3} className="text-start pe-4">
+                      <div className="d-flex justify-content-end icon-container">
+                        <Dropdown
+                          placement="topRight"
+                          arrow
+                          trigger={["click"]}
+                          overlay={() => (
+                            <Menu
+                              items={[
+                                {
+                                  label: (
+                                    <div
+                                      onClick={() =>
+                                        navigate("/dashboard/Goal-Settings")
+                                      }
+                                    >
+                                      Set Goal
+                                    </div>
+                                  ),
+                                  key: "0",
+                                },
+                                {
+                                  label: <span>Add to Home Page</span>,
+                                  key: "1",
+                                },
+                                {
+                                  label: (
+                                    <div
+                                    // onClick={() => sethygPtsShow(true)}
+                                    >
+                                      Show Detail Panel
+                                    </div>
+                                  ),
+                                  key: "3",
+                                },
+                                {
+                                  label: (
+                                    <div
+                                      onClick={() =>
+                                        helpMsg(failedAppointmentsHelpTextKpi)
+                                      }
+                                    >
+                                      Help{" "}
+                                    </div>
+                                  ),
+                                  key: "4",
+                                },
+                              ]}
+                            />
+                          )}
+                        >
+                          <BsThreeDots className="cursor-pointer three-dots-icon" />
+                        </Dropdown>
+                      </div>
                     </Col>
                   </Row>
                 </div>

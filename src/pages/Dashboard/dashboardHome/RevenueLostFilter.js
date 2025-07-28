@@ -49,7 +49,7 @@ const RevenueLostFilter = ({ selectedItems, onChange, open, setOpen }) => {
           onClick={() => setOpenDropdown((prev) => !prev)}
         >
           <div className="drop_container_outline">
-            <p className="filter-label">Has Next Appt</p>
+            <p className="filter-label">- Has Next Appt -</p>
           </div>
         </div>
 

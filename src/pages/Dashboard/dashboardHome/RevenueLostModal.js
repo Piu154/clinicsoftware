@@ -15,6 +15,7 @@ import SelectedPatientOverview from "../../../components/PatientOverviews/Select
 import { Context } from "../../../components/common/AppCentralisedDataStore";
 
 import RevenueLostFilter from "./RevenueLostFilter";
+import RevenueLostStatusFilter from "./RevenueLostStatusFilter";
 
 const RevenueLostModal = ({
   revenueLostShow,
@@ -98,6 +99,13 @@ const RevenueLostModal = ({
           {params.value ? moment(params.value).format("MM-DD-YYYY h:mm A") : ""}
         </p>
       ),
+    },
+    {
+      headerName: "Status",
+      field: "",
+      width: 100,
+      minWidth: 100,
+      cellRenderer: (params) => <p style={{ margin: 0 }}>{params.value}</p>,
     },
   ];
 
@@ -222,6 +230,7 @@ const RevenueLostModal = ({
                   onChange={setSelectedItems}
                   setOpen={setShowFilter}
                 />
+                <RevenueLostStatusFilter />
               </div>
             )}
           </div>
