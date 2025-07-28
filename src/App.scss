@@ -1045,6 +1045,9 @@ tbody tr {
     margin-top: 1rem !important; // Equivalent to Bootstrap's mt-3 for larger screens
   }
 }
+.enterprise_cardd{
+  margin-top:4rem !important
+}
 .date_scroll_calendar {
   position: absolute; // Ensures it stays in position below the button
   top: 50px; // Adjust according to the button's position
@@ -1546,4 +1549,38 @@ tbody tr {
   .financial_text h5 {
     font-size: 0.7rem;
   }
+}
+.filter-pill-wrapper {
+  position: absolute;
+  top: 0;
+  left: 24px; // adjust as needed to push it to the right
+  z-index: 999;
+}
+.filter-pill {
+  display: flex;
+  align-items: center;
+  border: 1px solid #d9d9d9;
+  border-radius: 20px;
+  padding: 6px 10px;
+  background: white;
+  cursor: pointer;
+}
+
+.pill-label {
+  display: flex;
+  align-items: center;
+  font-weight: 500;
+  padding-right: 8px;
+}
+
+.pill-close {
+  border-left: 1px solid #d9d9d9;
+  padding-left: 8px;
+  margin-left: 8px;
+  color: #555;
+  cursor: pointer;
+}
+
+.pill-close:hover {
+  color: red;
 }

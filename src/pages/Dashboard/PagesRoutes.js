@@ -138,6 +138,9 @@ const Hygienists = lazyWithRetry(() =>
 const Enterprise = lazyWithRetry(() =>
   import(/* webpackPrefetch: true */ "./EnterPrise/EnterPrise")
 );
+const EnterpriseAr = lazyWithRetry(() =>
+  import(/* webpackPrefetch: true */ "./EnterPrise/EnterpriseAr")
+);
 const Doctors = lazyWithRetry(() =>
   import(/* webpackPrefetch: true */ "./Doctor/Doctor")
 );
@@ -766,6 +769,21 @@ const PagesRoutes = () => {
               }
             >
               <Enterprise />
+            </Suspense>
+          }
+        />
+        <Route
+          exact
+          path="/Enterprise-Dashboard(Ar)"
+          element={
+            <Suspense
+              fallback={
+                <div>
+                  <Loader />
+                </div>
+              }
+            >
+              <EnterpriseAr />
             </Suspense>
           }
         />

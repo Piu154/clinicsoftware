@@ -746,22 +746,7 @@ const Dashboard = () => {
     );
     dispatch(fetchEnterPriseReport({ startDate, endDate }));
   };
-  // useEffect(() => {
-  //   const today = moment().tz("America/Menominee").startOf("day");
 
-  //   const isTodayRange =
-  //     dateRange[0]?.isSame(today, "day") && dateRange[1]?.isSame(today, "day");
-
-  //   // If it's exactly today, show Today in dropdown
-  //   if (isTodayRange && selectedValue !== "Today") {
-  //     setSelectedValue("Today");
-  //   }
-
-  //   // If it's not today and user didn't just use dropdown, force Custom
-  //   if (!isTodayRange && selectedValue === "Today") {
-  //     setSelectedValue("Custom");
-  //   }
-  // }, [dateRange]);
   const handleFilterChnage = (custom = true) => {
     if (custom) {
       setSelectedValue("Custom");

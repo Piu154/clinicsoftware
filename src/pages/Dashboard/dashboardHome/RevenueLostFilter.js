@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Checkbox } from "antd";
 import { FaFilter } from "react-icons/fa";
-
+import { CloseOutlined } from "@ant-design/icons";
+import { FaChevronDown } from "react-icons/fa";
 const options = [
   { label: "Yes", value: "yes" },
   { label: "No", value: "no" },
@@ -12,6 +13,7 @@ const RevenueLostFilter = ({ selectedItems, onChange, open, setOpen }) => {
   const [selectAll, setSelectAll] = useState(false);
   const dropdownRef = useRef(null);
 
+  const isAllSelected = selectedItems.length === options.length;
   // const handleFilterClick = (e) => {
   //   e.stopPropagation();
   //   setOpen((prev) => !prev);
@@ -20,15 +22,11 @@ const RevenueLostFilter = ({ selectedItems, onChange, open, setOpen }) => {
 
   const handleSelectAll = (e) => {
     const checked = e.target.checked;
-    setSelectAll(checked);
-    onChange(checked ? ["yes", "no"] : []);
+    onChange(checked ? options.map((opt) => opt.value) : []);
   };
-
   const handleCheckboxChange = (checkedValues) => {
-    setSelectAll(checkedValues.length === 2);
     onChange(checkedValues);
   };
-
   // Close dropdown when clicked outside
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -40,16 +38,31 @@ const RevenueLostFilter = ({ selectedItems, onChange, open, setOpen }) => {
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
+  useEffect(() => {
+    if (!open) {
+      setOpenDropdown(false);
+    }
+  }, [open]);
 
   return (
     <div>
       <div className="popover_containerr" ref={dropdownRef}>
-        <div
-          className="drop_trigger"
-          onClick={() => setOpenDropdown((prev) => !prev)}
-        >
-          <div className="drop_container_outline">
-            <p className="filter-label">- Has Next Appt -</p>
+        <div className="filter-pill">
+          <div
+            className="pill-label"
+            onClick={() => setOpenDropdown((prev) => !prev)}
+          >
+            Has Next Appt{" "}
+            <FaChevronDown style={{ marginLeft: 6, fontSize: 10 }} />
+          </div>
+          <div
+            className="pill-close"
+            onClick={() => {
+              setOpen(false); // closes the whole filter
+              setOpenDropdown(false); // hides dropdown
+            }}
+          >
+            <CloseOutlined />
           </div>
         </div>
 
@@ -57,22 +70,19 @@ const RevenueLostFilter = ({ selectedItems, onChange, open, setOpen }) => {
           <div
             className="drop_container"
             onClick={(e) => e.stopPropagation()}
-            style={{
-              backgroundColor: "red",
-            }}
+            style={{ backgroundColor: "red" }}
           >
             <div
               className="sch_checkbox_container"
               style={{
                 marginTop: -13,
                 fontWeight: "bold",
-                marginLeft: -19,
+                marginLeft: 5,
               }}
             >
-              <Checkbox checked={selectAll} onChange={handleSelectAll}>
+              <Checkbox checked={isAllSelected} onChange={handleSelectAll}>
                 Select all
               </Checkbox>
-
               <Checkbox.Group
                 options={options}
                 value={selectedItems}

@@ -37,6 +37,9 @@
 .popover_containerr {
   padding: 3px 15px;
   align-items: center;
+width: 200px!important;
+margin-top: -8px;
+    margin-left: -5px;
 
   // width: 250px;
   max-height: 660px;
@@ -59,9 +62,10 @@
       border-radius: 25px;
       text-align: center;
       cursor: pointer;
-      margin-left: -18px !important;
+      margin-left: -14px !important;
       background-color: #fff;
       box-shadow: inset 0px 2px 4px rgba(0, 0, 0, 0.1);
+      margin-top:-9px !important;
       p {
         margin: 0;
       }

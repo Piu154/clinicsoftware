@@ -775,6 +775,12 @@ const Sidebar = ({ toggle, setToggle }) => {
           role: true,
         },
         {
+          display: "Enterprise-Dashboard(AR)",
+          targe: "_self",
+          link: "Enterprise-Dashboard(AR)",
+          role: true,
+        },
+        {
           display: "Doctor-Dashboard",
           targe: "_self",
           link: "Doctor-Dashboard",
@@ -1516,7 +1522,10 @@ const Sidebar = ({ toggle, setToggle }) => {
                                 }
                               }}
                             >
-                              <div className="w-100 d-flex justify-content-between align-items-center">
+                              <div
+                                className="w-100 d-flex justify-content-between align-items-center"
+                                style={{ fontSize: "15px" }}
+                              >
                                 {dItems.display.replace("-", " ")}
                                 {dItems.icon}
                               </div>
@@ -1529,7 +1538,9 @@ const Sidebar = ({ toggle, setToggle }) => {
                                     <div
                                       key={subIndex}
                                       className="d-flex justify-content-between align-items-center"
-                                      style={{ padding: "0.35rem 0rem" }}
+                                      style={{
+                                        padding: "0.35rem 0rem",
+                                      }}
                                     >
                                       <li
                                         className={`w-100 p-0 sub-menu-item ${

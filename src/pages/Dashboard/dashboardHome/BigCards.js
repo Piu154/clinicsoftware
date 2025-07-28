@@ -3799,7 +3799,7 @@ const BigCards = () => {
                           )}
                         </strong>
                       </h4>
-                      <ProgressBar
+                      {/* <ProgressBar
                         now={Math.max(
                           (revenueLostData?.data?.totalAmount || 0) -
                             (revenueLostData?.data?.totalReamount || 0),
@@ -3812,12 +3812,12 @@ const BigCards = () => {
                         ).toLocaleString()}%`}
                         className="mt-3"
                         style={{ height: "0.7rem", fontSize: "0.5rem" }}
-                      />
+                      /> */}
                     </div>
                     <div className="col-6 mb-3">
                       <p className="mb-1 text-muted">Cancelled Lost $$s</p>
                       <h4 className="">$ 0</h4>
-                      <div
+                      {/* <div
                         className="progress bg-light"
                         style={{ height: "6px" }}
                       >
@@ -3825,7 +3825,7 @@ const BigCards = () => {
                           className="progress-bar bg-info"
                           style={{ width: "0%" }}
                         ></div>
-                      </div>
+                      </div> */}
                     </div>
                   </div>
 
@@ -3845,17 +3845,17 @@ const BigCards = () => {
                         </h4>
                       </span>
 
-                      <ProgressBar
+                      {/* <ProgressBar
                         now={revenueLostData?.data?.totalAmount || 0}
                         label={`${revenueLostData?.data?.totalAmount || 0}%`}
                         style={{ height: "12px", fontSize: "0.5rem" }}
-                      />
+                      /> */}
                     </div>
 
                     <div className="col-6  border-bottom ">
                       <p className="mb-1 text-muted">Cancelled $$s</p>
                       <h4 className="">$ 0</h4>
-                      <div
+                      {/* <div
                         className="progress bg-light"
                         style={{ height: "6px" }}
                       >
@@ -3863,7 +3863,7 @@ const BigCards = () => {
                           className="progress-bar bg-info"
                           style={{ width: "0%" }}
                         ></div>
-                      </div>
+                      </div> */}
                     </div>
                     <Row className="border-bottom  py-2 d-flex align-items-center hover-row ">
                       <Col xs={6} className="px-3">
@@ -3892,9 +3892,9 @@ const BigCards = () => {
                                   {
                                     label: (
                                       <div
-                                        onClick={() =>
-                                          navigate("/dashboard/Goal-Settings")
-                                        }
+                                      // onClick={() =>
+                                      //   navigate("/dashboard/Goal-Settings")
+                                      // }
                                       >
                                         Set Goal
                                       </div>
@@ -3956,9 +3956,9 @@ const BigCards = () => {
                                   {
                                     label: (
                                       <div
-                                        onClick={() =>
-                                          navigate("/dashboard/Goal-Settings")
-                                        }
+                                      // onClick={() =>
+                                      //   navigate("/dashboard/Goal-Settings")
+                                      // }
                                       >
                                         Set Goal
                                       </div>
@@ -4027,9 +4027,9 @@ const BigCards = () => {
                                   {
                                     label: (
                                       <div
-                                        onClick={() =>
-                                          navigate("/dashboard/Goal-Settings")
-                                        }
+                                      // onClick={() =>
+                                      //   navigate("/dashboard/Goal-Settings")
+                                      // }
                                       >
                                         Set Goal
                                       </div>
@@ -4099,9 +4099,9 @@ const BigCards = () => {
                                   {
                                     label: (
                                       <div
-                                        onClick={() =>
-                                          navigate("/dashboard/Goal-Settings")
-                                        }
+                                      // onClick={() =>
+                                      //   navigate("/dashboard/Goal-Settings")
+                                      // }
                                       >
                                         Set Goal
                                       </div>

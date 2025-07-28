@@ -34,8 +34,7 @@ const RevenueLostModal = ({
   const [patientOverViewModal, setPatientOverViewModal] = useState(false);
 
   const { inputFieldsValue, setPatientInputFields } = useContext(Context);
-
-  const [selectedItems, setSelectedItems] = useState([]);
+  const [selectedItems, setSelectedItems] = useState(["yes", "no"]);
   const [showFilter, setShowFilter] = useState(false);
 
   const handleClose = () => {
@@ -154,16 +153,18 @@ const RevenueLostModal = ({
     }
   }, []);
 
-  // Filter logic
   useEffect(() => {
     const records = revenueLostData?.data?.records || [];
-    let filtered = records;
+    let filtered = [];
 
     if (selectedItems.includes("yes") && !selectedItems.includes("no")) {
       filtered = records.filter((item) => item?.nextAppt !== null);
     } else if (!selectedItems.includes("yes") && selectedItems.includes("no")) {
       filtered = records.filter((item) => item?.nextAppt === null);
+    } else if (selectedItems.includes("yes") && selectedItems.includes("no")) {
+      filtered = records; // show all
     }
+    // else case (none selected) → filtered remains empty
 
     setFilteredData(filtered);
     updatePinnedTotalRow(filtered);
@@ -196,54 +197,46 @@ const RevenueLostModal = ({
         </Modal.Header>
 
         <div
-          className="d-flex align-items-center justify-content-end mt-2 mx-3"
+          className="d-flex align-items-center justify-content-between mt-2 mx-3"
           style={{ position: "relative", gap: "12px" }}
         >
-          <div style={{ position: "relative" }}>
+          {/* Left: Filter Icon */}
+          <div
+            style={{ position: "relative", display: "inline-block" }}
+            onClick={(e) => e.stopPropagation()}
+          >
             <FaFilter
               size={20}
               style={{ cursor: "pointer" }}
               onClick={(e) => {
-                e.stopPropagation();
                 setShowFilter((prev) => !prev);
               }}
             />
-
             {showFilter && (
-              <div
-                ref={filterBoxRef}
-                style={{
-                  position: "absolute",
-                  top: "30px",
-                  right: "-76px",
-                  zIndex: 9999,
-                  backgroundColor: "#fff",
-                  boxShadow: "0 4px 12px rgba(0, 0, 0, 0.15)",
-                  padding: "16px",
-                  borderRadius: "8px",
-                  minWidth: "130px",
-                }}
-              >
+              <div className="filter-pill-wrapper">
                 <RevenueLostFilter
                   open={showFilter}
                   selectedItems={selectedItems}
                   onChange={setSelectedItems}
                   setOpen={setShowFilter}
                 />
-                {/* <RevenueLostStatusFilter /> */}
               </div>
             )}
           </div>
 
-          {filteredData?.length > 0 && (
+          {/* Right: Export Button */}
+          <div>
             <Button
               onClick={onBtnExport}
               className="d-flex exportBtn align-items-center"
+              style={{
+                visibility: filteredData?.length > 0 ? "visible" : "hidden",
+              }}
             >
               Export
               <FaFileDownload className="mx-1" />
             </Button>
-          )}
+          </div>
         </div>
 
         <Modal.Body className="mb-1 pt-0">
