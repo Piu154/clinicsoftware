@@ -100,13 +100,13 @@ const RevenueLostModal = ({
         </p>
       ),
     },
-    {
-      headerName: "Status",
-      field: "",
-      width: 100,
-      minWidth: 100,
-      cellRenderer: (params) => <p style={{ margin: 0 }}>{params.value}</p>,
-    },
+    // {
+    //   headerName: "Status",
+    //   field: "",
+    //   width: 100,
+    //   minWidth: 100,
+    //   cellRenderer: (params) => <p style={{ margin: 0 }}>{params.value}</p>,
+    // },
   ];
 
   const defaultColDef = {
@@ -230,7 +230,7 @@ const RevenueLostModal = ({
                   onChange={setSelectedItems}
                   setOpen={setShowFilter}
                 />
-                <RevenueLostStatusFilter />
+                {/* <RevenueLostStatusFilter /> */}
               </div>
             )}
           </div>

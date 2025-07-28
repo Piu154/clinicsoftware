@@ -123,13 +123,17 @@
     width: 100%;
   }
 
-  th, td {
-    width: 100px;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  th {
+    width: 255px;
+    // overflow: hidden;
+    // text-overflow: ellipsis;
     white-space: nowrap;
      
   }
+   td{
+    // width:250px !important;
+        overflow: hidden;
+   }
 }
 /* Default table data styles */
 .custom-td {

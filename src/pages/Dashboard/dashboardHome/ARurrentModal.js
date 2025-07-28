@@ -143,10 +143,44 @@ const ARurrentModal = ({ ARurrentShow, setARurrentShow }) => {
     height: 100,
     minWidth: 100,
   };
+  const totalRow = (api, data) => {
+    let totalRow = {};
+    let averageRow = {};
+    const calcTotalCols = [
+      "bal_0_30",
+      "bal_31_60",
+      "bal_61_90",
+      "balOver90",
+      "balTotal",
+    ];
+
+    // Initialize total and average values
+    calcTotalCols.forEach((column) => {
+      totalRow[column] = 0;
+      averageRow[column] = 0;
+    });
+
+    totalRow["patName"] = "TOTAL";
+    averageRow["patName"] = "AVERAGE";
+
+    const rowCount = rowData.length || 1; // Avoid division by 0
+
+    // Sum and calculate totals
+    calcTotalCols.forEach((column) => {
+      rowData.forEach((line) => {
+        totalRow[column] += line[column] || 0;
+      });
+      totalRow[column] = parseFloat(totalRow[column].toFixed(2));
+      averageRow[column] = parseFloat((totalRow[column] / rowCount).toFixed(2));
+    });
+
+    // Set both rows as pinned bottom data
+    api.setPinnedBottomRowData([totalRow, averageRow]);
+  };
 
   const onGridReady = (params) => {
-    gridRef.current.api = params.api;
-    gridRef.current.columnApi = params.columnApi;
+    // console.log("params",params);
+    totalRow(params.api, rowData);
   };
   useEffect(() => {
     if (Array.isArray(ARReportdata?.data)) {
@@ -201,6 +235,17 @@ const ARurrentModal = ({ ARurrentShow, setARurrentShow }) => {
             isLoading={isLoadingARReport}
             setRowData={setRowData}
             rowHeight={40}
+            gridOptions={{
+              groupTotalRow: "bottom",
+              getRowStyle: (params) =>
+                params.node.rowPinned
+                  ? {
+                      fontWeight: 500,
+                      background: "rgb(209 209 209)",
+                      color: "black",
+                    }
+                  : {},
+            }}
           />
         </Modal.Body>
       </Modal>

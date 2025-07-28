@@ -84,151 +84,36 @@ const FilterDashboard = ({ onFilterChange }) => {
     }
   }, [defaultDate, setStartDate, setEndDate]);
 
-  // useEffect(() => {
-  //   // const timer = setTimeout(() => {
-  //   if (inputFields !== "") {
-  //     const promises = [];
-  //     const path = window.location.pathname;
-
-  //     // setLoading(true);
-
-  //     if (path === "/dashboard") {
-  //       // promises.push(
-  //       dispatch(fetchPracticeIQBasic({ startDate, endDate, inputFields }));
-  //       // );
-  //       dispatch(fetchpracticeIQSchedule({ inputFields, startDate, endDate }));
-  //       promises.push(
-  //         dispatch(fetchPtAccept({ startDate, endDate, inputFields }))
-  //       );
-
-  //       promises.push(
-  //         dispatch(fetchRevenueLostData({ inputFields, startDate, endDate }))
-  //       );
-  //       promises.push(
-  //         dispatch(fetchHygPtsSeen({ inputFields, startDate, endDate }))
-  //       );
-  //       promises.push(
-  //         dispatch(fetchTxAccept({ startDate, endDate, inputFields }))
-  //       );
-  //       promises.push(
-  //         dispatch(fechsameDayTreatment({ startDate, endDate, inputFields }))
-  //       );
-  //       promises.push(
-  //         dispatch(fetchNPSeen({ startDate, endDate, inputFields }))
-  //       );
-  //     } else if (path === "/dashboard/financial") {
-  //       promises.push(
-  //         dispatch(fetchFinancialBasic({ startDate, endDate, inputFields }))
-  //       );
-  //     } else if (path === "/dashboard/appointments") {
-  //       promises.push(
-  //         dispatch(fetchAppointment({ inputFields, startDate, endDate }))
-  //       );
-  //     } else if (path === "/dashboard/payments") {
-  //       promises.push(
-  //         dispatch(fetchPayments({ inputFields, startDate, endDate }))
-  //       );
-  //     } else if (path === "/dashboard/patients") {
-  //       promises.push(
-  //         dispatch(fetchPatients({ inputFields, startDate, endDate }))
-  //       );
-  //     } else if (path === "/dashboard/Exceptions") {
-  //       promises.push(dispatch(fetchException({ startDate, endDate })));
-  //     } else if (path === "/dashboard/availability") {
-  //       promises.push(dispatch(fetchAvailability({ inputFields })));
-  //     } else if (path === "/dashboard/users/user-Audit") {
-  //       // console.log('calllllllllllllllllllllllllllllll--2 :>> ');
-  //       promises.push(
-  //         dispatch(fetchUsersAudit({ startDate, endDate, id: userSelected }))
-  //       );
-  //     } else if (path === "/dashboard/insurance") {
-  //       promises.push(
-  //         dispatch(fetchInsurancePatient({ inputFields, startDate, endDate }))
-  //       );
-  //       promises.push(
-  //         dispatch(fetchInsuranceBasic({ inputFields, startDate, endDate }))
-  //       );
-  //       promises.push(dispatch(fetchInsuranceList(inputFields)));
-  //     } else if (path === "/dashboard/admin-report") {
-  //       promises.push(dispatch(fetchAdminReport({ startDate, endDate })));
-  //     } else if (path === "/dashboard/Sales-Report") {
-  //       promises.push(
-  //         dispatch(fetchTccCollectionReportData({ startDate, endDate }))
-  //       );
-  //     } else if (path === "/dashboard/Booking-Report") {
-  //       promises.push(
-  //         dispatch(
-  //           fetchBookingReport({
-  //             startDate,
-  //             endDate,
-  //             id: clinicId,
-  //             userId,
-  //             groupByDate,
-  //             groupByClinic,
-  //           })
-  //         )
-  //       );
-  //     } else if (path === "/dashboard/doctor") {
-  //       promises.push(
-  //         dispatch(fetchGross({ inputFields, startDate, endDate }))
-  //       );
-  //       // promises.push(
-  //       //   dispatch(fetchGrossGraphData({ inputFields, startDate, endDate }))
-  //       // );
-  //       promises.push(
-  //         dispatch(fetchcollections({ inputFields, startDate, endDate }))
-  //       );
-  //       // promises.push(
-  //       //   dispatch(fetchCollectionGraph({ inputFields, startDate, endDate }))
-  //       // );
-  //       promises.push(
-  //         dispatch(
-  //           fetchUnallocatedColection({ inputFields, startDate, endDate })
-  //         )
-  //       );
-  //     } else if (path === "/dashboard/Enterprise-Dashboard") {
-  //       promises.push(dispatch(fetchEnterPriseReport({ startDate, endDate })));
-  //     } else if (path === "/dashboard/Doctor-Dashboard") {
-  //       promises.push(dispatch(fetchDoctorDashboard({ startDate, endDate })));
-  //     } else if (path === "/dashboard/Treatment-Coordinator") {
-  //       promises.push(
-  //         dispatch(
-  //           fetchTreatmentCoOrdinator({
-  //             startDate,
-  //             endDate,
-  //             id: inputFields,
-  //           })
-  //         )
-  //       );
-  //     }
-
-  //     Promise.all(promises)
-  //       .then(() => {
-  //         setLoading(false);
-  //       })
-  //       .catch((error) => {
-  //         console.error("Error fetching data: ", error);
-  //         setLoading(false);
-  //       });
-  //   }
-  // }, [inputFields, userSelected, clinicId]);
   useEffect(() => {
-    const path = window.location.pathname;
-
-    if (!inputFields) return;
-
-    const debounceTimeout = setTimeout(() => {
+    // const timer = setTimeout(() => {
+    if (inputFields !== "") {
       const promises = [];
+      const path = window.location.pathname;
+
+      // setLoading(true);
 
       if (path === "/dashboard") {
+        // promises.push(
         dispatch(fetchPracticeIQBasic({ startDate, endDate, inputFields }));
+        // );
         dispatch(fetchpracticeIQSchedule({ inputFields, startDate, endDate }));
         promises.push(
-          dispatch(fetchPtAccept({ startDate, endDate, inputFields })),
-          dispatch(fetchRevenueLostData({ inputFields, startDate, endDate })),
-          dispatch(fetchHygPtsSeen({ inputFields, startDate, endDate })),
-          dispatch(fetchTxAccept({ startDate, endDate, inputFields })),
-          dispatch(fechsameDayTreatment({ startDate, endDate, inputFields })),
+          dispatch(fetchPtAccept({ startDate, endDate, inputFields }))
+        );
+
+        promises.push(
+          dispatch(fetchRevenueLostData({ inputFields, startDate, endDate }))
+        );
+        promises.push(
+          dispatch(fetchHygPtsSeen({ inputFields, startDate, endDate }))
+        );
+        promises.push(
+          dispatch(fetchTxAccept({ startDate, endDate, inputFields }))
+        );
+        promises.push(
+          dispatch(fechsameDayTreatment({ startDate, endDate, inputFields }))
+        );
+        promises.push(
           dispatch(fetchNPSeen({ startDate, endDate, inputFields }))
         );
       } else if (path === "/dashboard/financial") {
@@ -252,15 +137,18 @@ const FilterDashboard = ({ onFilterChange }) => {
       } else if (path === "/dashboard/availability") {
         promises.push(dispatch(fetchAvailability({ inputFields })));
       } else if (path === "/dashboard/users/user-Audit") {
+        // console.log('calllllllllllllllllllllllllllllll--2 :>> ');
         promises.push(
           dispatch(fetchUsersAudit({ startDate, endDate, id: userSelected }))
         );
       } else if (path === "/dashboard/insurance") {
         promises.push(
-          dispatch(fetchInsurancePatient({ inputFields, startDate, endDate })),
-          dispatch(fetchInsuranceBasic({ inputFields, startDate, endDate })),
-          dispatch(fetchInsuranceList(inputFields))
+          dispatch(fetchInsurancePatient({ inputFields, startDate, endDate }))
         );
+        promises.push(
+          dispatch(fetchInsuranceBasic({ inputFields, startDate, endDate }))
+        );
+        promises.push(dispatch(fetchInsuranceList(inputFields)));
       } else if (path === "/dashboard/admin-report") {
         promises.push(dispatch(fetchAdminReport({ startDate, endDate })));
       } else if (path === "/dashboard/Sales-Report") {
@@ -282,8 +170,18 @@ const FilterDashboard = ({ onFilterChange }) => {
         );
       } else if (path === "/dashboard/doctor") {
         promises.push(
-          dispatch(fetchGross({ inputFields, startDate, endDate })),
-          dispatch(fetchcollections({ inputFields, startDate, endDate })),
+          dispatch(fetchGross({ inputFields, startDate, endDate }))
+        );
+        // promises.push(
+        //   dispatch(fetchGrossGraphData({ inputFields, startDate, endDate }))
+        // );
+        promises.push(
+          dispatch(fetchcollections({ inputFields, startDate, endDate }))
+        );
+        // promises.push(
+        //   dispatch(fetchCollectionGraph({ inputFields, startDate, endDate }))
+        // );
+        promises.push(
           dispatch(
             fetchUnallocatedColection({ inputFields, startDate, endDate })
           )
@@ -305,16 +203,15 @@ const FilterDashboard = ({ onFilterChange }) => {
       }
 
       Promise.all(promises)
-        .then(() => setLoading(false))
-        .catch((err) => {
-          console.error("Error fetching data: ", err);
+        .then(() => {
+          setLoading(false);
+        })
+        .catch((error) => {
+          console.error("Error fetching data: ", error);
           setLoading(false);
         });
-    }, 300); // debounce time: 300ms
-
-    // Cleanup function to clear previous timeout
-    return () => clearTimeout(debounceTimeout);
-  }, [inputFields, userSelected, clinicId, startDate, endDate]);
+    }
+  }, [inputFields, userSelected, clinicId]);
 
   const DatePikerChange = (date, dateString) => {
     const path = window.location.pathname;

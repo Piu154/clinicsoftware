@@ -116,6 +116,19 @@ const BigCards = () => {
     setMsg(e);
     setIsModalOpen(true);
   };
+  const formatCurrency = (amount) => {
+    const num = parseFloat(amount);
+    if (isNaN(num)) return "$0";
+
+    if (num >= 1_000_000) {
+      return `$${(num / 1_000_000).toFixed(2)}M`;
+    } else if (num >= 1_000) {
+      return `$${num.toLocaleString()}`;
+    } else {
+      return `$${num}`;
+    }
+  };
+
   const items = accountsReceivablesData?.data?.[0];
 
   const percent31to60 = items?.total_BalTotal
@@ -3182,7 +3195,7 @@ const BigCards = () => {
                   {isLoadingaccountsReceivablesData ? (
                     <Loader paramsHeight={4} imgSize="40px" />
                   ) : (
-                    <>{accountsReceivablesData?.data?.[0]?.arRatio || 0}</>
+                    <>{accountsReceivablesData?.data?.[0]?.arRatio || 0} %</>
                   )}
                 </span>
               </Col>
@@ -3248,7 +3261,9 @@ const BigCards = () => {
                     <Loader paramsHeight={4} imgSize="40px" />
                   ) : (
                     <>
-                      ${accountsReceivablesData?.data?.[0]?.total_BalTotal || 0}
+                      {formatCurrency(
+                        accountsReceivablesData?.data?.[0]?.total_BalTotal || 0
+                      )}
                     </>
                   )}
                 </span>
@@ -3455,9 +3470,10 @@ const BigCards = () => {
                     <Loader paramsHeight={4} imgSize="40px" />
                   ) : (
                     <>
-                      $
-                      {accountsReceivablesData?.data?.[0]?.total_PatientOwes ||
-                        0}
+                      {formatCurrency(
+                        accountsReceivablesData?.data?.[0]?.total_PatientOwes ||
+                          0
+                      )}
                     </>
                   )}
                 </span>
