@@ -496,8 +496,11 @@ const DataSync = () => {
                       onChange={handleChange}
                       options={options}
                       dropdownClassName="custom-dropdown"
-                      dropdownStyle={{ width: "210px" }}
-                      popupMatchSelectWidth={false}
+                      dropdownStyle={{ width: "100%" }} // don't use fixed px width
+                      popupMatchSelectWidth={true}
+                      getPopupContainer={(triggerNode) =>
+                        triggerNode.parentNode
+                      }
                     />
                   </Form.Group>
 
