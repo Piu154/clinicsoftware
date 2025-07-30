@@ -1584,3 +1584,32 @@ tbody tr {
 .pill-close:hover {
   color: red;
 }
+.table-scroll-wrapperrr {
+@media (max-width: 768px) {
+  th,
+   td {
+    width: 12px;
+  
+    font-size: 9px;  
+   
+  }
+  th:first-child,
+ td:first-child {
+    width: 184px;               
+    position: sticky;
+    left: 0;
+      z-index: 2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;         
+    padding-right: 8px;
+    font-size: 8px;             
+  }
+}
+
+}
+@media (max-width: 768px) {
+  .export-btn-mobile-mb {
+    margin-bottom: 4px !important;
+  }
+}

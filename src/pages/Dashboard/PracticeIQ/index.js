@@ -452,10 +452,11 @@ const DashboardHome = () => {
               style={{ width: 185, marginBottom: "6px" }}
               className="date-range-select"
               onChange={hanleDateChange}
-              value={selectedValue}
-              placeholder="Select Date Range"
+              value={selectedValue === "Custom" ? null : selectedValue}
+              placeholder={
+                selectedValue === "Custom" ? "Custom" : "Select Date Range"
+              }
             >
-              <Option value="Custom">Custom</Option>
               <Option value="Today">Today</Option>
               <Option value="Yesterday">Yesterday</Option>
               <Option value="Month-to-Date">Month-to-Date</Option>

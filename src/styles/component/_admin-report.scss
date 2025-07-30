@@ -444,3 +444,10 @@
     width: 230px !important; // override if needed
   }
 }
+@media (max-width: 768px) {
+  .ag_grid_caps {
+    font-size: 8px !important; // or smaller, like 11px
+  }
+
+ 
+}

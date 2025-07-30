@@ -239,7 +239,7 @@ const GoalSettings = () => {
           <Skeleton count={20} height={30} />
         </div>
       ) : (
-        <Card className="mt-5 p-3 rounded_md shadow-md dataSync_card">
+        <Card className="mt-5 p-3 rounded_md shadow-md d">
           <div style={{ overflowX: "auto", width: "100%" }}>
             <table
               className="table table-bordered"
