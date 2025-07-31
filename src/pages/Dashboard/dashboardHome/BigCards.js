@@ -1427,6 +1427,7 @@ const BigCards = () => {
                 </div>
               </Col>
             </Row>
+            <div style={{ height: "72px" }} />
           </div>
         </Col>
         {/* 2nd card  *******************************************************************8*/}
@@ -1596,7 +1597,6 @@ const BigCards = () => {
               </div>
             </div>
             {/* end progress  */}
-
             <Row className="border-bottom py-2">
               <Col xs={6} style={{ textAlign: "right" }}>
                 Retention %
@@ -1609,13 +1609,13 @@ const BigCards = () => {
               </Col>
               <Col xs={6}>XX</Col>
             </Row>
-
             <Row className="border-bottom py-2">
               <Col xs={6} style={{ textAlign: "right" }}>
                 Pt Growth 12M{" "}
               </Col>
               <Col xs={6}>XXX</Col>
             </Row>
+            <div style={{ height: "262px" }} />
           </div>
         </Col>
         {/* 3rd card ***********************************************************************************8 */}
@@ -2311,7 +2311,7 @@ const BigCards = () => {
           </div>
         </Col>
         {/* 4th Cards *************************************************************************************** */}
-        <Col lg={4} md={6}>
+        <Col lg={4} md={6} className="mt-4 mb-4">
           <div className="big_cards_card  mt-3  p-3 bg-white shadow-sm">
             {/*card heading  */}
             <div className="d-flex px-2 justify-content-between ">
@@ -2922,7 +2922,7 @@ const BigCards = () => {
           </div>
         </Col>
         {/* 5th Cards *************************************************************************************** */}
-        <Col lg={4} md={6}>
+        <Col lg={4} md={6} className="mt-4 mb-4">
           <div className="big_cards_card mt-3 p-3 bg-white shadow-sm">
             {/*card heading  */}
             <div className="d-flex px-2 justify-content-between ">
@@ -3530,10 +3530,11 @@ const BigCards = () => {
                 </div>
               </Col>
             </Row>
+            <div style={{ height: "126px" }} />
           </div>
         </Col>
         {/* 6h Cards *************************************************************************************** */}
-        <Col lg={4} md={6}>
+        <Col lg={4} md={6} className="mt-4 mb-4">
           <div className="big_cards_card mt-3 p-3 bg-white shadow-sm">
             {/*card heading  */}
             <div className="d-flex px-2 justify-content-between ">
@@ -3777,6 +3778,7 @@ const BigCards = () => {
                       </div>
                     </Col>
                   </Row>
+                  <div style={{ height: "293px" }} />
                 </div>
               ) : (
                 <div className="container-fluid ">
@@ -4141,6 +4143,7 @@ const BigCards = () => {
                         </div>
                       </Col>
                     </Row>
+                    <div style={{ height: "251px" }} />
                   </div>
                 </div>
               )}

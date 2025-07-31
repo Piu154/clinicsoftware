@@ -83,10 +83,20 @@ const FilterDashboard = ({ onFilterChange }) => {
       setEndDate(defaultDate[1].format("YYYY-MM-DD"));
     }
   }, [defaultDate, setStartDate, setEndDate]);
+  function useDebounce(value, delay) {
+    const [debounced, setDebounced] = useState(value);
 
+    useEffect(() => {
+      const handler = setTimeout(() => setDebounced(value), delay);
+      return () => clearTimeout(handler);
+    }, [value, delay]);
+
+    return debounced;
+  }
+  const debouncedInput = useDebounce(inputFields, 500);
   useEffect(() => {
     // const timer = setTimeout(() => {
-    if (inputFields !== "") {
+    if (debouncedInput !== "") {
       const promises = [];
       const path = window.location.pathname;
 
@@ -211,7 +221,7 @@ const FilterDashboard = ({ onFilterChange }) => {
           setLoading(false);
         });
     }
-  }, [inputFields, userSelected, clinicId]);
+  }, [inputFields, userSelected, clinicId, debouncedInput]);
 
   const DatePikerChange = (date, dateString) => {
     const path = window.location.pathname;

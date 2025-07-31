@@ -1,4 +1,11 @@
-import React, { useContext, useEffect, useRef, useState } from "react";
+import React, {
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useCallback,
+} from "react";
 import { Dropdown, Menu, Select } from "antd";
 import { Col, Container, Row, Card, Button, Form } from "react-bootstrap";
 import { BsThreeDots } from "react-icons/bs";
@@ -7,6 +14,7 @@ import FilterDashboard from "../dashboardHome/FilterDashboard";
 import Skeleton from "react-loading-skeleton";
 import { DownloadTableExcel } from "react-export-table-to-excel";
 import { FaFileDownload } from "react-icons/fa";
+import debounce from "lodash.debounce";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
 import {
   fetchClinics,
@@ -21,8 +29,6 @@ const Dashboard = () => {
   const tableRef = useRef(null);
   const { Option } = Select;
   const [groupBy, setGroupBy] = useState("Practice");
-
-  // const [groupBy, setGroupBy] = useState('KPI');
 
   const {
     inputFields,
@@ -39,50 +45,78 @@ const Dashboard = () => {
   const { enterPriseReportData, isLoadingEnterPrise } = useSelector(
     (state) => state.enterPriseReportSlices
   );
-  const [selectedValue, setSelectedValue] = useState(() => {
-    const today = moment().tz("America/Menominee").startOf("day");
-    const isTodayRange =
-      moment(startDate).isSame(today, "day") &&
-      moment(endDate).isSame(today, "day");
 
-    return isTodayRange ? "Today" : "Custom";
+  // Initialize selectedValue more carefully to avoid infinite loops
+  const [selectedValue, setSelectedValue] = useState(() => {
+    try {
+      const today = moment().tz("America/Menominee").startOf("day");
+      const isTodayRange =
+        startDate &&
+        endDate &&
+        moment(startDate).isSame(today, "day") &&
+        moment(endDate).isSame(today, "day");
+      return isTodayRange ? "Today" : "Custom";
+    } catch (error) {
+      return "Custom";
+    }
   });
+
   const { clinics } = useSelector((state) => state.clinics);
 
-  const filterDateChange = (value) => {
-    console.log("Filter Date Changed:", value);
-  };
+  // Memoize the debounced function to prevent recreation on every render
+  const debouncedFetchReport = useMemo(
+    () =>
+      debounce((startDate, endDate) => {
+        if (startDate && endDate) {
+          dispatch(fetchEnterPriseReport({ startDate, endDate }));
+        }
+      }, 500),
+    [dispatch] // Only recreate if dispatch changes
+  );
 
-  const CompareChange = (value) => {
+  // Cleanup debounced function on unmount
+  useEffect(() => {
+    return () => {
+      debouncedFetchReport.cancel();
+    };
+  }, [debouncedFetchReport]);
+
+  const filterDateChange = useCallback((value) => {
+    console.log("Filter Date Changed:", value);
+  }, []);
+
+  const CompareChange = useCallback((value) => {
     console.log("Compare Changed:", value);
-  };
-  const formatNumber = (amount) => {
+  }, []);
+
+  const formatNumber = useCallback((amount) => {
     return new Intl.NumberFormat("en-US", {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
       style: "currency",
       currency: "USD",
     }).format(amount);
-  };
-
-  useEffect(() => {
-    if (enterPriseReportData && enterPriseReportData.length > 0) {
-      setRowData(enterPriseReportData);
-    } else {
-      setRowData([]);
-    }
-  }, [enterPriseReportData]);
-  const handleFilteredData = (data) => {
-    setRowData(data);
-  };
-
-  useEffect(() => {
-    dispatch(fetchClinics(true));
   }, []);
 
-  const renderTableHeader = () => {
+  // Optimize rowData updates to prevent unnecessary re-renders
+  useEffect(() => {
+    if (enterPriseReportData && Array.isArray(enterPriseReportData)) {
+      setRowData(enterPriseReportData.length > 0 ? enterPriseReportData : []);
+    }
+  }, [enterPriseReportData]);
+
+  const handleFilteredData = useCallback((data) => {
+    setRowData(data || []);
+  }, []);
+
+  // Only fetch clinics once on mount
+  useEffect(() => {
+    dispatch(fetchClinics(true));
+  }, [dispatch]);
+
+  const renderTableHeader = useCallback(() => {
     const months = rowData.length
-      ? rowData[0]?.month?.map((month) => month.month)
+      ? rowData[0]?.month?.map((month) => month.month) || []
       : [];
     return (
       <tr style={{ backgroundColor: "gray" }}>
@@ -106,281 +140,319 @@ const Dashboard = () => {
         </th>
       </tr>
     );
-  };
+  }, [rowData]);
 
-  const renderTableRows = () => {
-    return rowData?.map((clinic, index) => {
-      const total = clinic.month.reduce(
-        (acc, m) => acc + m.gross + m.adjusted + m.collections,
-        0
-      );
-      const average = (total / clinic.month.length).toFixed(2);
-
-      return (
-        <React.Fragment key={index}>
-          <tr className="clinic-row">
-            <td
-              colSpan={clinic.month.length + 3}
-              className="clinic-name"
-              style={{
-                backgroundColor: "#0c4e99",
-                color: "white",
-                // height: '56px',
-
-                fontWeight: "bold",
-                fontSize: "14px",
-                // lineHeight: '36px',
-              }}
-            >
-              {clinic.clinicName}
-            </td>
-          </tr>
-
-          <tr>
-            <td>Production (gross)</td>
-            {clinic.month?.map((data, dataIndex) => (
-              <>
-                <td className="text-right">{formatNumber(data.gross)}</td>
-              </>
-            ))}
-            <td className="text-right">
-              {formatNumber(
-                clinic.month
-                  .reduce((total, item) => total + item.gross, 0)
-                  .toFixed(2)
-              )}
-            </td>
-            <td className="text-right">
-              {formatNumber(
-                (
-                  clinic.month.reduce((total, item) => total + item.gross, 0) /
-                  clinic.month.length
-                ).toFixed(2)
-              )}
-            </td>
-          </tr>
-          <tr>
-            <td>Collections</td>
-            {clinic.month?.map((data, dataIndex) => (
-              <>
-                <td className="text-right">{formatNumber(data.collections)}</td>
-              </>
-            ))}
-            <td className="text-right">
-              {formatNumber(
-                clinic.month
-                  .reduce((total, item) => total + item.collections, 0)
-                  .toFixed(2)
-              )}
-            </td>
-            <td className="text-right">
-              {formatNumber(
-                (
-                  clinic.month.reduce(
-                    (total, item) => total + item.collections,
-                    0
-                  ) / clinic.month.length
-                ).toFixed(2)
-              )}
-            </td>
-          </tr>
-
-          <tr>
-            <td>Production Adjusted</td>
-            {clinic.month?.map((data, dataIndex) => (
-              <>
-                <td className="text-right">{formatNumber(data.adjusted)}</td>
-              </>
-            ))}
-            <td className="text-right">
-              {formatNumber(
-                clinic.month
-                  .reduce((total, item) => total + item.adjusted, 0)
-                  .toFixed(2)
-              )}
-            </td>
-            <td className="text-right">
-              {formatNumber(
-                (
-                  clinic.month.reduce(
-                    (total, item) => total + item.adjusted,
-                    0
-                  ) / clinic.month.length
-                ).toFixed(2)
-              )}
-            </td>
-          </tr>
-          <tr>
-            <td>New Patients Seen</td>
-            {clinic.month?.map((data, dataIndex) => (
-              <td className="text-right" key={dataIndex}>
-                {data.newPatientAdded}
-              </td>
-            ))}
-            <td className="text-right">
-              {clinic.month.reduce(
-                (total, item) => total + item.newPatientAdded,
-                0
-              )}
-            </td>
-            <td className="text-right">
-              {(
-                clinic.month.reduce(
-                  (total, item) => total + item.newPatientAdded,
-                  0
-                ) / clinic.month.length
-              ).toFixed(2)}
-            </td>
-          </tr>
-
-          <tr>
-            <td>Avg. Collection/New Patient</td>
-            {clinic.month?.map((data, dataIndex) => (
-              <>
-                <td className="text-right">
-                  {formatNumber(data.avgCollections)}
-                </td>
-              </>
-            ))}
-            <td className="text-right">
-              {formatNumber(
-                clinic.month
-                  .reduce((total, item) => total + item.avgCollections, 0)
-                  .toFixed(2)
-              )}
-            </td>
-            <td className="text-right">
-              {formatNumber(
-                (
-                  clinic.month.reduce(
-                    (total, item) => total + item.avgCollections,
-                    0
-                  ) / clinic.month.length
-                ).toFixed(2)
-              )}
-            </td>
-          </tr>
-          <tr>
-            <td>Collections / Gross Prod</td>
-            {clinic?.month?.map((data) => (
-              <>
-                <td className="text-right">
-                  {formatNumber(data?.collectionsPerGross)}
-                </td>
-              </>
-            ))}
-            <td className="text-right">
-              {formatNumber(
-                clinic?.month
-                  .reduce((total, item) => total + item?.collectionsPerGross, 0)
-                  .toFixed(2)
-              )}
-            </td>
-            <td className="text-right">
-              {formatNumber(
-                (
-                  clinic.month.reduce(
-                    (total, item) => total + item?.collectionsPerGross,
-                    0
-                  ) / clinic.month.length
-                ).toFixed(2)
-              )}
-            </td>
-          </tr>
-          <tr>
-            <td>Adj Prod / Gross Prod</td>
-            {clinic?.month?.map((data) => (
-              <>
-                <td className="text-right">
-                  {formatNumber(data?.adjustedPerGross)}
-                </td>
-              </>
-            ))}
-            <td className="text-right">
-              {formatNumber(
-                clinic?.month
-                  .reduce((total, item) => total + item?.adjustedPerGross, 0)
-                  .toFixed(2)
-              )}
-            </td>
-            <td className="text-right">
-              {formatNumber(
-                (
-                  clinic.month.reduce(
-                    (total, item) => total + item?.adjustedPerGross,
-                    0
-                  ) / clinic.month.length
-                ).toFixed(2)
-              )}
-            </td>
-          </tr>
-        </React.Fragment>
-      );
-    });
-  };
-
-  const months = [
-    ...new Set(rowData.flatMap((clinic) => clinic.month?.map((m) => m.month))),
-  ];
-
-  const generateMetricRow = (metric) => {
-    return rowData?.map((clinic, index) => {
-      const total = clinic.month.reduce((sum, m) => sum + m[metric], 0);
-      const average = (total / clinic.month.length).toFixed(2);
-
-      return (
-        <tr key={`${metric}-${index}`}>
-          <td>{clinic.clinicName}</td>
-          {months?.map((month) => {
-            const monthData = clinic.month.find((m) => m.month === month);
-            return (
-              <td className="text-right" key={month}>
-                {monthData && monthData[metric]
-                  ? metric === "newPatientAdded"
-                    ? monthData[metric]
-                    : formatNumber(monthData[metric])
-                  : metric === "newPatientAdded"
-                  ? "0"
-                  : "$0.00"}
-              </td>
-            );
-          })}
-          <td className="text-right">
-            {metric === "newPatientAdded" ? total : formatNumber(total)}
-          </td>
-          <td className="text-right">
-            {metric === "newPatientAdded" ? average : formatNumber(average)}
-          </td>
-        </tr>
-      );
-    });
-  };
-  const getEnterpriseMonthlyTotals = (metric) => {
-    const monthTotals = {};
-    let grandTotal = 0;
-    let count = 0;
-
-    months.forEach((month) => {
-      let sum = 0;
-      rowData.forEach((clinic) => {
-        const mData = clinic.month.find((m) => m.month === month);
-        if (mData && typeof mData[metric] === "number") {
-          sum += mData[metric];
-          count++;
+  const renderTableRows = useCallback(() => {
+    return rowData
+      ?.map((clinic, index) => {
+        if (!clinic?.month || !Array.isArray(clinic.month)) {
+          return null;
         }
+
+        const total = clinic.month.reduce(
+          (acc, m) =>
+            acc + (m?.gross || 0) + (m?.adjusted || 0) + (m?.collections || 0),
+          0
+        );
+        const average =
+          clinic.month.length > 0
+            ? (total / clinic.month.length).toFixed(2)
+            : 0;
+
+        return (
+          <React.Fragment key={index}>
+            <tr className="clinic-row">
+              <td
+                colSpan={clinic.month.length + 3}
+                className="clinic-name"
+                style={{
+                  backgroundColor: "#0c4e99",
+                  color: "white",
+                  fontWeight: "bold",
+                  fontSize: "14px",
+                }}
+              >
+                {clinic.clinicName}
+              </td>
+            </tr>
+
+            <tr>
+              <td>Production (gross)</td>
+              {clinic.month?.map((data, dataIndex) => (
+                <td key={dataIndex} className="text-right">
+                  {formatNumber(data?.gross || 0)}
+                </td>
+              ))}
+              <td className="text-right">
+                {formatNumber(
+                  clinic.month
+                    .reduce((total, item) => total + (item?.gross || 0), 0)
+                    .toFixed(2)
+                )}
+              </td>
+              <td className="text-right">
+                {formatNumber(
+                  (
+                    clinic.month.reduce(
+                      (total, item) => total + (item?.gross || 0),
+                      0
+                    ) / clinic.month.length
+                  ).toFixed(2)
+                )}
+              </td>
+            </tr>
+
+            <tr>
+              <td>Collections</td>
+              {clinic.month?.map((data, dataIndex) => (
+                <td key={dataIndex} className="text-right">
+                  {formatNumber(data?.collections || 0)}
+                </td>
+              ))}
+              <td className="text-right">
+                {formatNumber(
+                  clinic.month
+                    .reduce(
+                      (total, item) => total + (item?.collections || 0),
+                      0
+                    )
+                    .toFixed(2)
+                )}
+              </td>
+              <td className="text-right">
+                {formatNumber(
+                  (
+                    clinic.month.reduce(
+                      (total, item) => total + (item?.collections || 0),
+                      0
+                    ) / clinic.month.length
+                  ).toFixed(2)
+                )}
+              </td>
+            </tr>
+
+            <tr>
+              <td>Production Adjusted</td>
+              {clinic.month?.map((data, dataIndex) => (
+                <td key={dataIndex} className="text-right">
+                  {formatNumber(data?.adjusted || 0)}
+                </td>
+              ))}
+              <td className="text-right">
+                {formatNumber(
+                  clinic.month
+                    .reduce((total, item) => total + (item?.adjusted || 0), 0)
+                    .toFixed(2)
+                )}
+              </td>
+              <td className="text-right">
+                {formatNumber(
+                  (
+                    clinic.month.reduce(
+                      (total, item) => total + (item?.adjusted || 0),
+                      0
+                    ) / clinic.month.length
+                  ).toFixed(2)
+                )}
+              </td>
+            </tr>
+
+            <tr>
+              <td>New Patients Seen</td>
+              {clinic.month?.map((data, dataIndex) => (
+                <td className="text-right" key={dataIndex}>
+                  {data?.newPatientAdded || 0}
+                </td>
+              ))}
+              <td className="text-right">
+                {clinic.month.reduce(
+                  (total, item) => total + (item?.newPatientAdded || 0),
+                  0
+                )}
+              </td>
+              <td className="text-right">
+                {(
+                  clinic.month.reduce(
+                    (total, item) => total + (item?.newPatientAdded || 0),
+                    0
+                  ) / clinic.month.length
+                ).toFixed(2)}
+              </td>
+            </tr>
+
+            <tr>
+              <td>Avg. Collection/New Patient</td>
+              {clinic.month?.map((data, dataIndex) => (
+                <td key={dataIndex} className="text-right">
+                  {formatNumber(data?.avgCollections || 0)}
+                </td>
+              ))}
+              <td className="text-right">
+                {formatNumber(
+                  clinic.month
+                    .reduce(
+                      (total, item) => total + (item?.avgCollections || 0),
+                      0
+                    )
+                    .toFixed(2)
+                )}
+              </td>
+              <td className="text-right">
+                {formatNumber(
+                  (
+                    clinic.month.reduce(
+                      (total, item) => total + (item?.avgCollections || 0),
+                      0
+                    ) / clinic.month.length
+                  ).toFixed(2)
+                )}
+              </td>
+            </tr>
+
+            <tr>
+              <td>Collections / Gross Prod</td>
+              {clinic.month?.map((data, dataIndex) => (
+                <td key={dataIndex} className="text-right">
+                  {formatNumber(data?.collectionsPerGross || 0)}
+                </td>
+              ))}
+              <td className="text-right">
+                {formatNumber(
+                  clinic.month
+                    .reduce(
+                      (total, item) => total + (item?.collectionsPerGross || 0),
+                      0
+                    )
+                    .toFixed(2)
+                )}
+              </td>
+              <td className="text-right">
+                {formatNumber(
+                  (
+                    clinic.month.reduce(
+                      (total, item) => total + (item?.collectionsPerGross || 0),
+                      0
+                    ) / clinic.month.length
+                  ).toFixed(2)
+                )}
+              </td>
+            </tr>
+
+            <tr>
+              <td>Adj Prod / Gross Prod</td>
+              {clinic.month?.map((data, dataIndex) => (
+                <td key={dataIndex} className="text-right">
+                  {formatNumber(data?.adjustedPerGross || 0)}
+                </td>
+              ))}
+              <td className="text-right">
+                {formatNumber(
+                  clinic.month
+                    .reduce(
+                      (total, item) => total + (item?.adjustedPerGross || 0),
+                      0
+                    )
+                    .toFixed(2)
+                )}
+              </td>
+              <td className="text-right">
+                {formatNumber(
+                  (
+                    clinic.month.reduce(
+                      (total, item) => total + (item?.adjustedPerGross || 0),
+                      0
+                    ) / clinic.month.length
+                  ).toFixed(2)
+                )}
+              </td>
+            </tr>
+          </React.Fragment>
+        );
+      })
+      .filter(Boolean);
+  }, [rowData, formatNumber]);
+
+  // Memoize months calculation
+  const months = useMemo(() => {
+    return [
+      ...new Set(
+        rowData.flatMap((clinic) => clinic.month?.map((m) => m.month) || [])
+      ),
+    ];
+  }, [rowData]);
+
+  const generateMetricRow = useCallback(
+    (metric) => {
+      return rowData
+        ?.map((clinic, index) => {
+          if (!clinic?.month || !Array.isArray(clinic.month)) {
+            return null;
+          }
+
+          const total = clinic.month.reduce(
+            (sum, m) => sum + (m?.[metric] || 0),
+            0
+          );
+          const average =
+            clinic.month.length > 0
+              ? (total / clinic.month.length).toFixed(2)
+              : 0;
+
+          return (
+            <tr key={`${metric}-${index}`}>
+              <td>{clinic.clinicName}</td>
+              {months?.map((month) => {
+                const monthData = clinic.month.find((m) => m.month === month);
+                const value = monthData?.[metric] || 0;
+                return (
+                  <td className="text-right" key={month}>
+                    {metric === "newPatientAdded" ? value : formatNumber(value)}
+                  </td>
+                );
+              })}
+              <td className="text-right">
+                {metric === "newPatientAdded" ? total : formatNumber(total)}
+              </td>
+              <td className="text-right">
+                {metric === "newPatientAdded" ? average : formatNumber(average)}
+              </td>
+            </tr>
+          );
+        })
+        .filter(Boolean);
+    },
+    [rowData, months, formatNumber]
+  );
+
+  const getEnterpriseMonthlyTotals = useCallback(
+    (metric) => {
+      const monthTotals = {};
+      let grandTotal = 0;
+      let count = 0;
+
+      months.forEach((month) => {
+        let sum = 0;
+        rowData.forEach((clinic) => {
+          const mData = clinic.month?.find((m) => m.month === month);
+          if (mData && typeof mData[metric] === "number") {
+            sum += mData[metric];
+            count++;
+          }
+        });
+        monthTotals[month] = sum;
+        grandTotal += sum;
       });
-      monthTotals[month] = sum;
-      grandTotal += sum;
-    });
 
-    return {
-      monthTotals,
-      grandTotal,
-      average: count > 0 ? grandTotal / count : 0,
-    };
-  };
+      return {
+        monthTotals,
+        grandTotal,
+        average: count > 0 ? grandTotal / count : 0,
+      };
+    },
+    [months, rowData]
+  );
 
-  const renderEnterpriseTotalsSection = () => {
+  const renderEnterpriseTotalsSection = useCallback(() => {
     const metrics = [
       { label: "Production (gross) Enterprise Total", key: "gross" },
       { label: "ProProduction Adjusted Enterprise Total", key: "adjusted" },
@@ -401,7 +473,7 @@ const Dashboard = () => {
     ];
 
     const cellStyle = {
-      backgroundColor: "#b3daf4", // Light bluish color
+      backgroundColor: "#b3daf4",
     };
 
     return (
@@ -454,304 +526,331 @@ const Dashboard = () => {
         })}
       </>
     );
-  };
+  }, [months, getEnterpriseMonthlyTotals, formatNumber]);
 
-  const changeGroupByName = (type) => {
+  const changeGroupByName = useCallback((type) => {
     setGroupBy(type);
-  };
+  }, []);
 
-  const hanleDateChange = (value) => {
-    setSelectedValue(value);
-    const now = moment().tz("America/Menominee");
-    let startDate, endDate;
-    switch (value) {
-      case "Today":
-        startDate = endDate = moment(new Date())
-          .tz("America/Menominee")
-          .format("YYYY-MM-DD");
+  // Optimize the date change handler
+  const hanleDateChange = useCallback(
+    (value) => {
+      // Prevent unnecessary updates if value hasn't changed
+      if (value === selectedValue) return;
 
-        break;
-      case "Yesterday":
-        startDate = endDate = moment
-          .tz("America/Menominee")
-          .subtract(1, "day")
-          .format("YYYY-MM-DD");
+      setSelectedValue(value);
+      const now = moment().tz("America/Menominee");
+      let startDate, endDate;
 
-        break;
-      case "Current Month":
-        startDate = now.startOf("month").format("YYYY-MM-DD");
-        endDate = now.endOf("month").format("YYYY-MM-DD");
-        break;
-      case "Month-to-Date":
-        startDate = moment
-          .tz("America/Menominee")
-          .startOf("month")
-          .format("YYYY-MM-DD");
-        endDate = moment.tz("America/Menominee").format("YYYY-MM-DD");
-        break;
-      case "Quarter-to-Date":
-        startDate = moment
-          .tz("America/Menominee")
-          .startOf("quarter")
-          .format("YYYY-MM-DD");
-        endDate = moment.tz("America/Menominee").format("YYYY-MM-DD");
-        break;
-      case "Rest of the Month":
-        startDate = moment.tz("America/Menominee").format("YYYY-MM-DD");
-        endDate = moment
-          .tz("America/Menominee")
-          .endOf("month")
-          .format("YYYY-MM-DD");
-        break;
-      case "Current Week":
-        startDate = moment
-          .tz("America/Menominee")
-          .startOf("isoWeek")
-          .format("YYYY-MM-DD");
-        endDate = moment
-          .tz("America/Menominee")
-          .endOf("isoWeek")
-          .format("YYYY-MM-DD");
-        break;
-      case "Current Year":
-        startDate = moment
-          .tz("America/Menominee")
-          .startOf("year")
-          .format("YYYY-MM-DD");
-        endDate = moment
-          .tz("America/Menominee")
-          .endOf("year")
-          .format("YYYY-MM-DD");
-        break;
-      case "Year-to-Date":
-        startDate = moment
-          .tz("America/Menominee")
-          .startOf("year")
-          .format("YYYY-MM-DD");
-        endDate = moment.tz("America/Menominee").format("YYYY-MM-DD");
-        break;
-      case "Last Month-to-Date":
-        startDate = moment
-          .tz("America/Menominee")
-          .subtract(1, "month")
-          .startOf("month")
-          .format("YYYY-MM-DD");
-        endDate = moment
-          .tz("America/Menominee")
-          .subtract(1, "month")
-          .format("YYYY-MM-DD");
-        break;
-      case "Last Month":
-        startDate = moment
-          .tz("America/Menominee")
-          .subtract(1, "month")
-          .startOf("month")
-          .format("YYYY-MM-DD");
-        endDate = moment
-          .tz("America/Menominee")
-          .subtract(1, "month")
-          .endOf("month")
-          .format("YYYY-MM-DD");
-        break;
-      case "Last Year-to-Date":
-        startDate = moment
-          .tz("America/Menominee")
-          .subtract(1, "year")
-          .startOf("year")
-          .format("YYYY-MM-DD");
-        endDate = moment
-          .tz("America/Menominee")
-          .subtract(1, "year")
-          .format("YYYY-MM-DD");
-        break;
-      case "Last Year":
-        startDate = moment
-          .tz("America/Menominee")
-          .subtract(1, "year")
-          .startOf("year")
-          .format("YYYY-MM-DD");
-        endDate = moment
-          .tz("America/Menominee")
-          .subtract(1, "year")
-          .endOf("year")
-          .format("YYYY-MM-DD");
-        break;
-      case "Last Year This Month":
-        startDate = now
-          .clone()
-          .subtract(1, "year")
-          .startOf("month")
-          .format("YYYY-MM-DD");
-        endDate = now
-          .clone()
-          .subtract(1, "year")
-          .endOf("month")
-          .format("YYYY-MM-DD");
-        break;
+      try {
+        switch (value) {
+          case "Today":
+            startDate = endDate = moment(new Date())
+              .tz("America/Menominee")
+              .format("YYYY-MM-DD");
+            break;
+          case "Yesterday":
+            startDate = endDate = moment
+              .tz("America/Menominee")
+              .subtract(1, "day")
+              .format("YYYY-MM-DD");
+            break;
+          case "Current Month":
+            startDate = now.clone().startOf("month").format("YYYY-MM-DD");
+            endDate = now.clone().endOf("month").format("YYYY-MM-DD");
+            break;
+          case "Month-to-Date":
+            startDate = moment
+              .tz("America/Menominee")
+              .startOf("month")
+              .format("YYYY-MM-DD");
+            endDate = moment.tz("America/Menominee").format("YYYY-MM-DD");
+            break;
+          case "Quarter-to-Date":
+            startDate = moment
+              .tz("America/Menominee")
+              .startOf("quarter")
+              .format("YYYY-MM-DD");
+            endDate = moment.tz("America/Menominee").format("YYYY-MM-DD");
+            break;
+          case "Rest of the Month":
+            startDate = moment.tz("America/Menominee").format("YYYY-MM-DD");
+            endDate = moment
+              .tz("America/Menominee")
+              .endOf("month")
+              .format("YYYY-MM-DD");
+            break;
+          case "Current Week":
+            startDate = moment
+              .tz("America/Menominee")
+              .startOf("isoWeek")
+              .format("YYYY-MM-DD");
+            endDate = moment
+              .tz("America/Menominee")
+              .endOf("isoWeek")
+              .format("YYYY-MM-DD");
+            break;
+          case "Current Year":
+            startDate = moment
+              .tz("America/Menominee")
+              .startOf("year")
+              .format("YYYY-MM-DD");
+            endDate = moment
+              .tz("America/Menominee")
+              .endOf("year")
+              .format("YYYY-MM-DD");
+            break;
+          case "Year-to-Date":
+            startDate = moment
+              .tz("America/Menominee")
+              .startOf("year")
+              .format("YYYY-MM-DD");
+            endDate = moment.tz("America/Menominee").format("YYYY-MM-DD");
+            break;
+          case "Last Month-to-Date":
+            startDate = moment
+              .tz("America/Menominee")
+              .subtract(1, "month")
+              .startOf("month")
+              .format("YYYY-MM-DD");
+            endDate = moment
+              .tz("America/Menominee")
+              .subtract(1, "month")
+              .format("YYYY-MM-DD");
+            break;
+          case "Last Month":
+            startDate = moment
+              .tz("America/Menominee")
+              .subtract(1, "month")
+              .startOf("month")
+              .format("YYYY-MM-DD");
+            endDate = moment
+              .tz("America/Menominee")
+              .subtract(1, "month")
+              .endOf("month")
+              .format("YYYY-MM-DD");
+            break;
+          case "Last Year-to-Date":
+            startDate = moment
+              .tz("America/Menominee")
+              .subtract(1, "year")
+              .startOf("year")
+              .format("YYYY-MM-DD");
+            endDate = moment
+              .tz("America/Menominee")
+              .subtract(1, "year")
+              .format("YYYY-MM-DD");
+            break;
+          case "Last Year":
+            startDate = moment
+              .tz("America/Menominee")
+              .subtract(1, "year")
+              .startOf("year")
+              .format("YYYY-MM-DD");
+            endDate = moment
+              .tz("America/Menominee")
+              .subtract(1, "year")
+              .endOf("year")
+              .format("YYYY-MM-DD");
+            break;
+          case "Last Year This Month":
+            startDate = now
+              .clone()
+              .subtract(1, "year")
+              .startOf("month")
+              .format("YYYY-MM-DD");
+            endDate = now
+              .clone()
+              .subtract(1, "year")
+              .endOf("month")
+              .format("YYYY-MM-DD");
+            break;
 
-      case "Last Year Month-to-Date":
-        startDate = now
-          .clone()
-          .subtract(1, "year")
-          .startOf("month")
-          .format("YYYY-MM-DD");
-        endDate = now.clone().subtract(1, "year").format("YYYY-MM-DD");
-        break;
+          case "Last Year Month-to-Date":
+            startDate = now
+              .clone()
+              .subtract(1, "year")
+              .startOf("month")
+              .format("YYYY-MM-DD");
+            endDate = now.clone().subtract(1, "year").format("YYYY-MM-DD");
+            break;
 
-      case "Last 12 Complete Months":
-        startDate = now
-          .clone()
-          .subtract(12, "months")
-          .startOf("month")
-          .format("YYYY-MM-DD");
-        endDate = now
-          .clone()
-          .subtract(1, "month")
-          .endOf("month")
-          .format("YYYY-MM-DD");
-        break;
-      case "Last 18 Complete Months":
-        startDate = moment()
-          .subtract(18, "months")
-          .startOf("month")
-          .format("YYYY-MM-DD");
-        endDate = moment()
-          .subtract(1, "month")
-          .endOf("month")
-          .format("YYYY-MM-DD");
-        break;
+          case "Last 12 Complete Months":
+            startDate = now
+              .clone()
+              .subtract(12, "months")
+              .startOf("month")
+              .format("YYYY-MM-DD");
+            endDate = now
+              .clone()
+              .subtract(1, "month")
+              .endOf("month")
+              .format("YYYY-MM-DD");
+            break;
+          case "Last 18 Complete Months":
+            startDate = moment()
+              .subtract(18, "months")
+              .startOf("month")
+              .format("YYYY-MM-DD");
+            endDate = moment()
+              .subtract(1, "month")
+              .endOf("month")
+              .format("YYYY-MM-DD");
+            break;
 
-      case "Last 24 Complete Months":
-        startDate = moment()
-          .subtract(24, "months")
-          .startOf("month")
-          .format("YYYY-MM-DD");
-        endDate = moment
-          .subtract(1, "month")
-          .endOf("month")
-          .format("YYYY-MM-DD");
-        break;
-      case "Last Quarter":
-        startDate = moment()
-          .subtract(1, "quarter")
-          .startOf("quarter")
-          .format("YYYY-MM-DD");
+          case "Last 24 Complete Months":
+            startDate = moment()
+              .subtract(24, "months")
+              .startOf("month")
+              .format("YYYY-MM-DD");
+            endDate = moment()
+              .subtract(1, "month")
+              .endOf("month")
+              .format("YYYY-MM-DD");
+            break;
+          case "Last Quarter":
+            startDate = moment()
+              .subtract(1, "quarter")
+              .startOf("quarter")
+              .format("YYYY-MM-DD");
 
-        endDate = moment()
-          .subtract(1, "quarter")
-          .endOf("quarter")
-          .format("YYYY-MM-DD");
-        break;
+            endDate = moment()
+              .subtract(1, "quarter")
+              .endOf("quarter")
+              .format("YYYY-MM-DD");
+            break;
 
-      case "Last Quarter to Date":
-        startDate = moment()
-          .subtract(1, "quarter")
-          .startOf("quarter")
-          .format("YYYY-MM-DD");
+          case "Last Quarter to Date":
+            startDate = moment()
+              .subtract(1, "quarter")
+              .startOf("quarter")
+              .format("YYYY-MM-DD");
 
-        endDate = moment()
-          .subtract(1, "quarter")
-          .month(moment().month() % 3)
-          .format("YYYY-MM-DD");
-        break;
+            endDate = moment()
+              .subtract(1, "quarter")
+              .month(moment().month() % 3)
+              .format("YYYY-MM-DD");
+            break;
 
-      case "Last Year This Quarter":
-        startDate = now
-          .clone()
-          .subtract(1, "year")
-          .startOf("quarter")
-          .format("YYYY-MM-DD");
-        // console.log("startDate", startDate);
-        endDate = now
-          .clone()
-          .subtract(1, "year")
-          .endOf("quarter")
-          .format("YYYY-MM-DD");
-        // console.log("firendDatest", endDate);
-        break;
+          case "Last Year This Quarter":
+            startDate = now
+              .clone()
+              .subtract(1, "year")
+              .startOf("quarter")
+              .format("YYYY-MM-DD");
+            // console.log("startDate", startDate);
+            endDate = now
+              .clone()
+              .subtract(1, "year")
+              .endOf("quarter")
+              .format("YYYY-MM-DD");
+            // console.log("firendDatest", endDate);
+            break;
 
-      case "Last Year Quarter-to-Date":
-        startDate = moment()
-          .subtract(1, "year")
-          .startOf("quarter")
-          .format("YYYY-MM-DD");
+          case "Last Year Quarter-to-Date":
+            startDate = moment()
+              .subtract(1, "year")
+              .startOf("quarter")
+              .format("YYYY-MM-DD");
 
-        endDate = moment().subtract(1, "year").format("YYYY-MM-DD");
-        break;
-      case "Last 30 Days":
-        startDate = moment().subtract(30, "days").format("YYYY-MM-DD");
+            endDate = moment().subtract(1, "year").format("YYYY-MM-DD");
+            break;
+          case "Last 30 Days":
+            startDate = moment().subtract(30, "days").format("YYYY-MM-DD");
 
-        endDate = moment().format("YYYY-MM-DD");
-        break;
-      case "Last 60 Days":
-        startDate = moment().subtract(60, "days").format("YYYY-MM-DD");
+            endDate = moment().format("YYYY-MM-DD");
+            break;
+          case "Last 60 Days":
+            startDate = moment().subtract(60, "days").format("YYYY-MM-DD");
 
-        endDate = moment().format("YYYY-MM-DD");
-        break;
-      case "Last 90 Days":
-        startDate = moment().subtract(90, "days").format("YYYY-MM-DD");
+            endDate = moment().format("YYYY-MM-DD");
+            break;
+          case "Last 90 Days":
+            startDate = moment().subtract(90, "days").format("YYYY-MM-DD");
 
-        endDate = moment().format("YYYY-MM-DD");
-        break;
-      case "Last 3 Months":
-        startDate = moment()
-          .subtract(3, "months")
-          .startOf("month")
-          .format("YYYY-MM-DD");
+            endDate = moment().format("YYYY-MM-DD");
+            break;
+          case "Last 3 Months":
+            startDate = moment()
+              .subtract(3, "months")
+              .startOf("month")
+              .format("YYYY-MM-DD");
 
-        endDate = moment().endOf("month").format("YYYY-MM-DD");
-        break;
+            endDate = moment().endOf("month").format("YYYY-MM-DD");
+            break;
 
-      case "Last 12 Months":
-        startDate = moment()
-          .subtract(12, "months")
-          .startOf("month")
-          .format("YYYY-MM-DD");
+          case "Last 12 Months":
+            startDate = moment()
+              .subtract(12, "months")
+              .startOf("month")
+              .format("YYYY-MM-DD");
 
-        endDate = moment().endOf("month").format("YYYY-MM-DD");
-        break;
-      case "Last 18 Months":
-        startDate = moment()
-          .subtract(18, "months")
-          .startOf("month")
-          .format("YYYY-MM-DD");
+            endDate = moment().endOf("month").format("YYYY-MM-DD");
+            break;
+          case "Last 18 Months":
+            startDate = moment()
+              .subtract(18, "months")
+              .startOf("month")
+              .format("YYYY-MM-DD");
 
-        endDate = moment().endOf("month").format("YYYY-MM-DD");
-        break;
-      case "Next Week":
-        startDate = moment()
-          .add(1, "week")
-          .startOf("isoWeek")
-          .format("YYYY-MM-DD");
+            endDate = moment().endOf("month").format("YYYY-MM-DD");
+            break;
+          case "Next Week":
+            startDate = moment()
+              .add(1, "week")
+              .startOf("isoWeek")
+              .format("YYYY-MM-DD");
 
-        endDate = moment().add(1, "week").endOf("isoWeek").format("YYYY-MM-DD");
-        break;
-      case "Next Month":
-        startDate = moment()
-          .add(1, "month")
-          .startOf("month")
-          .format("YYYY-MM-DD");
+            endDate = moment()
+              .add(1, "week")
+              .endOf("isoWeek")
+              .format("YYYY-MM-DD");
+            break;
+          case "Next Month":
+            startDate = moment()
+              .add(1, "month")
+              .startOf("month")
+              .format("YYYY-MM-DD");
 
-        endDate = moment().add(1, "month").endOf("month").format("YYYY-MM-DD");
-        break;
+            endDate = moment()
+              .add(1, "month")
+              .endOf("month")
+              .format("YYYY-MM-DD");
+            break;
+          default:
+            startDate = "";
+            endDate = "";
+        }
 
-      default:
-        startDate = "";
-        endDate = "";
-    }
-    setStartDate(startDate);
-    setEndDate(endDate);
-    setDefaultDate(
-      startDate && endDate ? [moment(startDate), moment(endDate)] : [null, null]
-    );
-    dispatch(fetchEnterPriseReport({ startDate, endDate }));
-  };
+        // Batch state updates to prevent multiple re-renders
+        if (startDate && endDate) {
+          setStartDate(startDate);
+          setEndDate(endDate);
+          setDefaultDate([moment(startDate), moment(endDate)]);
+          debouncedFetchReport(startDate, endDate);
+        }
+      } catch (error) {
+        console.error("Error in date change handler:", error);
+      }
+    },
+    [
+      selectedValue,
+      setStartDate,
+      setEndDate,
+      setDefaultDate,
+      debouncedFetchReport,
+    ]
+  );
 
-  const handleFilterChnage = (custom = true) => {
-    if (custom) {
-      setSelectedValue("Custom");
-    }
-  };
+  const handleFilterChnage = useCallback(
+    (custom = true) => {
+      if (custom && selectedValue !== "Custom") {
+        setSelectedValue("Custom");
+      }
+    },
+    [selectedValue]
+  );
+
   return (
     <Container
       fluid
@@ -771,7 +870,6 @@ const Dashboard = () => {
                 selectedValue === "Custom" ? "Custom" : "Select Date Range"
               }
               className="date-range-select"
-              // dropdownStyle={{ maxHeight: 800 }}
             >
               <Option value="Today">Today</Option>
               <Option value="Yesterday">Yesterday</Option>
@@ -826,12 +924,10 @@ const Dashboard = () => {
         <Row>
           <Col>
             <div className="d-flex align-items-center justify-content-between flex-wrap flex-md-nowrap">
-              {/* Header Title */}
               <div className="w-100 text-center text-md-start mb-2 mb-md-0">
                 <h6 className="text-secondary m-0">Practices</h6>
               </div>
 
-              {/* Export Button */}
               <div className="w-100 d-flex justify-content-end export-btn-wrapper">
                 {rowData.length > 0 && (
                   <DownloadTableExcel
@@ -854,7 +950,7 @@ const Dashboard = () => {
                   <div
                     onClick={() => changeGroupByName("Practice")}
                     className={`filter_enterPrice_btnContainer_left ${
-                      groupBy == "Practice" ? "active" : ""
+                      groupBy === "Practice" ? "active" : ""
                     } `}
                   >
                     <p className="m-0 p-0">Practices</p>
@@ -862,9 +958,8 @@ const Dashboard = () => {
                   <div
                     onClick={() => changeGroupByName("KPI")}
                     className={`filter_enterPrice_btnContainer_right ${
-                      groupBy == "KPI" ? "active" : ""
+                      groupBy === "KPI" ? "active" : ""
                     } `}
-                    // className='filter_enterPrice_btnContainer_right'
                   >
                     <p className="m-0 p-0">KPI</p>
                   </div>
@@ -887,6 +982,7 @@ const Dashboard = () => {
             </div>
           </Col>
         </Row>
+
         {isLoadingEnterPrise ? (
           <Skeleton
             count={12}
@@ -908,7 +1004,6 @@ const Dashboard = () => {
               <table
                 className="table table-bordered mt-md-3 mt-0 p-3 w-20"
                 ref={tableRef}
-                // style={{ minWidth: "900px" }}
               >
                 <thead>{renderTableHeader()}</thead>
                 <tbody>
@@ -921,106 +1016,7 @@ const Dashboard = () => {
                   ) : (
                     <>
                       {renderTableRows()}
-
-                      {/* Enterprise Totals Section */}
-                      <tr>
-                        <td
-                          colSpan={months.length + 3}
-                          style={{
-                            backgroundColor: "#0c4e99",
-                            color: "white",
-                            fontWeight: "bold",
-                          }}
-                        >
-                          Enterprise Totals
-                        </td>
-                      </tr>
-
-                      {[
-                        {
-                          label: "Production (gross) Enterprise Total",
-                          key: "gross",
-                        },
-                        {
-                          label: "Collections Enterprise Total",
-                          key: "collections",
-                        },
-                        {
-                          label: "ProProduction Adjusted Enterprise Total",
-                          key: "adjusted",
-                        },
-
-                        {
-                          label: "New Patients Seen Enterprise Total",
-                          key: "newPatientAdded",
-                        },
-                        {
-                          label:
-                            "Avg. Collection/New Patient  Enterprise Total",
-                          key: "avgCollections",
-                        },
-                        {
-                          label: "Collections / Gross Prod Enterprise Total",
-                          key: "collectionsPerGross",
-                        },
-                        {
-                          label: "Adj Prod / Gross Prod Enterprise Total",
-                          key: "adjustedPerGross",
-                        },
-                      ].map((item, idx) => {
-                        const { monthTotals, grandTotal, average } =
-                          getEnterpriseMonthlyTotals(item.key);
-
-                        const cellStyle = {
-                          backgroundColor: "#b3daf4", // Light bluish color
-                        };
-
-                        const isRounded = [
-                          "newPatientAdded",
-                          "patientsSeen",
-                          "appointmentsCompleted",
-                        ].includes(item.key);
-                        return (
-                          <tr key={idx}>
-                            <td style={cellStyle}>{item.label}</td>
-                            {months.map((m, i) => (
-                              <td
-                                className="text-right"
-                                key={i}
-                                style={cellStyle}
-                              >
-                                {[
-                                  "newPatientAdded",
-                                  "patientsSeen",
-                                  "appointmentsCompleted",
-                                ].includes(item.key)
-                                  ? Math.round(monthTotals[m] || 0)
-                                  : formatNumber(
-                                      (monthTotals[m] || 0).toFixed(2)
-                                    )}
-                              </td>
-                            ))}
-                            <td className="text-right" style={cellStyle}>
-                              {[
-                                "newPatientAdded",
-                                "patientsSeen",
-                                "appointmentsCompleted",
-                              ].includes(item.key)
-                                ? Math.round(grandTotal)
-                                : formatNumber(grandTotal.toFixed(2))}
-                            </td>
-                            <td className="text-right" style={cellStyle}>
-                              {[
-                                "newPatientAdded",
-                                "patientsSeen",
-                                "appointmentsCompleted",
-                              ].includes(item.key)
-                                ? Math.round(average)
-                                : formatNumber(average.toFixed(2))}
-                            </td>
-                          </tr>
-                        );
-                      })}
+                      {renderEnterpriseTotalsSection()}
                     </>
                   )}
                 </tbody>
@@ -1032,7 +1028,6 @@ const Dashboard = () => {
               >
                 <thead>{renderTableHeader()}</thead>
                 <tbody>
-                  {/* Production (Gross) */}
                   <tr className="header-row">
                     <td
                       colSpan={months.length + 3}
@@ -1043,7 +1038,6 @@ const Dashboard = () => {
                   </tr>
                   {generateMetricRow("gross")}
 
-                  {/* Collections */}
                   <tr className="header-row">
                     <td
                       colSpan={months.length + 3}
@@ -1054,7 +1048,6 @@ const Dashboard = () => {
                   </tr>
                   {generateMetricRow("collections")}
 
-                  {/* Production Adjusted */}
                   <tr className="header-row">
                     <td
                       colSpan={months.length + 3}
@@ -1065,7 +1058,6 @@ const Dashboard = () => {
                   </tr>
                   {generateMetricRow("adjusted")}
 
-                  {/* New Patients Seen */}
                   <tr className="header-row">
                     <td
                       colSpan={months.length + 3}
@@ -1076,7 +1068,6 @@ const Dashboard = () => {
                   </tr>
                   {generateMetricRow("newPatientAdded")}
 
-                  {/* Avg. Collection/New Patient */}
                   <tr className="header-row">
                     <td
                       colSpan={months.length + 3}
