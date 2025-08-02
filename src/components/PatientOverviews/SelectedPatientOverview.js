@@ -126,13 +126,13 @@ const SelectedPatientOverview = ({
 
   useEffect(() => {
     if (patientOverViewModal) {
-      dispatch(
-        fetchTreatmentPlan({
-          patientOverViewData: patientInputFields,
-          isopd: isOpd,
-          clinicid: inputFields,
-        })
-      );
+      // dispatch(
+      //   fetchTreatmentPlan({
+      //     patientOverViewData: patientInputFields,
+      //     isopd: isOpd,
+      //     clinicid: inputFields,
+      //   })
+      // );
       dispatch(
         fetchPracticePatientOverview({
           patientOverViewData: patientInputFields,
@@ -140,25 +140,25 @@ const SelectedPatientOverview = ({
           clinicid: inputFields,
         })
       );
-      dispatch(
-        fetchPracticePatientOverviewCollection({
-          patientOverViewData: patientInputFields,
-          isOpd: isOpd,
-          clinicid: inputFields,
-          startDate,
-          endDate,
-        })
-      );
-      dispatch(
-        fetchPracticePatientServices({
-          patientOverViewData: patientInputFields,
-          isopd: isOpd,
-          clinicid: inputFields,
-        })
-      );
-      dispatch(
-        fetchTreatmentCoOrdinator({ startDate, endDate, id: inputFields })
-      );
+      // dispatch(
+      //   fetchPracticePatientOverviewCollection({
+      //     patientOverViewData: patientInputFields,
+      //     isOpd: isOpd,
+      //     clinicid: inputFields,
+      //     startDate,
+      //     endDate,
+      //   })
+      // );
+      // dispatch(
+      //   fetchPracticePatientServices({
+      //     patientOverViewData: patientInputFields,
+      //     isopd: isOpd,
+      //     clinicid: inputFields,
+      //   })
+      // );
+      // dispatch(
+      //   fetchTreatmentCoOrdinator({ startDate, endDate, id: inputFields })
+      // );
     }
   }, [
     dispatch,
@@ -211,7 +211,7 @@ const SelectedPatientOverview = ({
           <Modal.Title>Patient Overview</Modal.Title>
         </Modal.Header>
         <Modal.Body className="mb-1">
-          <MainOverview />
+          <MainOverview isOpd={isOpd || false} />
           <div className="overViewTabs">
             <div className="tab-scroll-container" ref={tabsContainerRef}>
               <Tabs
@@ -243,12 +243,12 @@ const SelectedPatientOverview = ({
               >
                 <Tabs.TabPane tab="Overview" key="Tab1">
                   <Suspense fallback={<Loader />}>
-                    <Overview />
+                    <Overview isOpd={isOpd || false} />
                   </Suspense>
                 </Tabs.TabPane>
                 <Tabs.TabPane tab="Account" key="Tab2">
                   <Suspense fallback={<Loader />}>
-                    <Accounts />
+                    <Accounts isOpd={isOpd || false} />
                   </Suspense>
                 </Tabs.TabPane>
                 <Tabs.TabPane tab="Treatment" key="Tab3">
@@ -257,6 +257,7 @@ const SelectedPatientOverview = ({
                       patientTreatmentCoordinators={
                         patientTreatmentCoordinators
                       }
+                      isOpd={isOpd || false}
                     />
                   </Suspense>
                 </Tabs.TabPane>

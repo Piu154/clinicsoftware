@@ -31,8 +31,6 @@ const ScheduledModal = ({ schedeuledModal, setIsScheduledModal }) => {
     setPatientOverViewModal(true);
     setPatientInputFields(patientId);
     const payload = { patientOverViewData: patientId };
-
-    dispatch(fetchTreatmentPlan(payload));
   };
   // console.log("scheduledItems", scheduledItems);
   const [columnDefs] = useState([

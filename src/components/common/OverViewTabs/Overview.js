@@ -1,14 +1,26 @@
 import moment from "moment";
-import React from "react";
+import React, { useContext, useEffect } from "react";
 import { Col, Row } from "react-bootstrap";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchPracticePatientOverview } from "../../../redux/PracticeIQSlice/PracticeIQSlice";
+import { Context } from "../AppCentralisedDataStore";
 
-const Overview = () => {
+const Overview = ({ isOpd }) => {
   const { practiceIQTxPatientOverview } = useSelector(
     (state) => state.practiceIQList
   );
+  const dispatch = useDispatch();
+  const { inputFields, patientInputFields } = useContext(Context);
   // console.log("practiceIQTxPatientOverview", practiceIQTxPatientOverview);
-
+  // useEffect(() => {
+  //   dispatch(
+  //     fetchPracticePatientOverview({
+  //       patientOverViewData: patientInputFields,
+  //       isOpd: isOpd,
+  //       clinicid: inputFields,
+  //     })
+  //   );
+  // }, [patientInputFields, isOpd, inputFields]);
   return (
     <>
       <h4 className="responsive-heading">Patient</h4>

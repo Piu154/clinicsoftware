@@ -21,6 +21,7 @@ const Treatment = ({
   patientOverViewData,
   modifyId,
   patientTreatmentCoordinators,
+  isOpd,
 }) => {
   const dispatch = useDispatch();
 
@@ -68,7 +69,11 @@ const Treatment = ({
       .unwrap()
       .then(() => {
         dispatch(
-          fetchTreatmentPlan({ patientOverViewData: patientInputFields })
+          fetchTreatmentPlan({
+            patientOverViewData: patientInputFields,
+            isopd: isOpd,
+            clinicid: inputFields,
+          })
         );
         toast.success("Treatment Coordinator changed successfully!", {
           position: "top-right",
@@ -97,6 +102,15 @@ const Treatment = ({
   useEffect(() => {
     dispatch(getPatientTreatmentCoordinators(inputFields));
   }, [dispatch, inputFields]);
+  useEffect(() => {
+    dispatch(
+      fetchTreatmentPlan({
+        patientOverViewData: patientInputFields,
+        isopd: isOpd,
+        clinicid: inputFields,
+      })
+    );
+  }, [dispatch, patientInputFields, inputFields, isOpd]);
 
   const noFilterSelected =
     !selectedFilters.SCHEDULED && !selectedFilters.COMPLETED;

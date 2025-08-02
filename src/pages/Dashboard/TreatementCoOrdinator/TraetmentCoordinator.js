@@ -40,7 +40,7 @@ const TraetmentCoordinator = () => {
     isLoadingPatientTreatmentCoordinators,
     submitTreatmentCoordinatorsLoading,
   } = useSelector((state) => state.TreatMentCoOrdinatorSlices);
-  const { inputFields, startDate, endDate, setPatientInputFields, setIsOpd } =
+  const { inputFields, startDate, endDate, setPatientInputFields } =
     useContext(Context);
 
   useEffect(() => {
@@ -101,9 +101,6 @@ const TraetmentCoordinator = () => {
   const showModal = (data) => {
     setSearchPatientOverviewModal(true);
     setPatientInputFields(data?.patientid);
-    // setPatientInputFields('1234');
-    setIsOpd(false);
-    setIsOpd(true);
   };
 
   const columnDefs = [

@@ -29,8 +29,6 @@ const ApptDollarModal = ({ apptDollerShow, setApptDollarShow }) => {
     setPatientOverViewModal(true);
     setPatientInputFields(patientId);
     const payload = { patientOverViewData: patientId };
-
-    dispatch(fetchTreatmentPlan(payload));
   };
   //   console.log("appointmentItems", appointmentItems);
   const [columnDefs] = useState([

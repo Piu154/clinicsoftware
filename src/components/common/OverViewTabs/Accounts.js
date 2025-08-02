@@ -1,14 +1,18 @@
 import moment from "moment";
-import React, { useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { Button, Col, Row } from "react-bootstrap";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { Loader } from "../../../UI/Loader/Loader";
 import { IoLockOpenOutline } from "react-icons/io5";
 import { FaClipboardCheck } from "react-icons/fa";
 import { MdHelp, MdOutlineCancel } from "react-icons/md";
 import ServiceHistoryModal from "../../../pages/Dashboard/RevenueIQ/ServiceHistoryHelpModal";
 import AppointmentHelpModal from "../../../pages/Dashboard/RevenueIQ/AppitmentsHelpModal";
-const Accounts = () => {
+import { fetchPracticePatientServices } from "../../../redux/PracticeIQSlice/PracticeIQSlice";
+import { Context } from "../AppCentralisedDataStore";
+const Accounts = ({ isOpd }) => {
+  const { inputFields, patientInputFields } = useContext(Context);
+  const dispatch = useDispatch();
   const { practiceIQTxPatientServices, isLoadingPatientServices } = useSelector(
     (state) => state.practiceIQList
   );
@@ -19,6 +23,15 @@ const Accounts = () => {
   const [showHelpModalAppt, setShowHelpModalAppt] = useState(false);
   const [excludedFilters, setExcludedFilters] = useState(new Set());
   const [excludeAppointment, setExcludeAppointment] = useState(new Set());
+  useEffect(() => {
+    dispatch(
+      fetchPracticePatientServices({
+        patientOverViewData: patientInputFields,
+        isopd: isOpd,
+        clinicid: inputFields,
+      })
+    );
+  }, [patientInputFields, isOpd, inputFields]);
   const handleFilter = (filter) => {
     setExcludeAppointment((prev) => {
       const newSet = new Set(prev);
@@ -42,31 +55,6 @@ const Accounts = () => {
     });
   };
 
-  // const getStatusByFilter = (filter) => {
-  //   switch (filter) {
-  //     case "COMPLETED":
-  //       return "Complete";
-  //     case "OPEN":
-  //       return "Scheduled";
-  //     case "CANCELLED":
-  //       return "Broken";
-  //     default:
-  //       return null;
-  //   }
-  // };
-
-  // const getServiceStatusByFilter = (filter) => {
-  //   switch (filter) {
-  //     case "SERVICES":
-  //       return "Services";
-  //     case "$$":
-  //       return "Collection";
-  //     case "Adjs":
-  //       return "Adj";
-  //     default:
-  //       return null;
-  //   }
-  // };
   const filteredAppointments =
     practiceIQTxPatientServices?.appointmentsHistory?.filter(
       (item) =>

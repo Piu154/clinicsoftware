@@ -663,7 +663,7 @@ const Schedule = () => {
       setPatientOverViewData(patientId);
 
       const payload = { patientOverViewData: patientId };
-      dispatch(fetchTreatmentPlan(payload));
+      // dispatch(fetchTreatmentPlan(payload));
 
       if (event?.providerId === 0) {
         setAlternateModalVisible(true);

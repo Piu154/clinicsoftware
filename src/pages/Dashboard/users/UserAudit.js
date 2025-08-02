@@ -46,7 +46,7 @@ const UserAudit = () => {
     setSelectedUser(userSelected);
     if (userSelected === 0) userView();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    const data = users.filter((el, index) => el.id === userSelected);
+    const data = users.filter((el, index) => el?.id === userSelected);
     // console.log('data :>> ', data);
     if (data.length !== 0) {
       setUserName(`${data[0]?.firstName} ${data[0]?.lastName}`);
@@ -147,13 +147,13 @@ const UserAudit = () => {
   const onBtnExport = useCallback(() => {
     const transformedData = usersAudit?.map((item) => ({
       Date: moment(new Date(item.activity)).format("MM-DD-YYYY h:mm:ss A"),
-      Description: item.description,
+      Description: item?.description,
 
-      "Patient Name": item.patientName,
-      "Office Location ": item.officeLocation,
-      "Phone Number": item.phonenumber,
-      User: item.userName,
-      "IP Address": item.ipAddress,
+      "Patient Name": item?.patientName,
+      "Office Location ": item?.officeLocation,
+      "Phone Number": item?.phonenumber,
+      User: item?.userName,
+      "IP Address": item?.ipAddress,
     }));
 
     const worksheet = XLSX.utils.json_to_sheet(transformedData);

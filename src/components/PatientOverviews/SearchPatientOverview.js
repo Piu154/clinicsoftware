@@ -58,7 +58,7 @@ const SearchPatientOverview = ({
   const { practiceIQTxPatientOverview, isLoadingPatientOverview } = useSelector(
     (state) => state.practiceIQList
   );
-
+  // console.log("isOpd", isOpd);
   const tabKeys = [
     "Tab1", // Overview
     "Tab2", // Account
@@ -120,13 +120,13 @@ const SearchPatientOverview = ({
 
   useEffect(() => {
     if (searchPatientOverviewModal) {
-      dispatch(
-        fetchPracticePatientServices({
-          patientOverViewData: patientInputFields,
-          isopd: isOpd,
-          clinicid: inputFields,
-        })
-      );
+      // dispatch(
+      //   fetchPracticePatientServices({
+      //     patientOverViewData: patientInputFields,
+      //     isopd: isOpd,
+      //     clinicid: inputFields,
+      //   })
+      // );
       dispatch(
         fetchPracticePatientOverview({
           clinicid: inputFields,
@@ -134,22 +134,22 @@ const SearchPatientOverview = ({
           isOpd: isOpd,
         })
       );
-      dispatch(
-        fetchTreatmentPlan({
-          patientOverViewData: patientInputFields,
-          isopd: isOpd,
-          clinicid: inputFields,
-        })
-      );
-      dispatch(
-        fetchPracticePatientOverviewCollection({
-          patientOverViewData: patientInputFields,
-          isOpd: isOpd,
-          clinicid: inputFields,
-          startDate,
-          endDate,
-        })
-      );
+      // dispatch(
+      //   fetchTreatmentPlan({
+      //     patientOverViewData: patientInputFields,
+      //     isopd: isOpd,
+      //     clinicid: inputFields,
+      //   })
+      // );
+      // dispatch(
+      //   fetchPracticePatientOverviewCollection({
+      //     patientOverViewData: patientInputFields,
+      //     isOpd: isOpd,
+      //     clinicid: inputFields,
+      //     startDate,
+      //     endDate,
+      //   })
+      // );
     }
   }, [
     searchPatientOverviewModal,
@@ -238,12 +238,15 @@ const SearchPatientOverview = ({
                 </Tabs.TabPane>
                 <Tabs.TabPane tab="Account" key="Tab2">
                   <Suspense fallback={<Loader />}>
-                    <Accounts />
+                    <Accounts isOpd={isOpd || false} />
                   </Suspense>
                 </Tabs.TabPane>
                 <Tabs.TabPane tab="Treatment" key="Tab3">
                   <Suspense fallback={<Loader />}>
-                    <Treatment patientOverViewData={patientInputFields} />
+                    <Treatment
+                      patientOverViewData={patientInputFields}
+                      isOpd={isOpd || false}
+                    />
                   </Suspense>
                 </Tabs.TabPane>
                 <Tabs.TabPane tab="Details" key="Tab4">

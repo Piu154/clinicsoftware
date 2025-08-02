@@ -1,17 +1,30 @@
-import React, { useEffect } from "react";
+import React, { useContext, useEffect } from "react";
 import { Card, Row, Col } from "react-bootstrap";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { useState } from "react";
 import Skeleton from "react-loading-skeleton";
 import { Tooltip } from "antd";
 import { AiFillPhone } from "react-icons/ai";
 import { MdOutlineMarkEmailRead } from "react-icons/md";
+import { fetchPracticePatientOverview } from "../../../redux/PracticeIQSlice/PracticeIQSlice";
+import { Context } from "../AppCentralisedDataStore";
 
-const MainOverview = () => {
+const MainOverview = ({ isOpd }) => {
   const [keyName, setkeyName] = useState("");
+  const { inputFields, patientInputFields } = useContext(Context);
+  const dispatch = useDispatch();
   const { practiceIQTxPatientOverview, isLoadingPatientOverview } = useSelector(
     (state) => state.practiceIQList
   );
+  // useEffect(() => {
+  //   dispatch(
+  //     fetchPracticePatientOverview({
+  //       patientOverViewData: patientInputFields,
+  //       isOpd: isOpd,
+  //       clinicid: inputFields,
+  //     })
+  //   );
+  // }, [patientInputFields, isOpd, inputFields]);
   // console.log(
   //   "practiceIQTxPatientOverview----------->",
   //   practiceIQTxPatientOverview

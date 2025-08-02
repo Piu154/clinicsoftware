@@ -33,9 +33,6 @@ const NPSeen = ({ showModal, setShowModal }) => {
     setPatientOverViewData(patientId);
     setPatientOverViewModal(true);
     setPatientInputFields(patientId);
-    const payload = { patientOverViewData: patientId };
-
-    dispatch(fetchTreatmentPlan(payload));
   };
 
   const [columnDefs] = useState([
@@ -80,7 +77,7 @@ const NPSeen = ({ showModal, setShowModal }) => {
         // console.log("params.value", params.value);
         const services = params.value?.replace(/,/g, ", ") || "";
 
-        console.log("services", services);
+        // console.log("services", services);
         return <p className="ag_grid_caps cursors">{services}</p>;
       },
     },
