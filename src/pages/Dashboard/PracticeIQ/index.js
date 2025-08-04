@@ -53,7 +53,9 @@ const DashboardHome = () => {
   const [dateChangeSource, setDateChangeSource] = useState("select");
 
   const dispatch = useDispatch();
-
+  const scheduledItems = practiceIQBasiconSchedule?.filter(
+    (item) => item.source === "On Schedule"
+  );
   const hanleDateChange = (value) => {
     setSelectedValue(value);
     setDateChangeSource("select");
@@ -425,7 +427,7 @@ const DashboardHome = () => {
                 {isLoadingPracticeIQBasiconSchedule ? (
                   <RunningLoader />
                 ) : (
-                  practiceIQBasiconSchedule?.appmtAdded?.toLocaleString(
+                  (scheduledItems?.[0]?.grandTotalProcFee || 0).toLocaleString(
                     "en-US",
                     {
                       style: "currency",

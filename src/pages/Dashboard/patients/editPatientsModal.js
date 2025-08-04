@@ -13,10 +13,15 @@ const selectOptions = [
 ];
 
 const EditPatientsModal = ({ show, setShow, modifyData }) => {
+  // console.log("modifyData", modifyData);
   const EditClinicSubmit = (values) => {
     console.log("values", values);
+    setShow(false);
   };
-
+  const initialValues = {
+    ...modifyData,
+    active: modifyData.active ?? true,
+  };
 
   return (
     <>
@@ -33,7 +38,7 @@ const EditPatientsModal = ({ show, setShow, modifyData }) => {
         </Modal.Header>
         <Modal.Body className="my-2">
           <Formik
-            initialValues={modifyData}
+            initialValues={initialValues}
             validationSchema={validationSchema}
             onSubmit={EditClinicSubmit}
           >
@@ -61,20 +66,7 @@ const EditPatientsModal = ({ show, setShow, modifyData }) => {
                       required
                     />
                   </Col>
-                  {/* <Col lg={6}>
-                    <TextInput
-                      name="lastName"
-                      type="text"
-                      placeholder="Last name"
-                      display="Last name"
-                      onChange={handleChange}
-                      onBlur={handleBlur}
-                      value={values.lastName}
-                      error={errors.lastName}
-                      touched={touched.lastName}
-                      required
-                    />
-                  </Col> */}
+
                   <Col lg={6}>
                     <TextInput
                       name="email"
@@ -89,34 +81,7 @@ const EditPatientsModal = ({ show, setShow, modifyData }) => {
                       required
                     />
                   </Col>
-                  {/* <Col lg={6}> */}
-                  {/* <TextInput
-                      name="DOB"
-                      type="date"
-                      placeholder="Date of Birth"
-                      display="Date of Birth"
-                      onChange={handleChange}
-                      onBlur={handleBlur}
-                      value={values.DOB}
-                      error={errors.DOB}
-                      touched={touched.DOB}
-                      required
-                    /> */}
-                  {/* </Col> */}
-                  {/* <Col lg={6}>
-                    <TextInput
-                      name="address"
-                      type="text"
-                      placeholder="Address"
-                      display="Address"
-                      onChange={handleChange}
-                      onBlur={handleBlur}
-                      value={values.address}
-                      error={errors.address}
-                      touched={touched.address}
-                      required
-                    />
-                  </Col> */}
+
                   <Col lg={6}>
                     <TextInput
                       name="city"
@@ -155,7 +120,10 @@ const EditPatientsModal = ({ show, setShow, modifyData }) => {
                       value={values.active}
                       error={errors.active}
                       touched={touched.active}
-                      list={selectOptions}
+                      list={[
+                        { value: true, title: "Active" },
+                        { value: false, title: "Not Active" },
+                      ]}
                       required
                     />
                   </Col>

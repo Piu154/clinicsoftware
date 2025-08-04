@@ -36,7 +36,8 @@ const RevenueLostModal = ({
   const { inputFieldsValue, setPatientInputFields } = useContext(Context);
   const [selectedItems, setSelectedItems] = useState(["yes", "no"]);
   const [showFilter, setShowFilter] = useState(false);
-
+  // console.log("revenueLostData", revenueLostData);
+  const isMobile = window.innerWidth <= 768;
   const handleClose = () => {
     setRevenueLost(false);
   };
@@ -99,9 +100,26 @@ const RevenueLostModal = ({
         </p>
       ),
     },
+    {
+      headerName: "Status",
+      field: "status",
+      width: isMobile ? 120 : 100,
+      minWidth: isMobile ? 120 : 150,
+
+      cellRenderer: function (params) {
+        const statusClass =
+          params.value === "Failed" ? "status_broken" : "status_scheduled";
+
+        return (
+          <span className={`${statusClass} ag_provider_name_cell`}>
+            {params.value}
+          </span>
+        );
+      },
+    },
     // {
     //   headerName: "Status",
-    //   field: "",
+    //   field: "status",
     //   width: 100,
     //   minWidth: 100,
     //   cellRenderer: (params) => <p style={{ margin: 0 }}>{params.value}</p>,
@@ -130,12 +148,14 @@ const RevenueLostModal = ({
         lastVisit: "",
         procedures: "",
         nextAppt: "",
+        status: "",
       },
       {
         patientName: "AVERAGE",
         lastVisit: "",
         procedures: "",
         nextAppt: "",
+        status: "",
         totalFee: averageFee.toFixed(2),
       },
     ];
