@@ -18,7 +18,7 @@ const SentSMS = ({ state }) => {
   const { patientDetailsList, patientDetailsIsLoading } = useSelector(
     (state) => state.patientDetailsList
   );
-  //   console.log("state", state);
+  console.log("patientDetailsList", patientDetailsList);
   useEffect(() => {
     dispatch(fetchPatientDetails({ id: state, clinicId: inputFields }));
   }, [state, inputFields, dispatch]);
@@ -79,7 +79,11 @@ const SentSMS = ({ state }) => {
   };
 
   useEffect(() => {
-    setRowData(patientDetailsList);
+    if (Array.isArray(patientDetailsList)) {
+      setRowData(patientDetailsList);
+    } else {
+      setRowData([]); // fallback to empty array
+    }
   }, [patientDetailsList]);
 
   return (

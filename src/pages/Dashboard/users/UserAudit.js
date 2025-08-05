@@ -28,19 +28,26 @@ const UserAudit = () => {
   const gridRef = useRef();
 
   const [rowData, setRowData] = useState([]);
-  const { userSelected, startDate, setStartDate, endDate } =
-    useContext(Context);
+  const {
+    userSelected,
+    startDate,
+    setStartDate,
+    endDate,
 
+    setInputFields,
+    inputFields,
+  } = useContext(Context);
+  const [selectedClinic, setSelectedClinic] = useState(inputFields);
   const dispatch = useDispatch();
 
   const { usersAudit, isLoadingAudit } = useSelector(
     (state) => state.usersAuditList
   );
-
+  const { clinics } = useSelector((state) => state.clinics);
   const { setUserSelected } = useContext(Context);
   const { users } = useSelector((state) => state.usersList);
   // console.log('userSelected', userSelected)
-  // console.log('users :>> ', users);
+  // console.log("useusersAuditrs :>> ", usersAudit);
   const isMobile = window.innerWidth <= 768;
   useEffect(() => {
     setSelectedUser(userSelected);
@@ -71,15 +78,26 @@ const UserAudit = () => {
     // dispatch(fetchUsersAudit({ startDate, endDate, id: value })); //123123
   };
 
+  const handleChangee = (value) => {
+    // console.log("value", value);
+    setSelectedClinic(value);
+    setInputFields(value);
+    // setRowData(usersAudit?.filter((item) => item.clinicid === value) || []);
+    // }
+  };
   useEffect(() => {
     dispatch(fetchUsers());
   }, []);
-
-  // const FilterView = (params) => {
-  //   setUserSelected(params.data.id);
-  //   navigation('/dashboard/users/user-Audit', { state: params.data });
-  //   console.log('params :>> ', params);
-  // };
+  useEffect(() => {
+    dispatch(
+      fetchUsersAudit({
+        startDate,
+        endDate,
+        id: userSelected,
+        inputFields: inputFields === null ? "" : inputFields,
+      })
+    );
+  }, [startDate, endDate, userSelected, selectedClinic, inputFields]);
 
   const [columnDefs] = useState([
     {
@@ -140,9 +158,9 @@ const UserAudit = () => {
     },
   };
 
-  const onGridReady = (params) => {
+  useEffect(() => {
     setRowData(usersAudit);
-  };
+  }, [usersAudit]);
 
   const onBtnExport = useCallback(() => {
     const transformedData = usersAudit?.map((item) => ({
@@ -172,14 +190,6 @@ const UserAudit = () => {
     XLSX.writeFile(workbook, "UserAudit.xlsx");
   }, [usersAudit]);
 
-  // const onBtnExport = useCallback(() => {
-  //   const params = {
-  //     fileName: `UserAudit.csv`, // Set your custom file name here
-  //   };
-  //   gridRef.current.api.exportDataAsCsv(params);
-  //   // eslint-disable-next-line react-hooks/exhaustive-deps
-  // }, []);
-
   const options = [
     { value: null, label: "All Users" },
     ...users?.map((el) => ({
@@ -187,7 +197,13 @@ const UserAudit = () => {
       label: `${el?.firstName} ${el?.lastName}`, //priya
     })),
   ];
-
+  const optionss = [
+    { value: null, label: "All Clinics" },
+    ...(clinics?.map((el) => ({
+      value: el?.id,
+      label: el?.clinicName,
+    })) || []),
+  ];
   return (
     <>
       <div className="d-flex justify-content-end">
@@ -197,11 +213,30 @@ const UserAudit = () => {
         {setName === "" ? "" : `Audit Trail For ${setName}`}
       </h3>
       <div className="m-2 d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-2">
-        <FilterDashboard />
-
+        <FilterDashboard inputFields={inputFields} />
+        <div className="d-flex flex-column flex-md-row align-items-start align-items-md-center gap-2">
+          <Form.Group className="d-flex align-items-center filter-item">
+            <Form.Label
+              style={{ marginRight: "5px", marginBottom: "2px" }}
+              className="form_select"
+            >
+              Select Clinic
+            </Form.Label>
+            <Select
+              defaultValue={inputFields}
+              value={selectedClinic}
+              style={{ width: "310px" }}
+              onChange={handleChangee}
+              options={optionss}
+              dropdownClassName="custom-dropdown"
+              dropdownStyle={{ width: "210px" }}
+              popupMatchSelectWidth={false}
+            />
+          </Form.Group>
+        </div>
         <div className="d-flex flex-column flex-md-row align-items-start align-items-md-center gap-2">
           <Form.Group className="mx-md-3">
-            <Form.Label className="mx-2">Filter</Form.Label>
+            <Form.Label className="mx-2">Select User</Form.Label>
             <Select
               defaultValue={userSelected}
               style={{
@@ -248,7 +283,7 @@ const UserAudit = () => {
             // defaultColDef={paymentDefaultColDef}
             animateRows={true}
             rowSelection="multiple"
-            onGridReady={onGridReady}
+            // onGridReady={onGridReady}
             enableBrowserTooltips={true}
             pagination={true}
             paginationPageSize={50}

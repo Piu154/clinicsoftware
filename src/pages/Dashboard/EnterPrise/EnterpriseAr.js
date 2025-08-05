@@ -70,36 +70,36 @@ const EnterPriseAr = () => {
     return rowData?.map((data, index) => (
       <tr key={index}>
         <td
-          className="text-center"
+          className="text-right"
           style={{ paddingTop: "14px", fontWeight: "bold" }}
         >
           {data?.clinicName || ""}
         </td>
-        <td className="text-center" style={{ paddingTop: "14px" }}>
+        <td className="text-right" style={{ paddingTop: "14px" }}>
           {data?.total_Bal_0_30?.toLocaleString(undefined, {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2,
           }) || "0.00"}
         </td>
-        <td className="text-center" style={{ paddingTop: "14px" }}>
+        <td className="text-right" style={{ paddingTop: "14px" }}>
           {data?.total_Bal_31_60?.toLocaleString(undefined, {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2,
           }) || "0.00"}
         </td>
-        <td className="text-center" style={{ paddingTop: "14px" }}>
+        <td className="text-right" style={{ paddingTop: "14px" }}>
           {data?.total_Bal_61_90?.toLocaleString(undefined, {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2,
           }) || "0.00"}
         </td>
-        <td className="text-center" style={{ paddingTop: "14px" }}>
+        <td className="text-right" style={{ paddingTop: "14px" }}>
           {data?.total_BalOver90?.toLocaleString(undefined, {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2,
           }) || "0.00"}
         </td>
-        <td className="text-center" style={{ paddingTop: "14px" }}>
+        <td className="text-right" style={{ paddingTop: "14px" }}>
           {data?.total_BalTotal?.toLocaleString(undefined, {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2,

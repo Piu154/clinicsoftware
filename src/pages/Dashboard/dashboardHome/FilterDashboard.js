@@ -149,7 +149,14 @@ const FilterDashboard = ({ onFilterChange }) => {
       } else if (path === "/dashboard/users/user-Audit") {
         // console.log('calllllllllllllllllllllllllllllll--2 :>> ');
         promises.push(
-          dispatch(fetchUsersAudit({ startDate, endDate, id: userSelected }))
+          dispatch(
+            fetchUsersAudit({
+              startDate,
+              endDate,
+              id: userSelected,
+              inputFields,
+            })
+          )
         );
       } else if (path === "/dashboard/insurance") {
         promises.push(
@@ -331,7 +338,14 @@ const FilterDashboard = ({ onFilterChange }) => {
       if (path === "/dashboard/users/user-Audit") {
         // console.log('calllllllllllllllllllllllllllllll--3 :>> ');
         promises.push(
-          dispatch(fetchUsersAudit({ startDate, endDate, id: userSelected }))
+          dispatch(
+            fetchUsersAudit({
+              startDate,
+              endDate,
+              id: userSelected,
+              inputFields,
+            })
+          )
         );
       }
       if (path === "/dashboard/admin-report") {

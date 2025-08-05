@@ -11,9 +11,16 @@ const initialState = {
 export const fetchUsersAudit = createAsyncThunk(
   "usersAudit/usersAuditList",
   async (params, { rejectWithValue }) => {
-    // console.log('params', params)
     try {
-      const { data } = await axiosInstance.get(`/api/Practice/get-audittrail?userid=${params.id}&startDate=${params.startDate}&endDate=${params.endDate}`);
+      const { id, startDate, endDate, inputFields } = params;
+
+      let url = `/api/Practice/get-audittrail?userid=${id}&startDate=${startDate}&endDate=${endDate}`;
+
+      if (inputFields) {
+        url += `&clinicid=${inputFields}`;
+      }
+
+      const { data } = await axiosInstance.get(url);
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
