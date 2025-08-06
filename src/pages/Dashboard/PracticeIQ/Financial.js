@@ -479,7 +479,19 @@ const Financial = () => {
                       </Dropdown>
                     </div>
                     <div className="d-flex justify-content-around align-items-center">
-                      <h4 className="amt_data">XXX</h4>
+                      <h4 className="amt_data">
+                        {" "}
+                        {isLoadingFinancialBasic ? (
+                          <Loader paramsHeight={4} imgSize={"60px"} />
+                        ) : (
+                          (
+                            FinancialBasic?.collectionPercentage ?? 0
+                          ).toLocaleString("en-US", {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2,
+                          }) + "%"
+                        )}
+                      </h4>
                       <Progress
                         type="dashboard"
                         percent={75}

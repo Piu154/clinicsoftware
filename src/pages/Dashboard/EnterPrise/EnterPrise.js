@@ -45,6 +45,7 @@ const Dashboard = () => {
   const { enterPriseReportData, isLoadingEnterPrise } = useSelector(
     (state) => state.enterPriseReportSlices
   );
+  const [isDateSelectionDisabled, setIsDateSelectionDisabled] = useState(false);
 
   // Initialize selectedValue more carefully to avoid infinite loops
   const [selectedValue, setSelectedValue] = useState(() => {
@@ -63,15 +64,18 @@ const Dashboard = () => {
 
   const { clinics } = useSelector((state) => state.clinics);
 
-  // Memoize the debounced function to prevent recreation on every render
   const debouncedFetchReport = useMemo(
     () =>
       debounce((startDate, endDate) => {
         if (startDate && endDate) {
-          dispatch(fetchEnterPriseReport({ startDate, endDate }));
+          dispatch(fetchEnterPriseReport({ startDate, endDate })).finally(
+            () => {
+              setIsDateSelectionDisabled(false); // Re-enable dropdowns
+            }
+          );
         }
       }, 500),
-    [dispatch] // Only recreate if dispatch changes
+    [dispatch]
   );
 
   // Cleanup debounced function on unmount
@@ -539,6 +543,7 @@ const Dashboard = () => {
       if (value === selectedValue) return;
 
       setSelectedValue(value);
+      setIsDateSelectionDisabled(true);
       const now = moment().tz("America/Menominee");
       let startDate, endDate;
 
@@ -831,6 +836,7 @@ const Dashboard = () => {
         }
       } catch (error) {
         console.error("Error in date change handler:", error);
+        setIsDateSelectionDisabled(false);
       }
     },
     [
@@ -870,6 +876,7 @@ const Dashboard = () => {
                 selectedValue === "Custom" ? "Custom" : "Select Date Range"
               }
               className="date-range-select"
+              disabled={isLoadingEnterPrise}
             >
               <Option value="Today">Today</Option>
               <Option value="Yesterday">Yesterday</Option>
@@ -915,7 +922,10 @@ const Dashboard = () => {
               <Option value="Next Month">Next Month</Option>
             </Select>
           </Form.Group>
-          <FilterDashboard onFilterChange={handleFilterChnage} />
+          <FilterDashboard
+            onFilterChange={handleFilterChnage}
+            isDisabled={isDateSelectionDisabled}
+          />
         </div>
       </div>
 

@@ -52,9 +52,9 @@ import { fetchHygPtsSeen } from "../../../redux/hygPtsSlice/HygPtsSlice";
 const { RangePicker } = DatePicker;
 // ];
 const dateFormat = "MM-DD-YYYY";
-const FilterDashboard = ({ onFilterChange }) => {
+const FilterDashboard = ({ onFilterChange, isDisabled }) => {
   const dispatch = useDispatch();
-  // const [disable, setDisable] = useState(true)
+
   const {
     startDate,
     setStartDate,
@@ -481,7 +481,7 @@ const FilterDashboard = ({ onFilterChange }) => {
             <Button
               className="ml-2 filter_button"
               onClick={handleFilter}
-              disabled={loading}
+              disabled={loading || isDisabled}
               style={{ borderRadius: "15px" }}
             >
               Search
