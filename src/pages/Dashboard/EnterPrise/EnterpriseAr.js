@@ -186,7 +186,10 @@ import { Button, Card, Col, Container, Row } from "react-bootstrap";
 import { DownloadTableExcel } from "react-export-table-to-excel";
 import { FaFileDownload } from "react-icons/fa";
 import { useDispatch, useSelector } from "react-redux";
-import { fetchEnterPriseReportAR } from "../../../redux/enterPriseslice/EnterPriseSlice";
+import {
+  fetchEnterPriseReportAR,
+  fetchInsurenceEnterPriseReportAR,
+} from "../../../redux/enterPriseslice/EnterPriseSlice";
 import Skeleton from "react-loading-skeleton";
 
 const EnterPriseAr = () => {
@@ -197,15 +200,22 @@ const EnterPriseAr = () => {
 
   const dispatch = useDispatch();
 
-  const { InsurenceArReportData, isLoadingInsurenceArReportData } = useSelector(
-    (state) => state.practiceIQData
-  );
-  const { enterPriseARReportData, isLoadingEnterPriseAR } = useSelector(
-    (state) => state.enterPriseReportSlices
-  );
-  console.log("InsurenceArReportData", InsurenceArReportData);
+  // const { InsurenceArReportData, isLoadingInsurenceArReportData } = useSelector(
+  //   (state) => state.practiceIQData
+  // );
+  const {
+    enterPriseARReportData,
+    isLoadingEnterPriseAR,
+    InsurenceenterPriseARReportData,
+    isLoadingInsurenceenEnterPriseAR,
+  } = useSelector((state) => state.enterPriseReportSlices);
+  // console.log(
+  //   "InsurenceenterPriseARReportData",
+  //   InsurenceenterPriseARReportData
+  // );
   useEffect(() => {
     dispatch(fetchEnterPriseReportAR());
+    dispatch(fetchInsurenceEnterPriseReportAR());
   }, []);
   const renderEnterpriseTableHeader = () => {
     return (
@@ -214,7 +224,7 @@ const EnterPriseAr = () => {
           className="text-center text-white"
           style={{ padding: "10px 73px", backgroundColor: "#0c4e99" }}
         >
-          Clinics
+          Clinic Name
         </th>
         <th
           className="text-center text-white"
@@ -258,7 +268,7 @@ const EnterPriseAr = () => {
           className="text-center text-white"
           style={{ padding: "10px 73px", backgroundColor: "#0c4e99" }}
         >
-          Patient Name
+          Clinic Name
         </th>
         <th
           className="text-center text-white"
@@ -303,20 +313,33 @@ const EnterPriseAr = () => {
   }, [enterPriseARReportData]);
 
   useEffect(() => {
-    if (Array.isArray(InsurenceArReportData?.data)) {
-      const cleanedData = InsurenceArReportData.data.map((item) => ({
+    // Handle both possible shapes: array directly or { data: [...] }
+    const rawData = Array.isArray(InsurenceenterPriseARReportData)
+      ? InsurenceenterPriseARReportData
+      : Array.isArray(InsurenceenterPriseARReportData?.data)
+      ? InsurenceenterPriseARReportData.data
+      : [];
+
+    const cleanedData = rawData.map((item) => {
+      const normalize = (val) =>
+        typeof val === "string"
+          ? parseFloat(val.replace(/,/g, "")) || 0
+          : typeof val === "number"
+          ? val
+          : 0;
+
+      return {
         ...item,
-        ins0to30: parseFloat(item.ins0to30.replace(/,/g, "")) || 0,
-        ins30to60: parseFloat(item.ins30to60.replace(/,/g, "")) || 0,
-        ins60to90: parseFloat(item.ins60to90.replace(/,/g, "")) || 0,
-        insOver90: parseFloat(item.insOver90.replace(/,/g, "")) || 0,
-        total: parseFloat(item.total.replace(/,/g, "")) || 0,
-      }));
-      setInsuranceRowData(cleanedData);
-    } else {
-      setInsuranceRowData([]);
-    }
-  }, [InsurenceArReportData]);
+        ins0to30: normalize(item.ins0to30),
+        ins30to60: normalize(item.ins30to60),
+        ins60to90: normalize(item.ins60to90),
+        insOver90: normalize(item.insOver90),
+        total: normalize(item.total),
+      };
+    });
+
+    setInsuranceRowData(cleanedData);
+  }, [InsurenceenterPriseARReportData]);
 
   // Enterprise AR Table Rows
   const renderEnterpriseTableRows = () => {
@@ -361,7 +384,7 @@ const EnterPriseAr = () => {
       </tr>
     ));
   };
-  console.log("insuranceRowData", insuranceRowData);
+  // console.log("insuranceRowData", insuranceRowData);
   // Insurance AR Table Rows
   const renderInsuranceTableRows = () => {
     return insuranceRowData?.map((data, index) => (
@@ -370,7 +393,7 @@ const EnterPriseAr = () => {
           className="text-right"
           style={{ paddingTop: "14px", fontWeight: "bold" }}
         >
-          {data?.patientName || ""}
+          {data?.clinicName || ""}
         </td>
         <td className="text-right" style={{ paddingTop: "14px" }}>
           {data?.ins0to30?.toLocaleString(undefined, {
@@ -419,7 +442,7 @@ const EnterPriseAr = () => {
     } else {
       return {
         data: insuranceRowData,
-        isLoading: isLoadingInsurenceArReportData,
+        isLoading: isLoadingInsurenceenEnterPriseAR,
         renderHeader: renderInsuranceTableHeader,
         renderRows: renderInsuranceTableRows,
         filename: "InsuranceReportAR",
@@ -442,8 +465,8 @@ const EnterPriseAr = () => {
               <div className="w-100 text-center text-md-start mb-2 mb-md-0">
                 <h6 className="text-secondary m-0">
                   {activeTab === "enterprise"
-                    ? "Enterprise Dashboard(AR)"
-                    : "Insurance Dashboard(AR)"}
+                    ? "Enterprise Dashboard (AR)"
+                    : "Enterprise Dashboard (Insurance AR) "}
                 </h6>
               </div>
 

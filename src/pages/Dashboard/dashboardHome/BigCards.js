@@ -100,9 +100,19 @@ const BigCards = () => {
   }, []);
   // console.log("InsurenceArReportData", InsurenceArReportData);
   const insuranceData = InsurenceArReportData?.data || [];
+  const safeInsuranceData = Array.isArray(insuranceData)
+    ? insuranceData
+    : Array.isArray(insuranceData?.data)
+    ? insuranceData.data
+    : [];
 
-  const totalSum = insuranceData.reduce((sum, item) => {
-    const value = parseFloat(item.total?.replace(/,/g, "")) || 0;
+  const totalSum = safeInsuranceData.reduce((sum, item) => {
+    const value =
+      parseFloat(
+        typeof item.total === "string"
+          ? item.total.replace(/,/g, "")
+          : item.total
+      ) || 0;
     return sum + value;
   }, 0);
 

@@ -11,6 +11,11 @@ const initialState = {
   statusEnterPriseAR: "",
   isErrorEnterPriseAR: null,
   isLoadingEnterPriseAR: false,
+  ////////////////////////////////////
+  InsurenceenterPriseARReportData: [],
+  statusInsurenceenEnterPriseAR: "",
+  isErrorInsurenceenEnterPriseAR: null,
+  isLoadingInsurenceenEnterPriseAR: false,
 };
 
 // https://api.dentalbookingonline.com/api/Practice/Get-EnterPriseReports?startDate=2024-11-01&endDate=2024-11-28
@@ -45,7 +50,22 @@ export const fetchEnterPriseReportAR = createAsyncThunk(
     }
   }
 );
-
+//https://api.dentalbookingonline.com/api/Practice/GetInsuranceEnterpriseArReport
+export const fetchInsurenceEnterPriseReportAR = createAsyncThunk(
+  "InsurenceenterPriseAR/InsurenceenterPriseReportAR",
+  async (params, { rejectWithValue }) => {
+    // console.log('params', params)
+    try {
+      const { data } = await axiosInstance.get(
+        `/api/Practice/GetInsuranceEnterpriseArReport`
+      );
+      // console.log("data", data);
+      return data;
+    } catch (error) {
+      return rejectWithValue("data Not Found");
+    }
+  }
+);
 const enterPriseReportSlice = createSlice({
   name: "enterPriseReport",
   initialState,
@@ -97,6 +117,33 @@ const enterPriseReportSlice = createSlice({
         state.isLoadingEnterPriseAR = false;
         state.isErrorEnterPriseAR = true;
         state.statusEnterPriseAR = "Rejected";
+      });
+    builder
+      .addCase(
+        fetchInsurenceEnterPriseReportAR.fulfilled,
+        (state, { payload }) => {
+          // console.log("payload", payload);
+          if (payload.status.isSuccess === true) {
+            state.InsurenceenterPriseARReportData = payload.data;
+          } else {
+            state.InsurenceenterPriseARReportData = [];
+          }
+          state.isLoadingInsurenceenEnterPriseAR = false;
+          state.statusInsurenceenEnterPriseAR = "Success";
+          state.isErrorInsurenceenEnterPriseAR = false;
+        }
+      )
+      .addCase(fetchInsurenceEnterPriseReportAR.pending, (state) => {
+        state.InsurenceenterPriseARReportData = [];
+        state.isLoadingInsurenceenEnterPriseAR = true;
+        state.statusInsurenceenEnterPriseAR = "";
+        state.isErrorInsurenceenEnterPriseAR = false;
+      })
+      .addCase(fetchInsurenceEnterPriseReportAR.rejected, (state) => {
+        state.InsurenceenterPriseARReportData = [];
+        state.isLoadingInsurenceenEnterPriseAR = false;
+        state.isErrorInsurenceenEnterPriseAR = true;
+        state.statusInsurenceenEnterPriseAR = "Rejected";
       });
   },
 });

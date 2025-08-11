@@ -122,9 +122,22 @@ const UserAudit = () => {
       field: "description",
       width: isMobile ? 300 : 900,
       minWidth: isMobile ? 300 : 680,
-
       cellRenderer: function (params) {
-        return <p className="ag_grid_caps head_td ">{params.value}</p>;
+        return (
+          <span
+            className="ag_grid_caps head_td selectable-text"
+            title="Double-click to select text"
+            onDoubleClick={(e) => {
+              const selection = window.getSelection();
+              const range = document.createRange();
+              range.selectNodeContents(e.target);
+              selection.removeAllRanges();
+              selection.addRange(range);
+            }}
+          >
+            {params.value}
+          </span>
+        );
       },
     },
     {
@@ -156,6 +169,8 @@ const UserAudit = () => {
       resizable: true,
       sortable: true,
       floatingFilter: true,
+      suppressRowClickSelection: true,
+      enableCellTextSelection: true,
     },
   };
 
@@ -224,7 +239,6 @@ const UserAudit = () => {
               Select Clinic
             </Form.Label>
             <Select
-             
               value={selectedClinic}
               style={{ width: "310px" }}
               onChange={handleChangee}

@@ -230,3 +230,7 @@ tr.data-sync-row > td {
   font-weight: 620;
   font-size: 12px;
 }
+.selectable-text {
+  user-select: text;
+  cursor: text;
+}
