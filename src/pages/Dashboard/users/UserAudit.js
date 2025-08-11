@@ -36,6 +36,7 @@ const UserAudit = () => {
 
     setInputFields,
     inputFields,
+    user,
   } = useContext(Context);
   const [selectedClinic, setSelectedClinic] = useState(inputFields);
   const dispatch = useDispatch();
@@ -45,15 +46,15 @@ const UserAudit = () => {
   );
   const { clinics } = useSelector((state) => state.clinics);
   const { setUserSelected } = useContext(Context);
-  const { users } = useSelector((state) => state.usersList);
-  // console.log('userSelected', userSelected)
+  // const { users } = useSelector((state) => state.usersList);
+  // console.log("user", user);
   // console.log("useusersAuditrs :>> ", usersAudit);
   const isMobile = window.innerWidth <= 768;
   useEffect(() => {
     setSelectedUser(userSelected);
     if (userSelected === 0) userView();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    const data = users.filter((el, index) => el?.id === userSelected);
+    const data = user.filter((el, index) => el?.id === userSelected);
     // console.log('data :>> ', data);
     if (data.length !== 0) {
       setUserName(`${data[0]?.firstName} ${data[0]?.lastName}`);
@@ -63,7 +64,7 @@ const UserAudit = () => {
     // data.length !== 0
     //   ?
     //   : setUserName(``);
-  }, [userSelected, users]);
+  }, [userSelected, user]);
 
   const userView = () => {
     navigation("/dashboard/users");
@@ -85,9 +86,9 @@ const UserAudit = () => {
     // setRowData(usersAudit?.filter((item) => item.clinicid === value) || []);
     // }
   };
-  useEffect(() => {
-    dispatch(fetchUsers());
-  }, []);
+  // useEffect(() => {
+  //   dispatch(fetchUsers());
+  // }, []);
   useEffect(() => {
     dispatch(
       fetchUsersAudit({
@@ -192,7 +193,7 @@ const UserAudit = () => {
 
   const options = [
     { value: null, label: "All Users" },
-    ...users?.map((el) => ({
+    ...user?.map((el) => ({
       value: el?.id, //12312312
       label: `${el?.firstName} ${el?.lastName}`, //priya
     })),

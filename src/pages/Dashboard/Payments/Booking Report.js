@@ -37,10 +37,12 @@ const BookingReport = () => {
     setGroupByClinic,
     isNewPatientActive,
     setIsNewPatientActive,
+    user,
+    Setuser,
   } = useContext(Context);
 
   const { clinics } = useSelector((state) => state.clinics);
-  const { users } = useSelector((state) => state.usersList);
+  // const { users } = useSelector((state) => state.usersList);
   const [originalRowData, setOriginalRowData] = useState([]);
   // const [isNewPatientActive, setIsNewPatientActive] = useState(false);
   // const [groupByDate, setGroupByDate] = useState(false);
@@ -48,6 +50,7 @@ const BookingReport = () => {
   // const [groupByClinic, setGroupByClinic] = useState(false);
   // console.log('clinicId', clinicId);
   // const generateColumnDefs = () => {
+  // console.log("user", user);
   const isMobile = window.innerWidth <= 768;
   const columnDefs = [
     {
@@ -192,9 +195,9 @@ const BookingReport = () => {
     );
   };
 
-  useEffect(() => {
-    dispatch(fetchUsers());
-  }, [dispatch]);
+  // useEffect(() => {
+  //   dispatch(fetchUsers());
+  // }, [dispatch]);
   useEffect(() => {
     if (gridRef.current && rowData.length > 0) {
       totalRow(gridRef.current.api, rowData);
@@ -287,7 +290,7 @@ const BookingReport = () => {
 
   const userOptions = [
     { value: null, label: "All Users" },
-    ...(users?.map((el) => ({
+    ...(user?.map((el) => ({
       value: el.id,
       label: el.firstName + " " + el.lastName,
     })) || []),

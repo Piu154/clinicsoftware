@@ -68,6 +68,12 @@ const initialState = {
   isLoadingRevenueLost: false,
   revenueLostStatus: "",
   revenueLostError: null,
+  /////////////////
+
+  InsurenceArReportData: [],
+  isLoadingInsurenceArReportData: false,
+  InsurenceArReportDataStatus: "",
+  InsurenceArReportDataError: null,
 };
 
 export const fetchPatientAdded = createAsyncThunk(
@@ -289,7 +295,22 @@ export const fetchRevenueLostData = createAsyncThunk(
     }
   }
 );
+//https://api.dentalbookingonline.com/api/Practice/GetInsuranceArReportData/66
 
+export const fetchInsurenceArReportData = createAsyncThunk(
+  "InsurenceArRepor/InsurenceArReporList",
+  async (params, { rejectWithValue }) => {
+    try {
+      const { data } = await axiosInstance.get(
+        `/api/Practice/GetInsuranceArReportData/${params.inputFields}`
+      );
+
+      return data;
+    } catch (error) {
+      return rejectWithValue("Data Not Found");
+    }
+  }
+);
 const practiceIQDashboardSlice = createSlice({
   name: "practiceIQDataList",
   initialState,
@@ -618,6 +639,30 @@ const practiceIQDashboardSlice = createSlice({
       state.isLoadingRevenueLost = false;
       state.revenueLostError = payload;
       state.revenueLostStatus = "bad req";
+    },
+    ////////////////////////////
+    [fetchInsurenceArReportData.fulfilled]: (state, { payload }) => {
+      if (payload.isSuccess === false) {
+        state.InsurenceArReportData = [];
+      } else {
+        state.InsurenceArReportData = payload;
+      }
+      // state.AppmtBroken = payload;
+      state.isLoadingInsurenceArReportData = false;
+      state.InsurenceArReportDataStatus = "Success";
+      state.InsurenceArReportDataError = null;
+    },
+    [fetchInsurenceArReportData.pending]: (state, { payload }) => {
+      state.InsurenceArReportData = [];
+      state.isLoadingInsurenceArReportData = true;
+      state.InsurenceArReportDataStatus = "";
+      state.InsurenceArReportDataError = null;
+    },
+    [fetchInsurenceArReportData.rejected]: (state, { payload }) => {
+      state.InsurenceArReportData = [];
+      state.isLoadingInsurenceArReportData = false;
+      state.InsurenceArReportDataError = payload;
+      state.InsurenceArReportDataStatus = "bad req";
     },
   },
 });

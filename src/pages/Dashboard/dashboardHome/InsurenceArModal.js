@@ -31,15 +31,15 @@ const InsurenceArModal = ({ InsurenceARShow, setInsurenceARShow }) => {
     setPatientInputFields,
   } = useContext(Context);
 
-  const { ARReportdata, isLoadingARReport } = useSelector(
+  const { InsurenceArReportData, isLoadingInsurenceArReportData } = useSelector(
     (state) => state.practiceIQData
   );
-  // console.log("ARReportdata", ARReportdata);
+  // console.log("InsurenceArReportData", InsurenceArReportData);
   const openPatientOverView = (params) => {
-    // console.log("params?.data?", params);
-    setPatientOverViewData(params?.data?.patnum);
+    // console.log("paraparams?.data?.patientId", params?.data?.patientId);
+    setPatientOverViewData(params?.data?.patientId);
 
-    setPatientInputFields(params?.data?.patnum);
+    setPatientInputFields(params?.data?.patientId);
     setPatientOverViewModal(true);
   };
 
@@ -47,7 +47,7 @@ const InsurenceArModal = ({ InsurenceARShow, setInsurenceARShow }) => {
   const [columnDefs] = useState([
     {
       headerName: "Patient Name",
-      field: "patName",
+      field: "patientName",
       floatingFilter: true,
       width: 200,
       minWidth: 200,
@@ -63,13 +63,69 @@ const InsurenceArModal = ({ InsurenceARShow, setInsurenceARShow }) => {
         );
       },
     },
+    {
+      headerName: "Bal 0-30",
+      field: "ins0to30",
+      width: 120,
+      minWidth: 120,
+      cellRenderer: function (params) {
+        return (
+          <p className="" style={{ margin: 0 }}>
+            {params.value}
+          </p>
+        );
+      },
+    },
 
     {
-      headerName: "Insurance Pay",
-      field: "insPayEst",
-      width: 100,
-      minWidth: 100,
+      headerName: "Bal 31-60",
+      field: "ins30to60",
+      width: 120,
+      minWidth: 120,
       cellRenderer: function (params) {
+        return (
+          <p className="" style={{ margin: 0 }}>
+            {params.value}
+          </p>
+        );
+      },
+    },
+
+    {
+      headerName: "Bal 61-90",
+      field: "ins60to90",
+      width: 120,
+      minWidth: 120,
+      cellRenderer: function (params) {
+        return (
+          <p className="" style={{ margin: 0 }}>
+            {params.value}
+          </p>
+        );
+      },
+    },
+
+    {
+      headerName: "Bal Over 90",
+      field: "insOver90",
+      width: 120,
+      minWidth: 120,
+      cellRenderer: function (params) {
+        return (
+          <p className="" style={{ margin: 0 }}>
+            {params.value}
+          </p>
+        );
+      },
+    },
+
+    {
+      headerName: "Total Bal",
+      field: "total",
+      width: 140,
+      minWidth: 140,
+      cellRenderer: function (params) {
+        // console.log("cellRenderer params:", params);
         return (
           <p className="" style={{ margin: 0 }}>
             {params.value}
@@ -87,18 +143,52 @@ const InsurenceArModal = ({ InsurenceARShow, setInsurenceARShow }) => {
     height: 100,
     minWidth: 100,
   };
+  const totalRow = (api, data) => {
+    let totalRow = {};
+    let averageRow = {};
+    const calcTotalCols = [
+      "ins0to30",
+      "ins30to60",
+      "ins60to90",
+      "insOver90",
+      "total",
+    ];
+
+    calcTotalCols.forEach((column) => {
+      totalRow[column] = 0;
+      averageRow[column] = 0;
+    });
+
+    totalRow["patientName"] = "TOTAL";
+    averageRow["patientName"] = "AVERAGE";
+
+    const rowCount = rowData.length || 1;
+
+    calcTotalCols.forEach((column) => {
+      rowData.forEach((line) => {
+        let val = line[column];
+        if (typeof val === "string") {
+          val = parseFloat(val.replace(/,/g, "")) || 0;
+        }
+        totalRow[column] += val;
+      });
+      totalRow[column] = parseFloat(totalRow[column].toFixed(2));
+      averageRow[column] = parseFloat((totalRow[column] / rowCount).toFixed(2));
+    });
+
+    api.setPinnedBottomRowData([totalRow, averageRow]);
+  };
 
   const onGridReady = (params) => {
-    gridRef.current.api = params.api;
-    gridRef.current.columnApi = params.columnApi;
+    totalRow(params.api, rowData);
   };
   useEffect(() => {
-    if (Array.isArray(ARReportdata?.data)) {
-      setRowData(ARReportdata?.data);
+    if (Array.isArray(InsurenceArReportData?.data)) {
+      setRowData(InsurenceArReportData?.data);
     } else {
       setRowData([]);
     }
-  }, [ARReportdata]);
+  }, [InsurenceArReportData]);
   const onBtnExport = useCallback(() => {
     if (gridRef.current?.api) {
       gridRef.current.api.exportDataAsCsv({ fileName: "AR (Current).csv" });
@@ -142,9 +232,20 @@ const InsurenceArModal = ({ InsurenceARShow, setInsurenceARShow }) => {
             rowData={rowData || []}
             gridRef={gridRef}
             defaultColDef={defaultColDef}
-            isLoading={isLoadingARReport}
+            isLoading={isLoadingInsurenceArReportData}
             setRowData={setRowData}
             rowHeight={40}
+            gridOptions={{
+              groupTotalRow: "bottom",
+              getRowStyle: (params) =>
+                params.node.rowPinned
+                  ? {
+                      fontWeight: 500,
+                      background: "rgb(209 209 209)",
+                      color: "black",
+                    }
+                  : {},
+            }}
           />
         </Modal.Body>
       </Modal>
@@ -152,7 +253,7 @@ const InsurenceArModal = ({ InsurenceARShow, setInsurenceARShow }) => {
         patientOverViewModal={patientOverViewModal}
         setPatientOverViewModal={setPatientOverViewModal}
         patientOverViewData={patientOverViewData}
-        isOpd={true}
+        isOpd={false}
         // isOpdRecall={isOpdRecall}
       />
     </>
