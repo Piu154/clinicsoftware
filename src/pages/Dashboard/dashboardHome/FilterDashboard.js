@@ -52,7 +52,7 @@ import { fetchHygPtsSeen } from "../../../redux/hygPtsSlice/HygPtsSlice";
 const { RangePicker } = DatePicker;
 // ];
 const dateFormat = "MM-DD-YYYY";
-const FilterDashboard = ({ onFilterChange, isDisabled }) => {
+const FilterDashboard = ({ onFilterChange, isDisabled,selectedClinic }) => {
   const dispatch = useDispatch();
 
   const {
@@ -74,7 +74,7 @@ const FilterDashboard = ({ onFilterChange, isDisabled }) => {
   } = useContext(Context);
 
   const [loading, setLoading] = useState(false);
-
+  // console.log("selectedClinic",selectedClinic)
   const MAX_DATE_RANGE = 1; // 1 year
 
   useEffect(() => {
@@ -154,7 +154,7 @@ const FilterDashboard = ({ onFilterChange, isDisabled }) => {
               startDate,
               endDate,
               id: userSelected,
-              inputFields,
+              inputFields:selectedClinic,
             })
           )
         );
@@ -343,7 +343,7 @@ const FilterDashboard = ({ onFilterChange, isDisabled }) => {
               startDate,
               endDate,
               id: userSelected,
-              inputFields,
+              inputFields:selectedClinic,
             })
           )
         );

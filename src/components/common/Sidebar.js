@@ -478,19 +478,7 @@ const Sidebar = ({ toggle, setToggle }) => {
     },
   ];
 
-  // userName?.[
-  //   'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress'
-  // ] == 'dentalInfotech@gmail.com'
-  //   ? {
-  //       display: 'Exception',
-  //       icon: <AiOutlineUsergroupDelete />,
-  //       link: 'exception',
-  //       // path: "/dashboard/role",
-  //       role: true,
-  //       targe: '_self',
-  //       disable: false,
-  //     }
-  //   : {},
+
 
   const reportsDropDown = [
     {
@@ -1009,7 +997,170 @@ const Sidebar = ({ toggle, setToggle }) => {
               </div>
             ) : (
               <>
-                {navItems?.map((item, index) => (
+                {/* 1. Scheduler */}
+                {navItems?.filter(item => item.display === "scheduler").map((item, index) => (
+                  <Link
+                    to={item.path}
+                    key={index}
+                    target={item.targe}
+                    className={`${item.role === true ? "showTabs" : "d-none"}`}
+                  >
+                    <div
+                      onClick={() => {
+                        if (isMobile) {
+                          setToggle(!toggle); // In mobile, toggle open/close
+                        } else {
+                          setToggle(false); // In desktop, just close
+                        }
+                        setDropdown({
+                          ...showDropdown,
+                          active: false,
+                          show: false,
+                        });
+                      }}
+                      className={`sidebar_menu_item d-flex pb-3 align-items-center mb-6 ${
+                        activeIndex === index ? "active" : ""
+                      }`}
+                      style={{marginBottom:'7px'}}
+                    >
+                      <div className="menu_item_icon text-secondary">
+                        {item.icon}
+                      </div>
+                      <div className="sidebar_menu_item_text ml-2">
+                        {item.display}
+                      </div>
+                    </div>
+                  </Link>
+                ))}
+
+                {/* 2. PracticeIQ Dropdown */}
+                {practiceIQDropDown?.map((item, index) => (
+                  <div
+                    key={index}
+                    className={`${
+                      item.role === true ? "showTabs" : "d-none"
+                    } sidebar_menu_item w-100  ${
+                      activePracticeBar &&
+                      showPracticeIQDropdown.active &&
+                      "active"
+                    }`}
+                  >
+                    <div
+                      onClick={() => {
+                        setPracticeIQDropdown({
+                          ...showPracticeIQDropdown,
+                          active: true,
+                          show: !showPracticeIQDropdown.show,
+                        });
+                      }}
+                      className="d-flex w-100 align-items-center"
+                    >
+                      <div className="menu_item_icon text-secondary">
+                        {item.icon}
+                      </div>
+                      <div className="sidebar_menu_item_text ml-2">
+                        {item.display.replace("-", " ")}
+                      </div>
+                      <div className="ml-1">
+                        {showPracticeIQDropdown.show ? (
+                          <RiArrowDropUpLine />
+                        ) : (
+                          <RiArrowDropDownLine />
+                        )}
+                      </div>
+                    </div>
+
+                    <div
+                      className={`my-2 ${
+                        showPracticeIQDropdown.show
+                          ? "dropdown_show"
+                          : "dropdown_s"
+                      }`}
+                    >
+                      <ul>
+                        {item.items?.map((dItems, index) => (
+                          <li
+                            key={index}
+                            className={`w-100 dropdown_list px-2 py-1 ml-4 ${
+                              dItems.role === true ? "showTabs" : "d-none"
+                            } ${dItems.hidden ? "hidden" : ""}`}
+                          >
+                            <Link
+                              to={dItems.link}
+                              className={`w-100 p-0 m-0 d-flex ${
+                                curPathOne === dItems.display
+                                  ? "text-primary"
+                                  : "text-secondary"
+                              }  ${dItems.disable ? "disable" : ""}`}
+                              target={dItems.targe}
+                              onClick={() => {
+                                if (isMobile) {
+                                  setToggle(!toggle);
+                                }
+                              }}
+                            >
+                              <div className="w-100 d-flex justify-content-between align-items-center">
+                                {dItems.display.replace("-", " ")}
+                                {dItems.icon}
+                              </div>
+                            </Link>
+                            {/* Render subItems if they exist */}
+                            <>
+                              {dItems.subItems && (
+                                <ul className="sub-menu pt-1">
+                                  {dItems.subItems?.map((subItem, subIndex) => (
+                                    <div
+                                      key={subIndex}
+                                      className="d-flex justify-content-between align-items-center"
+                                      style={{ padding: "0.35rem 0rem" }}
+                                    >
+                                      <li
+                                        className={`w-100 p-0 sub-menu-item ${
+                                          subItem.hidden ? "hidden" : ""
+                                        }`}
+                                      >
+                                        <Link
+                                          to={subItem.link}
+                                          className={customDashesStyle(subItem)}
+                                          target={subItem.targe}
+                                          onClick={(e) => {
+                                            e.preventDefault();
+
+                                            handleClick(subItem);
+                                            // if (isMobile) {
+                                            //   setToggle(!toggle);
+                                            // }
+                                          }}
+                                        >
+                                          {subItem.display.replace("-", " ")}
+                                        </Link>
+                                      </li>
+                                      <Tooltip
+                                        placement="top"
+                                        title="Remove Dashboard"
+                                      >
+                                        <IoMdRemoveCircleOutline
+                                          className="h5 cursors remove_icon"
+                                          onClick={(e) => {
+                                            e.preventDefault();
+                                            handleDelete(subItem);
+                                          }}
+                                        />
+                                      </Tooltip>
+                                    </div>
+                                  ))}
+                                </ul>
+                              )}
+                            </>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                ))}
+
+                {/* 3. Appointments */}
+                {navItems?.filter(item => item.display === "appointments").map((item, index) => (
                   <Link
                     to={item.path}
                     key={index}
@@ -1042,76 +1193,8 @@ const Sidebar = ({ toggle, setToggle }) => {
                     </div>
                   </Link>
                 ))}
-                {mastersMenu &&
-                  mastersDropDown?.map((item, index) => (
-                    <div
-                      key={index}
-                      className={` sidebar_menu_item w-100  ${
-                        activeMasterBar && showMasterDropdown.active && "active"
-                      }`}
-                    >
-                      <div
-                        onClick={() => {
-                          setShowMasterDropdown({
-                            ...showMasterDropdown,
-                            active: true,
-                            show: !showMasterDropdown.show,
-                          });
-                        }}
-                        className="d-flex  w-100 align-items-center "
-                      >
-                        <div className="menu_item_icon  text-secondary ">
-                          {item.icon}
-                        </div>
-                        <div className="sidebar_menu_item_text  ml-2 ">
-                          {item.display}
-                        </div>
-                        <div className="ml-1">
-                          {showMasterDropdown.show ? (
-                            <RiArrowDropUpLine />
-                          ) : (
-                            <RiArrowDropDownLine />
-                          )}
-                        </div>
-                      </div>
 
-                      <div
-                        className={` my-2  ${
-                          showMasterDropdown.show
-                            ? "dropdown_show"
-                            : "dropdown_s"
-                        }`}
-                      >
-                        <ul>
-                          {item.items?.map((dItems, index) => (
-                            <li
-                              key={index}
-                              className={`w-100  dropdown_list px-2 py-1 ml-4 ${
-                                dItems.role === true ? "showTabs" : "d-none"
-                              }`}
-                            >
-                              <Link
-                                to={dItems.link}
-                                className={`w-100 p-0 m-0 d-flex ${
-                                  curPathOne === dItems.display
-                                    ? "text-primary"
-                                    : "text-secondary"
-                                } ${dItems.disable ? "disable" : ""}`}
-                                target={dItems.targe}
-                                onClick={() => {
-                                  if (isMobile) {
-                                    setToggle(!toggle);
-                                  }
-                                }}
-                              >
-                                {dItems.display.replace("-", " ")}
-                              </Link>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    </div>
-                  ))}
+                {/* 4. Reports Dropdown */}
                 {reportMenu &&
                   reportsDropDown?.map((item, index) => {
                     const parentIsActive = isActive(item);
@@ -1122,12 +1205,14 @@ const Sidebar = ({ toggle, setToggle }) => {
                         className={`sidebar_menu_item w-100 ${
                           parentIsActive ? "active" : ""
                         }`}
+                        style={{marginTop:'6px',marginBottom:'17px'}}
                       >
                         <div
                           onClick={() => {
                             toggleDropdown(item.display);
                           }}
-                          className="d-flex w-100 align-items-center"
+                          className="d-flex w-100 align-items-center "
+                          style={{marginBottom:"6px !important"}}
                         >
                           <div className="menu_item_icon text-secondary">
                             {item.icon || null}
@@ -1256,217 +1341,19 @@ const Sidebar = ({ toggle, setToggle }) => {
                       </div>
                     );
                   })}
-                {revenueIQMenu &&
-                  revenueIQDropDown?.map((item, index) => (
-                    <div
-                      key={index}
-                      className={`${
-                        item.role === pageVisibility.revenueIQ
-                          ? "showTabs"
-                          : "d-none"
-                      } sidebar_menu_item w-100  ${
-                        activeRevenueBar &&
-                        showRevenueIQDropdown.active &&
-                        "active"
-                      }`}
-                    >
-                      <div
-                        onClick={() => {
-                          setShowRevenueIQDropdown({
-                            ...showRevenueIQDropdown,
-                            active: true,
-                            show: !showRevenueIQDropdown.show,
-                          });
-                        }}
-                        className="d-flex  w-100 align-items-center "
-                      >
-                        <div className="menu_item_icon  text-secondary ">
-                          {item.icon}
-                        </div>
-                        <div className="sidebar_menu_item_text  ml-2 ">
-                          {item.display.replace("-", " ")}
-                        </div>
-                        <div className="ml-1">
-                          {showRevenueIQDropdown.show ? (
-                            <RiArrowDropUpLine />
-                          ) : (
-                            <RiArrowDropDownLine />
-                          )}
-                        </div>
-                      </div>
 
-                      <div
-                        className={` my-2  ${
-                          showRevenueIQDropdown.show
-                            ? "dropdown_show"
-                            : "dropdown_s"
-                        }`}
-                      >
-                        <ul>
-                          {item.items?.map((dItems, index) => (
-                            <li
-                              key={index}
-                              className={`w-100  dropdown_list px-2 py-1 ml-4 ${
-                                dItems.role === true ? "showTabs" : "d-none"
-                              }
-                        ${dItems.hidden ? "hidden" : ""} `}
-                            >
-                              <Link
-                                to={dItems.link}
-                                className={`w-100 p-0 m-0   d-flex ${
-                                  curPathOne === dItems.display
-                                    ? "text-primary"
-                                    : "text-secondary"
-                                } ${dItems.disable ? "disable" : ""}`}
-                                target={dItems.targe}
-                                onClick={() => {
-                                  if (isMobile) {
-                                    setToggle(!toggle);
-                                  }
-                                }}
-                              >
-                                {dItems.display.replace("-", " ")}
-                              </Link>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    </div>
-                  ))}
-                {practiceIQDropDown?.map((item, index) => (
-                  <div
-                    key={index}
-                    className={`${
-                      item.role === true ? "showTabs" : "d-none"
-                    } sidebar_menu_item w-100  ${
-                      activePracticeBar &&
-                      showPracticeIQDropdown.active &&
-                      "active"
-                    }`}
-                  >
-                    <div
-                      onClick={() => {
-                        setPracticeIQDropdown({
-                          ...showPracticeIQDropdown,
-                          active: true,
-                          show: !showPracticeIQDropdown.show,
-                        });
-                      }}
-                      className="d-flex w-100 align-items-center"
-                    >
-                      <div className="menu_item_icon text-secondary">
-                        {item.icon}
-                      </div>
-                      <div className="sidebar_menu_item_text ml-2">
-                        {item.display.replace("-", " ")}
-                      </div>
-                      <div className="ml-1">
-                        {showPracticeIQDropdown.show ? (
-                          <RiArrowDropUpLine />
-                        ) : (
-                          <RiArrowDropDownLine />
-                        )}
-                      </div>
-                    </div>
-
-                    <div
-                      className={`my-2 ${
-                        showPracticeIQDropdown.show
-                          ? "dropdown_show"
-                          : "dropdown_s"
-                      }`}
-                    >
-                      <ul>
-                        {item.items?.map((dItems, index) => (
-                          <li
-                            key={index}
-                            className={`w-100 dropdown_list px-2 py-1 ml-4 ${
-                              dItems.role === true ? "showTabs" : "d-none"
-                            } ${dItems.hidden ? "hidden" : ""}`}
-                          >
-                            <Link
-                              to={dItems.link}
-                              className={`w-100 p-0 m-0 d-flex ${
-                                curPathOne === dItems.display
-                                  ? "text-primary"
-                                  : "text-secondary"
-                              }  ${dItems.disable ? "disable" : ""}`}
-                              target={dItems.targe}
-                              onClick={() => {
-                                if (isMobile) {
-                                  setToggle(!toggle);
-                                }
-                              }}
-                            >
-                              <div className="w-100 d-flex justify-content-between align-items-center">
-                                {dItems.display.replace("-", " ")}
-                                {dItems.icon}
-                              </div>
-                            </Link>
-                            {/* Render subItems if they exist */}
-                            <>
-                              {dItems.subItems && (
-                                <ul className="sub-menu pt-1">
-                                  {dItems.subItems?.map((subItem, subIndex) => (
-                                    <div
-                                      key={subIndex}
-                                      className="d-flex justify-content-between align-items-center"
-                                      style={{ padding: "0.35rem 0rem" }}
-                                    >
-                                      <li
-                                        className={`w-100 p-0 sub-menu-item ${
-                                          subItem.hidden ? "hidden" : ""
-                                        }`}
-                                      >
-                                        <Link
-                                          to={subItem.link}
-                                          className={customDashesStyle(subItem)}
-                                          target={subItem.targe}
-                                          onClick={(e) => {
-                                            e.preventDefault();
-
-                                            handleClick(subItem);
-                                            // if (isMobile) {
-                                            //   setToggle(!toggle);
-                                            // }
-                                          }}
-                                        >
-                                          {subItem.display.replace("-", " ")}
-                                        </Link>
-                                      </li>
-                                      <Tooltip
-                                        placement="top"
-                                        title="Remove Dashboard"
-                                      >
-                                        <IoMdRemoveCircleOutline
-                                          className="h5 cursors remove_icon"
-                                          onClick={(e) => {
-                                            e.preventDefault();
-                                            handleDelete(subItem);
-                                          }}
-                                        />
-                                      </Tooltip>
-                                    </div>
-                                  ))}
-                                </ul>
-                              )}
-                            </>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-                ))}
+                {/* 5. Enterprise Dropdown */}
                 {enterPriseDropDowm?.map((item, index) => (
                   <div
                     key={index}
-                    className={`${
+                    className={`mt-2 ${
                       item.role === true ? "showTabs" : "d-none"
                     } sidebar_menu_item w-100  ${
                       activeEnterPriseBar &&
                       showEnterPriseDropDown.active &&
                       "active"
-                    }`}
+                    }` }
+                    style={{marginTop:'8px'}}
                   >
                     <div
                       onClick={() => {
@@ -1585,6 +1472,302 @@ const Sidebar = ({ toggle, setToggle }) => {
                     </div>
                   </div>
                 ))}
+                {/* 10. RevenueIQ Dropdown */}
+                {revenueIQMenu &&
+                  revenueIQDropDown?.map((item, index) => (
+                    <div
+                      key={index}
+                      className={`${
+                        item.role === pageVisibility.revenueIQ
+                          ? "showTabs"
+                          : "d-none"
+                      } sidebar_menu_item w-100  ${
+                        activeRevenueBar &&
+                        showRevenueIQDropdown.active &&
+                        "active"
+                      }`}
+                    >
+                      <div
+                        onClick={() => {
+                          setShowRevenueIQDropdown({
+                            ...showRevenueIQDropdown,
+                            active: true,
+                            show: !showRevenueIQDropdown.show,
+                          });
+                        }}
+                        className="d-flex  w-100 align-items-center "
+                      >
+                        <div className="menu_item_icon  text-secondary ">
+                          {item.icon}
+                        </div>
+                        <div className="sidebar_menu_item_text  ml-2 ">
+                          {item.display.replace("-", " ")}
+                        </div>
+                        <div className="ml-1">
+                          {showRevenueIQDropdown.show ? (
+                            <RiArrowDropUpLine />
+                          ) : (
+                            <RiArrowDropDownLine />
+                          )}
+                        </div>
+                      </div>
+
+                      <div
+                        className={` my-2  ${
+                          showRevenueIQDropdown.show
+                            ? "dropdown_show"
+                            : "dropdown_s"
+                        }`}
+                      >
+                        <ul>
+                          {item.items?.map((dItems, index) => (
+                            <li
+                              key={index}
+                              className={`w-100  dropdown_list px-2 py-1 ml-4 ${
+                                dItems.role === true ? "showTabs" : "d-none"
+                              }
+                        ${dItems.hidden ? "hidden" : ""} `}
+                            >
+                              <Link
+                                to={dItems.link}
+                                className={`w-100 p-0 m-0   d-flex ${
+                                  curPathOne === dItems.display
+                                    ? "text-primary"
+                                    : "text-secondary"
+                                } ${dItems.disable ? "disable" : ""}`}
+                                target={dItems.targe}
+                                onClick={() => {
+                                  if (isMobile) {
+                                    setToggle(!toggle);
+                                  }
+                                }}
+                              >
+                                {dItems.display.replace("-", " ")}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  ))}
+                {/* 6. Patients */}
+                {navItems?.filter(item => item.display === "patients").map((item, index) => (
+                  <Link
+                    to={item.path}
+                    key={index}
+                    target={item.targe}
+                    className={`${item.role === true ? "showTabs" : "d-none"}`}
+                    style={{marginBottom:'6px'}}
+                  >
+                    <div
+                      onClick={() => {
+                        if (isMobile) {
+                          setToggle(!toggle); // In mobile, toggle open/close
+                        } else {
+                          setToggle(false); // In desktop, just close
+                        }
+                        setDropdown({
+                          ...showDropdown,
+                          active: false,
+                          show: false,
+                        });
+                      }}
+                      className={`sidebar_menu_item d-flex pb-3 align-items-center ${
+                        activeIndex === index ? "active" : ""
+                      }`}
+                    >
+                      <div className="menu_item_icon text-secondary">
+                        {item.icon}
+                      </div>
+                      <div className="sidebar_menu_item_text ml-2">
+                        {item.display}
+                      </div>
+                    </div>
+                  </Link>
+                ))}
+                    {/* 9. Masters Dropdown */}
+                {mastersMenu &&
+                  mastersDropDown?.map((item, index) => (
+                    <div
+                      key={index}
+                      className={` sidebar_menu_item w-100  ${
+                        activeMasterBar && showMasterDropdown.active && "active"
+                      }`}
+                    >
+                      <div
+                        onClick={() => {
+                          setShowMasterDropdown({
+                            ...showMasterDropdown,
+                            active: true,
+                            show: !showMasterDropdown.show,
+                          });
+                        }}
+                        className="d-flex  w-100 align-items-center "
+                      >
+                        <div className="menu_item_icon  text-secondary ">
+                          {item.icon}
+                        </div>
+                        <div className="sidebar_menu_item_text  ml-2 ">
+                          {item.display}
+                        </div>
+                        <div className="ml-1">
+                          {showMasterDropdown.show ? (
+                            <RiArrowDropUpLine />
+                          ) : (
+                            <RiArrowDropDownLine />
+                          )}
+                        </div>
+                      </div>
+
+                      <div
+                        className={` my-2  ${
+                          showMasterDropdown.show
+                            ? "dropdown_show"
+                            : "dropdown_s"
+                        }`}
+                      >
+                        <ul>
+                          {item.items?.map((dItems, index) => (
+                            <li
+                              key={index}
+                              className={`w-100  dropdown_list px-2 py-1 ml-4 ${
+                                dItems.role === true ? "showTabs" : "d-none"
+                              }`}
+                            >
+                              <Link
+                                to={dItems.link}
+                                className={`w-100 p-0 m-0 d-flex ${
+                                  curPathOne === dItems.display
+                                    ? "text-primary"
+                                    : "text-secondary"
+                                } ${dItems.disable ? "disable" : ""}`}
+                                target={dItems.targe}
+                                onClick={() => {
+                                  if (isMobile) {
+                                    setToggle(!toggle);
+                                  }
+                                }}
+                              >
+                                {dItems.display.replace("-", " ")}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  ))}
+{/* 12. Website */}
+{navItems?.filter(item => item.display === "website").map((item, index) => (
+                  <Link
+                    to={item.path}
+                    key={index}
+                    target={item.targe}
+                    className={`${item.role === true ? "showTabs" : "d-none"}`}
+                    style={{marginBottom:'7px'}}
+                  >
+                    <div
+                      onClick={() => {
+                        if (isMobile) {
+                          setToggle(!toggle); // In mobile, toggle open/close
+                        } else {
+                          setToggle(false); // In desktop, just close
+                        }
+                        setDropdown({
+                          ...showDropdown,
+                          active: false,
+                          show: false,
+                        });
+                      }}
+                      className={`sidebar_menu_item d-flex pb-3 align-items-center ${
+                        activeIndex === index ? "active" : ""
+                      }`}
+                    >
+                      <div className="menu_item_icon text-secondary">
+                        {item.icon}
+                      </div>
+                      <div className="sidebar_menu_item_text ml-2">
+                        {item.display}
+                      </div>
+                    </div>
+                  </Link>
+                ))}
+
+                {/* 7. Reputation */}
+                {navItems?.filter(item => item.display === "reputation").map((item, index) => (
+                  <Link
+                    to={item.path}
+                    key={index}
+                    target={item.targe}
+                    className={`${item.role === true ? "showTabs" : "d-none"}`}
+                  >
+                    <div
+                      onClick={() => {
+                        if (isMobile) {
+                          setToggle(!toggle); // In mobile, toggle open/close
+                        } else {
+                          setToggle(false); // In desktop, just close
+                        }
+                        setDropdown({
+                          ...showDropdown,
+                          active: false,
+                          show: false,
+                        });
+                      }}
+                      className={`sidebar_menu_item d-flex pb-3 align-items-center ${
+                        activeIndex === index ? "active" : ""
+                      }`}
+                      style={{marginBottom:'4px'}}
+                    >
+                      <div className="menu_item_icon text-secondary">
+                        {item.icon}
+                      </div>
+                      <div className="sidebar_menu_item_text ml-2">
+                        {item.display}
+                      </div>
+                    </div>
+                  </Link>
+                ))}
+
+                {/* 8. Insurance */}
+                {navItems?.filter(item => item.display === "insurance").map((item, index) => (
+                  <Link
+                    to={item.path}
+                    key={index}
+                    target={item.targe}
+                    className={`${item.role === true ? "showTabs" : "d-none"}`}
+                  >
+                    <div
+                      onClick={() => {
+                        if (isMobile) {
+                          setToggle(!toggle); // In mobile, toggle open/close
+                        } else {
+                          setToggle(false); // In desktop, just close
+                        }
+                        setDropdown({
+                          ...showDropdown,
+                          active: false,
+                          show: false,
+                        });
+                      }}
+                      className={`sidebar_menu_item d-flex pb-3 align-items-center ${
+                        activeIndex === index ? "active" : ""
+                      }`}
+                      style={{marginBottom:'4px'}}
+                    >
+                      <div className="menu_item_icon text-secondary">
+                        {item.icon}
+                      </div>
+                      <div className="sidebar_menu_item_text ml-2">
+                        {item.display}
+                      </div>
+                    </div>
+                  </Link>
+                ))}
+
+              
+               
+
+                {/* 11. Others Dropdown */}
                 {dropDown?.map((item, index) => (
                   <div
                     key={index}
@@ -1652,6 +1835,9 @@ const Sidebar = ({ toggle, setToggle }) => {
                     </div>
                   </div>
                 ))}
+
+                
+                {/* 13. Settings Dropdown */}
                 {settingsMenu &&
                   settingsDropDown?.map((item, index) => (
                     <div
@@ -1686,7 +1872,6 @@ const Sidebar = ({ toggle, setToggle }) => {
                           )}
                         </div>
                       </div>
-
                       <div
                         className={` my-2  ${
                           showSettingsDropdown.show
@@ -1728,7 +1913,7 @@ const Sidebar = ({ toggle, setToggle }) => {
               </>
             )}
           </div>
-        </div>
+         </div>
       </div>
       <DashboardModal
         newDashboardModal={newDashboardModal}

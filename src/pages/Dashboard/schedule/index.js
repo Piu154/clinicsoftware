@@ -30,25 +30,20 @@ import { FaFilter } from "react-icons/fa";
 import { IoSettingsSharp } from "react-icons/io5";
 import { Popover, Switch, Tooltip } from "antd";
 import FilterModal from "./FilterModal";
-// import { Button } from 'react-bootstrap';
-import { error } from "highcharts";
 import DateScroll from "./DateScroll";
 import { Dropdown, Button, Menu } from "antd";
 import {
   getCloseDayData,
   submitBlockDay,
 } from "../../../redux/BlockDaySlice/BlockDaySlice";
-import { changeConfirmLocale } from "antd/lib/modal/locale";
 import { Col, Container, Modal, ModalBody, Row } from "react-bootstrap";
 import { toast } from "react-toastify";
 import BlockoutModal from "../../../components/PatientOverviews/BlockoutModal";
 
 moment.locale("America/Menominee");
-
 const localizer = momentLocalizer(moment);
 
 const eventStyleGetter = (event, view) => {
-  // console.log("event", event);
   const backgroundColor = event.hexColor;
   const style = {
     backgroundColor:
@@ -64,7 +59,6 @@ const eventStyleGetter = (event, view) => {
     borderBottom: "none",
     borderTop: "none",
     display: "block",
-    // height:'600px'
   };
 
   if (view === "month") {
@@ -81,6 +75,8 @@ const Schedule = () => {
   const [selectAll, setSelectAll] = useState(true);
   const dispatch = useDispatch();
   const location = useLocation();
+  
+  // Redux selectors
   const {
     schedulars,
     isLoading,
@@ -90,26 +86,30 @@ const Schedule = () => {
   const { operatories, providers } = useSelector(
     (state) => state.operatoriesList
   );
-  // console.log("----", schedulars);
   const { clinics } = useSelector((state) => state.clinics);
-
   const { monthsData, isLoadingMonthsData } = useSelector(
     (state) => state.monthsDataSlices
   );
-
   const { closeDayData, isLoadingCloseDayData } = useSelector(
     (state) => state.blockDaySlices
   );
 
+  // State variables
   const [events, setEvents] = useState([]);
   const [originalEvents, setOriginalEvents] = useState([]);
   const [selectedProvider, setSelectedProvider] = useState([]);
-  // const [resetTrigger, setResetTrigger] = useState(false);
-
-  const [showLoading, setShowLoading] = useState();
+  const [showLoading, setShowLoading] = useState(false);
   const [updateOperatories, setUpdateOperatories] = useState(operatories);
   const [toggledOperatories, setToggledOperatories] = useState([]);
+  const [resourceMap, setResourceMap] = useState([]);
+  const [allOratories, setAllOratories] = useState([]);
+  
+  // New loading states to prevent concurrent API calls
+  const [isDataLoading, setIsDataLoading] = useState(false);
+  const [isSchedulerLoading, setIsSchedulerLoading] = useState(false);
+  
   let childRef = useRef(null);
+  
   const {
     inputFields,
     inputFieldsValue,
@@ -117,8 +117,7 @@ const Schedule = () => {
     patientInputFields,
     setPatientInputFields,
   } = useContext(Context);
-  const [resourceMap, setResourceMap] = useState([]);
-  const [allOratories, setAllOratories] = useState([]);
+
   const [currentDate, setCurrentDate] = useState(
     location.state
       ? moment(location.state).tz("America/Menominee").format("YYYY-MM-DD")
@@ -137,6 +136,89 @@ const Schedule = () => {
   const [openModal, setOpenModal] = useState(false);
   const [originalOrder, setOriginalOrder] = useState([]);
   const [alternateModal, setAlternateModalVisible] = useState(false);
+
+  // Debounced data fetching function
+  const debouncedFetchSchedulerData = useCallback(
+    (() => {
+      let timeoutId;
+      return (inputFields, currentDate) => {
+        clearTimeout(timeoutId);
+        timeoutId = setTimeout(async () => {
+          if (inputFields == 0 || isSchedulerLoading) return;
+          
+          setIsSchedulerLoading(true);
+          
+          try {
+           
+            
+            await dispatch(fetchSchedular({
+              inputFields,
+              currentDate: moment(currentDate).format("YYYY-MM-DD"),
+            }));
+            
+            // Small delay between calls
+            await new Promise(resolve => setTimeout(resolve, 150));
+            
+            await dispatch(fetchAppoitmnetchedular({
+              inputFields,
+              currentDate: moment(currentDate).format("YYYY-MM-DD"),
+            }));
+            
+            await new Promise(resolve => setTimeout(resolve, 150));
+            
+            const closeDayResult = await dispatch(getCloseDayData({
+              clinicid: inputFields,
+              startDate: moment(currentDate).format("YYYY-MM-DD"),
+            }));
+            
+            if (closeDayResult?.payload?.status?.isSuccess) {
+              setIsDayClosed(closeDayResult.payload.data.iscloseday);
+            } else {
+              setIsDayClosed(false);
+            }
+            
+          } catch (error) {
+            console.error('Error fetching scheduler data:', error);
+            // Don't throw error, just log it to prevent UI crashes
+          } finally {
+            setIsSchedulerLoading(false);
+          }
+        }, 300); // 300ms debounce
+      };
+    })(),
+    [dispatch, isSchedulerLoading]
+  );
+
+  // Debounced initial data fetch
+  const debouncedInitialDataFetch = useCallback(
+    (() => {
+      let timeoutId;
+      return async (inputFields) => {
+        clearTimeout(timeoutId);
+        timeoutId = setTimeout(async () => {
+          if (inputFields == 0 || isDataLoading) return;
+          
+          setIsDataLoading(true);
+          
+          try {
+            // Fetch providers and operatories in sequence
+            await dispatch(fetchProviders(inputFields));
+            await new Promise(resolve => setTimeout(resolve, 200));
+            
+            await dispatch(fetchOperatories(inputFields));
+            
+          } catch (error) {
+            console.error('Error fetching initial data:', error);
+          } finally {
+            setIsDataLoading(false);
+          }
+        }, 200);
+      };
+    })(),
+    [dispatch, isDataLoading]
+  );
+
+  // Handle Yes for block/unblock day
   const handleYes = async () => {
     try {
       const values = {
@@ -145,87 +227,42 @@ const Schedule = () => {
         isClosed: !isDayClosed,
       };
 
-      const res = await dispatch(submitBlockDay(values))
-        .unwrap()
-        .then((res) => {
-          // console.log("111111111111");
-          if (res?.data?.status?.isSuccess) {
-            dispatch(
-              fetchSchedular({
-                inputFields,
-                currentDate: moment(currentDate).format("YYYY-MM-DD"),
-              })
-            );
-            dispatch(
-              getCloseDayData({
-                clinicid: inputFields,
-                startDate: moment(currentDate).format("YYYY-MM-DD"),
-              })
-            )
-              .unwrap()
-              .then((res) => {
-                if (res?.status?.isSuccess) {
-                  setIsDayClosed(res?.data?.iscloseday);
-                }
-              })
-              .catch((er) => console.log("er", er));
-          }
-        })
-        .catch((er) => console.log("er", er));
+      const res = await dispatch(submitBlockDay(values));
+      
+      if (res?.payload?.data?.status?.isSuccess) {
+        // Refresh scheduler data after blocking/unblocking
+        debouncedFetchSchedulerData(inputFields, currentDate);
+      }
     } catch (error) {
       console.error("Error while submitting block day:", error);
     }
     setDropdownVisible(false);
   };
-  useEffect(() => {
-    if (operatories.length > 0 && originalOrder.length === 0) {
-      setOriginalOrder(operatories.map((op) => op.dentalOperatoryId));
-    }
-  }, [operatories]);
+
   const handleNo = () => {
     setDropdownVisible(false);
   };
-  const handleOpenChange = (newOpen) => {
-    setOpen(newOpen);
-  };
 
+  // Initial data fetch when inputFields changes
   useEffect(() => {
-    if (inputFields == 0) {
-      return;
+    if (inputFields && inputFields !== 0) {
+      debouncedInitialDataFetch(inputFields);
+      debouncedFetchSchedulerData(inputFields, currentDate);
     }
-    if (inputFields !== "") {
-      // console.log("222222222222222");
-      dispatch(
-        fetchSchedular({
-          inputFields,
-          currentDate: moment(currentDate).format("YYYY-MM-DD"),
-        })
-      );
-    }
-
-    dispatch(
-      getCloseDayData({
-        clinicid: inputFields,
-        startDate: moment(currentDate).format("YYYY-MM-DD"),
-      })
-    )
-      .unwrap()
-      .then((res) => {
-        if (res?.status?.isSuccess) {
-          setIsDayClosed(res?.data?.iscloseday);
-        } else {
-          setIsDayClosed(false);
-        }
-      })
-      .catch((er) => console.log("er", er));
-    dispatch(fetchOperatories(inputFields));
   }, [inputFields]);
 
+  // Fetch data when currentDate changes
   useEffect(() => {
-    if (view === "month") {
-      const startOfMonth = moment(currentDate)
-        .startOf("month")
-        .format("YYYY-MM-DD");
+    if (inputFields && inputFields !== 0) {
+      debouncedFetchSchedulerData(inputFields, currentDate);
+    }
+  }, [currentDate]);
+
+  // Handle month view data fetching
+  useEffect(() => {
+    if (view === "month" && inputFields && inputFields !== 0) {
+      const startOfMonth = moment(currentDate).startOf("month").format("YYYY-MM-DD");
+      
       if (prevMonth !== startOfMonth) {
         const values = {
           OperatoryIds: [],
@@ -235,43 +272,31 @@ const Schedule = () => {
           StartTime: "",
           EndTime: "",
         };
-        dispatch(
-          fetchMonthsData({
+        
+        // Add delay before month data fetch
+        setTimeout(() => {
+          dispatch(fetchMonthsData({
             inputFields,
             currentDate: startOfMonth,
             IsFilter: false,
             values,
-          })
-        );
+          }));
+        }, 250);
+        
         setPrevMonth(startOfMonth);
       }
     }
   }, [inputFields, view, currentDate, prevMonth]);
 
+  // Set original order for operatories
   useEffect(() => {
-    if (inputFields == 0) {
-      return;
+    if (operatories.length > 0 && originalOrder.length === 0) {
+      setOriginalOrder(operatories.map((op) => op.dentalOperatoryId));
     }
+  }, [operatories]);
 
-    dispatch(
-      fetchSchedular({
-        inputFields,
-        currentDate: moment(currentDate).format("YYYY-MM-DD"),
-      })
-    );
-
-    dispatch(fetchProviders(inputFields));
-    dispatch(
-      fetchAppoitmnetchedular({
-        inputFields,
-        currentDate: moment(currentDate).format("YYYY-MM-DD"),
-      })
-    );
-  }, [inputFields, currentDate]);
-
+  // Time options arrays (keeping original)
   const fromTimeOptions = [
-    // { id: '05:00 AM', name: '05:00 AM' },
-    // { id: '05:30 AM', name: '05:30 AM' },
     { id: "06:00 AM", name: "06:00 AM" },
     { id: "06:30 AM", name: "06:30 AM" },
     { id: "07:00 AM", name: "07:00 AM" },
@@ -332,14 +357,9 @@ const Schedule = () => {
     { id: "07:30 PM", name: "07:30 PM" },
     { id: "08:00 PM", name: "08:00 PM" },
     { id: "08:30 PM", name: "08:30 PM" },
-    // { id: '09:00 PM', name: '09:00 PM' },
-    // { id: '09:30 PM', name: '09:30 PM' },
-    // { id: '10:00 PM', name: '10:00 PM' },
-    // { id: '10:30 PM', name: '10:30 PM' },
-    // { id: '11:00 PM', name: '11:00 PM' },
-    // { id: '11:30 PM', name: '11:30 PM' },
   ];
 
+  // Options for filters
   const chairsOptions = Array.isArray(operatories)
     ? operatories?.map((el) => ({
         id: el.dentalOperatoryId,
@@ -387,8 +407,6 @@ const Schedule = () => {
       ]
     : [];
 
-  // console.log(serviceCodeOptions);
-
   const formatNumber = (amount) => {
     return new Intl.NumberFormat("en-US", {
       minimumFractionDigits: 2,
@@ -398,6 +416,7 @@ const Schedule = () => {
     }).format(amount);
   };
 
+  // Update events when data changes
   useEffect(() => {
     const updateEvents = () => {
       if (view === "month") {
@@ -433,7 +452,6 @@ const Schedule = () => {
       } else {
         if (schedulars && schedulars?.length > 0) {
           setShowLoading(true);
-          // console.log("schedulars", schedulars);
           const updatedEvents = schedulars?.map((item, index) => ({
             patientId: item.patientId,
             id: item.id,
@@ -457,7 +475,6 @@ const Schedule = () => {
           }));
           setEvents(updatedEvents);
           setOriginalEvents(updatedEvents);
-
           setShowLoading(false);
         } else {
           setEvents([]);
@@ -468,9 +485,7 @@ const Schedule = () => {
 
     updateEvents();
   }, [view, schedulars, monthsData]);
-  // console.log('Startevent', events);
 
-  // console.log('sc', sc);
   const checkInput = () => {
     const clinicsName = clinics?.map((x) => x?.clinicName);
     const fieldValue = clinicsName?.filter((item) => item === inputFieldsValue);
@@ -485,10 +500,9 @@ const Schedule = () => {
     },
   });
 
+  // Improved date change handler with debouncing
   const onDateChange = (date, newView) => {
     const formattedDate = moment(date).format("YYYY-MM-DD");
-    // console.log("333333333333");
-
     setCurrentDate(moment(date).format("YYYY-MM-DD HH:mm:ss"));
     setSelectAll(true);
     setView(newView);
@@ -496,10 +510,7 @@ const Schedule = () => {
 
   const handleSlotClick = (slotInfo) => {
     const { start, action } = slotInfo;
-    // console.log('44444444444444')
-
     const clickedDate = moment.utc(start).format("YYYY-MM-DD");
-
     const today = moment.utc().format("YYYY-MM-DD");
 
     if (moment(clickedDate).day() === 6 || moment(clickedDate).day() === 0) {
@@ -514,30 +525,23 @@ const Schedule = () => {
 
     if (view !== "month") setIsApptBookOpen(true);
     if (isDayClosed == true) setIsApptBookOpen(false);
+    
     if (action === "click" && view !== "day") {
-      // console.log("444444444444");
-      dispatch(
-        fetchSchedular({
-          inputFields,
-          currentDate: moment(clickedDate).format("YYYY-MM-DD"),
-        })
-      );
+      // Use debounced function for date change
+      debouncedFetchSchedulerData(inputFields, clickedDate);
       setCurrentDate(moment(clickedDate).format("YYYY-MM-DD HH:mm:ss"));
       if (view !== "day") setView("day");
     }
   };
 
+  // Event component (keeping original)
   function Event({ event }) {
-    // console.log("event",event);
     if (view === "month") {
       return (
         <div className="event-container">
           <p style={{ color: "#fff", fontSize: "0.7rem", marginBottom: "0px" }}>
             #Appts: {event?.appointments}
           </p>
-          {/* <p style={{ color: "#fff", fontSize: "0.7rem", marginBottom: "0px" }}>
-            #Show Appts: {event?.showedAppointments}
-          </p> */}
           <p style={{ color: "#fff", fontSize: "0.7rem", marginBottom: "0px" }}>
             #Pt Showed: {event?.patients}
           </p>
@@ -554,7 +558,6 @@ const Schedule = () => {
           >
             #New Pt Showed: {event?.newPtShowed}
           </p>
-
           <p style={{ color: "#fff", fontSize: "0.7rem", marginBottom: "0px" }}>
             Proc Fee:{" "}
             {event?.totalProcFee !== null && event?.totalProcFee !== undefined
@@ -588,11 +591,12 @@ const Schedule = () => {
       const truncatedProcCode =
         procCodeArray.length > 3
           ? procCodeArray.slice(0, 3).join(", ") + "..."
-          : procCodeArray.join(", "); // Use the joined array
+          : procCodeArray.join(", ");
 
       const fullProcCode = Array.isArray(procCodeArray)
         ? procCodeArray.join(", ")
         : event.procCode;
+        
       return (
         <div className="event-container">
           <p
@@ -609,14 +613,12 @@ const Schedule = () => {
           >
             {event.title}
           </p>
-
           <p
             className="mt-2 note event-note"
             style={{ color: "#000", fontSize: "0.6rem" }}
           >
             {event.note}
           </p>
-
           <>
             <p
               className="procCode truncated-procCode"
@@ -624,7 +626,6 @@ const Schedule = () => {
             >
               {truncatedProcCode}
             </p>
-
             <p
               className="procCode full-procCode"
               style={{ color: "#6b747c", fontSize: "0.6rem" }}
@@ -643,27 +644,13 @@ const Schedule = () => {
     }
   }
 
-  // const openPatientOverView = (event) => {
-  //   if (view !== "month") {
-  //     setPatientInputFields(event?.patientId);
-  //     setPatientOverViewData(event?.patientId);
-  //     if (event?.providerId !== 0) {
-  //       setPatientOverViewModal(true);
-  //     }
-  //     const patientId = event?.patientId;
-  //     const payload = { patientOverViewData: patientId };
-  //     dispatch(fetchTreatmentPlan(payload));
-  //   }
-  // };
   const openPatientOverView = (event) => {
     if (view !== "month") {
       const patientId = event?.patientId;
-
       setPatientInputFields(patientId);
       setPatientOverViewData(patientId);
 
       const payload = { patientOverViewData: patientId };
-      // dispatch(fetchTreatmentPlan(payload));
 
       if (event?.providerId === 0) {
         setAlternateModalVisible(true);
@@ -675,12 +662,9 @@ const Schedule = () => {
   };
 
   function getDateTimeForSelectedTime(selectedTime, currentDate) {
-    // Get the current date
-
     const [time, period] = selectedTime?.split(" ");
     let [hours, minutes] = time?.split(":")?.map(Number);
 
-    // Convert 12-hour format to 24-hour format
     if (period.toUpperCase() === "PM" && hours !== 12) {
       hours += 12;
     }
@@ -688,25 +672,19 @@ const Schedule = () => {
       hours = 0;
     }
 
-    // Create a Date object with the initial date and time
     const nowl = new Date(
       moment(currentDate).format("YYYY-MM-DDTHH:mm:ss.SSS")
     );
-
-    // Update the hours and minutes
     nowl.setHours(hours);
     nowl.setMinutes(minutes);
     nowl.setSeconds(0);
     nowl.setMilliseconds(0);
 
-    // Format the date to match the desired output
     const formattedDate = nowl.toISOString().replace(".000", "");
-
     return formattedDate;
   }
 
   const handleApply = (value, isMonthView = false) => {
-    // console.log('isMonthView', isMonthView);
     const {
       selectedChairsItems,
       selectedServiceItems,
@@ -739,11 +717,8 @@ const Schedule = () => {
       setEvents([]);
       return;
     }
-    // &&
-    // selectedFromTime === '06:00 AM' &&
-    // selectedToTime === '08:00 PM'
+
     if (isMonthView === "month") {
-      // Remove 'AM/PM' and send only time in 'HH:mm' format
       const startTime = moment(selectedFromTime, ["h:mm A"]).format("HH:mm");
       const endTime = moment(selectedToTime, ["h:mm A"]).format("HH:mm");
 
@@ -754,8 +729,8 @@ const Schedule = () => {
           : [],
         Status: isStatusSelected ? selectStatusItems : [],
         Services: isServicesSelected ? selectedServiceItems : [],
-        StartTime: startTime, // Time in 'HH:mm' format
-        EndTime: endTime, // Time in 'HH:mm' format
+        StartTime: startTime,
+        EndTime: endTime,
       };
 
       const startOfMonth = moment(currentDate)
@@ -771,7 +746,6 @@ const Schedule = () => {
         })
       );
     } else {
-      // Day or week view filtering logic
       const filterEvents = originalEvents.filter((appointment) => {
         const chairCondition = isChairsSelected
           ? selectedChairsItems.some((chair) =>
@@ -796,9 +770,11 @@ const Schedule = () => {
                 : appointment.providerId === provider
             )
           : true;
+          
         const statusCondition = isStatusSelected
           ? selectStatusItems.some((status) => appointment?.status == status)
           : true;
+          
         const startTimeCondition =
           new Date(appointment.start) >= new Date(appointmentStartTime);
         const endTimeCondition =
@@ -844,18 +820,6 @@ const Schedule = () => {
       setEvents(originalEvents);
     }
   };
-
-  // const fetchDataForDate =  (date) => {
-  //   setCurrentDate(date);
-  //   console.log('55555555555555');
-  //   const formattedDate = moment(date).format('YYYY-MM-DD ');
-  //   dispatch(
-  //     fetchSchedular({
-  //       inputFields,
-  //       currentDate: formattedDate,
-  //     })
-  //   );
-  // };
 
   const menu = (
     <div
@@ -916,22 +880,23 @@ const Schedule = () => {
       </div>
     </div>
   );
+
   const handleFilterClick = (e) => {
-    e.stopPropagation(); // Prevents click event from bubbling up
+    e.stopPropagation();
     setOpen((prev) => !prev);
   };
+
   const handlePopoverVisibility = (visible) => {
     setTimeout(() => {
       setOpen(visible);
     }, 80);
   };
 
-  const isFirstRender = useRef(true);
-
   const onChangeDateScroll = (date) => {
     setCurrentDate(date);
   };
-  // console.log("operatories", operatories);
+
+  // Update operatories effect
   useEffect(() => {
     setUpdateOperatories(operatories);
   }, [operatories]);
@@ -956,11 +921,11 @@ const Schedule = () => {
       }
     });
   };
+
   const handleSave = () => {
     setUpdateOperatories((prev) => {
       const existingIds = new Set(prev.map((op) => op.dentalOperatoryId));
 
-      // Merge and filter active ones
       let updatedList = [
         ...prev.map((op) => {
           const toggledOp = toggledOperatories.find(
@@ -971,9 +936,8 @@ const Schedule = () => {
         ...toggledOperatories.filter(
           (op) => !existingIds.has(op.dentalOperatoryId) && op.active
         ),
-      ].filter((op) => op.active); // Keep only active ones
+      ].filter((op) => op.active);
 
-      // **Sort by original order**
       updatedList.sort(
         (a, b) =>
           originalOrder.indexOf(a.dentalOperatoryId) -
@@ -984,14 +948,14 @@ const Schedule = () => {
     });
 
     setOpenModal(false);
-    toast.success("Successfully saved chairs  setting", {
+    toast.success("Successfully saved chairs setting", {
       position: "top-right",
     });
   };
 
+  // Update resource map
   useEffect(() => {
     if (Array.isArray(updateOperatories)) {
-      // console.log("------------");
       const updatedResourceMap = updateOperatories?.map((item) => {
         const matchingFee = appoitmentSchedularData?.find(
           (data) => data?.operatoryId == item?.dentalOperatoryId
@@ -1018,21 +982,17 @@ const Schedule = () => {
           ),
         };
       });
-      // console.log("updatedResourceMap", updatedResourceMap);
       setResourceMap(updatedResourceMap);
     }
   }, [updateOperatories, appoitmentSchedularData]);
+
   const handleReset = () => {
     setToggledOperatories([]);
     setUpdateOperatories(operatories);
   };
+
   const refreshScheduler = () => {
-    dispatch(
-      fetchSchedular({
-        inputFields,
-        currentDate: moment(clickedDate).format("YYYY-MM-DD"),
-      })
-    );
+    debouncedFetchSchedulerData(inputFields, currentDate);
   };
 
   return (
@@ -1052,11 +1012,8 @@ const Schedule = () => {
               setSelectAll={setSelectAll}
               dateBySelect={currentDate}
               selectedDate={(date) => {
-                // console.log('date', date)
                 onChangeDateScroll(date);
-                // setCurrentDate
               }}
-              // fetchData={fetchDataForDate}
               openPatientOverView={openPatientOverView}
             />
           </div>
@@ -1082,11 +1039,13 @@ const Schedule = () => {
                 {isDayClosed ? "Open Day" : "Close Day"}
               </span>
             </Dropdown>
+            
             <IoSettingsSharp
               size={20}
               style={{ marginTop: "2px", cursor: "pointer" }}
               onClick={() => setOpenModal(true)}
             />
+            
             <Modal
               show={openModal}
               onHide={() => setOpenModal(false)}
@@ -1113,12 +1072,6 @@ const Schedule = () => {
                     <Col xs={5} className="mb-2">
                       Chair/Operatory
                     </Col>
-                    {/* <Col xs={2} className="text-center mb-2">
-                      =
-                    </Col> */}
-                    {/* <Col xs={5} className="mb-2">
-                      Providers
-                    </Col> */}
                   </Row>
 
                   <Row>
@@ -1202,7 +1155,6 @@ const Schedule = () => {
                     handleClose={() => setOpen(false)}
                     selectAll={selectAll}
                     setSelectAll={setSelectAll}
-                    // onDateChange={onDateChange}
                     view={view}
                   />
                 }
@@ -1211,14 +1163,14 @@ const Schedule = () => {
               ></Popover>
             </div>
           </div>
-
-          {/* Popover */}
         </div>
 
         {isLoading ||
         showLoading ||
         isLoadingMonthsData ||
-        isLoadingAppoitmentSchedular ? (
+        isLoadingAppoitmentSchedular ||
+        isDataLoading ||
+        isSchedulerLoading ? (
           <div className="mt-2" style={{ height: "80vh", width: "100%" }}>
             <Skeleton
               count={15}
@@ -1265,6 +1217,7 @@ const Schedule = () => {
           </div>
         )}
       </div>
+
       <ApptBookingModal
         isApptBookOpen={isApptBookOpen}
         setIsApptBookOpen={setIsApptBookOpen}
@@ -1272,6 +1225,7 @@ const Schedule = () => {
         inputFields={inputFields}
         startDate={startDate}
       />
+      
       {patientOverViewModal && (
         <SelectedPatientOverview
           patientOverViewModal={patientOverViewModal}
@@ -1280,6 +1234,7 @@ const Schedule = () => {
           isOpd={false}
         />
       )}
+      
       {alternateModal && (
         <BlockoutModal
           setAlternateModalVisible={setAlternateModalVisible}

@@ -81,10 +81,11 @@ const UserAudit = () => {
   const handleChangee = (value) => {
     // console.log("value", value);
     setSelectedClinic(value);
-    setInputFields(value);
+    // setInputFields(value);
     // setRowData(usersAudit?.filter((item) => item.clinicid === value) || []);
     // }
   };
+  // console.log('selectedClinic', selectedClinic);
   useEffect(() => {
     dispatch(fetchUsers());
   }, []);
@@ -94,7 +95,7 @@ const UserAudit = () => {
         startDate,
         endDate,
         id: userSelected,
-        inputFields: inputFields === null ? "" : inputFields,
+        inputFields: selectedClinic === null ? "" : selectedClinic,
       })
     );
   }, [startDate, endDate, userSelected, selectedClinic, inputFields]);
@@ -213,7 +214,7 @@ const UserAudit = () => {
         {setName === "" ? "" : `Audit Trail For ${setName}`}
       </h3>
       <div className="m-2 d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-2">
-        <FilterDashboard inputFields={inputFields} />
+        <FilterDashboard selectedClinic={selectedClinic} />
         <div className="d-flex flex-column flex-md-row align-items-start align-items-md-center gap-2">
           <Form.Group className="d-flex align-items-center filter-item">
             <Form.Label
@@ -223,7 +224,7 @@ const UserAudit = () => {
               Select Clinic
             </Form.Label>
             <Select
-              defaultValue={inputFields}
+             
               value={selectedClinic}
               style={{ width: "310px" }}
               onChange={handleChangee}
