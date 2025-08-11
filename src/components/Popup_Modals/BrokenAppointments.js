@@ -10,7 +10,10 @@ import { Context } from "../common/AppCentralisedDataStore";
 import SelectedPatientOverview from "../PatientOverviews/SelectedPatientOverview";
 import { FaFileDownload } from "react-icons/fa";
 import { useLocation } from "react-router-dom";
-import { fetchAddTag } from "../../redux/tagSlice/AddTagSlice";
+import {
+  fetchAddTag,
+  fetchAddTagPracticeIQ,
+} from "../../redux/tagSlice/AddTagSlice";
 import axiosInstance from "../../helper/axiosInstance/axiosInstance";
 import BrokenApptTag from "../../../src/pages/Dashboard/dashboardHome/BrokenApptTag";
 import { toast } from "react-toastify";
@@ -369,7 +372,7 @@ const BrokenAppmtModal = ({
         setTags([]);
 
         dispatch(
-          fetchAddTag({
+          fetchAddTagPracticeIQ({
             clinicId,
             Inactive: true,
           })
@@ -406,7 +409,7 @@ const BrokenAppmtModal = ({
 
   useEffect(() => {
     dispatch(
-      fetchAddTag({
+      fetchAddTagPracticeIQ({
         clinicId: clinicId,
         Inactive: true,
       })

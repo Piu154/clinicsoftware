@@ -27,13 +27,13 @@ const Dashboard = () => {
   const dispatch = useDispatch();
   const location = useLocation();
   const navigate = useNavigate();
-  const { setKPIAddAccess, setDefaultDate } = useContext(Context);
+  const { setKPIAddAccess, setDefaultDate, user } = useContext(Context);
   const [toggle, setToggle] = useState(false);
   const [showEdit, setShowEdit] = useState(false);
   const [modifyId, setModifyId] = useState(null);
   const [title, setTitle] = useState("");
   const { userName } = useSelector((state) => state.OtpSlices);
-  const { users } = useSelector((state) => state.usersList);
+  // const { users } = useSelector((state) => state.usersList);
   const { pathname } = location;
   const [showSearch, setShowSearch] = useState(false);
   // const token = localStorage.getItem("_t");
@@ -117,7 +117,7 @@ const Dashboard = () => {
     ];
 
   //************AS IN TOKEN RESPONSE WE ARE GETTING EMAIL ID IN THE FIELD OF NAME */
-  const getUsers = users.filter((e) => e.email === email);
+  const getUsers = user.filter((e) => e.email === email);
 
   //************ ******************************************************************//
 

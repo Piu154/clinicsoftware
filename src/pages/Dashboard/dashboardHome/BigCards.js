@@ -16,6 +16,7 @@ import {
   fetchARData,
   fetchARReportData,
   fetchCurrentRecallPtsModalData,
+  fetchInsurenceArReportData,
   fetchNotOnRecallData,
   fetchRecallOverduePts,
 } from "../../../redux/PracticeIQSlice/DashboardDataSlice";
@@ -69,6 +70,9 @@ const BigCards = () => {
     recallOverduePtsData,
     startDate,
     isLoadingrecallOverduePtsDatas,
+    ARReportdata,
+    InsurenceArReportData,
+    isLoadingInsurenceArReportData,
   } = useSelector((state) => state.practiceIQData);
   const { setIsModalOpen, setMsg, inputFields } = useContext(Context);
   const { NPSeenList, isLoadingNPSeen } = useSelector(
@@ -94,7 +98,19 @@ const BigCards = () => {
 
     return () => clearInterval(myInterval);
   }, []);
+  // console.log("InsurenceArReportData", InsurenceArReportData);
+  const insuranceData = InsurenceArReportData?.data || [];
 
+  const totalSum = insuranceData.reduce((sum, item) => {
+    const value = parseFloat(item.total?.replace(/,/g, "")) || 0;
+    return sum + value;
+  }, 0);
+
+  const roundedTotal = parseFloat(totalSum.toFixed(2));
+
+  // console.log("Rounded Total:", roundedTotal);
+
+  // console.log("accountsReceivablesData", accountsReceivablesData);
   useEffect(() => {
     dispatch(fechRecall({ inputFields }));
     dispatch(fetchRecallOverduePts({ inputFields }));
@@ -102,6 +118,7 @@ const BigCards = () => {
     dispatch(fetchARData({ inputFields }));
     dispatch(fetchARReportData({ inputFields }));
     dispatch(fetchNotOnRecallData({ inputFields }));
+    dispatch(fetchInsurenceArReportData({ inputFields }));
   }, [inputFields]);
 
   useEffect(() => {
@@ -3325,17 +3342,15 @@ const BigCards = () => {
                 Insurance AR
               </Col>
               <Col xs={3} className="text-center ">
+                {" "}
                 <span
                   onClick={() => setInsurenceARShow(true)}
                   className="cursors"
                 >
-                  {isLoadingaccountsReceivablesData ? (
+                  {isLoadingInsurenceArReportData ? (
                     <Loader paramsHeight={4} imgSize="40px" />
                   ) : (
-                    <>
-                      $
-                      {accountsReceivablesData?.data?.[0]?.total_InsPayEst || 0}
-                    </>
+                    <>${roundedTotal || 0}</>
                   )}
                 </span>
               </Col>
@@ -3396,17 +3411,19 @@ const BigCards = () => {
                 Patient AR
               </Col>
               <Col xs={3} className="text-center ">
-                <span>${0}</span>
-                {/* <span>
+                <span
+                // onClick={() => setInsurenceARShow(true)}
+                // className="cursors"
+                >
                   {isLoadingaccountsReceivablesData ? (
                     <Loader paramsHeight={4} imgSize="40px" />
                   ) : (
                     <>
-                      {accountsReceivablesData?.data?.[0]?.total_PatientOwes ||
-                        0}
+                      $
+                      {accountsReceivablesData?.data?.[0]?.total_InsPayEst || 0}
                     </>
                   )}
-                </span> */}
+                </span>
               </Col>
 
               <Col xs={3} className="text-start pe-4">

@@ -8,7 +8,10 @@ import React, {
 import { Card, Row, Col, Button, Form, Modal } from "react-bootstrap";
 import Grid from "../../../components/common/ModalGrid";
 import { useDispatch, useSelector } from "react-redux";
-import { fetchInsuranceList } from "../../../redux/othersSlice/insurancePageSlice";
+import {
+  fetchInsuranceList,
+  fetchInsuranceListPatientFinder,
+} from "../../../redux/othersSlice/insurancePageSlice";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
 import { FaCalendarAlt, FaFileDownload } from "react-icons/fa";
 import { Calendar } from "react-calendar";
@@ -21,7 +24,10 @@ import {
 import { Loader } from "../../../UI/Loader/Loader";
 import SearchPatientOverview from "../../../components/PatientOverviews/SearchPatientOverview";
 import { DatePicker } from "antd";
-import { fetchAddTag } from "../../../redux/tagSlice/AddTagSlice";
+import {
+  fetchAddTag,
+  fetchAddTagPatentFinder,
+} from "../../../redux/tagSlice/AddTagSlice";
 import { MdHelp } from "react-icons/md";
 import PatientFinderHelpModal from "./PatientFilnderHelpModal ";
 import AgeRangeSlider from "./AgeRangeSlider";
@@ -75,7 +81,7 @@ const PatientFinder = () => {
 
   useEffect(() => {
     dispatch(
-      fetchAddTag({
+      fetchAddTagPatentFinder({
         clinicId,
         Inactive: false,
       })
@@ -85,7 +91,7 @@ const PatientFinder = () => {
   useEffect(() => {
     // console.log("call api redux *************");
     if (inputFields !== 0 && inputFields !== "") {
-      dispatch(fetchInsuranceList(inputFields));
+      dispatch(fetchInsuranceListPatientFinder(inputFields));
       dispatch(resetData());
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

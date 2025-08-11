@@ -2,10 +2,14 @@ import moment from "moment";
 import React, { useEffect } from "react";
 import { createContext, useState } from "react";
 import "moment-timezone";
+import { fetchUsers } from "../../redux/getUsers/getUsersSlice";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchRoles } from "../../redux/roleSlices/GetRolesSlice";
 
 export const Context = createContext();
 
 const AppCentralisedDataStore = ({ children }) => {
+  const dispatch = useDispatch();
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
 
@@ -20,6 +24,10 @@ const AppCentralisedDataStore = ({ children }) => {
     moment(new Date()).tz("America/Menominee"),
     moment(new Date()).tz("America/Menominee"),
   ]);
+  const { users } = useSelector((state) => state.usersList);
+  const { roleList } = useSelector((state) => state.rolesList);
+  const token = localStorage.getItem("_t");
+  // console.log("users", users);
   const [kpiAddAccess, setKPIAddAccess] = useState(false);
   const [patientInputFieldsValue, setPatientInputFieldsValue] = useState("");
   const [patientInputFields, setPatientInputFields] = useState(0);
@@ -30,7 +38,8 @@ const AppCentralisedDataStore = ({ children }) => {
   const [groupByDate, setGroupByDate] = useState(false);
   const [groupByClinic, setGroupByClinic] = useState(false);
   const [isNewPatientActive, setIsNewPatientActive] = useState(false);
-
+  const [user, Setuser] = useState(users);
+  const [roles, setRoles] = useState(roleList);
   const [isOpdRecall, setIsOpdRecall] = useState(true);
   const [startDate, setStartDate] = useState(
     moment(new Date()).tz("America/Menominee").format("YYYY-MM-DD")
@@ -59,6 +68,16 @@ const AppCentralisedDataStore = ({ children }) => {
   /////////////////////  ADMIN REPORT ////////////////
   const path = window.location.pathname;
 
+  useEffect(() => {
+    if (token) {
+      dispatch(fetchUsers());
+      dispatch(fetchRoles());
+    }
+  }, [token, dispatch]);
+  useEffect(() => {
+    Setuser(users);
+    setRoles(roleList);
+  }, [users, roleList]);
   return (
     <Context.Provider
       value={{
@@ -104,7 +123,7 @@ const AppCentralisedDataStore = ({ children }) => {
         setGroupByDate,
         groupByClinic,
         setGroupByClinic,
-       
+
         loginEmail,
         setLoginEmail,
         loginPassword,
@@ -113,6 +132,10 @@ const AppCentralisedDataStore = ({ children }) => {
         setIsNewPatientActive,
         isOpdRecall,
         setIsOpdRecall,
+        user,
+        Setuser,
+        roles,
+        setRoles,
       }}
     >
       {children}

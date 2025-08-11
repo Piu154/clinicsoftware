@@ -1,19 +1,31 @@
-import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
-import axiosInstance from '../../helper/axiosInstance/axiosInstance';
+import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import axiosInstance from "../../helper/axiosInstance/axiosInstance";
 
 const initialState = {
   operatories: [],
   isLoadingOperatories: false,
-  statusOperatories: '',
+  statusOperatories: "",
   isErrorOperatories: null,
+  ////////////////////
+  operatoriesClinic: [],
+  isLoadingOperatoriesClinic: false,
+  statusOperatoriesClinic: "",
+  isErrorOperatoriesClinic: null,
+  ////////////////////////
   providers: [],
   isLoadingProvider: false,
-  statusProvider: '',
+  statusProvider: "",
   isErrorProvider: null,
+  ////////////////////
+  providersClinic: [],
+  isLoadingProviderClinic: false,
+  statusProviderClinic: "",
+  isErrorProviderClinic: null,
+  /////////////////////
   appointmentSlots: [],
   isLoading: false,
   isError: null,
-  status: '',
+  status: "",
   operatoriesDefaultTrue: false,
   // operatoriesDefaultFalse: false,
   providersDefaultTrue: false,
@@ -21,7 +33,7 @@ const initialState = {
 };
 
 export const fetchOperatories = createAsyncThunk(
-  'operatories/operatoriesList',
+  "operatories/operatoriesList",
   async (id, { rejectWithValue }) => {
     // console.log('id', id)
     try {
@@ -30,12 +42,26 @@ export const fetchOperatories = createAsyncThunk(
       );
       return data;
     } catch (error) {
-      return rejectWithValue('Data Not Found');
+      return rejectWithValue("Data Not Found");
+    }
+  }
+);
+export const fetchOperatoriesforClinic = createAsyncThunk(
+  "operatoriesClinic/operatoriesListClinic",
+  async (id, { rejectWithValue }) => {
+    // console.log('id', id)
+    try {
+      const { data } = await axiosInstance.get(
+        `api/Appointment/get-operatories?id=${id}`
+      );
+      return data;
+    } catch (error) {
+      return rejectWithValue("Data Not Found");
     }
   }
 );
 export const fetchProviders = createAsyncThunk(
-  'providers/providersList',
+  "providers/providersList",
   async (id, { rejectWithValue }) => {
     // console.log('id', id);
     try {
@@ -44,12 +70,26 @@ export const fetchProviders = createAsyncThunk(
       );
       return data;
     } catch (error) {
-      return rejectWithValue('Data Not Found');
+      return rejectWithValue("Data Not Found");
+    }
+  }
+);
+export const fetchProvidersClinic = createAsyncThunk(
+  "providersClinic/providersListClinic",
+  async (id, { rejectWithValue }) => {
+    // console.log('id', id);
+    try {
+      const { data } = await axiosInstance.get(
+        `api/Appointment/get-providers?id=${id}`
+      );
+      return data;
+    } catch (error) {
+      return rejectWithValue("Data Not Found");
     }
   }
 );
 export const fetchDefaultOperatorTrue = createAsyncThunk(
-  'providers/DefaultOperatorTrue',
+  "providers/DefaultOperatorTrue",
   async (items, { rejectWithValue }) => {
     // console.log("items", items)
     try {
@@ -58,12 +98,12 @@ export const fetchDefaultOperatorTrue = createAsyncThunk(
       );
       return data;
     } catch (error) {
-      return rejectWithValue('Data Not Found');
+      return rejectWithValue("Data Not Found");
     }
   }
 );
 export const fetchDefaultOperatorFalse = createAsyncThunk(
-  'providers/DefaultOperatorFalse',
+  "providers/DefaultOperatorFalse",
   async (items, { rejectWithValue }) => {
     try {
       const { data } = await axiosInstance.post(
@@ -71,13 +111,13 @@ export const fetchDefaultOperatorFalse = createAsyncThunk(
       );
       return data;
     } catch (error) {
-      return rejectWithValue('Data Not Found');
+      return rejectWithValue("Data Not Found");
     }
   }
 );
 
 export const fetchDefaultProviderTrue = createAsyncThunk(
-  'providers/DefaultProviderTrue',
+  "providers/DefaultProviderTrue",
   async (items, { rejectWithValue }) => {
     // console.log("items", items)
     try {
@@ -86,12 +126,12 @@ export const fetchDefaultProviderTrue = createAsyncThunk(
       );
       return data;
     } catch (error) {
-      return rejectWithValue('Data Not Found');
+      return rejectWithValue("Data Not Found");
     }
   }
 );
 export const fetchDefaultProviderFalse = createAsyncThunk(
-  'providers/DefaultProviderFalse',
+  "providers/DefaultProviderFalse",
   async (items, { rejectWithValue }) => {
     try {
       const { data } = await axiosInstance.post(
@@ -99,13 +139,13 @@ export const fetchDefaultProviderFalse = createAsyncThunk(
       );
       return data;
     } catch (error) {
-      return rejectWithValue('Data Not Found');
+      return rejectWithValue("Data Not Found");
     }
   }
 );
 
 const operatoriesSlice = createSlice({
-  name: 'operatoriesList',
+  name: "operatoriesList",
   initialState,
   extraReducers: {
     [fetchOperatories.fulfilled]: (state, { payload }) => {
@@ -115,21 +155,46 @@ const operatoriesSlice = createSlice({
         state.operatories = [];
       }
       state.isLoadingOperatories = false;
-      state.statusOperatories = 'Success';
+      state.statusOperatories = "Success";
       state.isErrorOperatories = null;
     },
     [fetchOperatories.pending]: (state, { payload }) => {
       state.operatories = [];
       state.isLoadingOperatories = true;
-      state.statusOperatories = '';
+      state.statusOperatories = "";
       state.isErrorOperatories = null;
     },
     [fetchOperatories.rejected]: (state, { payload }) => {
       state.operatories = [];
       state.isLoadingOperatories = false;
       state.isErrorOperatories = payload;
-      state.statusOperatories = 'failed';
+      state.statusOperatories = "failed";
     },
+    /////////////////////////////////////
+    [fetchOperatoriesforClinic.fulfilled]: (state, { payload }) => {
+      if (Array.isArray(payload)) {
+        state.operatoriesClinic = payload;
+      } else {
+        state.operatoriesClinic = [];
+      }
+      state.isLoadingOperatoriesClinic = false;
+      state.statusOperatoriesClinic = "Success";
+      state.isErrorOperatoriesClinic = null;
+    },
+    [fetchOperatoriesforClinic.pending]: (state, { payload }) => {
+      state.operatoriesClinic = [];
+      state.isLoadingOperatoriesClinic = true;
+      state.statusOperatoriesClinic = "";
+      state.isErrorOperatoriesClinic = null;
+    },
+    [fetchOperatoriesforClinic.rejected]: (state, { payload }) => {
+      state.operatoriesClinic = [];
+      state.isLoadingOperatoriesClinic = false;
+      state.isErrorOperatoriesClinic = payload;
+      state.statusOperatoriesClinic = "failed";
+    },
+
+    //////////////////////////////////////
     [fetchProviders.fulfilled]: (state, { payload }) => {
       if (payload.isSuccess === false) {
         state.providers = [];
@@ -137,21 +202,46 @@ const operatoriesSlice = createSlice({
         state.providers = payload;
       }
       state.isLoadingProvider = false;
-      state.statusProvider = 'Success';
+      state.statusProvider = "Success";
       state.isErrorProvider = null;
     },
     [fetchProviders.pending]: (state, { payload }) => {
       state.providers = [];
       state.isLoadingProvider = true;
-      state.statusProvider = '';
+      state.statusProvider = "";
       state.isErrorProvider = null;
     },
     [fetchProviders.rejected]: (state, { payload }) => {
       state.providers = [];
       state.isLoadingProvider = false;
       state.isErrorProvider = payload;
-      state.statusProvider = 'failed';
+      state.statusProvider = "failed";
     },
+    ///////////////////////////////////////////
+    [fetchProvidersClinic.fulfilled]: (state, { payload }) => {
+      if (payload.isSuccess === false) {
+        state.providersClinic = [];
+      } else {
+        state.providersClinic = payload;
+      }
+      state.isLoadingProviderClinic = false;
+      state.statusProviderClinic = "Success";
+      state.isErrorProviderClinic = null;
+    },
+    [fetchProvidersClinic.pending]: (state, { payload }) => {
+      state.providersClinic = [];
+      state.isLoadingProviderClinic = true;
+      state.statusProviderClinic = "";
+      state.isErrorProviderClinic = null;
+    },
+    [fetchProvidersClinic.rejected]: (state, { payload }) => {
+      state.providersClinic = [];
+      state.isLoadingProviderClinic = false;
+      state.isErrorProviderClinic = payload;
+      state.statusProviderClinic = "failed";
+    },
+
+    ///////////////////////////////
     // fetchDefaultOperatorTrue
     [fetchDefaultOperatorTrue.fulfilled]: (state, { payload }) => {
       state.operatoriesDefaultTrue = true;

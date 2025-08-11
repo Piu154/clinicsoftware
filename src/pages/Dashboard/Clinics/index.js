@@ -1,7 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchClinicsByOrg } from "../../../redux/clinicsSlice/ClinicsSlice";
-import { fetchOrganization } from "../../../redux/OrganizationSlice/OrganizationSlice";
+import {
+  fetchOrganization,
+  fetchOrganizationClinics,
+} from "../../../redux/OrganizationSlice/OrganizationSlice";
 
 // ag grid
 import "ag-grid-community/styles/ag-grid.css";
@@ -19,7 +22,9 @@ import AddClinics from "./AddClinics";
 import EditClinics from "./EditClinics";
 import {
   fetchOperatories,
+  fetchOperatoriesforClinic,
   fetchProviders,
+  fetchProvidersClinic,
 } from "../../../redux/operatoriesSlice/OperatoriesSlice";
 import Skeleton from "react-loading-skeleton";
 import moment from "moment";
@@ -100,7 +105,7 @@ const Clinics = () => {
   ]);
 
   useEffect(() => {
-    dispatch(fetchOrganization());
+    dispatch(fetchOrganizationClinics());
     updatePageVisibility();
   }, []);
   // console.log("allData",allData);
@@ -129,9 +134,9 @@ const Clinics = () => {
   const handleShow = (params, title) => {
     // console.log("params.data", params);
     if (title === "Operatory") {
-      dispatch(fetchOperatories(params?.data?.id));
+      dispatch(fetchOperatoriesforClinic(params?.data?.id));
     } else {
-      dispatch(fetchProviders(params?.data?.id));
+      dispatch(fetchProvidersClinic(params?.data?.id));
     }
     setShow(true);
     setDataModel({ ...params?.data, title });

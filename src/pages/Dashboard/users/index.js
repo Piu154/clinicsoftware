@@ -30,8 +30,8 @@ const Users = () => {
   const navigation = useNavigate();
   const { users, isLoading } = useSelector((state) => state.usersList);
   const { authData } = useSelector((state) => state.OtpSlices);
-  const { setUserSelected } = useContext(Context);
-
+  const { setUserSelected, user, role } = useContext(Context);
+  // console.log("user", user);
   const [modifyId, setModifyId] = useState(null);
   const [showEdit, setShowEdit] = useState(false);
   const [title, setTitle] = useState("");
@@ -62,14 +62,14 @@ const Users = () => {
   };
 
   useEffect(() => {
-    dispatch(fetchUsers());
-    dispatch(fetchRoles());
+    // dispatch(fetchUsers());
+    // dispatch(fetchRoles());
     updatePageVisibility();
   }, [dispatch, authData]);
 
   // Filter users based on selected status
   useEffect(() => {
-    const filteredUsers = users
+    const filteredUsers = user
       ?.filter((user) => user.active === selectedStatus)
       .map((user) => ({
         ...user,
@@ -79,7 +79,7 @@ const Users = () => {
       }));
 
     setRowData(filteredUsers);
-  }, [users, selectedStatus, pageVisibility]);
+  }, [user, selectedStatus, pageVisibility]);
 
   const AuditTrailView = (params) => {
     setUserSelected(params.data.id);
