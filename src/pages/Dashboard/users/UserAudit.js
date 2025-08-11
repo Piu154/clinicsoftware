@@ -86,16 +86,9 @@ const UserAudit = () => {
     // setRowData(usersAudit?.filter((item) => item.clinicid === value) || []);
     // }
   };
-<<<<<<< HEAD
-  // console.log('selectedClinic', selectedClinic);
-  useEffect(() => {
-    dispatch(fetchUsers());
-  }, []);
-=======
   // useEffect(() => {
   //   dispatch(fetchUsers());
   // }, []);
->>>>>>> 03384151a9c9ac6a58ac6ca4e948de23ffe41e91
   useEffect(() => {
     dispatch(
       fetchUsersAudit({
