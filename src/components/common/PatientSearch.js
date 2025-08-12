@@ -92,7 +92,12 @@ const PatientSearch = () => {
 
   return (
     <div className="d-flex flex-column flex-sm-row align-items-start align-items-sm-center gap-1 gap-sm-2">
-      <Form.Label className="mb-0 mr-1">Search Patient</Form.Label>
+      <Form.Label
+        className="mb-0 mr-1"
+        style={{ fontSize: "10px", width: "68px" }}
+      >
+        Search Patient
+      </Form.Label>
 
       <div style={{ width: "300px" }}>
         <AutoComplete

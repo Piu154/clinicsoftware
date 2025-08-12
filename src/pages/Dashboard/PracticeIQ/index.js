@@ -398,7 +398,7 @@ const DashboardHome = () => {
             className=" pr-5 mr-5 pr-md-4 mb-3 mb-md-0"
             style={{ width: "260px" }}
           >
-            <h3>Practice IQ</h3>
+            <h4>Practice IQ</h4>
           </div>
 
           <div className="border-left pl-md-4 divider welcome-text">

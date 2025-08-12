@@ -13,7 +13,7 @@ export const fetchUsersAudit = createAsyncThunk(
   async (params, { rejectWithValue }) => {
     try {
       const { id, startDate, endDate, inputFields } = params;
-      
+
       let url = `/api/Practice/get-audittrail?userid=${id}&startDate=${startDate}&endDate=${endDate}`;
 
       if (inputFields) {

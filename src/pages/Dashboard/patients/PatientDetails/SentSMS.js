@@ -18,7 +18,7 @@ const SentSMS = ({ state }) => {
   const { patientDetailsList, patientDetailsIsLoading } = useSelector(
     (state) => state.patientDetailsList
   );
-  console.log("patientDetailsList", patientDetailsList);
+  // console.log("patientDetailsList", patientDetailsList);
   useEffect(() => {
     dispatch(fetchPatientDetails({ id: state, clinicId: inputFields }));
   }, [state, inputFields, dispatch]);

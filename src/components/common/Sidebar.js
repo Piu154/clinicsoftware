@@ -400,13 +400,7 @@ const Sidebar = ({ toggle, setToggle }) => {
           role: true,
           disable: false,
         },
-        {
-          display: "Goal-Settings",
-          link: "Goal-Settings",
-          targe: "_self",
-          role: true,
-          disable: false,
-        },
+
         {
           display: "availability",
           icon: <MdEventAvailable />,
@@ -477,8 +471,6 @@ const Sidebar = ({ toggle, setToggle }) => {
       ],
     },
   ];
-
-
 
   const reportsDropDown = [
     {
@@ -887,6 +879,13 @@ const Sidebar = ({ toggle, setToggle }) => {
       icon: <RiListSettingsLine />,
       items: [
         {
+          display: "Goal-Settings",
+          link: "Goal-Settings",
+          targe: "_self",
+          role: true,
+          disable: false,
+        },
+        {
           display: "Provider-Hours",
           link: "Provider-Hours",
 
@@ -998,40 +997,44 @@ const Sidebar = ({ toggle, setToggle }) => {
             ) : (
               <>
                 {/* 1. Scheduler */}
-                {navItems?.filter(item => item.display === "scheduler").map((item, index) => (
-                  <Link
-                    to={item.path}
-                    key={index}
-                    target={item.targe}
-                    className={`${item.role === true ? "showTabs" : "d-none"}`}
-                  >
-                    <div
-                      onClick={() => {
-                        if (isMobile) {
-                          setToggle(!toggle); // In mobile, toggle open/close
-                        } else {
-                          setToggle(false); // In desktop, just close
-                        }
-                        setDropdown({
-                          ...showDropdown,
-                          active: false,
-                          show: false,
-                        });
-                      }}
-                      className={`sidebar_menu_item d-flex pb-3 align-items-center mb-6 ${
-                        activeIndex === index ? "active" : ""
+                {navItems
+                  ?.filter((item) => item.display === "scheduler")
+                  .map((item, index) => (
+                    <Link
+                      to={item.path}
+                      key={index}
+                      target={item.targe}
+                      className={`${
+                        item.role === true ? "showTabs" : "d-none"
                       }`}
-                      style={{marginBottom:'7px'}}
                     >
-                      <div className="menu_item_icon text-secondary">
-                        {item.icon}
+                      <div
+                        onClick={() => {
+                          if (isMobile) {
+                            setToggle(!toggle); // In mobile, toggle open/close
+                          } else {
+                            setToggle(false); // In desktop, just close
+                          }
+                          setDropdown({
+                            ...showDropdown,
+                            active: false,
+                            show: false,
+                          });
+                        }}
+                        className={`sidebar_menu_item d-flex pb-3 align-items-center mb-6 ${
+                          activeIndex === index ? "active" : ""
+                        }`}
+                        style={{ marginBottom: "7px" }}
+                      >
+                        <div className="menu_item_icon text-secondary">
+                          {item.icon}
+                        </div>
+                        <div className="sidebar_menu_item_text ml-2">
+                          {item.display}
+                        </div>
                       </div>
-                      <div className="sidebar_menu_item_text ml-2">
-                        {item.display}
-                      </div>
-                    </div>
-                  </Link>
-                ))}
+                    </Link>
+                  ))}
 
                 {/* 2. PracticeIQ Dropdown */}
                 {practiceIQDropDown?.map((item, index) => (
@@ -1160,39 +1163,43 @@ const Sidebar = ({ toggle, setToggle }) => {
                 ))}
 
                 {/* 3. Appointments */}
-                {navItems?.filter(item => item.display === "appointments").map((item, index) => (
-                  <Link
-                    to={item.path}
-                    key={index}
-                    target={item.targe}
-                    className={`${item.role === true ? "showTabs" : "d-none"}`}
-                  >
-                    <div
-                      onClick={() => {
-                        if (isMobile) {
-                          setToggle(!toggle); // In mobile, toggle open/close
-                        } else {
-                          setToggle(false); // In desktop, just close
-                        }
-                        setDropdown({
-                          ...showDropdown,
-                          active: false,
-                          show: false,
-                        });
-                      }}
-                      className={`sidebar_menu_item d-flex pb-3 align-items-center ${
-                        activeIndex === index ? "active" : ""
+                {navItems
+                  ?.filter((item) => item.display === "appointments")
+                  .map((item, index) => (
+                    <Link
+                      to={item.path}
+                      key={index}
+                      target={item.targe}
+                      className={`${
+                        item.role === true ? "showTabs" : "d-none"
                       }`}
                     >
-                      <div className="menu_item_icon text-secondary">
-                        {item.icon}
+                      <div
+                        onClick={() => {
+                          if (isMobile) {
+                            setToggle(!toggle); // In mobile, toggle open/close
+                          } else {
+                            setToggle(false); // In desktop, just close
+                          }
+                          setDropdown({
+                            ...showDropdown,
+                            active: false,
+                            show: false,
+                          });
+                        }}
+                        className={`sidebar_menu_item d-flex pb-3 align-items-center ${
+                          activeIndex === index ? "active" : ""
+                        }`}
+                      >
+                        <div className="menu_item_icon text-secondary">
+                          {item.icon}
+                        </div>
+                        <div className="sidebar_menu_item_text ml-2">
+                          {item.display}
+                        </div>
                       </div>
-                      <div className="sidebar_menu_item_text ml-2">
-                        {item.display}
-                      </div>
-                    </div>
-                  </Link>
-                ))}
+                    </Link>
+                  ))}
 
                 {/* 4. Reports Dropdown */}
                 {reportMenu &&
@@ -1205,14 +1212,14 @@ const Sidebar = ({ toggle, setToggle }) => {
                         className={`sidebar_menu_item w-100 ${
                           parentIsActive ? "active" : ""
                         }`}
-                        style={{marginTop:'6px',marginBottom:'17px'}}
+                        style={{ marginTop: "6px", marginBottom: "17px" }}
                       >
                         <div
                           onClick={() => {
                             toggleDropdown(item.display);
                           }}
                           className="d-flex w-100 align-items-center "
-                          style={{marginBottom:"6px !important"}}
+                          style={{ marginBottom: "6px !important" }}
                         >
                           <div className="menu_item_icon text-secondary">
                             {item.icon || null}
@@ -1352,8 +1359,8 @@ const Sidebar = ({ toggle, setToggle }) => {
                       activeEnterPriseBar &&
                       showEnterPriseDropDown.active &&
                       "active"
-                    }` }
-                    style={{marginTop:'8px'}}
+                    }`}
+                    style={{ marginTop: "8px" }}
                   >
                     <div
                       onClick={() => {
@@ -1411,7 +1418,7 @@ const Sidebar = ({ toggle, setToggle }) => {
                             >
                               <div
                                 className="w-100 d-flex justify-content-between align-items-center"
-                                style={{ fontSize: "15px" }}
+                                style={{ fontSize: "14px" }}
                               >
                                 {dItems.display.replace("-", " ")}
                                 {dItems.icon}
@@ -1551,41 +1558,45 @@ const Sidebar = ({ toggle, setToggle }) => {
                     </div>
                   ))}
                 {/* 6. Patients */}
-                {navItems?.filter(item => item.display === "patients").map((item, index) => (
-                  <Link
-                    to={item.path}
-                    key={index}
-                    target={item.targe}
-                    className={`${item.role === true ? "showTabs" : "d-none"}`}
-                    style={{marginBottom:'6px'}}
-                  >
-                    <div
-                      onClick={() => {
-                        if (isMobile) {
-                          setToggle(!toggle); // In mobile, toggle open/close
-                        } else {
-                          setToggle(false); // In desktop, just close
-                        }
-                        setDropdown({
-                          ...showDropdown,
-                          active: false,
-                          show: false,
-                        });
-                      }}
-                      className={`sidebar_menu_item d-flex pb-3 align-items-center ${
-                        activeIndex === index ? "active" : ""
+                {navItems
+                  ?.filter((item) => item.display === "patients")
+                  .map((item, index) => (
+                    <Link
+                      to={item.path}
+                      key={index}
+                      target={item.targe}
+                      className={`${
+                        item.role === true ? "showTabs" : "d-none"
                       }`}
+                      style={{ marginBottom: "6px" }}
                     >
-                      <div className="menu_item_icon text-secondary">
-                        {item.icon}
+                      <div
+                        onClick={() => {
+                          if (isMobile) {
+                            setToggle(!toggle); // In mobile, toggle open/close
+                          } else {
+                            setToggle(false); // In desktop, just close
+                          }
+                          setDropdown({
+                            ...showDropdown,
+                            active: false,
+                            show: false,
+                          });
+                        }}
+                        className={`sidebar_menu_item d-flex pb-3 align-items-center ${
+                          activeIndex === index ? "active" : ""
+                        }`}
+                      >
+                        <div className="menu_item_icon text-secondary">
+                          {item.icon}
+                        </div>
+                        <div className="sidebar_menu_item_text ml-2">
+                          {item.display}
+                        </div>
                       </div>
-                      <div className="sidebar_menu_item_text ml-2">
-                        {item.display}
-                      </div>
-                    </div>
-                  </Link>
-                ))}
-                    {/* 9. Masters Dropdown */}
+                    </Link>
+                  ))}
+                {/* 9. Masters Dropdown */}
                 {mastersMenu &&
                   mastersDropDown?.map((item, index) => (
                     <div
@@ -1656,116 +1667,125 @@ const Sidebar = ({ toggle, setToggle }) => {
                       </div>
                     </div>
                   ))}
-{/* 12. Website */}
-{navItems?.filter(item => item.display === "website").map((item, index) => (
-                  <Link
-                    to={item.path}
-                    key={index}
-                    target={item.targe}
-                    className={`${item.role === true ? "showTabs" : "d-none"}`}
-                    style={{marginBottom:'7px'}}
-                  >
-                    <div
-                      onClick={() => {
-                        if (isMobile) {
-                          setToggle(!toggle); // In mobile, toggle open/close
-                        } else {
-                          setToggle(false); // In desktop, just close
-                        }
-                        setDropdown({
-                          ...showDropdown,
-                          active: false,
-                          show: false,
-                        });
-                      }}
-                      className={`sidebar_menu_item d-flex pb-3 align-items-center ${
-                        activeIndex === index ? "active" : ""
+                {/* 12. Website */}
+                {navItems
+                  ?.filter((item) => item.display === "website")
+                  .map((item, index) => (
+                    <Link
+                      to={item.path}
+                      key={index}
+                      target={item.targe}
+                      className={`${
+                        item.role === true ? "showTabs" : "d-none"
                       }`}
+                      style={{ marginBottom: "7px" }}
                     >
-                      <div className="menu_item_icon text-secondary">
-                        {item.icon}
+                      <div
+                        onClick={() => {
+                          if (isMobile) {
+                            setToggle(!toggle); // In mobile, toggle open/close
+                          } else {
+                            setToggle(false); // In desktop, just close
+                          }
+                          setDropdown({
+                            ...showDropdown,
+                            active: false,
+                            show: false,
+                          });
+                        }}
+                        className={`sidebar_menu_item d-flex pb-3 align-items-center ${
+                          activeIndex === index ? "active" : ""
+                        }`}
+                      >
+                        <div className="menu_item_icon text-secondary">
+                          {item.icon}
+                        </div>
+                        <div className="sidebar_menu_item_text ml-2">
+                          {item.display}
+                        </div>
                       </div>
-                      <div className="sidebar_menu_item_text ml-2">
-                        {item.display}
-                      </div>
-                    </div>
-                  </Link>
-                ))}
+                    </Link>
+                  ))}
 
                 {/* 7. Reputation */}
-                {navItems?.filter(item => item.display === "reputation").map((item, index) => (
-                  <Link
-                    to={item.path}
-                    key={index}
-                    target={item.targe}
-                    className={`${item.role === true ? "showTabs" : "d-none"}`}
-                  >
-                    <div
-                      onClick={() => {
-                        if (isMobile) {
-                          setToggle(!toggle); // In mobile, toggle open/close
-                        } else {
-                          setToggle(false); // In desktop, just close
-                        }
-                        setDropdown({
-                          ...showDropdown,
-                          active: false,
-                          show: false,
-                        });
-                      }}
-                      className={`sidebar_menu_item d-flex pb-3 align-items-center ${
-                        activeIndex === index ? "active" : ""
+                {navItems
+                  ?.filter((item) => item.display === "reputation")
+                  .map((item, index) => (
+                    <Link
+                      to={item.path}
+                      key={index}
+                      target={item.targe}
+                      className={`${
+                        item.role === true ? "showTabs" : "d-none"
                       }`}
-                      style={{marginBottom:'4px'}}
                     >
-                      <div className="menu_item_icon text-secondary">
-                        {item.icon}
+                      <div
+                        onClick={() => {
+                          if (isMobile) {
+                            setToggle(!toggle); // In mobile, toggle open/close
+                          } else {
+                            setToggle(false); // In desktop, just close
+                          }
+                          setDropdown({
+                            ...showDropdown,
+                            active: false,
+                            show: false,
+                          });
+                        }}
+                        className={`sidebar_menu_item d-flex pb-3 align-items-center ${
+                          activeIndex === index ? "active" : ""
+                        }`}
+                        style={{ marginBottom: "4px" }}
+                      >
+                        <div className="menu_item_icon text-secondary">
+                          {item.icon}
+                        </div>
+                        <div className="sidebar_menu_item_text ml-2">
+                          {item.display}
+                        </div>
                       </div>
-                      <div className="sidebar_menu_item_text ml-2">
-                        {item.display}
-                      </div>
-                    </div>
-                  </Link>
-                ))}
+                    </Link>
+                  ))}
 
                 {/* 8. Insurance */}
-                {navItems?.filter(item => item.display === "insurance").map((item, index) => (
-                  <Link
-                    to={item.path}
-                    key={index}
-                    target={item.targe}
-                    className={`${item.role === true ? "showTabs" : "d-none"}`}
-                  >
-                    <div
-                      onClick={() => {
-                        if (isMobile) {
-                          setToggle(!toggle); // In mobile, toggle open/close
-                        } else {
-                          setToggle(false); // In desktop, just close
-                        }
-                        setDropdown({
-                          ...showDropdown,
-                          active: false,
-                          show: false,
-                        });
-                      }}
-                      className={`sidebar_menu_item d-flex pb-3 align-items-center ${
-                        activeIndex === index ? "active" : ""
+                {navItems
+                  ?.filter((item) => item.display === "insurance")
+                  .map((item, index) => (
+                    <Link
+                      to={item.path}
+                      key={index}
+                      target={item.targe}
+                      className={`${
+                        item.role === true ? "showTabs" : "d-none"
                       }`}
-                      style={{marginBottom:'4px'}}
                     >
-                      <div className="menu_item_icon text-secondary">
-                        {item.icon}
+                      <div
+                        onClick={() => {
+                          if (isMobile) {
+                            setToggle(!toggle); // In mobile, toggle open/close
+                          } else {
+                            setToggle(false); // In desktop, just close
+                          }
+                          setDropdown({
+                            ...showDropdown,
+                            active: false,
+                            show: false,
+                          });
+                        }}
+                        className={`sidebar_menu_item d-flex pb-3 align-items-center ${
+                          activeIndex === index ? "active" : ""
+                        }`}
+                        style={{ marginBottom: "4px" }}
+                      >
+                        <div className="menu_item_icon text-secondary">
+                          {item.icon}
+                        </div>
+                        <div className="sidebar_menu_item_text ml-2">
+                          {item.display}
+                        </div>
                       </div>
-                      <div className="sidebar_menu_item_text ml-2">
-                        {item.display}
-                      </div>
-                    </div>
-                  </Link>
-                ))}
-
-              
-               
+                    </Link>
+                  ))}
 
                 {/* 11. Others Dropdown */}
                 {dropDown?.map((item, index) => (
@@ -1836,7 +1856,6 @@ const Sidebar = ({ toggle, setToggle }) => {
                   </div>
                 ))}
 
-                
                 {/* 13. Settings Dropdown */}
                 {settingsMenu &&
                   settingsDropDown?.map((item, index) => (
@@ -1913,7 +1932,7 @@ const Sidebar = ({ toggle, setToggle }) => {
               </>
             )}
           </div>
-         </div>
+        </div>
       </div>
       <DashboardModal
         newDashboardModal={newDashboardModal}

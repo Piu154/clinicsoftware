@@ -113,7 +113,7 @@ const Payments = () => {
       filter: false,
       cellRenderer: function (params) {
         return (
-          <div className="d-flex justify-content-end mt-2 actions_ag_grid">
+          <div className="d-flex  mt-2 actions_ag_grid">
             {params.data.accessPaymentsDetails && (
               <Tooltip placement="right" title="Payment Details">
                 <BsCashCoin
@@ -159,7 +159,7 @@ const Payments = () => {
 
   return (
     <>
-      <div className="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-2 w-100 narrow-rangepicker">
+      <div className="mt-3">
         <FilterDashboard />
         {rowData && rowData.length > 0 && (
           <div className="mt-2 mt-md-0 w-100 d-flex justify-content-md-end justify-content-end">

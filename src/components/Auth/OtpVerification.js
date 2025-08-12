@@ -151,10 +151,6 @@ const OtpVerification = () => {
               position: "top-right",
             }
           );
-        } else {
-          toast.error("Invalid username or password.", {
-            position: "top-right",
-          });
         }
       })
       .catch(() => {

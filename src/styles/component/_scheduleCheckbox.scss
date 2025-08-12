@@ -85,6 +85,19 @@ margin-top: -8px;
   font-size: 14px;
   z-index: 1000;
 }
+.sch_checkbox_containerr {
+  position: absolute;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  background-color: #fff;
+  width: 230px;
+  max-height: 260px;
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+  z-index: 1000;
+}
 .time_input_container {
   display: flex;
   justify-content: space-between;
@@ -120,6 +133,9 @@ margin-top: -8px;
   }
 }
 .time_check .sch_checkbox_container {
+  width: 100px;
+}
+.time_check .sch_checkbox_containerr {
   width: 100px;
 }
 .rbc-time-view-resources .rbc-day-slot {

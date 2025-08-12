@@ -173,9 +173,15 @@ const UserAudit = () => {
       enableCellTextSelection: true,
     },
   };
-
+  // console.log("usersAudit", usersAudit);
   useEffect(() => {
-    setRowData(usersAudit);
+    if (Array.isArray(usersAudit)) {
+      setRowData(usersAudit);
+    } else if (Array.isArray(usersAudit?.data)) {
+      setRowData(usersAudit.data);
+    } else {
+      setRowData([]); // fallback to empty array so grid won't break
+    }
   }, [usersAudit]);
 
   const onBtnExport = useCallback(() => {
@@ -220,6 +226,7 @@ const UserAudit = () => {
       label: el?.clinicName,
     })) || []),
   ];
+
   return (
     <>
       <div className="d-flex justify-content-end">
@@ -230,41 +237,54 @@ const UserAudit = () => {
       </h3>
       <div className="m-2 d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-2">
         <FilterDashboard selectedClinic={selectedClinic} />
-        <div className="d-flex flex-column flex-md-row align-items-start align-items-md-center gap-2">
+
+        {/* Select Clinic */}
+        <div className="d-flex flex-md-row align-items-center gap-2">
           <Form.Group className="d-flex align-items-center filter-item">
             <Form.Label
-              style={{ marginRight: "5px", marginBottom: "2px" }}
-              className="form_select"
+              style={{
+                marginRight: "5px",
+                marginBottom: "2px",
+                fontSize: "12px",
+              }}
             >
               Select Clinic
             </Form.Label>
             <Select
               value={selectedClinic}
-              style={{ width: "310px" }}
+              style={{ width: rowData?.length > 0 ? 273 : 310 }}
               onChange={handleChangee}
               options={optionss}
               dropdownClassName="custom-dropdown"
-              dropdownStyle={{ width: "210px" }}
+              // dropdownStyle={{ width: "210px" }}
               popupMatchSelectWidth={false}
             />
           </Form.Group>
         </div>
-        <div className="d-flex flex-column flex-md-row align-items-start align-items-md-center gap-2">
-          <Form.Group className="mx-md-3">
-            <Form.Label className="mx-2">Select User</Form.Label>
+
+        {/* Select User + Export in same row */}
+        <div className="d-flex flex-md-row align-items-center gap-2">
+          <Form.Group className="d-flex align-items-center">
+            <Form.Label
+              style={{
+                marginRight: "5px",
+                marginBottom: "2px",
+                fontSize: rowData?.length > 0 ? "12px" : "inherit",
+              }}
+            >
+              Select User
+            </Form.Label>
             <Select
               defaultValue={userSelected}
               style={{
-                width: 155,
+                width: rowData?.length > 0 ? 126 : 155,
               }}
               onChange={handleChange}
               options={options}
             />
           </Form.Group>
-        </div>
 
-        <div className="mt-2 mt-md-0">
-          {rowData && rowData.length > 0 && (
+          {Array.isArray(rowData) && rowData.length > 0 && (
             <Button
               onClick={onBtnExport}
               className="d-flex exportBtn align-items-center"

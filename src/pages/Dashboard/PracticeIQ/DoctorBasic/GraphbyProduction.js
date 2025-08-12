@@ -1,12 +1,12 @@
-import React, { useState } from 'react';
-import { useSelector } from 'react-redux';
-import { LoadingOutlined } from '@ant-design/icons';
-import { FaChartBar, FaChartLine, FaChartPie } from 'react-icons/fa';
-import { Dropdown, DropdownButton } from 'react-bootstrap';
-import { Spin } from 'antd';
-import Highcharts from 'highcharts';
-import HighchartsReact from 'highcharts-react-official';
-import { Button } from 'react-bootstrap';
+import React, { useState } from "react";
+import { useSelector } from "react-redux";
+import { LoadingOutlined } from "@ant-design/icons";
+import { FaChartBar, FaChartLine, FaChartPie } from "react-icons/fa";
+import { Dropdown, DropdownButton } from "react-bootstrap";
+import { Spin } from "antd";
+import Highcharts from "highcharts";
+import HighchartsReact from "highcharts-react-official";
+import { Button } from "react-bootstrap";
 
 const GraphbyProduction = ({ isMultiGraph, providerNames, isSameDate }) => {
   const { doctorDashBoard, isLoadingdoctorDashBoard } = useSelector(
@@ -27,7 +27,7 @@ const GraphbyProduction = ({ isMultiGraph, providerNames, isSameDate }) => {
       total: item.total,
     }))
   );
-  console.log('doctorDashBoard', doctorDashBoard);
+  // console.log('doctorDashBoard', doctorDashBoard);
   const getDeviationLine = (trendline) => {
     return trendline?.map(([x, y]) => [x, y - averageValue]);
   };
@@ -86,41 +86,41 @@ const GraphbyProduction = ({ isMultiGraph, providerNames, isSameDate }) => {
 
   const chartOptions = {
     chart: {
-      type: isPieChart ? 'pie' : 'column',
+      type: isPieChart ? "pie" : "column",
       height: isPieChart ? (isMultiGraph ? 280 : 360) : 400,
     },
     title: {
       text: isPieChart
-        ? 'Collection Data Overview (Pie)'
-        : 'Collection Data Overview (Column)',
+        ? "Collection Data Overview (Pie)"
+        : "Collection Data Overview (Column)",
     },
     xAxis: {
       categories: providerNames,
       title: {
-        text: '',
+        text: "",
       },
-      lineColor: '#000000',
+      lineColor: "#000000",
       lineWidth: isPieChart ? 0 : 1,
       tickWidth: isPieChart ? 0 : 1,
-      tickColor: '#000000',
+      tickColor: "#000000",
       labels: {
         style: {
-          fontSize: isMultiGraph ? '7px' : '12px', // Smaller font size for multi graph
+          fontSize: isMultiGraph ? "7px" : "12px", // Smaller font size for multi graph
         },
       },
       min: 0,
     },
     yAxis: {
       title: {
-        text: isSameDate ? '' : 'Total',
+        text: isSameDate ? "" : "Total",
         style: {
-          fontWeight: 'bold',
+          fontWeight: "bold",
         },
       },
-      lineColor: '#000000',
+      lineColor: "#000000",
       lineWidth: isPieChart ? 0 : 1,
       tickWidth: isPieChart ? 0 : 1,
-      tickColor: '#000000',
+      tickColor: "#000000",
       gridLineWidth: 0,
       labels: {
         formatter: function () {
@@ -132,19 +132,19 @@ const GraphbyProduction = ({ isMultiGraph, providerNames, isSameDate }) => {
     series: isPieChart
       ? [
           {
-            name: 'Provider',
+            name: "Provider",
             data:
               doctorDashBoard && doctorDashBoard.length > 0
                 ? doctorDashBoard?.map((item) => ({
                     name: item.providerName,
                     y: item.total,
                   }))
-                : [{ name: 'No Data', y: 0 }],
+                : [{ name: "No Data", y: 0 }],
             dataLabels: {
               enabled: true,
-              format: '{point.name}',
+              format: "{point.name}",
               style: {
-                fontSize: isMultiGraph ? '7px' : '12px', // Smaller font size for labels in multi graph
+                fontSize: isMultiGraph ? "7px" : "12px", // Smaller font size for labels in multi graph
               },
               distance: 10, // Reduce the distance of the label from the slice
               connectorPadding: 5, // Shorten the connector line
@@ -154,7 +154,7 @@ const GraphbyProduction = ({ isMultiGraph, providerNames, isSameDate }) => {
         ]
       : [
           {
-            name: 'Provider',
+            name: "Provider",
             data:
               doctorDashBoard && doctorDashBoard.length > 0
                 ? doctorDashBoard?.map((item) =>
@@ -165,13 +165,13 @@ const GraphbyProduction = ({ isMultiGraph, providerNames, isSameDate }) => {
           ...(showTrendLine
             ? [
                 {
-                  name: 'Trend Line',
-                  type: 'line',
+                  name: "Trend Line",
+                  type: "line",
                   data: getTrendLine(
                     doctorDashBoard?.map((item, index) => [index, item.total])
                   ),
-                  dashStyle: 'shortdash',
-                  color: '#0B5ED7',
+                  dashStyle: "shortdash",
+                  color: "#0B5ED7",
                   marker: { enabled: false },
                   enableMouseTracking: false,
                 },
@@ -180,14 +180,14 @@ const GraphbyProduction = ({ isMultiGraph, providerNames, isSameDate }) => {
           ...(showAverageLine
             ? [
                 {
-                  name: 'Average Line',
-                  type: 'line',
+                  name: "Average Line",
+                  type: "line",
                   data: [
                     [0, averageValue],
                     [doctorDashBoard.length - 1, averageValue],
                   ],
-                  color: '#0B5ED7',
-                  dashStyle: 'shortdash',
+                  color: "#0B5ED7",
+                  dashStyle: "shortdash",
                   marker: { enabled: false },
                   enableMouseTracking: false,
                 },
@@ -196,15 +196,15 @@ const GraphbyProduction = ({ isMultiGraph, providerNames, isSameDate }) => {
           ...(showDeviationLine
             ? [
                 {
-                  name: 'Overlay',
-                  type: 'line',
+                  name: "Overlay",
+                  type: "line",
                   data: getDeviationLine(
                     getTrendLine(
                       doctorDashBoard?.map((item, index) => [index, item.total])
                     )
                   ),
-                  color: '#0B5ED7',
-                  dashStyle: 'shortdash',
+                  color: "#0B5ED7",
+                  dashStyle: "shortdash",
                   marker: { enabled: false },
                   enableMouseTracking: false,
                 },
@@ -237,12 +237,12 @@ const GraphbyProduction = ({ isMultiGraph, providerNames, isSameDate }) => {
     },
     plotOptions: {
       pie: {
-        size: isMultiGraph ? '88%' : '85%', // Adjust this value to make the radius smaller
+        size: isMultiGraph ? "88%" : "85%", // Adjust this value to make the radius smaller
         dataLabels: {
           enabled: true,
-          format: '{point.name}',
+          format: "{point.name}",
           style: {
-            fontSize: isMultiGraph ? '8px' : '12px', // Smaller font size for labels in multi graph
+            fontSize: isMultiGraph ? "8px" : "12px", // Smaller font size for labels in multi graph
           },
           distance: 1, // Reduce the distance of the label from the slice
           connectorPadding: 20, // Shorten the connector line
@@ -250,14 +250,14 @@ const GraphbyProduction = ({ isMultiGraph, providerNames, isSameDate }) => {
         },
       },
       column: {
-        color: '#2788D4',
+        color: "#2788D4",
         dataLabels: {
           enabled: true,
           formatter: function () {
             return `$${this.y.toFixed()}`;
           },
           style: {
-            fontSize: isMultiGraph ? '8px' : '12px', // Smaller font size for data labels in multi graph
+            fontSize: isMultiGraph ? "8px" : "12px", // Smaller font size for data labels in multi graph
           },
         },
       },
@@ -267,39 +267,39 @@ const GraphbyProduction = ({ isMultiGraph, providerNames, isSameDate }) => {
   return (
     <>
       <div>
-        <div style={{ textAlign: 'center' }}>
-          <h4 style={{ fontSize: isMultiGraph ? '16px' : '24px' }}>
+        <div style={{ textAlign: "center" }}>
+          <h4 style={{ fontSize: isMultiGraph ? "16px" : "24px" }}>
             Production by Provider
           </h4>
         </div>
       </div>
       <div
         style={{
-          display: 'flex',
-          justifyContent: 'end',
-          marginBottom: '10px',
-          marginRight: '15px',
+          display: "flex",
+          justifyContent: "end",
+          marginBottom: "10px",
+          marginRight: "15px",
         }}
       >
         <DropdownButton
-          id='dropdown-basic-button'
+          id="dropdown-basic-button"
           title={<FaChartLine />}
           disabled={isPieChart}
-          style={{ backgroundColor: isPieChart ? '#ffffff' : '#0B5ED7' }}
+          style={{ backgroundColor: isPieChart ? "#ffffff" : "#0B5ED7" }}
         >
           <Dropdown.Item onClick={handleAverageToggle}>
-            {showAverageLine ? ' Average Line' : ' Average Line'}
+            {showAverageLine ? " Average Line" : " Average Line"}
           </Dropdown.Item>
           <Dropdown.Item onClick={handleTrendToggle}>
-            {showTrendLine ? 'Trend Line' : ' Trend Line'}
+            {showTrendLine ? "Trend Line" : " Trend Line"}
           </Dropdown.Item>
           <Dropdown.Item onClick={handleDeviationToggle}>
-            {showDeviationLine ? 'Overlay' : 'Overlay'}
+            {showDeviationLine ? "Overlay" : "Overlay"}
           </Dropdown.Item>
           <Dropdown.Item onClick={handleNoneToggle}>
             {!showAverageLine && !showTrendLine && !showDeviationLine
-              ? 'None'
-              : 'None'}
+              ? "None"
+              : "None"}
           </Dropdown.Item>
         </DropdownButton>
         <Button onClick={() => setIsPieChart(!isPieChart)}>
@@ -308,21 +308,21 @@ const GraphbyProduction = ({ isMultiGraph, providerNames, isSameDate }) => {
       </div>
       <div
         style={{
-          width: '100%',
-          height: '400px',
+          width: "100%",
+          height: "400px",
         }}
       >
         {isLoadingdoctorDashBoard ? (
           <div
-            className='mt-0'
+            className="mt-0"
             style={{
-              height: '100%',
-              width: '100%',
-              margin: 'auto',
-              alignItems: 'center',
-              display: 'flex',
-              justifyContent: 'center',
-              color: 'red',
+              height: "100%",
+              width: "100%",
+              margin: "auto",
+              alignItems: "center",
+              display: "flex",
+              justifyContent: "center",
+              color: "red",
             }}
           >
             <Spin

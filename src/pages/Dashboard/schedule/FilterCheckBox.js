@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Checkbox, Input } from 'antd';
+import React, { useState, useEffect } from "react";
+import { Checkbox, Input } from "antd";
 
 const FilterCheckBox = ({
   options,
@@ -13,24 +13,22 @@ const FilterCheckBox = ({
   currentDate,
   onDateChange,
   view,
-  open
+  open,
 }) => {
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
     if (selectAll) {
       const allIds = options?.map((item) => item.id);
       setSelectedItems(allIds);
-     setSelectAll(true);
+      setSelectAll(true);
     }
   }, [selectAll]);
 
-  
-
   const filteredOptions = options.filter((option) => {
     const searchQueryLower = searchQuery.toLowerCase();
-    const optionName = option.name ? option.name.toLowerCase() : '';
-    const codesString = option.codes ? option.codes.toLowerCase() : '';
+    const optionName = option.name ? option.name.toLowerCase() : "";
+    const codesString = option.codes ? option.codes.toLowerCase() : "";
 
     return (
       optionName.includes(searchQueryLower) ||
@@ -52,7 +50,6 @@ const FilterCheckBox = ({
   };
 
   const handleSelectAll = (e) => {
-    
     const isChecked = e.target.checked;
     if (isChecked) {
       const allIds = options.map((item) => item.id);
@@ -76,21 +73,21 @@ const FilterCheckBox = ({
 
   return (
     <div
-      className='sch_checkbox_container'
+      className="sch_checkbox_containerr"
       onClick={(e) => e.stopPropagation()}
       style={{
-        overflowY: 'auto',
+        overflowY: "auto",
       }}
     >
       <Input
-        placeholder='Search...'
+        placeholder="Search..."
         value={searchQuery}
         onChange={handleSearchChange}
-        style={{ borderRadius: '10px' }}
+        style={{ borderRadius: "10px" }}
       ></Input>
-      <div style={{ marginLeft: '9px' }}>
+      <div style={{ marginLeft: "9px" }}>
         <Checkbox
-          style={{ fontWeight: 'bold' }}
+          style={{ fontWeight: "bold" }}
           checked={selectAll}
           onChange={handleSelectAll}
         >
@@ -100,7 +97,7 @@ const FilterCheckBox = ({
       <Checkbox.Group
         value={selectedItems}
         onChange={handleCheckboxChange}
-        style={{ padding: '0 0 0 10px' }}
+        style={{ padding: "0 0 0 10px" }}
       >
         {filteredOptions?.length > 0
           ? filteredOptions?.map((item) => (
@@ -118,4 +115,4 @@ const FilterCheckBox = ({
   );
 };
 
-export default FilterCheckBox
+export default FilterCheckBox;
