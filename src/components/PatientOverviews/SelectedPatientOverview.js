@@ -272,6 +272,7 @@ const SelectedPatientOverview = ({
                       patientTreatmentCoordinators={
                         patientTreatmentCoordinators
                       }
+                      isopd={isOpd || false}
                     />
                   </Suspense>
                 </Tabs.TabPane>

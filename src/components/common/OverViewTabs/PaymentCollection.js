@@ -18,6 +18,7 @@ import { fetchPracticePatientOverviewCollection } from "../../../redux/PracticeI
 const PaymentCollection = ({
   patientOverViewData,
   patientTreatmentCoordinators,
+  isopd,
 }) => {
   const gridRef = useRef();
   const [rowData, setRowData] = useState([]);
@@ -28,7 +29,7 @@ const PaymentCollection = ({
     practiceIQTxPatientOverviewCollection,
     isLoadingPatientOverviewCollection,
   } = useSelector((state) => state.practiceIQList);
-  // console.log("patientTreatmentCoordinators", patientTreatmentCoordinators);
+  // console.log("isopd", isopd);
   // console.log(
   //   "practiceIQTxPatientOverviewCollection",
   //   practiceIQTxPatientOverviewCollection
@@ -38,6 +39,17 @@ const PaymentCollection = ({
   const { inputFields, startDate, endDate, patientInputFields } =
     useContext(Context);
   const dispatch = useDispatch();
+  useEffect(() => {
+    dispatch(
+      fetchPracticePatientOverviewCollection({
+        patientOverViewData: patientInputFields,
+        isopd: false,
+        clinicid: inputFields,
+        startDate,
+        endDate,
+      })
+    );
+  }, []);
   const handleTccChange = (newval, patientData) => {
     // console.log('patientData', patientData);
     // console.log('newval', newval);
@@ -57,7 +69,7 @@ const PaymentCollection = ({
           fetchPracticePatientOverviewCollection({
             patientOverViewData: patientInputFields,
             startDate: startDate,
-
+            isopd: false,
             endDate: endDate,
           })
         );

@@ -258,6 +258,7 @@ const SearchPatientOverview = ({
                   <Suspense fallback={<Loader />}>
                     <PaymentCollection
                       patientOverViewData={patientInputFields}
+                      isopd={isOpd || false}
                     />
                   </Suspense>
                 </Tabs.TabPane>
@@ -266,7 +267,7 @@ const SearchPatientOverview = ({
                     <Communications
                       patientOverViewData={patientInputFields}
                       clinicId={inputFields}
-                      isopd={false}
+                      isOpd={isOpd || false}
                     />
                   </Suspense>
                 </Tabs.TabPane>
