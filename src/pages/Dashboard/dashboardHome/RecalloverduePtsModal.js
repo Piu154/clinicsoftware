@@ -311,31 +311,34 @@ const RecallOverduePtsModal = ({
   };
 
   useEffect(() => {
-    dispatch(
-      fetchAddTag({
-        clinicId: clinicId,
-        Inactive: true,
-      })
-    ).then((result) => {
-      if (result.payload?.data) {
-        const newUniqueTags = [];
-        const newSeenTagNames = new Set();
+    if (recallOverduePtsShow) {
+      // only run when modal opens
+      dispatch(
+        fetchAddTag({
+          clinicId: clinicId,
+          Inactive: true,
+        })
+      ).then((result) => {
+        if (result.payload?.data) {
+          const newUniqueTags = [];
+          const newSeenTagNames = new Set();
 
-        for (const tag of result.payload?.data || []) {
-          if (
-            tag.isActive &&
-            (tag.clinicId === clinicId || tag.clinicId === 0)
-          ) {
-            if (!newSeenTagNames.has(tag.tagName)) {
-              newSeenTagNames.add(tag.tagName);
-              newUniqueTags.push(tag);
+          for (const tag of result.payload?.data || []) {
+            if (
+              tag.isActive &&
+              (tag.clinicId === clinicId || tag.clinicId === 0)
+            ) {
+              if (!newSeenTagNames.has(tag.tagName)) {
+                newSeenTagNames.add(tag.tagName);
+                newUniqueTags.push(tag);
+              }
             }
           }
+          setGlobalTags(newUniqueTags);
         }
-        setGlobalTags(newUniqueTags);
-      }
-    });
-  }, [clinicId, dispatch]);
+      });
+    }
+  }, [recallOverduePtsShow, clinicId, dispatch]);
 
   return (
     <>

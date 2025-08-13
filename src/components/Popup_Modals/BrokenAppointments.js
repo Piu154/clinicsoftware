@@ -408,29 +408,34 @@ const BrokenAppmtModal = ({
   };
 
   useEffect(() => {
-    dispatch(
-      fetchAddTagPracticeIQ({
-        clinicId: clinicId,
-        Inactive: true,
-      })
-    ).then((result) => {
-      if (result.payload?.data) {
-        for (const tag of result.payload?.data || []) {
-          if (
-            tag.isActive &&
-            (tag.clinicId === clinicId || tag.clinicId === 0)
-          ) {
-            if (!seenTagNames.has(tag.tagName)) {
-              seenTagNames.add(tag.tagName);
-              uniqueTags.push(tag);
+    if (brokenAppmtShow && clinicId) {
+      dispatch(
+        fetchAddTagPracticeIQ({
+          clinicId: clinicId,
+          Inactive: true,
+        })
+      ).then((result) => {
+        const seenTagNames = new Set();
+        const uniqueTags = [];
+
+        if (result.payload?.data) {
+          for (const tag of result.payload.data) {
+            if (
+              tag.isActive &&
+              (tag.clinicId === clinicId || tag.clinicId === 0)
+            ) {
+              if (!seenTagNames.has(tag.tagName)) {
+                seenTagNames.add(tag.tagName);
+                uniqueTags.push(tag);
+              }
             }
           }
+          setGlobalTags(uniqueTags);
         }
+      });
+    }
+  }, [brokenAppmtShow, clinicId, dispatch]);
 
-        setGlobalTags(uniqueTags);
-      }
-    });
-  }, [clinicId, dispatch]);
   return (
     <>
       <Modal

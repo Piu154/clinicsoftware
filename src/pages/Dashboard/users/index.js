@@ -31,7 +31,7 @@ const Users = () => {
   const { users, isLoading } = useSelector((state) => state.usersList);
   const { authData } = useSelector((state) => state.OtpSlices);
   const { setUserSelected, user, role } = useContext(Context);
-  // console.log("user", user);
+
   const [modifyId, setModifyId] = useState(null);
   const [showEdit, setShowEdit] = useState(false);
   const [title, setTitle] = useState("");
@@ -243,6 +243,7 @@ const Users = () => {
         setShowEdit={setShowEdit}
         modifyId={modifyId}
         title={title}
+        user={user}
       />
     </div>
   );
