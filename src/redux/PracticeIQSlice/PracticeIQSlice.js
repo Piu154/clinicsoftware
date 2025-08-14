@@ -36,6 +36,11 @@ const initialState = {
   isLoadingAppmt: false,
   isErrorAppmt: null,
   statusAppmt: "",
+  /////////
+  audittrailData: [],
+  isLoadingaudittrail: false,
+  isErroraudittrail: null,
+  statusaudittrail: "",
 };
 
 export const fetchPracticeIQBasic = createAsyncThunk(
@@ -145,6 +150,22 @@ export const fetchAppmt = createAsyncThunk(
     try {
       const { data } = await axiosInstance.get(
         `/api/Practice/GetProductionData/${params.inputFields}?Date=${params.currentDate}`
+      );
+      // console.log("data-------------->", data);
+      return data;
+    } catch (error) {
+      return rejectWithValue("Data Not Found");
+    }
+  }
+);
+//https://api.dentalbookingonline.com/api/Patient/get-audittrailbypatient/{Id}
+export const fetchAudittrailData = createAsyncThunk(
+  " audittrailData/A audittrailDataList",
+  async (params, { rejectWithValue }) => {
+    // console.log("params------------------------------------------", params);
+    try {
+      const { data } = await axiosInstance.get(
+        `/api/Patient/get-audittrailbypatient/${params.patientOverViewData}`
       );
       // console.log("data-------------->", data);
       return data;
@@ -336,6 +357,32 @@ const productionSlice = createSlice({
       state.isLoadingAppmt = false;
       state.isErrorAppmt = error.message;
       state.statusAppmt = "bad req";
+    },
+    /////////////////////////////////////
+    [fetchAudittrailData.fulfilled]: (state, { payload }) => {
+      // console.log("payload", payload);
+      if (Array.isArray(payload?.data) && payload.data.length > 0) {
+        state.audittrailData = payload.data;
+      } else {
+        state.audittrailData = [];
+      }
+
+      state.isLoadingaudittrail = false;
+      state.statusaudittrail = "Success";
+      state.isErroraudittrail = null;
+    },
+
+    [fetchAudittrailData.pending]: (state, { payload }) => {
+      state.audittrailData = [];
+      state.isLoadingaudittrail = true;
+      state.statusaudittrail = "";
+      state.isErroraudittrail = null;
+    },
+    [fetchAudittrailData.rejected]: (state, { payload, error }) => {
+      state.audittrailData = [];
+      state.isLoadingaudittrail = false;
+      state.isErroraudittrail = error.message;
+      state.statusaudittrail = "bad req";
     },
   },
 });

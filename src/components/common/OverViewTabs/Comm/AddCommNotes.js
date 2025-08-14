@@ -68,7 +68,7 @@ const AddCommNotes = ({
         `/api/Patient/post-commlog/${patientID}`,
         finalValues
       );
-      // console.log('response', response)
+      // console.log("response", response);
       if (response?.data?.status?.isSuccess === true) {
         toast.success(`Note Added Successfully`, { position: "top-right" });
         setData({
@@ -84,7 +84,9 @@ const AddCommNotes = ({
         );
         setNewCommLogOpen(false);
       } else {
-        toast.error(`Failed to Add Note`, { position: "top-right" });
+        toast.error(response?.data?.status?.errorMessage, {
+          position: "top-right",
+        });
       }
     } catch (error) {
       console.error("error", error);

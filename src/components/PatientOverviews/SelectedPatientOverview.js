@@ -18,6 +18,7 @@ import {
 import { fetchTreatmentCoOrdinator } from "../../redux/TreateMentCoOrdinatorSlice/TreatMentCoOrdinatorSlice";
 import { Context } from "../common/AppCentralisedDataStore";
 import { Loader } from "../../UI/Loader/Loader";
+// import AuditTrail from "../common/OverViewTabs/AuditTrail";
 
 // Lazy-loaded tabs
 const Overview = lazy(() => import("../common/OverViewTabs/Overview"));
@@ -36,7 +37,7 @@ const ScheduleAppmtModal = lazy(() => import("./ScheduleAppmtModal"));
 const SentSMS = lazy(() =>
   import("../../pages/Dashboard/patients/PatientDetails/SentSMS")
 );
-
+const AuditTrail = lazy(() => import("../common/OverViewTabs/AuditTrail"));
 const SelectedPatientOverview = ({
   patientOverViewModal,
   setPatientOverViewModal,
@@ -297,6 +298,11 @@ const SelectedPatientOverview = ({
                 <Tabs.TabPane tab="Sent SMS" key="Tab8">
                   <Suspense fallback={<Loader />}>
                     <SentSMS state={patientInputFields} />
+                  </Suspense>
+                </Tabs.TabPane>
+                <Tabs.TabPane tab="Audit Trail" key="Tab9">
+                  <Suspense fallback={<Loader />}>
+                    <AuditTrail patientOverViewData={patientInputFields} />
                   </Suspense>
                 </Tabs.TabPane>
               </Tabs>

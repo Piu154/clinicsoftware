@@ -33,7 +33,7 @@ const Communications = lazy(() =>
 const DocHistory = lazy(() => import("../common/OverViewTabs/DocHistory"));
 const MainOverview = lazy(() => import("../common/OverViewTabs/MainOverview"));
 const ScheduleAppmtModal = lazy(() => import("./ScheduleAppmtModal"));
-
+const AuditTrail = lazy(() => import("../common/OverViewTabs/AuditTrail"));
 const SearchPatientOverview = ({
   searchPatientOverviewModal,
   setSearchPatientOverviewModal,
@@ -283,6 +283,11 @@ const SearchPatientOverview = ({
                 <Tabs.TabPane tab="Sent SMS" key="Tab8">
                   <Suspense fallback={<Loader />}>
                     <SentSMS state={patientInputFields} />
+                  </Suspense>
+                </Tabs.TabPane>
+                <Tabs.TabPane tab="Audit Trail" key="Tab9">
+                  <Suspense fallback={<Loader />}>
+                    <AuditTrail patientOverViewData={patientInputFields} />
                   </Suspense>
                 </Tabs.TabPane>
               </Tabs>
