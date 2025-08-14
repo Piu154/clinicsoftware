@@ -78,7 +78,7 @@ const SelectedPatientOverview = ({
   ];
 
   // Controlled/uncontrolled handling
-  const [internalActiveTab, setInternalActiveTab] = useState("Tab1");
+  const [internalActiveTab, setInternalActiveTab] = useState("Tab2");
   const isControlled =
     typeof propSetActiveDay === "function" && propActiveTab !== undefined;
   const activeTab = isControlled ? propActiveTab : internalActiveTab;
@@ -216,7 +216,7 @@ const SelectedPatientOverview = ({
           <div className="overViewTabs">
             <div className="tab-scroll-container" ref={tabsContainerRef}>
               <Tabs
-                defaultActiveKey="Tab1"
+                defaultActiveKey="Tab2"
                 activeKey={activeTab}
                 onChange={setActiveDay}
                 tabBarExtraContent={
@@ -242,17 +242,22 @@ const SelectedPatientOverview = ({
                     : null
                 }
               >
-                <Tabs.TabPane tab="Overview" key="Tab1">
+                 <Tabs.TabPane tab="Audit Trail" key="Tab1">
+                  <Suspense fallback={<Loader />}>
+                    <AuditTrail patientOverViewData={patientInputFields} />
+                  </Suspense>
+                </Tabs.TabPane>
+                <Tabs.TabPane tab="Overview" key="Tab2">
                   <Suspense fallback={<Loader />}>
                     <Overview isOpd={isOpd || false} />
                   </Suspense>
                 </Tabs.TabPane>
-                <Tabs.TabPane tab="Account" key="Tab2">
+                <Tabs.TabPane tab="Account" key="Tab3">
                   <Suspense fallback={<Loader />}>
                     <Accounts isOpd={isOpd || false} />
                   </Suspense>
                 </Tabs.TabPane>
-                <Tabs.TabPane tab="Treatment" key="Tab3">
+                <Tabs.TabPane tab="Treatment" key="Tab4">
                   <Suspense fallback={<Loader />}>
                     <Treatment
                       patientTreatmentCoordinators={
@@ -262,12 +267,12 @@ const SelectedPatientOverview = ({
                     />
                   </Suspense>
                 </Tabs.TabPane>
-                <Tabs.TabPane tab="Details" key="Tab4">
+                <Tabs.TabPane tab="Details" key="Tab5">
                   <Suspense fallback={<Loader />}>
                     <Details clinicId={inputFields} />
                   </Suspense>
                 </Tabs.TabPane>
-                <Tabs.TabPane tab="Collection" key="Tab5">
+                <Tabs.TabPane tab="Collection" key="Tab6">
                   <Suspense fallback={<Loader />}>
                     <PaymentCollection
                       patientTreatmentCoordinators={
@@ -277,7 +282,7 @@ const SelectedPatientOverview = ({
                     />
                   </Suspense>
                 </Tabs.TabPane>
-                <Tabs.TabPane tab="Communications" key="Tab6">
+                <Tabs.TabPane tab="Communications" key="Tab7">
                   <Suspense fallback={<Loader />}>
                     <Communications
                       patientOverViewData={patientInputFields}
@@ -286,7 +291,7 @@ const SelectedPatientOverview = ({
                     />
                   </Suspense>
                 </Tabs.TabPane>
-                <Tabs.TabPane tab="Doc History" key="Tab7">
+                <Tabs.TabPane tab="Doc History" key="Tab8">
                   <Suspense fallback={<Loader />}>
                     <DocHistory
                       patientOverViewData={patientInputFields}
@@ -295,16 +300,12 @@ const SelectedPatientOverview = ({
                     />
                   </Suspense>
                 </Tabs.TabPane>
-                <Tabs.TabPane tab="Sent SMS" key="Tab8">
+                <Tabs.TabPane tab="Sent SMS" key="Tab9">
                   <Suspense fallback={<Loader />}>
                     <SentSMS state={patientInputFields} />
                   </Suspense>
                 </Tabs.TabPane>
-                <Tabs.TabPane tab="Audit Trail" key="Tab9">
-                  <Suspense fallback={<Loader />}>
-                    <AuditTrail patientOverViewData={patientInputFields} />
-                  </Suspense>
-                </Tabs.TabPane>
+               
               </Tabs>
             </div>
 

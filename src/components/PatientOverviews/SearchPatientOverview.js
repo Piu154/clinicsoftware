@@ -71,7 +71,7 @@ const SearchPatientOverview = ({
   ];
 
   // Controlled or Uncontrolled
-  const [internalActiveTab, setInternalActiveTab] = useState("Tab1");
+  const [internalActiveTab, setInternalActiveTab] = useState("Tab2");
   const isControlled =
     typeof propSetActiveTab === "function" && propActiveTab !== undefined;
   const activeTab = isControlled ? propActiveTab : internalActiveTab;
@@ -231,17 +231,22 @@ const SearchPatientOverview = ({
                     : null
                 }
               >
-                <Tabs.TabPane tab="Overview" key="Tab1">
+                 <Tabs.TabPane tab="Audit Trail" key="Tab1">
+                  <Suspense fallback={<Loader />}>
+                    <AuditTrail patientOverViewData={patientInputFields} />
+                  </Suspense>
+                </Tabs.TabPane>
+                <Tabs.TabPane tab="Overview" key="Tab2">
                   <Suspense fallback={<Loader />}>
                     <Overview />
                   </Suspense>
                 </Tabs.TabPane>
-                <Tabs.TabPane tab="Account" key="Tab2">
+                <Tabs.TabPane tab="Account" key="Tab3">
                   <Suspense fallback={<Loader />}>
                     <Accounts isOpd={isOpd || false} />
                   </Suspense>
                 </Tabs.TabPane>
-                <Tabs.TabPane tab="Treatment" key="Tab3">
+                <Tabs.TabPane tab="Treatment" key="Tab4">
                   <Suspense fallback={<Loader />}>
                     <Treatment
                       patientOverViewData={patientInputFields}
@@ -249,12 +254,12 @@ const SearchPatientOverview = ({
                     />
                   </Suspense>
                 </Tabs.TabPane>
-                <Tabs.TabPane tab="Details" key="Tab4">
+                <Tabs.TabPane tab="Details" key="Tab5">
                   <Suspense fallback={<Loader />}>
                     <Details clinicId={inputFields} />
                   </Suspense>
                 </Tabs.TabPane>
-                <Tabs.TabPane tab="Collection" key="Tab5">
+                <Tabs.TabPane tab="Collection" key="Tab6">
                   <Suspense fallback={<Loader />}>
                     <PaymentCollection
                       patientOverViewData={patientInputFields}
@@ -262,7 +267,7 @@ const SearchPatientOverview = ({
                     />
                   </Suspense>
                 </Tabs.TabPane>
-                <Tabs.TabPane tab="Communications" key="Tab6">
+                <Tabs.TabPane tab="Communications" key="Tab7">
                   <Suspense fallback={<Loader />}>
                     <Communications
                       patientOverViewData={patientInputFields}
@@ -271,7 +276,7 @@ const SearchPatientOverview = ({
                     />
                   </Suspense>
                 </Tabs.TabPane>
-                <Tabs.TabPane tab="Doc History" key="Tab7">
+                <Tabs.TabPane tab="Doc History" key="Tab8">
                   <Suspense fallback={<Loader />}>
                     <DocHistory
                       patientOverViewData={patientInputFields}
@@ -280,16 +285,12 @@ const SearchPatientOverview = ({
                     />
                   </Suspense>
                 </Tabs.TabPane>
-                <Tabs.TabPane tab="Sent SMS" key="Tab8">
+                <Tabs.TabPane tab="Sent SMS" key="Tab">
                   <Suspense fallback={<Loader />}>
                     <SentSMS state={patientInputFields} />
                   </Suspense>
                 </Tabs.TabPane>
-                <Tabs.TabPane tab="Audit Trail" key="Tab9">
-                  <Suspense fallback={<Loader />}>
-                    <AuditTrail patientOverViewData={patientInputFields} />
-                  </Suspense>
-                </Tabs.TabPane>
+               
               </Tabs>
             </div>
             {!isLoadingPatientOverview && (

@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React, { useCallback, useContext } from "react";
 
 import { useDispatch, useSelector } from "react-redux";
 import { useRef } from "react";
@@ -8,6 +8,8 @@ import Skeleton from "react-loading-skeleton";
 import { AgGridReact } from "ag-grid-react";
 import moment from "moment";
 import { fetchAudittrailData } from "../../../redux/PracticeIQSlice/PracticeIQSlice";
+import Grid from "../ModalGrid";
+
 
 const AuditTrail = ({ patientOverViewData }) => {
   const dispatch = useDispatch();
@@ -31,7 +33,7 @@ const AuditTrail = ({ patientOverViewData }) => {
       headerName: "User Name",
       field: "userName",
       width: 140,
-      maxWidth: 190,
+      minWidth: 190,
       cellRenderer: function (params) {
         return <p className="  cursors head_td">{params.value}</p>;
       },
@@ -40,8 +42,8 @@ const AuditTrail = ({ patientOverViewData }) => {
     {
       headerName: "Description",
       field: "description",
-      width: 450,
-      maxWidth: 450,
+      width: 550,
+      minWidth: 550,
       cellRenderer: function (params) {
         return <p className="  cursors head_td">{params.value}</p>;
       },
@@ -51,7 +53,7 @@ const AuditTrail = ({ patientOverViewData }) => {
       headerName: "Ip Address",
       field: "ipAddress",
       width: 120,
-      maxWidth: 190,
+      minWidth: 190,
       cellRenderer: function (params) {
         return <p className="  cursors head_td">{params.value}</p>;
       },
@@ -60,7 +62,7 @@ const AuditTrail = ({ patientOverViewData }) => {
       headerName: "Activity",
       field: "activity",
       width: 200,
-      maxWidth: 210,
+      minWidth: 210,
       cellRenderer: function (params) {
         return (
           <p className="  cursors head_td">
@@ -82,17 +84,34 @@ const AuditTrail = ({ patientOverViewData }) => {
       },
     },
   ]);
+  const onGridReady = (params) => {
+    gridRef.current.api = params.api;
+    gridRef.current.columnApi = params.columnApi;
 
-  const gridOptions = {
-    columnDefs: columnDefs,
-    defaultColDef: {
-      filter: true,
-      flex: 1,
-      minWidth: 200,
-      resizable: true,
-      sortable: true,
-      floatingFilter: true,
-    },
+    if (Array.isArray(audittrailData)) {
+      setRowData(audittrailData);
+    } else {
+      setRowData([]); // fallback to empty array
+    }
+  };
+  const onSelectionChanged = useCallback(() => {
+    const api = gridRef.current?.api;
+    if (!api) return;
+
+    const selectedNodes = api.getSelectedNodes();
+
+    api.refreshCells({ force: true });
+  }, []);
+
+  const defaultColDef = {
+    filter: true,
+    sortable: true,
+    floatingFilter: true,
+    flex: 1,
+    resizable: true,
+    height: 100,
+    minWidth: 100,
+    suppressRowTransform: true,
   };
 
   useEffect(() => {
@@ -120,18 +139,19 @@ const AuditTrail = ({ patientOverViewData }) => {
           className="ag-theme-alpine"
           style={{ height: "100vh", width: "100%" }}
         >
-          <AgGridReact
-            ref={gridRef}
-            rowData={rowData}
+          <Grid
+            onGridReady={onGridReady}
+            
             columnDefs={columnDefs}
-            animateRows={true}
+            rowData={rowData}
+            gridRef={gridRef}
+            defaultColDef={defaultColDef}
+            isLoading={ isLoadingaudittrail
+            }
             rowSelection="multiple"
-            enableBrowserTooltips={true}
-            pagination={true}
-            paginationPageSize={50}
-            debounceVerticalScrollbar={true}
-            gridOptions={gridOptions}
-            // paginationAutoPageSize={true}
+            ref={gridRef}
+            onSelectionChanged={onSelectionChanged}
+            suppressRowClickSelection={true}
           />
         </div>
       )}
