@@ -1,4 +1,4 @@
-import React, { useCallback, useContext } from "react";
+import React, { useCallback, useContext, useEffect } from "react";
 import { Button, Modal } from "react-bootstrap";
 import Grid from "../common/ModalGrid";
 import { useRef } from "react";
@@ -8,7 +8,10 @@ import { Context } from "../common/AppCentralisedDataStore";
 import moment from "moment";
 import SelectedPatientOverview from "../PatientOverviews/SelectedPatientOverview";
 import { FaFileDownload } from "react-icons/fa";
-import { fetchTreatmentPlan } from "../../redux/PracticeIQSlice/PracticeIQSlice";
+import {
+  fetchpracticeIQSchedule,
+  fetchTreatmentPlan,
+} from "../../redux/PracticeIQSlice/PracticeIQSlice";
 
 const ApptDollarModal = ({ apptDollerShow, setApptDollarShow }) => {
   const { practiceIQBasiconSchedule, isLoadingPracticeIQBasiconSchedule } =
@@ -18,7 +21,18 @@ const ApptDollarModal = ({ apptDollerShow, setApptDollarShow }) => {
   const [rowData, setRowData] = useState([]);
   const [patientOverViewData, setPatientOverViewData] = useState([]);
   const [patientOverViewModal, setPatientOverViewModal] = useState(false);
-  const { inputFieldsValue, setPatientInputFields } = useContext(Context);
+  const {
+    inputFieldsValue,
+    setPatientInputFields,
+    inputFields,
+    startDate,
+    endDate,
+  } = useContext(Context);
+  useEffect(() => {
+    if (apptDollerShow) {
+      dispatch(fetchpracticeIQSchedule({ inputFields, startDate, endDate }));
+    }
+  }, [inputFields, startDate, endDate, apptDollerShow]);
   const appointmentItems = practiceIQBasiconSchedule?.filter(
     (item) => item.source === "Appmts Added"
   );

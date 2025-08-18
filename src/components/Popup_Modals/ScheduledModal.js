@@ -29,8 +29,10 @@ const ScheduledModal = ({ schedeuledModal, setIsScheduledModal }) => {
     endDate,
   } = useContext(Context);
   useEffect(() => {
-    dispatch(fetchpracticeIQSchedule({ inputFields, startDate, endDate }));
-  }, [inputFields, startDate, endDate]);
+    if (schedeuledModal) {
+      dispatch(fetchpracticeIQSchedule({ inputFields, startDate, endDate }));
+    }
+  }, [inputFields, startDate, endDate, schedeuledModal]);
   // console.log("NPSeenList", NPSeenList);
   const scheduledItems = practiceIQBasiconSchedule?.filter(
     (item) => item.source === "On Schedule"

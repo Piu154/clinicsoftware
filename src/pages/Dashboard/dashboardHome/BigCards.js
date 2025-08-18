@@ -15,8 +15,6 @@ import {
   fechRecall,
   fetchARData,
   fetchARReportData,
-  fetchCurrentRecallPtsModalData,
-  fetchInsurenceArReportData,
   fetchNotOnRecallData,
   fetchRecallOverduePts,
 } from "../../../redux/PracticeIQSlice/DashboardDataSlice";
@@ -123,12 +121,10 @@ const BigCards = () => {
   // console.log("accountsReceivablesData", accountsReceivablesData);
   useEffect(() => {
     dispatch(fechRecall({ inputFields }));
-    dispatch(fetchRecallOverduePts({ inputFields }));
-    dispatch(fetchCurrentRecallPtsModalData({ inputFields }));
+
     dispatch(fetchARData({ inputFields }));
-    dispatch(fetchARReportData({ inputFields }));
-    dispatch(fetchNotOnRecallData({ inputFields }));
-    dispatch(fetchInsurenceArReportData({ inputFields }));
+
+    // dispatch(fetchNotOnRecallData({ inputFields }));
   }, [inputFields]);
 
   useEffect(() => {

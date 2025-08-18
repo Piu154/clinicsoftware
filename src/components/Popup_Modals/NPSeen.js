@@ -1,4 +1,4 @@
-import React, { useCallback, useContext } from "react";
+import React, { useCallback, useContext, useEffect } from "react";
 import { Button, Modal } from "react-bootstrap";
 import Grid from "../common/ModalGrid";
 import { useRef } from "react";
@@ -9,6 +9,7 @@ import moment from "moment";
 import SelectedPatientOverview from "../PatientOverviews/SelectedPatientOverview";
 import { FaFileDownload } from "react-icons/fa";
 import { fetchTreatmentPlan } from "../../redux/PracticeIQSlice/PracticeIQSlice";
+import { fetchNPSeen } from "../../redux/PracticeIQSlice/DashboardDataSlice";
 
 const NPSeen = ({ showModal, setShowModal }) => {
   const dispatch = useDispatch();
@@ -16,7 +17,18 @@ const NPSeen = ({ showModal, setShowModal }) => {
   const [rowData, setRowData] = useState([]);
   const [patientOverViewData, setPatientOverViewData] = useState([]);
   const [patientOverViewModal, setPatientOverViewModal] = useState(false);
-  const { inputFieldsValue, setPatientInputFields } = useContext(Context);
+  const {
+    inputFieldsValue,
+    setPatientInputFields,
+    startDate,
+    endDate,
+    inputFields,
+  } = useContext(Context);
+  useEffect(() => {
+    if (showModal) {
+      dispatch(fetchNPSeen({ startDate, endDate, inputFields }));
+    }
+  }, [startDate, endDate, inputFields, showModal]);
   const { NPSeenList, isLoadingNPSeen } = useSelector(
     (state) => state.practiceIQData
   );

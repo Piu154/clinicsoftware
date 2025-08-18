@@ -1,5 +1,5 @@
-import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
-import axiosInstance from '../../helper/axiosInstance/axiosInstance';
+import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import axiosInstance from "../../helper/axiosInstance/axiosInstance";
 
 const initialState = {
   isLoading: false,
@@ -10,18 +10,18 @@ const initialState = {
   closeDayData: [],
   isLoadingCloseDayData: false,
   isError: null,
-  closeDayDataStatus: '',
+  closeDayDataStatus: "",
 };
 
 // https://api.dentalbookingonline.com/api/Appointment/post-apptschedule?clinicid=66&startDate={date}&IsCloseday=true
 
 export const submitBlockDay = createAsyncThunk(
-  'blockDay/blockDayList',
+  "blockDay/blockDayList",
   async (values, { rejectWithValue }) => {
     // console.log('values', values);
     try {
       const data = await axiosInstance.post(
-        `/api/Appointment/post-apptschedule?clinicid=${values.clinicid}&startDate=${values.startDate}&IsCloseday=${values.isClosed}`
+        `/api/Scheduler/post-apptschedule?clinicid=${values.clinicid}&startDate=${values.startDate}&IsCloseday=${values.isClosed}`
       );
 
       return data;
@@ -34,24 +34,24 @@ export const submitBlockDay = createAsyncThunk(
 // https://api.dentalbookingonline.com/api/Appointment/get-closedaystatus?clinicid=66&startDate={date}
 
 export const getCloseDayData = createAsyncThunk(
-  'getCloseDayData/getCloseDayDataList',
+  "getCloseDayData/getCloseDayDataList",
   async (params, { rejectWithValue }) => {
     try {
       const { data } = await axiosInstance.get(
-        `/api/Appointment/get-closedaystatus?clinicid=${params.clinicid}&startDate=${params.startDate}`
+        `/api/Scheduler/get-closedaystatus?clinicid=${params.clinicid}&startDate=${params.startDate}`
       );
 
       return data;
     } catch (error) {
       return rejectWithValue(
-        error.response ? error.response.data : 'Data Not Found'
+        error.response ? error.response.data : "Data Not Found"
       );
     }
   }
 );
 
 const blockDaySlice = createSlice({
-  name: 'blockDay',
+  name: "blockDay",
   initialState,
   extraReducers: (builder) => {
     builder
@@ -75,12 +75,12 @@ const blockDaySlice = createSlice({
           state.closeDayData = [];
         }
         state.isLoadingCloseDayData = false;
-        state.closeDayDataStatus = 'Success';
+        state.closeDayDataStatus = "Success";
         state.isError = null;
       })
       .addCase(getCloseDayData.pending, (state) => {
         state.isLoadingCloseDayData = true;
-        state.closeDayDataStatus = '';
+        state.closeDayDataStatus = "";
         state.isError = null;
         state.closeDayData = [];
       })
@@ -88,7 +88,7 @@ const blockDaySlice = createSlice({
       .addCase(getCloseDayData.rejected, (state, { payload }) => {
         state.isLoadingCloseDayData = false;
         state.isError = payload;
-        state.closeDayDataStatus = 'Rejected';
+        state.closeDayDataStatus = "Rejected";
         state.closeDayData = [];
       });
   },

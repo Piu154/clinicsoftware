@@ -75,7 +75,7 @@ const Schedule = () => {
   const [selectAll, setSelectAll] = useState(true);
   const dispatch = useDispatch();
   const location = useLocation();
-  
+
   // Redux selectors
   const {
     schedulars,
@@ -103,13 +103,13 @@ const Schedule = () => {
   const [toggledOperatories, setToggledOperatories] = useState([]);
   const [resourceMap, setResourceMap] = useState([]);
   const [allOratories, setAllOratories] = useState([]);
-  
+
   // New loading states to prevent concurrent API calls
   const [isDataLoading, setIsDataLoading] = useState(false);
   const [isSchedulerLoading, setIsSchedulerLoading] = useState(false);
-  
+
   let childRef = useRef(null);
-  
+
   const {
     inputFields,
     inputFieldsValue,
@@ -145,40 +145,43 @@ const Schedule = () => {
         clearTimeout(timeoutId);
         timeoutId = setTimeout(async () => {
           if (inputFields == 0 || isSchedulerLoading) return;
-          
+
           setIsSchedulerLoading(true);
-          
+
           try {
-           
-            
-            await dispatch(fetchSchedular({
-              inputFields,
-              currentDate: moment(currentDate).format("YYYY-MM-DD"),
-            }));
-            
+            await dispatch(
+              fetchSchedular({
+                inputFields,
+                currentDate: moment(currentDate).format("YYYY-MM-DD"),
+              })
+            );
+
             // Small delay between calls
-            await new Promise(resolve => setTimeout(resolve, 150));
-            
-            await dispatch(fetchAppoitmnetchedular({
-              inputFields,
-              currentDate: moment(currentDate).format("YYYY-MM-DD"),
-            }));
-            
-            await new Promise(resolve => setTimeout(resolve, 150));
-            
-            const closeDayResult = await dispatch(getCloseDayData({
-              clinicid: inputFields,
-              startDate: moment(currentDate).format("YYYY-MM-DD"),
-            }));
-            
+            await new Promise((resolve) => setTimeout(resolve, 150));
+
+            await dispatch(
+              fetchAppoitmnetchedular({
+                inputFields,
+                currentDate: moment(currentDate).format("YYYY-MM-DD"),
+              })
+            );
+
+            await new Promise((resolve) => setTimeout(resolve, 150));
+
+            const closeDayResult = await dispatch(
+              getCloseDayData({
+                clinicid: inputFields,
+                startDate: moment(currentDate).format("YYYY-MM-DD"),
+              })
+            );
+
             if (closeDayResult?.payload?.status?.isSuccess) {
               setIsDayClosed(closeDayResult.payload.data.iscloseday);
             } else {
               setIsDayClosed(false);
             }
-            
           } catch (error) {
-            console.error('Error fetching scheduler data:', error);
+            console.error("Error fetching scheduler data:", error);
             // Don't throw error, just log it to prevent UI crashes
           } finally {
             setIsSchedulerLoading(false);
@@ -197,18 +200,17 @@ const Schedule = () => {
         clearTimeout(timeoutId);
         timeoutId = setTimeout(async () => {
           if (inputFields == 0 || isDataLoading) return;
-          
+
           setIsDataLoading(true);
-          
+
           try {
             // Fetch providers and operatories in sequence
             await dispatch(fetchProviders(inputFields));
-            await new Promise(resolve => setTimeout(resolve, 200));
-            
+            await new Promise((resolve) => setTimeout(resolve, 200));
+
             await dispatch(fetchOperatories(inputFields));
-            
           } catch (error) {
-            console.error('Error fetching initial data:', error);
+            console.error("Error fetching initial data:", error);
           } finally {
             setIsDataLoading(false);
           }
@@ -228,7 +230,7 @@ const Schedule = () => {
       };
 
       const res = await dispatch(submitBlockDay(values));
-      
+
       if (res?.payload?.data?.status?.isSuccess) {
         // Refresh scheduler data after blocking/unblocking
         debouncedFetchSchedulerData(inputFields, currentDate);
@@ -261,8 +263,10 @@ const Schedule = () => {
   // Handle month view data fetching
   useEffect(() => {
     if (view === "month" && inputFields && inputFields !== 0) {
-      const startOfMonth = moment(currentDate).startOf("month").format("YYYY-MM-DD");
-      
+      const startOfMonth = moment(currentDate)
+        .startOf("month")
+        .format("YYYY-MM-DD");
+
       if (prevMonth !== startOfMonth) {
         const values = {
           OperatoryIds: [],
@@ -272,17 +276,19 @@ const Schedule = () => {
           StartTime: "",
           EndTime: "",
         };
-        
+
         // Add delay before month data fetch
         setTimeout(() => {
-          dispatch(fetchMonthsData({
-            inputFields,
-            currentDate: startOfMonth,
-            IsFilter: false,
-            values,
-          }));
+          dispatch(
+            fetchMonthsData({
+              inputFields,
+              currentDate: startOfMonth,
+              IsFilter: false,
+              values,
+            })
+          );
         }, 250);
-        
+
         setPrevMonth(startOfMonth);
       }
     }
@@ -525,7 +531,7 @@ const Schedule = () => {
 
     if (view !== "month") setIsApptBookOpen(true);
     if (isDayClosed == true) setIsApptBookOpen(false);
-    
+
     if (action === "click" && view !== "day") {
       // Use debounced function for date change
       debouncedFetchSchedulerData(inputFields, clickedDate);
@@ -596,7 +602,7 @@ const Schedule = () => {
       const fullProcCode = Array.isArray(procCodeArray)
         ? procCodeArray.join(", ")
         : event.procCode;
-        
+
       return (
         <div className="event-container">
           <p
@@ -770,11 +776,11 @@ const Schedule = () => {
                 : appointment.providerId === provider
             )
           : true;
-          
+
         const statusCondition = isStatusSelected
           ? selectStatusItems.some((status) => appointment?.status == status)
           : true;
-          
+
         const startTimeCondition =
           new Date(appointment.start) >= new Date(appointmentStartTime);
         const endTimeCondition =
@@ -1039,13 +1045,13 @@ const Schedule = () => {
                 {isDayClosed ? "Open Day" : "Close Day"}
               </span>
             </Dropdown>
-            
+
             <IoSettingsSharp
               size={20}
               style={{ marginTop: "2px", cursor: "pointer" }}
               onClick={() => setOpenModal(true)}
             />
-            
+
             <Modal
               show={openModal}
               onHide={() => setOpenModal(false)}
@@ -1225,7 +1231,7 @@ const Schedule = () => {
         inputFields={inputFields}
         startDate={startDate}
       />
-      
+
       {patientOverViewModal && (
         <SelectedPatientOverview
           patientOverViewModal={patientOverViewModal}
@@ -1234,7 +1240,7 @@ const Schedule = () => {
           isOpd={false}
         />
       )}
-      
+
       {alternateModal && (
         <BlockoutModal
           setAlternateModalVisible={setAlternateModalVisible}

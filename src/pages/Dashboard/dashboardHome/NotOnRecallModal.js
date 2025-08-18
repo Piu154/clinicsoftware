@@ -14,14 +14,10 @@ import SelectedPatientOverview from "../../../components/PatientOverviews/Select
 import Grid from "../../../components/common/ModalGrid";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
 import { fetchRecallPts } from "../../../redux/REcallPtsSlice/RecallPatientSlice";
+import { fetchNotOnRecallData } from "../../../redux/PracticeIQSlice/DashboardDataSlice";
 // import { fetchHygPtsSeen } from "../../../redux/hygPtsSlice/HygPtsSlice";
 
-const NotOnRecallPts = ({
-  notOnRecalldata,
-  isLoadingnotOnRecall,
-  notOnRecallPtsShow,
-  setNotOnRecallPtsShow,
-}) => {
+const NotOnRecallPts = ({ notOnRecallPtsShow, setNotOnRecallPtsShow }) => {
   const dispatch = useDispatch();
   const gridRef = useRef();
   const [rowData, setRowData] = useState([]);
@@ -37,10 +33,16 @@ const NotOnRecallPts = ({
     patientInputFields,
     setPatientInputFields,
   } = useContext(Context);
-  const { isLoadingHygPtsSeen } = useSelector(
-    (state) => state.hygPtsSeenSlices
+  useEffect(() => {
+    if (notOnRecallPtsShow) {
+      dispatch(fetchNotOnRecallData({ inputFields }));
+    }
+  }, [notOnRecallPtsShow, inputFields]);
+
+  const { notOnRecalldata, isLoadingnotOnRecall } = useSelector(
+    (state) => state.practiceIQData
   );
-  // console.log("notOnRecalldata", notOnRecalldata);
+
   const openPatientOverView = (params) => {
     // console.log("params?.data?", params?.data);
     setPatientOverViewData(params?.data?.id);
@@ -51,8 +53,10 @@ const NotOnRecallPts = ({
   useEffect(() => {
     if (Array.isArray(notOnRecalldata?.data)) {
       setRowData(notOnRecalldata.data);
+    } else {
+      setRowData([]);
     }
-  }, [notOnRecalldata]);
+  }, [notOnRecalldata?.data]);
 
   const onSearch = (value) => console.log(value);
   const [columnDefs] = useState([
@@ -75,7 +79,7 @@ const NotOnRecallPts = ({
     },
     {
       headerName: "Last seen",
-      field: "lastseen",
+      field: "lastSeen",
       width: 80,
       minWidth: 80,
       cellRenderer: function (params) {
@@ -170,7 +174,7 @@ const NotOnRecallPts = ({
             rowData={rowData}
             gridRef={gridRef}
             defaultColDef={defaultColDef}
-            isLoading={isLoadingHygPtsSeen}
+            isLoading={isLoadingnotOnRecall}
           />
         </Modal.Body>
       </Modal>

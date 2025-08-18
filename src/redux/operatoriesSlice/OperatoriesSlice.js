@@ -12,6 +12,11 @@ const initialState = {
   statusOperatoriesClinic: "",
   isErrorOperatoriesClinic: null,
   ////////////////////////
+  operatoriesSchedular: [],
+  isLoadingOperatoriesSchedular: false,
+  statusOperatoriesSchedular: "",
+  isErrorOperatoriesSchedular: null,
+  ////////////////////
   providers: [],
   isLoadingProvider: false,
   statusProvider: "",
@@ -21,6 +26,11 @@ const initialState = {
   isLoadingProviderClinic: false,
   statusProviderClinic: "",
   isErrorProviderClinic: null,
+  /////////////////////
+  providersSchedular: [],
+  isLoadingProviderSchedular: false,
+  statusProviderSchedular: "",
+  isErrorProviderSchedular: null,
   /////////////////////
   appointmentSlots: [],
   isLoading: false,
@@ -60,6 +70,20 @@ export const fetchOperatoriesforClinic = createAsyncThunk(
     }
   }
 );
+export const fetchOperatoriesSchedular = createAsyncThunk(
+  "operatoriesSchedular/operatoriesListSchedular",
+  async (id, { rejectWithValue }) => {
+    // console.log('id', id)
+    try {
+      const { data } = await axiosInstance.get(
+        `api/Scheduler/get-operatories?id=${id}`
+      );
+      return data;
+    } catch (error) {
+      return rejectWithValue("Data Not Found");
+    }
+  }
+);
 export const fetchProviders = createAsyncThunk(
   "providers/providersList",
   async (id, { rejectWithValue }) => {
@@ -81,6 +105,20 @@ export const fetchProvidersClinic = createAsyncThunk(
     try {
       const { data } = await axiosInstance.get(
         `api/Appointment/get-providers?id=${id}`
+      );
+      return data;
+    } catch (error) {
+      return rejectWithValue("Data Not Found");
+    }
+  }
+);
+export const fetchProvidersSchedular = createAsyncThunk(
+  "providersSchedular/providersListSchedular",
+  async (id, { rejectWithValue }) => {
+    // console.log('id', id);
+    try {
+      const { data } = await axiosInstance.get(
+        `api/Scheduler/get-providers?id=${id}`
       );
       return data;
     } catch (error) {
@@ -193,6 +231,29 @@ const operatoriesSlice = createSlice({
       state.isErrorOperatoriesClinic = payload;
       state.statusOperatoriesClinic = "failed";
     },
+    ///////////////////////////////////////////
+    [fetchOperatoriesSchedular.fulfilled]: (state, { payload }) => {
+      if (Array.isArray(payload)) {
+        state.operatoriesSchedular = payload;
+      } else {
+        state.operatoriesSchedular = [];
+      }
+      state.isLoadingOperatoriesSchedular = false;
+      state.statusOperatoriesSchedular = "Success";
+      state.isErrorOperatoriesSchedular = null;
+    },
+    [fetchOperatoriesSchedular.pending]: (state, { payload }) => {
+      state.operatoriesSchedular = [];
+      state.isLoadingOperatoriesSchedular = true;
+      state.statusOperatoriesSchedular = "";
+      state.isErrorOperatoriesSchedular = null;
+    },
+    [fetchOperatoriesSchedular.rejected]: (state, { payload }) => {
+      state.operatoriesSchedular = [];
+      state.isLoadingOperatoriesSchedular = false;
+      state.isErrorOperatoriesSchedular = payload;
+      state.statusOperatoriesSchedular = "failed";
+    },
 
     //////////////////////////////////////
     [fetchProviders.fulfilled]: (state, { payload }) => {
@@ -239,6 +300,29 @@ const operatoriesSlice = createSlice({
       state.isLoadingProviderClinic = false;
       state.isErrorProviderClinic = payload;
       state.statusProviderClinic = "failed";
+    },
+    ////////////////////////////////////////
+    [fetchProvidersSchedular.fulfilled]: (state, { payload }) => {
+      if (payload.isSuccess === false) {
+        state.providersSchedular = [];
+      } else {
+        state.providersSchedular = payload;
+      }
+      state.isLoadingProviderSchedular = false;
+      state.statusProviderSchedular = "Success";
+      state.isErrorProviderSchedular = null;
+    },
+    [fetchProvidersSchedular.pending]: (state, { payload }) => {
+      state.providersSchedular = [];
+      state.isLoadingProviderSchedular = true;
+      state.statusProviderSchedular = "";
+      state.isErrorProviderSchedular = null;
+    },
+    [fetchProvidersSchedular.rejected]: (state, { payload }) => {
+      state.providersSchedular = [];
+      state.isLoadingProviderSchedular = false;
+      state.isErrorProviderSchedular = payload;
+      state.statusProviderSchedular = "failed";
     },
 
     ///////////////////////////////

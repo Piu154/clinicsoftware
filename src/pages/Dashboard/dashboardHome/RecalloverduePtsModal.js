@@ -42,8 +42,13 @@ const RecallOverduePtsModal = ({
     inputFieldsValue,
     patientInputFields,
     setPatientInputFields,
+    inputFields,
   } = useContext(Context);
-
+  useEffect(() => {
+    if (recallOverduePtsShow) {
+      dispatch(fetchRecallOverduePts({ inputFields }));
+    }
+  }, [inputFields, recallOverduePtsShow]);
   const { recallOverduePtsData, isLoadingrecallOverduePtsDatas } = useSelector(
     (state) => state.practiceIQData
   );

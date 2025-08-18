@@ -16,6 +16,7 @@ import { Context } from "../../../components/common/AppCentralisedDataStore";
 
 import RevenueLostFilter from "./RevenueLostFilter";
 import RevenueLostStatusFilter from "./RevenueLostStatusFilter";
+import { fetchRevenueLostData } from "../../../redux/PracticeIQSlice/DashboardDataSlice";
 
 const RevenueLostModal = ({
   revenueLostShow,
@@ -26,14 +27,24 @@ const RevenueLostModal = ({
   const dispatch = useDispatch();
   const gridRef = useRef();
   const filterBoxRef = useRef();
-
+  const {
+    inputFields,
+    inputFieldsValue,
+    setPatientInputFields,
+    startDate,
+    endDate,
+  } = useContext(Context);
+  useEffect(() => {
+    if (revenueLostShow) {
+      dispatch(fetchRevenueLostData({ inputFields, startDate, endDate }));
+    }
+  }, [startDate, endDate, inputFields, revenueLostShow]);
   const [rowData, setRowData] = useState([]);
   const [filteredData, setFilteredData] = useState([]);
 
   const [patientOverViewData, setPatientOverViewData] = useState([]);
   const [patientOverViewModal, setPatientOverViewModal] = useState(false);
 
-  const { inputFieldsValue, setPatientInputFields } = useContext(Context);
   const [selectedItems, setSelectedItems] = useState(["yes", "no"]);
   const [showFilter, setShowFilter] = useState(false);
   // console.log("revenueLostData", revenueLostData);

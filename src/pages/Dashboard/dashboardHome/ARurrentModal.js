@@ -15,6 +15,7 @@ import Grid from "../../../components/common/ModalGrid";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
 import { fetchRecallPts } from "../../../redux/REcallPtsSlice/RecallPatientSlice";
 import { Switch, Tooltip } from "antd";
+import { fetchARReportData } from "../../../redux/PracticeIQSlice/DashboardDataSlice";
 // import { fetchHygPtsSeen } from "../../../redux/hygPtsSlice/HygPtsSlice";
 
 const ARurrentModal = ({ ARurrentShow, setARurrentShow }) => {
@@ -25,12 +26,13 @@ const ARurrentModal = ({ ARurrentShow, setARurrentShow }) => {
   const [patientOverViewModal, setPatientOverViewModal] = useState(false);
   const [isSheduled, setIsScheduled] = useState("");
   const [filteredData, setFilteredData] = useState([]);
-  const {
-    inputFieldsValue,
-
-    setPatientInputFields,
-  } = useContext(Context);
-
+  const { inputFieldsValue, inputFields, setPatientInputFields } =
+    useContext(Context);
+  useEffect(() => {
+    if (ARurrentShow) {
+      dispatch(fetchARReportData({ inputFields }));
+    }
+  }, [inputFields, ARurrentShow]);
   const { ARReportdata, isLoadingARReport } = useSelector(
     (state) => state.practiceIQData
   );

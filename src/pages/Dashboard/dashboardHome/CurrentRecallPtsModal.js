@@ -15,6 +15,7 @@ import Grid from "../../../components/common/ModalGrid";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
 import { fetchRecallPts } from "../../../redux/REcallPtsSlice/RecallPatientSlice";
 import { Switch, Tooltip } from "antd";
+import { fetchCurrentRecallPtsModalData } from "../../../redux/PracticeIQSlice/DashboardDataSlice";
 // import { fetchHygPtsSeen } from "../../../redux/hygPtsSlice/HygPtsSlice";
 
 const CurrentRecallPtsModal = ({
@@ -38,6 +39,11 @@ const CurrentRecallPtsModal = ({
     patientInputFields,
     setPatientInputFields,
   } = useContext(Context);
+  useEffect(() => {
+    if (currentRecallPtsShow) {
+      dispatch(fetchCurrentRecallPtsModalData({ inputFields }));
+    }
+  }, [currentRecallPtsShow, inputFields, dispatch]);
 
   const { currentRecallPtsData, isLoadingcurrentRecallPtsData } = useSelector(
     (state) => state.practiceIQData

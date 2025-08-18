@@ -6,7 +6,12 @@ const initialState = {
   isLoading: false,
   isError: null,
   status: "",
-
+  //////////////////////
+  schedularData: [],
+  isLoadingSchedularData: false,
+  isErrorSchedularData: null,
+  statusSchedularData: "",
+  /////////////////////////
   isLoadingBookAppmtSchedular: false,
   statusBookAppmtSchedular: "",
   isErrorBookAppmtSchedular: "",
@@ -36,7 +41,21 @@ export const fetchSchedular = createAsyncThunk(
     }
   }
 );
-
+export const fetchSchedularData = createAsyncThunk(
+  "schedularsData/scheduleDataList",
+  async (newParams, { rejectWithValue }) => {
+    // console.log('newParams', newParams);
+    try {
+      const { data } = await axiosInstance.get(
+        `api/Scheduler/get-scheduler?ClinicId=${newParams.inputFields}&currentDate=${newParams.currentDate}`
+      );
+      // console.log('data :>> ', data);
+      return data;
+    } catch (error) {
+      return rejectWithValue("data Not Found");
+    }
+  }
+);
 export const fetchBookAppmtSchedular = createAsyncThunk(
   "BookAppmtSchedular/BookAppmtSchedularList",
   async (values, { rejectWithValue }) => {
@@ -60,7 +79,7 @@ export const fetchAppoitmnetchedular = createAsyncThunk(
     try {
       const { data } = await axiosInstance.get(
         // https://api.dentalbookingonline.com/api/Appointment/get-ApptSchedulerByOp?ClinicId=66&currentDate=2024-11-12
-        `api/Appointment/get-ApptSchedulerByOp?ClinicId=${newParams.inputFields}&currentDate=${newParams.currentDate}`
+        `api/Scheduler/get-ApptSchedulerByOp?ClinicId=${newParams.inputFields}&currentDate=${newParams.currentDate}`
       );
       // console.log('data :>> ', data);
       return data;
@@ -112,6 +131,30 @@ const schedularSlice = createSlice({
       state.isLoading = false;
       state.isError = payload;
       state.status = "bad req";
+    },
+    ////////////////////////////////////////////
+    [fetchSchedularData.fulfilled]: (state, { payload }) => {
+      console.log("payload", payload);
+      if (payload?.status?.isSuccess) {
+        state.schedularData = Array.isArray(payload.data) ? payload.data : [];
+      } else {
+        state.schedularData = [];
+      }
+      state.isLoadingSchedularData = false;
+      state.statusSchedularData = "Success";
+      state.isErrorSchedularData = null;
+    },
+    [fetchSchedularData.pending]: (state, { payload }) => {
+      state.schedularData = [];
+      state.isLoadingSchedularData = true;
+      state.statusSchedularData = "request";
+      state.isErrorSchedularData = null;
+    },
+    [fetchSchedularData.rejected]: (state, { payload }) => {
+      state.schedularData = [];
+      state.isLoadingSchedularData = false;
+      state.statusSchedularData = payload;
+      state.isErrorSchedularData = "bad req";
     },
     [fetchBookAppmtSchedular.fulfilled]: (state, action) => {
       state.isLoadingBookAppmtSchedular = false;
