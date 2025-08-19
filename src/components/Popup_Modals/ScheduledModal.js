@@ -12,6 +12,7 @@ import {
   fetchpracticeIQSchedule,
   fetchTreatmentPlan,
 } from "../../redux/PracticeIQSlice/PracticeIQSlice";
+import { audittrial } from "../../redux/AudittrailSlice/AudittrailSlice";
 
 const ScheduledModal = ({ schedeuledModal, setIsScheduledModal }) => {
   const { practiceIQBasiconSchedule, isLoadingPracticeIQBasiconSchedule } =
@@ -31,8 +32,16 @@ const ScheduledModal = ({ schedeuledModal, setIsScheduledModal }) => {
   useEffect(() => {
     if (schedeuledModal) {
       dispatch(fetchpracticeIQSchedule({ inputFields, startDate, endDate }));
+
+      dispatch(
+        audittrial({
+          clinicId: inputFields, // if you need clinic id
+          comment: `Details of On Schedule on PracticeIQ page for ${startDate} to ${endDate}`,
+        })
+      );
     }
-  }, [inputFields, startDate, endDate, schedeuledModal]);
+  }, [schedeuledModal, inputFields, startDate, endDate, dispatch]);
+
   // console.log("NPSeenList", NPSeenList);
   const scheduledItems = practiceIQBasiconSchedule?.filter(
     (item) => item.source === "On Schedule"

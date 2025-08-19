@@ -134,7 +134,6 @@ const schedularSlice = createSlice({
     },
     ////////////////////////////////////////////
     [fetchSchedularData.fulfilled]: (state, { payload }) => {
-      console.log("payload", payload);
       if (payload?.status?.isSuccess) {
         state.schedularData = Array.isArray(payload.data) ? payload.data : [];
       } else {

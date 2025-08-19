@@ -14,10 +14,13 @@ import Skeleton from "react-loading-skeleton";
 import {
   fetchAppoitmnetchedular,
   fetchSchedular,
+  fetchSchedularData,
 } from "../../../redux/schedularSlice/schedularSlice";
 import {
   fetchOperatories,
+  fetchOperatoriesSchedular,
   fetchProviders,
+  fetchProvidersSchedular,
 } from "../../../redux/operatoriesSlice/OperatoriesSlice";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
 import ApptBookingModal from "./ApptBookingModal";
@@ -78,12 +81,12 @@ const Schedule = () => {
 
   // Redux selectors
   const {
-    schedulars,
+    schedularData,
     isLoading,
     appoitmentSchedularData,
     isLoadingAppoitmentSchedular,
   } = useSelector((state) => state.schedular);
-  const { operatories, providers } = useSelector(
+  const { operatoriesSchedular, providersSchedular } = useSelector(
     (state) => state.operatoriesList
   );
   const { clinics } = useSelector((state) => state.clinics);
@@ -99,7 +102,8 @@ const Schedule = () => {
   const [originalEvents, setOriginalEvents] = useState([]);
   const [selectedProvider, setSelectedProvider] = useState([]);
   const [showLoading, setShowLoading] = useState(false);
-  const [updateOperatories, setUpdateOperatories] = useState(operatories);
+  const [updateOperatories, setUpdateOperatories] =
+    useState(operatoriesSchedular);
   const [toggledOperatories, setToggledOperatories] = useState([]);
   const [resourceMap, setResourceMap] = useState([]);
   const [allOratories, setAllOratories] = useState([]);
@@ -150,7 +154,7 @@ const Schedule = () => {
 
           try {
             await dispatch(
-              fetchSchedular({
+              fetchSchedularData({
                 inputFields,
                 currentDate: moment(currentDate).format("YYYY-MM-DD"),
               })
@@ -205,10 +209,10 @@ const Schedule = () => {
 
           try {
             // Fetch providers and operatories in sequence
-            await dispatch(fetchProviders(inputFields));
+            await dispatch(fetchProvidersSchedular(inputFields));
             await new Promise((resolve) => setTimeout(resolve, 200));
 
-            await dispatch(fetchOperatories(inputFields));
+            await dispatch(fetchOperatoriesSchedular(inputFields));
           } catch (error) {
             console.error("Error fetching initial data:", error);
           } finally {
@@ -296,10 +300,10 @@ const Schedule = () => {
 
   // Set original order for operatories
   useEffect(() => {
-    if (operatories.length > 0 && originalOrder.length === 0) {
-      setOriginalOrder(operatories.map((op) => op.dentalOperatoryId));
+    if (operatoriesSchedular.length > 0 && originalOrder.length === 0) {
+      setOriginalOrder(operatoriesSchedular.map((op) => op.dentalOperatoryId));
     }
-  }, [operatories]);
+  }, [operatoriesSchedular]);
 
   // Time options arrays (keeping original)
   const fromTimeOptions = [
@@ -366,14 +370,14 @@ const Schedule = () => {
   ];
 
   // Options for filters
-  const chairsOptions = Array.isArray(operatories)
-    ? operatories?.map((el) => ({
+  const chairsOptions = Array.isArray(operatoriesSchedular)
+    ? operatoriesSchedular?.map((el) => ({
         id: el.dentalOperatoryId,
         name: el.operatoryName,
       }))
     : [];
 
-  const statusOptions = Array.isArray(schedulars)
+  const statusOptions = Array.isArray(schedularData)
     ? view === "month"
       ? [
           { id: "Scheduled", name: "Scheduled" },
@@ -382,15 +386,15 @@ const Schedule = () => {
         ]
       : [
           ...new Map(
-            schedulars
+            schedularData
               ?.filter((el) => el.status && el.status.trim() !== "")
               ?.map((el) => [el.status, { id: el.status, name: el.status }])
           ).values(),
         ]
     : [];
 
-  const providerOptions = Array.isArray(providers)
-    ? providers
+  const providerOptions = Array.isArray(providersSchedular)
+    ? providersSchedular
         .filter(
           (el) => el.dentalProviderId !== 0 && el.providerName.trim() !== ""
         )
@@ -400,10 +404,10 @@ const Schedule = () => {
         }))
     : [];
 
-  const serviceCodeOptions = Array.isArray(schedulars)
+  const serviceCodeOptions = Array.isArray(schedularData)
     ? [
         ...new Map(
-          schedulars
+          schedularData
             ?.filter((el) => el.procCodes && el.procCodes.trim() !== "")
             ?.map((el) => [
               el.procCodes.trim(),
@@ -456,9 +460,9 @@ const Schedule = () => {
           setOriginalEvents([]);
         }
       } else {
-        if (schedulars && schedulars?.length > 0) {
+        if (schedularData && schedularData?.length > 0) {
           setShowLoading(true);
-          const updatedEvents = schedulars?.map((item, index) => ({
+          const updatedEvents = schedularData?.map((item, index) => ({
             patientId: item.patientId,
             id: item.id,
             title: item.name,
@@ -490,7 +494,7 @@ const Schedule = () => {
     };
 
     updateEvents();
-  }, [view, schedulars, monthsData]);
+  }, [view, schedularData, monthsData]);
 
   const checkInput = () => {
     const clinicsName = clinics?.map((x) => x?.clinicName);
@@ -904,8 +908,8 @@ const Schedule = () => {
 
   // Update operatories effect
   useEffect(() => {
-    setUpdateOperatories(operatories);
-  }, [operatories]);
+    setUpdateOperatories(operatoriesSchedular);
+  }, [operatoriesSchedular]);
 
   const handleToggle = (id) => {
     setToggledOperatories((prevToggled) => {
@@ -920,7 +924,7 @@ const Schedule = () => {
             : item
         );
       } else {
-        const originalOp = operatories.find(
+        const originalOp = operatoriesSchedular.find(
           (op) => op.dentalOperatoryId === id
         );
         return [...prevToggled, { ...originalOp, active: !originalOp.active }];
@@ -994,7 +998,7 @@ const Schedule = () => {
 
   const handleReset = () => {
     setToggledOperatories([]);
-    setUpdateOperatories(operatories);
+    setUpdateOperatories(operatoriesSchedular);
   };
 
   const refreshScheduler = () => {
@@ -1082,7 +1086,7 @@ const Schedule = () => {
 
                   <Row>
                     <Col xs={5}>
-                      {operatories?.map((val, index) => (
+                      {operatoriesSchedular?.map((val, index) => (
                         <div
                           key={val?.id || index}
                           className="d-flex align-items-center mb-2"

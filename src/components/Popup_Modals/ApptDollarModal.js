@@ -12,6 +12,7 @@ import {
   fetchpracticeIQSchedule,
   fetchTreatmentPlan,
 } from "../../redux/PracticeIQSlice/PracticeIQSlice";
+import { audittrial } from "../../redux/AudittrailSlice/AudittrailSlice";
 
 const ApptDollarModal = ({ apptDollerShow, setApptDollarShow }) => {
   const { practiceIQBasiconSchedule, isLoadingPracticeIQBasiconSchedule } =
@@ -31,6 +32,12 @@ const ApptDollarModal = ({ apptDollerShow, setApptDollarShow }) => {
   useEffect(() => {
     if (apptDollerShow) {
       dispatch(fetchpracticeIQSchedule({ inputFields, startDate, endDate }));
+      dispatch(
+        audittrial({
+          clinicId: inputFields, // if you need clinic id
+          comment: `Details of Appmts Dollars Added on PracticeIQ page for ${startDate} to ${endDate}`,
+        })
+      );
     }
   }, [inputFields, startDate, endDate, apptDollerShow]);
   const appointmentItems = practiceIQBasiconSchedule?.filter(

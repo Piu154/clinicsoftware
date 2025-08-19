@@ -33,6 +33,7 @@ const NotOnRecallPts = ({ notOnRecallPtsShow, setNotOnRecallPtsShow }) => {
     patientInputFields,
     setPatientInputFields,
   } = useContext(Context);
+
   useEffect(() => {
     if (notOnRecallPtsShow) {
       dispatch(fetchNotOnRecallData({ inputFields }));
@@ -51,12 +52,12 @@ const NotOnRecallPts = ({ notOnRecallPtsShow, setNotOnRecallPtsShow }) => {
     setPatientOverViewModal(true);
   };
   useEffect(() => {
-    if (Array.isArray(notOnRecalldata?.data)) {
-      setRowData(notOnRecalldata.data);
+    if (Array.isArray(notOnRecalldata)) {
+      setRowData(notOnRecalldata);
     } else {
       setRowData([]);
     }
-  }, [notOnRecalldata?.data]);
+  }, [notOnRecalldata]);
 
   const onSearch = (value) => console.log(value);
   const [columnDefs] = useState([

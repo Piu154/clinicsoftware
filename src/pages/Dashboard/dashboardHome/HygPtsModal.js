@@ -15,6 +15,7 @@ import Grid from "../../../components/common/ModalGrid";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
 import { fetchRecallPts } from "../../../redux/REcallPtsSlice/RecallPatientSlice";
 import { fetchHygPtsSeen } from "../../../redux/hygPtsSlice/HygPtsSlice";
+import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 
 const HygPtsModal = ({ HygPtsSeenData, hygPtsShow, sethygPtsShow }) => {
   const dispatch = useDispatch();
@@ -40,6 +41,12 @@ const HygPtsModal = ({ HygPtsSeenData, hygPtsShow, sethygPtsShow }) => {
   useEffect(() => {
     if (hygPtsShow) {
       dispatch(fetchHygPtsSeen({ inputFields, startDate, endDate }));
+      dispatch(
+        audittrial({
+          clinicId: inputFields, // if you need clinic id
+          comment: `Details of Hyg Pts Seen on PracticeIQ page for ${startDate} to ${endDate}`,
+        })
+      );
     }
   }, [startDate, endDate, inputFields, hygPtsShow]);
 
