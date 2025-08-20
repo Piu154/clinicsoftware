@@ -47,7 +47,7 @@ const AdjProductionModal = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [startDate, endDate, showAdjProductionModal, inputFields]);
 
-  // console.log('PracticeAdjProduction', PracticeAdjProduction)
+  // console.log("PracticeAdjProduction", PracticeAdjProduction);
   const [columnDefs] = useState([
     {
       headerName: "Patient",

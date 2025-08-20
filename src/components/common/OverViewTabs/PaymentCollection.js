@@ -49,7 +49,7 @@ const PaymentCollection = ({
         endDate,
       })
     );
-  }, []);
+  }, [inputFields, startDate, endDate, patientInputFields]);
   const handleTccChange = (newval, patientData) => {
     // console.log('patientData', patientData);
     // console.log('newval', newval);
@@ -68,9 +68,10 @@ const PaymentCollection = ({
         dispatch(
           fetchPracticePatientOverviewCollection({
             patientOverViewData: patientInputFields,
-            startDate: startDate,
             isopd: false,
-            endDate: endDate,
+            clinicid: inputFields,
+            startDate,
+            endDate,
           })
         );
         toast.success("Treatment Coordinator changed successfully!", {

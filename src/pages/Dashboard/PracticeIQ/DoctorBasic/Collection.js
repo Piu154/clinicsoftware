@@ -1,18 +1,18 @@
-import React, { useCallback, useContext, useEffect } from 'react';
-import { Button, Modal } from 'react-bootstrap';
-import { useRef, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { FaFileDownload } from 'react-icons/fa';
-import { Context } from '../../../../components/common/AppCentralisedDataStore';
-import Grid from '../../../../components/common/ModalGrid';
-import { fetchcollections } from '../../../../redux/CollectionSlice/CollectionSlice';
-import Highcharts from 'highcharts';
-import HighchartsReact from 'highcharts-react-official';
-import { Spin } from 'antd';
-import { FaChartPie, FaChartBar, FaChartLine } from 'react-icons/fa';
-import { Dropdown, DropdownButton } from 'react-bootstrap';
-import { LoadingOutlined } from '@ant-design/icons';
-
+import React, { useCallback, useContext, useEffect } from "react";
+import { Button, Modal } from "react-bootstrap";
+import { useRef, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { FaFileDownload } from "react-icons/fa";
+import { Context } from "../../../../components/common/AppCentralisedDataStore";
+import Grid from "../../../../components/common/ModalGrid";
+import { fetchcollections } from "../../../../redux/CollectionSlice/CollectionSlice";
+import Highcharts from "highcharts";
+import HighchartsReact from "highcharts-react-official";
+import { Spin } from "antd";
+import { FaChartPie, FaChartBar, FaChartLine } from "react-icons/fa";
+import { Dropdown, DropdownButton } from "react-bootstrap";
+import { LoadingOutlined } from "@ant-design/icons";
+import { audittrial } from "../../../../redux/AudittrailSlice/AudittrailSlice";
 const Collectioin = ({ collectionOpen, setcollectionOpen }) => {
   const gridRef = useRef();
   const dispatch = useDispatch();
@@ -30,27 +30,38 @@ const Collectioin = ({ collectionOpen, setcollectionOpen }) => {
   const [isPieChart, setIsPieChart] = useState(false); // State to toggle between pie and column chart
   const [showAverageLine, setShowAverageLine] = useState(false);
   const [showTrendLine, setShowTrendLine] = useState(false);
+  useEffect(() => {
+    if (collectionOpen) {
+      dispatch(
+        audittrial({
+          clinicId: inputFields, // if you need clinic id
+          comment: `Details of Collection (Allocated) on Doctor page for ${startDate} to ${endDate}`,
+        })
+      );
+    }
+  }, [startDate, endDate, inputFields, collectionOpen]);
+
   const [columnDefs] = useState([
     {
-      headerName: 'Provider Name',
-      field: 'providerName',
+      headerName: "Provider Name",
+      field: "providerName",
       width: 80,
       minWidth: 90,
       cellRenderer: function (params) {
-        return <p className=' '>{params.value}</p>;
+        return <p className=" ">{params.value}</p>;
       },
     },
     {
-      headerName: 'Total Sum',
-      field: 'totalSum',
+      headerName: "Total Sum",
+      field: "totalSum",
       width: 110,
       minWidth: 120,
       cellRenderer: function (params) {
         return (
-          <p className='  '>
-            {params.value?.toLocaleString('en-US', {
-              style: 'currency',
-              currency: 'USD',
+          <p className="  ">
+            {params.value?.toLocaleString("en-US", {
+              style: "currency",
+              currency: "USD",
             })}
           </p>
         );
@@ -141,24 +152,24 @@ const Collectioin = ({ collectionOpen, setcollectionOpen }) => {
   // Chart options: switch between pie and column based on `isPieChart`
   const chartOptions = {
     chart: {
-      type: isPieChart ? 'pie' : 'column', // Toggle between pie and column
+      type: isPieChart ? "pie" : "column", // Toggle between pie and column
       height: isPieChart ? 360 : 400, // Set a smaller height for the pie chart
     },
     title: {
       text: isPieChart
-        ? 'Collection Data Overview (Pie)'
-        : 'Collection Data Overview (Column)',
+        ? "Collection Data Overview (Pie)"
+        : "Collection Data Overview (Column)",
     },
     xAxis: !isPieChart && {
       categories:
         colectionGraphData && colectionGraphData.length > 0
           ? colectionGraphData?.map((item, index, arr) => {
               const date = new Date(item.date);
-              const month = date.toLocaleString('en-US', { month: 'short' });
-              const dayName = date.toLocaleString('en-US', {
-                weekday: 'short',
+              const month = date.toLocaleString("en-US", { month: "short" });
+              const dayName = date.toLocaleString("en-US", {
+                weekday: "short",
               });
-              const day = String(date.getDate()).padStart(2, '0');
+              const day = String(date.getDate()).padStart(2, "0");
               if (index === 0) {
                 return `${month} ${dayName} ${day}`;
               }
@@ -168,17 +179,17 @@ const Collectioin = ({ collectionOpen, setcollectionOpen }) => {
               }
               return `${dayName} ${day}`;
             })
-          : ['No data available'],
+          : ["No data available"],
       title: {
-        text: '',
+        text: "",
       },
-      lineColor: '#000000', // Color of the x-axis line
+      lineColor: "#000000", // Color of the x-axis line
       lineWidth: 1, // Width of the x-axis line
       tickWidth: 1, // Width of the tick marks
-      tickColor: '#000000', // Color of the tick marks
+      tickColor: "#000000", // Color of the tick marks
       labels: {
         style: {
-          fontSize: '12px',
+          fontSize: "12px",
         },
       },
       min: 0,
@@ -187,15 +198,15 @@ const Collectioin = ({ collectionOpen, setcollectionOpen }) => {
     yAxis: !isPieChart && [
       {
         title: {
-          text: 'Total Sum',
+          text: "Total Sum",
           style: {
-            fontWeight: 'bold', // Make the text bold
+            fontWeight: "bold", // Make the text bold
           },
         },
-        lineColor: '#000000',
+        lineColor: "#000000",
         lineWidth: 1,
         tickWidth: 1,
-        tickColor: '#000000',
+        tickColor: "#000000",
         gridLineWidth: 0, // Remove grid lines on y-axis
         labels: {
           formatter: function () {
@@ -220,19 +231,19 @@ const Collectioin = ({ collectionOpen, setcollectionOpen }) => {
     series: isPieChart
       ? [
           {
-            name: 'Total Sum',
+            name: "Total Sum",
             data:
               colectionGraphData && colectionGraphData.length > 0
                 ? colectionGraphData?.map((item) => ({
                     name: item.providerName,
                     y: item.totalSum,
                   }))
-                : [{ name: 'No Data', y: 0 }],
+                : [{ name: "No Data", y: 0 }],
           },
         ]
       : [
           {
-            name: 'Total Sum',
+            name: "Total Sum",
             data:
               colectionGraphData && colectionGraphData.length > 0
                 ? colectionGraphData?.map((item) =>
@@ -243,16 +254,16 @@ const Collectioin = ({ collectionOpen, setcollectionOpen }) => {
           ...(showTrendLine
             ? [
                 {
-                  name: 'Trend Line',
-                  type: 'line',
+                  name: "Trend Line",
+                  type: "line",
                   data: getTrendLine(
                     colectionGraphData?.map((item, index) => [
                       index,
                       item.totalSum,
                     ])
                   ),
-                  dashStyle: 'shortdash',
-                  color: '#0B5ED7',
+                  dashStyle: "shortdash",
+                  color: "#0B5ED7",
                   marker: { enabled: false },
                   enableMouseTracking: false,
                 },
@@ -261,14 +272,14 @@ const Collectioin = ({ collectionOpen, setcollectionOpen }) => {
           ...(showAverageLine
             ? [
                 {
-                  name: 'Average Line',
-                  type: 'line',
+                  name: "Average Line",
+                  type: "line",
                   data: [
                     [0, averageValue],
                     [colectionGraphData.length - 1, averageValue],
                   ],
-                  dashStyle: 'shortdash',
-                  color: '#0B5ED7',
+                  dashStyle: "shortdash",
+                  color: "#0B5ED7",
                   marker: { enabled: false },
                   enableMouseTracking: false,
                 },
@@ -283,8 +294,8 @@ const Collectioin = ({ collectionOpen, setcollectionOpen }) => {
         const date = new Date(colectionGraphData[index].date); // Get the date from the data
 
         // Manually format date as MM-DD-YYYY
-        const month = String(date.getMonth() + 1).padStart(2, '0'); // Months are 0-based
-        const day = String(date.getDate()).padStart(2, '0');
+        const month = String(date.getMonth() + 1).padStart(2, "0"); // Months are 0-based
+        const day = String(date.getDate()).padStart(2, "0");
         const year = date.getFullYear();
 
         const formattedDate = `${month}-${day}-${year}`;
@@ -313,15 +324,15 @@ const Collectioin = ({ collectionOpen, setcollectionOpen }) => {
     },
     plotOptions: {
       pie: {
-        innerSize: '40%', // Turns it into a donut chart by setting an inner radius
-        color: '#2788D4',
+        innerSize: "40%", // Turns it into a donut chart by setting an inner radius
+        color: "#2788D4",
         dataLabels: {
           enabled: true,
-          format: ' ${point.y:.f}',
+          format: " ${point.y:.f}",
         },
       },
       column: {
-        color: '#2788D4',
+        color: "#2788D4",
         dataLabels: {
           enabled: true,
           formatter: function () {
@@ -335,31 +346,31 @@ const Collectioin = ({ collectionOpen, setcollectionOpen }) => {
   return (
     <>
       <Modal
-        size='xl'
+        size="xl"
         show={collectionOpen}
         onHide={handleClose}
-        className=''
-        aria-labelledby='contained-modal-title-vcenter'
+        className=""
+        aria-labelledby="contained-modal-title-vcenter"
       >
         <Modal.Header closeButton>
           <Modal.Title> Collection </Modal.Title>
         </Modal.Header>
         <div
-          style={{ textAlign: 'center', fontWeight: '500', fontSize: '20px' }}
+          style={{ textAlign: "center", fontWeight: "500", fontSize: "20px" }}
         >
           Collection By Provider
         </div>
 
         <div
           style={{
-            display: 'flex',
-            justifyContent: 'end',
-            marginBottom: '10px',
-            marginRight: '15px',
+            display: "flex",
+            justifyContent: "end",
+            marginBottom: "10px",
+            marginRight: "15px",
           }}
         >
           <DropdownButton
-            id='dropdown-basic-button'
+            id="dropdown-basic-button"
             title={
               <>
                 <FaChartLine />
@@ -367,13 +378,13 @@ const Collectioin = ({ collectionOpen, setcollectionOpen }) => {
             }
           >
             <Dropdown.Item onClick={handleAverageToggle}>
-              {showAverageLine ? ' Average Line' : ' Average Line'}
+              {showAverageLine ? " Average Line" : " Average Line"}
             </Dropdown.Item>
             <Dropdown.Item onClick={handleTrendToggle}>
-              {showTrendLine ? 'Trend Line' : ' Trend Line'}
+              {showTrendLine ? "Trend Line" : " Trend Line"}
             </Dropdown.Item>
             <Dropdown.Item onClick={handleNoneToggle}>
-              {!showAverageLine && !showTrendLine ? 'None' : 'None'}
+              {!showAverageLine && !showTrendLine ? "None" : "None"}
             </Dropdown.Item>
           </DropdownButton>
           {/* Button to toggle between pie and column chart */}
@@ -382,17 +393,17 @@ const Collectioin = ({ collectionOpen, setcollectionOpen }) => {
           </Button>
         </div>
 
-        <div style={{ width: '100%', height: '400px' }}>
+        <div style={{ width: "100%", height: "400px" }}>
           {collectionGraphLoading ? (
             <div
-              className='mt-0'
+              className="mt-0"
               style={{
-                height: '100%',
-                width: '100%',
-                margin: 'auto',
-                alignItems: 'center',
-                display: 'flex',
-                justifyContent: 'center',
+                height: "100%",
+                width: "100%",
+                margin: "auto",
+                alignItems: "center",
+                display: "flex",
+                justifyContent: "center",
               }}
             >
               <Spin
@@ -411,19 +422,19 @@ const Collectioin = ({ collectionOpen, setcollectionOpen }) => {
           )}
         </div>
 
-        <div className='d-flex justify-content-end mt-2 mr-3'>
+        <div className="d-flex justify-content-end mt-2 mr-3">
           {rowData && rowData.length > 0 && (
             <Button
               onClick={onBtnExport}
-              className='d-flex exportBtn align-items-center '
+              className="d-flex exportBtn align-items-center "
             >
               Export
-              <FaFileDownload className='mx-1' />
+              <FaFileDownload className="mx-1" />
             </Button>
           )}
         </div>
 
-        <Modal.Body className='mb-1 pt-0  '>
+        <Modal.Body className="mb-1 pt-0  ">
           <Grid
             onGridReady={onGridReady}
             columnDefs={columnDefs}

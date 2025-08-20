@@ -34,7 +34,7 @@ const MasterTags = () => {
   const [selectedClinic, setSelectedClinic] = useState(inputFields);
   // console.log("inputFields", inputFields);
   // // console.log("clinics", clinics);
-  // console.log("addTagData", addTagData);
+  console.log("addTagData", addTagData);
   const handleEditTags = (params) => {
     // console.log("params", params);
     setShowEdit(true);

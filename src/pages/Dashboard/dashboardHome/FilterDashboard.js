@@ -42,7 +42,10 @@ import {
 import { fetchProducionLeaderBoard } from "../../../redux/ProductiomLeaderBoardSlice.js/ProductionLeaderBoardSlice";
 import { fetchException } from "../../../redux/ExceptionSlice/ExceptionSlice";
 import { fetchBookingReport } from "../../../redux/BookingReportSlice.js/BookingReportSlice";
-import { fetchTreatmentCoOrdinator } from "../../../redux/TreateMentCoOrdinatorSlice/TreatMentCoOrdinatorSlice";
+import {
+  fetchTreatmentCoOrdinator,
+  TCC,
+} from "../../../redux/TreateMentCoOrdinatorSlice/TreatMentCoOrdinatorSlice";
 import { fetchTccCollectionReportData } from "../../../redux/employeeprodvalueSlice/EmployeeProdValueSlice";
 import { fetchEnterPriseReport } from "../../../redux/enterPriseslice/EnterPriseSlice";
 import { toast } from "react-toastify";
@@ -52,7 +55,7 @@ import { fetchHygPtsSeen } from "../../../redux/hygPtsSlice/HygPtsSlice";
 const { RangePicker } = DatePicker;
 // ];
 const dateFormat = "MM-DD-YYYY";
-const FilterDashboard = ({ onFilterChange, isDisabled,selectedClinic }) => {
+const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
   const dispatch = useDispatch();
 
   const {
@@ -154,7 +157,7 @@ const FilterDashboard = ({ onFilterChange, isDisabled,selectedClinic }) => {
               startDate,
               endDate,
               id: userSelected,
-              inputFields:selectedClinic,
+              inputFields: selectedClinic,
             })
           )
         );
@@ -210,7 +213,7 @@ const FilterDashboard = ({ onFilterChange, isDisabled,selectedClinic }) => {
       } else if (path === "/dashboard/Treatment-Coordinator") {
         promises.push(
           dispatch(
-            fetchTreatmentCoOrdinator({
+            TCC({
               startDate,
               endDate,
               id: inputFields,
@@ -343,7 +346,7 @@ const FilterDashboard = ({ onFilterChange, isDisabled,selectedClinic }) => {
               startDate,
               endDate,
               id: userSelected,
-              inputFields:selectedClinic,
+              inputFields: selectedClinic,
             })
           )
         );
@@ -374,7 +377,7 @@ const FilterDashboard = ({ onFilterChange, isDisabled,selectedClinic }) => {
       if (path === "/dashboard/Treatment-Coordinator") {
         promises.push(
           dispatch(
-            fetchTreatmentCoOrdinator({
+            TCC({
               startDate,
               endDate,
               id: inputFields,

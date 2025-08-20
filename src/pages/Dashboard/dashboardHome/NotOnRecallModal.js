@@ -43,7 +43,7 @@ const NotOnRecallPts = ({ notOnRecallPtsShow, setNotOnRecallPtsShow }) => {
   const { notOnRecalldata, isLoadingnotOnRecall } = useSelector(
     (state) => state.practiceIQData
   );
-
+  // console.log("notOnRecalldata", notOnRecalldata);
   const openPatientOverView = (params) => {
     // console.log("params?.data?", params?.data);
     setPatientOverViewData(params?.data?.id);
@@ -87,7 +87,7 @@ const NotOnRecallPts = ({ notOnRecallPtsShow, setNotOnRecallPtsShow }) => {
         return (
           <p className="  ">
             {/* {params.value} */}
-            {moment(params.value).format("MM-DD-YYYY")}
+            {params.value ? moment(params.value).format("MM-DD-YYYY") : ""}
           </p>
         );
       },
@@ -128,7 +128,11 @@ const NotOnRecallPts = ({ notOnRecallPtsShow, setNotOnRecallPtsShow }) => {
   const onGridReady = (params) => {
     gridRef.current.api = params.api;
     gridRef.current.columnApi = params.columnApi;
-    setRowData(notOnRecalldata?.data || []);
+    const rows = Array.isArray(notOnRecalldata)
+      ? notOnRecalldata
+      : notOnRecalldata?.data || [];
+
+    setRowData(rows);
   };
 
   const onBtnExport = useCallback(() => {

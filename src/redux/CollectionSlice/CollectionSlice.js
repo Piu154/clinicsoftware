@@ -1,16 +1,16 @@
-import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
-import axiosInstance from '../../helper/axiosInstance/axiosInstance';
+import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import axiosInstance from "../../helper/axiosInstance/axiosInstance";
 
 const initialState = {
   colectionData: [],
   isLoadingcollectionData: false,
 
-  statuscollection: 'Success',
+  statuscollection: "Success",
   isErrorcollection: null,
 
   unColectionData: [],
   isLoadingUnColectionData: false,
-  statusUnColectionData: 'Success',
+  statusUnColectionData: "Success",
   isErrorUnColectionData: null,
 
   // graph
@@ -20,52 +20,52 @@ const initialState = {
 };
 
 export const fetchcollections = createAsyncThunk(
-  'collection/collectionList',
+  "collection/collectionList",
   async (params, { rejectWithValue }) => {
     try {
       const { data } = await axiosInstance.get(
-        `/api/Dashboard/providers/${params.inputFields}/collectionsdetails/${params.startDate}/${params.endDate}/true`
+        `/api/Doctor/providers/${params.inputFields}/collectionsdetails/${params.startDate}/${params.endDate}/true`
       );
 
       return data;
     } catch (error) {
-      return rejectWithValue('Data Not Found');
+      return rejectWithValue("Data Not Found");
     }
   }
 );
 
 export const fetchCollectionGraph = createAsyncThunk(
-  'collection/collectionGraph',
+  "collection/collectionGraph",
   async (params, { rejectWithValue }) => {
     try {
       const { data } = await axiosInstance.get(
-        `/api/Dashboard/providers/${params.inputFields}/collectiongraph/${params.startDate}/${params.endDate}`
+        `/api/Doctor/providers/${params.inputFields}/collectiongraph/${params.startDate}/${params.endDate}`
       );
 
       return data;
     } catch (error) {
-      return rejectWithValue('Data Not Found');
+      return rejectWithValue("Data Not Found");
     }
   }
 );
 
 export const fetchUnallocatedColection = createAsyncThunk(
-  'collection/unallocatedColection',
+  "collection/unallocatedColection",
   async (params, { rejectWithValue }) => {
     try {
       const { data } = await axiosInstance.get(
-        `/api/Dashboard/providers/${params.inputFields}/collectionsdetails/${params.startDate}/${params.endDate}/false`
+        `/api/Doctor/providers/${params.inputFields}/collectionsdetails/${params.startDate}/${params.endDate}/false`
       );
 
       return data;
     } catch (error) {
-      return rejectWithValue('Data Not Found');
+      return rejectWithValue("Data Not Found");
     }
   }
 );
 
 const collectionSlice = createSlice({
-  name: 'collectionList',
+  name: "collectionList",
   initialState,
   extraReducers: {
     [fetchcollections.fulfilled]: (state, { payload }) => {
@@ -75,19 +75,19 @@ const collectionSlice = createSlice({
         state.colectionData = [];
       }
       state.isLoadingcollectionData = false;
-      state.statuscollection = 'Success';
+      state.statuscollection = "Success";
       state.isErrorcollection = null;
     },
     [fetchcollections.pending]: (state, { payload }) => {
       state.isLoadingcollectionData = true;
-      state.statuscollection = '';
+      state.statuscollection = "";
       state.isErrorcollection = null;
       state.colectionData = [];
     },
     [fetchcollections.rejected]: (state, { payload }) => {
       state.isLoadingcollectionData = false;
       state.isErrorcollection = payload;
-      state.statuscollection = 'Rejected';
+      state.statuscollection = "Rejected";
       state.colectionData = [];
     },
     [fetchUnallocatedColection.fulfilled]: (state, { payload }) => {
@@ -97,19 +97,19 @@ const collectionSlice = createSlice({
         state.unColectionData = [];
       }
       state.isLoadingUnColectionData = false;
-      state.statusUnColectionData = 'Success';
+      state.statusUnColectionData = "Success";
       state.isErrorUnColectionData = null;
     },
     [fetchUnallocatedColection.pending]: (state, { payload }) => {
       state.isLoadingUnColectionData = true;
-      state.statusUnColectionData = '';
+      state.statusUnColectionData = "";
       state.isErrorUnColectionData = null;
       state.unColectionData = [];
     },
     [fetchUnallocatedColection.rejected]: (state, { payload }) => {
       state.isLoadingUnColectionData = false;
       state.isErrorUnColectionData = payload;
-      state.statusUnColectionData = 'Rejected';
+      state.statusUnColectionData = "Rejected";
       state.unColectionData = [];
     },
     // colectionGraphData: [],
@@ -122,7 +122,7 @@ const collectionSlice = createSlice({
         state.colectionGraphData = [];
       }
       state.collectionGraphLoading = false;
-      state.collectionGraphStatus = 'Success';
+      state.collectionGraphStatus = "Success";
     },
     [fetchCollectionGraph.pending]: (state, { payload }) => {
       state.colectionGraphData = [];
@@ -132,7 +132,7 @@ const collectionSlice = createSlice({
     [fetchCollectionGraph.rejected]: (state, { payload }) => {
       state.colectionGraphData = [];
       state.collectionGraphLoading = false;
-      state.collectionGraphStatus = 'error';
+      state.collectionGraphStatus = "error";
     },
   },
 });

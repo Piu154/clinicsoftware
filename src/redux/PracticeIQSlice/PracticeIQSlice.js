@@ -95,7 +95,6 @@ export const fetchPracticePatientServices = createAsyncThunk(
 export const fetchPracticePatientOverviewCollection = createAsyncThunk(
   "practiceIQPatientOverviewCollection/practiceIQTxPatientOverviewCollection",
   async (params, { rejectWithValue }) => {
-    // console.log("params", params);
     try {
       const { data } = await axiosInstance.get(
         // https://api.dentalbookingonline.com/api/Patient/get-patientcollection?Id=409381&isopd=false&clinicid=66&startdate=2025-06-25&enddate=2025-06-30

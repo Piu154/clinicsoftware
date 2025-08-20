@@ -1,21 +1,33 @@
-import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
-import axiosInstance from '../../helper/axiosInstance/axiosInstance';
+import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import axiosInstance from "../../helper/axiosInstance/axiosInstance";
 
 const initialState = {
   treatmentCoOrdinatorData: [],
   isLoadingtreatmentCoOrdinatorData: false,
   isError: null,
-  status: '',
+  status: "",
+  ///////////////////
 
+  TCCData: [],
+  isLoadingTCCData: false,
+  isErrorTCCData: null,
+  statusTCCData: "",
+  /////////////
   patientTreatmentCoordinators: [],
   isLoadingPatientTreatmentCoordinators: false,
+  //////////////////////////
+  patientTCC: [],
+  isLoadingPatientTCC: false,
 
   submitTreatmentCoordinators: null,
   submitTreatmentCoordinatorsLoading: false,
+  //////////////////////////////////////
+  submitTCCData: null,
+  submitTCCLoading: false,
 };
 
 export const fetchTreatmentCoOrdinator = createAsyncThunk(
-  'treatmentcoOrdinator/treatmentcoOrdinatortList',
+  "treatmentcoOrdinator/treatmentcoOrdinatortList",
   async (params, { rejectWithValue }) => {
     try {
       const { data } = await axiosInstance.get(
@@ -24,13 +36,27 @@ export const fetchTreatmentCoOrdinator = createAsyncThunk(
 
       return data;
     } catch (error) {
-      return rejectWithValue('Data Not Found');
+      return rejectWithValue("Data Not Found");
+    }
+  }
+);
+export const TCC = createAsyncThunk(
+  "treatmentcoOrdinatorTCC/treatmentcoOrdinatortListTCC",
+  async (params, { rejectWithValue }) => {
+    try {
+      const { data } = await axiosInstance.get(
+        `api/TreatmentCoordinator/get-patplansbydate/${params.id}/${params.startDate}/${params.endDate}`
+      );
+
+      return data;
+    } catch (error) {
+      return rejectWithValue("Data Not Found");
     }
   }
 );
 
 export const getPatientTreatmentCoordinators = createAsyncThunk(
-  'treatmentcoOrdinator/PatientTreatmentCoordinators',
+  "treatmentcoOrdinator/PatientTreatmentCoordinators",
   async (params, { rejectWithValue }) => {
     try {
       const { data } = await axiosInstance.get(
@@ -38,13 +64,26 @@ export const getPatientTreatmentCoordinators = createAsyncThunk(
       );
       return data;
     } catch (error) {
-      return rejectWithValue('Data Not Found');
+      return rejectWithValue("Data Not Found");
+    }
+  }
+);
+export const getPatientTCC = createAsyncThunk(
+  "treatmentcoOrdinatorTCC/PatientTreatmentCoordinatorsTCC",
+  async (params, { rejectWithValue }) => {
+    try {
+      const { data } = await axiosInstance.get(
+        `api/TreatmentCoordinator/get-treatmentordinators/${params}`
+      );
+      return data;
+    } catch (error) {
+      return rejectWithValue("Data Not Found");
     }
   }
 );
 
 export const submitTreatmentCoordinators = createAsyncThunk(
-  'treatmentcoOrdinator/upserttreatmentordinators',
+  "treatmentcoOrdinator/upserttreatmentordinators",
   async (params, { rejectWithValue }) => {
     try {
       const { data } = await axiosInstance.post(
@@ -53,7 +92,21 @@ export const submitTreatmentCoordinators = createAsyncThunk(
       );
       return data;
     } catch (error) {
-      return rejectWithValue('Data Not Found');
+      return rejectWithValue("Data Not Found");
+    }
+  }
+);
+export const submitTCC = createAsyncThunk(
+  "treatmentcoOrdinatorTCC/upserttreatmentordinatorsTCC",
+  async (params, { rejectWithValue }) => {
+    try {
+      const { data } = await axiosInstance.post(
+        `api/TreatmentCoordinator/upserttreatmentordinators`,
+        params
+      );
+      return data;
+    } catch (error) {
+      return rejectWithValue("Data Not Found");
     }
   }
 );
@@ -74,7 +127,7 @@ export const submitTreatmentCoordinators = createAsyncThunk(
 // );
 
 const TreatMentCoOrdinatorSlice = createSlice({
-  name: 'treatmentcoOrdinator',
+  name: "treatmentcoOrdinator",
   initialState,
   extraReducers: {
     [fetchTreatmentCoOrdinator.fulfilled]: (state, { payload }) => {
@@ -84,21 +137,46 @@ const TreatMentCoOrdinatorSlice = createSlice({
         state.treatmentCoOrdinatorData = [];
       }
       state.isLoadingtreatmentCoOrdinatorData = false;
-      state.status = 'Success';
+      state.status = "Success";
       state.isError = null;
     },
     [fetchTreatmentCoOrdinator.pending]: (state, { payload }) => {
       state.isLoadingtreatmentCoOrdinatorData = true;
-      state.status = '';
+      state.status = "";
       state.isError = null;
       state.treatmentCoOrdinatorData = [];
     },
     [fetchTreatmentCoOrdinator.rejected]: (state, { payload }) => {
       state.isLoadingtreatmentCoOrdinatorData = false;
       state.isError = payload;
-      state.status = 'Rejected';
+      state.status = "Rejected";
       state.treatmentCoOrdinatorData = [];
     },
+    //////////////////////////////////
+
+    [TCC.fulfilled]: (state, { payload }) => {
+      if (payload.status.isSuccess === true) {
+        state.TCCData = payload.data;
+      } else {
+        state.TCCData = [];
+      }
+      state.isLoadingTCCData = false;
+      state.statusTCCData = "Success";
+      state.isErrorTCCData = null;
+    },
+    [TCC.pending]: (state, { payload }) => {
+      state.isLoadingTCCData = true;
+      state.statusTCCData = "";
+      state.isErrorTCCData = null;
+      state.TCCData = [];
+    },
+    [TCC.rejected]: (state, { payload }) => {
+      state.isLoadingTCCData = false;
+      state.isErrorTCCData = payload;
+      state.statusTCCData = "Rejected";
+      state.TCCData = [];
+    },
+    //////////////////////////////////////
 
     [getPatientTreatmentCoordinators.fulfilled]: (state, { payload }) => {
       if (payload.status.isSuccess === true) {
@@ -116,6 +194,23 @@ const TreatMentCoOrdinatorSlice = createSlice({
       state.isLoadingPatientTreatmentCoordinators = false;
       state.patientTreatmentCoordinators = [];
     },
+    /////////////////////////////////////////
+    [getPatientTCC.fulfilled]: (state, { payload }) => {
+      if (payload.status.isSuccess === true) {
+        state.patientTCC = payload.data;
+      } else {
+        state.patientTCC = [];
+      }
+      state.isLoadingPatientTCC = false;
+    },
+    [getPatientTCC.pending]: (state, { payload }) => {
+      state.isLoadingPatientTCC = true;
+      state.patientTCC = [];
+    },
+    [getPatientTCC.rejected]: (state, { payload }) => {
+      state.isLoadingPatientTCC = false;
+      state.patientTCC = [];
+    },
 
     [submitTreatmentCoordinators.fulfilled]: (state, { payload }) => {
       if (payload.status.isSuccess === true) {
@@ -132,6 +227,24 @@ const TreatMentCoOrdinatorSlice = createSlice({
     [submitTreatmentCoordinators.rejected]: (state, { payload }) => {
       state.submitTreatmentCoordinatorsLoading = false;
       state.submitTreatmentCoordinators = [];
+    },
+    ///////////////////////////////
+
+    [submitTCC.fulfilled]: (state, { payload }) => {
+      if (payload.status.isSuccess === true) {
+        state.submitTCCData = payload.data;
+      } else {
+        state.submitTCCData = [];
+      }
+      state.submitTCCLoading = false;
+    },
+    [submitTCC.pending]: (state, { payload }) => {
+      state.submitTCCLoading = true;
+      state.submitTCCData = [];
+    },
+    [submitTCC.rejected]: (state, { payload }) => {
+      state.submitTCCLoading = false;
+      state.submitTCCData = [];
     },
   },
 });

@@ -15,7 +15,9 @@ import { Context } from "../../../components/common/AppCentralisedDataStore";
 import { useDispatch, useSelector } from "react-redux";
 import {
   fetchTreatmentCoOrdinator,
+  getPatientTCC,
   getPatientTreatmentCoordinators,
+  submitTCC,
   submitTreatmentCoordinators,
 } from "../../../redux/TreateMentCoOrdinatorSlice/TreatMentCoOrdinatorSlice";
 import { object } from "yup";
@@ -34,9 +36,9 @@ const TraetmentCoordinator = () => {
   const [value, setValue] = useState({});
 
   const {
-    treatmentCoOrdinatorData,
-    isLoadingtreatmentCoOrdinatorData,
-    patientTreatmentCoordinators,
+    TCCData,
+    isLoadingTCCData,
+    patientTCC,
     isLoadingPatientTreatmentCoordinators,
     submitTreatmentCoordinatorsLoading,
   } = useSelector((state) => state.TreatMentCoOrdinatorSlices);
@@ -44,16 +46,16 @@ const TraetmentCoordinator = () => {
     useContext(Context);
 
   useEffect(() => {
-    dispatch(getPatientTreatmentCoordinators(inputFields));
+    dispatch(getPatientTCC(inputFields));
   }, [inputFields]);
   const isMobile = window.innerWidth <= 768;
   useEffect(() => {
-    setRowData(treatmentCoOrdinatorData);
-  }, [treatmentCoOrdinatorData]);
+    setRowData(TCCData);
+  }, [TCCData]);
 
   const handleRoleChange = (empId, newRoleId) => {
     setLoading(true);
-    const emp = treatmentCoOrdinatorData.find((e) => e.id === empId);
+    const emp = TCCData.find((e) => e.id === empId);
     if (emp) {
       const newValues = {
         PatNum: emp.patnum,
@@ -64,7 +66,7 @@ const TraetmentCoordinator = () => {
         clinicid: emp.clinicid,
         TreatPlanNum: emp.id,
       };
-      dispatch(submitTreatmentCoordinators(newValues))
+      dispatch(submitTCC(newValues))
         .unwrap()
         .then(() => {
           setLoading(false);
@@ -172,7 +174,7 @@ const TraetmentCoordinator = () => {
             style={{ width: "230px", backgroundColor: "#fff" }}
           >
             <option value={0}>Select</option>
-            {patientTreatmentCoordinators?.map((role) => (
+            {patientTCC?.map((role) => (
               <option key={role.id} value={role.id}>
                 {role.employeeName}
               </option>
@@ -241,7 +243,7 @@ const TraetmentCoordinator = () => {
     suppressSizeToFit: true,
   };
   const onGridReady = (params) => {
-    setRowData(treatmentCoOrdinatorData);
+    setRowData(TCCData);
   };
 
   const onBtnExport = useCallback(() => {
@@ -299,7 +301,7 @@ const TraetmentCoordinator = () => {
         rowData={rowData}
         gridRef={gridRef}
         defaultColDef={defaultColDef}
-        isLoading={isLoadingtreatmentCoOrdinatorData}
+        isLoading={isLoadingTCCData}
         setRowData={setRowData}
       />
       <SearchPatientOverview

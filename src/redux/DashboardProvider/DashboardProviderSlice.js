@@ -1,19 +1,19 @@
-import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
-import axiosInstance from '../../helper/axiosInstance/axiosInstance';
+import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import axiosInstance from "../../helper/axiosInstance/axiosInstance";
 
 const initialState = {
   dshboardProvider: [],
   isLoading: false,
   isError: null,
-  status: '',
+  status: "",
 };
 
 export const fetchDashboardProvider = createAsyncThunk(
-  'dashboardproviders/dshboardProvider',
+  "dashboardproviders/dshboardProvider",
   async (clinicId, { rejectWithValue }) => {
     try {
       const { data } = await axiosInstance.get(
-        `/api/Dashboard/providers/${clinicId}/getprovs`
+        `/api/Doctor/providers/${clinicId}/getprovs`
       );
 
       return data;
@@ -24,7 +24,7 @@ export const fetchDashboardProvider = createAsyncThunk(
 );
 
 const dashboardProviderSLice = createSlice({
-  name: 'dshboardProvider',
+  name: "dshboardProvider",
   initialState,
   extraReducers: {
     [fetchDashboardProvider.fulfilled]: (state, { payload }) => {
@@ -34,20 +34,20 @@ const dashboardProviderSLice = createSlice({
         state.dshboardProvider = [];
       }
       state.isLoading = false;
-      state.status = 'Success';
+      state.status = "Success";
       state.isError = null;
     },
     [fetchDashboardProvider.pending]: (state, { payload }) => {
       state.dshboardProvider = [];
       state.isLoading = true;
-      state.status = '';
+      state.status = "";
       state.isError = null;
     },
     [fetchDashboardProvider.rejected]: (state, { payload }) => {
       state.dshboardProvider = [];
       state.isLoading = false;
       state.isError = payload;
-      state.status = 'bad req';
+      state.status = "bad req";
     },
   },
 });

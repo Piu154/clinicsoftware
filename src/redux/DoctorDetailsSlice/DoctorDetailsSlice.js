@@ -1,19 +1,19 @@
-import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import axiosInstance from '../../helper/axiosInstance/axiosInstance';
+import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import axiosInstance from "../../helper/axiosInstance/axiosInstance";
 
 const initialState = {
   ProvidersState: [],
   isErrorProvider: null,
   isLoadingProvider: false,
-  statusProvider: '',
+  statusProvider: "",
 };
 
 export const getDoctorDetails = createAsyncThunk(
-  'providers',
+  "providers",
   async (values, { rejectWithValue }) => {
     try {
       const data = axiosInstance.post(
-        `/api/Dashboard/providers/${values.clinicid}/upsertprov`,
+        `/api/Doctor/providers/${values.clinicid}/upsertprov`,
         values
       );
       return data;
@@ -33,26 +33,26 @@ export const getDoctorDetails = createAsyncThunk(
 // }
 
 const DoctorDetailsSlice = createSlice({
-  name: ' ProvidersState',
+  name: " ProvidersState",
   initialState,
   extraReducers: {
     [getDoctorDetails.fulfilled]: (state, action) => {
       state.ProvidersState = action.payload;
       state.isLoadingProvider = false;
-      state.statusProvider = 'Success';
-      state.isErrorProvider = '';
+      state.statusProvider = "Success";
+      state.isErrorProvider = "";
     },
     [getDoctorDetails.pending]: (state, action) => {
       state.ProvidersState = [];
       state.isLoadingProvider = true;
-      state.statusProvider = 'pending';
-      state.isErrorProvider = '';
+      state.statusProvider = "pending";
+      state.isErrorProvider = "";
     },
     [getDoctorDetails.rejected]: (state, action) => {
       state.ProvidersState = [];
       state.isLoadingProvider = false;
-      state.statusProvider = 'failed';
-      state.isErrorProvider = 'failed';
+      state.statusProvider = "failed";
+      state.isErrorProvider = "failed";
     },
   },
 });

@@ -75,6 +75,7 @@ const addTagSlice = createSlice({
   extraReducers: (builder) => {
     builder
       .addCase(fetchAddTag.fulfilled, (state, { payload }) => {
+        console.log("payload", payload);
         if (payload.status.isSuccess === true) {
           state.addTagData = payload.data;
         } else {

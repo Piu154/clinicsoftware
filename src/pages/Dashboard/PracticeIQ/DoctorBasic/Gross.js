@@ -15,7 +15,10 @@ import Grid from "../../../../components/common/ModalGrid";
 import { Tabs } from "antd";
 import { Loader } from "../../../../UI/Loader/Loader";
 
-import { fetchDoctorDashBoard } from "../../../../redux/DoctorSlice/doctorSlice";
+import {
+  fetchDoctorDashBoard,
+  fetchDoctorgross,
+} from "../../../../redux/DoctorSlice/doctorSlice";
 import ProductionLeader from "./ProductionLeader";
 
 import { Spin, Switch, Tooltip } from "antd";
@@ -41,10 +44,10 @@ const Gross = ({ grossOpen, setGrossOpen }) => {
   const tabsContainerRef = useRef(null);
   const [activeTab, setActiveTab] = useState("Tab1"); // ✅ Fix
 
-  const { doctorDashBoard } = useSelector((state) => state.doctorSlice);
+  const { doctorGross } = useSelector((state) => state.doctorSlice);
   useEffect(() => {
     if (grossOpen) {
-      dispatch(fetchDoctorDashBoard({ inputFields, startDate, endDate }));
+      dispatch(fetchDoctorgross({ inputFields, startDate, endDate }));
     }
   }, [grossOpen, dispatch, inputFields, startDate, endDate]);
 
@@ -145,7 +148,7 @@ const Gross = ({ grossOpen, setGrossOpen }) => {
   }, [inputFieldsValue]);
 
   const getFirstName = () => {
-    const dta = doctorDashBoard?.map((item) => {
+    const dta = doctorGross?.map((item) => {
       // console.log('item :>> ', item);
       return startDate === endDate
         ? item.providerName.split(" ")[0]
@@ -213,7 +216,7 @@ const Gross = ({ grossOpen, setGrossOpen }) => {
         aria-labelledby="contained-modal-title-vcenter"
       >
         <Modal.Header closeButton>
-          <Modal.Title> Gross Production </Modal.Title>
+          <Modal.Title> Gross Production</Modal.Title>
         </Modal.Header>
         <Modal.Body className="mb-1">
           <div className="overViewTabs">
