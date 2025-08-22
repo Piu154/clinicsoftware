@@ -96,7 +96,7 @@ const Schedule = () => {
   const { closeDayData, isLoadingCloseDayData } = useSelector(
     (state) => state.blockDaySlices
   );
-
+  console.log("schedularData", schedularData);
   // State variables
   const [events, setEvents] = useState([]);
   const [originalEvents, setOriginalEvents] = useState([]);
@@ -140,7 +140,19 @@ const Schedule = () => {
   const [openModal, setOpenModal] = useState(false);
   const [originalOrder, setOriginalOrder] = useState([]);
   const [alternateModal, setAlternateModalVisible] = useState(false);
+  const { authData } = useSelector((state) => state.OtpSlices);
+  const [showMonthView, setShowMonthView] = useState();
+  const getMonthView = () => {
+    const matchSendFormUrl = authData.includes(
+      "/dashboard/scheduler/Monthview"
+    );
 
+    setShowMonthView(matchSendFormUrl);
+  };
+
+  useEffect(() => {
+    getMonthView();
+  }, []);
   // Debounced data fetching function
   const debouncedFetchSchedulerData = useCallback(
     (() => {
@@ -1209,8 +1221,8 @@ const Schedule = () => {
                   resourceIdAccessor="resourceId"
                   resources={resourceMap || []}
                   resourceTitleAccessor="resourceTitle"
-                  defaultView={view}
-                  views={["month", "day"]}
+                  defaultView={view} // fallback if month is hidden
+                  views={showMonthView ? ["month", "day"] : ["day"]}
                   onView={(e) => setView(e)}
                   selectable={true}
                   onSelectSlot={handleSlotClick}

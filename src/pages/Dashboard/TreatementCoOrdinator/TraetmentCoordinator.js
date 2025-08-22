@@ -34,7 +34,8 @@ const TraetmentCoordinator = () => {
   const [searchPatientOverviewModal, setSearchPatientOverviewModal] =
     useState(false);
   const [value, setValue] = useState({});
-
+  const { authData } = useSelector((state) => state.OtpSlices);
+  const [tCCChange, setTccChnage] = useState();
   const {
     TCCData,
     isLoadingTCCData,
@@ -52,7 +53,17 @@ const TraetmentCoordinator = () => {
   useEffect(() => {
     setRowData(TCCData);
   }, [TCCData]);
+  const getTCCAssign = () => {
+    const matchSendFormUrl = authData.includes(
+      "/dashboard/Treatment-Coordinator/Assign Treatment-Coordinator"
+    );
 
+    setTccChnage(matchSendFormUrl);
+  };
+
+  useEffect(() => {
+    getTCCAssign();
+  }, []);
   const handleRoleChange = (empId, newRoleId) => {
     setLoading(true);
     const emp = TCCData.find((e) => e.id === empId);
@@ -161,25 +172,26 @@ const TraetmentCoordinator = () => {
 
       cellRenderer: (params) => (
         <div style={{ display: "flex", alignItems: "center" }}>
-          {/* {loadingStates[params.data.id] ? (
-            <Loader paramsHeight={7} imgSize={'30px'} />
-          ) : ( */}
-          <Form.Select
-            value={roles[params.data.id] || params.data.tid}
-            onChange={(e) => {
-              const newRoleId = e.target.value;
-              handleRoleChange(params.data.id, newRoleId);
-            }}
-            className="custom-select"
-            style={{ width: "230px", backgroundColor: "#fff" }}
-          >
-            <option value={0}>Select</option>
-            {patientTCC?.map((role) => (
-              <option key={role.id} value={role.id}>
-                {role.employeeName}
-              </option>
-            ))}
-          </Form.Select>
+          {/* {console.log("paramsTCC", params)} */}
+          {params?.context?.tCCChange && (
+            <Form.Select
+              value={roles[params.data.id] || params.data.tid}
+              onChange={(e) => {
+                const newRoleId = e.target.value;
+                handleRoleChange(params.data.id, newRoleId);
+              }}
+              className="custom-select"
+              style={{ width: "230px", backgroundColor: "#fff" }}
+            >
+              <option value={0}>Select</option>
+              {patientTCC?.map((role) => (
+                <option key={role.id} value={role.id}>
+                  {role.employeeName}
+                </option>
+              ))}
+            </Form.Select>
+          )}
+
           {/* )} */}
         </div>
       ),
@@ -303,6 +315,7 @@ const TraetmentCoordinator = () => {
         defaultColDef={defaultColDef}
         isLoading={isLoadingTCCData}
         setRowData={setRowData}
+        context={{ tCCChange }}
       />
       <SearchPatientOverview
         searchPatientOverviewModal={searchPatientOverviewModal}

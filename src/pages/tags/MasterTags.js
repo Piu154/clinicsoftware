@@ -34,7 +34,25 @@ const MasterTags = () => {
   const [selectedClinic, setSelectedClinic] = useState(inputFields);
   // console.log("inputFields", inputFields);
   // // console.log("clinics", clinics);
-  console.log("addTagData", addTagData);
+  const { authData } = useSelector((state) => state.OtpSlices);
+  const [editTagShow, setEditTagShow] = useState();
+  const [addTagShow, setAddTagShow] = useState();
+  const geteditTagShow = () => {
+    const matchSendFormUrl = authData.includes("/dashboard/Tags/Edit");
+    // console.log("matchSendFormUrl", matchSendFormUrl);
+    setEditTagShow(matchSendFormUrl);
+  };
+
+  const addditTagShow = () => {
+    const matchSendFormUrl = authData.includes("/dashboard/Tags/Create");
+    // console.log("matchSendFormUrl", matchSendFormUrl);
+    setAddTagShow(matchSendFormUrl);
+  };
+
+  useEffect(() => {
+    geteditTagShow();
+    addditTagShow();
+  }, []);
   const handleEditTags = (params) => {
     // console.log("params", params);
     setShowEdit(true);
@@ -70,7 +88,7 @@ const MasterTags = () => {
   const fetchTags = useCallback(() => {
     dispatch(
       fetchAddTag({
-        clinicId: 0,
+        clinicId: inputFields,
         Inactive: true,
       })
     ).then((res) => {
@@ -186,11 +204,14 @@ const MasterTags = () => {
 
         return (
           <div className="d-flex align-items-center">
-            <BiEditAlt
-              className="mx-2 edit_btn"
-              style={{ fontSize: "1.6rem", cursor: "pointer" }}
-              onClick={() => handleEditTags(params?.data)}
-            />
+            {/* {console.log("params:", params)} */}
+            {params?.context?.editTagShow && (
+              <BiEditAlt
+                style={{ fontSize: "1.6rem", cursor: "pointer" }}
+                className="mx-2 edit_btn action_icon"
+              />
+            )}
+
             <span style={clinicStyle}>{clinicType}</span>
           </div>
         );
@@ -222,12 +243,14 @@ const MasterTags = () => {
       <div className="my-3">
         {/* First Row on mobile: Add Tag + Export */}
         <div className="d-flex d-md-none justify-content-between align-items-center mb-3">
-          <Button
-            className="ne_btn ne_btn_primary tag_add_button"
-            onClick={() => setNewTagtOpen(true)}
-          >
-            Add Tag
-          </Button>
+          {addTagShow && (
+            <Button
+              className="ne_btn ne_btn_primary tag_add_button"
+              onClick={() => setNewTagtOpen(true)}
+            >
+              Add Tag
+            </Button>
+          )}
 
           {rowData && rowData.length > 0 && (
             <Button
@@ -304,6 +327,7 @@ const MasterTags = () => {
         gridRef={gridRef}
         defaultColDef={defaultColDef}
         setRowData={setRowData}
+        context={{ editTagShow }}
       />
 
       <MasterAddTag

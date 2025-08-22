@@ -52,7 +52,9 @@ const DataSync = () => {
   const buttonRef = useRef(null);
 
   const [selectAll, setSelectAll] = useState(false);
-
+  const { authData } = useSelector((state) => state.OtpSlices);
+  const [showDownload, setShowDownload] = useState();
+  const [showdataSyncs, setShowdataSync] = useState();
   const [selectedDate, setSelectedDate] = useState(null);
   const datePickerRef = useRef(null);
   const [showCalendar, setShowCalendar] = useState(false);
@@ -62,6 +64,21 @@ const DataSync = () => {
   const { dataSyncData, isLoadingDataSync } = useSelector(
     (state) => state.dataSyncSlices
   );
+  const getDownloadLog = () => {
+    const matchSendFormUrl = authData.includes("/dashboard/Download Logs");
+
+    setShowDownload(matchSendFormUrl);
+  };
+  const getDatSync = () => {
+    const matchSendFormUrl = authData.includes("/dashboard/Download Logs");
+
+    setShowdataSync(matchSendFormUrl);
+  };
+
+  useEffect(() => {
+    getDownloadLog();
+    getDatSync();
+  }, []);
   // console.log("dataSyncTableRowData", dataSyncTableRowData);
   const options = [
     {
@@ -505,83 +522,26 @@ const DataSync = () => {
                   </Form.Group>
 
                   <div className="d-flex flex-sm-row gap-2 zzzzzzzzz">
-                    <Button
-                      className="ne_btn ne_btn_primary responsive-check-btn responsive-btn-dataSync"
-                      onClick={handleStatusCheck}
-                      disabled={isChecking}
-                    >
-                      {isChecking ? "Checking..." : "Check e-Connector"}
-                    </Button>
+                    {showdataSyncs && (
+                      <Button
+                        className="ne_btn ne_btn_primary responsive-check-btn responsive-btn-dataSync"
+                        onClick={handleStatusCheck}
+                        disabled={isChecking}
+                      >
+                        {isChecking ? "Checking..." : "Check e-Connector"}
+                      </Button>
+                    )}
 
                     <div style={{ position: "relative" }}>
-                      <Button
-                        onClick={handleDownloadClick}
-                        disabled={isLoading}
-                        className="responsive-btn-dataSyncc"
-                      >
-                        {isLoading ? "Downloading..." : "Download Logs"}
-                      </Button>
-
-                      <div style={{ position: "absolute", top: 40, left: 0 }}>
-                        <DatePicker
-                          ref={datePickerRef}
-                          open={showCalendar}
-                          value={selectedDate}
-                          style={{
-                            width: 0,
-                            height: 0,
-                            opacity: 0,
-                            position: "absolute",
-                          }}
-                          onOpenChange={(open) => {
-                            setShowCalendar(open);
-                            if (!open) {
-                              setTimeout(
-                                () => datePickerRef.current?.blur(),
-                                0
-                              );
-                            }
-                          }}
-                          onChange={handleDateChange}
-                          disabledDate={(current) => {
-                            if (!current) return false;
-
-                            const currentInMenominee = moment.tz(
-                              current.format("YYYY-MM-DD"),
-                              "America/Menominee"
-                            );
-                            const nowInMenominee =
-                              moment().tz("America/Menominee");
-
-                            const isAfterToday = currentInMenominee.isAfter(
-                              nowInMenominee,
-                              "day"
-                            );
-                            const isToday = currentInMenominee.isSame(
-                              nowInMenominee,
-                              "day"
-                            );
-
-                            if (
-                              isToday &&
-                              nowInMenominee.isBefore(
-                                nowInMenominee
-                                  .clone()
-                                  .startOf("day")
-                                  .add(1, "second")
-                              )
-                            ) {
-                              return true;
-                            }
-
-                            if (isAfterToday) {
-                              return true;
-                            }
-
-                            return false;
-                          }}
-                        />
-                      </div>
+                      {showDownload && (
+                        <Button
+                          onClick={handleDownloadClick}
+                          disabled={isLoading}
+                          className="responsive-btn-dataSyncc"
+                        >
+                          {isLoading ? "Downloading..." : "Download Logs"}
+                        </Button>
+                      )}
                     </div>
 
                     <DownloadTableExcel

@@ -1,13 +1,13 @@
-import React, { useState, useEffect } from 'react';
-import { Card, Col, Tooltip } from 'antd';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { MdArrowDropDown, MdArrowDropUp } from 'react-icons/md';
-import Skeleton from 'react-loading-skeleton';
-import { useSelector, useDispatch } from 'react-redux';
-import { toast } from 'react-toastify';
-import axiosInstance from '../../../helper/axiosInstance/axiosInstance';
-import { Button, Row } from 'react-bootstrap';
-import { fetchRoleAccess } from '../../../redux/roleSlices/GetRolesSlice';
+import React, { useState, useEffect } from "react";
+import { Card, Col, Tooltip } from "antd";
+import { useLocation, useNavigate } from "react-router-dom";
+import { MdArrowDropDown, MdArrowDropUp } from "react-icons/md";
+import Skeleton from "react-loading-skeleton";
+import { useSelector, useDispatch } from "react-redux";
+import { toast } from "react-toastify";
+import axiosInstance from "../../../helper/axiosInstance/axiosInstance";
+import { Button, Row } from "react-bootstrap";
+import { fetchRoleAccess } from "../../../redux/roleSlices/GetRolesSlice";
 
 const Role = () => {
   const location = useLocation();
@@ -16,7 +16,7 @@ const Role = () => {
   const { accessRoles, accessIsLoading } = useSelector(
     (state) => state.rolesList
   );
-  console.log('accessRoles', accessRoles)
+
   const [isOpen, setIsOpen] = useState({});
   const [update, setUpdate] = useState(false);
   const [users, setUsers] = useState([]);
@@ -31,7 +31,7 @@ const Role = () => {
   }, [location?.state]);
 
   const roleView = () => {
-    navigation('/dashboard/roles');
+    navigation("/dashboard/roles");
   };
 
   const toggleOpen = (category) => {
@@ -54,12 +54,12 @@ const Role = () => {
     };
 
     axiosInstance
-      .post('/api/Auth/modify-access', finalValues)
+      .post("/api/Auth/modify-access", finalValues)
       .then((response) => {
-        if (response.data === 'Changes Success') {
+        if (response.data === "Changes Success") {
           // dispatch(fetchRoleAccess(location?.state?.id));
           toast.success(`Roles Changed Successfully`, {
-            position: 'top-right',
+            position: "top-right",
           });
           setUpdate(false);
           roleView();
@@ -67,7 +67,7 @@ const Role = () => {
       })
       .catch((res) => {
         toast.error(`Role Changes Failed`, {
-          position: 'top-right',
+          position: "top-right",
         });
         setUpdate(false);
       });
@@ -112,7 +112,7 @@ const Role = () => {
     let newArray = [];
     let uniqueObject = {};
     for (let i in users) {
-      const objTitle = users[i]['groupName'];
+      const objTitle = users[i]["groupName"];
       uniqueObject[objTitle] = users[i];
     }
     for (let i in uniqueObject) {
@@ -132,9 +132,9 @@ const Role = () => {
 
   return (
     <>
-      <Card className=''>
-        <div className='d-flex justify-content-between align-items-center mb-2'>
-          <h5 className=''>ROLE ACCESS : {location?.state?.name}</h5>
+      <Card className="">
+        <div className="d-flex justify-content-between align-items-center mb-2">
+          <h5 className="">ROLE ACCESS : {location?.state?.name}</h5>
           <Button onClick={roleView}>Go Back</Button>
         </div>
 
@@ -142,52 +142,52 @@ const Role = () => {
           <div>
             <Skeleton
               count={15}
-              style={{ height: '3rem' }}
-              baseColor='#f7f7f7'
-              highlightColor='#D4D4D8'
-              width='100%'
+              style={{ height: "3rem" }}
+              baseColor="#f7f7f7"
+              highlightColor="#D4D4D8"
+              width="100%"
             />
           </div>
         ) : (
           <>
-            <Row className='ml-4'>
+            <Row className="ml-4">
               {users?.map((eli, index) => (
                 <div key={index}>
-                  <Col className='form-check d-flex mt-3'>
+                  <Col className="form-check d-flex mt-3">
                     <input
-                      type='checkbox'
-                      className='form-check-input '
+                      type="checkbox"
+                      className="form-check-input "
                       name={eli.groupName}
-                      id='circle'
-                      style={{ marginTop: '6px' }}
+                      id="circle"
+                      style={{ marginTop: "6px" }}
                       checked={
                         !eli.access.some((user) => user?.isChecked !== true)
                       }
                       onChange={(e) => handleChange(e, eli.groupName)}
                     />
-                    <h5 className='form-check-label ms-2'>{eli.groupName}</h5>
+                    <h5 className="form-check-label ms-2">{eli.groupName}</h5>
                     <span
-                      className=''
+                      className=""
                       onClick={() => {
                         toggleOpen(eli.groupName);
                       }}
                       key={index}
                     >
                       {isOpen[eli.groupName] ? (
-                        <Tooltip placement='top' title='Shrink'>
+                        <Tooltip placement="top" title="Shrink">
                           <MdArrowDropDown
                             style={{
-                              fontSize: '1.4rem',
-                              cursor: 'pointer',
+                              fontSize: "1.4rem",
+                              cursor: "pointer",
                             }}
                           />
                         </Tooltip>
                       ) : (
-                        <Tooltip placement='top' title='Expand'>
+                        <Tooltip placement="top" title="Expand">
                           <MdArrowDropUp
                             style={{
-                              fontSize: '1.4rem',
-                              cursor: 'pointer',
+                              fontSize: "1.4rem",
+                              cursor: "pointer",
                             }}
                           />
                         </Tooltip>
@@ -195,26 +195,26 @@ const Role = () => {
                     </span>
                   </Col>
 
-                  <Row lg={3} className=' ml-5' key={index}>
+                  <Row lg={3} className=" ml-5" key={index}>
                     {isOpen[eli.groupName] && (
                       <>
-                        {' '}
+                        {" "}
                         {eli.access?.map((item, index) => (
                           <Col
                             key={index}
-                            className='d-flex align-items-center'
+                            className="d-flex align-items-center"
                           >
                             <input
-                              type='checkbox'
-                              className='form-check-input'
-                              id='circle'
+                              type="checkbox"
+                              className="form-check-input"
+                              id="circle"
                               name={item.accessName}
                               checked={item?.isChecked || false}
                               onChange={(e) => handleChange(e, eli.groupName)}
                             />
                             <span
-                              className='form-check-label ms-2'
-                              style={{ fontSize: '16.33px' }}
+                              className="form-check-label ms-2"
+                              style={{ fontSize: "16.33px" }}
                             >
                               {item.accessName}
                             </span>
@@ -229,9 +229,9 @@ const Role = () => {
           </>
         )}
       </Card>
-      <div className='d-flex justify-content-end my-3'>
+      <div className="d-flex justify-content-end my-3">
         <Button onClick={changeAccess}>
-          {update ? 'Updating...' : 'Update Roles'}
+          {update ? "Updating..." : "Update Roles"}
         </Button>
       </div>
     </>

@@ -37,7 +37,32 @@ const Employees = () => {
   const validationSchema = Yup.object().shape({
     active: Yup.boolean().required("Status is required"),
   });
+  const { authData } = useSelector((state) => state.OtpSlices);
+  const [editEmployee, setEditEmployee] = useState();
+  const [createEmployee, setCreateEmployee] = useState();
+  const [assignprovider, setAssignProvider] = useState();
+  const getEdit = () => {
+    const matchSendFormUrl = authData.includes("/dashboard/Employees/Edit");
 
+    setEditEmployee(matchSendFormUrl);
+  };
+  const assignProvider = () => {
+    const matchSendFormUrl = authData.includes(
+      "/dashboard/Employees/Assign Provider-Role"
+    );
+
+    setAssignProvider(matchSendFormUrl);
+  };
+  const createEWmployee = () => {
+    const matchSendFormUrl = authData.includes("/dashboard/Employees/Create");
+
+    setCreateEmployee(matchSendFormUrl);
+  };
+  useEffect(() => {
+    getEdit();
+    assignProvider();
+    createEWmployee();
+  }, []);
   useEffect(() => {
     dispatch(fetchGetEmployee(inputFields));
     dispatch(fetchGetEmployeeRole());
@@ -141,21 +166,23 @@ const Employees = () => {
       sortable: false,
       cellRenderer: (params) => (
         <div style={{ display: "flex", alignItems: "center" }}>
-          <Form.Select
-            value={roles[params.data.id] || params.data.roleId}
-            onChange={(e) => {
-              const newRoleId = e.target.value;
-              handleRoleChange(params.data.id, newRoleId);
-            }}
-            className="custom-select"
-            style={{ width: "230px", backgroundColor: "#fff" }}
-          >
-            {getEmployeeRole?.map((role) => (
-              <option key={role.id} value={role.id}>
-                {role.role}
-              </option>
-            ))}
-          </Form.Select>
+          {params?.context?.assignprovider && (
+            <Form.Select
+              value={roles[params.data.id] || params.data.roleId}
+              onChange={(e) => {
+                const newRoleId = e.target.value;
+                handleRoleChange(params.data.id, newRoleId);
+              }}
+              className="custom-select"
+              style={{ width: "230px", backgroundColor: "#fff" }}
+            >
+              {getEmployeeRole?.map((role) => (
+                <option key={role.id} value={role.id}>
+                  {role.role}
+                </option>
+              ))}
+            </Form.Select>
+          )}
         </div>
       ),
     },
@@ -186,11 +213,13 @@ const Employees = () => {
       // width: 150,
       cellRenderer: (params) => (
         <Tooltip placement="top" title="Edit Status">
-          <BiEditAlt
-            className="mx-2 edit_btn ag_edit_status_icon"
-            onClick={() => handleEditStatus(params.data)}
-            style={{ fontSize: "1.6rem", cursor: "pointer" }}
-          />
+          {params?.context?.editEmployee && (
+            <BiEditAlt
+              className="mx-2 edit_btn ag_edit_status_icon"
+              onClick={() => handleEditStatus(params.data)}
+              style={{ fontSize: "1.6rem", cursor: "pointer" }}
+            />
+          )}
         </Tooltip>
       ),
     },
@@ -212,9 +241,12 @@ const Employees = () => {
 
   return (
     <div className="employee-container">
-      <Button className="mb-3" onClick={() => setShowModal(true)}>
-        Add Employee
-      </Button>
+      {createEmployee && (
+        <Button className="mb-3" onClick={() => setShowModal(true)}>
+          Add Employee
+        </Button>
+      )}
+
       <AddEmployees
         showModal={showModal}
         setShowModal={setShowModal}
@@ -232,6 +264,7 @@ const Employees = () => {
           animateRows={true}
           pagination={true}
           paginationPageSize={50}
+          context={{ editEmployee, assignprovider }}
         />
       </div>
       <Modal show={editModal} onHide={() => setEditModal(false)}>

@@ -38,6 +38,19 @@ const EditClinics = ({ modifyId, showEdit, setShowEdit, orgId }) => {
   const [activeTab, setActiveTab] = useState("Tab 1");
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
   const tabsContainerRef = useRef(null);
+  const { authData } = useSelector((state) => state.OtpSlices);
+  const [showSyncProvider, setShowSyncProvider] = useState();
+  const getSyncProvder = () => {
+    const matchSendFormUrl = authData.includes(
+      "/dashboard/clinics/Sync Providers"
+    );
+
+    setShowSyncProvider(matchSendFormUrl);
+  };
+
+  useEffect(() => {
+    getSyncProvder();
+  }, []);
   const tabKeys = [
     "Tab1", // Overview
     "Tab2", // Account
@@ -800,18 +813,20 @@ const EditClinics = ({ modifyId, showEdit, setShowEdit, orgId }) => {
                         </Row>
                         <Row>
                           <Col lg={4} md={4}>
-                            <Button
-                              className="ne_btn ne_btn_primary d-flex justify-content-center align-items-center mb-2"
-                              style={{
-                                textTransform: "capitalize",
-                                width: "80%",
-                              }}
-                              onClick={() =>
-                                handelSyncConfirmation("Provider/Operatory")
-                              }
-                            >
-                              Sync Provider/Operatory
-                            </Button>
+                            {showSyncProvider && (
+                              <Button
+                                className="ne_btn ne_btn_primary d-flex justify-content-center align-items-center mb-2"
+                                style={{
+                                  textTransform: "capitalize",
+                                  width: "80%",
+                                }}
+                                onClick={() =>
+                                  handelSyncConfirmation("Provider/Operatory")
+                                }
+                              >
+                                Sync Provider/Operatory
+                              </Button>
+                            )}
                           </Col>
                           <Col
                             lg={4}

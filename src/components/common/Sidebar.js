@@ -87,6 +87,18 @@ const Sidebar = ({ toggle, setToggle }) => {
     prodLeaderBoard: true,
     bookingReport: true,
     salesReport: true,
+    EnterpriseDashboard: true,
+    EnterpriseDashboardAR: true,
+    DoctorDashboard: true,
+    DataSync: true,
+    Tags: true,
+    Employees: true,
+    doctor: true,
+    TreatmentCoordinator: true,
+    GoalSettings: true,
+    patientFinder: true,
+    GHLContact: true,
+    Exceptions: true,
   });
 
   // console.log("pageVisibility", pageVisibility);
@@ -114,6 +126,18 @@ const Sidebar = ({ toggle, setToggle }) => {
       prodLeaderBoard: "/dashboard/Production-Leaderboard",
       bookingReport: "/dashboard/Booking-Report",
       salesReport: "/dashboard/Sales-Report",
+      EnterpriseDashboard: "/dashboard/Enterprise-Dashboard",
+      EnterpriseDashboardAR: "/dashboard/Enterprise-Dashboard(AR)",
+      DoctorDashboard: "/dashboard/Doctor-Dashboard",
+      DataSync: "/dashboard/Data-Sync",
+      Tags: "/dashboard/Tags",
+      Employees: "/dashboard/Employees",
+      doctor: "/dashboard/doctor",
+      TreatmentCoordinator: "/dashboard/Treatment-Coordinator",
+      GoalSettings: "/dashboard/Goal-Settings",
+      patientFinder: "/dashboard/patient-Finder",
+      GHLContact: "/dashboard/GHL-Contact",
+      Exceptions: "/dashboard/Exceptions",
     };
 
     // Create a new visibility object based on authData
@@ -158,7 +182,12 @@ const Sidebar = ({ toggle, setToggle }) => {
     pageVisibility.KPISettings || pageVisibility.serviceCodeSettings
       ? true
       : false;
-
+  const enterpriseMenu =
+    pageVisibility.EnterpriseDashboard ||
+    pageVisibility.EnterpriseDashboardAR ||
+    pageVisibility.DoctorDashboard
+      ? true
+      : false;
   ////////////////PAGES//////////////////////
   const [hidden, setHidden] = useState(null);
   const [showDropdown, setDropdown] = useState({
@@ -397,7 +426,7 @@ const Sidebar = ({ toggle, setToggle }) => {
           display: "Data-Sync",
           link: "Data-Sync",
           targe: "_self",
-          role: true,
+          role: pageVisibility.DataSync,
           disable: false,
         },
 
@@ -442,14 +471,14 @@ const Sidebar = ({ toggle, setToggle }) => {
           display: "Tags",
           link: "Tags",
           target: "_self",
-          role: true,
+          role: pageVisibility.Tags,
           disable: false,
         },
         {
           display: "Employees",
           link: "Employees",
           target: "_self",
-          role: true,
+          role: pageVisibility.Employees,
           disable: false,
         },
 
@@ -462,7 +491,7 @@ const Sidebar = ({ toggle, setToggle }) => {
                 icon: <AiOutlineUsergroupDelete />,
                 link: "Exceptions",
                 // path: "/dashboard/role",
-                role: true,
+                role: pageVisibility.Exceptions,
                 targe: "_self",
                 disable: false,
               },
@@ -479,6 +508,7 @@ const Sidebar = ({ toggle, setToggle }) => {
       icon: (
         <TbReportSearch onClick={() => navigation("/dashboard/payments")} />
       ),
+      role: reportMenu,
       items: [
         {
           display: "Payments",
@@ -722,7 +752,7 @@ const Sidebar = ({ toggle, setToggle }) => {
           display: "patient-Finder",
           targe: "_self",
           link: "patient-Finder",
-          role: true,
+          role: pageVisibility.patientFinder,
           disable: false,
           hidden: hidden,
         },
@@ -746,25 +776,25 @@ const Sidebar = ({ toggle, setToggle }) => {
           onClick={() => navigation("/dashboard/Enterprise-Dashboard")}
         />
       ),
-      role: true,
+      role: enterpriseMenu,
       items: [
         {
           display: "Enterprise-Dashboard",
           targe: "_self",
           link: "Enterprise-Dashboard",
-          role: true,
+          role: pageVisibility.EnterpriseDashboard,
         },
         {
           display: "Enterprise-Dashboard(AR)",
           targe: "_self",
           link: "Enterprise-Dashboard(AR)",
-          role: true,
+          role: pageVisibility.EnterpriseDashboardAR,
         },
         {
           display: "Doctor-Dashboard",
           targe: "_self",
           link: "Doctor-Dashboard",
-          role: true,
+          role: pageVisibility.DoctorDashboard,
           // hidden: hidden,
           // disable: true,
         },
@@ -825,7 +855,7 @@ const Sidebar = ({ toggle, setToggle }) => {
           display: "doctor",
           targe: "_self",
           link: "doctor",
-          role: true,
+          role: pageVisibility.doctor,
           disable: false,
           hidden: hidden,
         },
@@ -850,7 +880,7 @@ const Sidebar = ({ toggle, setToggle }) => {
           display: "Treatment-Coordinator",
           link: "Treatment-Coordinator",
           target: "-self",
-          role: true,
+          role: pageVisibility.TreatmentCoordinator,
           disable: false,
         },
         {
@@ -882,7 +912,7 @@ const Sidebar = ({ toggle, setToggle }) => {
           display: "Goal-Settings",
           link: "Goal-Settings",
           targe: "_self",
-          role: true,
+          role: pageVisibility.GoalSettings,
           disable: false,
         },
         {
@@ -923,7 +953,7 @@ const Sidebar = ({ toggle, setToggle }) => {
                 display: "GHL-Contact",
                 link: "GHL-Contact",
                 target: "_self",
-                role: true,
+                role: pageVisibility.GHLContact,
                 disable: false,
               },
             ]

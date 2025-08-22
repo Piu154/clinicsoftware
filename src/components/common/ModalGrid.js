@@ -18,6 +18,7 @@ const Grid = ({
   onSelectionChanged,
   suppressRowTransform,
   suppressRowClickSelection,
+  context,
   // domLayout,
   // getRowHeight,
 }) => {
@@ -59,6 +60,7 @@ const Grid = ({
             // domLayout={domLayout} // ✅ pass down prop
             // getRowHeight={getRowHeight}
             {...gridOptions}
+            context={context}
 
             // paginationAutoPageSize={true}
           />
