@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Card, Col, Tooltip } from "antd";
+import { AutoComplete, Card, Col, Input, Switch, Tooltip } from "antd";
 import { useLocation, useNavigate } from "react-router-dom";
 import { MdArrowDropDown, MdArrowDropUp } from "react-icons/md";
 import Skeleton from "react-loading-skeleton";
@@ -13,14 +13,24 @@ const Role = () => {
   const location = useLocation();
   const navigation = useNavigate();
   const dispatch = useDispatch();
+  const [searchTerm, setSearchTerm] = useState("");
   const { accessRoles, accessIsLoading } = useSelector(
     (state) => state.rolesList
   );
+  const [expandAll, setExpandAll] = useState(false);
 
   const [isOpen, setIsOpen] = useState({});
   const [update, setUpdate] = useState(false);
   const [users, setUsers] = useState([]);
   const [call, seCall] = useState(null);
+  const toggleAllDropdowns = (checked) => {
+    let newState = {};
+    users.forEach((user) => {
+      newState[user.groupName] = checked;
+    });
+    setIsOpen(newState);
+    setExpandAll(checked);
+  };
 
   useEffect(() => {
     if (location?.state) {
@@ -129,12 +139,45 @@ const Role = () => {
       checkallfun();
     }
   }, [call]);
+  const filteredUsers = users.filter((u) =>
+    u.groupName.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   return (
     <>
       <Card className="">
         <div className="d-flex justify-content-between align-items-center mb-2">
-          <h5 className="">ROLE ACCESS : {location?.state?.name}</h5>
+          {/* Left side (title + toggle + search) */}
+          <div className="d-flex align-items-center gap-3">
+            <h5 className="mb-0">ROLE ACCESS : {location?.state?.name}</h5>
+
+            <div className="d-flex align-items-center gap-2">
+              <span>Expand menu :</span>
+              <Tooltip
+                placement="rightBottom"
+                title={expandAll ? "Collapse All" : "Expand All"}
+              >
+                <Switch
+                  size="small"
+                  checked={expandAll}
+                  onChange={(checked) => toggleAllDropdowns(checked)}
+                />
+              </Tooltip>
+            </div>
+
+            <Input
+              style={{
+                width: 220,
+                borderRadius: "50px",
+                padding: "4px 15px",
+              }}
+              placeholder="Search roles..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </div>
+
+          {/* Right side (Go Back button) */}
           <Button onClick={roleView}>Go Back</Button>
         </div>
 
@@ -151,7 +194,7 @@ const Role = () => {
         ) : (
           <>
             <Row className="ml-4">
-              {users?.map((eli, index) => (
+              {filteredUsers?.map((eli, index) => (
                 <div key={index}>
                   <Col className="form-check d-flex mt-3">
                     <input

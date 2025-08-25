@@ -42,7 +42,7 @@ const Patients = () => {
   const PatientDetailsView = (params) => {
     navigation("/dashboard/patients/patient-Details", { state: params.data });
   };
-  const [activeTab, setActiveDay] = useState("Tab1");
+  // const [activeTab, setActiveDay] = useState("Tab1");
   // edit
   const [show, setShow] = useState(false);
   const [modifyData, setModifyData] = useState({});
@@ -64,7 +64,6 @@ const Patients = () => {
     setPatientOverViewData(params?.data?.id);
     setPatientInputFields(params?.data?.id);
     setPatientOverViewModal(true);
-    setActiveDay("Tab8");
   };
 
   const [columnDefs] = useState([
@@ -279,8 +278,8 @@ const Patients = () => {
           patientOverViewModal={patientOverViewModal}
           setPatientOverViewModal={setPatientOverViewModal}
           patientOverViewData={patientOverViewData}
-          activeTab={activeTab}
-          setActiveDay={setActiveDay}
+          // activeTab={activeTab}
+          // setActiveDay={setActiveDay}
           isOpd={false}
         />
       </div>

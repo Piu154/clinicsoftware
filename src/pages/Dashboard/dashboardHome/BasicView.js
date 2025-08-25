@@ -44,9 +44,6 @@ const BasicView = () => {
     setMsg(e);
     setIsModalOpen(true);
   };
-  useEffect(() => {
-    dispatch(fechRecall({ inputFields }));
-  }, [inputFields]);
   // console.log("practiceIQBasiconSchedule", practiceIQBasiconSchedule);
   const newPtAdded = practiceIQBasic?.newPtsAddedPer || 0;
   // console.log("practiceIQBasiconSchedule", practiceIQBasiconSchedule);

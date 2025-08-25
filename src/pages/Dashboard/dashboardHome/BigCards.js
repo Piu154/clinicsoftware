@@ -128,7 +128,10 @@ const BigCards = () => {
   }, [inputFields]);
 
   useEffect(() => {
-    dispatch(fetchAppmt({ inputFields, currentDate }));
+    if(currentDate){
+ dispatch(fetchAppmt({ inputFields, currentDate }));
+    }
+   
   }, [inputFields, currentDate]);
 
   // console.log("revenueLostData", revenueLostData);
