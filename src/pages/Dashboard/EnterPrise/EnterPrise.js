@@ -29,6 +29,10 @@ const Dashboard = () => {
   const tableRef = useRef(null);
   const { Option } = Select;
   const [groupBy, setGroupBy] = useState("Practice");
+  const [sortConfig, setSortConfig] = useState({
+    key: "",
+    direction: "asc",
+  });
 
   const {
     inputFields,
@@ -46,6 +50,15 @@ const Dashboard = () => {
     (state) => state.enterPriseReportSlices
   );
   const [isDateSelectionDisabled, setIsDateSelectionDisabled] = useState(false);
+  // utility to shuffle array
+  const shuffleArray = (array) => {
+    let shuffled = [...array];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    return shuffled;
+  };
 
   // Initialize selectedValue more carefully to avoid infinite loops
   const [selectedValue, setSelectedValue] = useState(() => {
@@ -61,6 +74,36 @@ const Dashboard = () => {
       return "Custom";
     }
   });
+  const sortedRowData = useMemo(() => {
+    if (!rowData || !rowData.length) return [];
+
+    let sorted = [...rowData];
+
+    if (sortConfig.key === "total" || sortConfig.key === "average") {
+      sorted.sort((a, b) => {
+        // ✅ Use the same total logic you already had
+        const totalA = a.total || 0;
+        const totalB = b.total || 0;
+
+        // ✅ For average, divide by months length
+        const valueA =
+          sortConfig.key === "average" && a.month?.length
+            ? totalA / a.month.length
+            : totalA;
+
+        const valueB =
+          sortConfig.key === "average" && b.month?.length
+            ? totalB / b.month.length
+            : totalB;
+
+        if (valueA < valueB) return sortConfig.direction === "asc" ? -1 : 1;
+        if (valueA > valueB) return sortConfig.direction === "asc" ? 1 : -1;
+        return 0;
+      });
+    }
+
+    return sorted;
+  }, [rowData, sortConfig]);
 
   const { clinics } = useSelector((state) => state.clinics);
 
@@ -84,14 +127,6 @@ const Dashboard = () => {
       debouncedFetchReport.cancel();
     };
   }, [debouncedFetchReport]);
-
-  const filterDateChange = useCallback((value) => {
-    console.log("Filter Date Changed:", value);
-  }, []);
-
-  const CompareChange = useCallback((value) => {
-    console.log("Compare Changed:", value);
-  }, []);
 
   const formatNumber = useCallback((amount) => {
     return new Intl.NumberFormat("en-US", {
@@ -124,257 +159,203 @@ const Dashboard = () => {
       : [];
     return (
       <tr style={{ backgroundColor: "gray" }}>
-        <th className="text-center" style={{ padding: "10px 73px" }}>
-          KPI
+        <th
+          className="text-center sortable"
+          style={{ padding: "10px 73px", cursor: "pointer" }}
+          onClick={() => {
+            setSortConfig((prev) => ({
+              key: "kpi",
+              direction:
+                prev.key === "kpi" && prev.direction === "asc" ? "desc" : "asc",
+            }));
+
+            // Shuffle data on click
+            setRowData((prev) => shuffleArray(prev));
+          }}
+        >
+          KPI{" "}
+          {sortConfig.key === "kpi" &&
+            (sortConfig.direction === "asc" ? "↑" : "↓")}
         </th>
         {months?.map((month, index) => (
           <th
             style={{ padding: "10px 73px" }}
             className="text-center"
             key={index}
+            onClick={() =>
+              setSortConfig((prev) => ({
+                key: month, // month name (e.g., "Jan")
+                direction:
+                  prev.key === month && prev.direction === "asc"
+                    ? "desc"
+                    : "asc",
+              }))
+            }
           >
-            {month}
+            {month}{" "}
+            {sortConfig.key === month &&
+              (sortConfig.direction === "asc" ? "↑" : "↓")}
           </th>
         ))}
-        <th style={{ padding: "10px 73px" }} className="text-center">
-          Total
+        <th
+          style={{ padding: "10px 73px", cursor: "pointer" }}
+          className="text-center"
+          onClick={() =>
+            setSortConfig((prev) => ({
+              key: "total",
+              direction:
+                prev.key === "total" && prev.direction === "asc"
+                  ? "desc"
+                  : "asc",
+            }))
+          }
+        >
+          Total{" "}
+          {sortConfig.key === "total" &&
+            (sortConfig.direction === "asc" ? "↑" : "↓")}
         </th>
-        <th style={{ padding: "10px 73px" }} className="text-center">
-          Average
+        <th
+          style={{ padding: "10px 73px", cursor: "pointer" }}
+          className="text-center"
+          onClick={() =>
+            setSortConfig((prev) => ({
+              key: "average",
+              direction:
+                prev.key === "average" && prev.direction === "asc"
+                  ? "desc"
+                  : "asc",
+            }))
+          }
+        >
+          Average{" "}
+          {sortConfig.key === "average" &&
+            (sortConfig.direction === "asc" ? "↑" : "↓")}
         </th>
       </tr>
     );
-  }, [rowData]);
-
+  }, [rowData, sortConfig, setSortConfig]);
   const renderTableRows = useCallback(() => {
-    return rowData
-      ?.map((clinic, index) => {
-        if (!clinic?.month || !Array.isArray(clinic.month)) {
-          return null;
+    return sortedRowData?.map((clinic, index) => {
+      if (!clinic?.month || !Array.isArray(clinic.month)) return null;
+
+      // Define metrics for each clinic
+      const metrics = [
+        { label: "Production (gross)", key: "gross" },
+        { label: "Collections", key: "collections" },
+        { label: "Production Adjusted", key: "adjusted" },
+        { label: "New Patients Seen", key: "newPatientAdded" },
+        { label: "Avg. Collection/New Patient", key: "avgCollections" },
+        { label: "Collections / Gross Prod", key: "collectionsPerGross" },
+        { label: "Adj Prod / Gross Prod", key: "adjustedPerGross" },
+      ];
+
+      // Clone metrics so original order is preserved
+      let metricRows = [...metrics];
+
+      // 🔹 Sort by Total column
+      if (sortConfig.key === "total") {
+        metricRows.sort((a, b) => {
+          const totalA = clinic.month.reduce(
+            (sum, m) => sum + (m?.[a.key] || 0),
+            0
+          );
+          const totalB = clinic.month.reduce(
+            (sum, m) => sum + (m?.[b.key] || 0),
+            0
+          );
+
+          if (totalA < totalB) return sortConfig.direction === "asc" ? -1 : 1;
+          if (totalA > totalB) return sortConfig.direction === "asc" ? 1 : -1;
+          return 0;
+        });
+      }
+
+      // 🔹 Sort by Average column
+      else if (sortConfig.key === "average") {
+        metricRows.sort((a, b) => {
+          const totalA = clinic.month.reduce(
+            (sum, m) => sum + (m?.[a.key] || 0),
+            0
+          );
+          const totalB = clinic.month.reduce(
+            (sum, m) => sum + (m?.[b.key] || 0),
+            0
+          );
+
+          const avgA = clinic.month.length ? totalA / clinic.month.length : 0;
+          const avgB = clinic.month.length ? totalB / clinic.month.length : 0;
+
+          if (avgA < avgB) return sortConfig.direction === "asc" ? -1 : 1;
+          if (avgA > avgB) return sortConfig.direction === "asc" ? 1 : -1;
+          return 0;
+        });
+      }
+
+      // 🔹 Sort by a specific Month column
+      else {
+        const monthFound = clinic.month.find((m) => m.month === sortConfig.key);
+
+        if (monthFound) {
+          metricRows.sort((a, b) => {
+            const valueA =
+              clinic.month.find((m) => m.month === sortConfig.key)?.[a.key] ||
+              0;
+            const valueB =
+              clinic.month.find((m) => m.month === sortConfig.key)?.[b.key] ||
+              0;
+
+            if (valueA < valueB) return sortConfig.direction === "asc" ? -1 : 1;
+            if (valueA > valueB) return sortConfig.direction === "asc" ? 1 : -1;
+            return 0;
+          });
         }
+      }
 
-        const total = clinic.month.reduce(
-          (acc, m) =>
-            acc + (m?.gross || 0) + (m?.adjusted || 0) + (m?.collections || 0),
-          0
-        );
-        const average =
-          clinic.month.length > 0
-            ? (total / clinic.month.length).toFixed(2)
-            : 0;
+      return (
+        <React.Fragment key={index}>
+          {/* Clinic Header */}
+          <tr className="clinic-row">
+            <td
+              colSpan={clinic.month.length + 3}
+              className="clinic-name"
+              style={{
+                backgroundColor: "#0c4e99",
+                color: "white",
+                fontWeight: "bold",
+                fontSize: "14px",
+              }}
+            >
+              {clinic.clinicName}
+            </td>
+          </tr>
 
-        return (
-          <React.Fragment key={index}>
-            <tr className="clinic-row">
-              <td
-                colSpan={clinic.month.length + 3}
-                className="clinic-name"
-                style={{
-                  backgroundColor: "#0c4e99",
-                  color: "white",
-                  fontWeight: "bold",
-                  fontSize: "14px",
-                }}
-              >
-                {clinic.clinicName}
-              </td>
-            </tr>
+          {/* Metric rows (sorted if Total/Average/Month clicked) */}
+          {metricRows.map((metric, i) => {
+            const total = clinic.month.reduce(
+              (sum, m) => sum + (m?.[metric.key] || 0),
+              0
+            );
+            const avg = clinic.month.length
+              ? (total / clinic.month.length).toFixed(2)
+              : 0;
 
-            <tr>
-              <td>Production (gross)</td>
-              {clinic.month?.map((data, dataIndex) => (
-                <td key={dataIndex} className="text-right">
-                  {formatNumber(data?.gross || 0)}
-                </td>
-              ))}
-              <td className="text-right">
-                {formatNumber(
-                  clinic.month
-                    .reduce((total, item) => total + (item?.gross || 0), 0)
-                    .toFixed(2)
-                )}
-              </td>
-              <td className="text-right">
-                {formatNumber(
-                  (
-                    clinic.month.reduce(
-                      (total, item) => total + (item?.gross || 0),
-                      0
-                    ) / clinic.month.length
-                  ).toFixed(2)
-                )}
-              </td>
-            </tr>
-
-            <tr>
-              <td>Collections</td>
-              {clinic.month?.map((data, dataIndex) => (
-                <td key={dataIndex} className="text-right">
-                  {formatNumber(data?.collections || 0)}
-                </td>
-              ))}
-              <td className="text-right">
-                {formatNumber(
-                  clinic.month
-                    .reduce(
-                      (total, item) => total + (item?.collections || 0),
-                      0
-                    )
-                    .toFixed(2)
-                )}
-              </td>
-              <td className="text-right">
-                {formatNumber(
-                  (
-                    clinic.month.reduce(
-                      (total, item) => total + (item?.collections || 0),
-                      0
-                    ) / clinic.month.length
-                  ).toFixed(2)
-                )}
-              </td>
-            </tr>
-
-            <tr>
-              <td>Production Adjusted</td>
-              {clinic.month?.map((data, dataIndex) => (
-                <td key={dataIndex} className="text-right">
-                  {formatNumber(data?.adjusted || 0)}
-                </td>
-              ))}
-              <td className="text-right">
-                {formatNumber(
-                  clinic.month
-                    .reduce((total, item) => total + (item?.adjusted || 0), 0)
-                    .toFixed(2)
-                )}
-              </td>
-              <td className="text-right">
-                {formatNumber(
-                  (
-                    clinic.month.reduce(
-                      (total, item) => total + (item?.adjusted || 0),
-                      0
-                    ) / clinic.month.length
-                  ).toFixed(2)
-                )}
-              </td>
-            </tr>
-
-            <tr>
-              <td>New Patients Seen</td>
-              {clinic.month?.map((data, dataIndex) => (
-                <td className="text-right" key={dataIndex}>
-                  {data?.newPatientAdded || 0}
-                </td>
-              ))}
-              <td className="text-right">
-                {clinic.month.reduce(
-                  (total, item) => total + (item?.newPatientAdded || 0),
-                  0
-                )}
-              </td>
-              <td className="text-right">
-                {(
-                  clinic.month.reduce(
-                    (total, item) => total + (item?.newPatientAdded || 0),
-                    0
-                  ) / clinic.month.length
-                ).toFixed(2)}
-              </td>
-            </tr>
-
-            <tr>
-              <td>Avg. Collection/New Patient</td>
-              {clinic.month?.map((data, dataIndex) => (
-                <td key={dataIndex} className="text-right">
-                  {formatNumber(data?.avgCollections || 0)}
-                </td>
-              ))}
-              <td className="text-right">
-                {formatNumber(
-                  clinic.month
-                    .reduce(
-                      (total, item) => total + (item?.avgCollections || 0),
-                      0
-                    )
-                    .toFixed(2)
-                )}
-              </td>
-              <td className="text-right">
-                {formatNumber(
-                  (
-                    clinic.month.reduce(
-                      (total, item) => total + (item?.avgCollections || 0),
-                      0
-                    ) / clinic.month.length
-                  ).toFixed(2)
-                )}
-              </td>
-            </tr>
-
-            <tr>
-              <td>Collections / Gross Prod</td>
-              {clinic.month?.map((data, dataIndex) => (
-                <td key={dataIndex} className="text-right">
-                  {formatNumber(data?.collectionsPerGross || 0)}
-                </td>
-              ))}
-              <td className="text-right">
-                {formatNumber(
-                  clinic.month
-                    .reduce(
-                      (total, item) => total + (item?.collectionsPerGross || 0),
-                      0
-                    )
-                    .toFixed(2)
-                )}
-              </td>
-              <td className="text-right">
-                {formatNumber(
-                  (
-                    clinic.month.reduce(
-                      (total, item) => total + (item?.collectionsPerGross || 0),
-                      0
-                    ) / clinic.month.length
-                  ).toFixed(2)
-                )}
-              </td>
-            </tr>
-
-            <tr>
-              <td>Adj Prod / Gross Prod</td>
-              {clinic.month?.map((data, dataIndex) => (
-                <td key={dataIndex} className="text-right">
-                  {formatNumber(data?.adjustedPerGross || 0)}
-                </td>
-              ))}
-              <td className="text-right">
-                {formatNumber(
-                  clinic.month
-                    .reduce(
-                      (total, item) => total + (item?.adjustedPerGross || 0),
-                      0
-                    )
-                    .toFixed(2)
-                )}
-              </td>
-              <td className="text-right">
-                {formatNumber(
-                  (
-                    clinic.month.reduce(
-                      (total, item) => total + (item?.adjustedPerGross || 0),
-                      0
-                    ) / clinic.month.length
-                  ).toFixed(2)
-                )}
-              </td>
-            </tr>
-          </React.Fragment>
-        );
-      })
-      .filter(Boolean);
-  }, [rowData, formatNumber]);
+            return (
+              <tr key={i}>
+                <td>{metric.label}</td>
+                {clinic.month.map((data, idx) => (
+                  <td key={idx} className="text-right">
+                    {formatNumber(data?.[metric.key] || 0)}
+                  </td>
+                ))}
+                <td className="text-right">{formatNumber(total.toFixed(2))}</td>
+                <td className="text-right">{formatNumber(avg)}</td>
+              </tr>
+            );
+          })}
+        </React.Fragment>
+      );
+    });
+  }, [sortedRowData, sortConfig, formatNumber]);
 
   // Memoize months calculation
   const months = useMemo(() => {
@@ -384,48 +365,109 @@ const Dashboard = () => {
       ),
     ];
   }, [rowData]);
+  const sortRows = useCallback(
+    (rows) => {
+      if (!sortConfig.key) return rows;
 
+      return [...rows].sort((a, b) => {
+        let aValue, bValue;
+
+        if (months.includes(sortConfig.key)) {
+          // 🔹 Sort by specific month column
+          const monthIndex = months.indexOf(sortConfig.key);
+          aValue = a.monthValues?.[monthIndex] ?? 0;
+          bValue = b.monthValues?.[monthIndex] ?? 0;
+        } else if (sortConfig.key === "total") {
+          // 🔹 Sort by Total
+          aValue = a.total ?? 0;
+          bValue = b.total ?? 0;
+        } else if (sortConfig.key === "average") {
+          // 🔹 Sort by Average
+          aValue = a.average ?? 0;
+          bValue = b.average ?? 0;
+        } else {
+          // Default fallback
+          aValue = a[sortConfig.key] ?? 0;
+          bValue = b[sortConfig.key] ?? 0;
+        }
+
+        if (aValue < bValue) return sortConfig.direction === "asc" ? -1 : 1;
+        if (aValue > bValue) return sortConfig.direction === "asc" ? 1 : -1;
+        return 0;
+      });
+    },
+    [sortConfig, months]
+  );
   const generateMetricRow = useCallback(
     (metric) => {
-      return rowData
+      let rows = rowData
         ?.map((clinic, index) => {
-          if (!clinic?.month || !Array.isArray(clinic.month)) {
-            return null;
-          }
+          if (!clinic?.month || !Array.isArray(clinic.month)) return null;
 
           const total = clinic.month.reduce(
             (sum, m) => sum + (m?.[metric] || 0),
             0
           );
           const average =
-            clinic.month.length > 0
-              ? (total / clinic.month.length).toFixed(2)
-              : 0;
+            clinic.month.length > 0 ? total / clinic.month.length : 0;
 
-          return (
-            <tr key={`${metric}-${index}`}>
-              <td>{clinic.clinicName}</td>
-              {months?.map((month) => {
-                const monthData = clinic.month.find((m) => m.month === month);
-                const value = monthData?.[metric] || 0;
-                return (
-                  <td className="text-right" key={month}>
-                    {metric === "newPatientAdded" ? value : formatNumber(value)}
-                  </td>
-                );
-              })}
-              <td className="text-right">
-                {metric === "newPatientAdded" ? total : formatNumber(total)}
-              </td>
-              <td className="text-right">
-                {metric === "newPatientAdded" ? average : formatNumber(average)}
-              </td>
-            </tr>
-          );
+          return {
+            key: `${metric}-${index}`,
+            clinicName: clinic.clinicName,
+            monthValues: months.map((month) => {
+              const monthData = clinic.month.find((m) => m.month === month);
+              return monthData?.[metric] || 0;
+            }),
+            total,
+            average,
+          };
         })
         .filter(Boolean);
+
+      rows = sortRows(rows); // apply sorting ✅
+
+      return rows.map((row) => (
+        <tr key={row.key}>
+          <td>{row.clinicName}</td>
+          {row.monthValues.map((value, idx) => (
+            <td key={idx} className="text-right">
+              {metric === "newPatientAdded" ? value : formatNumber(value)}
+            </td>
+          ))}
+          <td
+            className="text-right sortable"
+            onClick={() =>
+              setSortConfig((prev) => ({
+                key: "total",
+                direction:
+                  prev.key === "total" && prev.direction === "asc"
+                    ? "desc"
+                    : "asc",
+              }))
+            }
+          >
+            {metric === "newPatientAdded" ? row.total : formatNumber(row.total)}
+          </td>
+          <td
+            className="text-right sortable"
+            onClick={() =>
+              setSortConfig((prev) => ({
+                key: "average",
+                direction:
+                  prev.key === "average" && prev.direction === "asc"
+                    ? "desc"
+                    : "asc",
+              }))
+            }
+          >
+            {metric === "newPatientAdded"
+              ? row.average.toFixed(2)
+              : formatNumber(row.average)}
+          </td>
+        </tr>
+      ));
     },
-    [rowData, months, formatNumber]
+    [rowData, months, formatNumber, sortRows]
   );
 
   const getEnterpriseMonthlyTotals = useCallback(
@@ -1017,7 +1059,7 @@ const Dashboard = () => {
               >
                 <thead>{renderTableHeader()}</thead>
                 <tbody>
-                  {rowData.length === 0 ? (
+                  {sortedRowData.length === 0 ? (
                     <tr>
                       <td colSpan={months.length + 3} className="text-center">
                         No data present here
