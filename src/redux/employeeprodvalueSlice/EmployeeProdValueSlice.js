@@ -1,60 +1,55 @@
-import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
-import axiosInstance from '../../helper/axiosInstance/axiosInstance';
+import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import axiosInstance from "../../helper/axiosInstance/axiosInstance";
 
 const initialState = {
   tccCollectionReportsData: [],
   isTccReportDataLoading: false,
   isError: null,
-  status: '',
-
-  
+  status: "",
 };
 
-
-
 export const fetchTccCollectionReportData = createAsyncThunk(
-  'totalTccCollectionReportData/totalTccCollectionReportDataList',
+  "totalTccCollectionReportData/totalTccCollectionReportDataList",
   async (params, { rejectWithValue }) => {
     // console.log("params",params);
     try {
       const { data } = await axiosInstance.get(
         // https://api.dentalbookingonline.com/api/Dashboard/tcccollectionreports/{startDate}/{endDate}
-        `api/Dashboard/tcccollectionreports/${params.startDate}/${params.endDate}`
+        `api/Report/tcccollectionreports/${params.startDate}/${params.endDate}`
       );
       // console.log("data",data);
       return data;
     } catch (error) {
-      return rejectWithValue('Data Not Found');
+      return rejectWithValue("Data Not Found");
     }
   }
 );
 
 const EmployeeProdValueSlice = createSlice({
-  name: 'totalTccCollectionReportDataList',
+  name: "totalTccCollectionReportDataList",
   initialState,
   extraReducers: {
-   
     [fetchTccCollectionReportData.fulfilled]: (state, { payload }) => {
-        // console.log("payload",payload);
+      // console.log("payload",payload);
       if (payload.status.isSuccess === true) {
         state.tccCollectionReportsData = payload.data;
       } else {
         state.tccCollectionReportsData = [];
       }
       state.isTccReportDataLoading = false;
-      state.status = 'Success';
+      state.status = "Success";
       state.isError = null;
     },
     [fetchTccCollectionReportData.pending]: (state, { payload }) => {
       state.isTccReportDataLoading = true;
-      state.status = '';
+      state.status = "";
       state.isError = null;
       state.tccCollectionReportsData = [];
     },
     [fetchTccCollectionReportData.rejected]: (state, { payload }) => {
       state.isTccReportDataLoading = false;
       state.isError = payload;
-      state.status = 'Rejected';
+      state.status = "Rejected";
       state.tccCollectionReportsData = [];
     },
   },

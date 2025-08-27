@@ -25,7 +25,7 @@ export const fetchEnterPriseReport = createAsyncThunk(
     // console.log('params', params)
     try {
       const { data } = await axiosInstance.get(
-        `/api/Practice/Get-EnterPriseReports?startdate=${params.startDate}&enddate=${params.endDate}`
+        `/api/Report/Get-EnterPriseReports?startdate=${params.startDate}&enddate=${params.endDate}`
       );
       // console.log("data",data);
       return data;
@@ -41,7 +41,7 @@ export const fetchEnterPriseReportAR = createAsyncThunk(
     // console.log('params', params)
     try {
       const { data } = await axiosInstance.get(
-        `/api/Practice/GetEnterpriseArReport`
+        `/api/Report/GetEnterpriseArReport`
       );
       // console.log("data", data);
       return data;
@@ -57,7 +57,7 @@ export const fetchInsurenceEnterPriseReportAR = createAsyncThunk(
     // console.log('params', params)
     try {
       const { data } = await axiosInstance.get(
-        `/api/Practice/GetInsuranceEnterpriseArReport`
+        `/api/Report/GetInsuranceEnterpriseArReport`
       );
       // console.log("data", data);
       return data;

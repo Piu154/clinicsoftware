@@ -96,7 +96,7 @@ const Schedule = () => {
   const { closeDayData, isLoadingCloseDayData } = useSelector(
     (state) => state.blockDaySlices
   );
-  console.log("schedularData", schedularData);
+  // console.log("schedularData", schedularData);
   // State variables
   const [events, setEvents] = useState([]);
   const [originalEvents, setOriginalEvents] = useState([]);

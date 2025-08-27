@@ -21,7 +21,7 @@ export const fetchBookingReport = createAsyncThunk(
     try {
       const { data } = await axiosInstance.get(
         //https://api.dentalbookingonline.com/api/Dashboard/bookingreports/0/2024-09-02/2024-09-27
-        `api/Dashboard/bookingreports/${params.id}/${params.userId}/${params.startDate}/${params.endDate}/${params.groupByDate}/${params.groupByClinic}`
+        `api/Report/bookingreports/${params.id}/${params.userId}/${params.startDate}/${params.endDate}/${params.groupByDate}/${params.groupByClinic}`
       );
 
       return data;

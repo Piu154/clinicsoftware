@@ -74,6 +74,12 @@ const initialState = {
   isLoadingInsurenceArReportData: false,
   InsurenceArReportDataStatus: "",
   InsurenceArReportDataError: null,
+  ///////////////////
+
+  InsurenceArReportEnterpriseData: [],
+  isLoadingInsurenceArReportEnterprise: false,
+  InsurenceArReportEnterpriseStatus: "",
+  InsurenceArReportEnterpriseError: null,
 };
 
 export const fetchPatientAdded = createAsyncThunk(
@@ -271,6 +277,21 @@ export const fetchARReportData = createAsyncThunk(
     try {
       const { data } = await axiosInstance.get(
         `/api/Practice/GetArReportData/${params.inputFields}`
+      );
+
+      return data;
+    } catch (error) {
+      return rejectWithValue("Data Not Found");
+    }
+  }
+);
+//https://api.dentalbookingonline.com/api/Report/GetInsuranceArReportData/66
+export const fetchARReportDataforEnterPrise = createAsyncThunk(
+  "ARReportData/ARReportDataList",
+  async (params, { rejectWithValue }) => {
+    try {
+      const { data } = await axiosInstance.get(
+        `/api/Report/GetInsuranceArReportData/${params.clinicId}`
       );
 
       return data;
@@ -663,6 +684,30 @@ const practiceIQDashboardSlice = createSlice({
       state.isLoadingInsurenceArReportData = false;
       state.InsurenceArReportDataError = payload;
       state.InsurenceArReportDataStatus = "bad req";
+    },
+    //////////////////////////////////////
+    [fetchARReportDataforEnterPrise.fulfilled]: (state, { payload }) => {
+      if (payload.isSuccess === false) {
+        state.InsurenceArReportEnterpriseData = [];
+      } else {
+        state.InsurenceArReportEnterpriseData = payload;
+      }
+      // state.AppmtBroken = payload;
+      state.isLoadingInsurenceArReportEnterprise = false;
+      state.InsurenceArReportEnterpriseStatus = "Success";
+      state.InsurenceArReportEnterpriseError = null;
+    },
+    [fetchARReportDataforEnterPrise.pending]: (state, { payload }) => {
+      state.InsurenceArReportEnterpriseData = [];
+      state.isLoadingInsurenceArReportEnterprise = true;
+      state.InsurenceArReportEnterpriseStatus = "";
+      state.InsurenceArReportEnterpriseError = null;
+    },
+    [fetchARReportDataforEnterPrise.rejected]: (state, { payload }) => {
+      state.InsurenceArReportEnterpriseData = [];
+      state.isLoadingInsurenceArReportEnterprise = false;
+      state.InsurenceArReportEnterpriseError = payload;
+      state.InsurenceArReportEnterpriseStatus = "bad req";
     },
   },
 });

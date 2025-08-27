@@ -14,6 +14,7 @@ const Dashboard = () => {
   const { doctorDashboardData, isLoadingDocotrDashboard } = useSelector(
     (state) => state.doctorDashboardtSlices
   );
+
   const changeGroupByName = (type) => {
     setGroupBy(type);
   };
