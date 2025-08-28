@@ -111,12 +111,18 @@ const InsurenceArpatientlistModal5 = ({ isOpen, onClose, selectedCell }) => {
     height: 100,
     minWidth: 100,
   };
+  const parseValue = (val) => {
+    if (val == null) return 0;
+    if (typeof val === "number") return val;
+    return Number(String(val).replace(/,/g, "")) || 0;
+  };
+
   const totalRow = (api, rowData) => {
     let totalRow = {};
     let averageRow = {};
-    const calcTotalCols = ["ins0to30", "total"];
+    const calcTotalCols = ["total"];
 
-    // Initialize totals
+    // Initialize
     calcTotalCols.forEach((column) => {
       totalRow[column] = 0;
       averageRow[column] = 0;
@@ -127,14 +133,14 @@ const InsurenceArpatientlistModal5 = ({ isOpen, onClose, selectedCell }) => {
 
     const rowCount = rowData.length || 1;
 
-    // Sum + Average
+    // Calculate totals
     calcTotalCols.forEach((column) => {
       rowData.forEach((line) => {
-        totalRow[column] += Number(line[column]) || 0; // ✅ ensure number
+        totalRow[column] += parseValue(line[column]);
       });
 
-      totalRow[column] = Number(totalRow[column].toFixed(2)); // ✅ safe
-      averageRow[column] = Number((totalRow[column] / rowCount).toFixed(2));
+      totalRow[column] = parseFloat(totalRow[column].toFixed(2));
+      averageRow[column] = parseFloat((totalRow[column] / rowCount).toFixed(2));
     });
 
     api.setPinnedBottomRowData([totalRow, averageRow]);

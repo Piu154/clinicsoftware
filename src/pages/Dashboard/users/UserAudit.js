@@ -38,7 +38,7 @@ const UserAudit = () => {
     inputFields,
     user,
   } = useContext(Context);
-  const [selectedClinic, setSelectedClinic] = useState(inputFields);
+  const [selectedClinic, setSelectedClinic] = useState(null);
   const dispatch = useDispatch();
 
   const { usersAudit, isLoadingAudit } = useSelector(

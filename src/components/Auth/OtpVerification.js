@@ -103,7 +103,7 @@ const OtpVerification = () => {
             });
             // storeUser(formValues);
             // storeTime();
-            navigate("/dashboard");
+            navigate("/dashboard/PracticeIQ");
           } else {
             toast.error("Please enter a valid OTP", {
               position: "top-right",

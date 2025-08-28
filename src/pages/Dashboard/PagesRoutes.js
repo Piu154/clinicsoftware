@@ -196,7 +196,7 @@ const PagesRoutes = () => {
         {/* <Route exact path="/" element={<DashboardHome />} /> */}
         <Route
           exact
-          path="/"
+          path="/PracticeIQ"
           element={
             <Suspense
               fallback={
@@ -1168,7 +1168,7 @@ const PagesRoutes = () => {
 
         <Route
           exact
-          path="/financial"
+          path="/Finance"
           element={
             <Suspense
               fallback={
@@ -1273,8 +1273,8 @@ const PagesRoutes = () => {
         />
         {/* //////////////////////////    PRACTICE IQ     ///////////////////////// */}
 
-        <Route path="*" element={<Navigate to="/dashboard" replace />} />
-        <Route path="" element={<navigate to="/dashboard" />} />
+        <Route path="*" element={<Navigate to="PracticeIQ" replace />} />
+        <Route path="" element={<navigate to="PracticeIQ" />} />
       </Routes>
     </div>
   );

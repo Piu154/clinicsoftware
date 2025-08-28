@@ -59,7 +59,7 @@ const Dashboard = () => {
     }
     return shuffled;
   };
-
+  const [originalRowData, setOriginalRowData] = useState([]);
   // Initialize selectedValue more carefully to avoid infinite loops
   const [selectedValue, setSelectedValue] = useState(() => {
     try {
@@ -74,9 +74,25 @@ const Dashboard = () => {
       return "Custom";
     }
   });
+  const handleSort = useCallback((key) => {
+    setSortConfig((prev) => {
+      if (prev.key !== key) {
+        // First click on a new column - sort ascending
+        return { key, direction: "asc" };
+      } else if (prev.direction === "asc") {
+        // Second click on same column - sort descending
+        return { key, direction: "desc" };
+      } else {
+        // Third click on same column - reset to original order
+        return { key: "", direction: "asc" };
+      }
+    });
+  }, []);
   const sortedRowData = useMemo(() => {
     if (!rowData || !rowData.length) return [];
-
+    if (!sortConfig.key) {
+      return originalRowData.length > 0 ? [...originalRowData] : [...rowData];
+    }
     let sorted = [...rowData];
 
     if (sortConfig.key === "total" || sortConfig.key === "average") {
@@ -103,7 +119,7 @@ const Dashboard = () => {
     }
 
     return sorted;
-  }, [rowData, sortConfig]);
+  }, [rowData, sortConfig, originalRowData]);
 
   const { clinics } = useSelector((state) => state.clinics);
 
@@ -137,103 +153,80 @@ const Dashboard = () => {
     }).format(amount);
   }, []);
 
-  // Optimize rowData updates to prevent unnecessary re-renders
   useEffect(() => {
     if (enterPriseReportData && Array.isArray(enterPriseReportData)) {
-      setRowData(enterPriseReportData.length > 0 ? enterPriseReportData : []);
+      const newData =
+        enterPriseReportData.length > 0 ? enterPriseReportData : [];
+      setRowData(newData);
+      // Store original order when data first loads
+      if (newData.length > 0) {
+        setOriginalRowData([...newData]);
+      }
     }
   }, [enterPriseReportData]);
-
   const handleFilteredData = useCallback((data) => {
-    setRowData(data || []);
+    const filteredData = data || [];
+    setRowData(filteredData);
+    // Update original order when filter changes
+    setOriginalRowData([...filteredData]);
+    // Reset sorting when filter changes
+    setSortConfig({ key: "", direction: "asc" });
   }, []);
 
   // Only fetch clinics once on mount
   useEffect(() => {
     dispatch(fetchClinics(true));
   }, [dispatch]);
-
   const renderTableHeader = useCallback(() => {
-    const months = rowData.length
+    const headerMonths = rowData.length
       ? rowData[0]?.month?.map((month) => month.month) || []
       : [];
+
+    const getSortIcon = (key) => {
+      if (sortConfig.key !== key) return "";
+      return sortConfig.direction === "asc" ? "↑" : "↓";
+    };
+
     return (
       <tr style={{ backgroundColor: "gray" }}>
         <th
           className="text-center sortable"
           style={{ padding: "10px 73px", cursor: "pointer" }}
           onClick={() => {
-            setSortConfig((prev) => ({
-              key: "kpi",
-              direction:
-                prev.key === "kpi" && prev.direction === "asc" ? "desc" : "asc",
-            }));
-
-            // Shuffle data on click
+            // Special handling for KPI column - shuffle data
             setRowData((prev) => shuffleArray(prev));
+            handleSort("kpi");
           }}
         >
-          KPI{" "}
-          {sortConfig.key === "kpi" &&
-            (sortConfig.direction === "asc" ? "↑" : "↓")}
+          KPI {getSortIcon("kpi")}
         </th>
-        {months?.map((month, index) => (
+        {headerMonths?.map((month, index) => (
           <th
-            style={{ padding: "10px 73px" }}
-            className="text-center"
+            style={{ padding: "10px 73px", cursor: "pointer" }}
+            className="text-center sortable"
             key={index}
-            onClick={() =>
-              setSortConfig((prev) => ({
-                key: month, // month name (e.g., "Jan")
-                direction:
-                  prev.key === month && prev.direction === "asc"
-                    ? "desc"
-                    : "asc",
-              }))
-            }
+            onClick={() => handleSort(month)}
           >
-            {month}{" "}
-            {sortConfig.key === month &&
-              (sortConfig.direction === "asc" ? "↑" : "↓")}
+            {month} {getSortIcon(month)}
           </th>
         ))}
         <th
           style={{ padding: "10px 73px", cursor: "pointer" }}
-          className="text-center"
-          onClick={() =>
-            setSortConfig((prev) => ({
-              key: "total",
-              direction:
-                prev.key === "total" && prev.direction === "asc"
-                  ? "desc"
-                  : "asc",
-            }))
-          }
+          className="text-center sortable"
+          onClick={() => handleSort("total")}
         >
-          Total{" "}
-          {sortConfig.key === "total" &&
-            (sortConfig.direction === "asc" ? "↑" : "↓")}
+          Total {getSortIcon("total")}
         </th>
         <th
           style={{ padding: "10px 73px", cursor: "pointer" }}
-          className="text-center"
-          onClick={() =>
-            setSortConfig((prev) => ({
-              key: "average",
-              direction:
-                prev.key === "average" && prev.direction === "asc"
-                  ? "desc"
-                  : "asc",
-            }))
-          }
+          className="text-center sortable"
+          onClick={() => handleSort("average")}
         >
-          Average{" "}
-          {sortConfig.key === "average" &&
-            (sortConfig.direction === "asc" ? "↑" : "↓")}
+          Average {getSortIcon("average")}
         </th>
       </tr>
     );
-  }, [rowData, sortConfig, setSortConfig]);
+  }, [rowData, sortConfig, handleSort]);
   const renderTableRows = useCallback(() => {
     return sortedRowData?.map((clinic, index) => {
       if (!clinic?.month || !Array.isArray(clinic.month)) return null;

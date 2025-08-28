@@ -175,7 +175,7 @@ const Login = () => {
 
   useEffect(() => {
     if (localStorage.getItem("_t") && lastLocation !== "") {
-      navigate(lastLocation !== "" ? lastLocation : "/dashboard");
+      navigate(lastLocation !== "" ? lastLocation : "/dashboard/PracticeIQ");
     }
   }, [lastLocation, navigate]);
 

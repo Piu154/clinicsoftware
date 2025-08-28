@@ -93,12 +93,16 @@ const Sidebar = ({ toggle, setToggle }) => {
     DataSync: true,
     Tags: true,
     Employees: true,
-    doctor: true,
-    TreatmentCoordinator: true,
+
     GoalSettings: true,
     patientFinder: true,
     GHLContact: true,
     Exceptions: true,
+    Doctor: true,
+    Finance: true,
+    TreatmentCoordinator: true,
+    Home: true,
+    Dashboard: true,
   });
 
   // console.log("pageVisibility", pageVisibility);
@@ -132,12 +136,16 @@ const Sidebar = ({ toggle, setToggle }) => {
       DataSync: "/dashboard/Data-Sync",
       Tags: "/dashboard/Tags",
       Employees: "/dashboard/Employees",
-      doctor: "/dashboard/doctor",
-      TreatmentCoordinator: "/dashboard/Treatment-Coordinator",
+
       GoalSettings: "/dashboard/Goal-Settings",
       patientFinder: "/dashboard/patient-Finder",
       GHLContact: "/dashboard/GHL-Contact",
       Exceptions: "/dashboard/Exceptions",
+      Doctor: "/dashboard/doctor",
+      Finance: "/dashboard/PracticeIQ/Finance",
+      TreatmentCoordinator: "/dashboard/Treatment-Coordinator",
+      Home: "/dashboard/home",
+      Dashboard: "/dashboard/PracticeIQ",
     };
 
     // Create a new visibility object based on authData
@@ -163,6 +171,13 @@ const Sidebar = ({ toggle, setToggle }) => {
     pageVisibility.user ||
     pageVisibility.availability ||
     pageVisibility.smsTemplate
+      ? true
+      : false;
+  const practiceIQMenu =
+    pageVisibility.TreatmentCoordinator ||
+    pageVisibility.Finance ||
+    pageVisibility.Doctor ||
+    pageVisibility.Dashboard
       ? true
       : false;
   const revenueIQMenu =
@@ -806,20 +821,20 @@ const Sidebar = ({ toggle, setToggle }) => {
     {
       display: "PracticeIQ",
       icon: <MdOutlineComputer onClick={() => navigation("/dashboard")} />,
-      role: true,
+      role: practiceIQMenu,
       items: [
         {
           display: "dashboard",
           targe: "_self",
-          link: "",
-          role: true,
+          link: "PracticeIQ",
+          role: pageVisibility.Dashboard,
           // hidden: hidden,
         },
         {
           display: "financial",
           targe: "_self",
-          link: "financial",
-          role: true,
+          link: "Finance",
+          role: pageVisibility.Finance,
           // hidden: hidden,
         },
         {
@@ -827,7 +842,7 @@ const Sidebar = ({ toggle, setToggle }) => {
           targe: "_self",
           link: "home",
           role: true,
-          disable: false,
+          role: pageVisibility.Home,
           icon: (
             <Tooltip placement="top" title="Create Dashboard">
               <MdOutlineAddBox
@@ -855,7 +870,7 @@ const Sidebar = ({ toggle, setToggle }) => {
           display: "doctor",
           targe: "_self",
           link: "doctor",
-          role: pageVisibility.doctor,
+          role: pageVisibility.Doctor,
           disable: false,
           hidden: hidden,
         },
