@@ -58,7 +58,7 @@ const AdminReport = () => {
             onClick={() => {
               setInputFieldsValue(params.data.clinicName);
               setInputFields(params.data.id);
-              navigation("/dashboard");
+              navigation("/dashboard/PracticeIQ");
             }}
           >
             {params.value}

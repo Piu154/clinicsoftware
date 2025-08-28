@@ -274,6 +274,7 @@ export const fetchNotOnRecallData = createAsyncThunk(
 export const fetchARReportData = createAsyncThunk(
   "ARReportData/ARReportDataList",
   async (params, { rejectWithValue }) => {
+    console.log("params", params);
     try {
       const { data } = await axiosInstance.get(
         `/api/Practice/GetArReportData/${params.inputFields}`
@@ -614,17 +615,18 @@ const practiceIQDashboardSlice = createSlice({
       state.statusnotOnRecall = "bad req";
     },
     //////////////////////////////////////////////////
-    [fetchARReportData.fulfilled]: (state, { payload }) => {
-      if (payload.isSuccess === false) {
+    [fetchARReportData.fulfilled]: (state, { payload, error }) => {
+      if (payload.status?.isSuccess === false) {
         state.ARReportdata = [];
       } else {
-        state.ARReportdata = payload;
+        state.ARReportdata = payload.data; // store the array, not whole object
       }
-      // state.AppmtBroken = payload;
+
       state.isLoadingARReport = false;
       state.statusARReport = "Success";
       state.isErrorARReport = null;
     },
+
     [fetchARReportData.pending]: (state, { payload }) => {
       state.ARReportdata = [];
       state.isLoadingARReport = true;

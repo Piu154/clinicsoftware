@@ -36,7 +36,7 @@ const ARurrentModal = ({ ARurrentShow, setARurrentShow }) => {
   const { ARReportdata, isLoadingARReport } = useSelector(
     (state) => state.practiceIQData
   );
-  // console.log("ARReportdata", ARReportdata);
+
   const openPatientOverView = (params) => {
     // console.log("params?.data?", params);
     setPatientOverViewData(params?.data?.patnum);
@@ -185,12 +185,13 @@ const ARurrentModal = ({ ARurrentShow, setARurrentShow }) => {
     totalRow(params.api, rowData);
   };
   useEffect(() => {
-    if (Array.isArray(ARReportdata?.data)) {
-      setRowData(ARReportdata?.data);
+    if (Array.isArray(ARReportdata)) {
+      setRowData(ARReportdata); // ✅ now you get your 10k+ rows
     } else {
       setRowData([]);
     }
   }, [ARReportdata]);
+
   const onBtnExport = useCallback(() => {
     if (gridRef.current?.api) {
       gridRef.current.api.exportDataAsCsv({ fileName: "AR (Current).csv" });

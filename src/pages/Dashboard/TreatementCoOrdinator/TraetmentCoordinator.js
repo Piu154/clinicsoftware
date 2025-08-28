@@ -206,7 +206,7 @@ const TraetmentCoordinator = () => {
 
       cellRenderer: function (params) {
         return (
-          <p className="ag_grid_caps cursors head_td ">
+          <p className="ag_grid_caps  head_td ">
             {params.value.toLocaleString("en-US", {
               style: "currency",
               currency: "USD",

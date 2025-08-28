@@ -335,6 +335,7 @@ const DataSync = () => {
   };
 
   const handleDownloadClick = () => {
+    console.log("click");
     setShowCalendar(true);
     setTimeout(() => {
       const input = datePickerRef.current?.input;
@@ -531,17 +532,81 @@ const DataSync = () => {
                         {isChecking ? "Checking..." : "Check e-Connector"}
                       </Button>
                     )}
+                    <div style={{ position: "absolute", top: 70, left: 1600 }}>
+                      <DatePicker
+                        ref={datePickerRef}
+                        open={showCalendar}
+                        value={selectedDate}
+                        style={{
+                          width: 0,
+                          height: 0,
+                          opacity: 0,
+                          position: "absolute",
+                        }}
+                        getPopupContainer={() =>
+                          document.getElementById("download-btn-wrapper")
+                        }
+                        onOpenChange={(open) => {
+                          setShowCalendar(open);
+                          if (!open) {
+                            setTimeout(() => datePickerRef.current?.blur(), 0);
+                          }
+                        }}
+                        onChange={handleDateChange}
+                        disabledDate={(current) => {
+                          if (!current) return false;
 
+                          const currentInMenominee = moment.tz(
+                            current.format("YYYY-MM-DD"),
+                            "America/Menominee"
+                          );
+                          const nowInMenominee =
+                            moment().tz("America/Menominee");
+
+                          const isAfterToday = currentInMenominee.isAfter(
+                            nowInMenominee,
+                            "day"
+                          );
+                          const isToday = currentInMenominee.isSame(
+                            nowInMenominee,
+                            "day"
+                          );
+
+                          if (
+                            isToday &&
+                            nowInMenominee.isBefore(
+                              nowInMenominee
+                                .clone()
+                                .startOf("day")
+                                .add(1, "second")
+                            )
+                          ) {
+                            return true;
+                          }
+
+                          if (isAfterToday) {
+                            return true;
+                          }
+
+                          return false;
+                        }}
+                      />
+                    </div>
                     <div style={{ position: "relative" }}>
-                      {showDownload && (
-                        <Button
-                          onClick={handleDownloadClick}
-                          disabled={isLoading}
-                          className="responsive-btn-dataSyncc"
-                        >
-                          {isLoading ? "Downloading..." : "Download Logs"}
-                        </Button>
-                      )}
+                      <div
+                        id="download-btn-wrapper"
+                        style={{ position: "relative" }}
+                      >
+                        {showDownload && (
+                          <Button
+                            onClick={handleDownloadClick}
+                            disabled={isLoading}
+                            className="responsive-btn-dataSyncc"
+                          >
+                            {isLoading ? "Downloading..." : "Download Logs"}
+                          </Button>
+                        )}
+                      </div>
                     </div>
 
                     <DownloadTableExcel
@@ -663,6 +728,12 @@ const DataSync = () => {
           </Col>
         </Row>
       </Card>
+      {/* <DatePicker
+        ref={datePickerRef}
+        selected={selectedDate ? selectedDate.toDate() : null}
+        onChange={handleDateChange}
+        dateFormat="yyyy-MM-dd"
+      /> */}
     </Container>
   );
 };

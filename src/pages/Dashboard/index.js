@@ -41,7 +41,7 @@ const Dashboard = () => {
   /////////////////////////////////////////////
   useEffect(() => {
     if (
-      pathname !== "/dashboard" &&
+      pathname !== "/PracticeIQ" &&
       pathname !== "/dashboard/campaigns/Campaign-Edit" &&
       pathname !== "/dashboard/roles/role-Access" &&
       pathname !== "/dashboard/payments/payments-Details" &&

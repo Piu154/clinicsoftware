@@ -105,7 +105,7 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
 
       // setLoading(true);
 
-      if (path === "/dashboard") {
+      if (path === "/dashboard/PracticeIQ") {
         // promises.push(
         dispatch(fetchPracticeIQBasic({ startDate, endDate, inputFields }));
         // );
@@ -129,7 +129,7 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
         promises.push(
           dispatch(fetchNPSeen({ startDate, endDate, inputFields }))
         );
-      } else if (path === "/dashboard/financial") {
+      } else if (path === "/dashboard/Finance") {
         promises.push(
           dispatch(fetchFinancialBasic({ startDate, endDate, inputFields }))
         );
@@ -264,7 +264,7 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
       setDefaultDate?.([start, end]);
     }
 
-    if (path === "/dashboard") {
+    if (path === "/PracticeIQ") {
       // Safe to call here too
       setDefaultDate?.([start, end]);
     }
@@ -289,7 +289,7 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
       // Start loading
       setLoading(true);
 
-      if (path === "/dashboard") {
+      if (path === "/dashboard/PracticeIQ") {
         promises.push(
           dispatch(fetchPracticeIQBasic({ startDate, endDate, inputFields }))
         );
@@ -315,7 +315,7 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
           dispatch(fetchNPSeen({ startDate, endDate, inputFields }))
         );
       }
-      if (path === "/dashboard/financial") {
+      if (path === "/dashboard/Finance") {
         promises.push(
           dispatch(fetchFinancialBasic({ startDate, endDate, inputFields }))
         );
@@ -474,7 +474,7 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
               value={
                 window.location.pathname ===
                   "/dashboard/Enterprise-Dashboard" ||
-                window.location.pathname === "/dashboard"
+                window.location.pathname === "/dashboard/PracticeIQ"
                   ? defaultDate
                   : defaultDate
               }
