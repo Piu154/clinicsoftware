@@ -114,63 +114,71 @@ const Communications = ({ patientOverViewData, clinicId, isOpd }) => {
     );
   };
   const handleAssignData = async () => {
-    // console.log("forapiTags", tags);
     if (tags.length === 0) {
       // toast.error("Please enter or select a tag", { position: "top-right" });
       return;
     }
+  
     setIsLoading(true);
     try {
       const response = await axiosInstance.post(
         `/api/Patient/posttag/${patientOverViewData}/tag`,
         tags
       );
-      if (response?.data?.status?.isSuccess) {
+      // console.log("response", response);
+      // Check both HTTP status + API success flag
+      if ( response?.data?.status?.isSuccess) {
         toast.success("Tag Added Successfully", { position: "top-right" });
         setTags([]);
-        dispatch(
-          fetchAddTag({
-            clinicId: clinicId,
-            Inactive: true,
-          })
-        ).then((result) => {
-          // console.log("result", result);
+  
+        try {
+          const result = await dispatch(
+            fetchAddTag({
+              clinicId: clinicId,
+              Inactive: true,
+            })
+          );
+  
           if (result.payload?.data) {
+            const uniqueTags = [];
+            const seenTagNames = new Set();
+  
             for (const tag of result.payload?.data || []) {
-              if (
-                tag.isActive &&
-                (tag.clinicId === clinicId || tag.clinicId === 0)
-              ) {
+              if (tag.isActive && (tag.clinicId === clinicId || tag.clinicId === 0)) {
                 if (!seenTagNames.has(tag.tagName)) {
                   seenTagNames.add(tag.tagName);
                   uniqueTags.push(tag);
                 }
               }
             }
-
+  
             setGlobalTags(uniqueTags);
           }
-        });
-        dispatch(
+        } catch (innerError) {
+          console.error("Error while updating global tags:", innerError);
+        }
+  
+        await dispatch(
           fetchPracticePatientOverview({
             clinicid: inputFields,
             patientOverViewData: patientInputFields,
-            isOpd: isopd,
+            isOpd: false,
           })
         );
-        setIsLoading(false);
+  
       } else {
         toast.error("Failed to Add Tag", { position: "top-right" });
-        setIsLoading(false);
       }
     } catch (error) {
-      console.error("API Error:", error);
+      console.error("handleAssignData error:", error);
       toast.error("Something went wrong. Please try again.", {
         position: "top-right",
       });
+    } finally {
       setIsLoading(false);
     }
   };
+  
 
   useEffect(() => {
     if (PatientOverviewCommunication?.status?.isSuccess === false) {

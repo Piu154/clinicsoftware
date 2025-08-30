@@ -4,6 +4,7 @@ import React, {
   useEffect,
   useCallback,
   useContext,
+  useMemo,
 } from "react";
 import { Button, Form } from "react-bootstrap";
 import UsersModel from "../../../components/common/UsersModel";
@@ -37,95 +38,103 @@ const Users = () => {
   const [title, setTitle] = useState("");
   const [show, setShow] = useState(false);
   const [selectedStatus, setSelectedStatus] = useState("Active");
-  const [rowData, setRowData] = useState([]);
 
-  const [pageVisibility, setPageVisibility] = useState({
-    accessCreate: true,
-    accessEdit: true,
-    accessUserAudit: true,
-  });
+  // Calculate permissions with proper error handling
+  const permissions = useMemo(() => {
+    if (!authData || !Array.isArray(authData)) {
+      
+      return {
+        accessCreate: false,
+        accessEdit: false,
+        accessUserAudit: false,
+      };
+    }
 
-  // Map authData permissions to page visibility
-  const updatePageVisibility = () => {
-    const pageURLs = {
-      accessCreate: "/dashboard/users/Create",
-      accessEdit: "/dashboard/users/Edit",
-      accessUserAudit: "/dashboard/UserAudit",
+    const perms = {
+      accessCreate: authData.includes("/dashboard/users/Create"),
+      accessEdit: authData.includes("/dashboard/users/Edit"),
+      accessUserAudit: authData.includes("/dashboard/UserAudit"),
     };
 
-    setPageVisibility((prev) =>
-      Object.keys(prev).reduce((acc, key) => {
-        acc[key] = authData.includes(pageURLs[key]);
-        return acc;
-      }, {})
-    );
-  };
+  
+    return perms;
+  }, [authData]);
 
-  useEffect(() => {
-    // dispatch(fetchUsers());
-    // dispatch(fetchRoles());
-    updatePageVisibility();
-  }, [dispatch, authData]);
+  // Process row data with error handling
+  const rowData = useMemo(() => {
+    if (!user || !Array.isArray(user)) {
+ 
+      return [];
+    }
 
-  // Filter users based on selected status
-  useEffect(() => {
-    const filteredUsers = user
-      ?.filter((user) => user.active === selectedStatus)
-      .map((user) => ({
-        ...user,
-        accessCreate: pageVisibility.accessCreate,
-        accessEdit: pageVisibility.accessEdit,
-        accessUserAudit: pageVisibility.accessUserAudit,
+    const filtered = user
+      .filter((u) => u && u.active === selectedStatus)
+      .map((u) => ({
+        ...u,
+        canEdit: permissions.accessEdit,
+        canViewAudit: permissions.accessUserAudit,
       }));
 
-    setRowData(filteredUsers);
-  }, [user, selectedStatus, pageVisibility]);
 
-  const AuditTrailView = (params) => {
-    setUserSelected(params.data.id);
-    navigation("/dashboard/users/user-Audit", { state: params.data });
-  };
+    return filtered;
+  }, [user, selectedStatus, permissions]);
 
-  const handelEditShow = (params) => {
-    setModifyId(params.data);
-    setShowEdit(true);
-    setTitle("Edit User");
-  };
+  const AuditTrailView = useCallback((params) => {
+    if (params?.data?.id) {
+      setUserSelected(params.data.id);
+      navigation("/dashboard/users/user-Audit", { state: params.data });
+    }
+  }, [setUserSelected, navigation]);
 
-  const columnDefs = [
-    {
-      headerName: "Actions",
-      field: "",
-      width: 100,
-      minWidth: 150,
-      filter: false,
-      cellRenderer: (params) => (
-        <div>
-          {params.data.accessEdit && (
-            <Tooltip placement="left" title="Edit User">
-              <BiEditAlt
-                className="mx-2 edit_btn"
-                onClick={() => handelEditShow(params)}
-                style={{ fontSize: "1.4rem", cursor: "pointer" }}
-              />
-            </Tooltip>
-          )}
-          {params.data.accessUserAudit && (
-            <Tooltip placement="right" title="Audit">
-              <AiOutlineAudit
-                className="mx-2"
-                onClick={() => AuditTrailView(params)}
-                style={{
-                  fontSize: "1.4rem",
-                  cursor: "pointer",
-                  color: "#00CBE6",
-                }}
-              />
-            </Tooltip>
-          )}
-        </div>
-      ),
-    },
+  const handelEditShow = useCallback((params) => {
+    if (params?.data) {
+      setModifyId(params.data);
+      setShowEdit(true);
+      setTitle("Edit User");
+    }
+  }, []);
+
+  // Actions renderer with safety checks
+  const ActionsRenderer = useCallback((params) => {
+    if (!params?.data) return null;
+    
+    const { canEdit, canViewAudit } = params.data;
+    
+    // If no actions are available for this row, return empty
+    if (!canEdit && !canViewAudit) {
+      return <div style={{ minHeight: '32px' }}></div>; // Maintain row height
+    }
+
+    return (
+      <div className="d-flex align-items-center">
+        {canEdit && (
+          <Tooltip placement="left" title="Edit User">
+            <BiEditAlt
+              className="mx-2 edit_btn"
+              onClick={() => handelEditShow(params)}
+              style={{ fontSize: "1.4rem", cursor: "pointer" }}
+            />
+          </Tooltip>
+        )}
+        {canViewAudit && (
+          <Tooltip placement="right" title="Audit">
+            <AiOutlineAudit
+              className="mx-2"
+              onClick={() => AuditTrailView(params)}
+              style={{
+                fontSize: "1.4rem",
+                cursor: "pointer",
+                color: "#00CBE6",
+              }}
+            />
+          </Tooltip>
+        )}
+      </div>
+    );
+  }, [handelEditShow, AuditTrailView]);
+
+  // Base column definitions
+  const baseColumnDefs = useMemo(() => [
     { headerName: "Name", field: "firstName", minWidth: 150 },
     { headerName: "Email", field: "email", minWidth: 280 },
     { headerName: "Phone Number", field: "phoneNumber", minWidth: 150 },
@@ -137,7 +146,9 @@ const Users = () => {
       field: "lastActiveOn",
       minWidth: 200,
       cellRenderer: (params) =>
-        moment(new Date(params.value)).format("MM-DD-YYYY h:mm:ss A"),
+        params.value 
+          ? moment(new Date(params.value)).format("MM-DD-YYYY h:mm:ss A") 
+          : "Never",
     },
     {
       headerName: "Status",
@@ -155,19 +166,50 @@ const Users = () => {
         </span>
       ),
     },
-  ];
+  ], []);
 
-  const defaultColDef = {
+  // Determine if Actions column should be shown
+  const shouldShowActionsColumn = permissions.accessEdit || permissions.accessUserAudit;
+
+  // Build final column definitions
+  const columnDefs = useMemo(() => {
+  
+    
+    if (shouldShowActionsColumn) {
+      return [
+        {
+          headerName: "Actions",
+          field: "actions",
+          width: 150,
+          minWidth: 150,
+          maxWidth: 150,
+          filter: false,
+          sortable: false,
+          cellRenderer: ActionsRenderer,
+        },
+        ...baseColumnDefs,
+      ];
+    }
+    return baseColumnDefs;
+  }, [shouldShowActionsColumn, ActionsRenderer, baseColumnDefs]);
+
+  const defaultColDef = useMemo(() => ({
     filter: true,
     sortable: true,
     floatingFilter: true,
     flex: 1,
     resizable: true,
     minWidth: 100,
-  };
+  }), []);
 
   const onBtnExport = useCallback(() => {
-    gridRef.current.api.exportDataAsCsv({ fileName: "Users.csv" });
+    try {
+      if (gridRef.current?.api) {
+        gridRef.current.api.exportDataAsCsv({ fileName: "Users.csv" });
+      }
+    } catch (error) {
+      console.error("Export failed:", error);
+    }
   }, []);
 
   const statusOptions = [
@@ -175,21 +217,39 @@ const Users = () => {
     { label: "Inactive", value: "Inactive" },
   ];
 
+  // Add error boundary-like behavior
+  if (!authData) {
+    return (
+      <div className="p-3">
+        <div className="alert alert-warning">
+          Loading permissions...
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div>
-      <div className="d-flex justify-content-between align-items-center">
-        {/* Left section */}
-        {pageVisibility.accessCreate && (
-          <Button
-            onClick={() => setShow(true)}
-            className="d-flex align-items-center"
-          >
-            <HiOutlineUserAdd className="mr-1" />
-            <span>Add User</span>
-          </Button>
-        )}
+      {/* Debug info - remove in production */}
+    
 
-        {/* Right section */}
+      <div className="d-flex justify-content-between align-items-center">
+        {/* Left section - Add User button */}
+        <div>
+          {permissions.accessCreate ? (
+            <Button
+              onClick={() => setShow(true)}
+              className="d-flex align-items-center"
+            >
+              <HiOutlineUserAdd className="mr-1" />
+              <span>Add User</span>
+            </Button>
+          ) : (
+            <div></div> // Empty placeholder to maintain layout
+          )}
+        </div>
+
+        {/* Right section - Status filter and Export */}
         <div className="d-flex align-items-center toolbar-actions">
           <div className="toolbar-select me-2">
             <Form.Label className="mb-0 me-1">
@@ -212,6 +272,7 @@ const Users = () => {
         </div>
       </div>
 
+      {/* Grid container - ALWAYS visible */}
       <div className="p-3 shadow-lg bg-light rounded mt-3">
         {isLoading ? (
           <Skeleton
@@ -231,20 +292,30 @@ const Users = () => {
               rowData={rowData}
               columnDefs={columnDefs}
               defaultColDef={defaultColDef}
-              pagination
+              pagination={true}
+              paginationPageSize={50}
+              suppressNoRowsOverlay={false}
+              overlayNoRowsTemplate={`<span>No users found with status: ${selectedStatus}</span>`}
+            
             />
           </div>
         )}
       </div>
 
-      <UsersModel show={show} setShow={setShow} />
-      <EditUser
-        showEdit={showEdit}
-        setShowEdit={setShowEdit}
-        modifyId={modifyId}
-        title={title}
-        user={user}
-      />
+      {/* Modals - Only render if permissions exist */}
+      {permissions.accessCreate && (
+        <UsersModel show={show} setShow={setShow} />
+      )}
+      
+      {permissions.accessEdit && (
+        <EditUser
+          showEdit={showEdit}
+          setShowEdit={setShowEdit}
+          modifyId={modifyId}
+          title={title}
+          user={user}
+        />
+      )}
     </div>
   );
 };

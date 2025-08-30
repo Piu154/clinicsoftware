@@ -103,6 +103,9 @@ const Sidebar = ({ toggle, setToggle }) => {
     TreatmentCoordinator: true,
     Home: true,
     Dashboard: true,
+    userEdit: false,
+    userAudit: false,
+    userCreate: false,
   });
 
   // console.log("pageVisibility", pageVisibility);
@@ -146,6 +149,9 @@ const Sidebar = ({ toggle, setToggle }) => {
       TreatmentCoordinator: "/dashboard/Treatment-Coordinator",
       Home: "/dashboard/home",
       Dashboard: "/dashboard/PracticeIQ",
+      userEdit: "/dashboard/users/Edit",
+      userAudit: "/dashboard/UserAudit",
+      userCreate: "/dashboard/users/Create",
     };
 
     // Create a new visibility object based on authData
@@ -460,7 +466,7 @@ const Sidebar = ({ toggle, setToggle }) => {
           icon: <FiUsers />,
           link: "users",
           // path: "/dashboard/users",
-          role: pageVisibility.user,
+          role: pageVisibility.user || pageVisibility.userEdit || pageVisibility.userAudit || pageVisibility.userCreate,
           targe: "_self",
           disable: false,
         },
