@@ -60,12 +60,12 @@ const ClinicSearch = () => {
   }, [dispatch]);
 
   useEffect(() => {
-    if (role === "Basic User") {
-      const firstClinic = clinics[0];
-      setInputFieldsValue(firstClinic?.clinicName);
-      setInputFields(firstClinic?.id);
-      return;
-    }
+    // if (role === "Basic User") {
+    //   const firstClinic = clinics[0];
+    //   setInputFieldsValue(firstClinic?.clinicName);
+    //   setInputFields(firstClinic?.id);
+    //   return;
+    // }
     setInputFieldsValue("");
     setInputFields(66);
     if (clinics && clinics.length > 0) {

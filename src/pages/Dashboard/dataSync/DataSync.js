@@ -54,6 +54,7 @@ const DataSync = () => {
   const [selectAll, setSelectAll] = useState(false);
   const { authData } = useSelector((state) => state.OtpSlices);
   const [showDownload, setShowDownload] = useState();
+  const [showeConnector, setshowEConnector] = useState();
   const [showdataSyncs, setShowdataSync] = useState();
   const [selectedDate, setSelectedDate] = useState(null);
   const datePickerRef = useRef(null);
@@ -69,14 +70,16 @@ const DataSync = () => {
 
     setShowDownload(matchSendFormUrl);
   };
+
   const getDatSync = () => {
-    const matchSendFormUrl = authData.includes("/dashboard/Download Logs");
+    const matchSendFormUrl = authData.includes("/dashboard/Check E-Connector");
 
     setShowdataSync(matchSendFormUrl);
   };
 
   useEffect(() => {
     getDownloadLog();
+
     getDatSync();
   }, []);
   // console.log("dataSyncTableRowData", dataSyncTableRowData);
@@ -335,7 +338,6 @@ const DataSync = () => {
   };
 
   const handleDownloadClick = () => {
-    console.log("click");
     setShowCalendar(true);
     setTimeout(() => {
       const input = datePickerRef.current?.input;
@@ -505,108 +507,48 @@ const DataSync = () => {
 
               {groupBy === "DataSync" && (
                 <div className="d-flex flex-column flex-sm-row align-items-start align-items-sm-center gap-2 yyyyyyy">
-                  <Form.Group className="mb-2 mb-sm-0 xxxxxx">
-                    <Form.Label>Select Clinic</Form.Label>
-                    <Select
-                      className="select_view"
-                      value={selectedClinic}
-                      style={{ width: "320px", marginLeft: "10px" }}
-                      onChange={handleChange}
-                      options={options}
-                      dropdownClassName="custom-dropdown"
-                      dropdownStyle={{ width: "100%" }} // don't use fixed px width
-                      popupMatchSelectWidth={true}
-                      getPopupContainer={(triggerNode) =>
-                        triggerNode.parentNode
-                      }
-                    />
-                  </Form.Group>
-
                   <div className="d-flex flex-sm-row gap-2 zzzzzzzzz">
                     {showdataSyncs && (
-                      <Button
-                        className="ne_btn ne_btn_primary responsive-check-btn responsive-btn-dataSync"
-                        onClick={handleStatusCheck}
-                        disabled={isChecking}
-                      >
-                        {isChecking ? "Checking..." : "Check e-Connector"}
-                      </Button>
+                      <>
+                        <Form.Group className="mb-2 mb-sm-0 xxxxxx">
+                          <Form.Label>Select Clinic</Form.Label>
+                          <Select
+                            className="select_view"
+                            value={selectedClinic}
+                            style={{ width: "320px", marginLeft: "10px" }}
+                            onChange={handleChange}
+                            options={options}
+                            dropdownClassName="custom-dropdown"
+                            dropdownStyle={{ width: "100%" }}
+                            popupMatchSelectWidth={true}
+                            getPopupContainer={(triggerNode) =>
+                              triggerNode.parentNode
+                            }
+                          />
+                        </Form.Group>
+
+                        <Button
+                          className="ne_btn ne_btn_primary responsive-check-btn responsive-btn-dataSync"
+                          onClick={handleStatusCheck}
+                          disabled={isChecking}
+                        >
+                          {isChecking ? "Checking..." : "Check e-Connector"}
+                        </Button>
+                      </>
                     )}
-                    <div style={{ position: "absolute", top: 70, left: 1600 }}>
-                      <DatePicker
-                        ref={datePickerRef}
-                        open={showCalendar}
-                        value={selectedDate}
-                        style={{
-                          width: 0,
-                          height: 0,
-                          opacity: 0,
-                          position: "absolute",
-                        }}
-                        getPopupContainer={() =>
-                          document.getElementById("download-btn-wrapper")
-                        }
-                        onOpenChange={(open) => {
-                          setShowCalendar(open);
-                          if (!open) {
-                            setTimeout(() => datePickerRef.current?.blur(), 0);
-                          }
-                        }}
-                        onChange={handleDateChange}
-                        disabledDate={(current) => {
-                          if (!current) return false;
-
-                          const currentInMenominee = moment.tz(
-                            current.format("YYYY-MM-DD"),
-                            "America/Menominee"
-                          );
-                          const nowInMenominee =
-                            moment().tz("America/Menominee");
-
-                          const isAfterToday = currentInMenominee.isAfter(
-                            nowInMenominee,
-                            "day"
-                          );
-                          const isToday = currentInMenominee.isSame(
-                            nowInMenominee,
-                            "day"
-                          );
-
-                          if (
-                            isToday &&
-                            nowInMenominee.isBefore(
-                              nowInMenominee
-                                .clone()
-                                .startOf("day")
-                                .add(1, "second")
-                            )
-                          ) {
-                            return true;
-                          }
-
-                          if (isAfterToday) {
-                            return true;
-                          }
-
-                          return false;
-                        }}
-                      />
-                    </div>
-                    <div style={{ position: "relative" }}>
-                      <div
-                        id="download-btn-wrapper"
-                        style={{ position: "relative" }}
-                      >
-                        {showDownload && (
-                          <Button
-                            onClick={handleDownloadClick}
-                            disabled={isLoading}
-                            className="responsive-btn-dataSyncc"
-                          >
-                            {isLoading ? "Downloading..." : "Download Logs"}
-                          </Button>
-                        )}
-                      </div>
+                    <div
+                      style={{ position: "relative" }}
+                      id="download-btn-wrapper"
+                    >
+                      {showDownload && (
+                        <Button
+                          onClick={handleDownloadClick}
+                          disabled={isLoading}
+                          className="responsive-btn-dataSyncc"
+                        >
+                          {isLoading ? "Downloading..." : "Download Logs"}
+                        </Button>
+                      )}
                     </div>
 
                     <DownloadTableExcel
@@ -619,6 +561,46 @@ const DataSync = () => {
                       </Button>
                     </DownloadTableExcel>
                   </div>
+
+                  {/* Move DatePicker outside flex row */}
+                  <DatePicker
+                    ref={datePickerRef}
+                    open={showCalendar}
+                    value={selectedDate}
+                    style={{
+                      width: 0,
+                      height: 0,
+                      opacity: 0,
+                      left: 1399,
+                      top: 85,
+                      position: "absolute",
+                    }}
+                    getPopupContainer={() =>
+                      document.getElementById("download-btn-wrapper")
+                    }
+                    onOpenChange={(open) => {
+                      setShowCalendar(open);
+                      if (!open) {
+                        setTimeout(() => datePickerRef.current?.blur(), 0);
+                      }
+                    }}
+                    onChange={handleDateChange}
+                    disabledDate={(current) => {
+                      if (!current) return false;
+                      const currentInMenominee = moment.tz(
+                        current.format("YYYY-MM-DD"),
+                        "America/Menominee"
+                      );
+                      const nowInMenominee = moment().tz("America/Menominee");
+
+                      if (currentInMenominee.isSame(nowInMenominee, "day")) {
+                        return nowInMenominee.isBefore(
+                          nowInMenominee.clone().startOf("day").add(1, "second")
+                        );
+                      }
+                      return currentInMenominee.isAfter(nowInMenominee, "day");
+                    }}
+                  />
                 </div>
               )}
 

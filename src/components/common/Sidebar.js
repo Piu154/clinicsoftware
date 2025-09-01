@@ -106,6 +106,9 @@ const Sidebar = ({ toggle, setToggle }) => {
     userEdit: false,
     userAudit: false,
     userCreate: false,
+    ClinicsOperatories:false,
+    Clinicsprovider:false,
+    ClinicsEdit:false
   });
 
   // console.log("pageVisibility", pageVisibility);
@@ -152,6 +155,10 @@ const Sidebar = ({ toggle, setToggle }) => {
       userEdit: "/dashboard/users/Edit",
       userAudit: "/dashboard/UserAudit",
       userCreate: "/dashboard/users/Create",
+      ClinicsOperatories:"/dashboard/clinics/operatories",
+      Clinicsprovider:"/dashboard/clinics/providers",
+      ClinicsEdit:"/dashboard/clinics/Edit",
+
     };
 
     // Create a new visibility object based on authData
@@ -439,7 +446,7 @@ const Sidebar = ({ toggle, setToggle }) => {
           icon: <BiClinic />,
           link: "clinics",
           // path: "/dashboard/clinics",
-          role: pageVisibility.clinics,
+            role: pageVisibility.clinics || pageVisibility.ClinicsOperatories || pageVisibility.Clinicsprovider || pageVisibility.ClinicsEdit,
           targe: "_self",
           disable: false,
         },
