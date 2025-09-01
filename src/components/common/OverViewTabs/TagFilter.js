@@ -20,9 +20,6 @@ const TagFilter = ({
   );
   const [form] = Form.useForm();
 
-  // console.log("mergeTag", mergeTag);
-  // console.log("practiceIQTxPatientOverview", practiceIQTxPatientOverview); //gh
-  // console.log("mergeTag", mergeTag);
   const assignedTags = practiceIQTxPatientOverview?.tags || [];
   const handleClear = () => {
     form.resetFields(["tags"]); // 'tags' is the name of the Form.Item
@@ -32,13 +29,14 @@ const TagFilter = ({
     return (
       mergeTag
         ?.filter((tag) => tag.isActive === true)
+        .sort((a, b) => a.tagName.localeCompare(b.tagName))
         .map((tag) => ({
           label: tag.tagName,
           value: tag.tagName,
           disabled: assignedTags.includes(tag.tagName),
         })) || []
     );
-  }, [mergeTag, assignedTags]); // make sure assignedTags is in dependencies
+  }, [mergeTag, assignedTags]);
 
   // console.log("tagOptions", tagOptions);
 

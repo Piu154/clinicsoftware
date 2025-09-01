@@ -24,7 +24,9 @@ const MasterTags = () => {
   const gridRef = useRef();
   const dispatch = useDispatch();
   const [rowData, setRowData] = useState([]);
-  const { addTagData } = useSelector((state) => state.addTagSlices);
+  const { addTagData, isLoadingAddTag } = useSelector(
+    (state) => state.addTagSlices
+  );
   const [tagOpen, setNewTagtOpen] = useState(false);
   const [showEdit, setShowEdit] = useState(false);
   const [modifyId, setModifyId] = useState(null);
@@ -206,10 +208,13 @@ const MasterTags = () => {
           <div className="d-flex align-items-center">
             {/* {console.log("params:", params)} */}
             {params?.context?.editTagShow && (
-              <BiEditAlt
-                style={{ fontSize: "1.6rem", cursor: "pointer" }}
-                className="mx-2 edit_btn action_icon"
-              />
+              <Tooltip placement="top" title="Edit Tags">
+                <BiEditAlt
+                  className="mx-2 edit_btn"
+                  style={{ fontSize: "1.6rem", cursor: "pointer" }}
+                  onClick={() => handleEditTags(params.data)}
+                />
+              </Tooltip>
             )}
 
             <span style={clinicStyle}>{clinicType}</span>
@@ -328,6 +333,7 @@ const MasterTags = () => {
         defaultColDef={defaultColDef}
         setRowData={setRowData}
         context={{ editTagShow }}
+        isLoading={isLoadingAddTag}
       />
 
       <MasterAddTag

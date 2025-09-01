@@ -201,7 +201,9 @@ const InsurenceArpatientlistModal4 = ({ isOpen, onClose, selectedCell }) => {
             onGridReady={onGridReady}
             onSearch={onSearch}
             columnDefs={columnDefs}
-            rowData={rowData || []}
+            rowData={(rowData || []).filter(
+              (row) => parseValue(row.insOver90) > 0
+            )}
             gridRef={gridRef}
             defaultColDef={defaultColDef}
             isLoading={isLoadingInsurenceArReportEnterprise}

@@ -484,12 +484,22 @@ const Financial = () => {
                         {isLoadingFinancialBasic ? (
                           <Loader paramsHeight={4} imgSize={"60px"} />
                         ) : (
-                          (
-                            FinancialBasic?.collectionPercentage ?? 0
-                          ).toLocaleString("en-US", {
-                            minimumFractionDigits: 2,
-                            maximumFractionDigits: 2,
-                          }) + "%"
+                          (() => {
+                            const gross = FinancialBasic?.gross ?? 0;
+                            const collections =
+                              FinancialBasic?.collections ?? 0;
+
+                            // avoid division by 0
+                            const ratio =
+                              collections !== 0 ? gross / collections : 0;
+
+                            return (
+                              ratio.toLocaleString("en-US", {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2,
+                              }) + "%"
+                            );
+                          })()
                         )}
                       </h4>
                       <Progress

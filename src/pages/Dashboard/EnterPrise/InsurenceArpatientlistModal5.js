@@ -202,7 +202,7 @@ const InsurenceArpatientlistModal5 = ({ isOpen, onClose, selectedCell }) => {
             onGridReady={onGridReady}
             onSearch={onSearch}
             columnDefs={columnDefs}
-            rowData={rowData || []}
+            rowData={(rowData || []).filter((row) => parseValue(row.total) > 0)}
             gridRef={gridRef}
             defaultColDef={defaultColDef}
             isLoading={isLoadingInsurenceArReportEnterprise}

@@ -90,6 +90,7 @@ const EditTags = ({
                     value={tagName}
                     onChange={(e) => setTagName(e.target.value)}
                     placeholder="Enter tag name"
+                    readOnly
                   />
                 </Form.Group>
               </Col>

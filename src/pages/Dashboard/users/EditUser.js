@@ -17,18 +17,18 @@ import OtpSend from "../../../components/common/OverViewTabs/OtpSend.js";
 
 const EditUser = ({ modifyId, showEdit, setShowEdit, title, user }) => {
   const dispatch = useDispatch();
-  // console.log("user", user);
   const [showChangePassModal, setShowChangePassModal] = useState(false);
   const [showOtpModal, setShowOtpModal] = useState(false);
   const [selectedClinic, setSelectedClinic] = useState([]);
   const [currentFormValues, setCurrentFormValues] = useState(modifyId);
   const { roleList } = useSelector((state) => state.rolesList);
-
   const { getAllClinics } = useSelector((state) => state.clinics);
-  // console.log("modifyId", modifyId);
+  const [isLocationUpdating, setIsLocationUpdating] = useState(false);
+
   const handleForgotPassword = () => {
     setShowOtpModal(true);
   };
+
   const selectOptions = [
     { value: "Active", title: "Active" },
     { value: "Inactive", title: "Inactive" },
@@ -58,10 +58,24 @@ const EditUser = ({ modifyId, showEdit, setShowEdit, title, user }) => {
     }
   };
 
+  // Load clinics when modal opens
   useEffect(() => {
     if (showEdit === true) {
-      // dispatch(fetchRoles());
       dispatch(fetchAllClinics(true));
+    }
+  }, [showEdit]);
+
+  // Initialize selectedClinic when modifyId or getAllClinics change
+  useEffect(() => {
+    if (modifyId?.location && getAllClinics?.length > 0) {
+      setSelectedClinic(modifyId.location);
+    }
+  }, [modifyId, getAllClinics]);
+
+  // Reset selectedClinic when modal closes
+  useEffect(() => {
+    if (!showEdit) {
+      setSelectedClinic([]);
     }
   }, [showEdit]);
 
@@ -83,7 +97,6 @@ const EditUser = ({ modifyId, showEdit, setShowEdit, title, user }) => {
       .then(() => {
         resetForm();
         dispatch(fetchUsers());
-
         setShowEdit(false);
         toast.success("User updated successfully", {
           position: "top-right",
@@ -96,26 +109,48 @@ const EditUser = ({ modifyId, showEdit, setShowEdit, title, user }) => {
       });
   };
 
-  const onChange = (selectedValues) => {
-    // Map selected clinic names to their corresponding IDs
-    const selectedClinicIds = selectedValues?.map((selectedValue) => {
-      const matchedClinic = getAllClinics.find(
-        (clinic) => clinic.clinicName === selectedValue
-      );
-      return matchedClinic ? matchedClinic.id : null;
-    });
+  const onChange = async (selectedValues) => {
+    setIsLocationUpdating(true);
 
-    setSelectedClinic(selectedClinicIds.filter((id) => id !== null)); // Update the selected clinic IDs in the state
+    try {
+      const selectedClinicIds = selectedValues?.map((selectedValue) => {
+        const matchedClinic = getAllClinics.find(
+          (clinic) => clinic.clinicName === selectedValue
+        );
+        return matchedClinic ? matchedClinic.id : null;
+      });
+
+      setSelectedClinic(selectedClinicIds.filter((id) => id !== null));
+
+      // artificial delay so loading spinner is visible
+      await new Promise((resolve) => setTimeout(resolve, 800));
+    } catch (err) {
+      console.error("Failed to update location:", err);
+      toast.error("Failed to update location", { position: "top-right" });
+    } finally {
+      setIsLocationUpdating(false);
+    }
   };
-
-  // console.log('selectedClinic', selectedClinic)
 
   const changePassword = () => {
     setShowChangePassModal(true);
-    // setModify()
     setShowEdit(false);
   };
-  // console.log('modifyId', modifyId)
+
+  // Helper function to get selected clinic names for display
+  const getSelectedClinicNames = () => {
+    if (!selectedClinic?.length || !getAllClinics?.length) {
+      return [];
+    }
+
+    return selectedClinic
+      .map((id) => {
+        const matchedClinic = getAllClinics.find((clinic) => clinic.id === id);
+        return matchedClinic ? matchedClinic.clinicName : null;
+      })
+      .filter((name) => name !== null);
+  };
+
   return (
     <div>
       <Modal
@@ -134,6 +169,7 @@ const EditUser = ({ modifyId, showEdit, setShowEdit, title, user }) => {
             initialValues={modifyId}
             validationSchema={validationSchema}
             onSubmit={EditUserSubmit}
+            enableReinitialize={true} // Important: allows form to reinitialize when modifyId changes
           >
             {(formikProps) => {
               const {
@@ -146,7 +182,6 @@ const EditUser = ({ modifyId, showEdit, setShowEdit, title, user }) => {
                 setFieldValue,
               } = formikProps;
 
-              // ✅ Keep hooks inside the render function scope
               useEffect(() => {
                 setCurrentFormValues(values);
               }, [values]);
@@ -233,8 +268,6 @@ const EditUser = ({ modifyId, showEdit, setShowEdit, title, user }) => {
                           isInvalid={touched.roleId && !!errors.roleId}
                           isValid={touched.roleId && !errors.roleId}
                         >
-                          {/* {console.log('roleId', roleId)} */}
-                          {/* <option value="">Select Role</option> */}
                           {roleList?.map((items, index) => (
                             <option
                               className="selectOptions"
@@ -260,7 +293,6 @@ const EditUser = ({ modifyId, showEdit, setShowEdit, title, user }) => {
                       <Col lg={6}>
                         <SelectTextInput
                           name="active"
-                          // type="number"
                           placeholder="Active"
                           display="Status"
                           onChange={handleChange}
@@ -277,7 +309,7 @@ const EditUser = ({ modifyId, showEdit, setShowEdit, title, user }) => {
                     {title === "My Profile" ? (
                       ""
                     ) : (
-                      <Col lg={6} id="userLocation">
+                      <Col lg={12} id="userLocation">
                         <Form.Label>
                           Location <span className="text-danger">*</span>
                         </Form.Label>
@@ -287,20 +319,16 @@ const EditUser = ({ modifyId, showEdit, setShowEdit, title, user }) => {
                             width: "100%",
                             borderRadius: "0px",
                           }}
-                          placeholder="select Location"
-                          defaultValue={modifyId?.location
-                            ?.map((id) => {
-                              const matchedClinic = getAllClinics.find(
-                                (clinic) => clinic.id === id
-                              );
-                              return matchedClinic
-                                ? matchedClinic.clinicName
-                                : null;
-                            })
-                            .filter((name) => name !== null)}
+                          placeholder={
+                            isLocationUpdating
+                              ? "Loading..."
+                              : "Select Location"
+                          }
+                          value={
+                            isLocationUpdating ? [] : getSelectedClinicNames()
+                          } // ⬅ clear value while loading
                           onChange={onChange}
                           optionLabelProp="label"
-                          // defaultValue={selectedClinic}
                         >
                           {getAllClinics?.map((item, id) => (
                             <Select.Option
@@ -308,8 +336,6 @@ const EditUser = ({ modifyId, showEdit, setShowEdit, title, user }) => {
                               key={id}
                               label={item.clinicName}
                             >
-                              {/* <span aria-label={item.clinicName}>
-                            </span> */}
                               {item.clinicName}
                             </Select.Option>
                           ))}

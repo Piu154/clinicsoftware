@@ -42,7 +42,6 @@ const Users = () => {
   // Calculate permissions with proper error handling
   const permissions = useMemo(() => {
     if (!authData || !Array.isArray(authData)) {
-      
       return {
         accessCreate: false,
         accessEdit: false,
@@ -56,14 +55,12 @@ const Users = () => {
       accessUserAudit: authData.includes("/dashboard/UserAudit"),
     };
 
-  
     return perms;
   }, [authData]);
 
   // Process row data with error handling
   const rowData = useMemo(() => {
     if (!user || !Array.isArray(user)) {
- 
       return [];
     }
 
@@ -75,16 +72,18 @@ const Users = () => {
         canViewAudit: permissions.accessUserAudit,
       }));
 
-
     return filtered;
   }, [user, selectedStatus, permissions]);
 
-  const AuditTrailView = useCallback((params) => {
-    if (params?.data?.id) {
-      setUserSelected(params.data.id);
-      navigation("/dashboard/users/user-Audit", { state: params.data });
-    }
-  }, [setUserSelected, navigation]);
+  const AuditTrailView = useCallback(
+    (params) => {
+      if (params?.data?.id) {
+        setUserSelected(params.data.id);
+        navigation("/dashboard/users/user-Audit", { state: params.data });
+      }
+    },
+    [setUserSelected, navigation]
+  );
 
   const handelEditShow = useCallback((params) => {
     if (params?.data) {
@@ -95,86 +94,91 @@ const Users = () => {
   }, []);
 
   // Actions renderer with safety checks
-  const ActionsRenderer = useCallback((params) => {
-    if (!params?.data) return null;
-    
-    const { canEdit, canViewAudit } = params.data;
-    
-    // If no actions are available for this row, return empty
-    if (!canEdit && !canViewAudit) {
-      return <div style={{ minHeight: '32px' }}></div>; // Maintain row height
-    }
+  const ActionsRenderer = useCallback(
+    (params) => {
+      if (!params?.data) return null;
 
-    return (
-      <div className="d-flex align-items-center">
-        {canEdit && (
-          <Tooltip placement="left" title="Edit User">
-            <BiEditAlt
-              className="mx-2 edit_btn"
-              onClick={() => handelEditShow(params)}
-              style={{ fontSize: "1.4rem", cursor: "pointer" }}
-            />
-          </Tooltip>
-        )}
-        {canViewAudit && (
-          <Tooltip placement="right" title="Audit">
-            <AiOutlineAudit
-              className="mx-2"
-              onClick={() => AuditTrailView(params)}
-              style={{
-                fontSize: "1.4rem",
-                cursor: "pointer",
-                color: "#00CBE6",
-              }}
-            />
-          </Tooltip>
-        )}
-      </div>
-    );
-  }, [handelEditShow, AuditTrailView]);
+      const { canEdit, canViewAudit } = params.data;
+
+      // If no actions are available for this row, return empty
+      if (!canEdit && !canViewAudit) {
+        return <div style={{ minHeight: "32px" }}></div>; // Maintain row height
+      }
+
+      return (
+        <div className="d-flex align-items-center">
+          {canEdit && (
+            <Tooltip placement="left" title="Edit User">
+              <BiEditAlt
+                className="mx-2 edit_btn"
+                onClick={() => handelEditShow(params)}
+                style={{ fontSize: "1.4rem", cursor: "pointer" }}
+              />
+            </Tooltip>
+          )}
+          {canViewAudit && (
+            <Tooltip placement="right" title="Audit">
+              <AiOutlineAudit
+                className="mx-2"
+                onClick={() => AuditTrailView(params)}
+                style={{
+                  fontSize: "1.4rem",
+                  cursor: "pointer",
+                  color: "#00CBE6",
+                }}
+              />
+            </Tooltip>
+          )}
+        </div>
+      );
+    },
+    [handelEditShow, AuditTrailView]
+  );
 
   // Base column definitions
-  const baseColumnDefs = useMemo(() => [
-    { headerName: "Name", field: "firstName", minWidth: 150 },
-    { headerName: "Email", field: "email", minWidth: 280 },
-    { headerName: "Phone Number", field: "phoneNumber", minWidth: 150 },
-    { headerName: "Username", field: "userName", minWidth: 280 },
-    { headerName: "Role", field: "roleName", minWidth: 150 },
-    { headerName: "Created On", field: "createdOn", minWidth: 150 },
-    {
-      headerName: "Last Active Date",
-      field: "lastActiveOn",
-      minWidth: 200,
-      cellRenderer: (params) =>
-        params.value 
-          ? moment(new Date(params.value)).format("MM-DD-YYYY h:mm:ss A") 
-          : "Never",
-    },
-    {
-      headerName: "Status",
-      field: "active",
-      filter: "agTextColumnFilter",
-      filterParams: { defaultOption: "startsWith" },
-      minWidth: 140,
-      cellRenderer: (params) => (
-        <span
-          className={
-            params.value === "Active" ? "status_complete" : "status_broken"
-          }
-        >
-          {params.value}
-        </span>
-      ),
-    },
-  ], []);
+  const baseColumnDefs = useMemo(
+    () => [
+      { headerName: "Name", field: "firstName", minWidth: 150 },
+      { headerName: "Email", field: "email", minWidth: 280 },
+      { headerName: "Phone Number", field: "phoneNumber", minWidth: 150 },
+      { headerName: "Username", field: "userName", minWidth: 280 },
+      { headerName: "Role", field: "roleName", minWidth: 150 },
+      { headerName: "Created On", field: "createdOn", minWidth: 150 },
+      {
+        headerName: "Last Active Date",
+        field: "lastActiveOn",
+        minWidth: 200,
+        cellRenderer: (params) =>
+          params.value
+            ? moment(new Date(params.value)).format("MM-DD-YYYY h:mm:ss A")
+            : "Never",
+      },
+      {
+        headerName: "Status",
+        field: "active",
+        filter: "agTextColumnFilter",
+        filterParams: { defaultOption: "startsWith" },
+        minWidth: 140,
+        cellRenderer: (params) => (
+          <span
+            className={
+              params.value === "Active" ? "status_complete" : "status_broken"
+            }
+          >
+            {params.value}
+          </span>
+        ),
+      },
+    ],
+    []
+  );
 
   // Determine if Actions column should be shown
-  const shouldShowActionsColumn = permissions.accessEdit || permissions.accessUserAudit;
+  const shouldShowActionsColumn =
+    permissions.accessEdit || permissions.accessUserAudit;
 
   // Build final column definitions
   const columnDefs = useMemo(() => {
-  
-    
     if (shouldShowActionsColumn) {
       return [
         {
@@ -193,14 +197,17 @@ const Users = () => {
     return baseColumnDefs;
   }, [shouldShowActionsColumn, ActionsRenderer, baseColumnDefs]);
 
-  const defaultColDef = useMemo(() => ({
-    filter: true,
-    sortable: true,
-    floatingFilter: true,
-    flex: 1,
-    resizable: true,
-    minWidth: 100,
-  }), []);
+  const defaultColDef = useMemo(
+    () => ({
+      filter: true,
+      sortable: true,
+      floatingFilter: true,
+      flex: 1,
+      resizable: true,
+      minWidth: 100,
+    }),
+    []
+  );
 
   const onBtnExport = useCallback(() => {
     try {
@@ -217,21 +224,9 @@ const Users = () => {
     { label: "Inactive", value: "Inactive" },
   ];
 
-  // Add error boundary-like behavior
-  if (!authData) {
-    return (
-      <div className="p-3">
-        <div className="alert alert-warning">
-          Loading permissions...
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div>
       {/* Debug info - remove in production */}
-    
 
       <div className="d-flex justify-content-between align-items-center">
         {/* Left section - Add User button */}
@@ -296,17 +291,14 @@ const Users = () => {
               paginationPageSize={50}
               suppressNoRowsOverlay={false}
               overlayNoRowsTemplate={`<span>No users found with status: ${selectedStatus}</span>`}
-            
             />
           </div>
         )}
       </div>
 
       {/* Modals - Only render if permissions exist */}
-      {permissions.accessCreate && (
-        <UsersModel show={show} setShow={setShow} />
-      )}
-      
+      {permissions.accessCreate && <UsersModel show={show} setShow={setShow} />}
+
       {permissions.accessEdit && (
         <EditUser
           showEdit={showEdit}

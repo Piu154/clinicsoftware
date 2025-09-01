@@ -119,18 +119,20 @@ const MainOverview = ({ isOpd }) => {
                       style={{ minHeight: "85px" }}
                     >
                       {practiceIQTxPatientOverview?.tags?.length ? (
-                        practiceIQTxPatientOverview.tags.map((tag, idx) => (
-                          <span
-                            key={idx}
-                            className="badge rounded-pill bg-primary ml-2 mb-2"
-                            style={{
-                              fontSize: "0.8rem",
-                              padding: "0.5em 0.75em",
-                            }}
-                          >
-                            {tag}
-                          </span>
-                        ))
+                        [...practiceIQTxPatientOverview.tags]
+                          .sort((a, b) => a.localeCompare(b))
+                          .map((tag, idx) => (
+                            <span
+                              key={idx}
+                              className="badge rounded-pill bg-primary ml-2 mb-2"
+                              style={{
+                                fontSize: "0.8rem",
+                                padding: "0.5em 0.75em",
+                              }}
+                            >
+                              {tag}
+                            </span>
+                          ))
                       ) : (
                         <span className="text-muted">No tags assigned</span>
                       )}

@@ -221,20 +221,20 @@ const Employees = () => {
           ),
         },
 
-        editEmployee && {
-          headerName: "Edit",
-          filter: false,
-          sortable: false,
-          cellRenderer: (params) => (
-            <Tooltip placement="top" title="Edit Status">
-              <BiEditAlt
-                className="mx-2 edit_btn ag_edit_status_icon"
-                onClick={() => handleEditStatus(params.data)}
-                style={{ fontSize: "1.6rem", cursor: "pointer" }}
-              />
-            </Tooltip>
-          ),
-        },
+        // editEmployee && {
+        //   headerName: "Edit",
+        //   filter: false,
+        //   sortable: false,
+        //   cellRenderer: (params) => (
+        //     <Tooltip placement="top" title="Edit Status">
+        //       <BiEditAlt
+        //         className="mx-2 edit_btn ag_edit_status_icon"
+        //         onClick={() => handleEditStatus(params.data)}
+        //         style={{ fontSize: "1.6rem", cursor: "pointer" }}
+        //       />
+        //     </Tooltip>
+        //   ),
+        // },
       ].filter(Boolean), // ✅ removes false/null entries
     [isMobile, roles, assignProvider, editEmployee, getEmployeeRole]
   );

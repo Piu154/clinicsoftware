@@ -22,6 +22,7 @@ const Tags = ({ clinicId }) => {
   const { isLoadingDocuments } = useSelector((state) => state.DocumentSlice);
   const isMobile = window.innerWidth <= 768;
   const handleEditTags = (params) => {
+    console.log("--------");
     setShowEdit(true);
     setModifyId(params);
   };
