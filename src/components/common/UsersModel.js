@@ -302,7 +302,7 @@ const UsersModel = ({ show, setShow, modelData }) => {
                       required
                     />
                   </Col>
-                  <Col lg={6} id="userLocation">
+                  <Col lg={12} id="userLocation">
                     <Form.Label>
                       Location <span className="text-danger">*</span>
                     </Form.Label>

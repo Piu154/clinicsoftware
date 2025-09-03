@@ -60,6 +60,7 @@ const GoalSettings = () => {
       npSeen: "",
       production: "",
       collections: "",
+      arDays: "30",
     }))
   );
 
@@ -96,11 +97,11 @@ const GoalSettings = () => {
           npSeen: goalData?.npSeen || "",
           production: goalData?.production || "",
           collections: goalData?.collections || "",
+          arDays: goalData?.arDays || "30", // ✅ keep 30 if no data
         };
       });
       setGoals(updatedGoals);
     } else {
-      // Reset to empty state when no data is returned
       setGoals(
         months.map((month) => ({
           month,
@@ -109,6 +110,7 @@ const GoalSettings = () => {
           npSeen: "",
           production: "",
           collections: "",
+          arDays: "30", // ✅ default to 30
         }))
       );
     }
@@ -123,7 +125,8 @@ const GoalSettings = () => {
         goal.npAdded !== "" ||
         goal.npSeen !== "" ||
         goal.production !== "" ||
-        goal.collections !== ""
+        goal.collections !== "" ||
+        goal.arDays !== ""
       ) {
         const payload = {
           clinicId: clinicId || 0,
@@ -136,6 +139,7 @@ const GoalSettings = () => {
           npSeen: Number(goal?.npSeen) || 0,
           production: Number(goal?.production) || 0,
           collections: Number(goal?.collections) || 0,
+          arDays: Number(goal?.arDays) || 0,
           Id: 0,
         };
 
@@ -267,6 +271,7 @@ const GoalSettings = () => {
                     "NP Seen",
                     "Production",
                     "Collections",
+                    "AR Days",
                   ].map((label, idx) => (
                     <th
                       key={idx}
@@ -374,6 +379,18 @@ const GoalSettings = () => {
                               "collections",
                               e.target.value
                             )
+                          }
+                          disabled={isPastMonth}
+                          style={{ fontSize: "12px" }}
+                        />
+                      </td>
+                      <td>
+                        <Form.Control
+                          inputMode="numeric"
+                          pattern="[0-9]*"
+                          value={goal.arDays}
+                          onChange={(e) =>
+                            handleChangeTable(index, "arDays", e.target.value)
                           }
                           disabled={isPastMonth}
                           style={{ fontSize: "12px" }}

@@ -24,6 +24,7 @@ const EditUser = ({ modifyId, showEdit, setShowEdit, title, user }) => {
   const { roleList } = useSelector((state) => state.rolesList);
   const { getAllClinics } = useSelector((state) => state.clinics);
   const [isLocationUpdating, setIsLocationUpdating] = useState(false);
+  const [isInitialLoad, setIsInitialLoad] = useState(false); // Add this state
 
   const handleForgotPassword = () => {
     setShowOtpModal(true);
@@ -61,21 +62,25 @@ const EditUser = ({ modifyId, showEdit, setShowEdit, title, user }) => {
   // Load clinics when modal opens
   useEffect(() => {
     if (showEdit === true) {
+      setIsInitialLoad(true); // Set initial load flag
       dispatch(fetchAllClinics(true));
     }
   }, [showEdit]);
 
   // Initialize selectedClinic when modifyId or getAllClinics change
   useEffect(() => {
-    if (modifyId?.location && getAllClinics?.length > 0) {
+    if (modifyId?.location && getAllClinics?.length > 0 && showEdit) {
       setSelectedClinic(modifyId.location);
+      setIsInitialLoad(false); // Reset initial load flag after setting data
     }
-  }, [modifyId, getAllClinics]);
+  }, [modifyId, getAllClinics, showEdit]);
 
-  // Reset selectedClinic when modal closes
+  // Reset states when modal closes
   useEffect(() => {
     if (!showEdit) {
       setSelectedClinic([]);
+      setIsLocationUpdating(false);
+      setIsInitialLoad(false);
     }
   }, [showEdit]);
 
@@ -149,6 +154,18 @@ const EditUser = ({ modifyId, showEdit, setShowEdit, title, user }) => {
         return matchedClinic ? matchedClinic.clinicName : null;
       })
       .filter((name) => name !== null);
+  };
+
+  // Check if we should show loading state
+  const shouldShowLoading =
+    isLocationUpdating || (isInitialLoad && getAllClinics?.length === 0);
+
+  // Get the value to display in the select
+  const getSelectValue = () => {
+    if (shouldShowLoading) {
+      return [];
+    }
+    return getSelectedClinicNames();
   };
 
   return (
@@ -315,30 +332,26 @@ const EditUser = ({ modifyId, showEdit, setShowEdit, title, user }) => {
                         </Form.Label>
                         <Select
                           mode="multiple"
-                          style={{
-                            width: "100%",
-                            borderRadius: "0px",
-                          }}
+                          style={{ width: "100%", borderRadius: "0px" }}
                           placeholder={
-                            isLocationUpdating
-                              ? "Loading..."
-                              : "Select Location"
+                            shouldShowLoading ? "Loading..." : "Select Location"
                           }
-                          value={
-                            isLocationUpdating ? [] : getSelectedClinicNames()
-                          } // ⬅ clear value while loading
+                          value={getSelectValue()}
                           onChange={onChange}
                           optionLabelProp="label"
+                          loading={shouldShowLoading} // spinner shows during load
+                          disabled={shouldShowLoading} // disable selection until ready
                         >
-                          {getAllClinics?.map((item, id) => (
-                            <Select.Option
-                              value={item.clinicName}
-                              key={id}
-                              label={item.clinicName}
-                            >
-                              {item.clinicName}
-                            </Select.Option>
-                          ))}
+                          {!shouldShowLoading &&
+                            getAllClinics?.map((item, id) => (
+                              <Select.Option
+                                value={item.clinicName}
+                                key={id}
+                                label={item.clinicName}
+                              >
+                                {item.clinicName}
+                              </Select.Option>
+                            ))}
                         </Select>
                       </Col>
                     )}
@@ -405,5 +418,4 @@ const EditUser = ({ modifyId, showEdit, setShowEdit, title, user }) => {
     </div>
   );
 };
-
 export default EditUser;

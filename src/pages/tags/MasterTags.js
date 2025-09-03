@@ -19,7 +19,9 @@ import { BiEditAlt } from "react-icons/bi";
 import EditTags from "../Dashboard/Clinics/Documents/EditTags";
 import { Context } from "../../components/common/AppCentralisedDataStore";
 import MasterAddTag from "../Dashboard/Clinics/Documents/MasterAddAtg";
-
+import { MdDeleteForever } from "react-icons/md";
+import { toast } from "react-toastify";
+import axiosInstance from "../../helper/axiosInstance/axiosInstance";
 const MasterTags = () => {
   const gridRef = useRef();
   const dispatch = useDispatch();
@@ -27,6 +29,8 @@ const MasterTags = () => {
   const { addTagData, isLoadingAddTag } = useSelector(
     (state) => state.addTagSlices
   );
+  const [loading, setLoading] = useState(false);
+
   const [tagOpen, setNewTagtOpen] = useState(false);
   const [showEdit, setShowEdit] = useState(false);
   const [modifyId, setModifyId] = useState(null);
@@ -39,16 +43,37 @@ const MasterTags = () => {
   const { authData } = useSelector((state) => state.OtpSlices);
   const [editTagShow, setEditTagShow] = useState();
   const [addTagShow, setAddTagShow] = useState();
+  const [statusSelect, setStatusSelect] = useState("Active");
+
   const geteditTagShow = () => {
     const matchSendFormUrl = authData.includes("/dashboard/Tags/Edit");
     // console.log("matchSendFormUrl", matchSendFormUrl);
     setEditTagShow(matchSendFormUrl);
   };
+  const { Option } = Select;
 
   const addditTagShow = () => {
     const matchSendFormUrl = authData.includes("/dashboard/Tags/Create");
     // console.log("matchSendFormUrl", matchSendFormUrl);
     setAddTagShow(matchSendFormUrl);
+  };
+
+  const handleSubmit = async (tag) => {
+    setLoading(true);
+    try {
+      const response = await axiosInstance.delete(
+        `api/clinic/Deletetag/${tag?.id}`
+      );
+      if (response?.data?.status?.isSuccess) {
+        toast.success("Tag deleted successfully", { position: "top-right" });
+        dispatch(fetchAddTag({ clinicId: 0, Inactive: true }));
+      } else {
+        toast.error("Failed to delete tag", { position: "top-right" });
+      }
+    } catch (err) {
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
@@ -113,19 +138,30 @@ const MasterTags = () => {
 
     const glTag = addTagData?.filter((el) => el?.clinicId === 0);
 
+    let filteredData = [];
     if (selectedClinic === 0) {
-      // All clinics: show everything
-      setRowData([...addTagData]);
+      // All clinics
+      filteredData = [...addTagData];
     } else if (selectedClinic === -1) {
-      // No clinic: show only global (GL) tags
-      setRowData([...glTag]);
+      // No clinic → only global tags
+      filteredData = [...glTag];
     } else {
       const clinicTag = addTagData?.filter(
         (el) => el?.clinicId === selectedClinic
       );
-      setRowData([...clinicTag, ...glTag]);
+      filteredData = [...clinicTag, ...glTag];
     }
-  }, [addTagData, selectedClinic]);
+
+    // 🔹 Apply Status filter
+    if (statusSelect === "Active") {
+      filteredData = filteredData.filter((el) => el?.isActive);
+    } else if (statusSelect === "Inactive") {
+      filteredData = filteredData.filter((el) => !el?.isActive);
+    }
+    // if statusSelect === "" → show all (do nothing)
+
+    setRowData(filteredData);
+  }, [addTagData, selectedClinic, statusSelect]);
 
   // console.log("rowData", rowData);
   const [columnDefs] = useState([
@@ -218,6 +254,13 @@ const MasterTags = () => {
             )}
 
             <span style={clinicStyle}>{clinicType}</span>
+            <Tooltip placement="top" title="Delete Tags">
+              <MdDeleteForever
+                className="mx-2 edit_btn"
+                style={{ fontSize: "1.6rem", cursor: "pointer" }}
+                onClick={() => handleSubmit(params.data)}
+              />
+            </Tooltip>
           </div>
         );
       },
@@ -269,7 +312,7 @@ const MasterTags = () => {
         </div>
 
         {/* Desktop Row: Add Tag + Select + Export */}
-        <div className="d-none d-md-flex justify-content-between align-items-center mb-3">
+        <div className="d-none d-md-flex align-items-center mb-3 gap-3">
           <Button
             className="ne_btn ne_btn_primary"
             onClick={() => setNewTagtOpen(true)}
@@ -277,7 +320,23 @@ const MasterTags = () => {
             Add Tag
           </Button>
 
-          <div className="d-flex align-items-center gap-3">
+          {/* Status beside Add Tag */}
+          <Form.Group className="d-flex align-items-center gap-2">
+            <Form.Label className="mb-0">Status</Form.Label>
+            <Select
+              value={statusSelect}
+              style={{ width: 100 }}
+              onChange={(value) => setStatusSelect(value)}
+              options={[
+                { value: "", label: "All" },
+                { value: "Active", label: "Active" },
+                { value: "Inactive", label: "Inactive" },
+              ]}
+            />
+          </Form.Group>
+
+          {/* Rest of controls */}
+          <div className="d-flex align-items-center gap-3 ms-auto">
             <Form.Group>
               <Form.Label style={{ marginRight: "9px" }}>
                 Select Clinic

@@ -118,7 +118,7 @@ const Communications = ({ patientOverViewData, clinicId, isOpd }) => {
       // toast.error("Please enter or select a tag", { position: "top-right" });
       return;
     }
-  
+
     setIsLoading(true);
     try {
       const response = await axiosInstance.post(
@@ -127,10 +127,10 @@ const Communications = ({ patientOverViewData, clinicId, isOpd }) => {
       );
       // console.log("response", response);
       // Check both HTTP status + API success flag
-      if ( response?.data?.status?.isSuccess) {
+      if (response?.data?.status?.isSuccess) {
         toast.success("Tag Added Successfully", { position: "top-right" });
         setTags([]);
-  
+
         try {
           const result = await dispatch(
             fetchAddTag({
@@ -138,26 +138,29 @@ const Communications = ({ patientOverViewData, clinicId, isOpd }) => {
               Inactive: true,
             })
           );
-  
+
           if (result.payload?.data) {
             const uniqueTags = [];
             const seenTagNames = new Set();
-  
+
             for (const tag of result.payload?.data || []) {
-              if (tag.isActive && (tag.clinicId === clinicId || tag.clinicId === 0)) {
+              if (
+                tag.isActive &&
+                (tag.clinicId === clinicId || tag.clinicId === 0)
+              ) {
                 if (!seenTagNames.has(tag.tagName)) {
                   seenTagNames.add(tag.tagName);
                   uniqueTags.push(tag);
                 }
               }
             }
-  
+
             setGlobalTags(uniqueTags);
           }
         } catch (innerError) {
           console.error("Error while updating global tags:", innerError);
         }
-  
+
         await dispatch(
           fetchPracticePatientOverview({
             clinicid: inputFields,
@@ -165,7 +168,6 @@ const Communications = ({ patientOverViewData, clinicId, isOpd }) => {
             isOpd: false,
           })
         );
-  
       } else {
         toast.error("Failed to Add Tag", { position: "top-right" });
       }
@@ -178,7 +180,6 @@ const Communications = ({ patientOverViewData, clinicId, isOpd }) => {
       setIsLoading(false);
     }
   };
-  
 
   useEffect(() => {
     if (PatientOverviewCommunication?.status?.isSuccess === false) {

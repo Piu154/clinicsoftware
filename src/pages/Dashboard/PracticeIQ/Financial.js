@@ -25,6 +25,154 @@ import Help from "../../../components/common/HelpMessage";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
 
 const Financial = () => {
+  const onFinanceGrossHelpText = (
+    <>
+      <h5>Finance (Gross) – Help Guide</h5>
+
+      <strong>Description:</strong>
+      <div style={{ marginTop: "8px" }}>
+        This section calculates the total revenue generated from all completed
+        dental procedures performed during the selected time range. It
+        represents the gross production value before any deductions such as
+        adjustments, write-offs, or discounts.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Calculation:</strong>
+      </div>
+      <div style={{ marginTop: "8px" }}>
+        <ul style={{ marginLeft: "16px" }}>
+          <li>
+            Filters all procedure records where <em>ProcStatus = 'C'</em>{" "}
+            (Completed).
+          </li>
+          <li>
+            Includes only procedures whose <em>ProcDate</em> falls within the
+            selected date range.
+          </li>
+          <li>
+            Sums the <em>ProcFee</em> values of these completed procedures.
+          </li>
+        </ul>
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Example Calculation:</strong>
+      </div>
+      <div style={{ marginLeft: "16px" }}>
+        If three completed procedures within the selected time range have fees
+        of:
+        <br />- $100
+        <br />- $200
+        <br />- $150
+      </div>
+      <p>
+        <strong>Finance (Gross) = $100 + $200 + $150 = $450</strong>
+      </p>
+    </>
+  );
+  const onFinanceAppointmentAdjHelpText = (
+    <>
+      <h5>Finance / Appointment (adj) – Help Guide</h5>
+
+      <strong>Description:</strong>
+      <div style={{ marginTop: "8px" }}>
+        This KPI is useful for evaluating how much adjusted production (i.e.,
+        revenue after adjustments) is being generated per appointment over a
+        specified time range. It helps assess the efficiency and revenue output
+        of each scheduled appointment.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Definitions:</strong>
+      </div>
+      <div style={{ marginTop: "8px" }}>
+        <ul style={{ marginLeft: "16px" }}>
+          <li>
+            <strong>Adjusted Production:</strong> Revenue after accounting for
+            adjustments such as discounts, write-offs, or non-billable
+            procedures.
+            <br />
+            <em>
+              Formula: Adjusted Production = Gross Production − Adjustments −
+              Write-Offs + Credits
+            </em>
+          </li>
+          <li>
+            <strong>Total Appointments:</strong> The count of all completed or
+            scheduled appointments within the selected date range.
+          </li>
+        </ul>
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Formula:</strong>
+      </div>
+      <p style={{ marginLeft: "16px" }}>
+        Finance / Appointment (adj) = Adjusted Production ÷ Total Appointments
+      </p>
+    </>
+  );
+  const onCollectionsHelpText = (
+    <>
+      <h5>Collections – Help Guide</h5>
+
+      <strong>Description:</strong>
+      <div style={{ marginTop: "8px" }}>
+        This KPI tracks the total amount collected by the dental office within a
+        selected time range. It includes all payments received directly from
+        patients (via payment splits) and insurance reimbursements (via
+        processed insurance claims).
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>KPI Calculation Explanation:</strong>
+      </div>
+      <div style={{ marginTop: "8px" }}>
+        Collections are calculated by summing the following components:
+        <ul style={{ marginLeft: "16px" }}>
+          <li>
+            <strong>Patient Payments:</strong> Payments collected directly from
+            patients through payment splits (<em>SplitAmt</em>).
+          </li>
+          <li>
+            <strong>Insurance Payments:</strong> Reimbursements received from
+            insurance providers through processed claims (<em>InsPayAmt</em>).
+          </li>
+        </ul>
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Formula:</strong>
+      </div>
+      <p style={{ marginLeft: "16px" }}>
+        Total Collections = Patient Payments (<em>SplitAmt</em>) + Insurance
+        Payments (<em>InsPayAmt</em>)
+      </p>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Example:</strong>
+      </div>
+      <div style={{ marginLeft: "16px" }}>
+        Patient Payments = $30,000
+        <br />
+        Insurance Payments = $20,000
+        <br />
+        <strong>Collections = $30,000 + $20,000 = $50,000</strong>
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Purpose:</strong>
+      </div>
+      <div style={{ marginTop: "8px" }}>
+        This KPI is vital for understanding actual cash inflow into the
+        practice. It provides a clear view of financial performance and supports
+        informed decisions related to budgeting, forecasting, and operational
+        planning.
+      </div>
+    </>
+  );
+
   const dueThisWeek = [
     {
       claimAge: "Current",
@@ -216,9 +364,7 @@ const Financial = () => {
                                 label: (
                                   <div
                                     onClick={() =>
-                                      helpMsg(
-                                        "Total Gross for the time range being viewed"
-                                      )
+                                      helpMsg(onFinanceGrossHelpText)
                                     }
                                   >
                                     Help{" "}
@@ -274,9 +420,7 @@ const Financial = () => {
                                 label: (
                                   <div
                                     onClick={() =>
-                                      helpMsg(
-                                        "Total Adjusted for the time range being viewed"
-                                      )
+                                      helpMsg(onFinanceAppointmentAdjHelpText)
                                     }
                                   >
                                     Help{" "}
@@ -332,9 +476,7 @@ const Financial = () => {
                                 label: (
                                   <div
                                     onClick={() =>
-                                      helpMsg(
-                                        "Total Collection for the time range being viewed"
-                                      )
+                                      helpMsg(onCollectionsHelpText)
                                     }
                                   >
                                     Help{" "}

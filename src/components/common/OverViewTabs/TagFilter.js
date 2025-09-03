@@ -38,8 +38,6 @@ const TagFilter = ({
     );
   }, [mergeTag, assignedTags]);
 
-  // console.log("tagOptions", tagOptions);
-
   const handleSelectChange = (value, data, xxx) => {
     // console.log("first", first);
     setSelectedTags(value);
