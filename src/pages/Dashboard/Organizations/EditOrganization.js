@@ -1,13 +1,11 @@
 import React from "react";
-import { Formik } from "formik";
-import { Form, Button, Col, Modal, Row } from "react-bootstrap";
+import { Formik, Form } from "formik";
+import { Button, Col, Modal, Row } from "react-bootstrap";
 import {
   SelectTextInput,
   TextInput,
 } from "../../../components/common/inputField";
-import {
-  validationSchema,
-} from "../../../components/models/EditOrganizations.js";
+import { validationSchema } from "../../../components/models/EditOrganizations.js";
 
 import { useDispatch, useSelector } from "react-redux";
 import { fetchEditOrg } from "../../../redux/OrganizationSlice/AddOrEditOrgSlice";
@@ -30,12 +28,9 @@ const EditOrganization = ({ showEdit, setShowEdit, modifyId }) => {
       OrganizationName: values.organizationName,
       NexHealthSubdomain: values.nexHealthSubdomain,
       Active: JSON.parse(values.active),
-      // (values.active === true && true) ||
-      // (values.active === false && false) ||
-      // (values.active === "false" && false) ||
-      // (values.active === "true" && true),
+
       CreatedOn: values.createdOnForUpdate,
-      CreatedBy: values.createdBy
+      CreatedBy: values.createdBy,
       // ModifiedBy: nameBy,
     };
 
@@ -82,14 +77,14 @@ const EditOrganization = ({ showEdit, setShowEdit, modifyId }) => {
               touched,
               handleChange,
               handleBlur,
-              handleSubmit,
+              // handleSubmit,
             }) => (
-              <Form onSubmit={handleSubmit}>
+              <Form>
                 <Row className="my-4">
                   <Col lg={6}>
                     <TextInput
                       name="organizationName"
-                      type="organizationName"
+                      type="text"
                       placeholder="Organization Name"
                       display="Organization Name"
                       onChange={handleChange}
@@ -133,11 +128,6 @@ const EditOrganization = ({ showEdit, setShowEdit, modifyId }) => {
                 <Row className="justify-content-center">
                   <Col lg={6}>
                     <Button
-                      onClick={(e) => {
-                        if (isLoading) {
-                          e.preventDefault();
-                        }
-                      }}
                       type="submit"
                       className="ne_btn w-100 ne_btn_primary d-flex justify-content-center align-items-center"
                     >

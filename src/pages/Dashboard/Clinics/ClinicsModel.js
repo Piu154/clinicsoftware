@@ -27,7 +27,7 @@ const ClinicsModel = ({ show, dataModel, setShow, clinicName }) => {
   const { operatories, providers, isLoading } = useSelector(
     (state) => state.operatoriesList
   );
-  // console.log("dataModel", dataModel);
+
   useEffect(() => {
     const totalTrue =
       operatories && operatories?.filter((el) => el?.default === true);
@@ -38,6 +38,16 @@ const ClinicsModel = ({ show, dataModel, setShow, clinicName }) => {
       providers && providers?.filter((el) => el?.default === true);
     setProTrue(TotalProTrue);
   }, [operatories, providers]);
+  useEffect(() => {
+    if (show && dataModel?.id) {
+      if (dataModel.title?.toLowerCase().includes("operatory")) {
+        dispatch(fetchOperatories(dataModel.id));
+      }
+      if (dataModel.title?.toLowerCase().includes("provider")) {
+        dispatch(fetchProviders(dataModel.id));
+      }
+    }
+  }, [show, dataModel, dispatch]);
 
   // console.log("operatoriesDefaultTrue", operatoriesDefaultTrue);
   const onChange = async (e, item) => {

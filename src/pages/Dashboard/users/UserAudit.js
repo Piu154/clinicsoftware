@@ -98,7 +98,7 @@ const UserAudit = () => {
         inputFields: selectedClinic === null ? "" : selectedClinic,
       })
     );
-  }, [startDate, endDate, userSelected, selectedClinic, inputFields]);
+  }, [userSelected, selectedClinic, inputFields]);
 
   const [columnDefs] = useState([
     {

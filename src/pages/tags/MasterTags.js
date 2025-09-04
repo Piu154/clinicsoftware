@@ -22,6 +22,7 @@ import MasterAddTag from "../Dashboard/Clinics/Documents/MasterAddAtg";
 import { MdDeleteForever } from "react-icons/md";
 import { toast } from "react-toastify";
 import axiosInstance from "../../helper/axiosInstance/axiosInstance";
+import DeleteTag from "./DeleteTagModal";
 const MasterTags = () => {
   const gridRef = useRef();
   const dispatch = useDispatch();
@@ -29,7 +30,6 @@ const MasterTags = () => {
   const { addTagData, isLoadingAddTag } = useSelector(
     (state) => state.addTagSlices
   );
-  const [loading, setLoading] = useState(false);
 
   const [tagOpen, setNewTagtOpen] = useState(false);
   const [showEdit, setShowEdit] = useState(false);
@@ -44,36 +44,22 @@ const MasterTags = () => {
   const [editTagShow, setEditTagShow] = useState();
   const [addTagShow, setAddTagShow] = useState();
   const [statusSelect, setStatusSelect] = useState("Active");
-
+  const [alternateModal, setAlternateModalVisible] = useState(false);
+  const [tags, setTags] = useState();
   const geteditTagShow = () => {
     const matchSendFormUrl = authData.includes("/dashboard/Tags/Edit");
     // console.log("matchSendFormUrl", matchSendFormUrl);
     setEditTagShow(matchSendFormUrl);
   };
-  const { Option } = Select;
+  const handleSubmit = (tag) => {
+    setAlternateModalVisible(true);
+    setTags(tag);
+  };
 
   const addditTagShow = () => {
     const matchSendFormUrl = authData.includes("/dashboard/Tags/Create");
     // console.log("matchSendFormUrl", matchSendFormUrl);
     setAddTagShow(matchSendFormUrl);
-  };
-
-  const handleSubmit = async (tag) => {
-    setLoading(true);
-    try {
-      const response = await axiosInstance.delete(
-        `api/clinic/Deletetag/${tag?.id}`
-      );
-      if (response?.data?.status?.isSuccess) {
-        toast.success("Tag deleted successfully", { position: "top-right" });
-        dispatch(fetchAddTag({ clinicId: 0, Inactive: true }));
-      } else {
-        toast.error("Failed to delete tag", { position: "top-right" });
-      }
-    } catch (err) {
-    } finally {
-      setLoading(false);
-    }
   };
 
   useEffect(() => {
@@ -129,7 +115,6 @@ const MasterTags = () => {
   useEffect(() => {
     setRowData(addTagData);
   }, [addTagData]);
-
   useEffect(() => {
     if (!Array.isArray(addTagData)) {
       setRowData([]);
@@ -158,12 +143,15 @@ const MasterTags = () => {
     } else if (statusSelect === "Inactive") {
       filteredData = filteredData.filter((el) => !el?.isActive);
     }
-    // if statusSelect === "" → show all (do nothing)
+
+    // 🔹 Sort alphabetically by tagName (case-insensitive)
+    filteredData.sort((a, b) =>
+      a.tagName.localeCompare(b.tagName, undefined, { sensitivity: "base" })
+    );
 
     setRowData(filteredData);
   }, [addTagData, selectedClinic, statusSelect]);
 
-  // console.log("rowData", rowData);
   const [columnDefs] = useState([
     {
       headerName: "Tag Names",
@@ -407,6 +395,11 @@ const MasterTags = () => {
         setModifyId={setModifyId}
         modifyId={modifyId}
         // refreshTags={fetchTags}
+      />
+      <DeleteTag
+        alternateModal={alternateModal}
+        setAlternateModalVisible={setAlternateModalVisible}
+        tags={tags}
       />
     </div>
   );

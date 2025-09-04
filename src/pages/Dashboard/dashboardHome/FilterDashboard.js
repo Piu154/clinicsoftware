@@ -149,18 +149,6 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
         promises.push(dispatch(fetchException({ startDate, endDate })));
       } else if (path === "/dashboard/availability") {
         promises.push(dispatch(fetchAvailability({ inputFields })));
-      } else if (path === "/dashboard/users/user-Audit") {
-        // console.log('calllllllllllllllllllllllllllllll--2 :>> ');
-        promises.push(
-          dispatch(
-            fetchUsersAudit({
-              startDate,
-              endDate,
-              id: userSelected,
-              inputFields: selectedClinic,
-            })
-          )
-        );
       } else if (path === "/dashboard/insurance") {
         promises.push(
           dispatch(fetchInsurancePatient({ inputFields, startDate, endDate }))

@@ -28,14 +28,15 @@ const ARurrentModal = ({ ARurrentShow, setARurrentShow }) => {
   const [filteredData, setFilteredData] = useState([]);
   const { inputFieldsValue, inputFields, setPatientInputFields } =
     useContext(Context);
+
+  const { ARReportdata, isLoadingARReport } = useSelector(
+    (state) => state.practiceIQData
+  );
   useEffect(() => {
     if (ARurrentShow) {
       dispatch(fetchARReportData({ inputFields }));
     }
   }, [inputFields, ARurrentShow]);
-  const { ARReportdata, isLoadingARReport } = useSelector(
-    (state) => state.practiceIQData
-  );
 
   const openPatientOverView = (params) => {
     // console.log("params?.data?", params);

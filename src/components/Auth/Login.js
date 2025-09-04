@@ -42,7 +42,8 @@ const Login = () => {
   // const changePassword = () => {
   //   setShowChangePassModal(true);
   // };
-
+  const val = localStorage.getItem("lastRoute");
+  console.log("val", val);
   useEffect(() => {
     setLastLocation(
       localStorage.getItem("lastRoute") || window.location.pathname

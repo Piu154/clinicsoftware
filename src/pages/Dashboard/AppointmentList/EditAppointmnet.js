@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useContext } from "react";
 import { Formik } from "formik";
 import { Button, Col, Form, Modal, Row } from "react-bootstrap";
 import { TextInput } from "../../../components/common/inputField";
@@ -9,6 +9,7 @@ import { fetchEditAppointment } from "../../../redux/AppointmentSlice/Appointmen
 import { fetchAppointment } from "../../../redux/AppointmentSlice/AppointmentSlice";
 import moment from "moment";
 import RunningLoader from "../../../UI/Loader/RunningLoader";
+import { Context } from "../../../components/common/AppCentralisedDataStore";
 
 const EditAppointmnet = ({
   showApptEdit,
@@ -18,7 +19,11 @@ const EditAppointmnet = ({
   patData,
 }) => {
   const dispatch = useDispatch();
+  const {
+    startDate,
 
+    endDate,
+  } = useContext(Context);
   const { isLoading } = useSelector((state) => state.editAppointSlice);
 
   // console.log("isLoading ---", isLoading)
@@ -44,7 +49,7 @@ const EditAppointmnet = ({
         toast.success("Appointment updated successfully", {
           position: "top-right",
         });
-        dispatch(fetchAppointment(inputFields));
+        dispatch(fetchAppointment(inputFields, startDate, endDate));
       })
       .catch(() => {
         toast.error("Failed to Update Appointment", {

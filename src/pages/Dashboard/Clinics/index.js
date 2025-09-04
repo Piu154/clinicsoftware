@@ -89,7 +89,6 @@ const Clinics = () => {
       accessExport: authData.includes("/dashboard/clinics/Export"), // Add export permission if needed
     };
 
-    console.log("Calculated clinic permissions:", perms);
     return perms;
   }, [authData]);
 
@@ -107,7 +106,6 @@ const Clinics = () => {
       canViewProviders: permissions.accessProviders,
     }));
 
-    console.log("Processed clinic data:", processed);
     return processed;
   }, [allClinics, permissions]);
 
@@ -116,7 +114,6 @@ const Clinics = () => {
     (params, title) => {
       if (!params?.data) return;
 
-      console.log("handleShow params.data", params.data);
       if (title === "Operatory") {
         dispatch(fetchOperatoriesforClinic(params.data.id));
       } else {
@@ -450,7 +447,6 @@ const Clinics = () => {
       });
     }
 
-    console.log("Final column definitions:", finalColumns);
     return finalColumns;
   }, [
     baseColumnDefs,

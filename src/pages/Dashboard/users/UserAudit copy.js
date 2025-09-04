@@ -1,25 +1,25 @@
-import { AgGridReact } from 'ag-grid-react';
-import { Button, Form } from 'react-bootstrap';
-import React, { useCallback, useContext, useEffect, useRef } from 'react';
-import { useState } from 'react';
-import Skeleton from 'react-loading-skeleton';
-import { useSelector } from 'react-redux';
-import { useLocation, useNavigate } from 'react-router-dom';
-import moment from 'moment';
-import { FaFileDownload } from 'react-icons/fa';
-import FilterDashboard from '../dashboardHome/FilterDashboard';
-import { Context } from '../../../components/common/AppCentralisedDataStore';
-import { Select } from 'antd';
-import { fetchUsers } from '../../../redux/getUsers/getUsersSlice';
-import { useDispatch } from 'react-redux';
-import { fetchUsersAudit } from '../../../redux/getUsers/userAuditSlice';
-import * as XLSX from 'xlsx';
+import { AgGridReact } from "ag-grid-react";
+import { Button, Form } from "react-bootstrap";
+import React, { useCallback, useContext, useEffect, useRef } from "react";
+import { useState } from "react";
+import Skeleton from "react-loading-skeleton";
+import { useSelector } from "react-redux";
+import { useLocation, useNavigate } from "react-router-dom";
+import moment from "moment";
+import { FaFileDownload } from "react-icons/fa";
+import FilterDashboard from "../dashboardHome/FilterDashboard";
+import { Context } from "../../../components/common/AppCentralisedDataStore";
+import { Select } from "antd";
+import { fetchUsers } from "../../../redux/getUsers/getUsersSlice";
+import { useDispatch } from "react-redux";
+import { fetchUsersAudit } from "../../../redux/getUsers/userAuditSlice";
+import * as XLSX from "xlsx";
 
 const UserAudit = () => {
   const { Option } = Select;
 
-  const [selectedUser, setSelectedUser] = useState('');
-  const [setName, setUserName] = useState('');
+  const [selectedUser, setSelectedUser] = useState("");
+  const [setName, setUserName] = useState("");
   // const { RangePicker } = DatePicker;
   // const dateFormat = "MM-DD-YYYY";
   const location = useLocation();
@@ -43,7 +43,7 @@ const UserAudit = () => {
   // console.log('users :>> ', users);
 
   useEffect(() => {
-    if (selectedUser !== '') {
+    if (selectedUser !== "") {
       // console.log('API CALL1111111111');
       setSelectedUser(userSelected);
       if (userSelected === 0) userView();
@@ -58,7 +58,7 @@ const UserAudit = () => {
   }, [userSelected, users]);
 
   const userView = () => {
-    navigation('/dashboard/users');
+    navigation("/dashboard/users");
   };
 
   const handleChange = useCallback(
@@ -67,7 +67,7 @@ const UserAudit = () => {
       setUserName(n.label);
       dispatch(fetchUsersAudit({ startDate, endDate, id: value }));
     },
-    [selectedUser, startDate, endDate, dispatch]
+    [selectedUser, dispatch]
   );
 
   useEffect(() => {
@@ -76,46 +76,46 @@ const UserAudit = () => {
 
   const [columnDefs] = useState([
     {
-      headerName: 'Date',
-      field: 'activity',
+      headerName: "Date",
+      field: "activity",
       // filter: "agDateColumnFilter",
       // filterParams: dateFilterParams,
       width: 70,
       minWidth: 70,
       cellRenderer: function (params) {
         return (
-          <p className='  '>
+          <p className="  ">
             {/* {params.value} */}
-            {moment(new Date(params.value)).format('MM-DD-YYYY h:mm:ss A')}
+            {moment(new Date(params.value)).format("MM-DD-YYYY h:mm:ss A")}
           </p>
         );
       },
     },
     {
-      headerName: 'Description',
-      field: 'description',
+      headerName: "Description",
+      field: "description",
       width: 900,
       minWidth: 780,
       cellRenderer: function (params) {
-        return <p className='ag_grid_caps head_td '>{params.value}</p>;
+        return <p className="ag_grid_caps head_td ">{params.value}</p>;
       },
     },
     {
-      headerName: 'User Name',
-      field: 'userName',
+      headerName: "User Name",
+      field: "userName",
       width: 900,
       minWidth: 780,
       cellRenderer: function (params) {
-        return <p className='ag_grid_caps head_td '>{params.value}</p>;
+        return <p className="ag_grid_caps head_td ">{params.value}</p>;
       },
     },
     {
-      headerName: 'IP Address',
-      field: 'ipAddress',
+      headerName: "IP Address",
+      field: "ipAddress",
       width: 86,
       minWidth: 86,
       cellRenderer: function (params) {
-        return <p className='  cursors '>{params.value}</p>;
+        return <p className="  cursors ">{params.value}</p>;
       },
     },
   ]);
@@ -138,18 +138,18 @@ const UserAudit = () => {
 
   const onBtnExport = useCallback(() => {
     const transformedData = usersAudit?.map((item) => ({
-      Date: moment(new Date(item.activity)).format('MM-DD-YYYY h:mm:ss A'),
+      Date: moment(new Date(item.activity)).format("MM-DD-YYYY h:mm:ss A"),
       Description: item.description,
-      'IP Address': item.ipAddress,
-      'Patient Name': item.patientName,
-      'Office Location ': item.officeLocation,
-      'Phone Number': item.phonenumber,
+      "IP Address": item.ipAddress,
+      "Patient Name": item.patientName,
+      "Office Location ": item.officeLocation,
+      "Phone Number": item.phonenumber,
       User: item.userName,
     }));
 
     const worksheet = XLSX.utils.json_to_sheet(transformedData);
     const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'Service Report');
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Service Report");
 
     const wscols = [
       { wch: 25 },
@@ -158,9 +158,9 @@ const UserAudit = () => {
       { wch: 50 },
       { wch: 20 },
     ];
-    worksheet['!cols'] = wscols;
+    worksheet["!cols"] = wscols;
 
-    XLSX.writeFile(workbook, 'UserAudit.xlsx');
+    XLSX.writeFile(workbook, "UserAudit.xlsx");
   }, [usersAudit]);
 
   // const onBtnExport = useCallback(() => {
@@ -172,7 +172,7 @@ const UserAudit = () => {
   // }, []);
 
   const options = [
-    { value: null, label: 'All Users' },
+    { value: null, label: "All Users" },
     ...users?.map((el) => ({
       value: el?.id, //12312312
       label: `${el?.firstName} ${el?.lastName}`, //priya
@@ -181,18 +181,18 @@ const UserAudit = () => {
 
   return (
     <>
-      <div className='d-flex justify-content-end'>
+      <div className="d-flex justify-content-end">
         <Button onClick={userView}>Go Back</Button>
       </div>
-      <h3 className='text-center'>
+      <h3 className="text-center">
         {/* {console.log('setName', setName)} */}
-        {setName === '' ? '' : `Audit Trail For ${setName}`}
+        {setName === "" ? "" : `Audit Trail For ${setName}`}
       </h3>
-      <div className='m-2 d-flex justify-content-between align-items-center'>
+      <div className="m-2 d-flex justify-content-between align-items-center">
         <FilterDashboard />
-        <div className='m-2 d-flex justify-content-between align-items-center'>
-          <Form.Group className='mx-3'>
-            <Form.Label className='mx-2'>Filter</Form.Label>
+        <div className="m-2 d-flex justify-content-between align-items-center">
+          <Form.Group className="mx-3">
+            <Form.Label className="mx-2">Filter</Form.Label>
             <Select
               defaultValue={userSelected}
               style={{
@@ -207,29 +207,29 @@ const UserAudit = () => {
           {rowData && rowData.length > 0 && (
             <Button
               onClick={onBtnExport}
-              className='d-flex exportBtn align-items-center'
+              className="d-flex exportBtn align-items-center"
             >
               Export
-              <FaFileDownload className='mx-1' />
+              <FaFileDownload className="mx-1" />
             </Button>
           )}
         </div>
       </div>
 
       {isLoadingAudit ? (
-        <div className='mt-2' style={{ height: '80vh', width: '100%' }}>
+        <div className="mt-2" style={{ height: "80vh", width: "100%" }}>
           <Skeleton
             count={15}
-            style={{ height: '2rem' }}
-            baseColor='#f7f7f7'
-            highlightColor='#D4D4D8'
-            width='100%'
+            style={{ height: "2rem" }}
+            baseColor="#f7f7f7"
+            highlightColor="#D4D4D8"
+            width="100%"
           />
         </div>
       ) : (
         <div
-          className='ag-theme-alpine mt-3'
-          style={{ height: '100vh', width: '100%' }}
+          className="ag-theme-alpine mt-3"
+          style={{ height: "100vh", width: "100%" }}
         >
           <AgGridReact
             ref={gridRef}
@@ -237,7 +237,7 @@ const UserAudit = () => {
             columnDefs={columnDefs}
             // defaultColDef={paymentDefaultColDef}
             animateRows={true}
-            rowSelection='multiple'
+            rowSelection="multiple"
             onGridReady={onGridReady}
             enableBrowserTooltips={true}
             pagination={true}

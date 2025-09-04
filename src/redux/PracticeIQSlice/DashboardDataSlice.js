@@ -287,7 +287,7 @@ export const fetchARReportData = createAsyncThunk(
 );
 //https://api.dentalbookingonline.com/api/Report/GetInsuranceArReportData/66
 export const fetchARReportDataforEnterPrise = createAsyncThunk(
-  "ARReportData/ARReportDataList",
+  "ARReportDataa/ARReportDataListt",
   async (params, { rejectWithValue }) => {
     try {
       const { data } = await axiosInstance.get(
@@ -615,7 +615,6 @@ const practiceIQDashboardSlice = createSlice({
     },
     //////////////////////////////////////////////////
     [fetchARReportData.fulfilled]: (state, { payload, error }) => {
-      console.log("payload", payload);
       if (payload.status?.isSuccess === false) {
         state.ARReportdata = [];
       } else {

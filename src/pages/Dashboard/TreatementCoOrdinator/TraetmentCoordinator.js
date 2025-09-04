@@ -283,7 +283,8 @@ const TraetmentCoordinator = () => {
           >
             <img
               className="loader"
-              src="/assets/img/spinner/Spinnerloader.svg"
+              // src="/assets/img/spinner/Spinnerloader.svg"
+              src="../../../assets/img/spinner/Spinnerloader.svg"
               alt="affordable-spinner"
               style={{
                 marginLeft: "5rem",

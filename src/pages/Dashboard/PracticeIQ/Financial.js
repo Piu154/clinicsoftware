@@ -172,6 +172,45 @@ const Financial = () => {
       </div>
     </>
   );
+  const onCollectionRatioHelpText = (
+    <>
+      <h5>Collection Ratio – Help Guide</h5>
+
+      <strong>Description:</strong>
+      <div style={{ marginTop: "8px" }}>
+        The Collection Ratio KPI measures how effectively the dental office is
+        converting its Gross Production into actual cash inflows. It compares
+        the total Collections against the Gross Production for a given time
+        range.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>KPI Calculation Explanation:</strong>
+      </div>
+      <div style={{ marginTop: "8px" }}>
+        The Collection Ratio is calculated by dividing:
+        <ul style={{ marginLeft: "16px" }}>
+          <li>
+            <strong>Gross Production:</strong> The total revenue generated from
+            all completed dental procedures within the selected time range
+            before any adjustments, discounts, or write-offs.
+          </li>
+          <li>
+            <strong>Collections:</strong> Total payments received by the office
+            from patients (<em>via payment splits</em>) and insurance
+            reimbursements (<em>via processed insurance claims</em>).
+          </li>
+        </ul>
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Formula:</strong>
+      </div>
+      <p style={{ marginLeft: "16px" }}>
+        Collection Ratio = <em>( Gross Production ÷ Collections) × 100%</em>
+      </p>
+    </>
+  );
 
   const dueThisWeek = [
     {
@@ -554,12 +593,24 @@ const Financial = () => {
                         {isLoadingFinancialBasic ? (
                           <Loader paramsHeight={4} imgSize={"60px"} />
                         ) : (
-                          (
-                            FinancialBasic?.collectionPercentage ?? 0
-                          ).toLocaleString("en-US", {
-                            minimumFractionDigits: 2,
-                            maximumFractionDigits: 2,
-                          }) + "%"
+                          (() => {
+                            const gross = FinancialBasic?.gross ?? 0;
+                            const collections =
+                              FinancialBasic?.collections ?? 0;
+
+                            // avoid division by 0
+                            const ratio =
+                              collections !== 0
+                                ? (gross / collections) * 100
+                                : 0;
+
+                            return (
+                              ratio.toLocaleString("en-US", {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2,
+                              }) + "%"
+                            );
+                          })()
                         )}
                       </h4>
                     </div>
@@ -603,9 +654,7 @@ const Financial = () => {
                                 label: (
                                   <div
                                     onClick={() =>
-                                      helpMsg(
-                                        "Total Collection Ratio for the time range being viewed"
-                                      )
+                                      helpMsg(onCollectionRatioHelpText)
                                     }
                                   >
                                     Help{" "}
@@ -633,7 +682,9 @@ const Financial = () => {
 
                             // avoid division by 0
                             const ratio =
-                              collections !== 0 ? gross / collections : 0;
+                              collections !== 0
+                                ? (gross / collections) * 100
+                                : 0;
 
                             return (
                               ratio.toLocaleString("en-US", {
