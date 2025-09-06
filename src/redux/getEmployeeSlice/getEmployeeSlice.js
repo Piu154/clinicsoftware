@@ -53,7 +53,7 @@ export const fetchchangeEmployeeRole = createAsyncThunk(
         `/api/Employee/upsertemp`,
         values
       );
-      console.log("API response", data);
+
       return data;
     } catch (error) {
       return rejectWithValue(error.response?.data || "Something went wrong");

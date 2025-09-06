@@ -571,9 +571,7 @@ const Financial = () => {
                                 label: (
                                   <div
                                     onClick={() =>
-                                      helpMsg(
-                                        "Total Collection % for the time range being viewed"
-                                      )
+                                      helpMsg(onCollectionRatioHelpText)
                                     }
                                   >
                                     Help{" "}

@@ -30,12 +30,17 @@ const hygPtsSeenSlice = createSlice({
   initialState,
   extraReducers: {
     [fetchHygPtsSeen.fulfilled]: (state, { payload }) => {
-      // console.log("payload------->", payload);
-      state.HygPtsSeenData = payload;
+      state.HygPtsSeenData = Array.isArray(payload)
+        ? payload
+        : payload && typeof payload === "object"
+        ? [payload]
+        : [];
+
       state.isLoadingHygPtsSeen = false;
       state.statusHygPtsSeen = "Success";
       state.isErrorHygPtsSeen = null;
     },
+
     [fetchHygPtsSeen.pending]: (state, { payload }) => {
       state.HygPtsSeenData = [];
       state.isLoadingHygPtsSeen = true;

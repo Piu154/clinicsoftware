@@ -8,6 +8,7 @@ import { serverUrl } from "../../../config";
 import {
   fetchBookAppmtSchedular,
   fetchSchedular,
+  fetchSchedularData,
 } from "../../../redux/schedularSlice/schedularSlice";
 import { toast } from "react-toastify";
 import { useDispatch, useSelector } from "react-redux";
@@ -274,7 +275,7 @@ const ApptBookingModal = ({ isApptBookOpen, setIsApptBookOpen, slotInfo }) => {
           .then((res) => {
             if (res?.data?.status?.isSuccess == true) {
               dispatch(
-                fetchSchedular({
+                fetchSchedularData({
                   inputFields,
                   currentDate: moment(slotInfo.start).format("YYYY-MM-DD"),
                 })
@@ -306,38 +307,6 @@ const ApptBookingModal = ({ isApptBookOpen, setIsApptBookOpen, slotInfo }) => {
                 position: "top-right",
               });
             }
-
-            // if (res.data === 'Created Appointment Succesfully') {
-            //   // dispatch(
-            //   //   fetchSchedular({
-            //   //     inputFields,
-            //   //     currentDate: moment(slotInfo.start).format('YYYY-MM-DD'),
-            //   //   })
-            //   // );
-            //   toast.success('Appointment Created Successfully', {
-            //     position: 'top-right',
-            //   });
-            //   setPatientSearch('');
-            //   setFormData({
-            //     firstName: '',
-            //     lastName: '',
-            //     dob: null,
-            //     email: '',
-            //     phoneNumber: '',
-            //     city: '',
-            //     state: '',
-            //     address: '',
-            //     zipCode: '',
-            //     gender: '',
-            //     howHeard: '',
-            //     comments: '',
-            //   });
-            //   setIsApptBookOpen(false);
-            // } else {
-            //   toast.error('Appointment Booking Failed', {
-            //     position: 'top-right',
-            //   });
-            // }
           })
           .catch((error) => {
             console.error("Error:", error);

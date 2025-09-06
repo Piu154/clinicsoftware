@@ -1,110 +1,110 @@
-import React, { useEffect, useState } from 'react';
-import { Button, Card, Col, Container, Form, Row } from 'react-bootstrap';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { DatePicker, Select, Switch } from 'antd';
-import { useDispatch, useSelector } from 'react-redux';
+import React, { useEffect, useState } from "react";
+import { Button, Card, Col, Container, Form, Row } from "react-bootstrap";
+import { useLocation, useNavigate } from "react-router-dom";
+import { DatePicker, Select, Switch } from "antd";
+import { useDispatch, useSelector } from "react-redux";
 import {
   fetchAddEditCampaign,
   fetchFollowUpCampData,
   fetchFollowUpServices,
-} from '../../../../redux/RevenueIQSlice/FollowUpCampaignsSlice';
-import { Context } from '../../../../components/common/AppCentralisedDataStore';
-import { useContext } from 'react';
-import { toast } from 'react-toastify';
-import Skeleton from 'react-loading-skeleton';
-import RunningLoader from '../../../../UI/Loader/RunningLoader';
-import moment from 'moment';
-import PatientPlans from './CampPatient';
+} from "../../../../redux/RevenueIQSlice/FollowUpCampaignsSlice";
+import { Context } from "../../../../components/common/AppCentralisedDataStore";
+import { useContext } from "react";
+import { toast } from "react-toastify";
+import Skeleton from "react-loading-skeleton";
+import RunningLoader from "../../../../UI/Loader/RunningLoader";
+import moment from "moment";
+import PatientPlans from "./CampPatient";
 
 const CampStatusList = [
-  { value: 'Active', title: 'Active' },
-  { value: 'Inactive', title: 'Inactive' },
+  { value: "Active", title: "Active" },
+  { value: "Inactive", title: "Inactive" },
 ];
 
 const AndOr = [
-  { value: null, title: 'Select' },
-  { value: 'And', title: 'And' },
-  { value: 'Or', title: 'Or' },
+  { value: null, title: "Select" },
+  { value: "And", title: "And" },
+  { value: "Or", title: "Or" },
 ];
 
 const AppmtType = [
-  { value: null, title: 'Select' },
-  { value: 'Open', title: 'Open' },
-  { value: 'Complete', title: 'Complete' },
-  { value: 'Scheduled', title: 'Scheduled' },
-  { value: 'Broken', title: 'Broken' },
+  { value: null, title: "Select" },
+  { value: "Open", title: "Open" },
+  { value: "Complete", title: "Complete" },
+  { value: "Scheduled", title: "Scheduled" },
+  { value: "Broken", title: "Broken" },
 ];
 
 const SchedulesCloser = [
-  { value: 1, title: 'Any appointment scheduled' },
-  { value: 2, title: 'Treatment specific appointment scheduled' },
+  { value: 1, title: "Any appointment scheduled" },
+  { value: 2, title: "Treatment specific appointment scheduled" },
 ];
 
 const providers = [
   {
     id: 155917,
-    firstName: 'Hyun Sang',
-    lastName: 'Lim',
+    firstName: "Hyun Sang",
+    lastName: "Lim",
     active: true,
   },
   {
     id: 20280,
-    firstName: 'Jamie',
-    lastName: 'Chung DDS',
+    firstName: "Jamie",
+    lastName: "Chung DDS",
     active: true,
   },
   {
     id: 31827,
-    firstName: 'Lisa',
-    lastName: 'Liou',
+    firstName: "Lisa",
+    lastName: "Liou",
     active: true,
   },
   {
     id: 224065,
-    firstName: 'Michael',
-    lastName: 'Soliman',
+    firstName: "Michael",
+    lastName: "Soliman",
     active: true,
   },
   {
     id: 4878,
-    firstName: 'Mike',
-    lastName: 'Pham',
+    firstName: "Mike",
+    lastName: "Pham",
     active: true,
   },
   {
     id: 4985,
-    firstName: 'Tri',
-    lastName: 'Pham',
+    firstName: "Tri",
+    lastName: "Pham",
     active: true,
   },
   {
     id: 220918,
-    firstName: 'Trinh',
-    lastName: 'Dinh',
+    firstName: "Trinh",
+    lastName: "Dinh",
     active: true,
   },
   {
     id: 161781,
-    firstName: 'Jae Hyuk',
-    lastName: 'Yun',
+    firstName: "Jae Hyuk",
+    lastName: "Yun",
     active: true,
   },
   {
     id: 7175,
-    firstName: 'Karina',
-    lastName: 'Davila',
+    firstName: "Karina",
+    lastName: "Davila",
     active: true,
   },
   {
     id: 155919,
-    firstName: 'Mi Seong',
-    lastName: 'Kim',
+    firstName: "Mi Seong",
+    lastName: "Kim",
     active: true,
   },
   {
     id: 155922,
-    firstName: 'Yailene',
-    lastName: 'Perez',
+    firstName: "Yailene",
+    lastName: "Perez",
     active: true,
   },
 ];
@@ -134,15 +134,15 @@ const CampaignEdit = () => {
   const [campData, setCampData] = useState({});
   const [restrict, setRestrict] = useState(null);
   const [data, setData] = useState({
-    tagUsedGHL: '',
-    appmtStatus: '',
-    campName: '',
+    tagUsedGHL: "",
+    appmtStatus: "",
+    campName: "",
     CampStatus: null,
     // tag: "",
-    scheduleClosureTag: '',
+    scheduleClosureTag: "",
     futureAppmt: null,
-    scheduleClosureRules: '',
-    optional: '',
+    scheduleClosureRules: "",
+    optional: "",
     isCheckedSkip: false,
     isToday: false,
   });
@@ -193,7 +193,7 @@ const CampaignEdit = () => {
     setPlanned(
       Array.isArray(FollowUpServices)
         ? FollowUpServices.filter(
-            (option) => option.plannedIsActive === 'true'
+            (option) => option.plannedIsActive === "true"
           )?.map((option) => option.procCode)
         : []
     );
@@ -201,7 +201,7 @@ const CampaignEdit = () => {
     setCompleted(
       Array.isArray(FollowUpServices)
         ? FollowUpServices.filter(
-            (option) => option.completeIsActive === 'true'
+            (option) => option.completeIsActive === "true"
           )?.map((option) => option.procCode)
         : []
     );
@@ -215,7 +215,7 @@ const CampaignEdit = () => {
   // console.log('first', selectedStartDate, selectedEndDate)
 
   const handleDataChange = (name, value) => {
-    if (name === 'appmtStatus' && value !== null) {
+    if (name === "appmtStatus" && value !== null) {
       setRestrict(true);
     } else {
       setRestrict(false);
@@ -223,18 +223,18 @@ const CampaignEdit = () => {
 
     setData((prev) => ({ ...prev, [name]: value }));
   };
-
   const handleSave = async () => {
     try {
       // Validate the "Treatment Planned" field
-      if (planned.length === 0 && data.appmtStatus === '') {
+      if (planned.length === 0 && data.appmtStatus === "") {
         setTreatmentPlannedError(true);
-        return; // Do not proceed with saving if there's a validation error
+        return;
       } else {
         setTreatmentPlannedError(false);
       }
 
       setIsLoadingSave(true);
+
       const finalValues = {
         id: campData?.id,
         name: data.campName,
@@ -257,33 +257,38 @@ const CampaignEdit = () => {
             }),
       };
 
-      await dispatch(fetchAddEditCampaign(finalValues));
+      const res = await dispatch(fetchAddEditCampaign(finalValues)).unwrap();
 
-      // Show success message and navigate back
-      toast.success('Campaign Edit successfully', {
-        position: 'top-right',
-      });
-      setIsLoadingSave(false);
-      SettingsView();
+      if (res?.status?.isSuccess) {
+        toast.success("Campaign Edit successfully", {
+          position: "top-right",
+        });
+        SettingsView();
+      } else {
+        toast.error(res?.status?.errorMessage || "Failed to edit campaign.", {
+          position: "top-right",
+        });
+      }
     } catch (error) {
-      // Handle validation errors or other errors
-      toast.error(error.message, {
-        position: 'top-right',
+      toast.error(error.message || "Failed to edit campaign.", {
+        position: "top-right",
       });
+    } finally {
       setIsLoadingSave(false);
     }
   };
 
   const saveView = async () => {
     try {
-      // Validate the "Treatment Planned" field
-      if (planned.length === 0 && data.appmtStatus === '') {
+      if (planned.length === 0 && data.appmtStatus === "") {
         setTreatmentPlannedError(true);
-        return; // Do not proceed with saving if there's a validation error
+        return;
       } else {
         setTreatmentPlannedError(false);
       }
+
       setIsLoadingSaveAndView(true);
+
       const finalValues = {
         id: campData?.id,
         name: data.campName,
@@ -306,161 +311,155 @@ const CampaignEdit = () => {
             }),
       };
 
-      // Dispatch the save action
-      await dispatch(fetchAddEditCampaign(finalValues));
+      const res = await dispatch(fetchAddEditCampaign(finalValues)).unwrap();
 
-      // Show success message and navigate back
-      toast.success('Campaign Edit successfully', {
-        position: 'top-right',
-      });
-      setIsLoadingSaveAndView(false);
-      dispatch(fetchFollowUpCampData(location?.state));
-      if (AddEditCampaign?.data?.status?.isSuccess === true) {
+      if (res?.status?.isSuccess) {
+        toast.success("Campaign Edit successfully", { position: "top-right" });
+        dispatch(fetchFollowUpCampData(location?.state));
         setIsCampPatientOpen(true);
       } else {
-        toast.error('An Error Occurred While Patient View', {
-          position: 'top-right',
-        });
+        toast.error(
+          res?.status?.errorMessage || "An Error Occurred While Patient View",
+          {
+            position: "top-right",
+          }
+        );
       }
-      // { AddEditCampaign?.data?.isSuccess && setIsCampPatientOpen(true) }
     } catch (error) {
-      // Handle validation errors or other errors
-      toast.error(error.message, {
-        position: 'top-right',
+      toast.error(error.message || "Failed to save campaign.", {
+        position: "top-right",
       });
+    } finally {
       setIsLoadingSaveAndView(false);
     }
   };
 
   const SettingsView = () => {
-    navigation('/dashboard/campaigns');
+    navigation("/dashboard/campaigns");
   };
 
   return (
     <>
-      <div className='d-flex justify-content-end mt-4 mb-2'>
+      <div className="d-flex justify-content-end mt-4 mb-2">
         <Button onClick={SettingsView}>Go Back</Button>
       </div>
       <Container>
-      <Row className='patient_basic_details mb-3'>
-  {/* First Column - Full width on mobile */}
-  <Col
-    xs={12}
-    md={6}
-    lg={4}
-    className='d-flex align-items-center mb-3'
-    style={{ height: 'minContent' }}
-  >
-    <h6 className='mb-0'> Name </h6> &nbsp; &nbsp;
-    {!isLoadingFollowUpCampData && (
-     <div className="campName_input_wrapper">
-     <Form.Control
-       name='campName'
-       type='text'
-       placeholder='Campaign Name'
-       className='fit'
-       value={data.campName}
-       onChange={(e) => handleDataChange('campName', e.target.value)}
-     />
-   </div>
-   
-    )}
-  </Col>
+        <Row className="patient_basic_details mb-3">
+          {/* First Column - Full width on mobile */}
+          <Col
+            xs={12}
+            md={6}
+            lg={4}
+            className="d-flex align-items-center mb-3"
+            style={{ height: "minContent" }}
+          >
+            <h6 className="mb-0"> Name </h6> &nbsp; &nbsp;
+            {!isLoadingFollowUpCampData && (
+              <div className="campName_input_wrapper">
+                <Form.Control
+                  name="campName"
+                  type="text"
+                  placeholder="Campaign Name"
+                  className="fit"
+                  value={data.campName}
+                  onChange={(e) => handleDataChange("campName", e.target.value)}
+                />
+              </div>
+            )}
+          </Col>
 
-  {/* Second Column - Full width on mobile */}
-  <Col
-    xs={12}
-    md={6}
-    lg={4}
-    className='d-flex align-items-center mb-3'
-  >
-    <h6 className='mb-0'> Campaign Date </h6> &nbsp; &nbsp;
-    {!isLoadingFollowUpCampData && (
-      <div className="campName_Date_wrapper">
-            <DatePicker.RangePicker
-        format='MM-DD-YYYY'
-        value={[
-          selectedStartDate ? moment(selectedStartDate, 'MM-DD-YYYY') : null,
-          selectedEndDate ? moment(selectedEndDate, 'MM-DD-YYYY') : null,
-        ]}
-        onChange={handleDateChange}
-        allowClear={true}
-      />
-      </div>
-     
-    )}
-  </Col>
+          {/* Second Column - Full width on mobile */}
+          <Col xs={12} md={6} lg={4} className="d-flex align-items-center mb-3">
+            <h6 className="mb-0"> Campaign Date </h6> &nbsp; &nbsp;
+            {!isLoadingFollowUpCampData && (
+              <div className="campName_Date_wrapper">
+                <DatePicker.RangePicker
+                  format="MM-DD-YYYY"
+                  value={[
+                    selectedStartDate
+                      ? moment(selectedStartDate, "MM-DD-YYYY")
+                      : null,
+                    selectedEndDate
+                      ? moment(selectedEndDate, "MM-DD-YYYY")
+                      : null,
+                  ]}
+                  onChange={handleDateChange}
+                  allowClear={true}
+                />
+              </div>
+            )}
+          </Col>
 
-  {/* Wrap Column 3 & 4 inside a nested Row */}
-  <Col xs={12} className="d-md-flex">
-    <Row className="w-100">
-      {/* Third Column - half width on mobile */}
-      <Col
-        xs={6}
-        md={6}
-        lg={6}
-        className='d-flex align-items-center mb-3 mb-md-0'
-      >
-        <input
-          type='checkbox'
-          checked={data.isToday}
-          name='isToday'
-          onChange={() => handleDataChange('isToday', !data.isToday)}
-        />
-        &nbsp;
-        <h6 className='mb-0'> Run for Today only </h6>
-      </Col>
+          {/* Wrap Column 3 & 4 inside a nested Row */}
+          <Col xs={12} className="d-md-flex">
+            <Row className="w-100">
+              {/* Third Column - half width on mobile */}
+              <Col
+                xs={6}
+                md={6}
+                lg={6}
+                className="d-flex align-items-center mb-3 mb-md-0"
+              >
+                <input
+                  type="checkbox"
+                  checked={data.isToday}
+                  name="isToday"
+                  onChange={() => handleDataChange("isToday", !data.isToday)}
+                />
+                &nbsp;
+                <h6 className="mb-0"> Run for Today only </h6>
+              </Col>
 
-      {/* Fourth Column - half width on mobile */}
-      <Col
-  xs={12}
-  md={6}
-  lg={6}
-  className='d-flex justify-content-end align-items-center status_mobile_wrap'
->
-  <h6 className='mb-0'> Status </h6>&nbsp;&nbsp;
-  {!isLoadingFollowUpCampData && (
-    <select
-      name='campStatus'
-      className={`${
-        data.CampStatus === 'Active'
-          ? 'status_complete'
-          : 'status_broken'
-      } selectTime`}
-      style={{ fontSize: 'medium' }}
-      defaultValue={data.CampStatus}
-      onChange={(e) => handleDataChange('campStatus', e.target.value)}
-    >
-      {CampStatusList?.map((x, id) => (
-        <option
-          className='selectOptions'
-          style={{ color: 'black' }}
-          key={id}
-          value={x.value}
-        >
-          {x.title}
-        </option>
-      ))}
-    </select>
-  )}
-</Col>
+              {/* Fourth Column - half width on mobile */}
+              <Col
+                xs={12}
+                md={6}
+                lg={6}
+                className="d-flex justify-content-end align-items-center status_mobile_wrap"
+              >
+                <h6 className="mb-0"> Status </h6>&nbsp;&nbsp;
+                {!isLoadingFollowUpCampData && (
+                  <select
+                    name="campStatus"
+                    className={`${
+                      data.CampStatus === "Active"
+                        ? "status_complete"
+                        : "status_broken"
+                    } selectTime`}
+                    style={{ fontSize: "medium" }}
+                    defaultValue={data.CampStatus}
+                    onChange={(e) =>
+                      handleDataChange("campStatus", e.target.value)
+                    }
+                  >
+                    {CampStatusList?.map((x, id) => (
+                      <option
+                        className="selectOptions"
+                        style={{ color: "black" }}
+                        key={id}
+                        value={x.value}
+                      >
+                        {x.title}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </Col>
+            </Row>
+          </Col>
+        </Row>
 
-    </Row>
-  </Col>
-</Row>
-
-
-        <div className='bg-primary rounded-top p-2'>
-          <h5 className='text-white bg-primary mb-0 ml-2'>Audience</h5>
+        <div className="bg-primary rounded-top p-2">
+          <h5 className="text-white bg-primary mb-0 ml-2">Audience</h5>
         </div>
-        <Card className='rounded-0 p-3'>
-          <div className=''>
+        <Card className="rounded-0 p-3">
+          <div className="">
             <Row>
-              <Col lg={9} md={9} sm={9} className='mb-2'>
+              <Col lg={9} md={9} sm={9} className="mb-2">
                 <h6>Patient is Active</h6>
                 {isLoadingFollowUpServices ? (
                   <>
-                    <RunningLoader fontSize={'1.25rem'} width={'1.75rem'} />
+                    <RunningLoader fontSize={"1.25rem"} width={"1.75rem"} />
                   </>
                 ) : (
                   <>
@@ -471,14 +470,14 @@ const CampaignEdit = () => {
                     ) : (
                       <>
                         <h6>
-                          {' '}
+                          {" "}
                           {planned.length > 1
-                            ? 'Planned Services'
-                            : 'Planned Service'}
+                            ? "Planned Services"
+                            : "Planned Service"}
                           &nbsp; [
                           {planned.length > 1
-                            ? planned.slice(0, -1).join(', ') +
-                              ' & ' +
+                            ? planned.slice(0, -1).join(", ") +
+                              " & " +
                               planned[planned.length - 1]
                             : planned[0]}
                           ] planned by any provider
@@ -492,14 +491,14 @@ const CampaignEdit = () => {
                     ) : (
                       <>
                         <h6>
-                          {' '}
+                          {" "}
                           {completed.length > 1
-                            ? 'Completed Services'
-                            : 'Completed Service'}
+                            ? "Completed Services"
+                            : "Completed Service"}
                           &nbsp; [
                           {completed.length > 1
-                            ? completed.slice(0, -1).join(', ') +
-                              ' & ' +
+                            ? completed.slice(0, -1).join(", ") +
+                              " & " +
                               completed[completed.length - 1]
                             : completed[0]}
                           ] planned by any provider
@@ -509,46 +508,46 @@ const CampaignEdit = () => {
                   </>
                 )}
               </Col>
-            </Row>{' '}
+            </Row>{" "}
             {isLoadingFollowUpServices ? (
               <div
-                className='mt-0'
-                style={{ height: '30vh !important', width: '100%' }}
+                className="mt-0"
+                style={{ height: "30vh !important", width: "100%" }}
               >
-                {' '}
+                {" "}
                 <Skeleton
                   count={13}
                   //   style={{ height: "2rem" }}
                   height={30}
-                  baseColor='#f7f7f7'
-                  highlightColor='#D4D4D8'
-                  width='100%'
+                  baseColor="#f7f7f7"
+                  highlightColor="#D4D4D8"
+                  width="100%"
                 />
               </div>
             ) : (
               <>
-                <Row className='mb-3'>
+                <Row className="mb-3">
                   {/* /////////////////////////////////////////////////////////// */}
                   <Col
                     lg={2}
                     md={2}
                     sm={2}
-                    className='d-flex align-items-center mb-3'
+                    className="d-flex align-items-center mb-3"
                   >
-                    <Form.Label className='mb-0'>
+                    <Form.Label className="mb-0">
                       <h6>Tag to be Used in GHL </h6>
                     </Form.Label>
                   </Col>
-                  <Col lg={6} md={6} sm={6} className='mb-3'>
+                  <Col lg={6} md={6} sm={6} className="mb-3">
                     <Form.Control
-                      type='text'
-                      name='tagUsedGHL'
-                      placeholder='Tag to be Used in GHL'
-                      className='fit '
-                      style={{ width: '100%' }}
+                      type="text"
+                      name="tagUsedGHL"
+                      placeholder="Tag to be Used in GHL"
+                      className="fit "
+                      style={{ width: "100%" }}
                       value={data.tagUsedGHL}
                       onChange={(e) =>
-                        handleDataChange('tagUsedGHL', e.target.value)
+                        handleDataChange("tagUsedGHL", e.target.value)
                       }
                     />
                   </Col>
@@ -558,23 +557,23 @@ const CampaignEdit = () => {
                     lg={2}
                     md={2}
                     sm={2}
-                    className='d-flex align-items-center mb-3'
+                    className="d-flex align-items-center mb-3"
                   >
-                    <Form.Label className='d-flex align-items-center'>
-                      <h6 className='mb-0'>Appointment Status </h6>&nbsp; &nbsp;{' '}
+                    <Form.Label className="d-flex align-items-center">
+                      <h6 className="mb-0">Appointment Status </h6>&nbsp; &nbsp;{" "}
                     </Form.Label>
                   </Col>
-                  <Col lg={10} md={10} sm={10} className='mb-3'>
+                  <Col lg={10} md={10} sm={10} className="mb-3">
                     <Select
-                      className='selectTime'
-                      name='appmtStatus'
+                      className="selectTime"
+                      name="appmtStatus"
                       style={{
-                        fontSize: 'medium',
-                        fontWeight: '600',
-                        width: '200px',
+                        fontSize: "medium",
+                        fontWeight: "600",
+                        width: "200px",
                       }}
                       value={data.appmtStatus}
-                      onChange={(e) => handleDataChange('appmtStatus', e)}
+                      onChange={(e) => handleDataChange("appmtStatus", e)}
                     >
                       {AppmtType?.map((x, id) => (
                         <Select.Option value={x.value} key={id}>
@@ -588,36 +587,36 @@ const CampaignEdit = () => {
                     lg={2}
                     md={2}
                     sm={2}
-                    className='d-flex align-items-center mb-3'
+                    className="d-flex align-items-center mb-3"
                   >
-                    <Form.Label className='mb-0'>
+                    <Form.Label className="mb-0">
                       <h6>Treatment Planned</h6>
                     </Form.Label>
                   </Col>
-                  <Col lg={6} md={6} sm={6} className='mb-3'>
+                  <Col lg={6} md={6} sm={6} className="mb-3">
                     <Select
-                      mode='multiple'
-                      style={{ width: '99%' }}
-                      placeholder='Any Services'
+                      mode="multiple"
+                      style={{ width: "99%" }}
+                      placeholder="Any Services"
                       defaultValue={FollowUpServices?.filter(
-                        (option) => option.plannedIsActive === 'true'
+                        (option) => option.plannedIsActive === "true"
                       )?.map((option) => option.procCode)}
                       onChange={(selectedOptions) =>
                         setPlanned(selectedOptions)
                       }
                       // disabled={restrict}
                       // Add validation status and help prop for error handling
-                      validatestatus={treatmentPlannedError ? 'error' : ''}
+                      validatestatus={treatmentPlannedError ? "error" : ""}
                       help={
                         treatmentPlannedError &&
-                        'Please select at least one service'
+                        "Please select at least one service"
                       }
                     >
                       {FollowUpServices?.map((option) => (
                         <Select.Option
                           key={option.id}
                           value={option.procCode}
-                          selected={option.plannedIsActive === 'true'}
+                          selected={option.plannedIsActive === "true"}
                         >
                           {option.procCode}
                         </Select.Option>
@@ -625,23 +624,23 @@ const CampaignEdit = () => {
                     </Select>
                     {/* Display error message */}
                     {treatmentPlannedError && (
-                      <div className='text-danger'>
+                      <div className="text-danger">
                         Please select at least one service
                       </div>
                     )}
                   </Col>
-                  <Col lg={4} md={4} sm={4} className='mb-3'>
+                  <Col lg={4} md={4} sm={4} className="mb-3">
                     <Select
-                      mode='multiple'
-                      style={{ width: '99%' }}
-                      placeholder='Any Providers'
+                      mode="multiple"
+                      style={{ width: "99%" }}
+                      placeholder="Any Providers"
                       // defaultValue={['a10', 'c12']}
                       // onChange={(e) => setProvidersList(e)}
                       disabled={true}
                     >
                       {providers?.map((provider) => (
                         <Select.Option key={provider.id} value={provider.id}>
-                          {provider.firstName + ' ' + provider.lastName}
+                          {provider.firstName + " " + provider.lastName}
                         </Select.Option>
                       ))}
                     </Select>
@@ -669,23 +668,23 @@ const CampaignEdit = () => {
                     lg={2}
                     md={2}
                     sm={2}
-                    className='d-flex align-items-center mb-3'
+                    className="d-flex align-items-center mb-3"
                   >
-                    <Form.Label className='mb-0'>
+                    <Form.Label className="mb-0">
                       <h6>Schedule Closure Tag </h6>
                     </Form.Label>
                   </Col>
-                  <Col lg={6} md={6} sm={6} className='mb-3'>
+                  <Col lg={6} md={6} sm={6} className="mb-3">
                     <Form.Control
-                      name='scheduleClosureTag'
-                      type='text'
-                      placeholder='Schedule Closure Tag'
-                      className='fit '
-                      style={{ width: '100%' }}
+                      name="scheduleClosureTag"
+                      type="text"
+                      placeholder="Schedule Closure Tag"
+                      className="fit "
+                      style={{ width: "100%" }}
                       value={data.scheduleClosureTag}
                       // disabled={restrict}
                       onChange={(e) =>
-                        handleDataChange('scheduleClosureTag', e.target.value)
+                        handleDataChange("scheduleClosureTag", e.target.value)
                       }
                     />
                   </Col>
@@ -695,23 +694,23 @@ const CampaignEdit = () => {
                     lg={2}
                     md={2}
                     sm={2}
-                    className='d-flex align-items-center mb-3'
+                    className="d-flex align-items-center mb-3"
                   >
-                    <Form.Label className='mb-0'>
+                    <Form.Label className="mb-0">
                       <h6>Choose Any </h6>
                     </Form.Label>
                   </Col>
-                  <Col lg={10} md={10} sm={10} className='mb-3'>
+                  <Col lg={10} md={10} sm={10} className="mb-3">
                     <Select
-                      className='selectTime'
-                      name='optional'
+                      className="selectTime"
+                      name="optional"
                       style={{
-                        fontSize: 'medium',
-                        fontWeight: '600',
-                        width: '200px',
+                        fontSize: "medium",
+                        fontWeight: "600",
+                        width: "200px",
                       }}
                       value={data.optional}
-                      onChange={(e) => handleDataChange('optional', e)}
+                      onChange={(e) => handleDataChange("optional", e)}
                       // disabled={restrict}
                     >
                       {AndOr?.map((x, id) => (
@@ -726,19 +725,19 @@ const CampaignEdit = () => {
                     lg={2}
                     md={2}
                     sm={2}
-                    className='d-flex align-items-center mb-3'
+                    className="d-flex align-items-center mb-3"
                   >
-                    <Form.Label className='mb-0'>
+                    <Form.Label className="mb-0">
                       <h6>Treatment Completed</h6>
                     </Form.Label>
                   </Col>
-                  <Col lg={10} md={10} sm={10} className='mb-3'>
+                  <Col lg={10} md={10} sm={10} className="mb-3">
                     <Select
-                      mode='multiple'
-                      style={{ width: '58.5%' }}
-                      placeholder='Any Services'
+                      mode="multiple"
+                      style={{ width: "58.5%" }}
+                      placeholder="Any Services"
                       defaultValue={FollowUpServices?.filter(
-                        (option) => option.completeIsActive === 'true'
+                        (option) => option.completeIsActive === "true"
                       )?.map((option) => option.procCode)}
                       onChange={(selectedOptions) =>
                         setCompleted(selectedOptions)
@@ -749,7 +748,7 @@ const CampaignEdit = () => {
                         <Select.Option
                           key={option.id}
                           value={option.procCode}
-                          selected={option.completeIsActive === 'true'}
+                          selected={option.completeIsActive === "true"}
                         >
                           {option.procCode}
                         </Select.Option>
@@ -761,18 +760,18 @@ const CampaignEdit = () => {
                     lg={2}
                     md={2}
                     sm={2}
-                    className='d-flex align-items-center mb-3'
+                    className="d-flex align-items-center mb-3"
                   >
-                    <Form.Label className='mb-0'>
+                    <Form.Label className="mb-0">
                       <h6>Future Appointment</h6>
                     </Form.Label>
                   </Col>
-                  <Col lg={10} md={10} sm={10} className='mb-3'>
+                  <Col lg={10} md={10} sm={10} className="mb-3">
                     <Switch
-                      size='small'
-                      name='futureAppmt'
+                      size="small"
+                      name="futureAppmt"
                       checked={data.futureAppmt}
-                      onChange={(e) => handleDataChange('futureAppmt', e)}
+                      onChange={(e) => handleDataChange("futureAppmt", e)}
                       // disabled={restrict}
                     />
                   </Col>
@@ -781,14 +780,14 @@ const CampaignEdit = () => {
                     lg={2}
                     md={2}
                     sm={2}
-                    className='d-flex align-items-center'
+                    className="d-flex align-items-center"
                   >
-                    <Form.Label className='mb-0'>
+                    <Form.Label className="mb-0">
                       <h6>Patient Status</h6>
                     </Form.Label>
                   </Col>
-                  <Col lg={10} md={10} sm={10} className=''>
-                    <span className='status_complete'>Active</span>
+                  <Col lg={10} md={10} sm={10} className="">
+                    <span className="status_complete">Active</span>
                   </Col>
                 </Row>
               </>
@@ -798,57 +797,57 @@ const CampaignEdit = () => {
 
         {/* /////////////////////////////////////////////////////////////////////// */}
 
-        <div className='bg-primary rounded-top p-2 mt-4'>
-          <h5 className='text-white bg-primary mb-0 ml-2'>
+        <div className="bg-primary rounded-top p-2 mt-4">
+          <h5 className="text-white bg-primary mb-0 ml-2">
             Owner, Closure and Expiration
           </h5>
         </div>
-        <Card className='rounded-0 p-3'>
+        <Card className="rounded-0 p-3">
           {isLoadingFollowUpServices ? (
             <>
               <div
-                className='mt-0'
-                style={{ height: '30vh !important', width: '100%' }}
+                className="mt-0"
+                style={{ height: "30vh !important", width: "100%" }}
               >
-                {' '}
+                {" "}
                 <Skeleton
                   count={5}
-                  style={{ height: '2rem' }}
+                  style={{ height: "2rem" }}
                   //  height={30}
-                  baseColor='#f7f7f7'
-                  highlightColor='#D4D4D8'
-                  width='100%'
+                  baseColor="#f7f7f7"
+                  highlightColor="#D4D4D8"
+                  width="100%"
                 />
-              </div>{' '}
+              </div>{" "}
             </>
           ) : (
             <>
-              <Row className=''>
+              <Row className="">
                 <Col
                   lg={2}
                   md={4}
                   sm={6}
-                  className='d-flex align-items-center mb-2'
+                  className="d-flex align-items-center mb-2"
                 >
-                  <Form.Label className='d-flex align-items-center mb-3'>
-                    <h6 className='mb-0'>Scheduled Closure Rules</h6>
+                  <Form.Label className="d-flex align-items-center mb-3">
+                    <h6 className="mb-0">Scheduled Closure Rules</h6>
                   </Form.Label>
                 </Col>
-                <Col lg={10} md={8} sm={6} className='mb-3'>
+                <Col lg={10} md={8} sm={6} className="mb-3">
                   <Select
-                    name='scheduleClosureRules'
+                    name="scheduleClosureRules"
                     defaultValue={
                       closeCamp === 1
-                        ? 'Any appointment scheduled'
-                        : 'Treatment specific appointment scheduled'
+                        ? "Any appointment scheduled"
+                        : "Treatment specific appointment scheduled"
                     }
-                    style={{ width: '50%' }}
+                    style={{ width: "50%" }}
                     onChange={(e) => setCloseCamp(e)}
                     // disabled={restrict}
                   >
                     {SchedulesCloser?.map((x, id) => (
                       <Select.Option
-                        style={{ color: 'black' }}
+                        style={{ color: "black" }}
                         key={id}
                         value={x.value}
                       >
@@ -858,19 +857,19 @@ const CampaignEdit = () => {
                   </Select>
                 </Col>
                 {/* /////////////////////////////////////////////////////// */}
-                <Col lg={2} md={2} sm={2} className='mb-3'></Col>
+                <Col lg={2} md={2} sm={2} className="mb-3"></Col>
                 <Col lg={10} md={10} sm={10}>
                   <input
-                    type='checkbox'
+                    type="checkbox"
                     checked={data.isCheckedSkip}
-                    name='isCheckedSkip'
+                    name="isCheckedSkip"
                     onChange={() =>
-                      handleDataChange('isCheckedSkip', !data.isCheckedSkip)
+                      handleDataChange("isCheckedSkip", !data.isCheckedSkip)
                     }
                     // disabled={restrict}
                   />
                   &nbsp; &nbsp;
-                  <span className='' style={{ fontWeight: '600' }}>
+                  <span className="" style={{ fontWeight: "600" }}>
                     Skip if one or more planned services are scheduled but not
                     completed
                   </span>
@@ -879,41 +878,41 @@ const CampaignEdit = () => {
             </>
           )}
         </Card>
-        <Row className='my-3'>
+        <Row className="my-3">
           <Col
             lg={12}
             md={12}
             sm={12}
-            className='d-flex justify-content-center'
+            className="d-flex justify-content-center"
           >
             <Button
-              className='btn btn-primary'
-              style={{ height: 'max-content' }}
+              className="btn btn-primary"
+              style={{ height: "max-content" }}
               onClick={() => handleSave()}
               disabled={isLoadingSave}
             >
               {isLoadingSave ? (
                 <>
                   Saving
-                  <RunningLoader fontSize={'1rem'} width={'1.75rem'} />
+                  <RunningLoader fontSize={"1rem"} width={"1.75rem"} />
                 </>
               ) : (
-                'Save'
+                "Save"
               )}
             </Button>
             <Button
-              className='btn btn-primary'
-              style={{ height: 'max-content', marginLeft: '1rem' }}
+              className="btn btn-primary"
+              style={{ height: "max-content", marginLeft: "1rem" }}
               onClick={() => saveView()}
               disabled={isLoadingSaveAndView}
             >
               {isLoadingSaveAndView ? (
                 <>
                   Saving
-                  <RunningLoader fontSize={'1rem'} width={'1.75rem'} />
+                  <RunningLoader fontSize={"1rem"} width={"1.75rem"} />
                 </>
               ) : (
-                'Save & View Patients'
+                "Save & View Patients"
               )}
             </Button>
           </Col>

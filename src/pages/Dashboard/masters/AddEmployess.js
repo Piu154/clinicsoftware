@@ -48,7 +48,8 @@ const AddEmployees = ({ showModal, setShowModal }) => {
       dispatch(fetchchangeEmployeeRole(finalValues))
         .unwrap()
         .then((res) => {
-          if (res?.data?.status?.isSuccess) {
+          console.log("res", res);
+          if (res?.status?.isSuccess) {
             resetForm();
             setShowModal(false);
             dispatch(fetchGetEmployee(inputFields));
@@ -57,15 +58,7 @@ const AddEmployees = ({ showModal, setShowModal }) => {
             });
             dispatch(fetchGetEmployee(inputFields));
           } else {
-            toast.error("Failed to add employee.", {
-              position: "top-right",
-            });
           }
-        })
-        .catch((error) => {
-          toast.error("Failed to add employee.", {
-            position: "top-right",
-          });
         });
     } catch (error) {
       toast.error("Failed to add employee.", {
