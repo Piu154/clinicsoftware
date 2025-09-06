@@ -1630,3 +1630,33 @@ tbody tr {
 .fjlkdjflk.ant-select-selector{
   height:40px !important
 }
+
+.custom-compare-btn {
+  background-color: #218538; /* lighter green */
+  border: none;
+  border-radius: 5px; /* slightly smaller */
+  padding: -9px 6px; /* reduced padding */
+  font-size: 14px; /* smaller font */
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+  height: 37px; /* optional: fix height to align in cell */
+  min-width: 70px; /* optional: prevents button from shrinking too much */
+}
+
+.custom-compare-btn:hover {
+  background-color: #22572f; 
+  border: 1px solid #a3e4b3; 
+}
+
+
+.compare-modal-body {
+  font-size: 20px;     
+  line-height: 2;
+  
+  strong {
+    font-weight: 600;
+    font-size: 20px; 
+  }
+}

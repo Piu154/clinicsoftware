@@ -14,9 +14,11 @@ import { fetchUsers } from "../../../redux/getUsers/getUsersSlice";
 import { useDispatch } from "react-redux";
 import { fetchUsersAudit } from "../../../redux/getUsers/userAuditSlice";
 import * as XLSX from "xlsx";
+import Auditcompare from "./AuditCompare";
 
 const UserAudit = () => {
   const { Option } = Select;
+  const [selectedRow, setSelectedRow] = useState(null);
 
   const [selectedUser, setSelectedUser] = useState("");
   const [setName, setUserName] = useState("");
@@ -44,6 +46,7 @@ const UserAudit = () => {
   const { usersAudit, isLoadingAudit } = useSelector(
     (state) => state.usersAuditList
   );
+  const [viewCompareJsonModal, setCompareViewJsonModal] = useState(false);
   const { clinics } = useSelector((state) => state.clinics);
   const { setUserSelected } = useContext(Context);
   // const { users } = useSelector((state) => state.usersList);
@@ -107,7 +110,7 @@ const UserAudit = () => {
       // filter: "agDateColumnFilter",
       // filterParams: dateFilterParams,
       width: 70,
-      minWidth: 200,
+      minWidth: 150,
       cellRenderer: function (params) {
         return (
           <p className="  ">
@@ -143,8 +146,8 @@ const UserAudit = () => {
     {
       headerName: "User Name",
       field: "userName",
-      width: 900,
-      minWidth: 180,
+      width: 100,
+      minWidth: 150,
       cellRenderer: function (params) {
         return <p className="ag_grid_caps head_td ">{params.value}</p>;
       },
@@ -154,8 +157,46 @@ const UserAudit = () => {
       field: "ipAddress",
       width: 86,
       minWidth: 86,
+
       cellRenderer: function (params) {
         return <p className="  cursors ">{params.value}</p>;
+      },
+    },
+
+    {
+      headerName: "Action",
+      field: "",
+      width: 120,
+      minWidth: 100,
+      cellRenderer: function (params) {
+        const { jsonData, compareJsonData } = params.data || {};
+
+        const hasCompare =
+          jsonData !== null &&
+          jsonData !== "" &&
+          compareJsonData !== null &&
+          compareJsonData !== "";
+
+        return hasCompare ? (
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "center",
+
+              height: "100%",
+            }}
+          >
+            <button
+              className="custom-compare-btn"
+              onClick={() => {
+                setSelectedRow(params.data);
+                setCompareViewJsonModal(true);
+              }}
+            >
+              Compare
+            </button>
+          </div>
+        ) : null;
       },
     },
   ]);
@@ -328,6 +369,12 @@ const UserAudit = () => {
           />
         </div>
       )}
+      <Auditcompare
+        usersAudit={usersAudit}
+        setCompareViewJsonModal={setCompareViewJsonModal}
+        viewCompareJsonModal={viewCompareJsonModal}
+        selectedRow={selectedRow}
+      />
     </>
   );
 };
