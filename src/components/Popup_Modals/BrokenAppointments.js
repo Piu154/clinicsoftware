@@ -84,6 +84,7 @@ const BrokenAppmtModal = ({
   setBrokenAppmtShow,
   clinicName,
   clinicId,
+  addTagData,
 }) => {
   const location = useLocation();
   const dispatch = useDispatch();
@@ -104,16 +105,37 @@ const BrokenAppmtModal = ({
   const { AppmtBroken, isLoadingAppmtBroken } = useSelector(
     (state) => state.practiceIQData
   );
-  const { addTagData } = useSelector((state) => state.addTagSlices);
+
   const [isLoading, setIsLoading] = useState(false);
-  const seenTagNames = new Set();
-  const uniqueTags = [];
   const [globalTags, setGlobalTags] = useState([]);
   const [tags, setTags] = useState([]);
   const originalDataRef = useRef([]);
   const selectionTimeoutRef = useRef(null);
   const [isGridReordering, setIsGridReordering] = useState(false);
-  // console.log("AppmtBroken", AppmtBroken);
+
+  // console.log("addTagData", addTagData);
+  // console.log("clinicId", clinicId);
+
+  // Helper function to filter valid tags
+  const filterValidTags = (tagData, clinicId) => {
+    if (!Array.isArray(tagData)) return [];
+
+    const seenTagNames = new Set();
+    const uniqueTags = [];
+
+    for (const tag of tagData) {
+      const isValidTag =
+        tag.isActive && (tag.clinicId === clinicId || tag.clinicId === 0);
+
+      if (isValidTag && !seenTagNames.has(tag.tagName)) {
+        seenTagNames.add(tag.tagName);
+        uniqueTags.push(tag);
+      }
+    }
+
+    return uniqueTags;
+  };
+
   const getFullState = (stateValue) => {
     if (stateValue) {
       const matchingState = stateAbbreviation.find(
@@ -123,6 +145,14 @@ const BrokenAppmtModal = ({
     }
     return stateValue;
   };
+
+  // Set global tags from addTagData when component mounts or addTagData changes
+  useEffect(() => {
+    if (addTagData && clinicId) {
+      const filteredTags = filterValidTags(addTagData, clinicId);
+      setGlobalTags(filteredTags);
+    }
+  }, [addTagData, clinicId]);
 
   useEffect(() => {
     if (brokenAppmtShow) {
@@ -143,7 +173,7 @@ const BrokenAppmtModal = ({
     location.pathname,
     clinicReport,
   ]);
-  // console.log("AppmtBroken", AppmtBroken);
+
   const openPatientOverView = (params) => {
     setPatientOverViewData(params?.data?.id);
     setPatientInputFields(params?.data?.id);
@@ -172,12 +202,10 @@ const BrokenAppmtModal = ({
         node.setSelected(!node.isSelected());
       },
     },
-
     {
       headerName: "Patient",
       field: "patient",
       floatingFilter: true,
-
       width: 220,
       minWidth: 250,
       cellRenderer: function (params) {
@@ -198,10 +226,7 @@ const BrokenAppmtModal = ({
       minWidth: 120,
       cellRenderer: function (params) {
         return (
-          <p className="  ">
-            {/* {params.value} */}
-            {moment(params.value).format("MM-DD-YYYY")}
-          </p>
+          <p className="  ">{moment(params.value).format("MM-DD-YYYY")}</p>
         );
       },
     },
@@ -212,10 +237,7 @@ const BrokenAppmtModal = ({
       minWidth: 120,
       cellRenderer: function (params) {
         return (
-          <p className="  ">
-            {/* {params.value} */}
-            {moment(params.value).format("MM-DD-YYYY")}
-          </p>
+          <p className="  ">{moment(params.value).format("MM-DD-YYYY")}</p>
         );
       },
     },
@@ -298,15 +320,14 @@ const BrokenAppmtModal = ({
   const onGridReady = (params) => {
     gridRef.current.api = params.api;
     gridRef.current.columnApi = params.columnApi;
-
     setRowData(AppmtBroken);
   };
+
   const onSelectionChanged = useCallback(() => {
     const api = gridRef.current?.api;
     if (!api) return;
 
     const selectedNodes = api.getSelectedNodes();
-
     api.refreshCells({ force: true });
   }, []);
 
@@ -319,6 +340,7 @@ const BrokenAppmtModal = ({
       originalDataRef.current = [];
     }
   }, [AppmtBroken]);
+
   const onBtnExport = useCallback(() => {
     const params = {
       fileName: `${
@@ -343,6 +365,7 @@ const BrokenAppmtModal = ({
   const handleAssignData = async () => {
     const selectedRows = gridRef.current?.api?.getSelectedRows?.() || [];
     const patId = [...new Set(selectedRows.map((row) => row.id))];
+    console.log("tags", tags);
 
     if (tags.length === 0) {
       toast.error("Please select at least one tag.", {
@@ -357,11 +380,13 @@ const BrokenAppmtModal = ({
       });
       return;
     }
+
     gridRef.current.api.paginationGoToPage(0);
     setIsLoading(true);
+
     try {
       const response = await axiosInstance.post(
-        `/api/Patient/postassigntag/${clinicId}/${tags?.[0]}/tag`,
+        `/api/Patient/postassigntag/${clinicId}/${tags}/tag`,
         patId
       );
 
@@ -371,27 +396,11 @@ const BrokenAppmtModal = ({
         });
         setTags([]);
 
-        dispatch(
-          fetchAddTagPracticeIQ({
-            clinicId,
-            Inactive: true,
-          })
-        ).then((result) => {
-          if (result.payload?.data) {
-            for (const tag of result.payload?.data || []) {
-              if (
-                tag.isActive &&
-                (tag.clinicId === clinicId || tag.clinicId === 0)
-              ) {
-                if (!seenTagNames.has(tag.tagName)) {
-                  seenTagNames.add(tag.tagName);
-                  uniqueTags.push(tag);
-                }
-              }
-            }
-            setGlobalTags(uniqueTags);
-          }
-        });
+        // Refresh tags from addTagData after successful assignment
+        if (addTagData) {
+          const filteredTags = filterValidTags(addTagData, clinicId);
+          setGlobalTags(filteredTags);
+        }
 
         setIsLoading(false);
       } else {
@@ -406,35 +415,6 @@ const BrokenAppmtModal = ({
       setIsLoading(false);
     }
   };
-
-  useEffect(() => {
-    if (brokenAppmtShow && clinicId) {
-      dispatch(
-        fetchAddTagPracticeIQ({
-          clinicId: clinicId,
-          Inactive: true,
-        })
-      ).then((result) => {
-        const seenTagNames = new Set();
-        const uniqueTags = [];
-
-        if (result.payload?.data) {
-          for (const tag of result.payload.data) {
-            if (
-              tag.isActive &&
-              (tag.clinicId === clinicId || tag.clinicId === 0)
-            ) {
-              if (!seenTagNames.has(tag.tagName)) {
-                seenTagNames.add(tag.tagName);
-                uniqueTags.push(tag);
-              }
-            }
-          }
-          setGlobalTags(uniqueTags);
-        }
-      });
-    }
-  }, [brokenAppmtShow, clinicId, dispatch]);
 
   return (
     <>
@@ -470,7 +450,7 @@ const BrokenAppmtModal = ({
               className="btn btn-primary"
               onClick={handleAssignData}
               disabled={isLoading}
-              style={{ height: "40px", marginTop: "1px", marginRight: "14px" }} // match Select height
+              style={{ height: "40px", marginTop: "1px", marginRight: "14px" }}
             >
               {isLoading ? (
                 <span className="spinner-border spinner-border-sm"></span>

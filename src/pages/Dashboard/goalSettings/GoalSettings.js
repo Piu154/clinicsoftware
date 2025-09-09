@@ -14,6 +14,7 @@ import Skeleton from "react-loading-skeleton";
 // import DatePicker from "react-datepicker";
 import { DatePicker } from "antd";
 import dayjs from "dayjs";
+import moment from "moment";
 const months = [
   "January",
   "February",
@@ -129,11 +130,11 @@ const GoalSettings = () => {
         goal.arDays !== ""
       ) {
         const payload = {
-          clinicId: clinicId || 0,
+          clinicId: inputFields || 0,
           year: selectedYear,
           month: index + 1,
-          startDate: startDate,
-          endDate: endDate,
+          startDate: moment(startDate).format("YYYY-MM-DD"),
+          endDate: moment(endDate).format("YYYY-MM-DD"),
           monthDays: goal?.monthDays || 0,
           npAdded: Number(goal?.npAdded) || 0,
           npSeen: Number(goal?.npSeen) || 0,
@@ -211,24 +212,6 @@ const GoalSettings = () => {
                 }}
                 dropdownClassName="custom-year-dropdown"
               />
-            </div>
-
-            <div className="filter-item mb-3">
-              <Form.Group>
-                <Form.Label style={{ marginRight: "9px" }}>
-                  Select Clinic
-                </Form.Label>
-                <Select
-                  defaultValue={inputFields}
-                  value={selectedClinic}
-                  style={{ width: "310px" }}
-                  onChange={handleChange}
-                  options={options}
-                  dropdownClassName="custom-dropdown"
-                  dropdownStyle={{ width: "210px" }}
-                  popupMatchSelectWidth={false}
-                />
-              </Form.Group>
             </div>
           </div>
         </div>

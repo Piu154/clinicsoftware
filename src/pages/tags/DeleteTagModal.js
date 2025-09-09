@@ -46,11 +46,12 @@ const DeleteTag = ({ alternateModal, setAlternateModalVisible, tags }) => {
       centered
       maskClosable
       onCancel={handleNo}
-      width={307}
+      width={450}
     >
       <div>
-        <p style={{ marginBottom: 20, color: "#333", fontSize: "14px" }}>
-          Are you sure, you want to delete the tag?
+        <p style={{ marginBottom: 25, color: "#333", fontSize: "16px" }}>
+          Are you sure, you want to delete the tag, this tag will be removed
+          from all patients and this can't be undone?
         </p>
         <div
           style={{

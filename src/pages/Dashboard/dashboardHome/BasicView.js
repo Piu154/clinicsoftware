@@ -23,7 +23,7 @@ import { useNavigate } from "react-router-dom";
 import ScheduledModal from "../../../components/Popup_Modals/ScheduledModal";
 import ApptDollarModal from "../../../components/Popup_Modals/ApptDollarModal";
 
-const BasicView = () => {
+const BasicView = ({ addTagData }) => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const [newPatientsAddedShow, setNewPatientsAddedShow] = useState(false);
@@ -654,6 +654,7 @@ const BasicView = () => {
         clinicId={inputFields}
         brokenAppmtShow={brokenAppmtShow}
         setBrokenAppmtShow={setBrokenAppmtShow}
+        addTagData={addTagData}
       />
       <ApptDollarModal
         setApptDollarShow={setApptDollarShow}

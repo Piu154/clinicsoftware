@@ -21,6 +21,7 @@ import {
   fetchTxAccept,
 } from "../../../redux/PracticeIQSlice/DashboardDataSlice";
 import { fetchHygPtsSeen } from "../../../redux/hygPtsSlice/HygPtsSlice";
+import { fetchAddTag } from "../../../redux/tagSlice/AddTagSlice";
 
 const DashboardHome = () => {
   const { SwitchDashHome } = useSelector((state) => state.dashboard);
@@ -53,6 +54,18 @@ const DashboardHome = () => {
   const [dateChangeSource, setDateChangeSource] = useState("select");
 
   const dispatch = useDispatch();
+
+  useEffect(() => {
+    dispatch(
+      fetchAddTag({
+        clinicId: 0,
+        Inactive: true,
+      })
+    );
+  }, []);
+  const { addTagData, isLoadingAddTag } = useSelector(
+    (state) => state.addTagSlices
+  );
 
   const appointmentItems = practiceIQBasiconSchedule?.filter(
     (item) => item.source === "Appmts Added"
@@ -506,7 +519,11 @@ const DashboardHome = () => {
           <FilterDashboard onFilterChange={handleFilterChnage} />
         </div>
 
-        {SwitchDashHome ? <DetailedView /> : <BasicView />}
+        {SwitchDashHome ? (
+          <DetailedView />
+        ) : (
+          <BasicView addTagData={addTagData} />
+        )}
       </Container>
     </div>
   );

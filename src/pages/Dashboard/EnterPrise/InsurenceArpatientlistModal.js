@@ -110,13 +110,16 @@ const InsurenceArpatientlistModal = ({ isOpen, onClose, selectedCell }) => {
     if (typeof val === "number") return val;
     return Number(String(val).replace(/,/g, "")) || 0;
   };
-
   const totalRow = (api, rowData) => {
     let totalRow = {};
     let averageRow = {};
     const calcTotalCols = ["ins0to30"];
 
-    // Initialize
+    // filter here, same as grid display
+    const filteredData = (rowData || []).filter(
+      (row) => parseValue(row.ins0to30) > 0
+    );
+
     calcTotalCols.forEach((column) => {
       totalRow[column] = 0;
       averageRow[column] = 0;
@@ -125,14 +128,15 @@ const InsurenceArpatientlistModal = ({ isOpen, onClose, selectedCell }) => {
     totalRow["patientName"] = "TOTAL";
     averageRow["patientName"] = "AVERAGE";
 
-    const rowCount = rowData.length || 1;
+    const rowCount = filteredData.length || 1;
 
-    // Calculate totals
-    calcTotalCols.forEach((column) => {
-      rowData.forEach((line) => {
+    filteredData.forEach((line) => {
+      calcTotalCols.forEach((column) => {
         totalRow[column] += parseValue(line[column]);
       });
+    });
 
+    calcTotalCols.forEach((column) => {
       totalRow[column] = parseFloat(totalRow[column].toFixed(2));
       averageRow[column] = parseFloat((totalRow[column] / rowCount).toFixed(2));
     });

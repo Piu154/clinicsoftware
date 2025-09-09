@@ -183,7 +183,53 @@ const Details = ({ clinicId }) => {
   };
 
   const redirectProceedFinance = () => {
-    const newUrl = "https://www.proceedfinance.com/admin/admin/login";
+    if (!practiceIQTxPatientOverview) {
+      return;
+    }
+
+    const baseUrl = "https://www.proceedfinance.com/application/create";
+
+    const queryParams = [
+      `firstname=${encodeURIComponent(
+        practiceIQTxPatientOverview.firstName || ""
+      )}`,
+      `lastname=${encodeURIComponent(
+        practiceIQTxPatientOverview.lastName || ""
+      )}`,
+      `email=${encodeURIComponent(practiceIQTxPatientOverview.email || "")}`,
+      `phone=${encodeURIComponent(
+        practiceIQTxPatientOverview.phoneNumber || ""
+      )}`,
+      `dob=${encodeURIComponent(
+        practiceIQTxPatientOverview.dateOfBirth || ""
+      )}`,
+      `ssn=${encodeURIComponent(practiceIQTxPatientOverview.ssn || "")}`,
+      `loanAmount=${encodeURIComponent(
+        practiceIQTxPatientOverview.loanAmount || ""
+      )}`,
+      `extraIncome=${encodeURIComponent(
+        practiceIQTxPatientOverview.extraIncome || ""
+      )}`,
+      `patientName=${encodeURIComponent(
+        practiceIQTxPatientOverview.patientName || ""
+      )}`,
+      `housing=${encodeURIComponent(
+        practiceIQTxPatientOverview.housing || ""
+      )}`,
+      `relationship=${encodeURIComponent(
+        practiceIQTxPatientOverview.relationship || ""
+      )}`,
+      `address=${encodeURIComponent(
+        practiceIQTxPatientOverview.address || ""
+      )}`,
+      `city=${encodeURIComponent(practiceIQTxPatientOverview.city || "")}`,
+      `state=${encodeURIComponent(practiceIQTxPatientOverview.state || "")}`,
+      `zipcode=${encodeURIComponent(
+        practiceIQTxPatientOverview.zipcode || ""
+      )}`,
+    ];
+
+    const newUrl = `${baseUrl}?${queryParams.join("&")}`;
 
     // Open the new URL in a new window
     window.open(newUrl, "_blank");
@@ -319,7 +365,7 @@ const Details = ({ clinicId }) => {
           },
           {
             title: "Proceed Finance",
-            src: "https://encrypted-tbn1.gstatic.com/favicon-tbn?q=tbn%3AANd9GcTlQI3zkuybIqUiRYEu6TcpkRJP7ImCJswapx-o_Kgbcdju6kqVwV3DUWkCqtHDjp3ayRlqZzHMdEeIHPIi2v22iFHsJggzYG-xBw4AUcQt8vQ",
+            src: "https://ugc.production.linktr.ee/I4QvdM0S0uibeBDUfdYQ_vL2Bp9h1YXF4HmW5?io=true&size=avatar-v3_0",
             onClick: redirectProceedFinance,
           },
           {
@@ -334,27 +380,29 @@ const Details = ({ clinicId }) => {
             onClick: redirectCareCredit,
             width: "3rem",
           },
-        ].map((tool, index) => (
-          <Tooltip key={index} placement="top" title={tool.title}>
-            <Button
-              onClick={tool.onClick}
-              className="shadow rounded d-flex align-items-center justify-content-center"
-              style={{
-                backgroundColor: "white",
-                borderColor: "white",
-                padding: "0.5rem",
-                width: "4.5rem",
-                height: "4.5rem",
-              }}
-            >
-              <img
-                src={tool.src}
-                alt={tool.title}
-                style={{ width: tool.width || "2rem", objectFit: "contain" }}
-              />
-            </Button>
-          </Tooltip>
-        ))}
+        ]
+          .sort((a, b) => a.title.localeCompare(b.title)) // 🔹 Alphabetical sort
+          .map((tool, index) => (
+            <Tooltip key={index} placement="top" title={tool.title}>
+              <Button
+                onClick={tool.onClick}
+                className="shadow rounded d-flex align-items-center justify-content-center"
+                style={{
+                  backgroundColor: "white",
+                  borderColor: "white",
+                  padding: "0.5rem",
+                  width: "4.5rem",
+                  height: "4.5rem",
+                }}
+              >
+                <img
+                  src={tool.src}
+                  alt={tool.title}
+                  style={{ width: tool.width || "2rem", objectFit: "contain" }}
+                />
+              </Button>
+            </Tooltip>
+          ))}
       </div>
 
       {/* SECOND DETAIL ROW */}

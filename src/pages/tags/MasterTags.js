@@ -27,6 +27,8 @@ const MasterTags = () => {
   const gridRef = useRef();
   const dispatch = useDispatch();
   const [rowData, setRowData] = useState([]);
+  const [clinicTypeFilter, setClinicTypeFilter] = useState("");
+
   const { addTagData, isLoadingAddTag } = useSelector(
     (state) => state.addTagSlices
   );
@@ -97,11 +99,18 @@ const MasterTags = () => {
 
   const handleChange = (value) => {
     setSelectedClinic(value);
+
+    if (value === 0) {
+      dispatch(fetchAddTag({ clinicId: 0, Inactive: true }));
+    } else {
+      dispatch(fetchAddTag({ clinicId: value, Inactive: true }));
+    }
   };
+
   const fetchTags = useCallback(() => {
     dispatch(
       fetchAddTag({
-        clinicId: inputFields,
+        clinicId: 0,
         Inactive: true,
       })
     ).then((res) => {
@@ -144,20 +153,34 @@ const MasterTags = () => {
       filteredData = filteredData.filter((el) => !el?.isActive);
     }
 
-    // 🔹 Sort alphabetically by tagName (case-insensitive)
+    if (clinicTypeFilter === "GL") {
+      filteredData = filteredData.filter((el) => el?.clinicId === 0);
+    } else if (clinicTypeFilter === "CL") {
+      filteredData = filteredData.filter((el) => el?.clinicId !== 0);
+    }
+
     filteredData.sort((a, b) =>
       a.tagName.localeCompare(b.tagName, undefined, { sensitivity: "base" })
     );
 
     setRowData(filteredData);
-  }, [addTagData, selectedClinic, statusSelect]);
+  }, [addTagData, selectedClinic, statusSelect, clinicTypeFilter]);
 
   const [columnDefs] = useState([
     {
       headerName: "Tag Names",
       field: "tagName",
-      width: 150,
-      minWidth: 150,
+      width: 120,
+      minWidth: 120,
+      cellRenderer: function (params) {
+        return <p className="mb-0">{params?.value}</p>;
+      },
+    },
+    {
+      headerName: "Clinic Name",
+      field: "clinicName",
+      width: 300,
+      minWidth: 300,
       cellRenderer: function (params) {
         return <p className="mb-0">{params?.value}</p>;
       },
@@ -165,8 +188,8 @@ const MasterTags = () => {
     {
       headerName: "Created By",
       field: "createdBy",
-      width: 150,
-      minWidth: 150,
+      width: 90,
+      minWidth: 90,
       cellRenderer: function (params) {
         return <p className="mb-0">{params?.value}</p>;
       },
@@ -174,8 +197,8 @@ const MasterTags = () => {
     {
       headerName: "Created On",
       field: "createdOn",
-      width: 150,
-      minWidth: 150,
+      width: 90,
+      minWidth: 90,
       cellRenderer: function (params) {
         return (
           <p className="mb-0">
@@ -191,8 +214,8 @@ const MasterTags = () => {
       filterParams: {
         defaultOption: "startsWith",
       },
-      width: 100,
-      minWidth: 100,
+      width: 70,
+      minWidth: 70,
 
       valueGetter: (params) => (params?.data?.isActive ? "Active" : "Inactive"),
 
@@ -232,7 +255,7 @@ const MasterTags = () => {
           <div className="d-flex align-items-center">
             {/* {console.log("params:", params)} */}
             {params?.context?.editTagShow && (
-              <Tooltip placement="top" title="Edit Tags">
+              <Tooltip placement="top" title="Edit Tag">
                 <BiEditAlt
                   className="mx-2 edit_btn"
                   style={{ fontSize: "1.6rem", cursor: "pointer" }}
@@ -242,7 +265,7 @@ const MasterTags = () => {
             )}
 
             <span style={clinicStyle}>{clinicType}</span>
-            <Tooltip placement="top" title="Delete Tags">
+            <Tooltip placement="top" title="Delete Tag">
               <MdDeleteForever
                 className="mx-2 edit_btn"
                 style={{ fontSize: "1.6rem", cursor: "pointer" }}
@@ -319,6 +342,19 @@ const MasterTags = () => {
                 { value: "", label: "All" },
                 { value: "Active", label: "Active" },
                 { value: "Inactive", label: "Inactive" },
+              ]}
+            />
+          </Form.Group>
+          <Form.Group className="d-flex align-items-center gap-2">
+            <Form.Label className="mb-0">Tag level</Form.Label>
+            <Select
+              value={clinicTypeFilter}
+              style={{ width: 100 }}
+              onChange={(value) => setClinicTypeFilter(value)}
+              options={[
+                { value: "", label: "All" },
+                { value: "CL", label: "CL" },
+                { value: "GL", label: "GL" },
               ]}
             />
           </Form.Group>

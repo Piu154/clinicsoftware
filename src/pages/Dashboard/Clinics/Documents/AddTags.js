@@ -32,7 +32,7 @@ const AddTags = ({ newTagOpen, setNewTagOpen, clinicId, refreshTags }) => {
 
       if (response?.data?.status?.isSuccess) {
         toast.success("Tag Added Successfully", { position: "top-right" });
-
+        dispatch(fetchAddTag({ clinicId: 0, Inactive: true }));
         setTagName("");
         refreshTags(); // This fetches active tags with current clinicId
         setNewTagOpen(false);

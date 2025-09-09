@@ -38,7 +38,7 @@ const Auditcompare = ({
   return (
     <Modal centered size="xl" show={viewCompareJsonModal} onHide={handleClose}>
       <Modal.Header closeButton>
-        <Modal.Title>Compare Audit Trail</Modal.Title>
+        <Modal.Title>Compare Data</Modal.Title>
         <div
           className="d-flex justify-content-end mb-3"
           style={{ width: "75%" }}

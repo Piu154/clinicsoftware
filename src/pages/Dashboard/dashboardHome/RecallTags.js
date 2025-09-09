@@ -33,7 +33,7 @@ const RecallTag = ({
         .map((tag) => ({
           label: tag.tagName,
           value: tag.tagName,
-          disabled: assignedTags.includes(tag.tagName),
+          // disabled: assignedTags.includes(tag.tagName),
         })) || []
     );
   }, [mergeTag, assignedTags]);
