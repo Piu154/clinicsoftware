@@ -22,12 +22,14 @@ import { FaRegCopy } from "react-icons/fa6";
 import { Tooltip } from "antd";
 import { toast } from "react-toastify";
 import { GoSearch } from "react-icons/go";
+import { audittrial } from "../../redux/AudittrailSlice/AudittrailSlice";
 
 const Dashboard = () => {
   const dispatch = useDispatch();
   const location = useLocation();
   const navigate = useNavigate();
-  const { setKPIAddAccess, setDefaultDate, user } = useContext(Context);
+  const { setKPIAddAccess, setDefaultDate, user, inputFields } =
+    useContext(Context);
   const [toggle, setToggle] = useState(false);
   const [showEdit, setShowEdit] = useState(false);
   const [modifyId, setModifyId] = useState(null);
@@ -108,6 +110,12 @@ const Dashboard = () => {
   //////////////////// BROWSER TAB TITLE ////////////////////////////////
 
   const Logout = async () => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `User  logged out.`,
+      })
+    );
     navigate("/logout");
   };
 
@@ -227,17 +235,18 @@ const Dashboard = () => {
                         <p style={{ marginBottom: "0.3rem" }}>My Profile</p>
                       </Dropdown>
 
-                      <Link to="/logout">
-                        <Dropdown className="px-3 py-1 cursors d-flex align-items-center">
-                          <IoIosLogOut
-                            className="mr-1 text-color"
-                            style={{ fontSize: "1.2rem", color: "gray" }}
-                          />
-                          <p style={{ marginBottom: "0.3rem", color: "#000" }}>
-                            Logout
-                          </p>
-                        </Dropdown>
-                      </Link>
+                      <Dropdown
+                        onClick={() => Logout()}
+                        className="px-3 py-1 cursors d-flex align-items-center"
+                      >
+                        <IoIosLogOut
+                          className="mr-1 text-color"
+                          style={{ fontSize: "1.2rem", color: "gray" }}
+                        />
+                        <p style={{ marginBottom: "0.3rem", color: "#000" }}>
+                          Logout
+                        </p>
+                      </Dropdown>
                     </Dropdown.Menu>
                   </Dropdown>
                 </div>

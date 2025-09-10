@@ -49,7 +49,7 @@ const RecallOverduePtsModal = ({
       dispatch(fetchRecallOverduePts({ inputFields }));
     }
   }, [inputFields, recallOverduePtsShow]);
-  const { recallOverduePtsData, isLoadingrecallOverduePtsDatas } = useSelector(
+  const { recallOverduePtsData, isLoadingrecallOverduePtsData } = useSelector(
     (state) => state.practiceIQData
   );
   const { addTagData } = useSelector((state) => state.addTagSlices);
@@ -406,7 +406,7 @@ const RecallOverduePtsModal = ({
             rowData={rowData || []}
             gridRef={gridRef}
             defaultColDef={defaultColDef}
-            isLoading={isLoadingrecallOverduePtsDatas}
+            isLoading={isLoadingrecallOverduePtsData}
             setRowData={setRowData}
             rowSelection="multiple"
             ref={gridRef}

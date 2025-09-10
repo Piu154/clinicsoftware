@@ -120,7 +120,7 @@ const OtpVerification = () => {
       // console.log("Form Submitted", values);
     } else {
       setOtpLoading(false);
-      console.log("Validation failed:", errors);
+      // console.log("Validation failed:", errors);
     }
   };
 

@@ -12,17 +12,20 @@ const NPSeenTag = ({
   gridRef,
   setRowData, // Add this prop to update row data from parent
   setIsReordering,
+  NPSeenList,
 }) => {
   const dispatch = useDispatch();
   const { addTagData } = useSelector((state) => state.addTagSlices);
   const { practiceIQTxPatientOverview } = useSelector(
     (state) => state.practiceIQList
   );
-
+  // console.log("practiceIQTxPatientOverview", practiceIQTxPatientOverview);
+  // console.log("NPSeenList", NPSeenList);
   const assignedTags = practiceIQTxPatientOverview?.tags || [];
+  // console.log("assignedTags", assignedTags);
 
   const [form] = Form.useForm();
-  // console.log("selectedTags", selectedTags);
+  // console.log("mergeTag", mergeTag);
   useEffect(() => {
     form.setFieldsValue({ tags: selectedTags });
   }, [selectedTags, form]);
@@ -34,7 +37,7 @@ const NPSeenTag = ({
         .map((tag) => ({
           label: tag.tagName,
           value: tag.tagName,
-          disabled: assignedTags.includes(tag.tagName),
+          // disabled: assignedTags.includes(tag.tagName),
         })) || []
     );
   }, [mergeTag, assignedTags]);

@@ -520,7 +520,7 @@ const DashboardHome = () => {
         </div>
 
         {SwitchDashHome ? (
-          <DetailedView />
+          <DetailedView addTagData={addTagData} />
         ) : (
           <BasicView addTagData={addTagData} />
         )}

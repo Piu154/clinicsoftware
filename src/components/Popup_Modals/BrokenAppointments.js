@@ -92,7 +92,7 @@ const BrokenAppmtModal = ({
   const [rowData, setRowData] = useState([]);
   const [patientOverViewData, setPatientOverViewData] = useState([]);
   const [patientOverViewModal, setPatientOverViewModal] = useState(false);
-
+  // console.log("clinicId", clinicId);
   const {
     startDate,
     endDate,

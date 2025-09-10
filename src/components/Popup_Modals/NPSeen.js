@@ -10,13 +10,21 @@ import SelectedPatientOverview from "../PatientOverviews/SelectedPatientOverview
 import { FaFileDownload } from "react-icons/fa";
 import { fetchTreatmentPlan } from "../../redux/PracticeIQSlice/PracticeIQSlice";
 import { fetchNPSeen } from "../../redux/PracticeIQSlice/DashboardDataSlice";
+import NPSeenTag from "./NPSeenTag";
+import { toast } from "react-toastify";
+import axiosInstance from "../../helper/axiosInstance/axiosInstance";
 
-const NPSeen = ({ showModal, setShowModal }) => {
+const NPSeen = ({ showModal, setShowModal, addTagData, clinicId }) => {
+  const [globalTags, setGlobalTags] = useState([]);
+  const [tags, setTags] = useState([]);
+
   const dispatch = useDispatch();
   const gridRef = useRef();
   const [rowData, setRowData] = useState([]);
   const [patientOverViewData, setPatientOverViewData] = useState([]);
   const [patientOverViewModal, setPatientOverViewModal] = useState(false);
+
+  const [isLoading, setIsLoading] = useState(false);
   const {
     inputFieldsValue,
     setPatientInputFields,
@@ -32,22 +40,115 @@ const NPSeen = ({ showModal, setShowModal }) => {
   const { NPSeenList, isLoadingNPSeen } = useSelector(
     (state) => state.practiceIQData
   );
-  // console.log("NPSeenList", NPSeenList);
+  // console.log("addTagData", addTagData);
 
   const openPatientOverView = (params) => {
-    //  const patientId = params?.data?.patientId;
-    //  console.log('patientId :>> ', patientId);
-    //  setPatientOverViewData(params?.data?.patientId);
-    //  setPatientOverViewModal(true);
-    //  dispatch(fetchTreatmentPlan({ patientOverViewData: patientId }));
     const patientId = params?.data?.patientId;
     // console.log('patientId :>> ', patientId);
     setPatientOverViewData(patientId);
     setPatientOverViewModal(true);
     setPatientInputFields(patientId);
+    // console.log("patientOverViewData", patientOverViewData);
   };
+  const filterValidTags = (tagData, clinicId) => {
+    if (!Array.isArray(tagData)) return [];
 
+    const seenTagNames = new Set();
+    const uniqueTags = [];
+
+    for (const tag of tagData) {
+      const isValidTag =
+        tag.isActive && (tag.clinicId === clinicId || tag.clinicId === 0);
+
+      if (isValidTag && !seenTagNames.has(tag.tagName)) {
+        seenTagNames.add(tag.tagName);
+        uniqueTags.push(tag);
+      }
+    }
+
+    return uniqueTags;
+  };
+  useEffect(() => {
+    if (addTagData && clinicId) {
+      const filteredTags = filterValidTags(addTagData, clinicId);
+      setGlobalTags(filteredTags);
+    }
+  }, [addTagData, clinicId]);
+
+  const handleAssignData = async () => {
+    const selectedRows = gridRef.current?.api?.getSelectedRows?.() || [];
+    const patId = [...new Set(selectedRows.map((row) => row.patientId))];
+    // console.log("patId", patId);
+    // console.log("selectedRows", selectedRows);
+
+    if (tags.length === 0) {
+      toast.error("Please select at least one tag.", {
+        position: "top-right",
+      });
+      return;
+    }
+
+    if (patId.length === 0) {
+      toast.error("Please select at least one patient.", {
+        position: "top-right",
+      });
+      return;
+    }
+
+    gridRef.current.api.paginationGoToPage(0);
+    setIsLoading(true);
+
+    try {
+      const response = await axiosInstance.post(
+        `/api/Patient/postassigntag/${clinicId}/${tags}/tag`,
+        patId
+      );
+
+      if (response?.data?.status?.isSuccess) {
+        toast.success("Tag Added Successfully for all patient", {
+          position: "top-right",
+        });
+        setTags([]);
+
+        // Refresh tags from addTagData after successful assignment
+        if (addTagData) {
+          const filteredTags = filterValidTags(addTagData, clinicId);
+          setGlobalTags(filteredTags);
+        }
+
+        setIsLoading(false);
+      } else {
+        toast.error("Failed to Add Tag", { position: "top-right" });
+        setIsLoading(false);
+      }
+    } catch (error) {
+      console.error("API Error:", error);
+      toast.error("Something went wrong. Please try again.", {
+        position: "top-right",
+      });
+      setIsLoading(false);
+    }
+  };
   const [columnDefs] = useState([
+    {
+      headerName: "",
+      field: "checkbox",
+      checkboxSelection: true,
+      headerCheckboxSelection: true,
+      filter: false,
+      sortable: false,
+      floatingFilter: false,
+      resizable: false,
+      suppressMenu: true,
+      cellClass: "ag-center-cols-cell",
+      cellStyle: { cursor: "pointer" },
+      onCellClicked: (params) => {
+        const api = params.api;
+        const node = params.node;
+
+        node.setSelected(!node.isSelected());
+      },
+    },
     {
       headerName: "Patient",
       field: "patient",
@@ -111,22 +212,6 @@ const NPSeen = ({ showModal, setShowModal }) => {
         return <p className="ag_grid_caps cursors ">{params.value}</p>;
       },
     },
-
-    // {
-    //    headerName: "Insurance",
-    //    field: "",
-    //    width: 100,
-    //    minWidth: 150,
-    //    cellRenderer: function (params) {
-    //       return (
-    //          <div className="">
-    //             <span className={`${params.value ? "is_active" : "in_active"}`}>
-    //                {params.value ? "Active" : "Inactive"}
-    //             </span>
-    //          </div>
-    //       );
-    //    },
-    // },
   ]);
   const defaultColDef = {
     filter: true,
@@ -147,6 +232,8 @@ const NPSeen = ({ showModal, setShowModal }) => {
 
   const handleClose = () => {
     setShowModal(false);
+    setTags([]);
+    setIsLoading(false);
   };
 
   const onBtnExport = useCallback(() => {
@@ -169,15 +256,42 @@ const NPSeen = ({ showModal, setShowModal }) => {
           <Modal.Title> NP Seen</Modal.Title>
         </Modal.Header>
         <div className="d-flex justify-content-end mt-2 mr-3">
-          {rowData && rowData.length > 0 && (
-            <Button
-              onClick={onBtnExport}
-              className="d-flex exportBtn align-items-center "
+          <div className="d-flex align-items-start gap-4">
+            <NPSeenTag
+              selectedTags={tags}
+              setSelectedTags={setTags}
+              clinicId={clinicId}
+              mergeTag={globalTags}
+              customStyle={{ marginTop: "0px" }}
+              gridRef={gridRef}
+              setRowData={setRowData}
+              NPSeenList={NPSeenList}
+            />
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={handleAssignData}
+              disabled={isLoading}
+              style={{ height: "40px", marginTop: "1px", marginRight: "14px" }}
             >
-              Export
-              <FaFileDownload className="mx-1" />
-            </Button>
-          )}
+              {isLoading ? (
+                <span className="spinner-border spinner-border-sm"></span>
+              ) : (
+                "Assign Tag"
+              )}
+            </button>
+          </div>
+          <div>
+            {rowData && rowData.length > 0 && (
+              <Button
+                onClick={onBtnExport}
+                className="d-flex exportBtn align-items-center "
+              >
+                Export
+                <FaFileDownload className="mx-1" />
+              </Button>
+            )}
+          </div>
         </div>
         <Modal.Body className="mb-1 pt-0  ">
           <Grid

@@ -29,7 +29,8 @@ import InsurenceArModal from "./InsurenceArModal";
 import { fetchAppmt } from "../../../redux/PracticeIQSlice/PracticeIQSlice";
 import moment from "moment";
 import RevenueLostModal from "./RevenueLostModal";
-const BigCards = () => {
+const BigCards = ({ addTagData }) => {
+  // console.log("addTagData", addTagData);
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const [showModal, setShowModal] = useState(false);
@@ -128,10 +129,9 @@ const BigCards = () => {
   }, [inputFields]);
 
   useEffect(() => {
-    if(currentDate){
- dispatch(fetchAppmt({ inputFields, currentDate }));
+    if (currentDate) {
+      dispatch(fetchAppmt({ inputFields, currentDate }));
     }
-   
   }, [inputFields, currentDate]);
 
   // console.log("revenueLostData", revenueLostData);
@@ -4179,7 +4179,12 @@ const BigCards = () => {
           </div>
         </Col>
       </Row>
-      <NPSeen showModal={showModal} setShowModal={setShowModal} />
+      <NPSeen
+        showModal={showModal}
+        setShowModal={setShowModal}
+        clinicId={inputFields}
+        addTagData={addTagData}
+      />
       <TxAcceptanceModal
         showTxAccept={showTxAccept}
         setShowTxAccept={setShowTxAccept}

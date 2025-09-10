@@ -637,7 +637,7 @@ const BasicView = ({ addTagData }) => {
         </Col>
       </Row>
       {/* second section  */}
-      <BigCards />
+      <BigCards addTagData={addTagData} clinicId={inputFields} />
       <NewPatientAddedModal
         newPatientsAddedShow={newPatientsAddedShow}
         setNewPatientsAddedShow={setNewPatientsAddedShow}
