@@ -146,7 +146,7 @@ const Clinics = () => {
   const handelEditShow = useCallback((params) => {
     if (!params?.data) return;
 
-    console.log("Edit params", params.data);
+    // console.log("Edit params", params.data);
     setShowEdit(true);
     setModifyId(params.data);
   }, []);

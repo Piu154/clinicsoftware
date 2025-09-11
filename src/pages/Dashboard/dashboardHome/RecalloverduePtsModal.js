@@ -82,13 +82,8 @@ const RecallOverduePtsModal = ({
       suppressMenu: true,
       cellClass: "ag-center-cols-cell",
       cellStyle: { cursor: "pointer" },
-      onCellClicked: (params) => {
-        const api = params.api;
-        const node = params.node;
-
-        node.setSelected(!node.isSelected());
-      },
     },
+
     {
       headerName: "Patient",
       field: "patientName",
@@ -407,17 +402,18 @@ const RecallOverduePtsModal = ({
             gridRef={gridRef}
             defaultColDef={defaultColDef}
             isLoading={isLoadingrecallOverduePtsData}
-            setRowData={setRowData}
+            // setRowData={setRowData}
             rowSelection="multiple"
             ref={gridRef}
             onSelectionChanged={onSelectionChanged}
             suppressRowTransform={true}
+            rowMultiSelectWithClick={true}
             // Additional props for better performance
-            animateRows={true}
-            enableCellChangeFlash={false}
-            suppressScrollOnNewData={true}
-            getRowId={(params) => params.data.id}
-            suppressRowClickSelection={true}
+            // animateRows={true}
+            // enableCellChangeFlash={false}
+            // suppressScrollOnNewData={true}
+            // getRowId={(params) => params.data.id}
+            // suppressRowClickSelection={true}
           />
         </Modal.Body>
       </Modal>

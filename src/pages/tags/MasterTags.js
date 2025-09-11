@@ -40,19 +40,18 @@ const MasterTags = () => {
   const { clinics } = useSelector((state) => state.clinics);
   const { clinicId, inputFields, setInputFields } = useContext(Context);
   const [selectedClinic, setSelectedClinic] = useState(inputFields);
-  // console.log("inputFields", inputFields);
-  // // console.log("clinics", clinics);
   const { authData } = useSelector((state) => state.OtpSlices);
   const [editTagShow, setEditTagShow] = useState();
   const [addTagShow, setAddTagShow] = useState();
   const [statusSelect, setStatusSelect] = useState("Active");
   const [alternateModal, setAlternateModalVisible] = useState(false);
   const [tags, setTags] = useState();
+
   const geteditTagShow = () => {
     const matchSendFormUrl = authData.includes("/dashboard/Tags/Edit");
-    // console.log("matchSendFormUrl", matchSendFormUrl);
     setEditTagShow(matchSendFormUrl);
   };
+
   const handleSubmit = (tag) => {
     setAlternateModalVisible(true);
     setTags(tag);
@@ -60,7 +59,6 @@ const MasterTags = () => {
 
   const addditTagShow = () => {
     const matchSendFormUrl = authData.includes("/dashboard/Tags/Create");
-    // console.log("matchSendFormUrl", matchSendFormUrl);
     setAddTagShow(matchSendFormUrl);
   };
 
@@ -68,11 +66,12 @@ const MasterTags = () => {
     geteditTagShow();
     addditTagShow();
   }, []);
+
   const handleEditTags = (params) => {
-    // console.log("params", params);
     setShowEdit(true);
     setModifyId(params);
   };
+
   const options = [
     {
       value: 0,
@@ -87,6 +86,7 @@ const MasterTags = () => {
       label: el?.clinicName,
     })) || []),
   ];
+
   useEffect(() => {
     if (!inputFields) return;
 
@@ -118,12 +118,26 @@ const MasterTags = () => {
     });
   }, []);
 
+  // Function to handle column visibility - ADDED THIS MISSING FUNCTION
+  const handleColumnVisibility = useCallback(() => {
+    if (!gridRef.current?.columnApi) return;
+
+    // Show clinic name column only when "All Clinics" is selected (value = 0)
+    if (selectedClinic === 0) {
+      gridRef.current.columnApi.setColumnVisible("clinicName", true);
+    } else {
+      gridRef.current.columnApi.setColumnVisible("clinicName", false);
+    }
+  }, [selectedClinic]);
+
   useEffect(() => {
     fetchTags();
   }, [fetchTags]);
+
   useEffect(() => {
     setRowData(addTagData);
   }, [addTagData]);
+
   useEffect(() => {
     if (!Array.isArray(addTagData)) {
       setRowData([]);
@@ -166,12 +180,17 @@ const MasterTags = () => {
     setRowData(filteredData);
   }, [addTagData, selectedClinic, statusSelect, clinicTypeFilter]);
 
+  // ✅ Use columnApi for column visibility and call handleColumnVisibility
+  useEffect(() => {
+    handleColumnVisibility();
+  }, [handleColumnVisibility]);
+
   const [columnDefs] = useState([
     {
       headerName: "Tag Names",
       field: "tagName",
-      width: 120,
-      minWidth: 120,
+      width: 180,
+      minWidth: 180,
       cellRenderer: function (params) {
         return <p className="mb-0">{params?.value}</p>;
       },
@@ -179,11 +198,9 @@ const MasterTags = () => {
     {
       headerName: "Clinic Name",
       field: "clinicName",
-      width: 300,
-      minWidth: 300,
-      cellRenderer: function (params) {
-        return <p className="mb-0">{params?.value}</p>;
-      },
+      width: 400,
+      minWidth: 400,
+      cellRenderer: (params) => <p className="mb-0">{params?.value}</p>,
     },
     {
       headerName: "Created By",
@@ -253,7 +270,6 @@ const MasterTags = () => {
 
         return (
           <div className="d-flex align-items-center">
-            {/* {console.log("params:", params)} */}
             {params?.context?.editTagShow && (
               <Tooltip placement="top" title="Edit Tag">
                 <BiEditAlt
@@ -283,8 +299,8 @@ const MasterTags = () => {
       fileName: `Tag.csv`, // Set your custom file name here
     };
     gridRef.current.api.exportDataAsCsv(params);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
   const defaultColDef = {
     filter: true,
     sortable: true,
@@ -346,7 +362,7 @@ const MasterTags = () => {
             />
           </Form.Group>
           <Form.Group className="d-flex align-items-center gap-2">
-            <Form.Label className="mb-0">Tag level</Form.Label>
+            <Form.Label className="mb-0">Tag label</Form.Label>
             <Select
               value={clinicTypeFilter}
               style={{ width: 100 }}
@@ -417,6 +433,14 @@ const MasterTags = () => {
         setRowData={setRowData}
         context={{ editTagShow }}
         isLoading={isLoadingAddTag}
+        onGridReady={(params) => {
+          gridRef.current = {
+            api: params.api,
+            columnApi: params.columnApi,
+          };
+          // Set initial column visibility after grid is ready
+          handleColumnVisibility();
+        }}
       />
 
       <MasterAddTag

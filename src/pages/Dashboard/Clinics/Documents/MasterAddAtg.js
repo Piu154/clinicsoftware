@@ -29,7 +29,7 @@ const MasterAddTag = ({ newTagOpen, setNewTagOpen, clinicId }) => {
         `/api/clinic/PostTags`,
         finalValues
       );
-
+      // console.log("response", response);
       if (response?.data?.status?.isSuccess) {
         toast.success("Tag Added Successfully", { position: "top-right" });
 
@@ -41,6 +41,10 @@ const MasterAddTag = ({ newTagOpen, setNewTagOpen, clinicId }) => {
           })
         );
         setNewTagOpen(false);
+      } else if (response?.data?.status?.isSuccess == false) {
+        toast.error(response?.data?.status?.errorMessage, {
+          position: "top-right",
+        });
       } else {
         toast.error("Failed to Add Tag", { position: "top-right" });
       }

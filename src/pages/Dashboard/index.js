@@ -39,7 +39,7 @@ const Dashboard = () => {
   const { pathname } = location;
   const [showSearch, setShowSearch] = useState(false);
   // const token = localStorage.getItem("_t");
-
+  // console.log("userName", userName);
   /////////////////////////////////////////////
   useEffect(() => {
     if (
@@ -109,11 +109,16 @@ const Dashboard = () => {
   }, [pathname]);
   //////////////////// BROWSER TAB TITLE ////////////////////////////////
 
+  const nameClaim =
+    userName?.["http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name"];
+  const displayName = Array.isArray(nameClaim) ? nameClaim[0] : nameClaim;
+  // console.log("displayName", displayName);
   const Logout = async () => {
     dispatch(
       audittrial({
         clinicId: inputFields,
-        comment: `User  logged out.`,
+        comment: `
+        Logged Out`,
       })
     );
     navigate("/logout");

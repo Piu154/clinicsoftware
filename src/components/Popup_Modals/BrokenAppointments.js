@@ -195,13 +195,8 @@ const BrokenAppmtModal = ({
       suppressMenu: true,
       cellClass: "ag-center-cols-cell",
       cellStyle: { cursor: "pointer" },
-      onCellClicked: (params) => {
-        const api = params.api;
-        const node = params.node;
-
-        node.setSelected(!node.isSelected());
-      },
     },
+
     {
       headerName: "Patient",
       field: "patient",
@@ -484,6 +479,8 @@ const BrokenAppmtModal = ({
             ref={gridRef}
             onSelectionChanged={onSelectionChanged}
             suppressRowClickSelection={true}
+            suppressRowTransform={true}
+            rowMultiSelectWithClick={true}
           />
         </Modal.Body>
       </Modal>

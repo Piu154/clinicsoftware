@@ -142,13 +142,8 @@ const NPSeen = ({ showModal, setShowModal, addTagData, clinicId }) => {
       suppressMenu: true,
       cellClass: "ag-center-cols-cell",
       cellStyle: { cursor: "pointer" },
-      onCellClicked: (params) => {
-        const api = params.api;
-        const node = params.node;
-
-        node.setSelected(!node.isSelected());
-      },
     },
+
     {
       headerName: "Patient",
       field: "patient",
@@ -302,6 +297,10 @@ const NPSeen = ({ showModal, setShowModal, addTagData, clinicId }) => {
             defaultColDef={defaultColDef}
             isLoading={isLoadingNPSeen}
             setRowData={setRowData}
+            rowSelection="multiple"
+            getRowId={(params) => params.data.patientId}
+            rowMultiSelectWithClick={true}
+            suppressRowTransform={true}
           />
         </Modal.Body>
       </Modal>

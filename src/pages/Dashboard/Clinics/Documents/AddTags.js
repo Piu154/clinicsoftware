@@ -29,15 +29,15 @@ const AddTags = ({ newTagOpen, setNewTagOpen, clinicId, refreshTags }) => {
         `/api/clinic/PostTags`,
         finalValues
       );
-      console.log("response", response);
+
       if (response?.data?.status?.isSuccess) {
         toast.success("Tag Added Successfully", { position: "top-right" });
         dispatch(fetchAddTag({ clinicId: 0, Inactive: true }));
         setTagName("");
         refreshTags(); // This fetches active tags with current clinicId
         setNewTagOpen(false);
-      } else if (response?.status?.isSuccess == false) {
-        toast.error(response?.status?.errorMessage, {
+      } else if (response?.data?.status?.isSuccess == false) {
+        toast.error(response?.data?.status?.errorMessage, {
           position: "top-right",
         });
       } else {

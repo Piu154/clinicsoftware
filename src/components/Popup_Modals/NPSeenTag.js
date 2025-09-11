@@ -86,11 +86,14 @@ const NPSeenTag = ({
     }
   };
   const handleSelectChange = (value) => {
+    console.log("value", value);
     setSelectedTags(value);
 
-    if (value && value.length > 0 && gridRef?.current?.api) {
-      const api = gridRef.current.api;
+    // Normalize to array
+    const valuesArray = Array.isArray(value) ? value : value ? [value] : [];
 
+    if (valuesArray.length > 0 && gridRef?.current?.api) {
+      const api = gridRef.current.api;
       const selectedNodes = api.getSelectedNodes();
 
       if (selectedNodes.length > 0) {
