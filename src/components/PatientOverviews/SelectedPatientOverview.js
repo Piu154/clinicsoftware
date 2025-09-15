@@ -244,7 +244,10 @@ const SelectedPatientOverview = ({
               >
                 <Tabs.TabPane tab="Overview" key="Tab1">
                   <Suspense fallback={<Loader />}>
-                    <Overview isOpd={isOpd || false} />
+                    <Overview
+                      isOpd={isOpd || false}
+                      patientOverViewData={patientInputFields}
+                    />
                   </Suspense>
                 </Tabs.TabPane>
 
@@ -265,7 +268,10 @@ const SelectedPatientOverview = ({
                 </Tabs.TabPane>
                 <Tabs.TabPane tab="Details" key="Tab4">
                   <Suspense fallback={<Loader />}>
-                    <Details clinicId={inputFields} />
+                    <Details
+                      clinicId={inputFields}
+                      patientOverViewData={patientInputFields}
+                    />
                   </Suspense>
                 </Tabs.TabPane>
                 <Tabs.TabPane tab="Collection" key="Tab5">

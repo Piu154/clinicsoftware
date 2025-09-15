@@ -5,100 +5,83 @@ import { useDispatch, useSelector } from "react-redux";
 const BrokenApptTag = ({
   selectedTags,
   setSelectedTags,
-  clinicId,
   mergeTag,
-  setForApiTags,
   customStyle = {},
   gridRef,
-  setRowData, // Add this prop to update row data from parent
+  setRowData,
   setIsReordering,
 }) => {
-  const dispatch = useDispatch();
-  const { addTagData } = useSelector((state) => state.addTagSlices);
-  const { practiceIQTxPatientOverview } = useSelector(
-    (state) => state.practiceIQList
-  );
-
-  const assignedTags = practiceIQTxPatientOverview?.tags || [];
-
   const [form] = Form.useForm();
-  // console.log("selectedTags", selectedTags);
+
+  // Keep form value in sync
   useEffect(() => {
-    form.setFieldsValue({ tags: selectedTags });
+    if (selectedTags?.length > 0) {
+      form.setFieldsValue({
+        tags: { value: selectedTags[0].id, label: selectedTags[0].name },
+      });
+    } else {
+      form.setFieldsValue({ tags: null });
+    }
   }, [selectedTags, form]);
 
   const tagOptions = useMemo(() => {
     return (
       mergeTag
-        ?.filter((tag) => tag.isActive === true)
-        .map((tag) => ({
-          label: tag.tagName,
-          value: tag.tagName,
-          // disabled: assignedTags.includes(tag.tagName),
-        })) || []
+        ?.filter((tag) => tag.isActive)
+        .map((tag) => ({ label: tag.tagName, value: tag.id })) || []
     );
-  }, [mergeTag, assignedTags]);
-  const reorderGridWithSelectedOnTop = (api, setRowData) => {
+  }, [mergeTag]);
+
+  // AG Grid reorder logic
+  const reorderGridWithSelectedOnTop = (api) => {
     if (setIsReordering) setIsReordering(true);
 
     const selectedRowData = [];
     const unselectedRowData = [];
 
     api.forEachNode((node) => {
-      if (node.isSelected()) {
-        selectedRowData.push(node.data);
-      } else {
-        unselectedRowData.push(node.data);
-      }
+      if (node.isSelected()) selectedRowData.push(node.data);
+      else unselectedRowData.push(node.data);
     });
 
     if (selectedRowData.length > 0) {
       const reorderedData = [...selectedRowData, ...unselectedRowData];
-
       const selectedIds = new Set(selectedRowData.map((row) => row.id));
 
       setRowData(reorderedData);
 
       setTimeout(() => {
         api.paginationGoToPage(0);
-
         setTimeout(() => {
           api.forEachNode((node) => {
-            if (selectedIds.has(node.data.id)) {
-              node.setSelected(true);
-            }
+            if (selectedIds.has(node.data.id)) node.setSelected(true);
           });
 
           api.ensureIndexVisible(0, "top");
-
           api.refreshCells({ force: true });
 
           if (setIsReordering) setIsReordering(false);
         }, 50);
       }, 100);
     } else {
-      console.log("No selected rows found");
-
       if (setIsReordering) setIsReordering(false);
     }
   };
-  const handleSelectChange = (value) => {
-    setSelectedTags(value);
 
-    if (value && value.length > 0 && gridRef?.current?.api) {
+  // When tag changes
+  const handleSelectChange = (option) => {
+    const parsed = option ? [{ id: option.value, name: option.label }] : [];
+    setSelectedTags(parsed);
+
+    // Reorder AG Grid if something is selected
+    if (gridRef?.current?.api) {
       const api = gridRef.current.api;
-
       const selectedNodes = api.getSelectedNodes();
-
       if (selectedNodes.length > 0) {
-        setTimeout(() => {
-          reorderGridWithSelectedOnTop(api, setRowData);
-        }, 100);
+        setTimeout(() => reorderGridWithSelectedOnTop(api), 100);
       } else {
         api.paginationGoToPage(0);
-        setTimeout(() => {
-          api.ensureIndexVisible(0, "top");
-        }, 0);
+        setTimeout(() => api.ensureIndexVisible(0, "top"), 0);
       }
     }
   };
@@ -107,9 +90,7 @@ const BrokenApptTag = ({
     <Form form={form}>
       <Form.Item name="tags">
         <Select
-          mode="combobox"
           allowClear
-          showSearch
           className="filter_popover_tag mr-1"
           style={{
             width: "152px",
@@ -117,14 +98,11 @@ const BrokenApptTag = ({
             marginTop: "22px",
             ...customStyle,
           }}
-          placeholder="Enter or select tag"
-          value={selectedTags || undefined}
+          placeholder="Select tag"
+          labelInValue
           onChange={handleSelectChange}
           options={tagOptions}
           dropdownStyle={{ maxHeight: "400px" }}
-          filterOption={(input, option) =>
-            option?.label?.toLowerCase().includes(input.toLowerCase())
-          }
         />
       </Form.Item>
     </Form>

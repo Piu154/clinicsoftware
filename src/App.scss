@@ -1646,9 +1646,28 @@ tbody tr {
 }
 
 .custom-compare-btn:hover {
-  background-color: #22572f; 
+  background-color: #185928; 
   border: 1px solid #a3e4b3; 
 }
+.custom-compare-btnn {
+
+  border: none;
+  border-radius: 5px; /* slightly smaller */
+  padding: -9px 6px; /* reduced padding */
+  font-size: 14px; /* smaller font */
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+  height: 37px; 
+  min-width: 60px; 
+    font-size: 0.75rem;
+}
+
+// .custom-compare-btnn:hover {
+//   background-color: #151f4d; 
+//   border: 1px solid #4455b4; 
+// }
 
 
 .compare-modal-body {

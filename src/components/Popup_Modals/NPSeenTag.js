@@ -27,21 +27,22 @@ const NPSeenTag = ({
   const [form] = Form.useForm();
   // console.log("mergeTag", mergeTag);
   useEffect(() => {
-    form.setFieldsValue({ tags: selectedTags });
+    if (selectedTags?.length > 0) {
+      form.setFieldsValue({
+        tags: { value: selectedTags[0].id, label: selectedTags[0].name },
+      });
+    } else {
+      form.setFieldsValue({ tags: null });
+    }
   }, [selectedTags, form]);
-
   const tagOptions = useMemo(() => {
     return (
       mergeTag
-        ?.filter((tag) => tag.isActive === true)
-        .map((tag) => ({
-          label: tag.tagName,
-          value: tag.tagName,
-          // disabled: assignedTags.includes(tag.tagName),
-        })) || []
+        ?.filter((tag) => tag.isActive)
+        .map((tag) => ({ label: tag.tagName, value: tag.id })) || []
     );
-  }, [mergeTag, assignedTags]);
-  const reorderGridWithSelectedOnTop = (api, setRowData) => {
+  }, [mergeTag]);
+  const reorderGridWithSelectedOnTop = (api) => {
     if (setIsReordering) setIsReordering(true);
 
     const selectedRowData = [];
@@ -85,26 +86,19 @@ const NPSeenTag = ({
       if (setIsReordering) setIsReordering(false);
     }
   };
-  const handleSelectChange = (value) => {
-    console.log("value", value);
-    setSelectedTags(value);
+  const handleSelectChange = (option) => {
+    const parsed = option ? [{ id: option.value, name: option.label }] : [];
+    setSelectedTags(parsed);
 
-    // Normalize to array
-    const valuesArray = Array.isArray(value) ? value : value ? [value] : [];
-
-    if (valuesArray.length > 0 && gridRef?.current?.api) {
+    // Reorder AG Grid if something is selected
+    if (gridRef?.current?.api) {
       const api = gridRef.current.api;
       const selectedNodes = api.getSelectedNodes();
-
       if (selectedNodes.length > 0) {
-        setTimeout(() => {
-          reorderGridWithSelectedOnTop(api, setRowData);
-        }, 100);
+        setTimeout(() => reorderGridWithSelectedOnTop(api), 100);
       } else {
         api.paginationGoToPage(0);
-        setTimeout(() => {
-          api.ensureIndexVisible(0, "top");
-        }, 0);
+        setTimeout(() => api.ensureIndexVisible(0, "top"), 0);
       }
     }
   };
@@ -113,9 +107,7 @@ const NPSeenTag = ({
     <Form form={form}>
       <Form.Item name="tags">
         <Select
-          mode="combobox"
           allowClear
-          showSearch
           className="filter_popover_tag mr-1"
           style={{
             width: "152px",
@@ -123,14 +115,11 @@ const NPSeenTag = ({
             marginTop: "22px",
             ...customStyle,
           }}
-          placeholder="Enter or select tag"
-          value={selectedTags || undefined}
+          placeholder="Select tag"
+          labelInValue
           onChange={handleSelectChange}
           options={tagOptions}
           dropdownStyle={{ maxHeight: "400px" }}
-          filterOption={(input, option) =>
-            option?.label?.toLowerCase().includes(input.toLowerCase())
-          }
         />
       </Form.Item>
     </Form>

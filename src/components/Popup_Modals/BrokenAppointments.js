@@ -360,7 +360,7 @@ const BrokenAppmtModal = ({
   const handleAssignData = async () => {
     const selectedRows = gridRef.current?.api?.getSelectedRows?.() || [];
     const patId = [...new Set(selectedRows.map((row) => row.id))];
-    console.log("tags", tags);
+    // console.log("tags---------------->", tags);
 
     if (tags.length === 0) {
       toast.error("Please select at least one tag.", {
@@ -378,10 +378,11 @@ const BrokenAppmtModal = ({
 
     gridRef.current.api.paginationGoToPage(0);
     setIsLoading(true);
-
+    //https://api.dentalbookingonline.com/api/Patient/postassigntag/66/tag/{Id of tag}/{tagname}
     try {
       const response = await axiosInstance.post(
-        `/api/Patient/postassigntag/${clinicId}/${tags}/tag`,
+        `/api/Patient/postassigntag/${clinicId}/tag/${tags[0]?.id}/${tags[0]?.name}
+`,
         patId
       );
 

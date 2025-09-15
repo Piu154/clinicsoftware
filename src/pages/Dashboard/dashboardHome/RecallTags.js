@@ -23,22 +23,24 @@ const RecallTag = ({
   const [form] = Form.useForm();
 
   useEffect(() => {
-    form.setFieldsValue({ tags: selectedTags });
+    if (selectedTags?.length > 0) {
+      form.setFieldsValue({
+        tags: { value: selectedTags[0].id, label: selectedTags[0].name },
+      });
+    } else {
+      form.setFieldsValue({ tags: null });
+    }
   }, [selectedTags, form]);
 
   const tagOptions = useMemo(() => {
     return (
       mergeTag
-        ?.filter((tag) => tag.isActive === true)
-        .map((tag) => ({
-          label: tag.tagName,
-          value: tag.tagName,
-          // disabled: assignedTags.includes(tag.tagName),
-        })) || []
+        ?.filter((tag) => tag.isActive)
+        .map((tag) => ({ label: tag.tagName, value: tag.id })) || []
     );
-  }, [mergeTag, assignedTags]);
+  }, [mergeTag]);
 
-  const reorderGridWithSelectedOnTop = (api, setRowData) => {
+  const reorderGridWithSelectedOnTop = (api) => {
     if (setIsReordering) setIsReordering(true);
 
     const selectedRowData = [];
@@ -106,9 +108,7 @@ const RecallTag = ({
     <Form form={form}>
       <Form.Item name="tags">
         <Select
-          mode="combobox"
           allowClear
-          showSearch
           className="filter_popover_tag mr-1"
           style={{
             width: "152px",
@@ -116,14 +116,11 @@ const RecallTag = ({
             marginTop: "22px",
             ...customStyle,
           }}
-          placeholder="Enter or select tag"
-          value={selectedTags || undefined}
+          placeholder="Select tag"
+          labelInValue
           onChange={handleSelectChange}
           options={tagOptions}
           dropdownStyle={{ maxHeight: "400px" }}
-          filterOption={(input, option) =>
-            option?.label?.toLowerCase().includes(input.toLowerCase())
-          }
         />
       </Form.Item>
     </Form>

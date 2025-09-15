@@ -1,16 +1,22 @@
-import { Tooltip } from "antd";
 import moment from "moment";
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { Button, Col, Row } from "react-bootstrap";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchAddTag } from "../../../redux/tagSlice/AddTagSlice";
-
-const Details = ({ clinicId }) => {
+import AddChartNumber from "./AddChartNumber";
+import EditChartNumber from "./EditChartNumber";
+import { Tooltip } from "antd";
+import { BiEditAlt } from "react-icons/bi";
+const Details = ({ clinicId, patientOverViewData }) => {
+  const [showAdd, setShowAdd] = useState(false);
+  const [showEdit, setShowEdit] = useState(false);
   const { practiceIQTxPatientOverview } = useSelector(
     (state) => state.practiceIQList
   );
+  const [chartNumberToEdit, setChartNumberToEdit] = useState("");
+
   const { addTagData } = useSelector((state) => state.addTagSlices);
-  // console.log("practiceIQTxPatientOverview", practiceIQTxPatientOverview);
+  // console.log("patientOverViewData", patientOverViewData);
   const dispatch = useDispatch();
   const stateAbbreviation = [
     { name: "Alabama", abbreviation: "AL" },
@@ -268,6 +274,13 @@ const Details = ({ clinicId }) => {
     // Open the new URL in a new window
     window.open(newUrl, "_blank");
   };
+  const handleAddChartNumber = () => {
+    setShowAdd(true);
+  };
+  const handelEditShow = (chartNumber) => {
+    setShowEdit(true); // show modal
+    setChartNumberToEdit(chartNumber); // store the chart number to pass to the modal
+  };
 
   return (
     <div>
@@ -293,6 +306,10 @@ const Details = ({ clinicId }) => {
           {
             label: "Social Security Number",
             value: practiceIQTxPatientOverview?.ssn || "....",
+          },
+          {
+            label: "Chart Number",
+            value: practiceIQTxPatientOverview?.chartNumber || null, // keep null if missing
           },
           {
             label: "Address",
@@ -321,7 +338,36 @@ const Details = ({ clinicId }) => {
               style={{ width: "60%", display: "flex", gap: "0.35rem" }}
             >
               <span>:</span>
-              <span>{item.value}</span>
+              {item.label === "Chart Number" ? (
+                item.value ? (
+                  <span
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "0.25rem",
+                    }}
+                  >
+                    {item.value}
+                    <Tooltip placement="right" title="Edit Chart Number">
+                      <BiEditAlt
+                        className="edit_btn"
+                        style={{ fontSize: "1rem", cursor: "pointer" }}
+                        onClick={() => handelEditShow(item.value)}
+                      />
+                    </Tooltip>
+                  </span>
+                ) : (
+                  <Button
+                    size="small"
+                    onClick={() => handleAddChartNumber()}
+                    className="custom-compare-btnn"
+                  >
+                    Add Chart Number
+                  </Button>
+                )
+              ) : (
+                <span>{item.value || "...."}</span> // for all other rows, just show value
+              )}
             </div>
           </Col>
         ))}
@@ -441,6 +487,17 @@ const Details = ({ clinicId }) => {
           </Col>
         ))}
       </Row>
+      <AddChartNumber
+        showAdd={showAdd}
+        setShowAdd={setShowAdd}
+        patientOverViewData={patientOverViewData}
+      />
+      <EditChartNumber
+        showEdit={showEdit}
+        setShowEdit={setShowEdit}
+        chartNumberEdited={chartNumberToEdit}
+        patientOverViewData={patientOverViewData}
+      />
     </div>
   );
 };

@@ -100,7 +100,7 @@ const NPSeen = ({ showModal, setShowModal, addTagData, clinicId }) => {
 
     try {
       const response = await axiosInstance.post(
-        `/api/Patient/postassigntag/${clinicId}/${tags}/tag`,
+        `/api/Patient/postassigntag/${clinicId}/tag/${tags[0]?.id}/${tags[0]?.name}`,
         patId
       );
 

@@ -251,7 +251,10 @@ const SearchPatientOverview = ({
                 </Tabs.TabPane>
                 <Tabs.TabPane tab="Details" key="Tab4">
                   <Suspense fallback={<Loader />}>
-                    <Details clinicId={inputFields} />
+                    <Details
+                      clinicId={inputFields}
+                      patientOverViewData={patientInputFields}
+                    />
                   </Suspense>
                 </Tabs.TabPane>
                 <Tabs.TabPane tab="Collection" key="Tab5">
