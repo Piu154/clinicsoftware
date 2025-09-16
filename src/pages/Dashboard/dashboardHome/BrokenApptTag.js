@@ -87,25 +87,33 @@ const BrokenApptTag = ({
   };
 
   return (
+   
     <Form form={form}>
-      <Form.Item name="tags">
-        <Select
-          allowClear
-          className="filter_popover_tag mr-1"
-          style={{
-            width: "152px",
-            marginRight: "4px",
-            marginTop: "22px",
-            ...customStyle,
-          }}
-          placeholder="Select tag"
-          labelInValue
-          onChange={handleSelectChange}
-          options={tagOptions}
-          dropdownStyle={{ maxHeight: "400px" }}
-        />
-      </Form.Item>
-    </Form>
+  <Form.Item name="tags">
+    <Select
+      allowClear
+      showSearch
+      className="filter_popover_tag mr-1"
+      style={{
+        width: "152px",
+        marginRight: "4px",
+        marginTop: "22px",
+        ...customStyle,
+      }}
+      placeholder="Select tag"
+      labelInValue
+      onChange={handleSelectChange}
+      options={tagOptions}
+      dropdownStyle={{ maxHeight: "400px" }}
+      // This enables client-side search
+      filterOption={(input, option) =>
+        option?.label?.toLowerCase().includes(input.toLowerCase())
+      }
+    />
+  </Form.Item>
+</Form>
+
+   
   );
 };
 

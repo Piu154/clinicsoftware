@@ -119,31 +119,39 @@ const InsurenceArpatientlistModal4 = ({ isOpen, onClose, selectedCell }) => {
   const totalRow = (api, rowData) => {
     let totalRow = {};
     let averageRow = {};
-    const calcTotalCols = ["insOver90"];
-
+    const calcTotalCols = ["insOver90"]; // you can add more columns here
+  
     // Initialize
     calcTotalCols.forEach((column) => {
       totalRow[column] = 0;
       averageRow[column] = 0;
     });
-
+  
     totalRow["patientName"] = "TOTAL";
     averageRow["patientName"] = "AVERAGE";
-
-    const rowCount = rowData.length || 1;
-
-    // Calculate totals
+  
+    // Calculate totals and averages
     calcTotalCols.forEach((column) => {
+      let validCount = 0;
+  
       rowData.forEach((line) => {
-        totalRow[column] += parseValue(line[column]);
+        const val = parseValue(line[column]);
+        if (val > 0) {
+          totalRow[column] += val;
+          validCount++;
+        }
       });
-
+  
       totalRow[column] = parseFloat(totalRow[column].toFixed(2));
-      averageRow[column] = parseFloat((totalRow[column] / rowCount).toFixed(2));
+      averageRow[column] =
+        validCount > 0
+          ? parseFloat((totalRow[column] / validCount).toFixed(2))
+          : 0;
     });
-
+  
     api.setPinnedBottomRowData([totalRow, averageRow]);
   };
+  
 
   const onGridReady = (params) => {
     // console.log("params",params);

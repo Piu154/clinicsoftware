@@ -109,6 +109,7 @@ const RecallTag = ({
       <Form.Item name="tags">
         <Select
           allowClear
+          showSearch
           className="filter_popover_tag mr-1"
           style={{
             width: "152px",
@@ -121,6 +122,9 @@ const RecallTag = ({
           onChange={handleSelectChange}
           options={tagOptions}
           dropdownStyle={{ maxHeight: "400px" }}
+          filterOption={(input, option) =>
+            option?.label?.toLowerCase().includes(input.toLowerCase())
+          }
         />
       </Form.Item>
     </Form>

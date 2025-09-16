@@ -10,10 +10,9 @@ import { fetchPracticePatientOverview } from "../../../redux/PracticeIQSlice/Pra
 import { Context } from "../AppCentralisedDataStore";
 const AddChartNumber = ({ showAdd, setShowAdd, patientOverViewData }) => {
   const [chartNumber, setChartNumber] = useState("");
-  const [tagStatus, setTagStatus] = useState("active");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(""); // <-- error state
+  const [error, setError] = useState(""); // error state
 
   const { inputFields, patientInputFields } = useContext(Context);
   const dispatch = useDispatch();
@@ -21,9 +20,13 @@ const AddChartNumber = ({ showAdd, setShowAdd, patientOverViewData }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // Validate length before submitting
+    // Validate before submitting
+    if (!/^\d+$/.test(chartNumber)) {
+      setError("Only digits are allowed");
+      return;
+    }
     if (chartNumber.length > 15) {
-      setError("Maximum 15 characters allowed");
+      setError("Maximum 15 digits are allowed");
       return;
     }
 
@@ -82,12 +85,17 @@ const AddChartNumber = ({ showAdd, setShowAdd, patientOverViewData }) => {
                   type="text"
                   value={chartNumber}
                   onChange={(e) => {
-                    setChartNumber(e.target.value);
-                    if (e.target.value.length > 15) {
-                      setError("Maximum 15 characters are allowed");
+                    const value = e.target.value;
+
+                    if (!/^\d*$/.test(value)) {
+                      setError("Only digits are allowed");
+                    } else if (value.length > 15) {
+                      setError("Maximum 15 digits are allowed");
                     } else {
                       setError("");
                     }
+
+                    setChartNumber(value);
                   }}
                   placeholder="Enter Chart Number"
                 />
@@ -112,7 +120,7 @@ const AddChartNumber = ({ showAdd, setShowAdd, patientOverViewData }) => {
               className="ne_btn ne_btn_primary"
               style={{ width: "250px" }}
               onClick={handleSubmit}
-              disabled={isSubmitting || loading || !!error} // disable if error exists
+              disabled={isSubmitting || loading || !!error || !chartNumber} // also disable if empty
             >
               {loading ? (
                 <RunningLoader fontSize={"1rem"} width={"1.35rem"} />
@@ -126,5 +134,6 @@ const AddChartNumber = ({ showAdd, setShowAdd, patientOverViewData }) => {
     </Modal>
   );
 };
+
 
 export default AddChartNumber;

@@ -46,7 +46,7 @@ const MasterTags = () => {
   const [statusSelect, setStatusSelect] = useState("Active");
   const [alternateModal, setAlternateModalVisible] = useState(false);
   const [tags, setTags] = useState();
-
+  // console.log("authData",authData); 
   const geteditTagShow = () => {
     const matchSendFormUrl = authData.includes("/dashboard/Tags/Edit");
     setEditTagShow(matchSendFormUrl);
@@ -61,6 +61,8 @@ const MasterTags = () => {
     const matchSendFormUrl = authData.includes("/dashboard/Tags/Create");
     setAddTagShow(matchSendFormUrl);
   };
+
+
 
   useEffect(() => {
     geteditTagShow();
@@ -340,12 +342,17 @@ const MasterTags = () => {
 
         {/* Desktop Row: Add Tag + Select + Export */}
         <div className="d-none d-md-flex align-items-center mb-3 gap-3">
-          <Button
-            className="ne_btn ne_btn_primary"
-            onClick={() => setNewTagtOpen(true)}
-          >
-            Add Tag
-          </Button>
+          {
+            addTagShow && (
+              <Button
+              className="ne_btn ne_btn_primary"
+              onClick={() => setNewTagtOpen(true)}
+            >
+              Add Tag
+            </Button>
+            )
+          }
+         
 
           {/* Status beside Add Tag */}
           <Form.Group className="d-flex align-items-center gap-2">

@@ -15,7 +15,6 @@ const EditChartNumber = ({
   patientOverViewData,
 }) => {
   const [chartNumber, setChartNumber] = useState("");
-  const [tagStatus, setTagStatus] = useState("active");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(""); // <-- error state
@@ -27,8 +26,12 @@ const EditChartNumber = ({
     e.preventDefault();
 
     // Validation
+    if (!/^\d+$/.test(chartNumber)) {
+      setError("Only digits are allowed");
+      return;
+    }
     if (chartNumber.length > 15) {
-      setError("Maximum 15 characters allowed");
+      setError("Maximum 15 digits are allowed");
       return;
     }
 
@@ -83,7 +86,7 @@ const EditChartNumber = ({
             {/* Original Chart Number (Disabled) */}
             <Col md={6}>
               <Form.Group controlId="originalChartNumber">
-                <Form.Label>Chart Number:</Form.Label>
+                <Form.Label>Current Chart Number:</Form.Label>
                 <Form.Control type="text" value={chartNumberEdited} disabled />
               </Form.Group>
             </Col>
@@ -96,12 +99,17 @@ const EditChartNumber = ({
                   type="text"
                   value={chartNumber}
                   onChange={(e) => {
-                    setChartNumber(e.target.value);
-                    if (e.target.value.length > 15) {
-                      setError("Maximum 15 characters allowed");
+                    const value = e.target.value;
+
+                    if (!/^\d*$/.test(value)) {
+                      setError("Only digits are allowed");
+                    } else if (value.length > 15) {
+                      setError("Maximum 15 digits are allowed");
                     } else {
                       setError("");
                     }
+
+                    setChartNumber(value);
                   }}
                   placeholder="Enter Chart Number"
                 />

@@ -23,8 +23,66 @@ import FilterDashboard from "../dashboardHome/FilterDashboard";
 import { Loader } from "../../../UI/Loader/Loader";
 import Help from "../../../components/common/HelpMessage";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
+import ARurrentModal from "../dashboardHome/ARurrentModal";
+import InsurenceArModal from "../dashboardHome/InsurenceArModal";
 
 const Financial = () => {
+  const {
+
+    accountsReceivablesData,
+    isLoadingaccountsReceivablesData,
+    InsurenceArReportData,
+    isLoadingInsurenceArReportData,
+   
+  } = useSelector((state) => state.practiceIQData);
+  const [ARurrentShow, setARurrentShow] = useState(false);
+  const [InsurenceARShow, setInsurenceARShow] = useState(false);
+  const items = accountsReceivablesData?.data?.[0];
+  const formatCurrency = (amount) => {
+    const num = parseFloat(amount);
+    if (isNaN(num)) return "$0";
+
+    if (num >= 1_000_000) {
+      return `$${(num / 1_000_000).toFixed(2)}M`;
+    } else if (num >= 1_000) {
+      return `$${num.toLocaleString()}`;
+    } else {
+      return `$${num}`;
+    }
+  };
+  const percent31to60 = items?.total_BalTotal
+    ? (items.total_Bal_31_60 / items.total_BalTotal) * 100
+    : 0;
+
+  const percent61to90 = items?.total_BalTotal
+    ? (items.total_Bal_61_90 / items.total_BalTotal) * 100
+    : 0;
+
+  const percentOver90 = items?.total_BalTotal
+    ? (items.total_BalOver90 / items.total_BalTotal) * 100
+    : 0;
+
+  const percent0to30 = items?.total_BalTotal
+    ? (items.total_Bal_0_30 / items.total_BalTotal) * 100
+    : 0;
+    const insuranceData = InsurenceArReportData?.data || [];
+    const safeInsuranceData = Array.isArray(insuranceData)
+      ? insuranceData
+      : Array.isArray(insuranceData?.data)
+      ? insuranceData.data
+      : [];
+  
+    const totalSum = safeInsuranceData.reduce((sum, item) => {
+      const value =
+        parseFloat(
+          typeof item.total === "string"
+            ? item.total.replace(/,/g, "")
+            : item.total
+        ) || 0;
+      return sum + value;
+    }, 0);
+  
+    const roundedTotal = parseFloat(totalSum.toFixed(2));
   const onFinanceGrossHelpText = (
     <>
       <h5>Finance (Gross) – Help Guide</h5>
@@ -210,6 +268,61 @@ const Financial = () => {
         Collection Ratio = <em>( Gross Production ÷ Collections) × 100%</em>
       </p>
     </>
+  );
+  const totalArRatioHelpTextKpi = (
+    <div style={{ lineHeight: "1.6", fontSize: "14px" }}>
+      <h5>Total AR Ratio – Help Guide</h5>
+
+      <p>
+        The Total AR Ratio helps evaluate how well the practice is collecting
+        revenue by comparing outstanding accounts receivables to average
+        production. A high AR ratio may indicate delays in collections or
+        billing inefficiencies.
+      </p>
+
+      <h6 style={{ marginTop: "16px" }}>KPI Calculation Explanation</h6>
+      <ul style={{ paddingLeft: "20px", marginBottom: "16px" }}>
+        <li>
+          <strong>Total Accounts Receivables:</strong> The total amount of money
+          owed by patients to the dental practice for services already provided.
+        </li>
+        <li>
+          <strong>Average Monthly Production (Last 12 Months):</strong> The
+          average revenue generated per month based on the last 12 months of
+          production data.
+        </li>
+      </ul>
+
+      <p>
+        <strong>Formula:</strong>
+        <br />
+        Total AR Ratio = Total Accounts Receivables ÷ Average Monthly Production
+        (last 12 months)
+      </p>
+
+      <h6 style={{ marginTop: "16px" }}>In Simple Terms:</h6>
+      <ol style={{ paddingLeft: "20px", marginBottom: "16px" }}>
+        <li>Sum up all outstanding Accounts Receivables.</li>
+        <li>
+          Calculate production for each of the last 12 months and divide the
+          total by 12 to get the average.
+        </li>
+        <li>
+          Divide the total Accounts Receivables by the calculated average
+          monthly production.
+        </li>
+      </ol>
+
+      <h6 style={{ marginTop: "16px" }}>Example</h6>
+      <ul style={{ paddingLeft: "20px", marginBottom: "16px" }}>
+        <li>Total Accounts Receivables = $120,000</li>
+        <li>Total Production (last 12 months) = $960,000</li>
+        <li>Average Monthly Production = $960,000 ÷ 12 = $80,000</li>
+      </ul>
+      <p>
+        <strong>Total AR Ratio = $120,000 ÷ $80,000 = 1.5</strong>
+      </p>
+    </div>
   );
 
   const dueThisWeek = [
@@ -842,160 +955,617 @@ const Financial = () => {
                   </Row>
                 </div>
               </Col>
-              <Col lg={4} md={6}>
-                <div className="big_cards_card m-1 p-3 bg-white shadow-sm">
-                  {/*card heading  */}
-                  {/*end card heading  */}
-                  {/* rounded progress  */}
-                  <div className="border-bottom py-1 progress_card">
-                    <div className="d-flex align-items-center justify-content-between px-2 ">
-                      <p className="progress_heading  text_color text-center">
-                        AR Days
-                      </p>
-                      <Dropdown
-                        className="mt-4"
-                        placement="topRight"
-                        arrow
-                        trigger={["click"]}
-                        overlay={() => (
-                          <Menu
-                            items={[
-                              { label: <span>Set Goal</span>, key: "0" },
-                              {
-                                label: <span>Add to Home Page</span>,
-                                key: "1",
-                              },
-                              {
-                                label: <span>Show Detail Panel</span>,
-                                key: "3",
-                              },
-                              {
-                                label: (
-                                  <div
-                                    onClick={() =>
-                                      helpMsg(
-                                        "Total AR Days for the time range being viewed"
-                                      )
-                                    }
-                                  >
-                                    Help{" "}
-                                  </div>
-                                ),
-                                key: "4",
-                              },
-                            ]}
-                          />
-                        )}
-                      >
-                        <BsThreeDots className="text_color hover_dots text-white" />
-                      </Dropdown>
-                    </div>
-                    <div className="d-flex justify-content-around align-items-center">
-                      <span className="text_color">XX.x%</span>
-                      <Progress
-                        type="dashboard"
-                        percent={75}
-                        width={80}
-                        gapDegree={180}
-                        strokeColor="rgb(69, 210, 185)"
+              <Col lg={4} md={6} >
+          <div className="big_cards_card mt-1 p-3 bg-white shadow-sm">
+            {/*card heading  */}
+            {/* <div className="d-flex px-2 justify-content-between ">
+              <h6 className="font_bold">Accounts Receivables</h6>
+              <Dropdown
+                placement="topRight"
+                arrow
+                trigger={["click"]}
+                overlay={() => (
+                  <Menu
+                    items={[
+                      {
+                        label: (
+                          <div
+                            onClick={() => navigate("/dashboard/Goal-Settings")}
+                          >
+                            Set Goal
+                          </div>
+                        ),
+                        key: "0",
+                      },
+                      { label: <span>Add to Home Page</span>, key: "1" },
+                      { label: <span>Show Detail Panel</span>, key: "3" },
+                      {
+                        label: (
+                          <div
+                            onClick={() =>
+                              helpMsg(
+                                "Total Accounts Receivables for the time range being viewed."
+                              )
+                            }
+                          >
+                            Help{" "}
+                          </div>
+                        ),
+                        key: "4",
+                      },
+                    ]}
+                  />
+                )}
+              >
+                <BsThreeDots className="text_color" />
+              </Dropdown>
+            </div> */}
+            {/*end card heading  */}
+            {/* progress  */}
+            <div className="border-bottom py-1 progress_card">
+              <div className="d-flex align-items-center justify-content-between py-2 ">
+                <p className="progress_heading text_color">AR Days</p>
+
+                <Dropdown
+                  placement="topRight"
+                  arrow
+                  trigger={["click"]}
+                  overlay={() => (
+                    <Menu
+                      items={[
+                        {
+                          label: (
+                            <div
+                              onClick={() =>
+                                navigate("/dashboard/Goal-Settings")
+                              }
+                            >
+                              Set Goal
+                            </div>
+                          ),
+                          key: "0",
+                        },
+                        { label: <span>Add to Home Page</span>, key: "1" },
+                        { label: <span>Show Detail Panel</span>, key: "3" },
+                        {
+                          label: (
+                            <div
+                              onClick={() =>
+                                helpMsg(
+                                  "Total Total AR Ratio for the time range being viewed."
+                                )
+                              }
+                            >
+                              Help{" "}
+                            </div>
+                          ),
+                          key: "4",
+                        },
+                      ]}
+                    />
+                  )}
+                >
+                  <BsThreeDots className="text_color hover_dots text-white" />
+                </Dropdown>
+              </div>
+              <div>
+                <span className="d-flex justify-content-center ">
+                  {/* $<h4 className="amt_data">XXXX</h4> */}
+                  <h4 className="amt_data">
+                    {" "}
+                    <strong className="mb-1 ">
+                      {isLoadingaccountsReceivablesData ? (
+                        <Loader paramsHeight={10} />
+                      ) : (
+                        <> {accountsReceivablesData?.data?.[0]?.arDays || 0}</>
+                      )}
+                    </strong>
+                  </h4>
+                </span>
+
+                <ProgressBar
+                  now={0}
+                  label={`${0}%`}
+                  className="mt-3"
+                  style={{ height: "1rem", fontSize: "0.7rem" }}
+                />
+              </div>
+            </div>
+            {/* end progress  */}
+            {/* progresses  */}
+            <div className="border-bottom py-1 progress_card">
+              <div className="d-flex align-items-center justify-content-between py-2 ">
+                <p className="progress_heading text_color">AR (Current)</p>
+                <div
+                  className={`mb-1 ${
+                    accountsReceivablesData?.data?.[0]?.total_BalTotal > 0
+                      ? "cursors"
+                      : ""
+                  }`}
+                  onClick={() => {
+                    const totalBal =
+                      accountsReceivablesData?.data?.[0]?.total_BalTotal || 0;
+                    if (totalBal > 0) {
+                      setARurrentShow(true);
+                    }
+                  }}
+                >
+                  {isLoadingaccountsReceivablesData ? (
+                    <Loader paramsHeight={10} />
+                  ) : (
+                    <>
+                      {accountsReceivablesData?.data?.[0]?.total_BalTotal || 0}
+                    </>
+                  )}
+                </div>
+
+                <Dropdown
+                  placement="topRight"
+                  arrow
+                  trigger={["click"]}
+                  overlay={() => (
+                    <Menu
+                      items={[
+                        {
+                          label: (
+                            <div
+                              onClick={() =>
+                                navigate("/dashboard/Goal-Settings")
+                              }
+                            >
+                              Set Goal
+                            </div>
+                          ),
+                          key: "0",
+                        },
+                        { label: <span>Add to Home Page</span>, key: "1" },
+                        {
+                          label: (
+                            <span onClick={() => setARurrentShow(true)}>
+                              Show Detail Panel
+                            </span>
+                          ),
+                          key: "3",
+                        },
+
+                        {
+                          label: (
+                            <div
+                              onClick={() =>
+                                helpMsg(
+                                  "Total AR(Current) for the time range being viewed."
+                                )
+                              }
+                            >
+                              Help{" "}
+                            </div>
+                          ),
+                          key: "4",
+                        },
+                      ]}
+                    />
+                  )}
+                >
+                  <BsThreeDots className="text_color hover_dots text-white" />
+                </Dropdown>
+              </div>
+              <div className="d-flex align-items-center">
+                <span className="mr-2">Current</span>
+                <Progress
+                  percent={percent0to30}
+                  width={60}
+                  gapDegree={180}
+                  strokeColor="rgb(69, 210, 185)"
+                  format={() =>
+                    `${
+                      items?.total_Bal_0_30
+                        ? (items.total_Bal_0_30 / 1000).toFixed(1)
+                        : 0
+                    }k`
+                  }
+                />
+              </div>
+              <div className="d-flex align-items-center">
+                <span className="mr-2">30Days</span>
+
+                <Progress
+                  percent={percent31to60}
+                  format={() =>
+                    `${
+                      items?.total_Bal_31_60
+                        ? (items?.total_Bal_31_60 / 1000).toFixed(1)
+                        : 0
+                    }k`
+                  }
+                  width={60} // circle size (not stroke width)
+                  gapDegree={180} // gap at the bottom
+                  strokeColor="rgb(69, 210, 185)"
+                />
+              </div>
+              <div className="d-flex align-items-center">
+                <span className="mr-2">60Days</span>
+                <Progress
+                  percent={percent61to90}
+                  format={() =>
+                    `${
+                      items?.total_Bal_61_90
+                        ? (items?.total_Bal_61_90 / 1000).toFixed(1)
+                        : 0
+                    }k`
+                  }
+                  width={60}
+                  gapDegree={180} // gap at the bottom
+                  strokeColor="rgb(69, 210, 185)"
+                />
+              </div>
+              <div className="d-flex align-items-center">
+                <span className="mr-2">90Days</span>
+                <Progress
+                  percent={percentOver90}
+                  size="small"
+                  format={() =>
+                    `${
+                      items?.total_BalOver90
+                        ? (items?.total_BalOver90 / 1_000_000).toFixed(1)
+                        : 0
+                    }M`
+                  }
+                  width={60} // circle size (not stroke width)
+                  gapDegree={180} // gap at the bottom
+                  strokeColor="rgb(69, 210, 185)"
+                />
+              </div>
+            </div>
+            {/* end progresses  */}
+            {/* progress  */}
+
+            <Row className="border-bottom  py-1 d-flex align-items-center hover-row">
+              <Col xs={6} className="px-3">
+                AR Ratio
+              </Col>
+              <Col xs={3} className="text-center ">
+                <span>
+                  {isLoadingaccountsReceivablesData ? (
+                    <Loader paramsHeight={4} imgSize="40px" />
+                  ) : (
+                    <>{accountsReceivablesData?.data?.[0]?.arRatio || 0} %</>
+                  )}
+                </span>
+              </Col>
+
+              <Col xs={3} className="text-start pe-4">
+                <div className="d-flex justify-content-end icon-container">
+                  <Dropdown
+                    placement="topRight"
+                    arrow
+                    trigger={["click"]}
+                    overlay={() => (
+                      <Menu
+                        items={[
+                          {
+                            label: (
+                              <div
+                                onClick={() =>
+                                  navigate("/dashboard/Goal-Settings")
+                                }
+                              >
+                                Set Goal
+                              </div>
+                            ),
+                            key: "0",
+                          },
+                          { label: <span>Add to Home Page</span>, key: "1" },
+                          {
+                            label: (
+                              <div
+                              // onClick={() => sethygPtsShow(true)}
+                              >
+                                Show Detail Panel
+                              </div>
+                            ),
+                            key: "3",
+                          },
+                          {
+                            label: (
+                              <div
+                                onClick={() => helpMsg(totalArRatioHelpTextKpi)}
+                              >
+                                Help{" "}
+                              </div>
+                            ),
+                            key: "4",
+                          },
+                        ]}
                       />
-                    </div>
-                  </div>
-                  {/* end rounded progress  */}
-                  {/* rounded progress  */}
-                  <div className="border-bottom py-1 progress_card">
-                    <div className="d-flex align-items-center justify-content-between px-2 ">
-                      <p className="progress_heading text_color text-center">
-                        AR(Current)
-                      </p>
-                      <Dropdown
-                        placement="topRight"
-                        className="mt-4"
-                        arrow
-                        trigger={["click"]}
-                        overlay={() => (
-                          <Menu
-                            items={[
-                              { label: <span>Set Goal</span>, key: "0" },
-                              {
-                                label: <span>Add to Home Page</span>,
-                                key: "1",
-                              },
-                              {
-                                label: <span>Show Detail Panel</span>,
-                                key: "3",
-                              },
-                              {
-                                label: (
-                                  <div
-                                    onClick={() =>
-                                      helpMsg(
-                                        "Total AR(Current) for the time range being viewed"
-                                      )
-                                    }
-                                  >
-                                    Help{" "}
-                                  </div>
-                                ),
-                                key: "4",
-                              },
-                            ]}
-                          />
-                        )}
-                      >
-                        <BsThreeDots className="text_color hover_dots text-white" />
-                      </Dropdown>
-                    </div>
-                    <div className="d-flex justify-content-around align-items-center">
-                      <span className="text_color">XX.x%</span>
-                      <Progress
-                        type="dashboard"
-                        percent={75}
-                        width={80}
-                        gapDegree={180}
-                        strokeColor="rgb(69, 210, 185)"
-                      />
-                    </div>
-                  </div>
-                  {/* end rounded progress  */}
-                  <Row className="border-bottom py-2">
-                    <Col xs={6} style={{ textAlign: "right" }}>
-                      AR Ratio
-                    </Col>
-                    <Col xs={6}>XXX</Col>
-                  </Row>
-                  <Row className="border-bottom py-2">
-                    <Col xs={6} style={{ textAlign: "right" }}>
-                      Total Ratio
-                    </Col>
-                    <Col xs={6}>XX%</Col>
-                  </Row>
-                  <Row className="border-bottom py-2">
-                    <Col xs={6} style={{ textAlign: "right" }}>
-                      Insurance
-                    </Col>
-                    <Col xs={6}>$XXX</Col>
-                  </Row>
-                  <Row className="border-bottom py-2">
-                    <Col xs={6} style={{ textAlign: "right" }}>
-                      Patient AR
-                    </Col>
-                    <Col xs={6}>XXX</Col>
-                  </Row>
-                  <Row className="border-bottom py-2">
-                    <Col xs={6} style={{ textAlign: "right" }}>
-                      Patient Credits
-                    </Col>
-                    <Col xs={6}>XX%</Col>
-                  </Row>
-                  <Row className="border-bottom py-2">
-                    <Col xs={6} style={{ textAlign: "right" }}>
-                      Insurance Over 90
-                    </Col>
-                    <Col xs={6}>$XXX</Col>
-                  </Row>
+                    )}
+                  >
+                    <BsThreeDots className="cursor-pointer three-dots-icon" />
+                  </Dropdown>
                 </div>
               </Col>
+            </Row>
+            <Row className="border-bottom  py-1 d-flex align-items-center hover-row">
+              <Col xs={6} className="px-3">
+                Total AR
+              </Col>
+              <Col xs={3} className="text-center ">
+                <span>
+                  {isLoadingaccountsReceivablesData ? (
+                    <Loader paramsHeight={4} imgSize="40px" />
+                  ) : (
+                    <>
+                      {formatCurrency(
+                        accountsReceivablesData?.data?.[0]?.total_BalTotal || 0
+                      )}
+                    </>
+                  )}
+                </span>
+              </Col>
+
+              <Col xs={3} className="text-start pe-4">
+                <div className="d-flex justify-content-end icon-container">
+                  <Dropdown
+                    placement="topRight"
+                    arrow
+                    trigger={["click"]}
+                    overlay={() => (
+                      <Menu
+                        items={[
+                          {
+                            label: (
+                              <div
+                                onClick={() =>
+                                  navigate("/dashboard/Goal-Settings")
+                                }
+                              >
+                                Set Goal
+                              </div>
+                            ),
+                            key: "0",
+                          },
+                          { label: <span>Add to Home Page</span>, key: "1" },
+                          {
+                            label: (
+                              <div
+                              // onClick={() => sethygPtsShow(true)}
+                              >
+                                Show Detail Panel
+                              </div>
+                            ),
+                            key: "3",
+                          },
+                          {
+                            label: (
+                              <div
+                              // onClick={() => helpMsg(hygPatientsSeenHelpText)}
+                              >
+                                Help{" "}
+                              </div>
+                            ),
+                            key: "4",
+                          },
+                        ]}
+                      />
+                    )}
+                  >
+                    <BsThreeDots className="cursor-pointer three-dots-icon" />
+                  </Dropdown>
+                </div>
+              </Col>
+            </Row>
+            <Row className="border-bottom  py-1 d-flex align-items-center hover-row">
+              <Col xs={6} className="px-3">
+                Insurance AR
+              </Col>
+              <Col xs={3} className="text-center ">
+                {" "}
+                <span
+                  onClick={() => setInsurenceARShow(true)}
+                  className="cursors"
+                >
+                  {isLoadingInsurenceArReportData ? (
+                    <Loader paramsHeight={4} imgSize="40px" />
+                  ) : (
+                    <>${roundedTotal || 0}</>
+                  )}
+                </span>
+              </Col>
+
+              <Col xs={3} className="text-start pe-4">
+                <div className="d-flex justify-content-end icon-container">
+                  <Dropdown
+                    placement="topRight"
+                    arrow
+                    trigger={["click"]}
+                    overlay={() => (
+                      <Menu
+                        items={[
+                          {
+                            label: (
+                              <div
+                                onClick={() =>
+                                  navigate("/dashboard/Goal-Settings")
+                                }
+                              >
+                                Set Goal
+                              </div>
+                            ),
+                            key: "0",
+                          },
+                          { label: <span>Add to Home Page</span>, key: "1" },
+                          {
+                            label: (
+                              <div
+                              // onClick={() => sethygPtsShow(true)}
+                              >
+                                Show Detail Panel
+                              </div>
+                            ),
+                            key: "3",
+                          },
+                          {
+                            label: (
+                              <div
+                              // onClick={() => helpMsg(hygPatientsSeenHelpText)}
+                              >
+                                Help{" "}
+                              </div>
+                            ),
+                            key: "4",
+                          },
+                        ]}
+                      />
+                    )}
+                  >
+                    <BsThreeDots className="cursor-pointer three-dots-icon" />
+                  </Dropdown>
+                </div>
+              </Col>
+            </Row>
+            <Row className="border-bottom  py-1 d-flex align-items-center hover-row">
+              <Col xs={6} className="px-3">
+                Patient AR
+              </Col>
+              <Col xs={3} className="text-center ">
+                <span
+                // onClick={() => setInsurenceARShow(true)}
+                // className="cursors"
+                >
+                  {isLoadingaccountsReceivablesData ? (
+                    <Loader paramsHeight={4} imgSize="40px" />
+                  ) : (
+                    <>
+                      $
+                      {accountsReceivablesData?.data?.[0]?.total_InsPayEst || 0}
+                    </>
+                  )}
+                </span>
+              </Col>
+
+              <Col xs={3} className="text-start pe-4">
+                <div className="d-flex justify-content-end icon-container">
+                  <Dropdown
+                    placement="topRight"
+                    arrow
+                    trigger={["click"]}
+                    overlay={() => (
+                      <Menu
+                        items={[
+                          {
+                            label: (
+                              <div
+                                onClick={() =>
+                                  navigate("/dashboard/Goal-Settings")
+                                }
+                              >
+                                Set Goal
+                              </div>
+                            ),
+                            key: "0",
+                          },
+                          { label: <span>Add to Home Page</span>, key: "1" },
+                          {
+                            label: (
+                              <div
+                              // onClick={() => sethygPtsShow(true)}
+                              >
+                                Show Detail Panel
+                              </div>
+                            ),
+                            key: "3",
+                          },
+                          {
+                            label: (
+                              <div
+                              // onClick={() => helpMsg(hygPatientsSeenHelpText)}
+                              >
+                                Help{" "}
+                              </div>
+                            ),
+                            key: "4",
+                          },
+                        ]}
+                      />
+                    )}
+                  >
+                    <BsThreeDots className="cursor-pointer three-dots-icon" />
+                  </Dropdown>
+                </div>
+              </Col>
+            </Row>
+            <Row className="border-bottom  py-1 d-flex align-items-center hover-row">
+              <Col xs={6} className="px-3">
+                Patient Credits
+              </Col>
+              <Col xs={3} className="text-center ">
+                <span>
+                  {isLoadingaccountsReceivablesData ? (
+                    <Loader paramsHeight={4} imgSize="40px" />
+                  ) : (
+                    <>
+                      {formatCurrency(
+                        accountsReceivablesData?.data?.[0]?.total_PatientOwes ||
+                          0
+                      )}
+                    </>
+                  )}
+                </span>
+              </Col>
+
+              <Col xs={3} className="text-start pe-4">
+                <div className="d-flex justify-content-end icon-container">
+                  <Dropdown
+                    placement="topRight"
+                    arrow
+                    trigger={["click"]}
+                    overlay={() => (
+                      <Menu
+                        items={[
+                          {
+                            label: (
+                              <div
+                                onClick={() =>
+                                  navigate("/dashboard/Goal-Settings")
+                                }
+                              >
+                                Set Goal
+                              </div>
+                            ),
+                            key: "0",
+                          },
+                          { label: <span>Add to Home Page</span>, key: "1" },
+                          {
+                            label: (
+                              <div
+                              // onClick={() => sethygPtsShow(true)}
+                              >
+                                Show Detail Panel
+                              </div>
+                            ),
+                            key: "3",
+                          },
+                          {
+                            label: (
+                              <div
+                              // onClick={() => helpMsg(hygPatientsSeenHelpText)}
+                              >
+                                Help{" "}
+                              </div>
+                            ),
+                            key: "4",
+                          },
+                        ]}
+                      />
+                    )}
+                  >
+                    <BsThreeDots className="cursor-pointer three-dots-icon" />
+                  </Dropdown>
+                </div>
+              </Col>
+            </Row>
+            <div style={{ height: "74px" }} />
+          </div>
+        </Col>
               <Col lg={4} md={6}>
                 <div className="big_cards_card m-1 p-3 bg-white shadow-sm">
                   {/*card heading  */}
@@ -1358,6 +1928,14 @@ const Financial = () => {
         isModalOpen={isModalOpen}
         setIsModalOpen={setIsModalOpen}
         msg={msg}
+      />
+       <ARurrentModal
+        ARurrentShow={ARurrentShow}
+        setARurrentShow={setARurrentShow}
+      />
+        <InsurenceArModal 
+        setInsurenceARShow={setInsurenceARShow}
+        InsurenceARShow={InsurenceARShow}
       />
     </>
   );

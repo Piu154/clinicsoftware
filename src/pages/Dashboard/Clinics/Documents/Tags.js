@@ -20,13 +20,24 @@ const Tags = ({ clinicId }) => {
   const [modifyId, setModifyId] = useState(null);
   const [tagOpen, setNewTagtOpen] = useState(false);
   const { isLoadingDocuments } = useSelector((state) => state.DocumentSlice);
+  const { authData } = useSelector((state) => state.OtpSlices);
+  const [addTagShow, setAddTagShow] = useState();
+
   const isMobile = window.innerWidth <= 768;
   const handleEditTags = (params) => {
-    console.log("--------");
+
     setShowEdit(true);
     setModifyId(params);
   };
+  const addditTagShow = () => {
+    const matchSendFormUrl = authData.includes("/dashboard/Tags/Create");
+    setAddTagShow(matchSendFormUrl);
+  };
 
+  useEffect(() => {
+
+    addditTagShow();
+  }, []);
   const [columnDefs] = useState([
     {
       headerName: "Tag Names",
@@ -141,12 +152,16 @@ const Tags = ({ clinicId }) => {
         className="my-3"
         style={{ display: "flex", justifyContent: "space-between" }}
       >
-        <Button
-          className="ne_btn ne_btn_primary"
-          onClick={() => setNewTagtOpen(true)}
-        >
-          Add Tag
-        </Button>
+        {
+            addTagShow && (
+              <Button
+              className="ne_btn ne_btn_primary"
+              onClick={() => setNewTagtOpen(true)}
+            >
+              Add Tag
+            </Button>
+            )
+          }
         {rowData && rowData.length > 0 && (
           <Button
             onClick={onBtnExport}
