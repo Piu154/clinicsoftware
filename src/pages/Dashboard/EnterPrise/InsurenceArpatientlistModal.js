@@ -110,47 +110,32 @@ const InsurenceArpatientlistModal = ({ isOpen, onClose, selectedCell }) => {
     if (typeof val === "number") return val;
     return Number(String(val).replace(/,/g, "")) || 0;
   };
-  const totalRow = (api, rowData) => {
-    let totalRow = {};
-    let averageRow = {};
-    const calcTotalCols = ["ins0to30"];
-
-    // filter here, same as grid display
-    const filteredData = (rowData || []).filter(
-      (row) => parseValue(row.ins0to30) > 0
-    );
-
-    calcTotalCols.forEach((column) => {
-      totalRow[column] = 0;
-      averageRow[column] = 0;
-    });
-
-    totalRow["patientName"] = "TOTAL";
-    averageRow["patientName"] = "AVERAGE";
-
-    const rowCount = filteredData.length || 1;
-
-    filteredData.forEach((line) => {
-      calcTotalCols.forEach((column) => {
-        totalRow[column] += parseValue(line[column]);
-      });
-    });
-
-    calcTotalCols.forEach((column) => {
-      totalRow[column] = parseFloat(totalRow[column].toFixed(2));
-      averageRow[column] = parseFloat((totalRow[column] / rowCount).toFixed(2));
-    });
-
-    api.setPinnedBottomRowData([totalRow, averageRow]);
-  };
-
   const onGridReady = (params) => {
-    // console.log("params",params);
-    totalRow(params.api, rowData);
+    const totalsAndAverages =
+      InsurenceArReportEnterpriseData?.data?.totalsAndAverages;
+
+    if (totalsAndAverages) {
+      const totalRow = {
+        patientName: "TOTAL",
+        ins0to30: totalsAndAverages?.total_Ins0to30
+          ? parseFloat(totalsAndAverages.total_Ins0to30).toFixed(2)
+          : 0,
+      };
+
+      const averageRow = {
+        patientName: "AVERAGE",
+        ins0to30: totalsAndAverages?.avg_Ins0to30
+          ? parseFloat(totalsAndAverages.avg_Ins0to30).toFixed(2)
+          : 0,
+      };
+
+      params.api.setPinnedBottomRowData([totalRow, averageRow]);
+    }
   };
+
   useEffect(() => {
-    if (Array.isArray(InsurenceArReportEnterpriseData?.data)) {
-      setRowData(InsurenceArReportEnterpriseData?.data);
+    if (Array.isArray(InsurenceArReportEnterpriseData?.data?.patients)) {
+      setRowData(InsurenceArReportEnterpriseData?.data?.patients);
     } else {
       setRowData([]);
     }

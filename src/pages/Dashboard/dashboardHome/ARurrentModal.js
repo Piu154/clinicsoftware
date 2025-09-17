@@ -32,6 +32,7 @@ const ARurrentModal = ({ ARurrentShow, setARurrentShow }) => {
   const { ARReportdata, isLoadingARReport } = useSelector(
     (state) => state.practiceIQData
   );
+  console.log("ARReportdata", ARReportdata);
   useEffect(() => {
     if (ARurrentShow) {
       dispatch(fetchARReportData({ inputFields }));

@@ -54,10 +54,7 @@ const InsurenceArpatientlistModal2 = ({ isOpen, onClose, selectedCell }) => {
     InsurenceArReportEnterpriseData,
     isLoadingInsurenceArReportEnterprise,
   } = useSelector((state) => state.practiceIQData);
-  //   console.log(
-  //     "InsurenceArReportEnterpriseData",
-  //     InsurenceArReportEnterpriseData
-  //   );
+
   const openPatientOverView = (params) => {
     // console.log("params?.data?", params);
     setPatientOverViewData(params?.data?.patientId);
@@ -116,49 +113,32 @@ const InsurenceArpatientlistModal2 = ({ isOpen, onClose, selectedCell }) => {
     return Number(String(val).replace(/,/g, "")) || 0;
   };
 
-  const totalRow = (api, rowData) => {
-    let totalRow = {};
-    let averageRow = {};
-    const calcTotalCols = ["ins30to60"];
-  
-    // Initialize
-    calcTotalCols.forEach((column) => {
-      totalRow[column] = 0;
-      averageRow[column] = 0;
-    });
-  
-    totalRow["patientName"] = "TOTAL";
-    averageRow["patientName"] = "AVERAGE";
-  
-    calcTotalCols.forEach((column) => {
-      let validCount = 0;
-  
-      rowData.forEach((line) => {
-        const val = parseValue(line[column]);
-        if (val > 0) {
-          totalRow[column] += val;
-          validCount++; // count only positive values
-        }
-      });
-  
-      totalRow[column] = parseFloat(totalRow[column].toFixed(2));
-      averageRow[column] =
-        validCount > 0
-          ? parseFloat((totalRow[column] / validCount).toFixed(2))
-          : 0;
-    });
-  
-    api.setPinnedBottomRowData([totalRow, averageRow]);
-  };
-  
-
   const onGridReady = (params) => {
-    // console.log("params",params);
-    totalRow(params.api, rowData);
+    const totalsAndAverages =
+      InsurenceArReportEnterpriseData?.data?.totalsAndAverages;
+
+    if (totalsAndAverages) {
+      const totalRow = {
+        patientName: "TOTAL",
+        ins30to60: totalsAndAverages?.total_Ins30to60
+          ? parseFloat(totalsAndAverages.total_Ins30to60).toFixed(2)
+          : 0,
+      };
+
+      const averageRow = {
+        patientName: "AVERAGE",
+        ins30to60: totalsAndAverages?.avg_Ins30to60
+          ? parseFloat(totalsAndAverages.avg_Ins30to60).toFixed(2)
+          : 0,
+      };
+
+      params.api.setPinnedBottomRowData([totalRow, averageRow]);
+    }
   };
+
   useEffect(() => {
-    if (Array.isArray(InsurenceArReportEnterpriseData?.data)) {
-      setRowData(InsurenceArReportEnterpriseData?.data);
+    if (Array.isArray(InsurenceArReportEnterpriseData?.data?.patients)) {
+      setRowData(InsurenceArReportEnterpriseData?.data?.patients);
     } else {
       setRowData([]);
     }
