@@ -31,7 +31,7 @@ const PatientSearch = () => {
     (state) => state.patientsList
   );
   const [optionsPatients, setOptionsPatients] = useState([]);
-
+  // console.log("PatientsID", PatientsID);
   useEffect(() => {
     const newOptions = PatientsID?.map((item) => ({
       id: item?.id,
@@ -55,6 +55,7 @@ const PatientSearch = () => {
 
   const debouncedHandleSearchPatient = useCallback(
     debounce(async (text) => {
+      console.log("text", text);
       const searchText = text?.trim() || "";
       if (searchText?.length >= 3 && inputFields !== 0 && inputFields !== "") {
         dispatch(

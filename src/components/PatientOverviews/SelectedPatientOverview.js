@@ -75,6 +75,7 @@ const SelectedPatientOverview = ({
     "Tab6", // Communications
     "Tab7", // Doc History
     "Tab8", // Sent SMS
+    "Tab9",
   ];
 
   // Controlled/uncontrolled handling
@@ -127,13 +128,6 @@ const SelectedPatientOverview = ({
 
   useEffect(() => {
     if (patientOverViewModal) {
-      // dispatch(
-      //   fetchTreatmentPlan({
-      //     patientOverViewData: patientInputFields,
-      //     isopd: isOpd,
-      //     clinicid: inputFields,
-      //   })
-      // );
       dispatch(
         fetchPracticePatientOverview({
           patientOverViewData: patientInputFields,
@@ -141,25 +135,6 @@ const SelectedPatientOverview = ({
           clinicid: inputFields,
         })
       );
-      // dispatch(
-      //   fetchPracticePatientOverviewCollection({
-      //     patientOverViewData: patientInputFields,
-      //     isOpd: isOpd,
-      //     clinicid: inputFields,
-      //     startDate,
-      //     endDate,
-      //   })
-      // );
-      // dispatch(
-      //   fetchPracticePatientServices({
-      //     patientOverViewData: patientInputFields,
-      //     isopd: isOpd,
-      //     clinicid: inputFields,
-      //   })
-      // );
-      // dispatch(
-      //   fetchTreatmentCoOrdinator({ startDate, endDate, id: inputFields })
-      // );
     }
   }, [
     dispatch,

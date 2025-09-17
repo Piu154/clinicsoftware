@@ -68,6 +68,7 @@ const SearchPatientOverview = ({
     "Tab6", // Communications
     "Tab7", // Doc History
     "Tab8", // Sent SMS
+    "Tab9",
   ];
 
   // Controlled or Uncontrolled

@@ -43,7 +43,7 @@ const Login = () => {
   //   setShowChangePassModal(true);
   // };
   const val = localStorage.getItem("lastRoute");
-  console.log("val", val);
+  // console.log("val", val);
   useEffect(() => {
     setLastLocation(
       localStorage.getItem("lastRoute") || window.location.pathname
@@ -173,7 +173,7 @@ const Login = () => {
           });
       });
   };
-
+  console.log("lastLocation", lastLocation);
   useEffect(() => {
     if (localStorage.getItem("_t") && lastLocation !== "") {
       navigate(lastLocation !== "" ? lastLocation : "/dashboard/PracticeIQ");

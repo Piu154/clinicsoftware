@@ -106,9 +106,9 @@ const Sidebar = ({ toggle, setToggle }) => {
     userEdit: false,
     userAudit: false,
     userCreate: false,
-    ClinicsOperatories:false,
-    Clinicsprovider:false,
-    ClinicsEdit:false
+    ClinicsOperatories: false,
+    Clinicsprovider: false,
+    ClinicsEdit: false,
   });
 
   // console.log("pageVisibility", pageVisibility);
@@ -155,10 +155,9 @@ const Sidebar = ({ toggle, setToggle }) => {
       userEdit: "/dashboard/users/Edit",
       userAudit: "/dashboard/UserAudit",
       userCreate: "/dashboard/users/Create",
-      ClinicsOperatories:"/dashboard/clinics/operatories",
-      Clinicsprovider:"/dashboard/clinics/providers",
-      ClinicsEdit:"/dashboard/clinics/Edit",
-
+      ClinicsOperatories: "/dashboard/clinics/operatories",
+      Clinicsprovider: "/dashboard/clinics/providers",
+      ClinicsEdit: "/dashboard/clinics/Edit",
     };
 
     // Create a new visibility object based on authData
@@ -251,7 +250,7 @@ const Sidebar = ({ toggle, setToggle }) => {
   // const [activeSettingsIndex, setActiveSettingsIndex] = useState(0);
   const location = useLocation();
   const curPathOne =
-    window.location.pathname === "/dashboard"
+    window.location.pathname === "/dashboard/PracticeIQ"
       ? location.pathname.split("/")[1]
       : location.pathname.split("/")[2];
 
@@ -446,7 +445,11 @@ const Sidebar = ({ toggle, setToggle }) => {
           icon: <BiClinic />,
           link: "clinics",
           // path: "/dashboard/clinics",
-            role: pageVisibility.clinics || pageVisibility.ClinicsOperatories || pageVisibility.Clinicsprovider || pageVisibility.ClinicsEdit,
+          role:
+            pageVisibility.clinics ||
+            pageVisibility.ClinicsOperatories ||
+            pageVisibility.Clinicsprovider ||
+            pageVisibility.ClinicsEdit,
           targe: "_self",
           disable: false,
         },
@@ -473,7 +476,11 @@ const Sidebar = ({ toggle, setToggle }) => {
           icon: <FiUsers />,
           link: "users",
           // path: "/dashboard/users",
-          role: pageVisibility.user || pageVisibility.userEdit || pageVisibility.userAudit || pageVisibility.userCreate,
+          role:
+            pageVisibility.user ||
+            pageVisibility.userEdit ||
+            pageVisibility.userAudit ||
+            pageVisibility.userCreate,
           targe: "_self",
           disable: false,
         },
@@ -833,7 +840,11 @@ const Sidebar = ({ toggle, setToggle }) => {
   const practiceIQDropDown = [
     {
       display: "PracticeIQ",
-      icon: <MdOutlineComputer onClick={() => navigation("/dashboard")} />,
+      icon: (
+        <MdOutlineComputer
+          onClick={() => navigation("/dashboard/PracticeIQ")}
+        />
+      ),
       role: practiceIQMenu,
       items: [
         {
@@ -993,7 +1004,7 @@ const Sidebar = ({ toggle, setToggle }) => {
   useEffect(() => {
     // When the component mounts, check if the initial path is "/dashboard"
     // and set the appropriate sidebar state accordingly.
-    if (window.location.pathname === "/dashboard") {
+    if (window.location.pathname === "/dashboard/PracticeIQ") {
       setPracticeIQDropdown({
         showPractice: true,
         activePractice: true,

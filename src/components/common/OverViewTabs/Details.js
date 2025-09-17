@@ -16,7 +16,7 @@ const Details = ({ clinicId, patientOverViewData }) => {
   const [chartNumberToEdit, setChartNumberToEdit] = useState("");
 
   const { addTagData } = useSelector((state) => state.addTagSlices);
-  // console.log("patientOverViewData", patientOverViewData);
+  // console.log("practiceIQTxPatientOverview", practiceIQTxPatientOverview);
   const dispatch = useDispatch();
   const stateAbbreviation = [
     { name: "Alabama", abbreviation: "AL" },
@@ -309,7 +309,7 @@ const Details = ({ clinicId, patientOverViewData }) => {
           },
           {
             label: "Chart Number",
-            value: practiceIQTxPatientOverview?.chartNumber || null, // keep null if missing
+            value: practiceIQTxPatientOverview?.opdPatNum || null, // keep null if missing
           },
           {
             label: "Address",
@@ -348,22 +348,23 @@ const Details = ({ clinicId, patientOverViewData }) => {
                     }}
                   >
                     {item.value}
-                    <Tooltip placement="right" title="Edit Chart Number">
+                    {/* <Tooltip placement="right" title="Edit Chart Number">
                       <BiEditAlt
                         className="edit_btn"
                         style={{ fontSize: "1rem", cursor: "pointer" }}
                         onClick={() => handelEditShow(item.value)}
                       />
-                    </Tooltip>
+                    </Tooltip> */}
                   </span>
                 ) : (
-                  <Button
-                    size="small"
-                    onClick={() => handleAddChartNumber()}
-                    className="custom-compare-btnn"
-                  >
-                    Add Chart Number
-                  </Button>
+                  // <Button
+                  //   size="small"
+                  //   onClick={() => handleAddChartNumber()}
+                  //   className="custom-compare-btnn"
+                  // >
+                  //   Add Chart Number
+                  // </Button>
+                  <></>
                 )
               ) : (
                 <span>{item.value || "...."}</span> // for all other rows, just show value
