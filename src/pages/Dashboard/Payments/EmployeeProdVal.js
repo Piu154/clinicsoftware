@@ -36,6 +36,7 @@ const EmployeeProdVal = () => {
     setSelectedRowData(params.data);
     setShowModal(true);
   };
+  // console.log("tccCollectionReportsData", tccCollectionReportsData);
   const handleCollectrionReport = (params) => {
     // console.log('params------>', params);
 
@@ -178,8 +179,13 @@ const EmployeeProdVal = () => {
     api.setPinnedBottomRowData(result);
   };
   useEffect(() => {
-    setRowData(tccCollectionReportsData);
+    if (Array.isArray(tccCollectionReportsData?.data)) {
+      setRowData(tccCollectionReportsData.data);
+    } else {
+      setRowData([]); // fallback
+    }
   }, [tccCollectionReportsData]);
+
   useEffect(() => {
     if (gridRef.current && Array.isArray(rowData) && rowData.length > 0) {
       totalRow(gridRef.current.api, rowData);

@@ -19,10 +19,11 @@ import { BiEditAlt } from "react-icons/bi";
 import EditTags from "../Dashboard/Clinics/Documents/EditTags";
 import { Context } from "../../components/common/AppCentralisedDataStore";
 import MasterAddTag from "../Dashboard/Clinics/Documents/MasterAddAtg";
-import { MdDeleteForever } from "react-icons/md";
+import { MdDeleteForever, MdHelp } from "react-icons/md";
 import { toast } from "react-toastify";
 import axiosInstance from "../../helper/axiosInstance/axiosInstance";
 import DeleteTag from "./DeleteTagModal";
+import MasterTagHelp from "./MastertagHelp";
 const MasterTags = () => {
   const gridRef = useRef();
   const dispatch = useDispatch();
@@ -32,7 +33,7 @@ const MasterTags = () => {
   const { addTagData, isLoadingAddTag } = useSelector(
     (state) => state.addTagSlices
   );
-
+  const [loading, setLoading] = useState(false);
   const [tagOpen, setNewTagtOpen] = useState(false);
   const [showEdit, setShowEdit] = useState(false);
   const [modifyId, setModifyId] = useState(null);
@@ -46,7 +47,8 @@ const MasterTags = () => {
   const [statusSelect, setStatusSelect] = useState("Active");
   const [alternateModal, setAlternateModalVisible] = useState(false);
   const [tags, setTags] = useState();
-  // console.log("authData",authData); 
+  const [showHelpModal, setShowHelpModal] = useState(false);
+  // console.log("authData",authData);
   const geteditTagShow = () => {
     const matchSendFormUrl = authData.includes("/dashboard/Tags/Edit");
     setEditTagShow(matchSendFormUrl);
@@ -61,8 +63,6 @@ const MasterTags = () => {
     const matchSendFormUrl = authData.includes("/dashboard/Tags/Create");
     setAddTagShow(matchSendFormUrl);
   };
-
-
 
   useEffect(() => {
     geteditTagShow();
@@ -314,7 +314,35 @@ const MasterTags = () => {
     enableAutoSizeColumns: true,
     suppressSizeToFit: true,
   };
+  const handleMerge = async (e) => {
+    e.preventDefault();
 
+    //https://api.dentalbookingonline.com/api/clinic/MergeTags
+
+    setLoading(true);
+    // setIsSubmitting(true);
+    try {
+      const response = await axiosInstance.post(
+        `/api/clinic/MergeTags`
+        // finalValues
+      );
+      // console.log("response", response);
+      if (response?.data?.status?.isSuccess) {
+        toast.success("Tags Merged Successfully", {
+          position: "top-right",
+        });
+
+        // setChartNumber("");
+      } else {
+        toast.error("Failed to Merge Tags", { position: "top-right" });
+      }
+    } catch (err) {
+      console.log("err", err);
+      toast.error("Something went wrong", { position: "top-right" });
+    } finally {
+      setLoading(false);
+    }
+  };
   return (
     <div>
       <div className="my-3">
@@ -342,18 +370,14 @@ const MasterTags = () => {
 
         {/* Desktop Row: Add Tag + Select + Export */}
         <div className="d-none d-md-flex align-items-center mb-3 gap-3">
-          {
-            addTagShow && (
-              <Button
+          {addTagShow && (
+            <Button
               className="ne_btn ne_btn_primary"
               onClick={() => setNewTagtOpen(true)}
             >
               Add Tag
             </Button>
-            )
-          }
-         
-
+          )}
           {/* Status beside Add Tag */}
           <Form.Group className="d-flex align-items-center gap-2">
             <Form.Label className="mb-0">Status</Form.Label>
@@ -381,6 +405,33 @@ const MasterTags = () => {
               ]}
             />
           </Form.Group>
+          <div className="btn-group">
+            <button
+              className="ne_btn ne_btn_primary"
+              onClick={(e) => handleMerge(e)}
+              disabled={loading} // disable while merging
+            >
+              {loading ? (
+                <>
+                  <span
+                    className="spinner-border spinner-border-sm me-2"
+                    role="status"
+                  />
+                  Merging...
+                </>
+              ) : (
+                "Merge Tags"
+              )}
+            </button>
+
+            <button
+              className="ne_btn ne_btn_icon"
+              onClick={() => setShowHelpModal(true)}
+              disabled={loading} // optional: block help while merging
+            >
+              <MdHelp size={18} />
+            </button>
+          </div>
 
           {/* Rest of controls */}
           <div className="d-flex align-items-center gap-3 ms-auto">
@@ -467,6 +518,10 @@ const MasterTags = () => {
         alternateModal={alternateModal}
         setAlternateModalVisible={setAlternateModalVisible}
         tags={tags}
+      />
+      <MasterTagHelp
+        show={showHelpModal}
+        onClose={() => setShowHelpModal(false)}
       />
     </div>
   );

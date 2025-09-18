@@ -36,7 +36,7 @@ const HygPtsModal = ({ HygPtsSeenData, hygPtsShow, sethygPtsShow }) => {
   const { isLoadingHygPtsSeen } = useSelector(
     (state) => state.hygPtsSeenSlices
   );
-  //   console.log("HygPtsSeenData----------->", HygPtsSeenData);
+  // console.log("HygPtsSeenData----------->", HygPtsSeenData);
 
   useEffect(() => {
     if (hygPtsShow) {
@@ -140,7 +140,7 @@ const HygPtsModal = ({ HygPtsSeenData, hygPtsShow, sethygPtsShow }) => {
   const onGridReady = (params) => {
     gridRef.current.api = params.api;
     gridRef.current.columnApi = params.columnApi;
-    setRowData(HygPtsSeenData?.data);
+    setRowData(HygPtsSeenData[0]?.data || []);
   };
 
   const onBtnExport = useCallback(() => {

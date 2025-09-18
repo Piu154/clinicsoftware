@@ -36,18 +36,21 @@ const InsurenceArpatientlistModal = ({ isOpen, onClose, selectedCell }) => {
     startDate,
     endDate,
   } = useContext(Context);
-
+  // console.log("selectedCell", selectedCell);
   useEffect(() => {
     if (isOpen) {
       dispatch(
-        fetchARReportDataforEnterPrise({ clinicId: selectedCell.clinicId })
-      );
-      dispatch(
-        audittrial({
-          clinicId: selectedCell.clinicId, // if you need clinic id
-          comment: `Details of Enterprise Dashboard (Insurance AR) Bal 0-30 page `,
+        fetchARReportDataforEnterPrise({
+          clinicId: selectedCell.clinicId,
+          slab: selectedCell?.headerName,
         })
       );
+      // dispatch(
+      //   audittrial({
+      //     clinicId: selectedCell.clinicId, // if you need clinic id
+      //     comment: `Details of Enterprise Dashboard (Insurance AR) Bal 0-30 page `,
+      //   })
+      // );
     }
   }, [inputFields, startDate, endDate, isOpen, selectedCell, dispatch]);
   const {
@@ -61,7 +64,10 @@ const InsurenceArpatientlistModal = ({ isOpen, onClose, selectedCell }) => {
     setPatientInputFields(params?.data?.patientId);
     setPatientOverViewModal(true);
   };
-
+  // console.log(
+  //   "InsurenceArReportEnterpriseData",
+  //   InsurenceArReportEnterpriseData
+  // );
   const onSearch = (value) => console.log(value);
   const [columnDefs] = useState([
     {
@@ -84,7 +90,7 @@ const InsurenceArpatientlistModal = ({ isOpen, onClose, selectedCell }) => {
     },
     {
       headerName: "Bal 0-30",
-      field: "ins0to30",
+      field: "slab",
       width: 120,
       minWidth: 120,
       cellRenderer: function (params) {
@@ -111,22 +117,21 @@ const InsurenceArpatientlistModal = ({ isOpen, onClose, selectedCell }) => {
     return Number(String(val).replace(/,/g, "")) || 0;
   };
   const onGridReady = (params) => {
-    const totalsAndAverages =
-      InsurenceArReportEnterpriseData?.data?.totalsAndAverages;
+    const rows = InsurenceArReportEnterpriseData?.data || [];
 
-    if (totalsAndAverages) {
+    if (rows.length > 0) {
+      // take totalvalue and totalAvg directly from API (first row or any row since it's same)
+      const totalValue = parseValue(rows[0].totalvalue);
+      const avgValue = parseValue(rows[0].totalAvg);
+
       const totalRow = {
         patientName: "TOTAL",
-        ins0to30: totalsAndAverages?.total_Ins0to30
-          ? parseFloat(totalsAndAverages.total_Ins0to30).toFixed(2)
-          : 0,
+        slab: totalValue.toFixed(2), // show in Bal 0-30 column
       };
 
       const averageRow = {
         patientName: "AVERAGE",
-        ins0to30: totalsAndAverages?.avg_Ins0to30
-          ? parseFloat(totalsAndAverages.avg_Ins0to30).toFixed(2)
-          : 0,
+        slab: avgValue.toFixed(2), // show in Bal 0-30 column
       };
 
       params.api.setPinnedBottomRowData([totalRow, averageRow]);
@@ -134,13 +139,13 @@ const InsurenceArpatientlistModal = ({ isOpen, onClose, selectedCell }) => {
   };
 
   useEffect(() => {
-    if (Array.isArray(InsurenceArReportEnterpriseData?.data?.patients)) {
-      setRowData(InsurenceArReportEnterpriseData?.data?.patients);
+    if (Array.isArray(InsurenceArReportEnterpriseData?.data)) {
+      setRowData(InsurenceArReportEnterpriseData.data);
     } else {
       setRowData([]);
     }
   }, [InsurenceArReportEnterpriseData]);
-
+  // console.log("rowData", rowData);
   const onBtnExport = useCallback(() => {
     if (gridRef.current?.api) {
       gridRef.current.api.exportDataAsCsv({
@@ -186,9 +191,7 @@ const InsurenceArpatientlistModal = ({ isOpen, onClose, selectedCell }) => {
             onGridReady={onGridReady}
             onSearch={onSearch}
             columnDefs={columnDefs}
-            rowData={(rowData || []).filter(
-              (row) => parseValue(row.ins0to30) > 0
-            )}
+            rowData={(rowData || []).filter((row) => parseValue(row.slab) > 0)}
             gridRef={gridRef}
             defaultColDef={defaultColDef}
             isLoading={isLoadingInsurenceArReportEnterprise}

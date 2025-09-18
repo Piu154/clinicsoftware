@@ -100,7 +100,7 @@ const CollectionModal = ({
       minWidth: 150,
       cellRenderer: function (params) {
         return (
-          <p className=" amtAlign ">
+          <p className="  ">
             {params.value?.toLocaleString("en-US", {
               style: "currency",
               currency: "USD",

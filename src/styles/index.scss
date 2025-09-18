@@ -240,3 +240,37 @@ input {
     font-size: 0.65rem;
   }
 }
+.btn-group {
+  display: inline-flex;
+  border-radius: 8px; // keeps them looking like one unit
+  overflow: hidden;   // trims inner borders so they blend
+}
+
+.ne_btn {
+  padding: 6px 14px;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s ease;
+
+  &.ne_btn_primary {
+    background: #007bff;
+    color: #fff;
+
+    &:hover {
+      background: #0056b3;
+    }
+  }
+
+  &.ne_btn_icon {
+    background: #0069d9; // slightly darker but same tone
+    color: #fff;
+    padding: 6px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    &:hover {
+      background: #004a99;
+    }
+  }
+}

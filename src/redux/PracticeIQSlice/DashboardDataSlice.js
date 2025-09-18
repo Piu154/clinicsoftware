@@ -285,13 +285,13 @@ export const fetchARReportData = createAsyncThunk(
     }
   }
 );
-//https://api.dentalbookingonline.com/api/Report/GetInsuranceArReportData/66
+//https://api.dentalbookingonline.com/api/Report/GetInsuranceArReportData/61/{slab}
 export const fetchARReportDataforEnterPrise = createAsyncThunk(
   "ARReportDataa/ARReportDataListt",
   async (params, { rejectWithValue }) => {
     try {
       const { data } = await axiosInstance.get(
-        `/api/Report/GetInsuranceArReportData/${params.clinicId}`
+        `/api/Report/GetInsuranceArReportData/${params.clinicId}/${params.slab}`
       );
 
       return data;

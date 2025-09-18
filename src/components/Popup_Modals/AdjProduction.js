@@ -118,7 +118,7 @@ const AdjProductionModal = ({
       width: 100,
       minWidth: 120,
       cellRenderer: function (params) {
-        return <p className="  amtAlign">{params.value}</p>;
+        return <p className=" ">{params.value}</p>;
       },
     },
   ]);

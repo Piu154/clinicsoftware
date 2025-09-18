@@ -40,30 +40,27 @@ const InsurenceArpatientlistModal4 = ({ isOpen, onClose, selectedCell }) => {
   useEffect(() => {
     if (isOpen && selectedCell?.clinicId) {
       dispatch(
-        fetchARReportDataforEnterPrise({ clinicId: selectedCell.clinicId })
-      );
-      dispatch(
-        audittrial({
-          clinicId: selectedCell.clinicId, // if you need clinic id
-          comment: `Details of Enterprise Dashboard (Insurance AR) Bal 31-60 page  `,
+        fetchARReportDataforEnterPrise({
+          clinicId: selectedCell?.clinicId,
+          slab: selectedCell?.headerName,
         })
       );
     }
   }, [inputFields, startDate, endDate, isOpen, selectedCell, dispatch]);
+
   const {
     InsurenceArReportEnterpriseData,
     isLoadingInsurenceArReportEnterprise,
   } = useSelector((state) => state.practiceIQData);
 
   const openPatientOverView = (params) => {
-    // console.log("params?.data?", params);
     setPatientOverViewData(params?.data?.patientId);
-
     setPatientInputFields(params?.data?.patientId);
     setPatientOverViewModal(true);
   };
 
   const onSearch = (value) => console.log(value);
+
   const [columnDefs] = useState([
     {
       headerName: "Patient Name",
@@ -74,7 +71,7 @@ const InsurenceArpatientlistModal4 = ({ isOpen, onClose, selectedCell }) => {
       cellRenderer: function (params) {
         return (
           <p
-            className="ag_grid_caps cursors head_td "
+            className="ag_grid_caps cursors head_td"
             onClick={() => openPatientOverView(params)}
             style={{ margin: 0 }}
           >
@@ -83,21 +80,17 @@ const InsurenceArpatientlistModal4 = ({ isOpen, onClose, selectedCell }) => {
         );
       },
     },
-
     {
       headerName: "Bal Over 90",
-      field: "insOver90",
+      field: "slab",
       width: 120,
       minWidth: 120,
       cellRenderer: function (params) {
-        return (
-          <p className="" style={{ margin: 0 }}>
-            {params.value}
-          </p>
-        );
+        return <p style={{ margin: 0 }}>{params.value}</p>;
       },
     },
   ]);
+
   const defaultColDef = {
     filter: true,
     sortable: true,
@@ -107,6 +100,7 @@ const InsurenceArpatientlistModal4 = ({ isOpen, onClose, selectedCell }) => {
     height: 100,
     minWidth: 100,
   };
+
   const parseValue = (val) => {
     if (val == null) return 0;
     if (typeof val === "number") return val;
@@ -114,34 +108,35 @@ const InsurenceArpatientlistModal4 = ({ isOpen, onClose, selectedCell }) => {
   };
 
   const onGridReady = (params) => {
-    const totalsAndAverages =
-      InsurenceArReportEnterpriseData?.data?.totalsAndAverages;
+    const rows = InsurenceArReportEnterpriseData?.data || [];
 
-    if (totalsAndAverages) {
+    if (rows.length > 0) {
+      // take total and average directly from API response
+      const totalValue = parseValue(rows[0].totalvalue);
+      const avgValue = parseValue(rows[0].totalAvg);
+
       const totalRow = {
         patientName: "TOTAL",
-        insOver90: totalsAndAverages?.total_InsOver90
-          ? parseFloat(totalsAndAverages.total_InsOver90).toFixed(2)
-          : 0,
+        slab: totalValue.toFixed(2),
       };
 
       const averageRow = {
         patientName: "AVERAGE",
-        insOver90: totalsAndAverages?.avg_InsOver90
-          ? parseFloat(totalsAndAverages.avg_InsOver90).toFixed(2)
-          : 0,
+        slab: avgValue.toFixed(2),
       };
 
       params.api.setPinnedBottomRowData([totalRow, averageRow]);
     }
   };
+
   useEffect(() => {
-    if (Array.isArray(InsurenceArReportEnterpriseData?.data?.patients)) {
-      setRowData(InsurenceArReportEnterpriseData?.data?.patients);
+    if (Array.isArray(InsurenceArReportEnterpriseData?.data)) {
+      setRowData(InsurenceArReportEnterpriseData.data);
     } else {
       setRowData([]);
     }
   }, [InsurenceArReportEnterpriseData]);
+
   const onBtnExport = useCallback(() => {
     if (gridRef.current?.api) {
       gridRef.current.api.exportDataAsCsv({
@@ -151,6 +146,7 @@ const InsurenceArpatientlistModal4 = ({ isOpen, onClose, selectedCell }) => {
       console.warn("Grid API not ready");
     }
   }, []);
+
   const handleClose = () => {
     onClose(false);
   };
@@ -161,7 +157,6 @@ const InsurenceArpatientlistModal4 = ({ isOpen, onClose, selectedCell }) => {
         size="xl"
         show={isOpen}
         onHide={handleClose}
-        className=""
         aria-labelledby="contained-modal-title-vcenter"
       >
         <Modal.Header closeButton>
@@ -175,21 +170,20 @@ const InsurenceArpatientlistModal4 = ({ isOpen, onClose, selectedCell }) => {
           {rowData && rowData.length > 0 && (
             <Button
               onClick={onBtnExport}
-              className="d-flex exportBtn align-items-center "
+              className="d-flex exportBtn align-items-center"
             >
               Export
               <FaFileDownload className="mx-1" />
             </Button>
           )}
         </div>
-        <Modal.Body className="mb-1 pt-0  ">
+
+        <Modal.Body className="mb-1 pt-0">
           <Grid
             onGridReady={onGridReady}
             onSearch={onSearch}
             columnDefs={columnDefs}
-            rowData={(rowData || []).filter(
-              (row) => parseValue(row.insOver90) > 0
-            )}
+            rowData={(rowData || []).filter((row) => parseValue(row.slab) > 0)}
             gridRef={gridRef}
             defaultColDef={defaultColDef}
             isLoading={isLoadingInsurenceArReportEnterprise}
@@ -209,12 +203,12 @@ const InsurenceArpatientlistModal4 = ({ isOpen, onClose, selectedCell }) => {
           />
         </Modal.Body>
       </Modal>
+
       <SelectedPatientOverview
         patientOverViewModal={patientOverViewModal}
         setPatientOverViewModal={setPatientOverViewModal}
         patientOverViewData={patientOverViewData}
         isOpd={false}
-        // isOpdRecall={isOpdRecall}
       />
     </>
   );

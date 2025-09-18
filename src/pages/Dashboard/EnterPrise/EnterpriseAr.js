@@ -86,24 +86,54 @@ const EnterPriseAr = () => {
       </tr>
     );
   };
-  const handleCellClick = (clinicId, columnKey, value, clinicName) => {
-    setSelectedCell({ clinicId, columnKey, value, clinicName });
+  const handleCellClick = (
+    clinicId,
+    columnKey,
+    value,
+    clinicName,
+    headerName
+  ) => {
+    setSelectedCell({ clinicId, columnKey, value, clinicName, headerName });
     setmodalIsopen(true);
   };
-  const handleCellClick2 = (clinicId, columnKey, value, clinicName) => {
-    setSelectedCell2({ clinicId, columnKey, value, clinicName });
+  const handleCellClick2 = (
+    clinicId,
+    columnKey,
+    value,
+    clinicName,
+    headerName
+  ) => {
+    setSelectedCell2({ clinicId, columnKey, value, clinicName, headerName });
     setmodal2Isopen(true);
   };
-  const handleCellClick3 = (clinicId, columnKey, value, clinicName) => {
-    setSelectedCell3({ clinicId, columnKey, value, clinicName });
+  const handleCellClick3 = (
+    clinicId,
+    columnKey,
+    value,
+    clinicName,
+    headerName
+  ) => {
+    setSelectedCell3({ clinicId, columnKey, value, clinicName, headerName });
     setmodal3Isopen(true);
   };
-  const handleCellClick4 = (clinicId, columnKey, value, clinicName) => {
-    setSelectedCell4({ clinicId, columnKey, value, clinicName });
+  const handleCellClick4 = (
+    clinicId,
+    columnKey,
+    value,
+    clinicName,
+    headerName
+  ) => {
+    setSelectedCell4({ clinicId, columnKey, value, clinicName, headerName });
     setmodal4Isopen(true);
   };
-  const handleCellClick5 = (clinicId, columnKey, value, clinicName) => {
-    setSelectedCell5({ clinicId, columnKey, value, clinicName });
+  const handleCellClick5 = (
+    clinicId,
+    columnKey,
+    value,
+    clinicName,
+    headerName
+  ) => {
+    setSelectedCell5({ clinicId, columnKey, value, clinicName, headerName });
     setmodal5Isopen(true);
   };
   // Insurance AR Table Header
@@ -250,7 +280,8 @@ const EnterPriseAr = () => {
               data?.id,
               "ins0to30",
               data?.ins0to30,
-              data?.clinicName
+              data?.clinicName,
+              "Bal 0-30"
             )
           }
         >
@@ -268,7 +299,8 @@ const EnterPriseAr = () => {
               data?.id,
               "ins30to60",
               data?.ins30to60,
-              data?.clinicName
+              data?.clinicName,
+              "Bal31-60"
             )
           }
         >
@@ -286,7 +318,8 @@ const EnterPriseAr = () => {
               data?.id,
               "ins60to90",
               data?.ins60to90,
-              data?.clinicName
+              data?.clinicName,
+              "Bal61-90"
             )
           }
         >
@@ -304,7 +337,8 @@ const EnterPriseAr = () => {
               data?.id,
               "insOver90",
               data?.insOver90,
-              data?.clinicName
+              data?.clinicName,
+              "BalOver 90"
             )
           }
         >
@@ -318,7 +352,13 @@ const EnterPriseAr = () => {
           className="text-right"
           style={{ paddingTop: "14px", cursor: "pointer" }}
           onClick={() =>
-            handleCellClick5(data?.id, "total", data?.total, data?.clinicName)
+            handleCellClick5(
+              data?.id,
+              "total",
+              data?.total,
+              data?.clinicName,
+              "TotalBal"
+            )
           }
         >
           {data?.total?.toLocaleString(undefined, {

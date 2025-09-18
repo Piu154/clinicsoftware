@@ -36,28 +36,31 @@ const InsurenceArpatientlistModal5 = ({ isOpen, onClose, selectedCell }) => {
     startDate,
     endDate,
   } = useContext(Context);
-
+  // console.log("selectedCell", selectedCell);
   useEffect(() => {
     if (isOpen && selectedCell?.clinicId) {
       dispatch(
-        fetchARReportDataforEnterPrise({ clinicId: selectedCell.clinicId })
-      );
-      dispatch(
-        audittrial({
-          clinicId: selectedCell.clinicId, // if you need clinic id
-          comment: `Details of Enterprise Dashboard (Insurance AR) Total Bal  page  `,
+        fetchARReportDataforEnterPrise({
+          clinicId: selectedCell?.clinicId,
+          slab: selectedCell?.headerName,
         })
       );
+      // dispatch(
+      //   audittrial({
+      //     clinicId: selectedCell.clinicId, // if you need clinic id
+      //     comment: `Details of Enterprise Dashboard (Insurance AR) Total Bal  page  `,
+      //   })
+      // );
     }
   }, [inputFields, startDate, endDate, isOpen, selectedCell, dispatch]);
   const {
     InsurenceArReportEnterpriseData,
     isLoadingInsurenceArReportEnterprise,
   } = useSelector((state) => state.practiceIQData);
-  console.log(
-    "InsurenceArReportEnterpriseData",
-    InsurenceArReportEnterpriseData
-  );
+  // console.log(
+  //   "InsurenceArReportEnterpriseData",
+  //   InsurenceArReportEnterpriseData
+  // );
   const openPatientOverView = (params) => {
     // console.log("params?.data?", params);
     setPatientOverViewData(params?.data?.patientId);
@@ -89,7 +92,7 @@ const InsurenceArpatientlistModal5 = ({ isOpen, onClose, selectedCell }) => {
 
     {
       headerName: "Total Bal",
-      field: "total",
+      field: "slab",
       width: 140,
       minWidth: 140,
       cellRenderer: function (params) {
@@ -116,32 +119,30 @@ const InsurenceArpatientlistModal5 = ({ isOpen, onClose, selectedCell }) => {
     if (typeof val === "number") return val;
     return Number(String(val).replace(/,/g, "")) || 0;
   };
-
   const onGridReady = (params) => {
-    const totalsAndAverages =
-      InsurenceArReportEnterpriseData?.data?.totalsAndAverages;
+    const rows = InsurenceArReportEnterpriseData?.data || [];
 
-    if (totalsAndAverages) {
+    if (rows.length > 0) {
+      // take totalvalue and totalAvg directly from API (first row or any row since it's same)
+      const totalValue = parseValue(rows[0].totalvalue);
+      const avgValue = parseValue(rows[0].totalAvg);
+
       const totalRow = {
         patientName: "TOTAL",
-        total: totalsAndAverages?.total_Total
-          ? parseFloat(totalsAndAverages.total_Total).toFixed(2)
-          : 0,
+        slab: totalValue.toFixed(2), // show in Bal 0-30 column
       };
 
       const averageRow = {
         patientName: "AVERAGE",
-        total: totalsAndAverages?.avg_Total
-          ? parseFloat(totalsAndAverages.avg_Total).toFixed(2)
-          : 0,
+        slab: avgValue.toFixed(2), // show in Bal 0-30 column
       };
 
       params.api.setPinnedBottomRowData([totalRow, averageRow]);
     }
   };
   useEffect(() => {
-    if (Array.isArray(InsurenceArReportEnterpriseData?.data?.patients)) {
-      setRowData(InsurenceArReportEnterpriseData?.data?.patients);
+    if (Array.isArray(InsurenceArReportEnterpriseData?.data)) {
+      setRowData(InsurenceArReportEnterpriseData.data);
     } else {
       setRowData([]);
     }
@@ -191,7 +192,7 @@ const InsurenceArpatientlistModal5 = ({ isOpen, onClose, selectedCell }) => {
             onGridReady={onGridReady}
             onSearch={onSearch}
             columnDefs={columnDefs}
-            rowData={(rowData || []).filter((row) => parseValue(row.total) > 0)}
+            rowData={(rowData || []).filter((row) => parseValue(row.slab) > 0)}
             gridRef={gridRef}
             defaultColDef={defaultColDef}
             isLoading={isLoadingInsurenceArReportEnterprise}

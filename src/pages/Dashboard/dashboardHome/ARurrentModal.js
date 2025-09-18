@@ -32,7 +32,7 @@ const ARurrentModal = ({ ARurrentShow, setARurrentShow }) => {
   const { ARReportdata, isLoadingARReport } = useSelector(
     (state) => state.practiceIQData
   );
-  console.log("ARReportdata", ARReportdata);
+  // console.log("ARReportdata", ARReportdata);
   useEffect(() => {
     if (ARurrentShow) {
       dispatch(fetchARReportData({ inputFields }));
@@ -187,8 +187,8 @@ const ARurrentModal = ({ ARurrentShow, setARurrentShow }) => {
     totalRow(params.api, rowData);
   };
   useEffect(() => {
-    if (Array.isArray(ARReportdata)) {
-      setRowData(ARReportdata); // ✅ now you get your 10k+ rows
+    if (Array.isArray(ARReportdata?.patients)) {
+      setRowData(ARReportdata.patients); // ✅ now you get your 10k+ rows
     } else {
       setRowData([]);
     }

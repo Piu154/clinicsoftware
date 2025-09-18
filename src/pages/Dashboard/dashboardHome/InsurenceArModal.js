@@ -158,55 +158,46 @@ const InsurenceArModal = ({ InsurenceARShow, setInsurenceARShow }) => {
     height: 100,
     minWidth: 100,
   };
-  const totalRow = (api, data) => {
-    let totalRow = {};
-    let averageRow = {};
-    const calcTotalCols = [
-      "ins0to30",
-      "ins30to60",
-      "ins60to90",
-      "insOver90",
-      "total",
-    ];
-
-    calcTotalCols.forEach((column) => {
-      totalRow[column] = 0;
-      averageRow[column] = 0;
-    });
-
-    totalRow["patientName"] = "TOTAL";
-    averageRow["patientName"] = "AVERAGE";
-
-    const rowCount = rowData.length || 1;
-
-    calcTotalCols.forEach((column) => {
-      rowData.forEach((line) => {
-        let val = line[column];
-        if (typeof val === "string") {
-          val = parseFloat(val.replace(/,/g, "")) || 0;
-        }
-        totalRow[column] += val;
-      });
-      totalRow[column] = parseFloat(totalRow[column].toFixed(2));
-      averageRow[column] = parseFloat((totalRow[column] / rowCount).toFixed(2));
-    });
-
-    api.setPinnedBottomRowData([totalRow, averageRow]);
-  };
-
   const onGridReady = (params) => {
-    totalRow(params.api, rowData);
+    if (InsurenceArReportData?.data?.totalsAndAverages) {
+      const tna = InsurenceArReportData.data.totalsAndAverages;
+
+      const format = (val) =>
+        val !== null && val !== undefined ? parseFloat(val).toFixed(2) : "0.00";
+
+      const totalRow = {
+        patientName: "TOTAL",
+        ins0to30: format(tna.total_Ins0to30),
+        ins30to60: format(tna.total_Ins30to60),
+        ins60to90: format(tna.total_Ins60to90),
+        insOver90: format(tna.total_InsOver90),
+        total: format(tna.total_Total),
+      };
+
+      const averageRow = {
+        patientName: "AVERAGE",
+        ins0to30: format(tna.avg_Ins0to30),
+        ins30to60: format(tna.avg_Ins30to60),
+        ins60to90: format(tna.avg_Ins60to90),
+        insOver90: format(tna.avg_InsOver90),
+        total: format(tna.avg_Total),
+      };
+
+      params.api.setPinnedBottomRowData([totalRow, averageRow]);
+    }
   };
+
   useEffect(() => {
-    if (Array.isArray(InsurenceArReportData?.data)) {
-      setRowData(InsurenceArReportData?.data);
+    if (Array.isArray(InsurenceArReportData?.data?.patients)) {
+      setRowData(InsurenceArReportData.data.patients);
     } else {
       setRowData([]);
     }
   }, [InsurenceArReportData]);
+
   const onBtnExport = useCallback(() => {
     if (gridRef.current?.api) {
-      gridRef.current.api.exportDataAsCsv({ fileName: "AR (Current).csv" });
+      gridRef.current.api.exportDataAsCsv({ fileName: "Insurance AR.csv" });
     } else {
       console.warn("Grid API not ready");
     }
