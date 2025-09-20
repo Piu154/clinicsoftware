@@ -36,8 +36,8 @@ const MasterTagHelp = ({ show, onClose }) => {
       >
         {/* <h5 className="mb-3">Merge Tag – Help Guide</h5> */}
         <p>
-          Those tags appear 5 times in the same or different locations, after
-          merging them it should become a global tag.
+          Those tags appear five or more times in different locations. Once
+          merged, they will be converted into a global tag.
         </p>
       </Modal.Body>
     </Modal>

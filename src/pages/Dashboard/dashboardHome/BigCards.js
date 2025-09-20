@@ -4232,6 +4232,7 @@ const BigCards = ({ addTagData }) => {
         // recallData={recallOverduePtsData}
         recallOverduePtsShow={recallOverduePtsShow}
         setRecallOverduePtsShow={setRecallOverduePtsShow}
+        addTagData={addTagData}
       />
       <HygPtsModal
         HygPtsSeenData={HygPtsSeenData}

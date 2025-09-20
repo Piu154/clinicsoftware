@@ -25,6 +25,7 @@ const RecallOverduePtsModal = ({
   recallOverduePtsShow,
   setRecallOverduePtsShow,
   clinicId,
+  addTagData,
 }) => {
   const dispatch = useDispatch();
   const gridRef = useRef();
@@ -52,7 +53,7 @@ const RecallOverduePtsModal = ({
   const { recallOverduePtsData, isLoadingrecallOverduePtsData } = useSelector(
     (state) => state.practiceIQData
   );
-  const { addTagData } = useSelector((state) => state.addTagSlices);
+  // const { addTagData } = useSelector((state) => state.addTagSlices);
   const [isLoading, setIsLoading] = useState(false);
   const seenTagNames = new Set();
   const uniqueTags = [];
@@ -60,7 +61,7 @@ const RecallOverduePtsModal = ({
   const [tags, setTags] = useState([]);
 
   // Removed originalDataRef and isGridReordering as they're causing issues
-
+  // console.log("addTagData", addTagData);
   const openPatientOverView = (params) => {
     setPatientOverViewData(params?.data?.id);
     setPatientInputFields(params?.data?.id);
@@ -309,36 +310,31 @@ const RecallOverduePtsModal = ({
       setIsLoading(false);
     }
   };
+  const filterValidTags = (tagData, clinicId) => {
+    if (!Array.isArray(tagData)) return [];
+
+    const seenTagNames = new Set();
+    const uniqueTags = [];
+
+    for (const tag of tagData) {
+      const isValidTag =
+        tag.isActive && (tag.clinicId === clinicId || tag.clinicId === 0);
+
+      if (isValidTag && !seenTagNames.has(tag.tagName)) {
+        seenTagNames.add(tag.tagName);
+        uniqueTags.push(tag);
+      }
+    }
+
+    return uniqueTags;
+  };
 
   useEffect(() => {
-    if (recallOverduePtsShow) {
-      // only run when modal opens
-      dispatch(
-        fetchAddTag({
-          clinicId: clinicId,
-          Inactive: true,
-        })
-      ).then((result) => {
-        if (result.payload?.data) {
-          const newUniqueTags = [];
-          const newSeenTagNames = new Set();
-
-          for (const tag of result.payload?.data || []) {
-            if (
-              tag.isActive &&
-              (tag.clinicId === clinicId || tag.clinicId === 0)
-            ) {
-              if (!newSeenTagNames.has(tag.tagName)) {
-                newSeenTagNames.add(tag.tagName);
-                newUniqueTags.push(tag);
-              }
-            }
-          }
-          setGlobalTags(newUniqueTags);
-        }
-      });
+    if (addTagData && clinicId) {
+      const filteredTags = filterValidTags(addTagData, clinicId);
+      setGlobalTags(filteredTags);
     }
-  }, [recallOverduePtsShow, clinicId, dispatch]);
+  }, [addTagData, clinicId]);
 
   return (
     <>

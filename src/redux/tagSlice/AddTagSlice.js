@@ -53,10 +53,10 @@ export const fetchAddTagPracticeIQ = createAsyncThunk(
   "tagPracticeIQ/addTagPracticeIQ",
   async ({ clinicId, Inactive }, { rejectWithValue }) => {
     // console.log("clinicId,Inactive", clinicId, Inactive);
-    // Bseurl/api/clinic/GetTags/{clinicid]
+    // https://api.dentalbookingonline.com/api/clinic/GetTags/{clinicid}
     try {
       const { data } = await axiosInstance.get(
-        `/api/Practice/GetTags/${clinicId}/${Inactive}`
+        `/api/clinic/GetTags/${clinicId}`
       );
       return data;
     } catch (error) {

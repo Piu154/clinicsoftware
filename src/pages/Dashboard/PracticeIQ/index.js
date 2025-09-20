@@ -21,7 +21,10 @@ import {
   fetchTxAccept,
 } from "../../../redux/PracticeIQSlice/DashboardDataSlice";
 import { fetchHygPtsSeen } from "../../../redux/hygPtsSlice/HygPtsSlice";
-import { fetchAddTag } from "../../../redux/tagSlice/AddTagSlice";
+import {
+  fetchAddTag,
+  fetchAddTagPracticeIQ,
+} from "../../../redux/tagSlice/AddTagSlice";
 
 const DashboardHome = () => {
   const { SwitchDashHome } = useSelector((state) => state.dashboard);
@@ -57,13 +60,12 @@ const DashboardHome = () => {
 
   useEffect(() => {
     dispatch(
-      fetchAddTag({
-        clinicId: 0,
-        Inactive: true,
+      fetchAddTagPracticeIQ({
+        clinicId: inputFields,
       })
     );
   }, []);
-  const { addTagData, isLoadingAddTag } = useSelector(
+  const { addTagDataPracticeIq, isLoadingAddTagPracticeIq } = useSelector(
     (state) => state.addTagSlices
   );
 
@@ -520,9 +522,9 @@ const DashboardHome = () => {
         </div>
 
         {SwitchDashHome ? (
-          <DetailedView addTagData={addTagData} />
+          <DetailedView addTagData={addTagDataPracticeIq} />
         ) : (
-          <BasicView addTagData={addTagData} />
+          <BasicView addTagData={addTagDataPracticeIq} />
         )}
       </Container>
     </div>

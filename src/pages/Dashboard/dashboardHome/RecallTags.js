@@ -11,17 +11,21 @@ const RecallTag = ({
   customStyle = {},
   gridRef,
   setRowData, // Add this prop to update row data from parent
-  setIsReordering, // Add this prop to show reordering state
+  setIsReordering,
+  NPSeenList,
 }) => {
   const dispatch = useDispatch();
   const { addTagData } = useSelector((state) => state.addTagSlices);
   const { practiceIQTxPatientOverview } = useSelector(
     (state) => state.practiceIQList
   );
-
+  // console.log("practiceIQTxPatientOverview", practiceIQTxPatientOverview);
+  // console.log("NPSeenList", NPSeenList);
   const assignedTags = practiceIQTxPatientOverview?.tags || [];
-  const [form] = Form.useForm();
+  // console.log("assignedTags", assignedTags);
 
+  const [form] = Form.useForm();
+  // console.log("mergeTag", mergeTag);
   useEffect(() => {
     if (selectedTags?.length > 0) {
       form.setFieldsValue({
@@ -31,7 +35,6 @@ const RecallTag = ({
       form.setFieldsValue({ tags: null });
     }
   }, [selectedTags, form]);
-
   const tagOptions = useMemo(() => {
     return (
       mergeTag
@@ -39,7 +42,6 @@ const RecallTag = ({
         .map((tag) => ({ label: tag.tagName, value: tag.id })) || []
     );
   }, [mergeTag]);
-
   const reorderGridWithSelectedOnTop = (api) => {
     if (setIsReordering) setIsReordering(true);
 
@@ -79,27 +81,24 @@ const RecallTag = ({
         }, 50);
       }, 100);
     } else {
+      console.log("No selected rows found");
+
       if (setIsReordering) setIsReordering(false);
     }
   };
+  const handleSelectChange = (option) => {
+    const parsed = option ? [{ id: option.value, name: option.label }] : [];
+    setSelectedTags(parsed);
 
-  const handleSelectChange = (value) => {
-    setSelectedTags(value);
-
-    if (value && value.length > 0 && gridRef?.current?.api) {
+    // Reorder AG Grid if something is selected
+    if (gridRef?.current?.api) {
       const api = gridRef.current.api;
-
       const selectedNodes = api.getSelectedNodes();
-
       if (selectedNodes.length > 0) {
-        setTimeout(() => {
-          reorderGridWithSelectedOnTop(api, setRowData);
-        }, 100);
+        setTimeout(() => reorderGridWithSelectedOnTop(api), 100);
       } else {
         api.paginationGoToPage(0);
-        setTimeout(() => {
-          api.ensureIndexVisible(0, "top");
-        }, 0);
+        setTimeout(() => api.ensureIndexVisible(0, "top"), 0);
       }
     }
   };

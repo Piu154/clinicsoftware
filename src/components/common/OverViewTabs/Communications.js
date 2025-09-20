@@ -14,7 +14,10 @@ import {
 import AddCommLog from "./Comm/AddCommNotes";
 import { BiRefresh } from "react-icons/bi";
 import { Tooltip } from "antd";
-import { fetchAddTag } from "../../../redux/tagSlice/AddTagSlice";
+import {
+  fetchAddTag,
+  fetchAddTagPracticeIQ,
+} from "../../../redux/tagSlice/AddTagSlice";
 import TagFilter from "./TagFilter";
 import { fetchPracticePatientOverview } from "../../../redux/PracticeIQSlice/PracticeIQSlice";
 import { Context } from "../AppCentralisedDataStore";
@@ -133,9 +136,9 @@ const Communications = ({ patientOverViewData, clinicId, isOpd }) => {
 
         try {
           const result = await dispatch(
-            fetchAddTag({
+            fetchAddTagPracticeIQ({
               clinicId: clinicId,
-              Inactive: true,
+              // Inactive: true,
             })
           );
 
@@ -191,9 +194,9 @@ const Communications = ({ patientOverViewData, clinicId, isOpd }) => {
 
   useEffect(() => {
     dispatch(
-      fetchAddTag({
+      fetchAddTagPracticeIQ({
         clinicId: clinicId,
-        Inactive: true,
+        // Inactive: true,
       })
     ).then((result) => {
       if (result.payload?.data) {

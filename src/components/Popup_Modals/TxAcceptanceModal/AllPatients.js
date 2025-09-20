@@ -14,6 +14,58 @@ import SelectedPatientOverview from "../../PatientOverviews/SelectedPatientOverv
 import { FaFileDownload } from "react-icons/fa";
 
 const AllPatients = () => {
+  const txAcceptHelpText = (
+    <div style={{ lineHeight: "1.6", fontSize: "14px" }}>
+      <h5>Tx Plan Accepted %</h5>
+      <p>
+        Percentage of the Total Treatment Plan Accepted by All Patients
+        (Provider)
+      </p>
+
+      <h6 style={{ marginTop: "16px" }}>Overview</h6>
+      <p>
+        The Tx Plan Accepted % tracks the percentage of the dollar amount of
+        treatment plan items that have been accepted (either completed or
+        scheduled) out of the total dollar amount of all treatment plans
+        presented to patients.
+      </p>
+
+      <ul style={{ paddingLeft: "20px", marginBottom: "16px" }}>
+        <li>
+          <strong>Accepted Treatment Plan Amount:</strong> The total dollar
+          amount of treatment plan items that have been accepted, whether they
+          have been completed or scheduled.
+        </li>
+        <li>
+          <strong>Total Treatment Plan Amount:</strong> The total dollar amount
+          of all treatment plans presented to patients.
+        </li>
+      </ul>
+
+      <h6 style={{ marginTop: "16px" }}>Calculation</h6>
+      <p>To calculate the Tx Plan Accepted %, follow these steps:</p>
+      <ol style={{ paddingLeft: "20px", marginBottom: "16px" }}>
+        <li>
+          Step 1: Determine the Accepted Treatment Plan Amount for a specific
+          provider.
+        </li>
+        <li>
+          Step 2: Determine the Total Treatment Plan Amount for the same
+          provider.
+        </li>
+        <li>
+          Step 3: Use the following formula:
+          <br />
+          <br />
+          <strong>
+            Tx Plan Accepted % = (Accepted Treatment Plan Amount / Total
+            Treatment Plan Amount) * 100
+          </strong>
+        </li>
+      </ol>
+    </div>
+  );
+
   const dispatch = useDispatch();
   const gridRef = useRef();
   const [rowData, setRowData] = useState([]);
@@ -175,13 +227,7 @@ const AllPatients = () => {
                         { label: <span>Show Detail Panel</span>, key: "3" },
                         {
                           label: (
-                            <div
-                              onClick={() =>
-                                helpMsg(
-                                  `Total percentage of Accepted out of Presented for the time range being viewed`
-                                )
-                              }
-                            >
+                            <div onClick={() => helpMsg(txAcceptHelpText)}>
                               Help{" "}
                             </div>
                           ),
