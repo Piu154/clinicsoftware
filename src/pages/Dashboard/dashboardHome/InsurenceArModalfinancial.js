@@ -40,7 +40,7 @@ const InsurenceArModalfinancial = ({ InsurenceARShow, setInsurenceARShow }) => {
   } = useContext(Context);
   useEffect(() => {
     if (InsurenceARShow) {
-      dispatch(fetchARDataFinancial({ inputFields }));
+      dispatch(fetchInsurenceArReportDataFinancial({ inputFields }));
       //   dispatch(
       //     audittrial({
       //       clinicId: inputFields, // if you need clinic id
@@ -50,7 +50,7 @@ const InsurenceArModalfinancial = ({ InsurenceARShow, setInsurenceARShow }) => {
     }
   }, [InsurenceARShow, inputFields]);
 
-  const { ARReportdataFinancial, isLoadingARReportFinancial } = useSelector(
+  const { InsurenceArReportEnterpriseDataFinancial, isLoadingInsurenceArReportEnterpriseFinancial } = useSelector(
     (state) => state.practiceIQData
   );
   // console.log("InsurenceArReportData", InsurenceArReportData);
@@ -163,8 +163,8 @@ const InsurenceArModalfinancial = ({ InsurenceARShow, setInsurenceARShow }) => {
     minWidth: 100,
   };
   const onGridReady = (params) => {
-    if (ARReportdataFinancial?.data?.totalsAndAverages) {
-      const tna = ARReportdataFinancial.data.totalsAndAverages;
+    if (InsurenceArReportEnterpriseDataFinancial?.data?.totalsAndAverages) {
+      const tna = InsurenceArReportEnterpriseDataFinancial.data.totalsAndAverages;
 
       const format = (val) =>
         val !== null && val !== undefined ? parseFloat(val).toFixed(2) : "0.00";
@@ -192,12 +192,12 @@ const InsurenceArModalfinancial = ({ InsurenceARShow, setInsurenceARShow }) => {
   };
 
   useEffect(() => {
-    if (Array.isArray(ARReportdataFinancial?.data?.patients)) {
-      setRowData(ARReportdataFinancial.data.patients);
+    if (Array.isArray(InsurenceArReportEnterpriseDataFinancial?.data?.patients)) {
+      setRowData(InsurenceArReportEnterpriseDataFinancial.data.patients);
     } else {
       setRowData([]);
     }
-  }, [ARReportdataFinancial]);
+  }, [InsurenceArReportEnterpriseDataFinancial]);
 
   const onBtnExport = useCallback(() => {
     if (gridRef.current?.api) {
@@ -242,7 +242,7 @@ const InsurenceArModalfinancial = ({ InsurenceARShow, setInsurenceARShow }) => {
             rowData={rowData || []}
             gridRef={gridRef}
             defaultColDef={defaultColDef}
-            isLoading={isLoadingARReportFinancial}
+            isLoading={isLoadingInsurenceArReportEnterpriseFinancial}
             setRowData={setRowData}
             rowHeight={40}
             gridOptions={{

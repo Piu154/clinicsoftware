@@ -27,6 +27,7 @@ import ARurrentModal from "../dashboardHome/ARurrentModal";
 import InsurenceArModal from "../dashboardHome/InsurenceArModal";
 import {
   fetchARDataFinancial,
+  fetchARDataFinanciall,
   fetchInsurenceArReportDataFinancial,
 } from "../../../redux/PracticeIQSlice/DashboardDataSlice";
 import ARurrentModalFinance from "../dashboardHome/ARurrentModalFinance";
@@ -46,10 +47,10 @@ const Financial = () => {
   } = useSelector((state) => state.practiceIQData);
   const { inputFields } = useContext(Context);
 
-  console.log(
-    "accountsReceivablesDataFinancial",
-    accountsReceivablesDataFinancial
-  );
+  // console.log(
+  //   "accountsReceivablesDataFinancial",
+  //   accountsReceivablesDataFinancial
+  // );
   const { totalsAndAverages } =
     InsurenceArReportEnterpriseDataFinancial?.data || {};
 
@@ -58,7 +59,7 @@ const Financial = () => {
   const items = accountsReceivablesDataFinancial?.data?.[0];
   useEffect(() => {
     dispatch(fetchInsurenceArReportDataFinancial({ inputFields }));
-    dispatch(fetchARDataFinancial({ inputFields }));
+    dispatch(fetchARDataFinanciall({ inputFields }));
   }, [inputFields]);
   // useEffect(() => {
   //   // dispatch(fechRecall({ inputFields }));

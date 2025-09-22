@@ -37,7 +37,7 @@ const ARurrentModalFinance = ({ ARurrentShow, setARurrentShow }) => {
     InsurenceArReportEnterpriseData,
     isLoadingInsurenceArReportEnterprise,
   } = useSelector((state) => state.practiceIQData);
-
+  // console.log("InsurenceArReportEnterpriseData",InsurenceArReportEnterpriseData);
   useEffect(() => {
     if (ARurrentShow) {
       dispatch(fetchARReportDataFinancial({ inputFields }));
@@ -192,14 +192,15 @@ const ARurrentModalFinance = ({ ARurrentShow, setARurrentShow }) => {
     totalRow(params.api, rowData);
   };
   useEffect(() => {
-    if (Array.isArray(InsurenceArReportEnterpriseData?.data)) {
-      setRowData(InsurenceArReportEnterpriseData.data);
+    if (Array.isArray(InsurenceArReportEnterpriseData?.data?.patients)) {
+      setRowData(InsurenceArReportEnterpriseData.data.patients);
     } else {
       setRowData([]);
     }
   }, [InsurenceArReportEnterpriseData]);
+  
 
-  console.log("rowData", rowData);
+  // console.log("rowData", rowData);
   const onBtnExport = useCallback(() => {
     if (gridRef.current?.api) {
       gridRef.current.api.exportDataAsCsv({ fileName: "AR (Current).csv" });

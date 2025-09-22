@@ -279,10 +279,27 @@ export const fetchARData = createAsyncThunk(
 );
 /////////////////////////
 //   https://api.dentalbookingonline.com/api/Financial/GetArReportData/66
-export const fetchARDataFinancial = createAsyncThunk(
-  "AccountsReceivabless/AccountsReceivablesListt",
+export const fetchARDataFinanciall = createAsyncThunk(
+  "AccountsReceivablesss/AccountsReceivablesListtt",
   async (params, { rejectWithValue }) => {
     try {
+      console.log("-----------")
+      const { data } = await axiosInstance.get(
+        `/api/Financial/GetArReport/${params.inputFields}`
+      );
+
+      return data;
+    } catch (error) {
+      return rejectWithValue("Data Not Found");
+    }
+  }
+);
+//////////////////
+export const fetchARDataFinancial = createAsyncThunk(
+  "AccountsReceivablesss/AccountsReceivablesListtt",
+  async (params, { rejectWithValue }) => {
+    try {
+      console.log("-----------")
       const { data } = await axiosInstance.get(
         `/api/Financial/GetArReport/${params.inputFields}`
       );
@@ -326,7 +343,7 @@ export const fetchARReportData = createAsyncThunk(
 );
 //////////////////////https://api.dentalbookingonline.com/api/Financial/GetArReportData/66
 export const fetchARReportDataFinancial = createAsyncThunk(
-  "ARReportDataa/ARReportDataListt",
+  "ARReportDataaa/ARReportDataListtt",
   async (params, { rejectWithValue }) => {
     try {
       const { data } = await axiosInstance.get(
@@ -632,7 +649,7 @@ const practiceIQDashboardSlice = createSlice({
       state.statuscurrentRecallPtsData = "bad req";
     },
     ////////////////////////////////////////
-    [fetchARDataFinancial.fulfilled]: (state, { payload }) => {
+    [fetchARDataFinanciall.fulfilled]: (state, { payload }) => {
       console.log("payload", payload);
       if (payload?.status?.isSuccess === true && Array.isArray(payload?.data)) {
         state.accountsReceivablesDataFinancial = payload;
@@ -644,13 +661,13 @@ const practiceIQDashboardSlice = createSlice({
       state.statusaccountsReceivablesDataFinancial = "Success";
       state.isErroraccountsReceivablesDataFinancial = null;
     },
-    [fetchARDataFinancial.pending]: (state, { payload }) => {
+    [fetchARDataFinanciall.pending]: (state, { payload }) => {
       state.accountsReceivablesDataFinancial = [];
       state.isLoadingaccountsReceivablesDataFinancial = true;
       state.statusaccountsReceivablesDataFinancial = "";
       state.isErroraccountsReceivablesDataFinancial = null;
     },
-    [fetchARDataFinancial.rejected]: (state, { payload }) => {
+    [fetchARDataFinanciall.rejected]: (state, { payload }) => {
       state.accountsReceivablesDataFinancial = [];
       state.isLoadingaccountsReceivablesDataFinancial = false;
       state.isErroraccountsReceivablesDataFinancial = payload;
