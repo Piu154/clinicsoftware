@@ -15,6 +15,7 @@ import {
   fechRecall,
   fetchARData,
   fetchARReportData,
+  fetchInsurenceArReportData,
   fetchNotOnRecallData,
   fetchRecallOverduePts,
 } from "../../../redux/PracticeIQSlice/DashboardDataSlice";
@@ -99,6 +100,7 @@ const BigCards = ({ addTagData }) => {
   }, []);
   // console.log("InsurenceArReportData", InsurenceArReportData);
   const insuranceData = InsurenceArReportData?.data || [];
+  const { patients, totalsAndAverages } = InsurenceArReportData?.data || {};
   const safeInsuranceData = Array.isArray(insuranceData)
     ? insuranceData
     : Array.isArray(insuranceData?.data)
@@ -557,47 +559,6 @@ const BigCards = ({ addTagData }) => {
     </>
   );
 
-  const collectionsHelpTextKpi = (
-    <div style={{ lineHeight: "1.6", fontSize: "14px" }}>
-      <h5>Collections – Help Guide</h5>
-
-      <p>
-        This KPI tracks the total amount of money collected by the dental office
-        within the selected date range. It includes both patient payments and
-        insurance reimbursements, offering a clear picture of actual cash
-        inflow.
-      </p>
-
-      <h6 style={{ marginTop: "16px" }}>KPI Calculation Explanation</h6>
-      <p>Collections are calculated by summing the following sources:</p>
-
-      <ul style={{ paddingLeft: "20px", marginBottom: "16px" }}>
-        <li>
-          <strong>Patient Payments:</strong> Payments made directly by patients,
-          typically recorded as split payments.
-        </li>
-        <li>
-          <strong>Insurance Payments:</strong> Payments made by insurance
-          companies for covered procedures, processed via insurance claims.
-        </li>
-      </ul>
-
-      <p>
-        <strong>Formula:</strong>
-        <br />
-        Total Collections = Patient Payments + Insurance Payments
-      </p>
-
-      <h6 style={{ marginTop: "16px" }}>Example</h6>
-      <ul style={{ paddingLeft: "20px", marginBottom: "16px" }}>
-        <li>Patient Payments = $30,000</li>
-        <li>Insurance Payments = $20,000</li>
-      </ul>
-      <p>
-        <strong>Total Collections = $30,000 + $20,000 = $50,000</strong>
-      </p>
-    </div>
-  );
   const productionPerAppointmentHelpTextKpi = (
     <div style={{ lineHeight: "1.6", fontSize: "14px" }}>
       <h5>Production / Appointment (adj) – Help Guide</h5>
@@ -958,7 +919,9 @@ const BigCards = ({ addTagData }) => {
       </div>
     </>
   );
-
+  useEffect(() => {
+    dispatch(fetchInsurenceArReportData({ inputFields }));
+  }, [inputFields]);
   return (
     <div className="big_cards mt-2">
       <Row className="justify-content-center mt-3">
@@ -3087,7 +3050,9 @@ const BigCards = ({ addTagData }) => {
                     <Loader paramsHeight={10} />
                   ) : (
                     <>
-                      {accountsReceivablesData?.data?.[0]?.total_BalTotal || 0}
+                      {(
+                        accountsReceivablesData?.data?.[0]?.total_BalTotal || 0
+                      ).toFixed(2)}
                     </>
                   )}
                 </div>
@@ -3350,8 +3315,7 @@ const BigCards = ({ addTagData }) => {
               <Col xs={6} className="px-3">
                 Insurance AR
               </Col>
-              <Col xs={3} className="text-center ">
-                {" "}
+              <Col xs={3} className="text-center">
                 <span
                   onClick={() => setInsurenceARShow(true)}
                   className="cursors"
@@ -3359,7 +3323,7 @@ const BigCards = ({ addTagData }) => {
                   {isLoadingInsurenceArReportData ? (
                     <Loader paramsHeight={4} imgSize="40px" />
                   ) : (
-                    <>${roundedTotal || 0}</>
+                    <>${totalsAndAverages?.total_Total?.toFixed(2) || 0}</>
                   )}
                 </span>
               </Col>
@@ -3429,7 +3393,11 @@ const BigCards = ({ addTagData }) => {
                   ) : (
                     <>
                       $
-                      {accountsReceivablesData?.data?.[0]?.total_InsPayEst || 0}
+                      {accountsReceivablesData?.data?.[0]?.total_InsPayEst
+                        ? parseFloat(
+                            accountsReceivablesData.data[0].total_InsPayEst
+                          ).toFixed(2)
+                        : "0.00"}
                     </>
                   )}
                 </span>

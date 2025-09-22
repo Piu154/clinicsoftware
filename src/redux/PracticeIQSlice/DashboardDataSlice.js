@@ -53,6 +53,12 @@ const initialState = {
   isLoadingaccountsReceivablesData: false,
   statusaccountsReceivablesData: "",
   isErroraccountsReceivablesData: null,
+
+  //////////////////
+  accountsReceivablesDataFinancial: [],
+  isLoadingaccountsReceivablesDataFinancial: false,
+  statusaccountsReceivablesDataFinancial: "",
+  isErroraccountsReceivablesDataFinancial: null,
   ///////////////////////
   notOnRecalldata: [],
   isLoadingnotOnRecall: false,
@@ -63,6 +69,11 @@ const initialState = {
   isLoadingARReport: false,
   statusARReport: "",
   isErrorARReport: null,
+  ////////////////
+  ARReportdataFinancial: [],
+  isLoadingARReportFinancial: false,
+  statusARReportFinancial: "",
+  isErrorARReportFinancial: null,
   ///////////////////////////////
   revenueLostData: [],
   isLoadingRevenueLost: false,
@@ -80,6 +91,18 @@ const initialState = {
   isLoadingInsurenceArReportEnterprise: false,
   InsurenceArReportEnterpriseStatus: "",
   InsurenceArReportEnterpriseError: null,
+  //////////////
+  InsurenceArReportEnterpriseDataFinancial: [],
+  isLoadingInsurenceArReportEnterpriseFinancial: false,
+  InsurenceArReportEnterpriseStatusFinancial: "",
+  InsurenceArReportEnterpriseErrorFinancial: null,
+
+  /////////////
+
+  ArReportDataFinancila: [],
+  isLoadingArReportDataFinancila: false,
+  statusArReportDataFinancila: "",
+  isErrorArReportDataFinancila: null,
 };
 
 export const fetchPatientAdded = createAsyncThunk(
@@ -254,6 +277,22 @@ export const fetchARData = createAsyncThunk(
     }
   }
 );
+/////////////////////////
+//   https://api.dentalbookingonline.com/api/Financial/GetArReportData/66
+export const fetchARDataFinancial = createAsyncThunk(
+  "AccountsReceivabless/AccountsReceivablesListt",
+  async (params, { rejectWithValue }) => {
+    try {
+      const { data } = await axiosInstance.get(
+        `/api/Financial/GetArReport/${params.inputFields}`
+      );
+
+      return data;
+    } catch (error) {
+      return rejectWithValue("Data Not Found");
+    }
+  }
+);
 ////////////////////////////////////////////////////
 //https://api.dentalbookingonline.com/api/Practice/GetNoRecallPts/66
 export const fetchNotOnRecallData = createAsyncThunk(
@@ -277,6 +316,21 @@ export const fetchARReportData = createAsyncThunk(
     try {
       const { data } = await axiosInstance.get(
         `/api/Practice/GetArReportData/${params.inputFields}`
+      );
+
+      return data;
+    } catch (error) {
+      return rejectWithValue("Data Not Found");
+    }
+  }
+);
+//////////////////////https://api.dentalbookingonline.com/api/Financial/GetArReportData/66
+export const fetchARReportDataFinancial = createAsyncThunk(
+  "ARReportDataa/ARReportDataListt",
+  async (params, { rejectWithValue }) => {
+    try {
+      const { data } = await axiosInstance.get(
+        `/api/Financial/GetArReportData/${params.inputFields}`
       );
 
       return data;
@@ -324,6 +378,21 @@ export const fetchInsurenceArReportData = createAsyncThunk(
     try {
       const { data } = await axiosInstance.get(
         `/api/Practice/GetInsuranceArReportData/${params.inputFields}`
+      );
+
+      return data;
+    } catch (error) {
+      return rejectWithValue("Data Not Found");
+    }
+  }
+);
+////https://api.dentalbookingonline.com/api/Financial/GetInsuranceArReportData/66
+export const fetchInsurenceArReportDataFinancial = createAsyncThunk(
+  "InsurenceArReporr/InsurenceArReporListt",
+  async (params, { rejectWithValue }) => {
+    try {
+      const { data } = await axiosInstance.get(
+        `/api/Financial/GetInsuranceArReportData/${params.inputFields}`
       );
 
       return data;
@@ -563,6 +632,31 @@ const practiceIQDashboardSlice = createSlice({
       state.statuscurrentRecallPtsData = "bad req";
     },
     ////////////////////////////////////////
+    [fetchARDataFinancial.fulfilled]: (state, { payload }) => {
+      console.log("payload", payload);
+      if (payload?.status?.isSuccess === true && Array.isArray(payload?.data)) {
+        state.accountsReceivablesDataFinancial = payload;
+      } else {
+        state.accountsReceivablesDataFinancial = [];
+      }
+      // state.AppmtBroken = payload;
+      state.isLoadingaccountsReceivablesDataFinancial = false;
+      state.statusaccountsReceivablesDataFinancial = "Success";
+      state.isErroraccountsReceivablesDataFinancial = null;
+    },
+    [fetchARDataFinancial.pending]: (state, { payload }) => {
+      state.accountsReceivablesDataFinancial = [];
+      state.isLoadingaccountsReceivablesDataFinancial = true;
+      state.statusaccountsReceivablesDataFinancial = "";
+      state.isErroraccountsReceivablesDataFinancial = null;
+    },
+    [fetchARDataFinancial.rejected]: (state, { payload }) => {
+      state.accountsReceivablesDataFinancial = [];
+      state.isLoadingaccountsReceivablesDataFinancial = false;
+      state.isErroraccountsReceivablesDataFinancial = payload;
+      state.statusaccountsReceivablesDataFinancial = "bad req";
+    },
+    ////////////////////
     [fetchARData.fulfilled]: (state, { payload }) => {
       // console.log("payload", payload);
       if (payload?.status?.isSuccess === true && Array.isArray(payload?.data)) {
@@ -638,6 +732,31 @@ const practiceIQDashboardSlice = createSlice({
       state.isErrorARReport = payload;
       state.statusARReport = "bad req";
     },
+    ///////////////////////
+    [fetchARDataFinancial.fulfilled]: (state, { payload, error }) => {
+      if (payload.status?.isSuccess === false) {
+        state.ARReportdataFinancial = [];
+      } else {
+        state.ARReportdataFinancial = payload.data; // store the array, not whole object
+      }
+
+      state.isLoadingInsurenceArReportData = false;
+      state.InsurenceArReportDataStatus = "Success";
+      state.InsurenceArReportDataError = null;
+    },
+
+    [fetchARDataFinancial.pending]: (state, { payload }) => {
+      state.ARReportdataFinancial = [];
+      state.isLoadingInsurenceArReportData = true;
+      state.InsurenceArReportDataStatus = "";
+      state.InsurenceArReportDataError = null;
+    },
+    [fetchARDataFinancial.rejected]: (state, { payload }) => {
+      state.ARReportdataFinancial = [];
+      state.isLoadingInsurenceArReportData = false;
+      state.InsurenceArReportDataError = payload;
+      state.InsurenceArReportDataStatus = "bad req";
+    },
     ///////////////////////////////////////
     [fetchRevenueLostData.fulfilled]: (state, { payload }) => {
       if (payload.isSuccess === false) {
@@ -709,6 +828,54 @@ const practiceIQDashboardSlice = createSlice({
       state.isLoadingInsurenceArReportEnterprise = false;
       state.InsurenceArReportEnterpriseError = payload;
       state.InsurenceArReportEnterpriseStatus = "bad req";
+    },
+    ///////////////////////////////////
+    [fetchInsurenceArReportDataFinancial.fulfilled]: (state, { payload }) => {
+      if (payload.isSuccess === false) {
+        state.InsurenceArReportEnterpriseDataFinancial = [];
+      } else {
+        state.InsurenceArReportEnterpriseDataFinancial = payload;
+      }
+      // state.AppmtBroken = payload;
+      state.isLoadingInsurenceArReportEnterpriseFinancial = false;
+      state.InsurenceArReportEnterpriseStatusFinancial = "Success";
+      state.InsurenceArReportEnterpriseErrorFinancial = null;
+    },
+    [fetchInsurenceArReportDataFinancial.pending]: (state, { payload }) => {
+      state.InsurenceArReportEnterpriseDataFinancial = [];
+      state.isLoadingInsurenceArReportEnterpriseFinancial = true;
+      state.InsurenceArReportEnterpriseStatusFinancial = "";
+      state.InsurenceArReportEnterpriseErrorFinancial = null;
+    },
+    [fetchInsurenceArReportDataFinancial.rejected]: (state, { payload }) => {
+      state.InsurenceArReportEnterpriseDataFinancial = [];
+      state.isLoadingInsurenceArReportEnterpriseFinancial = false;
+      state.InsurenceArReportEnterpriseErrorFinancial = payload;
+      state.InsurenceArReportEnterpriseStatusFinancial = "bad req";
+    },
+
+    [fetchARReportDataFinancial.fulfilled]: (state, { payload }) => {
+      if (payload.isSuccess === false) {
+        state.InsurenceArReportEnterpriseData = [];
+      } else {
+        state.InsurenceArReportEnterpriseData = payload;
+      }
+      // state.AppmtBroken = payload;
+      state.isLoadingInsurenceArReportEnterprise = false;
+      state.InsurenceArReportEnterpriseStatus = "Success";
+      state.InsurenceArReportEnterpriseError = null;
+    },
+    [fetchARReportDataFinancial.pending]: (state, { payload }) => {
+      state.InsurenceArReportEnterpriseData = [];
+      state.isLoadingInsurenceArReportEnterprise = true;
+      state.InsurenceArReportEnterpriseStatus = "";
+      state.InsurenceArReportEnterpriseError = null;
+    },
+    [fetchARReportDataFinancial.rejected]: (state, { payload }) => {
+      state.ArReportDataFinancila = [];
+      state.ArReportDataFinancila = false;
+      state.ArReportDataFinancila = payload;
+      state.ArReportDataFinancila = "bad req";
     },
   },
 });

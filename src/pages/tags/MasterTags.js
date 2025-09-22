@@ -48,7 +48,7 @@ const MasterTags = () => {
   const [alternateModal, setAlternateModalVisible] = useState(false);
   const [tags, setTags] = useState();
   const [showHelpModal, setShowHelpModal] = useState(false);
-  // console.log("authData",authData);
+  console.log("authData", authData);
   const geteditTagShow = () => {
     const matchSendFormUrl = authData.includes("/dashboard/Tags/Edit");
     setEditTagShow(matchSendFormUrl);

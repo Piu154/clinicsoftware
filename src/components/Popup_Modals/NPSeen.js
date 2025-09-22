@@ -40,7 +40,7 @@ const NPSeen = ({ showModal, setShowModal, addTagData, clinicId }) => {
   const { NPSeenList, isLoadingNPSeen } = useSelector(
     (state) => state.practiceIQData
   );
-  // console.log("addTagData", addTagData);
+  // console.log("NPSeenList", NPSeenList);
 
   const openPatientOverView = (params) => {
     const patientId = params?.data?.patientId;
@@ -129,6 +129,12 @@ const NPSeen = ({ showModal, setShowModal, addTagData, clinicId }) => {
       setIsLoading(false);
     }
   };
+  // useEffect(() => {
+  //   if (NPSeenList) {
+  //     const validRows = NPSeenList.filter((row) => row.id !== 0);
+  //     setRowData(validRows);
+  //   }
+  // }, [NPSeenList]);
   const [columnDefs] = useState([
     {
       headerName: "",
@@ -166,14 +172,9 @@ const NPSeen = ({ showModal, setShowModal, addTagData, clinicId }) => {
       field: "firstseen",
       width: 100,
       minWidth: 120,
-      cellRenderer: function (params) {
-        return (
-          <p className="  ">
-            {/* {params.value} */}
-            {moment(params.value).format("MM-DD-YYYY")}
-          </p>
-        );
-      },
+      cellRenderer: (params) => (
+        <p>{params.value ? moment(params.value).format("MM-DD-YYYY") : ""}</p>
+      ),
     },
 
     {
@@ -221,8 +222,8 @@ const NPSeen = ({ showModal, setShowModal, addTagData, clinicId }) => {
   };
 
   const onGridReady = (params) => {
-    // gridApi = params.api;
-    setRowData(NPSeenList);
+    const validRows = NPSeenList?.filter((row) => row?.id !== 0) || [];
+    setRowData(validRows);
   };
 
   const handleClose = () => {
