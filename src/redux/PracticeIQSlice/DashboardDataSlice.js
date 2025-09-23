@@ -103,8 +103,48 @@ const initialState = {
   isLoadingArReportDataFinancila: false,
   statusArReportDataFinancila: "",
   isErrorArReportDataFinancila: null,
+  ///////////
+  patientArData: [],
+  isLoadingpatientArData: false,
+  statuspatientArData: "",
+  isErrorpatientArData: null,
+  ////////////
+  patientcraeditdata:[],
+  isLoadingpatientcraeditdata: false,
+  statuspatientcraeditdata: "",
+  isErrorpatientcraeditdata: null,
 };
-
+//https://api.dentalbookingonline.com/api/Financial/GetPatientCreditsData/66
+export const fetchpatientcraeditdata = createAsyncThunk(
+  "patientcraeditdata/patientcraeditdataList",
+  async (params, { rejectWithValue }) => {
+    // console.log('PatientAddedparams', currentDate)
+    try {
+      const { data } = await axiosInstance.get(
+        `/api/Financial/GetPatientCreditsData/${params.inputFields}`
+      );
+      return data;
+    } catch (error) {
+      return rejectWithValue("Data Not Found");
+    }
+  }
+);
+//https://api.dentalbookingonline.com/api/Financial/GetPatientArData/66
+export const fetchPatientArData = createAsyncThunk(
+  "patientArData/patientArDataList",
+  async (params, { rejectWithValue }) => {
+    // console.log('PatientAddedparams', currentDate)
+    try {
+      const { data } = await axiosInstance.get(
+        `/api/Financial/GetPatientArData/${params.inputFields}`
+      );
+      return data;
+    } catch (error) {
+      return rejectWithValue("Data Not Found");
+    }
+  }
+);
+//////////////////
 export const fetchPatientAdded = createAsyncThunk(
   "practiceIQData/practiceIQDataList",
   async (params, { rejectWithValue }) => {
@@ -295,21 +335,21 @@ export const fetchARDataFinanciall = createAsyncThunk(
   }
 );
 //////////////////
-export const fetchARDataFinancial = createAsyncThunk(
-  "AccountsReceivablesss/AccountsReceivablesListtt",
-  async (params, { rejectWithValue }) => {
-    try {
-      console.log("-----------")
-      const { data } = await axiosInstance.get(
-        `/api/Financial/GetArReport/${params.inputFields}`
-      );
+// export const fetchARDataFinancial = createAsyncThunk(
+//   "AccountsReceivablesss/AccountsReceivablesListtt",
+//   async (params, { rejectWithValue }) => {
+//     try {
+//       console.log("-----------")
+//       const { data } = await axiosInstance.get(
+//         `/api/Financial/GetArReport/${params.inputFields}`
+//       );
 
-      return data;
-    } catch (error) {
-      return rejectWithValue("Data Not Found");
-    }
-  }
-);
+//       return data;
+//     } catch (error) {
+//       return rejectWithValue("Data Not Found");
+//     }
+//   }
+
 ////////////////////////////////////////////////////
 //https://api.dentalbookingonline.com/api/Practice/GetNoRecallPts/66
 export const fetchNotOnRecallData = createAsyncThunk(
@@ -422,6 +462,54 @@ const practiceIQDashboardSlice = createSlice({
   name: "practiceIQDataList",
   initialState,
   extraReducers: {
+    [fetchpatientcraeditdata.fulfilled]: (state, { payload }) => {
+      if (payload.isSuccess === false) {
+        state.patientcraeditdata = [];
+      } else {
+        state.patientcraeditdata = payload;
+      }
+      // state.PatientAdded = payload;
+      state.isLoadingpatientcraeditdata = false;
+      state.statuspatientcraeditdata = "Success";
+      state.isErrorpatientcraeditdata = null;
+    },
+    [fetchpatientcraeditdata.pending]: (state, { payload }) => {
+      state.patientcraeditdata = [];
+      state.isLoadingpatientcraeditdata = true;
+      state.statuspatientcraeditdata = "";
+      state.isErrorpatientcraeditdata = null;
+    },
+    [fetchpatientcraeditdata.rejected]: (state, { payload }) => {
+      state.patientcraeditdata = [];
+      state.isLoadingpatientcraeditdata = false;
+      state.isErrorpatientcraeditdata = payload;
+      state.statuspatientcraeditdata = "bad req";
+    },
+    ///////////////////
+    [fetchPatientArData.fulfilled]: (state, { payload }) => {
+      if (payload.isSuccess === false) {
+        state.patientArData = [];
+      } else {
+        state.patientArData = payload;
+      }
+      // state.PatientAdded = payload;
+      state.isLoadingpatientArData = false;
+      state.statuspatientArData = "Success";
+      state.isErrorpatientArData = null;
+    },
+    [fetchPatientArData.pending]: (state, { payload }) => {
+      state.patientArData = [];
+      state.isLoadingpatientArData = true;
+      state.statuspatientArData = "";
+      state.isErrorpatientArData = null;
+    },
+    [fetchPatientArData.rejected]: (state, { payload }) => {
+      state.patientArData = [];
+      state.isLoadingpatientArData = false;
+      state.isErrorpatientArData = payload;
+      state.statuspatientArData = "bad req";
+    },
+    /////////////////////
     [fetchPatientAdded.fulfilled]: (state, { payload }) => {
       if (payload.isSuccess === false) {
         state.PatientAdded = [];
@@ -750,30 +838,30 @@ const practiceIQDashboardSlice = createSlice({
       state.statusARReport = "bad req";
     },
     ///////////////////////
-    [fetchARDataFinancial.fulfilled]: (state, { payload, error }) => {
-      if (payload.status?.isSuccess === false) {
-        state.ARReportdataFinancial = [];
-      } else {
-        state.ARReportdataFinancial = payload.data; // store the array, not whole object
-      }
+    // [fetchARDataFinancial.fulfilled]: (state, { payload, error }) => {
+    //   if (payload.status?.isSuccess === false) {
+    //     state.ARReportdataFinancial = [];
+    //   } else {
+    //     state.ARReportdataFinancial = payload.data; // store the array, not whole object
+    //   }
 
-      state.isLoadingInsurenceArReportData = false;
-      state.InsurenceArReportDataStatus = "Success";
-      state.InsurenceArReportDataError = null;
-    },
+    //   state.isLoadingInsurenceArReportData = false;
+    //   state.InsurenceArReportDataStatus = "Success";
+    //   state.InsurenceArReportDataError = null;
+    // },
 
-    [fetchARDataFinancial.pending]: (state, { payload }) => {
-      state.ARReportdataFinancial = [];
-      state.isLoadingInsurenceArReportData = true;
-      state.InsurenceArReportDataStatus = "";
-      state.InsurenceArReportDataError = null;
-    },
-    [fetchARDataFinancial.rejected]: (state, { payload }) => {
-      state.ARReportdataFinancial = [];
-      state.isLoadingInsurenceArReportData = false;
-      state.InsurenceArReportDataError = payload;
-      state.InsurenceArReportDataStatus = "bad req";
-    },
+    // [fetchARDataFinancial.pending]: (state, { payload }) => {
+    //   state.ARReportdataFinancial = [];
+    //   state.isLoadingInsurenceArReportData = true;
+    //   state.InsurenceArReportDataStatus = "";
+    //   state.InsurenceArReportDataError = null;
+    // },
+    // [fetchARDataFinancial.rejected]: (state, { payload }) => {
+    //   state.ARReportdataFinancial = [];
+    //   state.isLoadingInsurenceArReportData = false;
+    //   state.InsurenceArReportDataError = payload;
+    //   state.InsurenceArReportDataStatus = "bad req";
+    // },
     ///////////////////////////////////////
     [fetchRevenueLostData.fulfilled]: (state, { payload }) => {
       if (payload.isSuccess === false) {

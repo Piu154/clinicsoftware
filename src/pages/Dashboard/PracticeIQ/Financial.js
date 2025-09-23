@@ -32,7 +32,9 @@ import {
 } from "../../../redux/PracticeIQSlice/DashboardDataSlice";
 import ARurrentModalFinance from "../dashboardHome/ARurrentModalFinance";
 import InsurenceArModalfinancial from "../dashboardHome/InsurenceArModalfinancial";
-
+import PatientArModal from "../dashboardHome/PatientArModal";
+import patientcraeditModal from "../dashboardHome/patientcraeditModal"
+import PatientcraeditModal from "../dashboardHome/patientcraeditModal";
 const Financial = () => {
   const dispatch = useDispatch();
   const {
@@ -55,6 +57,8 @@ const Financial = () => {
     InsurenceArReportEnterpriseDataFinancial?.data || {};
 
   const [ARurrentShow, setARurrentShow] = useState(false);
+  const [patientARurrentShow, setPatientARurrentShow] = useState(false);
+  const [patientcraedittShow, setPatientcraeditShow] = useState(false);
   const [InsurenceARShow, setInsurenceARShow] = useState(false);
   const items = accountsReceivablesDataFinancial?.data?.[0];
   useEffect(() => {
@@ -1155,9 +1159,11 @@ const Financial = () => {
                           <Loader paramsHeight={10} />
                         ) : (
                           <>
-                            {accountsReceivablesDataFinancial?.data?.[0]
-                              ?.total_BalTotal || 0}
-                          </>
+                          {(
+                            accountsReceivablesDataFinancial?.data?.[0]?.total_BalTotal || 0
+                          ).toFixed(2)}
+                        </>
+                        
                         )}
                       </div>
 
@@ -1510,17 +1516,19 @@ const Financial = () => {
                     </Col>
                     <Col xs={3} className="text-center ">
                       <span
-                      // onClick={() => setInsurenceARShow(true)}
-                      // className="cursors"
+                      onClick={() => setPatientARurrentShow(true)}
+                      className="cursors"
                       >
                         {isLoadingaccountsReceivablesDataFinancial ? (
                           <Loader paramsHeight={4} imgSize="40px" />
                         ) : (
                           <>
-                            $
-                            {accountsReceivablesDataFinancial?.data?.[0]
-                              ?.total_InsPayEst || 0}
-                          </>
+                          $
+                          {(
+                            accountsReceivablesDataFinancial?.data?.[0]?.total_InsPayEst || 0
+                          ).toFixed(2)}
+                        </>
+                        
                         )}
                       </span>
                     </Col>
@@ -1584,7 +1592,8 @@ const Financial = () => {
                       Patient Credits
                     </Col>
                     <Col xs={3} className="text-center ">
-                      <span>
+                      <span  onClick={() => setPatientcraeditShow(true)}
+                      className="cursors">
                         {isLoadingaccountsReceivablesDataFinancial ? (
                           <Loader paramsHeight={4} imgSize="40px" />
                         ) : (
@@ -1708,19 +1717,7 @@ const Financial = () => {
                         AR(Insurance)
                       </p>
                       <span
-                        // className={`mb-1 ${
-                        //   accountsReceivablesData?.data?.[0]?.total_BalTotal > 0
-                        //     ? "cursors"
-                        //     : ""
-                        // }`}
-                        // onClick={() => {
-                        //   const totalBal =
-                        //     accountsReceivablesData?.data?.[0]
-                        //       ?.total_BalTotal || 0;
-                        //   if (totalBal > 0) {
-                        //     setARurrentShow(true);
-                        //   }
-                        // }}
+                       
                         onClick={() => setInsurenceARShow(true)}
                         className="cursors"
                       >
@@ -1862,6 +1859,19 @@ const Financial = () => {
                       <p className="progress_heading text_color text-center">
                         AR(Patient)
                       </p>
+                      <span >
+                    {isLoadingaccountsReceivablesDataFinancial ? (
+                          <Loader paramsHeight={4} imgSize="40px" />
+                        ) : (
+                          <>
+                          $
+                          {(
+                            accountsReceivablesDataFinancial?.data?.[0]?.total_InsPayEst || 0
+                          ).toFixed(2)}
+                        </>
+                        
+                        )}
+                    </span>
                       <Dropdown
                         placement="topRight"
                         className="mt-4"
@@ -1900,17 +1910,9 @@ const Financial = () => {
                         <BsThreeDots className="text_color hover_dots text-white" />
                       </Dropdown>
                     </div>
-                    <div className="d-flex justify-content-around align-items-center">
-                      <span className="text_color">XX.x%</span>
-                      <Progress
-                        type="dashboard"
-                        percent={75}
-                        width={80}
-                        gapDegree={180}
-                        strokeColor="rgb(69, 210, 185)"
-                      />
-                    </div>
+                   
                   </div>
+                  
                   {/* end rounded progress  */}
                   <Row className="border-bottom py-2">
                     <Col xs={6} style={{ textAlign: "right" }}>
@@ -2167,6 +2169,12 @@ const Financial = () => {
         setInsurenceARShow={setInsurenceARShow}
         InsurenceARShow={InsurenceARShow}
       />
+       <PatientcraeditModal setPatientcraeditShow={setPatientcraeditShow} patientcraedittShow={patientcraedittShow}/>
+      <PatientArModal  
+ setPatientARurrentShow={setPatientARurrentShow}
+ patientARurrentShow={patientARurrentShow}
+      />
+     
     </>
   );
 };

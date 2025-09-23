@@ -17,8 +17,8 @@ const Role = () => {
   const { accessRoles, accessIsLoading } = useSelector(
     (state) => state.rolesList
   );
+  // console.log("accessRoles",accessRoles);
   const [expandAll, setExpandAll] = useState(false);
-
   const [isOpen, setIsOpen] = useState({});
   const [update, setUpdate] = useState(false);
   const [users, setUsers] = useState([]);

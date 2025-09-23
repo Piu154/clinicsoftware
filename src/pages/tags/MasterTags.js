@@ -43,17 +43,22 @@ const MasterTags = () => {
   const [selectedClinic, setSelectedClinic] = useState(inputFields);
   const { authData } = useSelector((state) => state.OtpSlices);
   const [editTagShow, setEditTagShow] = useState();
+  const [removeTagShow, setRemoveTagShow] = useState();
   const [addTagShow, setAddTagShow] = useState();
   const [statusSelect, setStatusSelect] = useState("Active");
   const [alternateModal, setAlternateModalVisible] = useState(false);
   const [tags, setTags] = useState();
   const [showHelpModal, setShowHelpModal] = useState(false);
-  console.log("authData", authData);
+  // console.log("authData", authData);
   const geteditTagShow = () => {
     const matchSendFormUrl = authData.includes("/dashboard/Tags/Edit");
     setEditTagShow(matchSendFormUrl);
   };
-
+  const getremoveTagShow = () => {
+    const matchSendFormUrl = authData.includes("/dashboard/Tags/Remove");
+    console.log("matchSendFormUrl", matchSendFormUrl);
+    setRemoveTagShow(matchSendFormUrl);
+  };
   const handleSubmit = (tag) => {
     setAlternateModalVisible(true);
     setTags(tag);
@@ -67,6 +72,7 @@ const MasterTags = () => {
   useEffect(() => {
     geteditTagShow();
     addditTagShow();
+    getremoveTagShow();
   }, []);
 
   const handleEditTags = (params) => {
@@ -193,9 +199,7 @@ const MasterTags = () => {
       field: "tagName",
       width: 180,
       minWidth: 180,
-      cellRenderer: function (params) {
-        return <p className="mb-0">{params?.value}</p>;
-      },
+      cellRenderer: (params) => <p className="mb-0">{params?.value}</p>,
     },
     {
       headerName: "Clinic Name",
@@ -209,22 +213,18 @@ const MasterTags = () => {
       field: "createdBy",
       width: 90,
       minWidth: 90,
-      cellRenderer: function (params) {
-        return <p className="mb-0">{params?.value}</p>;
-      },
+      cellRenderer: (params) => <p className="mb-0">{params?.value}</p>,
     },
     {
       headerName: "Created On",
       field: "createdOn",
-      width: 90,
-      minWidth: 90,
-      cellRenderer: function (params) {
-        return (
-          <p className="mb-0">
-            {moment(params?.value).format("MM-DD-YYYY h:mm A")}
-          </p>
-        );
-      },
+      width: 150,
+      minWidth: 150,
+      cellRenderer: (params) => (
+        <p className="mb-0">
+          {moment(params?.value).format("MM-DD-YYYY h:mm A")}
+        </p>
+      ),
     },
     {
       headerName: "Status",
@@ -233,34 +233,30 @@ const MasterTags = () => {
       filterParams: {
         defaultOption: "startsWith",
       },
-      width: 70,
-      minWidth: 70,
-
+      width: 100,
+      minWidth: 100,
       valueGetter: (params) => (params?.data?.isActive ? "Active" : "Inactive"),
-
       filterValueGetter: (params) =>
         params?.data?.isActive ? "Active" : "Inactive",
-
-      cellRenderer: (params) => {
-        return (
-          <div>
-            <span
-              className={`${
-                params?.value === "Active" ? "is_active" : "in_active"
-              }`}
-            >
-              {params?.value}
-            </span>
-          </div>
-        );
-      },
+      cellRenderer: (params) => (
+        <div>
+          <span
+            className={`${
+              params?.value === "Active" ? "is_active" : "in_active"
+            }`}
+          >
+            {params?.value}
+          </span>
+        </div>
+      ),
     },
-
     {
       headerName: "Actions",
       field: "",
       filter: false,
       sortable: false,
+      width: 160,
+      minWidth: 160,
       cellRenderer: (params) => {
         const isGL = params?.data?.clinicId === 0;
         const clinicType = isGL ? "(GL)" : "(CL)";
@@ -269,9 +265,10 @@ const MasterTags = () => {
           marginLeft: "6px",
           color: isGL ? "#777" : "#aaa",
         };
-
+  
         return (
           <div className="d-flex align-items-center">
+            {/* Edit Tag */}
             {params?.context?.editTagShow && (
               <Tooltip placement="top" title="Edit Tag">
                 <BiEditAlt
@@ -281,20 +278,26 @@ const MasterTags = () => {
                 />
               </Tooltip>
             )}
-
+  
+            {/* GL / CL label */}
             <span style={clinicStyle}>{clinicType}</span>
-            <Tooltip placement="top" title="Delete Tag">
-              <MdDeleteForever
-                className="mx-2 edit_btn"
-                style={{ fontSize: "1.6rem", cursor: "pointer" }}
-                onClick={() => handleSubmit(params.data)}
-              />
-            </Tooltip>
+  
+            {/* Delete Tag */}
+            {params?.context?.removeTagShow && (
+              <Tooltip placement="top" title="Delete Tag">
+                <MdDeleteForever
+                  className="mx-2 edit_btn"
+                  style={{ fontSize: "1.6rem", cursor: "pointer" }}
+                  onClick={() => handleSubmit(params.data)}
+                />
+              </Tooltip>
+            )}
           </div>
         );
       },
     },
   ]);
+  
 
   const onBtnExport = useCallback(() => {
     const params = {
@@ -489,7 +492,11 @@ const MasterTags = () => {
         gridRef={gridRef}
         defaultColDef={defaultColDef}
         setRowData={setRowData}
-        context={{ editTagShow }}
+        context={{ 
+          editTagShow, 
+          removeTagShow,   // 👈 add this
+          addTagShow       // 👈 and this if needed
+        }}
         isLoading={isLoadingAddTag}
         onGridReady={(params) => {
           gridRef.current = {
