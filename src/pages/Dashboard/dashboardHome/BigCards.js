@@ -175,6 +175,95 @@ const BigCards = ({ addTagData }) => {
     ? (items.total_Bal_0_30 / items.total_BalTotal) * 100
     : 0;
 
+  const accountsReceivableHelpText = (
+    <>
+      <h5>Accounts Receivable (30, 60, 90 Days) – Help Guide</h5>
+
+      <strong>Description:</strong>
+      <div style={{ marginTop: "8px" }}>
+        This report provides an analysis of accounts receivable over{" "}
+        <strong>30, 60, and 90 days</strong>, aiding dental practices in
+        understanding the aging of their outstanding balances for effective
+        financial management.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Categories:</strong>
+      </div>
+      <ul style={{ marginLeft: "16px", marginTop: "4px" }}>
+        <li>
+          <strong>30 Days:</strong> Outstanding receivables due for 30 days or
+          less.
+        </li>
+        <li>
+          <strong>60 Days:</strong> Outstanding receivables due for 31 to 60
+          days.
+        </li>
+        <li>
+          <strong>90 Days:</strong> Outstanding receivables due for 61 to 90
+          days.
+        </li>
+      </ul>
+
+      <h5 style={{ marginTop: "12px" }}>Total Insurance AR</h5>
+      <div style={{ marginTop: "4px" }}>
+        <strong>Description:</strong> Accounts receivables in dollars due from
+        insurance companies.
+      </div>
+      <div style={{ marginTop: "8px" }}>
+        <strong>Calculation:</strong>
+        <br />
+        Total Insurance AR = Sum of all outstanding claim amounts from insurance
+        companies.
+      </div>
+
+      <h5 style={{ marginTop: "12px" }}>Total Patient AR</h5>
+      <div style={{ marginTop: "4px" }}>
+        <strong>Description:</strong> Total AR due directly from patients.
+      </div>
+      <div style={{ marginTop: "8px" }}>
+        <strong>Calculation:</strong>
+        <br />
+        Total Patient AR = Sum of all outstanding invoices from patients.
+      </div>
+      <div style={{ marginTop: "8px" }}>
+        <strong>Calculation Example:</strong>
+        <ul style={{ marginLeft: "16px", marginTop: "4px" }}>
+          <li>Patient 1 owes $200</li>
+          <li>Patient 2 owes $500</li>
+          <li>Patient 3 owes $300</li>
+        </ul>
+        Total Patient AR = 200 + 500 + 300 = <strong>$1000</strong>
+      </div>
+
+      <h5 style={{ marginTop: "12px" }}>Total Patient Refund</h5>
+      <div style={{ marginTop: "4px" }}>
+        <strong>Description:</strong> Total refund amount due back to patients.
+      </div>
+      <div style={{ marginTop: "8px" }}>
+        <strong>Calculation:</strong>
+        <br />
+        Total Patient Refund = Sum of all negative account balances.
+      </div>
+      <div style={{ marginTop: "8px" }}>
+        <strong>Calculation Example:</strong>
+        <ul style={{ marginLeft: "16px", marginTop: "4px" }}>
+          <li>Patient A balance: -$50</li>
+          <li>Patient B balance: -$30</li>
+          <li>Patient C balance: -$20</li>
+        </ul>
+        Total Patient Refund = -50 + -30 + -20 = <strong>- $100</strong>
+      </div>
+
+      <div style={{ marginTop: "12px" }}>
+        Tracking these KPIs enables the dental office to{" "}
+        <strong>assess financial health</strong>, monitor insurance payments,
+        patient dues, and refunds more effectively for better{" "}
+        <strong>cash flow management</strong>.
+      </div>
+    </>
+  );
+
   const productionGrossHelpText = (
     <>
       <h5>Production (Gross) – Help Guide</h5>
@@ -2938,11 +3027,7 @@ const BigCards = ({ addTagData }) => {
                       {
                         label: (
                           <div
-                            onClick={() =>
-                              helpMsg(
-                                "Total Accounts Receivables for the time range being viewed."
-                              )
-                            }
+                            onClick={() => helpMsg(accountsReceivableHelpText)}
                           >
                             Help{" "}
                           </div>
@@ -2987,9 +3072,7 @@ const BigCards = ({ addTagData }) => {
                           label: (
                             <div
                               onClick={() =>
-                                helpMsg(
-                                  "Total Total AR Ratio for the time range being viewed."
-                                )
+                                helpMsg(accountsReceivableHelpText)
                               }
                             >
                               Help{" "}

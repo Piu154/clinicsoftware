@@ -33,7 +33,7 @@ import {
 import ARurrentModalFinance from "../dashboardHome/ARurrentModalFinance";
 import InsurenceArModalfinancial from "../dashboardHome/InsurenceArModalfinancial";
 import PatientArModal from "../dashboardHome/PatientArModal";
-import patientcraeditModal from "../dashboardHome/patientcraeditModal"
+import patientcraeditModal from "../dashboardHome/patientcraeditModal";
 import PatientcraeditModal from "../dashboardHome/patientcraeditModal";
 const Financial = () => {
   const dispatch = useDispatch();
@@ -97,6 +97,17 @@ const Financial = () => {
     ? (items.total_Bal_0_30 / items.total_BalTotal) * 100
     : 0;
   ////////////////////
+  const curArInsPayEst = accountsReceivablesDataFinancial?.data
+    ? (accountsReceivablesDataFinancial.data[0].total_InsPayEst /
+        accountsReceivablesDataFinancial.data[0].total_BalTotal) *
+      100
+    : 0;
+
+  const PatinetRefund = accountsReceivablesDataFinancial?.data
+    ? (accountsReceivablesDataFinancial.data[0].total_PatientOwes /
+        accountsReceivablesDataFinancial.data[0].total_BalTotal) *
+      100
+    : 0;
   const totals =
     InsurenceArReportEnterpriseDataFinancial?.data?.totalsAndAverages;
 
@@ -113,6 +124,9 @@ const Financial = () => {
     : 0;
 
   const percentOver90Finance = totals?.total_Total
+    ? (totals.total_InsOver90 / totals.total_Total) * 100
+    : 0;
+  const percentCurArPatient = totals?.total_Total
     ? (totals.total_InsOver90 / totals.total_Total) * 100
     : 0;
 
@@ -134,6 +148,191 @@ const Financial = () => {
   }, 0);
 
   const roundedTotal = parseFloat(totalSum.toFixed(2));
+
+  const totalPatientRefundHelpText = (
+    <>
+      <h5>Total Patient Refund – Help Guide</h5>
+
+      <div style={{ marginTop: "4px" }}>
+        <strong>Description:</strong> This KPI measures the total refund amount
+        that is due back to patients.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Calculation:</strong>
+        <br />
+        Total Patient Refund = Sum of all negative account balances.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Calculation Example:</strong>
+        <ul style={{ marginLeft: "16px", marginTop: "4px" }}>
+          <li>Patient A balance: -$50</li>
+          <li>Patient B balance: -$30</li>
+          <li>Patient C balance: -$20</li>
+        </ul>
+        Total Patient Refund = (-50) + (-30) + (-20) = <strong>- $100</strong>
+      </div>
+    </>
+  );
+
+  const totalPatientARHelpText = (
+    <>
+      <h5>Total Patient AR – Help Guide</h5>
+
+      <div style={{ marginTop: "4px" }}>
+        <strong>Description:</strong> This KPI measures the total amount of
+        money (in dollars) that patients owe to the dental office.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Calculation:</strong>
+        <br />
+        Total Patient AR = Sum of all outstanding invoices from patients.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Calculation Example:</strong>
+        <ul style={{ marginLeft: "16px", marginTop: "4px" }}>
+          <li>Patient 1 owes $200</li>
+          <li>Patient 2 owes $500</li>
+          <li>Patient 3 owes $300</li>
+        </ul>
+        Total Patient AR = 200 + 500 + 300 = <strong>$1000</strong>
+      </div>
+    </>
+  );
+
+  const totalInsuranceAR30_60_90HelpText = (
+    <>
+      <h5>Total Insurance AR (30, 60, 90 Days) – Help Guide</h5>
+
+      <div style={{ marginTop: "4px" }}>
+        <strong>Description:</strong> Accounts receivables in dollars due from
+        insurance companies. This KPI represents the total amount of money (in
+        dollars) expected to be received from insurance companies.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Categories:</strong>
+      </div>
+      <ul style={{ marginLeft: "16px", marginTop: "4px" }}>
+        <li>
+          <strong>30 Days:</strong> Total Insurance Outstanding due for 30 days
+          or less.
+        </li>
+        <li>
+          <strong>60 Days:</strong> Total Insurance Outstanding due for 31 to 60
+          days.
+        </li>
+        <li>
+          <strong>90 Days:</strong> Total Insurance Outstanding due for 61 to 90
+          days.
+        </li>
+      </ul>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Calculation:</strong>
+        <br />
+        Total Insurance AR = Sum of all outstanding claim amounts from insurance
+        companies.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        This means adding up the amounts of all claims that have been submitted
+        to insurance companies but have not yet been paid.
+      </div>
+    </>
+  );
+
+  const accountsReceivableHelpText = (
+    <>
+      <h5>Accounts Receivable (30, 60, 90 Days) – Help Guide</h5>
+
+      <strong>Description:</strong>
+      <div style={{ marginTop: "8px" }}>
+        This report provides an analysis of accounts receivable over{" "}
+        <strong>30, 60, and 90 days</strong>, aiding dental practices in
+        understanding the aging of their outstanding balances for effective
+        financial management.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Categories:</strong>
+      </div>
+      <ul style={{ marginLeft: "16px", marginTop: "4px" }}>
+        <li>
+          <strong>30 Days:</strong> Outstanding receivables due for 30 days or
+          less.
+        </li>
+        <li>
+          <strong>60 Days:</strong> Outstanding receivables due for 31 to 60
+          days.
+        </li>
+        <li>
+          <strong>90 Days:</strong> Outstanding receivables due for 61 to 90
+          days.
+        </li>
+      </ul>
+
+      <h5 style={{ marginTop: "12px" }}>Total Insurance AR</h5>
+      <div style={{ marginTop: "4px" }}>
+        <strong>Description:</strong> Accounts receivables in dollars due from
+        insurance companies.
+      </div>
+      <div style={{ marginTop: "8px" }}>
+        <strong>Calculation:</strong>
+        <br />
+        Total Insurance AR = Sum of all outstanding claim amounts from insurance
+        companies.
+      </div>
+
+      <h5 style={{ marginTop: "12px" }}>Total Patient AR</h5>
+      <div style={{ marginTop: "4px" }}>
+        <strong>Description:</strong> Total AR due directly from patients.
+      </div>
+      <div style={{ marginTop: "8px" }}>
+        <strong>Calculation:</strong>
+        <br />
+        Total Patient AR = Sum of all outstanding invoices from patients.
+      </div>
+      <div style={{ marginTop: "8px" }}>
+        <strong>Calculation Example:</strong>
+        <ul style={{ marginLeft: "16px", marginTop: "4px" }}>
+          <li>Patient 1 owes $200</li>
+          <li>Patient 2 owes $500</li>
+          <li>Patient 3 owes $300</li>
+        </ul>
+        Total Patient AR = 200 + 500 + 300 = <strong>$1000</strong>
+      </div>
+
+      <h5 style={{ marginTop: "12px" }}>Total Patient Refund</h5>
+      <div style={{ marginTop: "4px" }}>
+        <strong>Description:</strong> Total refund amount due back to patients.
+      </div>
+      <div style={{ marginTop: "8px" }}>
+        <strong>Calculation:</strong>
+        <br />
+        Total Patient Refund = Sum of all negative account balances.
+      </div>
+      <div style={{ marginTop: "8px" }}>
+        <strong>Calculation Example:</strong>
+        <ul style={{ marginLeft: "16px", marginTop: "4px" }}>
+          <li>Patient A balance: -$50</li>
+          <li>Patient B balance: -$30</li>
+          <li>Patient C balance: -$20</li>
+        </ul>
+        Total Patient Refund = -50 + -30 + -20 = <strong>- $100</strong>
+      </div>
+
+      <div style={{ marginTop: "12px" }}>
+        Tracking these KPIs enables the dental office to{" "}
+        <strong>assess financial health</strong>, monitor insurance payments,
+        patient dues, and refunds more effectively for better{" "}
+        <strong>cash flow management</strong>.
+      </div>
+    </>
+  );
   const onFinanceGrossHelpText = (
     <>
       <h5>Finance (Gross) – Help Guide</h5>
@@ -1088,9 +1287,7 @@ const Financial = () => {
                                 label: (
                                   <div
                                     onClick={() =>
-                                      helpMsg(
-                                        "Total Total AR Ratio for the time range being viewed."
-                                      )
+                                      helpMsg(accountsReceivableHelpText)
                                     }
                                   >
                                     Help{" "}
@@ -1159,11 +1356,11 @@ const Financial = () => {
                           <Loader paramsHeight={10} />
                         ) : (
                           <>
-                          {(
-                            accountsReceivablesDataFinancial?.data?.[0]?.total_BalTotal || 0
-                          ).toFixed(2)}
-                        </>
-                        
+                            {(
+                              accountsReceivablesDataFinancial?.data?.[0]
+                                ?.total_BalTotal || 0
+                            ).toFixed(2)}
+                          </>
                         )}
                       </div>
 
@@ -1374,10 +1571,13 @@ const Financial = () => {
                           <Loader paramsHeight={4} imgSize="40px" />
                         ) : (
                           <>
-                            {formatCurrency(
-                              accountsReceivablesDataFinancial?.data?.[0]
-                                ?.total_BalTotal || 0
-                            )}
+                            $
+                            {accountsReceivablesDataFinancial?.data?.[0]
+                              ? Number(
+                                  accountsReceivablesDataFinancial.data[0]
+                                    .total_BalTotal
+                                ).toFixed(2)
+                              : "0.00"}
                           </>
                         )}
                       </span>
@@ -1516,19 +1716,19 @@ const Financial = () => {
                     </Col>
                     <Col xs={3} className="text-center ">
                       <span
-                      onClick={() => setPatientARurrentShow(true)}
-                      className="cursors"
+                        onClick={() => setPatientARurrentShow(true)}
+                        className="cursors"
                       >
                         {isLoadingaccountsReceivablesDataFinancial ? (
                           <Loader paramsHeight={4} imgSize="40px" />
                         ) : (
                           <>
-                          $
-                          {(
-                            accountsReceivablesDataFinancial?.data?.[0]?.total_InsPayEst || 0
-                          ).toFixed(2)}
-                        </>
-                        
+                            $
+                            {(
+                              accountsReceivablesDataFinancial?.data?.[0]
+                                ?.total_InsPayEst || 0
+                            ).toFixed(2)}
+                          </>
                         )}
                       </span>
                     </Col>
@@ -1592,16 +1792,21 @@ const Financial = () => {
                       Patient Credits
                     </Col>
                     <Col xs={3} className="text-center ">
-                      <span  onClick={() => setPatientcraeditShow(true)}
-                      className="cursors">
+                      <span
+                        onClick={() => setPatientcraeditShow(true)}
+                        className="cursors"
+                      >
                         {isLoadingaccountsReceivablesDataFinancial ? (
                           <Loader paramsHeight={4} imgSize="40px" />
                         ) : (
                           <>
-                            {formatCurrency(
-                              accountsReceivablesDataFinancial?.data?.[0]
-                                ?.total_PatientOwes || 0
-                            )}
+                            $
+                            {accountsReceivablesDataFinancial?.data?.[0]
+                              ? Number(
+                                  accountsReceivablesDataFinancial.data[0]
+                                    .total_PatientOwes
+                                ).toFixed(2)
+                              : "0.00"}
                           </>
                         )}
                       </span>
@@ -1717,16 +1922,13 @@ const Financial = () => {
                         AR(Insurance)
                       </p>
                       <span
-                       
                         onClick={() => setInsurenceARShow(true)}
                         className="cursors"
                       >
                         {isLoadingInsurenceArReportEnterpriseFinancial ? (
                           <Loader paramsHeight={10} />
                         ) : (
-                          <>
-                            ${totalsAndAverages?.total_Total?.toFixed(2) || 0}
-                          </>
+                          <>{totalsAndAverages?.total_Total?.toFixed(2) || 0}</>
                         )}
                       </span>
 
@@ -1766,9 +1968,7 @@ const Financial = () => {
                                 label: (
                                   <div
                                     onClick={() =>
-                                      helpMsg(
-                                        "Total AR(Current) for the time range being viewed."
-                                      )
+                                      helpMsg(totalInsuranceAR30_60_90HelpText)
                                     }
                                   >
                                     Help{" "}
@@ -1786,7 +1986,10 @@ const Financial = () => {
                     <div className="d-flex align-items-center">
                       <span className="mr-2">Current</span>
                       <Progress
-                        percent={percent0to30Finance}
+                        percent={
+                          InsurenceArReportEnterpriseDataFinancial?.data
+                            ?.totalsAndAverages.total_Ins0to30 / 10000
+                        }
                         width={60}
                         gapDegree={180}
                         strokeColor="rgb(69, 210, 185)"
@@ -1803,7 +2006,10 @@ const Financial = () => {
                     <div className="d-flex align-items-center">
                       <span className="mr-2">30Days</span>
                       <Progress
-                        percent={percent31to60Finance}
+                        percent={
+                          InsurenceArReportEnterpriseDataFinancial?.data
+                            ?.totalsAndAverages.total_Ins30to60 / 10000
+                        }
                         format={() =>
                           `${
                             totals?.total_Ins30to60
@@ -1820,7 +2026,10 @@ const Financial = () => {
                     <div className="d-flex align-items-center">
                       <span className="mr-2">60Days</span>
                       <Progress
-                        percent={percent61to90Finance}
+                        percent={
+                          InsurenceArReportEnterpriseDataFinancial?.data
+                            ?.totalsAndAverages.total_Ins60to90 / 10000
+                        }
                         format={() =>
                           `${
                             totals?.total_Ins60to90
@@ -1837,7 +2046,10 @@ const Financial = () => {
                     <div className="d-flex align-items-center">
                       <span className="mr-2">90Days</span>
                       <Progress
-                        percent={percentOver90Finance}
+                        percent={
+                          InsurenceArReportEnterpriseDataFinancial?.data
+                            ?.totalsAndAverages.total_InsOver90 / 10000
+                        }
                         size="small"
                         format={() =>
                           `${
@@ -1854,27 +2066,24 @@ const Financial = () => {
                   </div>
                   {/* end rounded progress  */}
                   {/* rounded progress  */}
-                  <div className="border-bottom py-1 progress_card">
-                    <div className="d-flex align-items-center justify-content-between px-2 ">
-                      <p className="progress_heading text_color text-center">
-                        AR(Patient)
-                      </p>
-                      <span >
-                    {isLoadingaccountsReceivablesDataFinancial ? (
+                  <div className=" py-1 progress_card">
+                    <div className="d-flex align-items-center justify-content-between py-2 ">
+                      <p className="progress_heading text_color">AR(Patient)</p>
+                      <span>
+                        {isLoadingaccountsReceivablesDataFinancial ? (
                           <Loader paramsHeight={4} imgSize="40px" />
                         ) : (
                           <>
-                          $
-                          {(
-                            accountsReceivablesDataFinancial?.data?.[0]?.total_InsPayEst || 0
-                          ).toFixed(2)}
-                        </>
-                        
+                            {(
+                              accountsReceivablesDataFinancial?.data?.[0]
+                                ?.total_InsPayEst || 0
+                            ).toFixed(2)}
+                          </>
                         )}
-                    </span>
+                      </span>
                       <Dropdown
                         placement="topRight"
-                        className="mt-4"
+                        // className="mt-4"
                         arrow
                         trigger={["click"]}
                         overlay={() => (
@@ -1893,9 +2102,7 @@ const Financial = () => {
                                 label: (
                                   <div
                                     onClick={() =>
-                                      helpMsg(
-                                        "Total AR(Patient) for the time range being viewed"
-                                      )
+                                      helpMsg(totalPatientARHelpText)
                                     }
                                   >
                                     Help{" "}
@@ -1910,11 +2117,112 @@ const Financial = () => {
                         <BsThreeDots className="text_color hover_dots text-white" />
                       </Dropdown>
                     </div>
-                   
+                    <div className="d-flex align-items-center border-bottom ">
+                      <span className="mr-2">Current</span>
+                      <Progress
+                        percent={
+                          accountsReceivablesDataFinancial?.data?.[0]
+                            ?.total_InsPayEst / 1000
+                        }
+                        width={60}
+                        gapDegree={180}
+                        strokeColor="rgb(69, 210, 185)"
+                        format={() =>
+                          `${
+                            accountsReceivablesDataFinancial?.data
+                              ? (
+                                  accountsReceivablesDataFinancial?.data?.[0]
+                                    ?.total_InsPayEst / 1000
+                                ).toFixed(1)
+                              : 0
+                          }k`
+                        }
+                      />
+                    </div>
                   </div>
-                  
+                  <div className=" py-1 progress_card">
+                    <div className="d-flex align-items-center justify-content-between py-2 ">
+                      <p className="progress_heading text_color">
+                        Patient Refunds
+                      </p>
+                      <span>
+                        {isLoadingaccountsReceivablesDataFinancial ? (
+                          <Loader paramsHeight={4} imgSize="40px" />
+                        ) : (
+                          <>
+                            {accountsReceivablesDataFinancial?.data
+                              ? Number(
+                                  accountsReceivablesDataFinancial.data[0]
+                                    .total_PatientOwes
+                                ).toFixed(2)
+                              : "0.00"}
+                          </>
+                        )}
+                      </span>
+                      <Dropdown
+                        placement="topRight"
+                        // className="mt-4"
+                        arrow
+                        trigger={["click"]}
+                        overlay={() => (
+                          <Menu
+                            items={[
+                              { label: <span>Set Goal</span>, key: "0" },
+                              {
+                                label: <span>Add to Home Page</span>,
+                                key: "1",
+                              },
+                              {
+                                label: <span>Show Detail Panel</span>,
+                                key: "3",
+                              },
+                              {
+                                label: (
+                                  <div
+                                    onClick={() =>
+                                      helpMsg(totalPatientRefundHelpText)
+                                    }
+                                  >
+                                    Help{" "}
+                                  </div>
+                                ),
+                                key: "4",
+                              },
+                            ]}
+                          />
+                        )}
+                      >
+                        <BsThreeDots className="text_color hover_dots text-white" />
+                      </Dropdown>
+                    </div>
+
+                    <div className="d-flex align-items-center border-bottom ">
+                      <span className="mr-2">Current</span>
+                      <Progress
+                        percent={
+                          accountsReceivablesDataFinancial?.data?.[0]
+                            ?.total_PatientOwes / 1000
+                        }
+                        width={60}
+                        gapDegree={180}
+                        strokeColor="rgb(69, 210, 185)"
+                        format={() =>
+                          `${
+                            accountsReceivablesDataFinancial?.data
+                              ? (
+                                  accountsReceivablesDataFinancial?.data?.[0]
+                                    ?.total_PatientOwes / 10000
+                                ).toFixed(1)
+                              : 0
+                          }k`
+                        }
+                      />
+                    </div>
+                  </div>
+
+                  <div style={{ height: "200px" }}></div>
                   {/* end rounded progress  */}
-                  <Row className="border-bottom py-2">
+                  {/* <Row className="border-bottom py-2">
                     <Col xs={6} style={{ textAlign: "right" }}>
                       AR Ratio
                     </Col>
@@ -1949,7 +2257,7 @@ const Financial = () => {
                       Insurance Over 90
                     </Col>
                     <Col xs={6}>$XXX</Col>
-                  </Row>
+                  </Row> */}
                 </div>
               </Col>
             </Row>
@@ -2169,12 +2477,14 @@ const Financial = () => {
         setInsurenceARShow={setInsurenceARShow}
         InsurenceARShow={InsurenceARShow}
       />
-       <PatientcraeditModal setPatientcraeditShow={setPatientcraeditShow} patientcraedittShow={patientcraedittShow}/>
-      <PatientArModal  
- setPatientARurrentShow={setPatientARurrentShow}
- patientARurrentShow={patientARurrentShow}
+      <PatientcraeditModal
+        setPatientcraeditShow={setPatientcraeditShow}
+        patientcraedittShow={patientcraedittShow}
       />
-     
+      <PatientArModal
+        setPatientARurrentShow={setPatientARurrentShow}
+        patientARurrentShow={patientARurrentShow}
+      />
     </>
   );
 };

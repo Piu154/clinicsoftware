@@ -109,7 +109,7 @@ const initialState = {
   statuspatientArData: "",
   isErrorpatientArData: null,
   ////////////
-  patientcraeditdata:[],
+  patientcraeditdata: [],
   isLoadingpatientcraeditdata: false,
   statuspatientcraeditdata: "",
   isErrorpatientcraeditdata: null,
@@ -323,7 +323,7 @@ export const fetchARDataFinanciall = createAsyncThunk(
   "AccountsReceivablesss/AccountsReceivablesListtt",
   async (params, { rejectWithValue }) => {
     try {
-      console.log("-----------")
+      // console.log("-----------")
       const { data } = await axiosInstance.get(
         `/api/Financial/GetArReport/${params.inputFields}`
       );
@@ -738,7 +738,7 @@ const practiceIQDashboardSlice = createSlice({
     },
     ////////////////////////////////////////
     [fetchARDataFinanciall.fulfilled]: (state, { payload }) => {
-      console.log("payload", payload);
+      // console.log("payload", payload);
       if (payload?.status?.isSuccess === true && Array.isArray(payload?.data)) {
         state.accountsReceivablesDataFinancial = payload;
       } else {

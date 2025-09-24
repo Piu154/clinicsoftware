@@ -173,7 +173,7 @@ const Login = () => {
           });
       });
   };
-  console.log("lastLocation", lastLocation);
+  // console.log("lastLocation", lastLocation);
   useEffect(() => {
     if (localStorage.getItem("_t") && lastLocation !== "") {
       navigate(lastLocation !== "" ? lastLocation : "/dashboard/PracticeIQ");
