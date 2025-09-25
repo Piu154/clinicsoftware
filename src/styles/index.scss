@@ -274,3 +274,17 @@ input {
     }
   }
 }
+.arRatioText {
+  font-size: 13px;
+
+  @media screen and (max-width: 768px) {
+    font-size: 12.33px;
+  }
+}
+.financial_box {
+  width: 50%; 
+
+  @media screen and (max-width: 768px) {
+    width: 54% !important; 
+  }
+}

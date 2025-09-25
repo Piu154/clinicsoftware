@@ -1205,53 +1205,8 @@ const Financial = () => {
                   </Row>
                 </div>
               </Col>
-              <Col lg={4} md={6}>
+              <Col lg={4} md={6} className="mt-3 mt-md-0">
                 <div className="big_cards_card mt-1 p-3 bg-white shadow-sm">
-                  {/*card heading  */}
-                  {/* <div className="d-flex px-2 justify-content-between ">
-              <h6 className="font_bold">Accounts Receivables</h6>
-              <Dropdown
-                placement="topRight"
-                arrow
-                trigger={["click"]}
-                overlay={() => (
-                  <Menu
-                    items={[
-                      {
-                        label: (
-                          <div
-                            onClick={() => navigate("/dashboard/Goal-Settings")}
-                          >
-                            Set Goal
-                          </div>
-                        ),
-                        key: "0",
-                      },
-                      { label: <span>Add to Home Page</span>, key: "1" },
-                      { label: <span>Show Detail Panel</span>, key: "3" },
-                      {
-                        label: (
-                          <div
-                            onClick={() =>
-                              helpMsg(
-                                "Total Accounts Receivables for the time range being viewed."
-                              )
-                            }
-                          >
-                            Help{" "}
-                          </div>
-                        ),
-                        key: "4",
-                      },
-                    ]}
-                  />
-                )}
-              >
-                <BsThreeDots className="text_color" />
-              </Dropdown>
-            </div> */}
-                  {/*end card heading  */}
-                  {/* progress  */}
                   <div className="border-bottom py-1 progress_card">
                     <div className="d-flex align-items-center justify-content-between py-2 ">
                       <p className="progress_heading text_color">AR Days</p>
@@ -1492,7 +1447,7 @@ const Financial = () => {
                       AR Ratio
                     </Col>
                     <Col xs={3} className="text-center ">
-                      <span>
+                      <span className="arRatioText">
                         {isLoadingaccountsReceivablesDataFinancial ? (
                           <Loader paramsHeight={4} imgSize="40px" />
                         ) : (
@@ -1869,7 +1824,7 @@ const Financial = () => {
                   <div style={{ height: "74px" }} />
                 </div>
               </Col>
-              <Col lg={4} md={6}>
+              <Col lg={4} md={6} className="mt-3 mt-md-0">
                 <div className="big_cards_card m-1 p-3 bg-white shadow-sm">
                   {/*card heading  */}
                   {/*end card heading  */}
@@ -2392,7 +2347,7 @@ const Financial = () => {
             <Card className="p-3 mt-2">
               <strong className="mb-3">Open Claims Avg Age</strong>
               <div
-                className="d-flex justify-content-between"
+                className="d-flex justify-content-between financial_box"
                 style={{ width: "50%" }}
               >
                 <div className="financial_text">

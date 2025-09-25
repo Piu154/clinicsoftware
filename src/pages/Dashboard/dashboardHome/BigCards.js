@@ -3265,7 +3265,7 @@ const BigCards = ({ addTagData }) => {
                 AR Ratio
               </Col>
               <Col xs={3} className="text-center ">
-                <span>
+                <span className="arRatioText">
                   {isLoadingaccountsReceivablesData ? (
                     <Loader paramsHeight={4} imgSize="40px" />
                   ) : (
