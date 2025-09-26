@@ -118,10 +118,9 @@ const Communications = ({ patientOverViewData, clinicId, isOpd }) => {
   };
   const handleAssignData = async () => {
     if (tags.length === 0) {
-      // toast.error("Please enter or select a tag", { position: "top-right" });
       return;
     }
-
+  
     setIsLoading(true);
     try {
       const response = await axiosInstance.post(
@@ -129,23 +128,22 @@ const Communications = ({ patientOverViewData, clinicId, isOpd }) => {
         tags
       );
       // console.log("response", response);
-      // Check both HTTP status + API success flag
+  
       if (response?.data?.status?.isSuccess) {
         toast.success("Tag Added Successfully", { position: "top-right" });
         setTags([]);
-
+  
         try {
           const result = await dispatch(
             fetchAddTagPracticeIQ({
               clinicId: clinicId,
-              // Inactive: true,
             })
           );
-
+  
           if (result.payload?.data) {
             const uniqueTags = [];
             const seenTagNames = new Set();
-
+  
             for (const tag of result.payload?.data || []) {
               if (
                 tag.isActive &&
@@ -157,13 +155,13 @@ const Communications = ({ patientOverViewData, clinicId, isOpd }) => {
                 }
               }
             }
-
+  
             setGlobalTags(uniqueTags);
           }
         } catch (innerError) {
           console.error("Error while updating global tags:", innerError);
         }
-
+  
         await dispatch(
           fetchPracticePatientOverview({
             clinicid: inputFields,
@@ -172,17 +170,22 @@ const Communications = ({ patientOverViewData, clinicId, isOpd }) => {
           })
         );
       } else {
-        toast.error("Failed to Add Tag", { position: "top-right" });
+        // ✅ show error from response
+        toast.error(response?.data?.status?.errorMessage, {
+          position: "top-right",
+        });
       }
     } catch (error) {
       console.error("handleAssignData error:", error);
-      toast.error("Something went wrong. Please try again.", {
+      // ✅ show error from backend if available
+      toast.error(error.response?.data?.status?.errorMessage, {
         position: "top-right",
       });
     } finally {
       setIsLoading(false);
     }
   };
+  
 
   useEffect(() => {
     if (PatientOverviewCommunication?.status?.isSuccess === false) {

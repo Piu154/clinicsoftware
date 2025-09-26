@@ -481,6 +481,7 @@ const Schedule = () => {
             procCode: item.procCodes,
             totalProcFee: item.totalProcFee,
             note: item.howHeard,
+            status:item.status,
             allDay: false,
             resourceId: item.operatoryId,
             realtime: moment(item.startTime)
@@ -640,7 +641,17 @@ const Schedule = () => {
             style={{ color: "#000", fontSize: "0.6rem" }}
           >
             {event.note}
-          </p>
+          </p> 
+          <p
+  className="mt-2 note event-note"
+  style={{
+    color: event.status === "Scheduled" ? "green" : "#000",
+    fontSize: "0.6rem",
+  }}
+>
+  {event.status}
+</p>
+
           <>
             <p
               className="procCode truncated-procCode"
