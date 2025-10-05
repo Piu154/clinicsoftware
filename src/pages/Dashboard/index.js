@@ -23,6 +23,7 @@ import { Tooltip } from "antd";
 import { toast } from "react-toastify";
 import { GoSearch } from "react-icons/go";
 import { audittrial } from "../../redux/AudittrailSlice/AudittrailSlice";
+import PatientSearchByOpd from "../../components/common/PatientSearchByOpd";
 
 const Dashboard = () => {
   const dispatch = useDispatch();
@@ -200,6 +201,7 @@ const Dashboard = () => {
                   <div className="d-none d-md-flex align-items-center gap-5 ">
                     <ClinicSearch />
                     <PatientSearch />
+                    <PatientSearchByOpd/>
                   </div>
                 </div>
 
@@ -262,6 +264,7 @@ const Dashboard = () => {
                 <div className="mobile_search_dropdown">
                   <ClinicSearch />
                   <PatientSearch />
+                  <PatientSearchByOpd/>
                 </div>
               )}
             </div>

@@ -26,6 +26,7 @@ import { Context } from "../../../components/common/AppCentralisedDataStore";
 import ARurrentModal from "../dashboardHome/ARurrentModal";
 import InsurenceArModal from "../dashboardHome/InsurenceArModal";
 import {
+  fetchARData,
   fetchARDataFinancial,
   fetchARDataFinanciall,
   fetchInsurenceArReportDataFinancial,
@@ -40,6 +41,7 @@ const Financial = () => {
   const {
     InsurenceArReportEnterpriseDataFinancial,
     isLoadingInsurenceArReportEnterpriseFinancial,
+    isLoadingaccountsReceivablesData
   } = useSelector((state) => state.practiceIQData);
   const {
     accountsReceivablesDataFinancial,
@@ -64,6 +66,8 @@ const Financial = () => {
   useEffect(() => {
     dispatch(fetchInsurenceArReportDataFinancial({ inputFields }));
     dispatch(fetchARDataFinanciall({ inputFields }));
+    
+    dispatch(fetchARData({ inputFields }));
   }, [inputFields]);
   // useEffect(() => {
   //   // dispatch(fechRecall({ inputFields }));
@@ -136,7 +140,7 @@ const Financial = () => {
     : Array.isArray(insuranceData?.data)
     ? insuranceData.data
     : [];
-
+ 
   const totalSum = safeInsuranceData.reduce((sum, item) => {
     const value =
       parseFloat(
@@ -1263,7 +1267,7 @@ const Financial = () => {
                         <h4 className="amt_data">
                           {" "}
                           <strong className="mb-1 ">
-                            {isLoadingaccountsReceivablesDataFinancial ? (
+                            {isLoadingaccountsReceivablesData ? (
                               <Loader paramsHeight={10} />
                             ) : (
                               <>
@@ -1307,7 +1311,7 @@ const Financial = () => {
                           }
                         }}
                       >
-                        {isLoadingaccountsReceivablesDataFinancial ? (
+                        {isLoadingaccountsReceivablesData ? (
                           <Loader paramsHeight={10} />
                         ) : (
                           <>
@@ -1448,7 +1452,7 @@ const Financial = () => {
                     </Col>
                     <Col xs={3} className="text-center ">
                       <span className="arRatioText">
-                        {isLoadingaccountsReceivablesDataFinancial ? (
+                        {isLoadingaccountsReceivablesData ? (
                           <Loader paramsHeight={4} imgSize="40px" />
                         ) : (
                           <>
@@ -1522,17 +1526,17 @@ const Financial = () => {
                     </Col>
                     <Col xs={3} className="text-center ">
                       <span>
-                        {isLoadingaccountsReceivablesDataFinancial ? (
+                        {isLoadingaccountsReceivablesData ? (
                           <Loader paramsHeight={4} imgSize="40px" />
                         ) : (
                           <>
-                            $
-                            {accountsReceivablesDataFinancial?.data?.[0]
+                            
+                            {formatCurrency(accountsReceivablesDataFinancial?.data?.[0]
                               ? Number(
                                   accountsReceivablesDataFinancial.data[0]
                                     .total_BalTotal
                                 ).toFixed(2)
-                              : "0.00"}
+                              : "0.00")}
                           </>
                         )}
                       </span>
@@ -1601,7 +1605,7 @@ const Financial = () => {
                         onClick={() => setInsurenceARShow(true)}
                         className="cursors"
                       >
-                        {isLoadingInsurenceArReportEnterpriseFinancial ? (
+                        {isLoadingaccountsReceivablesData ? (
                           <Loader paramsHeight={4} imgSize="40px" />
                         ) : (
                           <>
@@ -1674,7 +1678,7 @@ const Financial = () => {
                         onClick={() => setPatientARurrentShow(true)}
                         className="cursors"
                       >
-                        {isLoadingaccountsReceivablesDataFinancial ? (
+                        {isLoadingaccountsReceivablesData ? (
                           <Loader paramsHeight={4} imgSize="40px" />
                         ) : (
                           <>
@@ -1751,17 +1755,17 @@ const Financial = () => {
                         onClick={() => setPatientcraeditShow(true)}
                         className="cursors"
                       >
-                        {isLoadingaccountsReceivablesDataFinancial ? (
+                        {isLoadingaccountsReceivablesData ? (
                           <Loader paramsHeight={4} imgSize="40px" />
                         ) : (
                           <>
-                            $
-                            {accountsReceivablesDataFinancial?.data?.[0]
+                            
+                            {formatCurrency(accountsReceivablesDataFinancial?.data?.[0]
                               ? Number(
                                   accountsReceivablesDataFinancial.data[0]
                                     .total_PatientOwes
                                 ).toFixed(2)
-                              : "0.00"}
+                              : "0.00")}
                           </>
                         )}
                       </span>

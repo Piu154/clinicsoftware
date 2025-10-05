@@ -18,6 +18,13 @@ const initialState = {
   PatientsIDIsLoading: false,
   PatientsIDIsError: null,
   PatientsIDStatus: "",
+
+  ///////////////////
+  PatientsIDOPD: [],
+  PatientsIDIsLoadingOPD: false,
+  PatientsIDIsErrorOPD: null,
+  PatientsIDStatusOPD: "",
+
 };
 
 export const fetchPatients = createAsyncThunk(
@@ -67,7 +74,18 @@ export const fetchPatientsID = createAsyncThunk(
     }
   }
 );
-
+///////////////////https://api.dentalbookingonline.com/api/Patient/{ClinicId}/GetPatientByOpd/{search}
+export const fetchPatientsIDOPD = createAsyncThunk(
+  "PatientsIDOPD/PatientsIDListOPD",
+  async (params, { rejectWithValue }) => {
+    try {
+      const { data } = await axiosInstance.get(`/api/Patient/${params.inputFields}/GetPatientByOpd/${params.text}`);
+      return data;
+    } catch (error) {
+      return rejectWithValue("Data Not Found");
+    }
+  }
+);
 
 const patientsSlice = createSlice({
   name: "patientsList",
@@ -136,6 +154,30 @@ const patientsSlice = createSlice({
       state.PatientsIDIsLoading = false;
       state.PatientsIDIsError = true;
       state.PatientsIDStatus = "Rejected";
+    },
+    ///////////////
+    [fetchPatientsIDOPD.fulfilled]: (state, { payload }) => {
+      // console.log('payload', payload)
+      if (payload.status.isSuccess === true) {
+        state.PatientsIDOPD = payload.data;
+      } else {
+        state.PatientsIDOPD = [];
+      }
+      state.PatientsIDIsLoadingOPD = false;
+      state.PatientsIDStatusOPD = "Success";
+      state.PatientsIDIsErrorOPD = false;
+    },
+    [fetchPatientsIDOPD.pending]: (state, { payload }) => {
+      state.PatientsIDOPD = [];
+      state.PatientsIDIsLoadingOPD = true;
+      state.PatientsIDStatusOPD = "";
+      state.PatientsIDIsErrorOPD = false;
+    },
+    [fetchPatientsIDOPD.rejected]: (state, { payload }) => {
+      state.PatientsIDOPD = [];
+      state.PatientsIDIsLoadingOPD = false;
+      state.PatientsIDIsErrorOPD = true;
+      state.PatientsIDStatusOPD = "Rejected";
     }
   },
 });

@@ -42,22 +42,60 @@ import {
 import { Col, Container, Modal, ModalBody, Row } from "react-bootstrap";
 import { toast } from "react-toastify";
 import BlockoutModal from "../../../components/PatientOverviews/BlockoutModal";
+import axiosInstance from "../../../helper/axiosInstance/axiosInstance";
 
 moment.locale("America/Menominee");
 const localizer = momentLocalizer(moment);
 
+// const eventStyleGetter = (event, view) => {
+//   const backgroundColor = event.hexColor;
+//   const style = {
+//     backgroundColor:
+//       event?.providerId == 0 ? "rgba(212, 212, 212, 0.7)" : "#c7d2fe",
+//     borderRadius: "12px",
+//     color: "#1e3a8a",
+//     fontWeight: "bold",
+//     borderLeft:
+//       event?.providerId == 0
+//         ? `6px solid #94a3b8`
+//         : `6px solid ${backgroundColor}`,
+//     borderRight: "none",
+//     borderBottom: "none",
+//     borderTop: "none",
+//     display: "block",
+//   };
+
+//   if (view === "month") {
+//     style.backgroundColor = "#3174ad";
+//     style.borderRadius = "8px";
+//     style.textAlign = "center";
+//   }
+//   const className = event?.providerId == 0 ? "" : "hover_enabled";
+
+//   return { style, className };
+// };
 const eventStyleGetter = (event, view) => {
   const backgroundColor = event.hexColor;
+  
+  // Determine border color based on confirmation status
+  let borderColor;
+  if (event?.providerId == 0) {
+    borderColor = '#94a3b8'; // gray for provider 0
+  } else if (event?.confirmStatus === "Confirm") {
+    borderColor = '#22c55e'; // green for confirmed
+  } else if (event?.confirmStatus === "Unconfirm") {
+    borderColor = '#eab308'; // yellow for unconfirmed
+  } else {
+    borderColor = backgroundColor; // default color
+  }
+  
   const style = {
     backgroundColor:
       event?.providerId == 0 ? "rgba(212, 212, 212, 0.7)" : "#c7d2fe",
     borderRadius: "12px",
     color: "#1e3a8a",
     fontWeight: "bold",
-    borderLeft:
-      event?.providerId == 0
-        ? `6px solid #94a3b8`
-        : `6px solid ${backgroundColor}`,
+    borderLeft: `6px solid ${borderColor}`,
     borderRight: "none",
     borderBottom: "none",
     borderTop: "none",
@@ -69,11 +107,11 @@ const eventStyleGetter = (event, view) => {
     style.borderRadius = "8px";
     style.textAlign = "center";
   }
+  
   const className = event?.providerId == 0 ? "" : "hover_enabled";
 
   return { style, className };
 };
-
 const Schedule = () => {
   const [selectAll, setSelectAll] = useState(true);
   const dispatch = useDispatch();
@@ -495,6 +533,8 @@ const Schedule = () => {
             newPatients: item.newPatients,
             providerId: item.providerId,
             status: item.status,
+            confirmStatus:item?.confirmStatus,
+
           }));
           setEvents(updatedEvents);
           setOriginalEvents(updatedEvents);
@@ -557,8 +597,23 @@ const Schedule = () => {
     }
   };
 
-  // Event component (keeping original)
-  function Event({ event }) {
+  function Event({ event, view, onStatusChange }) {
+ 
+  
+    // Normalize confirm status to boolean
+    const [isConfirmed, setIsConfirmed] = useState(() => {
+      const status = String(event?.confirmStatus)?.toLowerCase().trim();
+      return status === "confirm" || status === "confirmed" || status === "21";
+    });
+  
+    const [isLoading, setIsLoading] = useState(false);
+    const [hover, setHover] = useState(false);
+  
+    const formatNumber = (num) =>
+      num != null
+        ? num.toLocaleString("en-US", { style: "currency", currency: "USD" })
+        : "$0.00";
+  
     if (view === "month") {
       return (
         <div className="event-container">
@@ -582,101 +637,172 @@ const Schedule = () => {
             #New Pt Showed: {event?.newPtShowed}
           </p>
           <p style={{ color: "#fff", fontSize: "0.7rem", marginBottom: "0px" }}>
-            Proc Fee:{" "}
-            {event?.totalProcFee !== null && event?.totalProcFee !== undefined
-              ? event?.totalProcFee.toLocaleString("en-US", {
-                  style: "currency",
-                  currency: "USD",
-                })
-              : "$0.00"}
+            Proc Fee: {formatNumber(event.totalProcFee)}
           </p>
           <p style={{ color: "#fff", fontSize: "0.7rem", marginBottom: "0px" }}>
-            Collection:{" "}
-            {event?.collection !== null && event?.collection !== undefined
-              ? event?.collection.toLocaleString("en-US", {
-                  style: "currency",
-                  currency: "USD",
-                })
-              : "$0.00"}
+            Collection: {formatNumber(event.collection)}
           </p>
-        </div>
-      );
-    } else {
-      const procCodeArray =
-        typeof event.procCode === "string"
-          ? event.procCode.split(",")
-          : event.procCode == null
-          ? []
-          : Array.isArray(event.procCode)
-          ? event.procCode
-          : [];
-
-      const truncatedProcCode =
-        procCodeArray.length > 3
-          ? procCodeArray.slice(0, 3).join(", ") + "..."
-          : procCodeArray.join(", ");
-
-      const fullProcCode = Array.isArray(procCodeArray)
-        ? procCodeArray.join(", ")
-        : event.procCode;
-
-      return (
-        <div className="event-container">
-          <p
-            className="title event-title cursors"
-            style={{ color: "#000", fontSize: "0.8rem", marginBottom: "0px" }}
-            onClick={(e) => {
-              e.stopPropagation();
-              if (event?.procCode === 0) {
-                setAlternateModalVisible(event);
-              } else {
-                openPatientOverView(event);
-              }
-            }}
-          >
-            {event.title}
-          </p>
-          <p
-            className="mt-2 note event-note"
-            style={{ color: "#000", fontSize: "0.6rem" }}
-          >
-            {event.note}
-          </p> 
-          <p
-  className="mt-2 note event-note"
-  style={{
-    color: event.status === "Scheduled" ? "green" : "#000",
-    fontSize: "0.6rem",
-  }}
->
-  {event.status}
-</p>
-
-          <>
-            <p
-              className="procCode truncated-procCode"
-              style={{ color: "#6b747c", fontSize: "0.6rem" }}
-            >
-              {truncatedProcCode}
-            </p>
-            <p
-              className="procCode full-procCode"
-              style={{ color: "#6b747c", fontSize: "0.6rem" }}
-            >
-              {fullProcCode}
-            </p>
-            <p
-              className="totalProcFee event-totalProcFee"
-              style={{ color: "#000", fontSize: "0.6rem" }}
-            >
-              {formatNumber(event.totalProcFee)}
-            </p>
-          </>
         </div>
       );
     }
+  
+    // Handle toggle Confirm/Unconfirm
+    const handleTogglee = async (newStatus) => {
+      if (isLoading) return;
+      setIsConfirmed(newStatus);
+      setIsLoading(true);
+  
+      const confirmStatusValue = newStatus ? 21 : 19;
+  
+      try {
+        await axiosInstance.post(
+          `/api/Scheduler/post-confirmstatus/${event.id}/${confirmStatusValue}`
+        );
+        toast.success(
+          `Status ${newStatus ? "confirmed" : "unconfirmed"} successfully`,
+          { position: "top-right" }
+        );
+  
+        if (onStatusChange) onStatusChange();
+      } catch (err) {
+        console.error("Error updating confirm status:", err);
+        setIsConfirmed(!newStatus); // revert on error
+      } finally {
+        setIsLoading(false);
+      }
+    };
+  
+    const procCodeArray =
+      typeof event.procCode === "string"
+        ? event.procCode.split(",")
+        : Array.isArray(event.procCode)
+        ? event.procCode
+        : [];
+  
+    const truncatedProcCode =
+      procCodeArray.length > 3
+        ? procCodeArray.slice(0, 3).join(", ") + "..."
+        : procCodeArray.join(", ");
+  
+    const fullProcCode = procCodeArray.join(", ");
+  
+    return (
+      <div
+        className="event-container"
+        onMouseEnter={() => setHover(true)}
+        onMouseLeave={() => setHover(false)}
+      >
+        <p
+          className="title event-title cursors"
+          style={{ color: "#000", fontSize: "0.8rem", marginBottom: "0px" }}
+          onClick={(e) => {
+            e.stopPropagation();
+            if (event?.procCode === 0) {
+              setAlternateModalVisible(event);
+            } else {
+              openPatientOverView(event);
+            }
+          }}
+        >
+          {event.title}
+        </p>
+  
+        {/* Confirm / Unconfirm pill */}
+        {hover && (
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "4px",
+              margin: "4px 0",
+              backgroundColor: "#f1f5f9",
+              borderRadius: "12px",
+              padding: "1px",
+              width: "fit-content",
+              zIndex: 10,
+            }}
+          >
+            {/* Confirmed */}
+            <span
+              onClick={() => handleTogglee(true)}
+              style={{
+                backgroundColor: isConfirmed ? "#22c55e" : "transparent",
+                color: isConfirmed ? "#fff" : "#64748b",
+                fontWeight: "600",
+                fontSize: "0.5rem",
+                cursor: isLoading ? "not-allowed" : "pointer",
+                padding: "1px 6px",
+                borderRadius: "10px",
+                display: "flex",
+                alignItems: "center",
+                gap: "2px",
+                minWidth: "60px",
+                justifyContent: "center",
+              }}
+            >
+              {isLoading && isConfirmed
+                ? "Confirming..."
+                : isConfirmed
+                ? "Confirmed"
+                : "Confirm"}
+            </span>
+  
+            {/* Unconfirmed */}
+            <span
+              onClick={() => handleTogglee(false)}
+              style={{
+                backgroundColor: !isConfirmed ? "#ef4444" : "transparent",
+                color: !isConfirmed ? "#fff" : "#64748b",
+                fontWeight: "600",
+                fontSize: "0.5rem",
+                cursor: isLoading ? "not-allowed" : "pointer",
+                padding: "1px 6px",
+                borderRadius: "10px",
+                display: "flex",
+                alignItems: "center",
+                gap: "2px",
+                minWidth: "70px",
+                justifyContent: "center",
+              }}
+            >
+              {isLoading && !isConfirmed
+                ? "Unconfirming..."
+                : !isConfirmed
+                ? "Unconfirmed"
+                : "Unconfirm"}
+            </span>
+          </div>
+        )}
+  
+        <p
+          className="mt-2 note event-note"
+          style={{ color: "#000", fontSize: "0.6rem" }}
+        >
+          {event.note}
+        </p>
+  
+        <p
+          className="procCode truncated-procCode"
+          style={{ color: "#6b747c", fontSize: "0.6rem" }}
+        >
+          {truncatedProcCode}
+        </p>
+        <p
+          className="procCode full-procCode"
+          style={{ color: "#6b747c", fontSize: "0.6rem" }}
+        >
+          {fullProcCode}
+        </p>
+        <p
+          className="totalProcFee event-totalProcFee"
+          style={{ color: "#000", fontSize: "0.6rem" }}
+        >
+          {formatNumber(event.totalProcFee)}
+        </p>
+      </div>
+    );
   }
-
+  
   const openPatientOverView = (event) => {
     if (view !== "month") {
       const patientId = event?.patientId;
@@ -1241,9 +1367,15 @@ const Schedule = () => {
                   BackgroundWrapper="white"
                   style={{ height: "100vh" }}
                   dayPropGetter={calendarStyle}
-                  components={{
-                    event: Event,
-                  }}
+                 components={{
+  event: (props) => (
+    <Event 
+      {...props} 
+      view={view} 
+      onStatusChange={() => debouncedFetchSchedulerData(inputFields, currentDate)} 
+    />
+  ),
+}}
                 />
               ) : null}
             </div>

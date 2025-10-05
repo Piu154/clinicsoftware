@@ -41,7 +41,7 @@ const PatientSearch = () => {
       }`,
       name: item?.name,
       phoneNumber: item?.phoneNumber || "N/A",
-      opdPatNum: item?.opdPatNum ? String(item?.opdPatNum) : "N/A",
+      // opdPatNum: item?.opdPatNum ? String(item?.opdPatNum) : "N/A",
     }));
     setOptionsPatients(newOptions);
   }, [PatientsID]);
@@ -89,7 +89,7 @@ const PatientSearch = () => {
   };
 
   const getPlaceholderText = () =>
-    inputFields ? "Search Patient" : "Please Select a Clinic First";
+    inputFields ? "Search Patient by Name or Phone" : "Please Select a Clinic First";
   const getDisabled = () => !inputFields;
 
   return (
@@ -136,15 +136,15 @@ const PatientSearch = () => {
             const searchValue = inputValue.toUpperCase();
             const labelValue = option.label.toUpperCase();
             const nameValue = option.name.toUpperCase();
-            const opdPatNumValue = option.opdPatNum.toUpperCase();
+            // const opdPatNumValue = option.opdPatNum.toUpperCase();
             const phoneNumberValue = option.phoneNumber
               .replace(/\D/g, "")
               .toUpperCase();
             return (
               labelValue.includes(searchValue) ||
               nameValue.includes(searchValue) ||
-              phoneNumberValue.includes(searchValue) ||
-              opdPatNumValue.includes(searchValue)
+              phoneNumberValue.includes(searchValue) 
+              // opdPatNumValue.includes(searchValue)
             );
           }}
           onPaste={handlePaste}
