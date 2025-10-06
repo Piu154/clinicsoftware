@@ -10,7 +10,10 @@ import React, {
 import { Context } from "./AppCentralisedDataStore";
 import { useDispatch, useSelector } from "react-redux";
 import { LoadingOutlined } from "@ant-design/icons";
-import { fetchPatientsID, fetchPatientsIDOPD } from "../../redux/patientsSlice/PatientsSlice";
+import {
+  fetchPatientsID,
+  fetchPatientsIDOPD,
+} from "../../redux/patientsSlice/PatientsSlice";
 import SearchPatientOverview from "../PatientOverviews/SearchPatientOverview";
 import { Form } from "react-bootstrap";
 const PatientSearchByOpd = () => {
@@ -23,7 +26,6 @@ const PatientSearchByOpd = () => {
     inputFields,
     setPatientInputFields,
     // setIsOpd,
-
 
     setIsOpdRecall,
   } = useContext(Context);
@@ -95,7 +97,7 @@ const PatientSearchByOpd = () => {
   const getDisabled = () => !inputFields;
 
   return (
-    <div className="d-flex flex-column flex-sm-row align-items-start align-items-sm-center gap-1 gap-sm-2">
+    <div className="d-flex flex-column flex-sm-row align-items-start align-items-sm-center gap-0 gap-sm-2">
       <Form.Label
         className="mb-0 mr-1"
         style={{ fontSize: "10px", width: "68px" }}
@@ -103,10 +105,10 @@ const PatientSearchByOpd = () => {
         Search Patient
       </Form.Label>
 
-      <div style={{ width: "300px" }}>
+      <div style={{ width: "200px" }}>
         <AutoComplete
           ref={inputRef}
-          style={{ width: "100%" }}
+          style={{ width: "80%" }}
           options={patientInputFieldsValue?.length < 3 ? [] : optionsPatients}
           allowClear={true}
           className="FromClass"
@@ -136,19 +138,16 @@ const PatientSearchByOpd = () => {
           value={patientInputFieldsValue}
           filterOption={(inputValue, option) => {
             const searchValue = String(inputValue || "").toUpperCase();
-            
+
             const labelValue = String(option.label || "").toUpperCase();
-          
+
             const opdPatNumValue = String(option.opdPatNum || "").toUpperCase();
-       
-          
+
             return (
               labelValue.includes(searchValue) ||
-            
               opdPatNumValue.includes(searchValue)
             );
           }}
-          
           onPaste={handlePaste}
         />
       </div>

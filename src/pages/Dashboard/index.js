@@ -198,10 +198,10 @@ const Dashboard = () => {
                     </span>
                   </div>
 
-                  <div className="d-none d-md-flex align-items-center gap-5 ">
+                  <div className="d-none d-md-flex align-items-center gap-3 ">
                     <ClinicSearch />
                     <PatientSearch />
-                    <PatientSearchByOpd/>
+                    <PatientSearchByOpd />
                   </div>
                 </div>
 
@@ -264,7 +264,7 @@ const Dashboard = () => {
                 <div className="mobile_search_dropdown">
                   <ClinicSearch />
                   <PatientSearch />
-                  <PatientSearchByOpd/>
+                  <PatientSearchByOpd />
                 </div>
               )}
             </div>

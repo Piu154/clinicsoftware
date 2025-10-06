@@ -123,7 +123,7 @@ const ClinicSearch = () => {
   };
 
   return (
-    <div className="d-flex flex-column flex-sm-row align-items-start align-items-sm-center gap-1 gap-sm-2">
+    <div className="d-flex flex-column flex-sm-row align-items-start align-items-sm-center gap-0 gap-sm-2">
       <Form.Label
         className="mb-0 mr-1"
         style={{ width: "62px", fontSize: "10px" }}

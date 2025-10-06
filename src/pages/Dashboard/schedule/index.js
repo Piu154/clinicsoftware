@@ -47,48 +47,21 @@ import axiosInstance from "../../../helper/axiosInstance/axiosInstance";
 moment.locale("America/Menominee");
 const localizer = momentLocalizer(moment);
 
-// const eventStyleGetter = (event, view) => {
-//   const backgroundColor = event.hexColor;
-//   const style = {
-//     backgroundColor:
-//       event?.providerId == 0 ? "rgba(212, 212, 212, 0.7)" : "#c7d2fe",
-//     borderRadius: "12px",
-//     color: "#1e3a8a",
-//     fontWeight: "bold",
-//     borderLeft:
-//       event?.providerId == 0
-//         ? `6px solid #94a3b8`
-//         : `6px solid ${backgroundColor}`,
-//     borderRight: "none",
-//     borderBottom: "none",
-//     borderTop: "none",
-//     display: "block",
-//   };
-
-//   if (view === "month") {
-//     style.backgroundColor = "#3174ad";
-//     style.borderRadius = "8px";
-//     style.textAlign = "center";
-//   }
-//   const className = event?.providerId == 0 ? "" : "hover_enabled";
-
-//   return { style, className };
-// };
 const eventStyleGetter = (event, view) => {
   const backgroundColor = event.hexColor;
-  
+
   // Determine border color based on confirmation status
   let borderColor;
   if (event?.providerId == 0) {
-    borderColor = '#94a3b8'; // gray for provider 0
+    borderColor = "#94a3b8"; // gray for provider 0
   } else if (event?.confirmStatus === "Confirm") {
-    borderColor = '#22c55e'; // green for confirmed
+    borderColor = "#22c55e"; // green for confirmed
   } else if (event?.confirmStatus === "Unconfirm") {
-    borderColor = '#eab308'; // yellow for unconfirmed
+    borderColor = "#eab308"; // yellow for unconfirmed
   } else {
     borderColor = backgroundColor; // default color
   }
-  
+
   const style = {
     backgroundColor:
       event?.providerId == 0 ? "rgba(212, 212, 212, 0.7)" : "#c7d2fe",
@@ -107,7 +80,7 @@ const eventStyleGetter = (event, view) => {
     style.borderRadius = "8px";
     style.textAlign = "center";
   }
-  
+
   const className = event?.providerId == 0 ? "" : "hover_enabled";
 
   return { style, className };
@@ -519,7 +492,7 @@ const Schedule = () => {
             procCode: item.procCodes,
             totalProcFee: item.totalProcFee,
             note: item.howHeard,
-            status:item.status,
+            status: item.status,
             allDay: false,
             resourceId: item.operatoryId,
             realtime: moment(item.startTime)
@@ -533,8 +506,7 @@ const Schedule = () => {
             newPatients: item.newPatients,
             providerId: item.providerId,
             status: item.status,
-            confirmStatus:item?.confirmStatus,
-
+            confirmStatus: item?.confirmStatus,
           }));
           setEvents(updatedEvents);
           setOriginalEvents(updatedEvents);
@@ -597,23 +569,27 @@ const Schedule = () => {
     }
   };
 
-  function Event({ event, view, onStatusChange }) {
- 
-  
+  function Event({
+    event,
+    view,
+    onStatusChange,
+    openPatientOverView,
+    setAlternateModalVisible,
+  }) {
     // Normalize confirm status to boolean
     const [isConfirmed, setIsConfirmed] = useState(() => {
       const status = String(event?.confirmStatus)?.toLowerCase().trim();
       return status === "confirm" || status === "confirmed" || status === "21";
     });
-  
+    // console.log("event?.confirmStatus", event?.confirmStatus);
     const [isLoading, setIsLoading] = useState(false);
     const [hover, setHover] = useState(false);
-  
+
     const formatNumber = (num) =>
       num != null
         ? num.toLocaleString("en-US", { style: "currency", currency: "USD" })
         : "$0.00";
-  
+
     if (view === "month") {
       return (
         <div className="event-container">
@@ -645,15 +621,14 @@ const Schedule = () => {
         </div>
       );
     }
-  
-    // Handle toggle Confirm/Unconfirm
+
     const handleTogglee = async (newStatus) => {
       if (isLoading) return;
       setIsConfirmed(newStatus);
       setIsLoading(true);
-  
+
       const confirmStatusValue = newStatus ? 21 : 19;
-  
+
       try {
         await axiosInstance.post(
           `/api/Scheduler/post-confirmstatus/${event.id}/${confirmStatusValue}`
@@ -662,7 +637,7 @@ const Schedule = () => {
           `Status ${newStatus ? "confirmed" : "unconfirmed"} successfully`,
           { position: "top-right" }
         );
-  
+
         if (onStatusChange) onStatusChange();
       } catch (err) {
         console.error("Error updating confirm status:", err);
@@ -671,30 +646,37 @@ const Schedule = () => {
         setIsLoading(false);
       }
     };
-  
+
     const procCodeArray =
       typeof event.procCode === "string"
         ? event.procCode.split(",")
         : Array.isArray(event.procCode)
         ? event.procCode
         : [];
-  
+
     const truncatedProcCode =
       procCodeArray.length > 3
         ? procCodeArray.slice(0, 3).join(", ") + "..."
         : procCodeArray.join(", ");
-  
+
     const fullProcCode = procCodeArray.join(", ");
-  
+
     return (
       <div
         className="event-container"
         onMouseEnter={() => setHover(true)}
         onMouseLeave={() => setHover(false)}
+        style={{
+          position: "relative",
+          overflow: "visible",
+          // backgroundColor: "#fff",
+          padding: "4px",
+          borderRadius: "4px",
+        }}
       >
         <p
           className="title event-title cursors"
-          style={{ color: "#000", fontSize: "0.8rem", marginBottom: "0px" }}
+          style={{ color: "#000", fontSize: "0.8rem", marginBottom: "2px" }}
           onClick={(e) => {
             e.stopPropagation();
             if (event?.procCode === 0) {
@@ -706,37 +688,36 @@ const Schedule = () => {
         >
           {event.title}
         </p>
-  
-        {/* Confirm / Unconfirm pill */}
-        {hover && (
+
+        {hover && event?.providerId !== 0 && event?.confirmStatus != " " && (
           <div
             style={{
               display: "flex",
               alignItems: "center",
-              gap: "4px",
-              margin: "4px 0",
+              gap: "3px",
+              margin: "1px 0",
               backgroundColor: "#f1f5f9",
-              borderRadius: "12px",
+              borderRadius: "10px",
               padding: "1px",
               width: "fit-content",
-              zIndex: 10,
+              position: "relative",
+              zIndex: 1,
             }}
           >
-            {/* Confirmed */}
             <span
               onClick={() => handleTogglee(true)}
               style={{
                 backgroundColor: isConfirmed ? "#22c55e" : "transparent",
                 color: isConfirmed ? "#fff" : "#64748b",
                 fontWeight: "600",
-                fontSize: "0.5rem",
+                fontSize: "0.45rem",
                 cursor: isLoading ? "not-allowed" : "pointer",
-                padding: "1px 6px",
-                borderRadius: "10px",
+                padding: "0.5px 4px",
+                borderRadius: "8px",
                 display: "flex",
                 alignItems: "center",
                 gap: "2px",
-                minWidth: "60px",
+                minWidth: "50px",
                 justifyContent: "center",
               }}
             >
@@ -746,22 +727,21 @@ const Schedule = () => {
                 ? "Confirmed"
                 : "Confirm"}
             </span>
-  
-            {/* Unconfirmed */}
+
             <span
               onClick={() => handleTogglee(false)}
               style={{
                 backgroundColor: !isConfirmed ? "#ef4444" : "transparent",
                 color: !isConfirmed ? "#fff" : "#64748b",
                 fontWeight: "600",
-                fontSize: "0.5rem",
+                fontSize: "0.45rem",
                 cursor: isLoading ? "not-allowed" : "pointer",
-                padding: "1px 6px",
-                borderRadius: "10px",
+                padding: "0.5px 4px",
+                borderRadius: "8px",
                 display: "flex",
                 alignItems: "center",
                 gap: "2px",
-                minWidth: "70px",
+                minWidth: "55px",
                 justifyContent: "center",
               }}
             >
@@ -773,14 +753,20 @@ const Schedule = () => {
             </span>
           </div>
         )}
-  
+
         <p
           className="mt-2 note event-note"
-          style={{ color: "#000", fontSize: "0.6rem" }}
+          style={{
+            color: "#000",
+            fontSize: "0.6rem",
+            marginTop: "4px",
+            position: "relative",
+            zIndex: 2,
+          }}
         >
-          {event.note}
+          {event.note || ""}
         </p>
-  
+
         <p
           className="procCode truncated-procCode"
           style={{ color: "#6b747c", fontSize: "0.6rem" }}
@@ -802,7 +788,7 @@ const Schedule = () => {
       </div>
     );
   }
-  
+
   const openPatientOverView = (event) => {
     if (view !== "month") {
       const patientId = event?.patientId;
@@ -1367,15 +1353,19 @@ const Schedule = () => {
                   BackgroundWrapper="white"
                   style={{ height: "100vh" }}
                   dayPropGetter={calendarStyle}
-                 components={{
-  event: (props) => (
-    <Event 
-      {...props} 
-      view={view} 
-      onStatusChange={() => debouncedFetchSchedulerData(inputFields, currentDate)} 
-    />
-  ),
-}}
+                  components={{
+                    event: (props) => (
+                      <Event
+                        {...props}
+                        view={view}
+                        onStatusChange={() =>
+                          debouncedFetchSchedulerData(inputFields, currentDate)
+                        }
+                        openPatientOverView={openPatientOverView}
+                        setAlternateModalVisible={setAlternateModalVisible}
+                      />
+                    ),
+                  }}
                 />
               ) : null}
             </div>

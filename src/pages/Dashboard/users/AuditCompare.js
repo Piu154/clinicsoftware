@@ -115,7 +115,8 @@ const Auditcompare = ({
                         marginBottom: "4px",
                       }}
                     >
-                      <strong>{key}:</strong> {JSON.stringify(value)}
+                      <strong>{key === "clinicId" ? "ClinicIds" : key}:</strong>{" "}
+                      {JSON.stringify(value)}
                     </div>
                   );
                 })}
@@ -160,7 +161,8 @@ const Auditcompare = ({
                         marginBottom: "4px",
                       }}
                     >
-                      <strong>{key}:</strong> {JSON.stringify(value)}
+                      <strong>{key === "clinicId" ? "ClinicIds" : key}:</strong>{" "}
+                      {JSON.stringify(value)}
                     </div>
                   );
                 })}

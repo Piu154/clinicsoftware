@@ -122,7 +122,7 @@ const ApptBookingModal = ({ isApptBookOpen, setIsApptBookOpen, slotInfo }) => {
     zipCode: "",
     gender: "",
     howHeared: "",
-    comments: "",
+    Comments: "",
   });
   const [formErrors, setFormErrors] = useState({});
   const { inputFields } = useContext(Context);
@@ -226,7 +226,7 @@ const ApptBookingModal = ({ isApptBookOpen, setIsApptBookOpen, slotInfo }) => {
       zipCode: "",
       gender: "",
       howHeard: "",
-      comments: "",
+      Comments: "",
     });
     setEndTime("");
     setFinalEndTime("");
@@ -264,7 +264,7 @@ const ApptBookingModal = ({ isApptBookOpen, setIsApptBookOpen, slotInfo }) => {
           City: formData.city,
           Address: formData.address,
           State: formData.state,
-          Comments: formData.comments,
+          Comments: formData.Comments,
           clinicId: inputFields,
           OperatoryId: slotInfo.resourceId,
           BookingFrom: serverUrl === "production" ? "Online" : "NexHealth",
@@ -296,7 +296,7 @@ const ApptBookingModal = ({ isApptBookOpen, setIsApptBookOpen, slotInfo }) => {
                 zipCode: "",
                 gender: "",
                 howHeard: "",
-                comments: "",
+                Comments: "",
               });
               setIsApptBookOpen(false);
               setEndTime("");
@@ -446,7 +446,7 @@ const ApptBookingModal = ({ isApptBookOpen, setIsApptBookOpen, slotInfo }) => {
       zipCode: "",
       gender: "",
       howHeard: "",
-      comments: "",
+      Comments: "",
     });
     // setEndTime('');
     // setFinalEndTime('');
@@ -707,6 +707,7 @@ const ApptBookingModal = ({ isApptBookOpen, setIsApptBookOpen, slotInfo }) => {
             >
               {HowHeard?.map((item, id) => (
                 <option key={id} value={item.value}>
+                  {/* {console.log("HowHeard", HowHeard)} */}
                   {item.title}
                 </option>
               ))}
@@ -723,11 +724,11 @@ const ApptBookingModal = ({ isApptBookOpen, setIsApptBookOpen, slotInfo }) => {
               placeholder="Enter Comment here"
               value={formData.comments} // Assuming 'comments' is the state you're modifying
               onChange={(e) => handleInputChange("comments", e.target.value)}
-              isInvalid={!!formErrors.comments} // Assuming you have a validation mechanism for 'comments'
+              isInvalid={!!formErrors.Comments} // Assuming you have a validation mechanism for 'comments'
             />
-            {/* <Form.Control.Feedback type="invalid">
-                     {formErrors.comments}
-                  </Form.Control.Feedback> */}
+            <Form.Control.Feedback type="invalid">
+              {formErrors.Comments}
+            </Form.Control.Feedback>
           </Col>
         </Row>
         <Row className="d-flex justify-content-center align-items-center mt-3">

@@ -89,11 +89,13 @@ const PatientSearch = () => {
   };
 
   const getPlaceholderText = () =>
-    inputFields ? "Search Patient by Name or Phone" : "Please Select a Clinic First";
+    inputFields
+      ? "Search Patient by Name or Phone"
+      : "Please Select a Clinic First";
   const getDisabled = () => !inputFields;
 
   return (
-    <div className="d-flex flex-column flex-sm-row align-items-start align-items-sm-center gap-1 gap-sm-2">
+    <div className="d-flex flex-column flex-sm-row align-items-start align-items-sm-center gap-0 gap-sm-2">
       <Form.Label
         className="mb-0 mr-1"
         style={{ fontSize: "10px", width: "68px" }}
@@ -101,10 +103,10 @@ const PatientSearch = () => {
         Search Patient
       </Form.Label>
 
-      <div style={{ width: "300px" }}>
+      <div style={{ width: "240px" }}>
         <AutoComplete
           ref={inputRef}
-          style={{ width: "100%" }}
+          style={{ width: "95%" }}
           options={patientInputFieldsValue?.length < 3 ? [] : optionsPatients}
           allowClear={true}
           className="FromClass"
@@ -143,7 +145,7 @@ const PatientSearch = () => {
             return (
               labelValue.includes(searchValue) ||
               nameValue.includes(searchValue) ||
-              phoneNumberValue.includes(searchValue) 
+              phoneNumberValue.includes(searchValue)
               // opdPatNumValue.includes(searchValue)
             );
           }}
