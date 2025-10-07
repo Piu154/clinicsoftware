@@ -123,18 +123,19 @@ const ClinicSearch = () => {
   };
 
   return (
-    <div className="d-flex flex-column flex-sm-row align-items-start align-items-sm-center gap-0 gap-sm-2">
+    <div className="d-flex flex-column flex-sm-row align-items-start align-items-sm-center gap-0">
       <Form.Label
         className="mb-0 mr-1"
-        style={{ width: "62px", fontSize: "10px" }}
+        style={{ width: "61px", fontSize: "10px" }}
       >
         Select Clinics
       </Form.Label>
 
-      <div style={{ width: "300px" }}>
+      <div style={{ width: "200px" }}>
         <AutoComplete
+          dropdownClassName="FromClassDropdown"
           ref={inputRef}
-          style={{ width: "100%" }}
+          style={{ width: "113%" }}
           options={options}
           allowClear={true}
           className="FromClass"

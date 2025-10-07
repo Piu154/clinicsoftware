@@ -42,6 +42,7 @@ const SearchPatientOverview = ({
   setActiveTab: propSetActiveTab,
   setActiveTabCollection,
   activetabCollection,
+  setPatientInputFieldsValuee,
   isOpd,
 }) => {
   const dispatch = useDispatch();
@@ -135,22 +136,6 @@ const SearchPatientOverview = ({
           isOpd: isOpd,
         })
       );
-      // dispatch(
-      //   fetchTreatmentPlan({
-      //     patientOverViewData: patientInputFields,
-      //     isopd: isOpd,
-      //     clinicid: inputFields,
-      //   })
-      // );
-      // dispatch(
-      //   fetchPracticePatientOverviewCollection({
-      //     patientOverViewData: patientInputFields,
-      //     isOpd: isOpd,
-      //     clinicid: inputFields,
-      //     startDate,
-      //     endDate,
-      //   })
-      // );
     }
   }, [
     searchPatientOverviewModal,
@@ -166,6 +151,9 @@ const SearchPatientOverview = ({
     setSearchPatientOverviewModal(false);
     setPatientInputFields(0);
     setPatientInputFieldsValue("");
+    if (typeof setPatientInputFieldsValuee === "function") {
+      setPatientInputFieldsValuee("");
+    }
   };
 
   useEffect(() => {

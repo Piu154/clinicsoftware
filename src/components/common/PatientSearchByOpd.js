@@ -22,29 +22,21 @@ const PatientSearchByOpd = () => {
 
   const [searchPatientOverviewModal, setSearchPatientOverviewModal] =
     useState(false);
-  const {
-    inputFields,
-    setPatientInputFields,
-    // setIsOpd,
-
-    setIsOpdRecall,
-  } = useContext(Context);
+  const { inputFields, setPatientInputFields, setIsOpdRecall } =
+    useContext(Context);
   const { PatientsIDOPD, PatientsIDIsLoadingOPD } = useSelector(
     (state) => state.patientsList
   );
   const [optionsPatients, setOptionsPatients] = useState([]);
-  const [patientInputFieldsValue, setPatientInputFieldsValue] = useState("");
+  const [patientInputFieldsValue, setPatientInputFieldsValuee] = useState("");
 
-  //  console.log("PatientsIDOPD", PatientsIDOPD);
   useEffect(() => {
     const newOptions = PatientsIDOPD?.map((item) => ({
       id: item?.id,
-      value: item?.id, // Use unique id as the value
+      value: item?.id,
       label: `${item?.name} ::  ${
         item?.phoneNumber ? item?.phoneNumber.replace(/\D/g, "") : "N/A"
       }`,
-      // name: item?.name,
-      // phoneNumber: item?.phoneNumber || "N/A",
       opdPatNum: item?.opdPatNum ? String(item?.opdPatNum) : "N/A",
     }));
     setOptionsPatients(newOptions);
@@ -60,7 +52,6 @@ const PatientSearchByOpd = () => {
 
   const debouncedHandleSearchPatient = useCallback(
     debounce(async (text) => {
-      // console.log("text", text);
       const searchText = text?.trim() || "";
       if (searchText?.length >= 3 && inputFields !== 0 && inputFields !== "") {
         dispatch(
@@ -74,20 +65,17 @@ const PatientSearchByOpd = () => {
   );
 
   const onChangePatient = (e) => {
-    // console.log("e",e)
-    setPatientInputFieldsValue(e);
-    // setPatientInputFields('');
-    // setIsOpd(false);
+    setPatientInputFieldsValuee(e);
     setIsOpdRecall(true);
     if (!e) {
       setPatientInputFields("");
-      setPatientInputFieldsValue("");
+      setPatientInputFieldsValuee("");
     }
   };
 
   const handlePaste = (e) => {
     const pastedText = e.clipboardData.getData("Text").trim();
-    setPatientInputFieldsValue(pastedText);
+    setPatientInputFieldsValuee(pastedText);
     debouncedHandleSearchPatient(pastedText);
     e.preventDefault();
   };
@@ -97,7 +85,7 @@ const PatientSearchByOpd = () => {
   const getDisabled = () => !inputFields;
 
   return (
-    <div className="d-flex flex-column flex-sm-row align-items-start align-items-sm-center gap-0 gap-sm-2">
+    <div className="d-flex flex-column flex-sm-row align-items-start align-items-sm-center">
       <Form.Label
         className="mb-0 mr-1"
         style={{ fontSize: "10px", width: "68px" }}
@@ -107,18 +95,19 @@ const PatientSearchByOpd = () => {
 
       <div style={{ width: "200px" }}>
         <AutoComplete
+          dropdownClassName="FromClassDropdown"
           ref={inputRef}
-          style={{ width: "80%" }}
+          style={{ width: "90%" }}
           options={patientInputFieldsValue?.length < 3 ? [] : optionsPatients}
           allowClear={true}
           className="FromClass"
           backfill
           onFocus={() => {
             const inputEl = inputRef.current?.getInputElement?.();
-            inputEl?.focus(); // Only focus, don't call click
+            inputEl?.focus();
           }}
           onSelect={(value, option) => {
-            setPatientInputFieldsValue(option.label);
+            setPatientInputFieldsValuee(option.label);
             setPatientInputFields(value);
             setSearchPatientOverviewModal(true);
             setOptionsPatients([]);
@@ -138,9 +127,7 @@ const PatientSearchByOpd = () => {
           value={patientInputFieldsValue}
           filterOption={(inputValue, option) => {
             const searchValue = String(inputValue || "").toUpperCase();
-
             const labelValue = String(option.label || "").toUpperCase();
-
             const opdPatNumValue = String(option.opdPatNum || "").toUpperCase();
 
             return (
@@ -157,9 +144,9 @@ const PatientSearchByOpd = () => {
         setSearchPatientOverviewModal={setSearchPatientOverviewModal}
         setOptionsPatients={setOptionsPatients}
         isOpd={false}
+        setPatientInputFieldsValuee={setPatientInputFieldsValuee}
       />
     </div>
   );
 };
-
 export default PatientSearchByOpd;

@@ -104,11 +104,11 @@
       display: flex;
       // border: 1px solid red;
       // max-width: 1600px !important;
-      justify-content: space-between;
+      // justify-content: space-between;
     }
     .search_bars {
       display: flex;
-      justify-content: space-between;
+      // justify-content: space-between;
       width: 80%;
       align-items: center;
       .nav_toggle {
@@ -124,9 +124,10 @@
     }
     .dropdown-basic {
       // text-transform: capitalize;
-      width: 100%;
+      width: 50%;
       display: flex;
       justify-content: flex-start;
+      margin-left: 6px !important;
     }
   }
 }
@@ -439,7 +440,8 @@ input {
   }
 }
 .profile_menu {
-  width: 15rem !important;
+  width: 12rem !important;
+  margin-right: 1px !important;
 
   @media (max-width: 768px) {
     width: 11rem !important;
@@ -776,4 +778,7 @@ h4.treatment-heading {
       }
     }
   }
+}
+.custom-dropdown {
+  margin-left: 70px !important;
 }

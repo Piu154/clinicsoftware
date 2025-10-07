@@ -198,7 +198,12 @@ const Dashboard = () => {
                     </span>
                   </div>
 
-                  <div className="d-none d-md-flex align-items-center gap-3 ">
+                  <div
+                    className="d-none d-md-flex align-items-center  "
+                    style={{
+                      gap: "2rem",
+                    }}
+                  >
                     <ClinicSearch />
                     <PatientSearch />
                     <PatientSearchByOpd />
@@ -213,7 +218,7 @@ const Dashboard = () => {
                   />
 
                   {/* User Dropdown */}
-                  <Dropdown className="mr-2">
+                  <Dropdown className="custom-dropdown">
                     <Dropdown.Toggle
                       className="dropdown-basic shadow-none d-flex align-items-center"
                       variant="Primary"

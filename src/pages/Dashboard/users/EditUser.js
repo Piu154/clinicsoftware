@@ -93,7 +93,7 @@ const EditUser = ({ modifyId, showEdit, setShowEdit, title, user }) => {
       email: values.email,
       Role: values.roleId,
       Active: values.active,
-      ClnincId:
+      ClinicIds:
         selectedClinic.length === 0 ? modifyId.location : selectedClinic,
     };
 

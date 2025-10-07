@@ -95,7 +95,7 @@ const PatientSearch = () => {
   const getDisabled = () => !inputFields;
 
   return (
-    <div className="d-flex flex-column flex-sm-row align-items-start align-items-sm-center gap-0 gap-sm-2">
+    <div className="d-flex flex-column flex-sm-row align-items-start align-items-sm-center gap-0 ">
       <Form.Label
         className="mb-0 mr-1"
         style={{ fontSize: "10px", width: "68px" }}
@@ -103,10 +103,11 @@ const PatientSearch = () => {
         Search Patient
       </Form.Label>
 
-      <div style={{ width: "240px" }}>
+      <div style={{ width: "178px" }}>
         <AutoComplete
+          dropdownClassName="FromClassDropdown"
           ref={inputRef}
-          style={{ width: "95%" }}
+          style={{ width: "114%" }}
           options={patientInputFieldsValue?.length < 3 ? [] : optionsPatients}
           allowClear={true}
           className="FromClass"
