@@ -739,8 +739,8 @@ const practiceIQDashboardSlice = createSlice({
     ////////////////////////////////////////
     [fetchARDataFinanciall.fulfilled]: (state, { payload }) => {
       // console.log("payload", payload);
-      if (payload?.status?.isSuccess === true && Array.isArray(payload?.data)) {
-        state.accountsReceivablesDataFinancial = payload;
+      if (payload?.status?.isSuccess === true && payload?.data) {
+        state.accountsReceivablesDataFinancial = payload?.data;
       } else {
         state.accountsReceivablesDataFinancial = [];
       }
@@ -764,12 +764,11 @@ const practiceIQDashboardSlice = createSlice({
     ////////////////////
     [fetchARData.fulfilled]: (state, { payload }) => {
       // console.log("payload", payload);
-      if (payload?.status?.isSuccess === true && Array.isArray(payload?.data)) {
-        state.accountsReceivablesData = payload;
+      if (payload?.status?.isSuccess === true && payload?.data) {
+        state.accountsReceivablesData = payload.data;
       } else {
-        state.accountsReceivablesData = [];
+        state.accountsReceivablesData = {};
       }
-      // state.AppmtBroken = payload;
       state.isLoadingaccountsReceivablesData = false;
       state.statusaccountsReceivablesData = "Success";
       state.isErroraccountsReceivablesData = null;
@@ -783,7 +782,7 @@ const practiceIQDashboardSlice = createSlice({
     [fetchARData.rejected]: (state, { payload }) => {
       state.accountsReceivablesData = [];
       state.isLoadingaccountsReceivablesData = false;
-      state.isErroraccountsReceivablesData = payload;
+      state.isErroraccountsReceivablesData = payload?.data;
       state.statusaccountsReceivablesData = "bad req";
     },
     //////////////////////////////////////////////

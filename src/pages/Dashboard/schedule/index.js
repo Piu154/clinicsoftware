@@ -21,6 +21,7 @@ import {
   fetchOperatoriesSchedular,
   fetchProviders,
   fetchProvidersSchedular,
+  updateLocalAppointmentStatus,
 } from "../../../redux/operatoriesSlice/OperatoriesSlice";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
 import ApptBookingModal from "./ApptBookingModal";
@@ -50,16 +51,29 @@ const localizer = momentLocalizer(moment);
 const eventStyleGetter = (event, view) => {
   const backgroundColor = event.hexColor;
 
-  // Determine border color based on confirmation status
+  // ✅ UPDATED: Determine border color based on confirmation status
   let borderColor;
   if (event?.providerId == 0) {
     borderColor = "#94a3b8"; // gray for provider 0
-  } else if (event?.confirmStatus === "Confirm") {
-    borderColor = "#22c55e"; // green for confirmed
-  } else if (event?.confirmStatus === "Unconfirm") {
-    borderColor = "#eab308"; // yellow for unconfirmed
   } else {
-    borderColor = backgroundColor; // default color
+    // ✅ Check for both string values and numeric codes
+    const confirmStatus = String(event?.confirmStatus)?.toLowerCase().trim();
+
+    if (
+      confirmStatus === "confirmed" ||
+      confirmStatus === "confirm" ||
+      event?.confirmed === 21
+    ) {
+      borderColor = "#22c55e"; // 🟢 Green for confirmed (status 21)
+    } else if (
+      confirmStatus === "unconfirm" ||
+      confirmStatus === "unconfirmed" ||
+      event?.confirmed === 19
+    ) {
+      borderColor = "#eab308"; // 🟡 Yellow for unconfirmed (status 19)
+    } else {
+      borderColor = backgroundColor; // default color
+    }
   }
 
   const style = {
@@ -85,6 +99,7 @@ const eventStyleGetter = (event, view) => {
 
   return { style, className };
 };
+
 const Schedule = () => {
   const [selectAll, setSelectAll] = useState(true);
   const dispatch = useDispatch();
@@ -164,6 +179,53 @@ const Schedule = () => {
   useEffect(() => {
     getMonthView();
   }, []);
+  // const updateLocalAppointmentStatus = useCallback(
+  //   (appointmentId, newConfirmStatus) => {
+  //     console.log(
+  //       "🔄 Updating appointment:",
+  //       appointmentId,
+  //       "Status:",
+  //       newConfirmStatus
+  //     );
+
+  //     // Update events (calendar display)
+  //     setEvents((prevEvents) =>
+  //       prevEvents.map((event) =>
+  //         event.id === appointmentId
+  //           ? {
+  //               ...event,
+  //               confirmStatus:
+  //                 newConfirmStatus === 21 ? "Confirmed" : "Unconfirm",
+  //               confirmed: newConfirmStatus,
+  //             }
+  //           : event
+  //       )
+  //     );
+
+  //     // Update originalEvents (for filters)
+  //     setOriginalEvents((prevEvents) =>
+  //       prevEvents.map((event) =>
+  //         event.id === appointmentId
+  //           ? {
+  //               ...event,
+  //               confirmStatus:
+  //                 newConfirmStatus === 21 ? "Confirmed" : "Unconfirm",
+  //               confirmed: newConfirmStatus,
+  //             }
+  //           : event
+  //       )
+  //     );
+
+  //     // Update Redux store
+  //     dispatch(
+  //       updateAppointmentConfirmStatus({
+  //         id: appointmentId,
+  //         confirmStatus: newConfirmStatus,
+  //       })
+  //     );
+  //   },
+  //   [dispatch]
+  // );
   // Debounced data fetching function
   const debouncedFetchSchedulerData = useCallback(
     (() => {
@@ -576,12 +638,24 @@ const Schedule = () => {
     openPatientOverView,
     setAlternateModalVisible,
   }) {
-    // Normalize confirm status to boolean
     const [isConfirmed, setIsConfirmed] = useState(() => {
       const status = String(event?.confirmStatus)?.toLowerCase().trim();
-      return status === "confirm" || status === "confirmed" || status === "21";
+      return (
+        status === "confirm" ||
+        status === "confirmed" ||
+        event?.confirmed === 21
+      );
     });
-    // console.log("event?.confirmStatus", event?.confirmStatus);
+
+    useEffect(() => {
+      const status = String(event?.confirmStatus)?.toLowerCase().trim();
+      const confirmed =
+        status === "confirm" ||
+        status === "confirmed" ||
+        event?.confirmed === 21;
+      setIsConfirmed(confirmed);
+    }, [event?.confirmStatus, event?.confirmed]);
+
     const [isLoading, setIsLoading] = useState(false);
     const [hover, setHover] = useState(false);
 
@@ -622,26 +696,58 @@ const Schedule = () => {
       );
     }
 
+    // ✅ FIXED: Better error handling and safer code execution
     const handleTogglee = async (newStatus) => {
       if (isLoading) return;
-      setIsConfirmed(newStatus);
+
+      const previousStatus = isConfirmed;
+      setIsConfirmed(newStatus); // Optimistic update
       setIsLoading(true);
 
       const confirmStatusValue = newStatus ? 21 : 19;
 
       try {
-        await axiosInstance.post(
+        const res = await axiosInstance.post(
           `/api/Scheduler/post-confirmstatus/${event.id}/${confirmStatusValue}`
         );
-        toast.success(
-          `Status ${newStatus ? "confirmed" : "unconfirmed"} successfully`,
-          { position: "top-right" }
-        );
 
-        if (onStatusChange) onStatusChange();
+        // console.log("✅ API Response:", res);
+
+        // ✅ FIXED: Better response checking
+        if (res?.data?.status?.isSuccess === true) {
+          const { id, confirmstatus } = res.data.data;
+
+          // ✅ FIXED: Wrap callback in try-catch to prevent callback errors from triggering outer catch
+          try {
+            if (onStatusChange && typeof onStatusChange === "function") {
+              onStatusChange(id, confirmstatus);
+            }
+          } catch (callbackError) {
+            console.error("Error in onStatusChange callback:", callbackError);
+            // Don't revert status if only callback fails
+          }
+
+          toast.success(
+            `Status ${newStatus ? "confirmed" : "unconfirmed"} successfully`,
+            { position: "top-right" }
+          );
+        } else {
+          // API returned but was unsuccessful
+          console.warn("API returned unsuccessful status:", res?.data);
+          setIsConfirmed(previousStatus);
+          toast.error("Failed to update status", { position: "top-right" });
+        }
       } catch (err) {
-        console.error("Error updating confirm status:", err);
-        setIsConfirmed(!newStatus); // revert on error
+        // This catches actual API/network errors
+        console.error("❌ Error updating confirm status:", err);
+        console.error("Error details:", {
+          message: err?.message,
+          response: err?.response?.data,
+          status: err?.response?.status,
+        });
+
+        setIsConfirmed(previousStatus);
+        toast.error("Error updating status", { position: "top-right" });
       } finally {
         setIsLoading(false);
       }
@@ -669,7 +775,6 @@ const Schedule = () => {
         style={{
           position: "relative",
           overflow: "visible",
-          // backgroundColor: "#fff",
           padding: "4px",
           borderRadius: "4px",
         }}
@@ -719,6 +824,7 @@ const Schedule = () => {
                 gap: "2px",
                 minWidth: "50px",
                 justifyContent: "center",
+                transition: "all 0.2s ease",
               }}
             >
               {isLoading && isConfirmed
@@ -743,6 +849,7 @@ const Schedule = () => {
                 gap: "2px",
                 minWidth: "55px",
                 justifyContent: "center",
+                transition: "all 0.2s ease",
               }}
             >
               {isLoading && !isConfirmed
@@ -788,6 +895,54 @@ const Schedule = () => {
       </div>
     );
   }
+
+  const updateLocalAppointmentStatus = useCallback(
+    (appointmentId, newConfirmStatus) => {
+      // console.log(
+      //   "🔄 Updating appointment:",
+      //   appointmentId,
+      //   "Status:",
+      //   newConfirmStatus
+      // );
+
+      // Update events (calendar display)
+      setEvents((prevEvents) =>
+        prevEvents.map((event) =>
+          event.id === appointmentId
+            ? {
+                ...event,
+                confirmStatus:
+                  newConfirmStatus === 21 ? "Confirmed" : "Unconfirm",
+                confirmed: newConfirmStatus, // ✅ Important: Update this for eventStyleGetter
+              }
+            : event
+        )
+      );
+
+      // Update originalEvents (for filters)
+      setOriginalEvents((prevEvents) =>
+        prevEvents.map((event) =>
+          event.id === appointmentId
+            ? {
+                ...event,
+                confirmStatus:
+                  newConfirmStatus === 21 ? "Confirmed" : "Unconfirm",
+                confirmed: newConfirmStatus, // ✅ Important: Update this for eventStyleGetter
+              }
+            : event
+        )
+      );
+
+      // Update Redux store
+      dispatch(
+        updateAppointmentConfirmStatus({
+          id: appointmentId,
+          confirmStatus: newConfirmStatus,
+        })
+      );
+    },
+    [dispatch]
+  );
 
   const openPatientOverView = (event) => {
     if (view !== "month") {
@@ -1358,9 +1513,8 @@ const Schedule = () => {
                       <Event
                         {...props}
                         view={view}
-                        onStatusChange={() =>
-                          debouncedFetchSchedulerData(inputFields, currentDate)
-                        }
+                        // ✅ CHANGE THIS LINE - Use local update instead of refetch
+                        onStatusChange={updateLocalAppointmentStatus}
                         openPatientOverView={openPatientOverView}
                         setAlternateModalVisible={setAlternateModalVisible}
                       />

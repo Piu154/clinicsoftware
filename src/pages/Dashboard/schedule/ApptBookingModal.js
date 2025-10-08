@@ -246,6 +246,8 @@ const ApptBookingModal = ({ isApptBookOpen, setIsApptBookOpen, slotInfo }) => {
     const data = getDateTimeForSelectedTime(endTime, slotInfo?.start);
     const duration = calculationDuration(slotInfo.start, data);
     const errors = validate(formData);
+    // console.log("formData", formData);
+
     if (Object.keys(errors).length === 0) {
       try {
         // setLoading(true);
@@ -269,10 +271,11 @@ const ApptBookingModal = ({ isApptBookOpen, setIsApptBookOpen, slotInfo }) => {
           OperatoryId: slotInfo.resourceId,
           BookingFrom: serverUrl === "production" ? "Online" : "NexHealth",
         };
-
+        // console.log("aptInfo", aptInfo);
         dispatch(fetchBookAppmtSchedular(aptInfo))
           .unwrap()
           .then((res) => {
+            console.log("res", res);
             if (res?.data?.status?.isSuccess == true) {
               dispatch(
                 fetchSchedularData({
@@ -722,8 +725,8 @@ const ApptBookingModal = ({ isApptBookOpen, setIsApptBookOpen, slotInfo }) => {
               as="textarea"
               rows={3} // Set the number of rows for the textarea
               placeholder="Enter Comment here"
-              value={formData.comments} // Assuming 'comments' is the state you're modifying
-              onChange={(e) => handleInputChange("comments", e.target.value)}
+              value={formData.Comments} // Assuming 'comments' is the state you're modifying
+              onChange={(e) => handleInputChange("Comments", e.target.value)}
               isInvalid={!!formErrors.Comments} // Assuming you have a validation mechanism for 'comments'
             />
             <Form.Control.Feedback type="invalid">

@@ -157,7 +157,7 @@ const BigCards = ({ addTagData }) => {
     }
   };
 
-  const items = accountsReceivablesData?.data?.[0];
+  const items = accountsReceivablesData;
 
   const percent31to60 = items?.total_BalTotal
     ? (items.total_Bal_31_60 / items.total_BalTotal) * 100
@@ -3096,7 +3096,7 @@ const BigCards = ({ addTagData }) => {
                       {isLoadingaccountsReceivablesData ? (
                         <Loader paramsHeight={10} />
                       ) : (
-                        <> {accountsReceivablesData?.data?.[0]?.arDays || 0}</>
+                        <> {accountsReceivablesData?.arDays || 0} </>
                       )}
                     </strong>
                   </h4>
@@ -3117,13 +3117,11 @@ const BigCards = ({ addTagData }) => {
                 <p className="progress_heading text_color">AR (Current)</p>
                 <div
                   className={`mb-1 ${
-                    accountsReceivablesData?.data?.[0]?.total_BalTotal > 0
-                      ? "cursors"
-                      : ""
+                    accountsReceivablesData?.total_BalTotal > 0 ? "cursors" : ""
                   }`}
                   onClick={() => {
                     const totalBal =
-                      accountsReceivablesData?.data?.[0]?.total_BalTotal || 0;
+                      accountsReceivablesData?.total_BalTotal || 0;
                     if (totalBal > 0) {
                       setARurrentShow(true);
                     }
@@ -3133,9 +3131,9 @@ const BigCards = ({ addTagData }) => {
                     <Loader paramsHeight={10} />
                   ) : (
                     <>
-                      {(
-                        accountsReceivablesData?.data?.[0]?.total_BalTotal || 0
-                      ).toFixed(2)}
+                      {(accountsReceivablesData?.total_BalTotal || 0).toFixed(
+                        2
+                      )}
                     </>
                   )}
                 </div>
@@ -3269,7 +3267,7 @@ const BigCards = ({ addTagData }) => {
                   {isLoadingaccountsReceivablesData ? (
                     <Loader paramsHeight={4} imgSize="40px" />
                   ) : (
-                    <>{accountsReceivablesData?.data?.[0]?.arRatio || 0} %</>
+                    <>{accountsReceivablesData?.arRatio || 0} %</>
                   )}
                 </span>
               </Col>
@@ -3336,7 +3334,7 @@ const BigCards = ({ addTagData }) => {
                   ) : (
                     <>
                       {formatCurrency(
-                        accountsReceivablesData?.data?.[0]?.total_BalTotal || 0
+                        accountsReceivablesData?.total_BalTotal || 0
                       )}
                     </>
                   )}
@@ -3476,9 +3474,9 @@ const BigCards = ({ addTagData }) => {
                   ) : (
                     <>
                       $
-                      {accountsReceivablesData?.data?.[0]?.total_InsPayEst
+                      {accountsReceivablesData?.total_InsPayEst
                         ? parseFloat(
-                            accountsReceivablesData.data[0].total_InsPayEst
+                            accountsReceivablesData?.total_InsPayEst
                           ).toFixed(2)
                         : "0.00"}
                     </>
@@ -3548,8 +3546,7 @@ const BigCards = ({ addTagData }) => {
                   ) : (
                     <>
                       {formatCurrency(
-                        accountsReceivablesData?.data?.[0]?.total_PatientOwes ||
-                          0
+                        accountsReceivablesData?.total_PatientOwes || 0
                       )}
                     </>
                   )}

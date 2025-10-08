@@ -109,6 +109,25 @@ export const blockappmnt = createAsyncThunk(
 const schedularSlice = createSlice({
   name: "schedule",
   initialState,
+  reducers: {
+    updateAppointmentConfirmStatus: (state, action) => {
+      const { id, confirmStatus } = action.payload;
+
+      // Find and update the appointment in schedularData array
+      const appointmentIndex = state.schedularData.findIndex(
+        (apt) => apt.id === id
+      );
+
+      if (appointmentIndex !== -1) {
+        // Update the specific appointment
+        state.schedularData[appointmentIndex] = {
+          ...state.schedularData[appointmentIndex],
+          confirmStatus: confirmStatus === 21 ? "Confirmed" : "Unconfirm",
+          confirmed: confirmStatus,
+        };
+      }
+    },
+  },
   extraReducers: {
     [fetchSchedular.fulfilled]: (state, { payload }) => {
       if (payload.status.isSuccess === true) {

@@ -224,10 +224,14 @@ const Dashboard = () => {
                       variant="Primary"
                     >
                       <AiOutlineUser
-                        style={{ fontSize: "1.2rem" }}
+                        style={{ fontSize: "1rem" }}
                         className="mr-1"
                       />
-                      <span>
+                      <span
+                        style={{
+                          fontSize: "12.33px",
+                        }}
+                      >
                         Hi,&nbsp;
                         {userName &&
                           userName[

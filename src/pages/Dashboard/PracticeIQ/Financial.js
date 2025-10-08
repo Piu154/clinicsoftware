@@ -41,7 +41,7 @@ const Financial = () => {
   const {
     InsurenceArReportEnterpriseDataFinancial,
     isLoadingInsurenceArReportEnterpriseFinancial,
-    isLoadingaccountsReceivablesData
+    isLoadingaccountsReceivablesData,
   } = useSelector((state) => state.practiceIQData);
   const {
     accountsReceivablesDataFinancial,
@@ -62,11 +62,11 @@ const Financial = () => {
   const [patientARurrentShow, setPatientARurrentShow] = useState(false);
   const [patientcraedittShow, setPatientcraeditShow] = useState(false);
   const [InsurenceARShow, setInsurenceARShow] = useState(false);
-  const items = accountsReceivablesDataFinancial?.data?.[0];
+  const items = accountsReceivablesDataFinancial;
   useEffect(() => {
     dispatch(fetchInsurenceArReportDataFinancial({ inputFields }));
     dispatch(fetchARDataFinanciall({ inputFields }));
-    
+
     dispatch(fetchARData({ inputFields }));
   }, [inputFields]);
   // useEffect(() => {
@@ -100,18 +100,18 @@ const Financial = () => {
   const percent0to30 = items?.total_BalTotal
     ? (items.total_Bal_0_30 / items.total_BalTotal) * 100
     : 0;
-  ////////////////////
-  const curArInsPayEst = accountsReceivablesDataFinancial?.data
-    ? (accountsReceivablesDataFinancial.data[0].total_InsPayEst /
-        accountsReceivablesDataFinancial.data[0].total_BalTotal) *
-      100
-    : 0;
+  // ////////////////////
+  // const curArInsPayEst = accountsReceivablesDataFinancial?.data
+  //   ? (accountsReceivablesDataFinancial.data[0].total_InsPayEst /
+  //       accountsReceivablesDataFinancial.data[0].total_BalTotal) *
+  //     100
+  //   : 0;
 
-  const PatinetRefund = accountsReceivablesDataFinancial?.data
-    ? (accountsReceivablesDataFinancial.data[0].total_PatientOwes /
-        accountsReceivablesDataFinancial.data[0].total_BalTotal) *
-      100
-    : 0;
+  // const PatinetRefund = accountsReceivablesDataFinancial?.data
+  //   ? (accountsReceivablesDataFinancial.data[0].total_PatientOwes /
+  //       accountsReceivablesDataFinancial.data[0].total_BalTotal) *
+  //     100
+  //   : 0;
   const totals =
     InsurenceArReportEnterpriseDataFinancial?.data?.totalsAndAverages;
 
@@ -140,7 +140,7 @@ const Financial = () => {
     : Array.isArray(insuranceData?.data)
     ? insuranceData.data
     : [];
- 
+
   const totalSum = safeInsuranceData.reduce((sum, item) => {
     const value =
       parseFloat(
@@ -1272,8 +1272,7 @@ const Financial = () => {
                             ) : (
                               <>
                                 {" "}
-                                {accountsReceivablesDataFinancial?.data?.[0]
-                                  ?.arDays || 0}
+                                {accountsReceivablesDataFinancial?.arDays || 0}
                               </>
                             )}
                           </strong>
@@ -1297,15 +1296,14 @@ const Financial = () => {
                       </p>
                       <div
                         className={`mb-1 ${
-                          accountsReceivablesDataFinancial?.data?.[0]
-                            ?.total_BalTotal > 0
+                          accountsReceivablesDataFinancial?.total_BalTotal > 0
                             ? "cursors"
                             : ""
                         }`}
                         onClick={() => {
                           const totalBal =
-                            accountsReceivablesDataFinancial?.data?.[0]
-                              ?.total_BalTotal || 0;
+                            accountsReceivablesDataFinancial?.total_BalTotal ||
+                            0;
                           if (totalBal > 0) {
                             setARurrentShow(true);
                           }
@@ -1316,8 +1314,8 @@ const Financial = () => {
                         ) : (
                           <>
                             {(
-                              accountsReceivablesDataFinancial?.data?.[0]
-                                ?.total_BalTotal || 0
+                              accountsReceivablesDataFinancial?.total_BalTotal ||
+                              0
                             ).toFixed(2)}
                           </>
                         )}
@@ -1456,9 +1454,7 @@ const Financial = () => {
                           <Loader paramsHeight={4} imgSize="40px" />
                         ) : (
                           <>
-                            {accountsReceivablesDataFinancial?.data?.[0]
-                              ?.arRatio || 0}{" "}
-                            %
+                            {accountsReceivablesDataFinancial?.arRatio || 0} %
                           </>
                         )}
                       </span>
@@ -1530,13 +1526,13 @@ const Financial = () => {
                           <Loader paramsHeight={4} imgSize="40px" />
                         ) : (
                           <>
-                            
-                            {formatCurrency(accountsReceivablesDataFinancial?.data?.[0]
-                              ? Number(
-                                  accountsReceivablesDataFinancial.data[0]
-                                    .total_BalTotal
-                                ).toFixed(2)
-                              : "0.00")}
+                            {formatCurrency(
+                              accountsReceivablesDataFinancial
+                                ? Number(
+                                    accountsReceivablesDataFinancial?.total_BalTotal
+                                  ).toFixed(2)
+                                : "0.00"
+                            )}
                           </>
                         )}
                       </span>
@@ -1684,8 +1680,8 @@ const Financial = () => {
                           <>
                             $
                             {(
-                              accountsReceivablesDataFinancial?.data?.[0]
-                                ?.total_InsPayEst || 0
+                              accountsReceivablesDataFinancial?.total_InsPayEst ||
+                              0
                             ).toFixed(2)}
                           </>
                         )}
@@ -1759,13 +1755,13 @@ const Financial = () => {
                           <Loader paramsHeight={4} imgSize="40px" />
                         ) : (
                           <>
-                            
-                            {formatCurrency(accountsReceivablesDataFinancial?.data?.[0]
-                              ? Number(
-                                  accountsReceivablesDataFinancial.data[0]
-                                    .total_PatientOwes
-                                ).toFixed(2)
-                              : "0.00")}
+                            {formatCurrency(
+                              accountsReceivablesDataFinancial
+                                ? Number(
+                                    accountsReceivablesDataFinancial?.total_PatientOwes
+                                  ).toFixed(2)
+                                : "0.00"
+                            )}
                           </>
                         )}
                       </span>
@@ -2034,8 +2030,8 @@ const Financial = () => {
                         ) : (
                           <>
                             {(
-                              accountsReceivablesDataFinancial?.data?.[0]
-                                ?.total_InsPayEst || 0
+                              accountsReceivablesDataFinancial?.total_InsPayEst ||
+                              0
                             ).toFixed(2)}
                           </>
                         )}
@@ -2080,18 +2076,18 @@ const Financial = () => {
                       <span className="mr-2">Current</span>
                       <Progress
                         percent={
-                          accountsReceivablesDataFinancial?.data?.[0]
-                            ?.total_InsPayEst / 1000
+                          accountsReceivablesDataFinancial?.total_InsPayEst /
+                          1000
                         }
                         width={60}
                         gapDegree={180}
                         strokeColor="rgb(69, 210, 185)"
                         format={() =>
                           `${
-                            accountsReceivablesDataFinancial?.data
+                            accountsReceivablesDataFinancial
                               ? (
-                                  accountsReceivablesDataFinancial?.data?.[0]
-                                    ?.total_InsPayEst / 1000
+                                  accountsReceivablesDataFinancial?.total_InsPayEst /
+                                  1000
                                 ).toFixed(1)
                               : 0
                           }k`
@@ -2109,10 +2105,9 @@ const Financial = () => {
                           <Loader paramsHeight={4} imgSize="40px" />
                         ) : (
                           <>
-                            {accountsReceivablesDataFinancial?.data
+                            {accountsReceivablesDataFinancial
                               ? Number(
-                                  accountsReceivablesDataFinancial.data[0]
-                                    .total_PatientOwes
+                                  accountsReceivablesDataFinancial?.total_PatientOwes
                                 ).toFixed(2)
                               : "0.00"}
                           </>
@@ -2159,18 +2154,18 @@ const Financial = () => {
                       <span className="mr-2">Current</span>
                       <Progress
                         percent={
-                          accountsReceivablesDataFinancial?.data?.[0]
-                            ?.total_PatientOwes / 1000
+                          accountsReceivablesDataFinancial?.total_PatientOwes /
+                          1000
                         }
                         width={60}
                         gapDegree={180}
                         strokeColor="rgb(69, 210, 185)"
                         format={() =>
                           `${
-                            accountsReceivablesDataFinancial?.data
+                            accountsReceivablesDataFinancial
                               ? (
-                                  accountsReceivablesDataFinancial?.data?.[0]
-                                    ?.total_PatientOwes / 10000
+                                  accountsReceivablesDataFinancial?.total_PatientOwes /
+                                  10000
                                 ).toFixed(1)
                               : 0
                           }k`
