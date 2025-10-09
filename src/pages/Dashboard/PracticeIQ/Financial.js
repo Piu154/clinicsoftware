@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Dropdown, Menu, Progress } from "antd";
+import { Dropdown, Input, Menu, Progress } from "antd";
 import {
   Card,
   Col,
@@ -36,6 +36,13 @@ import InsurenceArModalfinancial from "../dashboardHome/InsurenceArModalfinancia
 import PatientArModal from "../dashboardHome/PatientArModal";
 import patientcraeditModal from "../dashboardHome/patientcraeditModal";
 import PatientcraeditModal from "../dashboardHome/patientcraeditModal";
+import {
+  fetchArClaimData,
+  fetchARDetail,
+} from "../../../redux/FinancialArSlice";
+import SelectedPatientOverview from "../../../components/PatientOverviews/SelectedPatientOverview";
+import Grid from "../../../components/common/ModalGrid";
+import FinancialCliamModal from "./FinancialCliamModal";
 const Financial = () => {
   const dispatch = useDispatch();
   const {
@@ -49,30 +56,52 @@ const Financial = () => {
     InsurenceArReportData,
     isLoadingInsurenceArReportData,
   } = useSelector((state) => state.practiceIQData);
-  const { inputFields } = useContext(Context);
+  const {
+    arDetailData,
+    isLoadingarDetailData,
+    arClaimData,
+    isLoadingarClaimData,
+  } = useSelector((state) => state.financialArSlices);
+  const { inputFields, inputFieldsValue, setPatientInputFields } =
+    useContext(Context);
 
-  // console.log(
-  //   "accountsReceivablesDataFinancial",
-  //   accountsReceivablesDataFinancial
-  // );
+  // console.log("arClaimData", arDetailData);
   const { totalsAndAverages } =
     InsurenceArReportEnterpriseDataFinancial?.data || {};
-
+  // const[rowData,setRowData]=useState([]);
+  const [activeFilter, setActiveFilter] = useState("all");
+  const [filteredData, setFilteredData] = useState([]);
   const [ARurrentShow, setARurrentShow] = useState(false);
   const [patientARurrentShow, setPatientARurrentShow] = useState(false);
   const [patientcraedittShow, setPatientcraeditShow] = useState(false);
   const [InsurenceARShow, setInsurenceARShow] = useState(false);
+  const [patientOverViewData, setPatientOverViewData] = useState([]);
+  const [patientOverViewModal, setPatientOverViewModal] = useState(false);
+  const [searchText, setSearchText] = useState("");
   const items = accountsReceivablesDataFinancial;
   useEffect(() => {
     dispatch(fetchInsurenceArReportDataFinancial({ inputFields }));
     dispatch(fetchARDataFinanciall({ inputFields }));
-
+    dispatch(fetchARDetail({ inputFields }));
+    dispatch(fetchArClaimData({ inputFields }));
     dispatch(fetchARData({ inputFields }));
   }, [inputFields]);
   // useEffect(() => {
   //   // dispatch(fechRecall({ inputFields }));
   //   // dispatch(fetchNotOnRecallData({ inputFields }));
   // }, [inputFields]);
+  const filterButtons = [
+    { key: "all", label: "All" },
+    { key: "negative", label: "-ve only" },
+    { key: "positive", label: "+ve only" },
+  ];
+  const openPatientOverView = (params) => {
+    console.log("params?.data?", params?.data);
+    setPatientOverViewData(params?.data?.id);
+
+    setPatientInputFields(params?.data?.id);
+    setPatientOverViewModal(true);
+  };
   const formatCurrency = (amount) => {
     const num = parseFloat(amount);
     if (isNaN(num)) return "$0";
@@ -640,7 +669,17 @@ const Financial = () => {
     setMsg(e);
     setIsModalOpen(true);
   };
-  const onSearch = (value) => console.log(value);
+  const onSearch = (value) => {
+    setSearchText(value);
+    const filtered = applyFiltersAndSearch(rowData, activeFilter, value);
+    setFilteredData(filtered);
+  };
+  const onSearchChange = (e) => {
+    const value = e.target.value;
+    setSearchText(value);
+    const filtered = applyFiltersAndSearch(rowData, activeFilter, value);
+    setFilteredData(filtered);
+  };
 
   // useEffect(() => {
   //    { window.location.pathname === "/dashboard/financial" && dispatch(fetchFinancialBasic({ startDate, endDate, inputFields })) }
@@ -648,94 +687,224 @@ const Financial = () => {
 
   const [columnDefs] = useState([
     {
-      headerName: "Patient",
-      field: "firstName",
-      width: 100,
-      minWidth: 150,
+      headerName: "Patient Name",
+      field: "patName",
+      floatingFilter: true,
+      width: 200,
+      minWidth: 200,
       cellRenderer: function (params) {
-        return <p className="ag_grid_caps cursors head_td ">{params.value}</p>;
+        return (
+          <p
+            className="ag_grid_caps cursors head_td "
+            onClick={() => openPatientOverView(params)}
+            style={{ margin: 0 }}
+          >
+            {params.value}
+          </p>
+        );
       },
     },
     {
-      headerName: "Current",
-      field: "email",
+      headerName: "Bal 0-30",
+      field: "bal_0_30",
       width: 100,
-      minWidth: 150,
+      minWidth: 100,
       cellRenderer: function (params) {
-        return <p className="  cursors ">{params.value}</p>;
+        return (
+          <p className="" style={{ margin: 0 }}>
+            {params.value}
+          </p>
+        );
       },
     },
+
     {
-      headerName: "30 Days",
-      field: "address",
+      headerName: "Bal 31-60",
+      field: "bal_31_60",
       width: 100,
-      minWidth: 150,
+      minWidth: 100,
       cellRenderer: function (params) {
-        return <p className="  ">{params.value}</p>;
+        return (
+          <p className="" style={{ margin: 0 }}>
+            {params.value}
+          </p>
+        );
       },
     },
+
     {
-      headerName: "60 Days",
-      field: "city",
+      headerName: "Bal 61-90",
+      field: "bal_61_90",
       width: 100,
-      minWidth: 150,
+      minWidth: 100,
       cellRenderer: function (params) {
-        return <p className="ag_grid_caps cursors ">{params.value}</p>;
+        return (
+          <p className="" style={{ margin: 0 }}>
+            {params.value}
+          </p>
+        );
       },
     },
+
     {
-      headerName: "90 Days",
-      field: "zipCode",
+      headerName: "Bal Over 90",
+      field: "balOver90",
       width: 100,
-      minWidth: 150,
+      minWidth: 100,
       cellRenderer: function (params) {
-        return <p className="ag_grid_caps cursors ">{params.value}</p>;
+        return (
+          <p className="" style={{ margin: 0 }}>
+            {params.value}
+          </p>
+        );
       },
     },
+
     {
-      headerName: "Due Now",
-      field: "zipCode",
+      headerName: "Total Bal",
+      field: "balTotal",
       width: 100,
-      minWidth: 150,
+      minWidth: 100,
       cellRenderer: function (params) {
-        return <p className="ag_grid_caps cursors ">{params.value}</p>;
-      },
-    },
-    {
-      headerName: "Last Seen",
-      field: "zipCode",
-      width: 100,
-      minWidth: 150,
-      cellRenderer: function (params) {
-        return <p className="ag_grid_caps cursors ">{params.value}</p>;
-      },
-    },
-    {
-      headerName: "Last Payment",
-      field: "zipCode",
-      width: 100,
-      minWidth: 150,
-      cellRenderer: function (params) {
-        return <p className="ag_grid_caps cursors ">{params.value}</p>;
+        // console.log("cellRenderer params:", params);
+        return (
+          <p className="" style={{ margin: 0 }}>
+            {params.value}
+          </p>
+        );
       },
     },
   ]);
+  const applyFiltersAndSearch = (data, filterType, searchQuery) => {
+    // First apply the +ve/-ve/all filter
+    let filtered = filterData(data, filterType);
 
+    // Then apply search if there's a search query
+    if (searchQuery && searchQuery.trim() !== "") {
+      const searchLower = searchQuery.toLowerCase().trim();
+      filtered = filtered.filter(
+        (row) => row.patName && row.patName.toLowerCase().includes(searchLower)
+      );
+    }
+
+    return filtered;
+  };
   const defaultColDef = {
-    //  filter: true,
-    //  sortable: true,
-    //  floatingFilter: true,
+    filter: true,
+    sortable: true,
+    floatingFilter: true,
     flex: 1,
     resizable: true,
     height: 100,
     minWidth: 100,
   };
-
-  const onGridReady = (params) => {
-    // gridApi = params.api;
-    setRowData([]);
+  const filterData = (data, filterType) => {
+    if (filterType === "all") {
+      return data;
+    } else if (filterType === "positive") {
+      // Filter rows where balTotal is positive
+      return data
+        .filter((row) => row.balTotal > 0)
+        .map((row) => {
+          // For each row, only show positive values in columns
+          return {
+            ...row,
+            bal_0_30: row.bal_0_30 > 0 ? row.bal_0_30 : 0,
+            bal_31_60: row.bal_31_60 > 0 ? row.bal_31_60 : 0,
+            bal_61_90: row.bal_61_90 > 0 ? row.bal_61_90 : 0,
+            balOver90: row.balOver90 > 0 ? row.balOver90 : 0,
+            balTotal: row.balTotal > 0 ? row.balTotal : 0,
+          };
+        });
+    } else if (filterType === "negative") {
+      // Filter rows where balTotal is negative
+      return data
+        .filter((row) => row.balTotal < 0)
+        .map((row) => {
+          // For each row, only show negative values in columns
+          return {
+            ...row,
+            bal_0_30: row.bal_0_30 < 0 ? row.bal_0_30 : 0,
+            bal_31_60: row.bal_31_60 < 0 ? row.bal_31_60 : 0,
+            bal_61_90: row.bal_61_90 < 0 ? row.bal_61_90 : 0,
+            balOver90: row.balOver90 < 0 ? row.balOver90 : 0,
+            balTotal: row.balTotal < 0 ? row.balTotal : 0,
+          };
+        });
+    }
+    return data;
+  };
+  const handleFilterClick = (filterKey) => {
+    setActiveFilter(filterKey);
+    const filtered = applyFiltersAndSearch(rowData, filterKey, searchText);
+    setFilteredData(filtered);
   };
 
+  const totalRow = (api, data) => {
+    // console.log("TotalRow called with data length:", data?.length);
+
+    if (!data || data.length === 0) {
+      api.setPinnedBottomRowData([]);
+      return;
+    }
+
+    let totalRow = {};
+    let averageRow = {};
+    const calcTotalCols = [
+      "bal_0_30",
+      "bal_31_60",
+      "bal_61_90",
+      "balOver90",
+      "balTotal",
+    ];
+
+    calcTotalCols.forEach((column) => {
+      totalRow[column] = 0;
+      averageRow[column] = 0;
+    });
+
+    totalRow["patName"] = "TOTAL";
+    averageRow["patName"] = "AVERAGE";
+
+    const rowCount = data.length;
+
+    calcTotalCols.forEach((column) => {
+      data.forEach((line) => {
+        totalRow[column] += line[column] || 0;
+      });
+      totalRow[column] = parseFloat(totalRow[column].toFixed(2));
+      averageRow[column] = parseFloat((totalRow[column] / rowCount).toFixed(2));
+    });
+
+    // console.log("Setting pinned rows:", [totalRow, averageRow]);
+    api.setPinnedBottomRowData([totalRow, averageRow]);
+  };
+
+  const onGridReady = (params) => {
+    // console.log("Grid Ready - Params:", params);
+    // console.log("Filtered Data:", filteredData);
+    if (filteredData && filteredData.length > 0) {
+      totalRow(params.api, filteredData);
+    }
+  };
+
+  useEffect(() => {
+    const patients = arDetailData?.patients || [];
+    setRowData(patients);
+    const filtered = applyFiltersAndSearch(patients, activeFilter, searchText);
+    setFilteredData(filtered);
+  }, [arDetailData]);
+
+  // Update filtered data when activeFilter, rowData, or searchText changes
+  useEffect(() => {
+    const filtered = applyFiltersAndSearch(rowData, activeFilter, searchText);
+    setFilteredData(filtered);
+
+    // Update totals if grid is ready
+    if (gridRef.current?.api && filtered.length > 0) {
+      totalRow(gridRef.current.api, filtered);
+    }
+  }, [activeFilter, rowData, searchText]);
   return (
     <>
       <div className="mt-3">
@@ -2221,157 +2390,54 @@ const Financial = () => {
             <h5 className="text_color">AR Detail</h5>
             <Card className="p-3 mt-2">
               <strong className="mb-3">AR Detail Negative Balances only</strong>
-              <div className="d-flex justify-content-between">
-                <Dropdown
-                  placement="rightTop"
-                  arrow
-                  trigger={["click"]}
-                  overlay={() => (
-                    <Menu
-                      items={[
-                        { label: <span>Campaigns</span>, key: "0" },
-                        { label: <span>Tasks</span>, key: "1" },
-                      ]}
-                    />
-                  )}
-                >
-                  <Button className="addOne mb-2" style={{ width: "115px" }}>
-                    <strong>Create +</strong>
-                  </Button>
-                </Dropdown>
-                <div className="search_wrapper">
-                  <Search
-                    placeholder="input search text search_financial"
-                    onSearch={onSearch}
-                  />
-                </div>
-              </div>
-              <div
-                className="ag-theme-alpine mt-1"
-                style={{ height: "40vh", width: "100%", color: "#1b2a55" }}
-              >
-                <AgGridReact
-                  ref={gridRef}
-                  rowData={rowData}
-                  columnDefs={columnDefs}
-                  defaultColDef={defaultColDef}
-                  animateRows={true}
-                  rowSelection="multiple"
-                  onGridReady={onGridReady}
-                  enableBrowserTooltips={true}
-                  pagination={true}
-                  paginationPageSize={50}
-                  debounceVerticalScrollbar={true}
-                  // paginationAutoPageSize={true}
-                />
-              </div>
-            </Card>
-          </div>
-          {/* ------------------------Claims Data------------------------ */}
-          <div className="mb-3">
-            <h5 className="text_color">Claims Data</h5>
-            <div className="open_claims_wrapper">
-              {" "}
-              <Card className="p-3 mt-2">
-                <strong className="mb-3">Open Claims Avg Age</strong>
-                <div className="d-flex justify-content-between">
-                  <div className="financial_text">
-                    <h5 className=" text_color">Open Claims Avg Age</h5>
-                    <h5 className="text-center">104</h5>
-                    <ProgressBar
-                      now={75}
-                      label={`${75}%`}
-                      className="my-2"
-                      style={{ height: "0.6rem" }}
-                    />
-                  </div>
-                  <div className="financial_text">
-                    <h5 className=" text_color">No. of Open Claims </h5>
-                    <h5 className="text-center">615</h5>
-                    <ProgressBar
-                      now={75}
-                      label={`${75}%`}
-                      className="my-2"
-                      style={{ height: "0.6rem" }}
-                    />
-                  </div>
-                  <div style={{ width: "50%" }} className="financial_text">
-                    <h5 className=" text_color">Open Claims Summary</h5>
-                    {/* <h5 className='text-center'>615</h5> */}
-                    <Table
-                      responsive="sm"
-                      className="mt-3"
-                      style={{ color: "#1b2a55", width: "100%" }}
-                    >
-                      <thead
-                        className="table_head"
-                        style={{
-                          backgroundColor: "#e0e1e5",
-                          border: "none !impotent",
-                        }}
-                      >
-                        <tr>
-                          <th>Claims Age</th>
-                          <th>#</th>
-                          <th>Primary Est</th>
-                          <th>Secondary Est</th>
-                          {/* <th>Due Soon</th>
-                                 <th>All</th> */}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {dueThisWeek?.map((e, indx) => (
-                          <tr key={indx}>
-                            <td>{e.claimAge}</td>
-                            <td>{e.overdue}</td>
-                            <td>{e.primaryEst}</td>
-                            <td>{e.secondaryEst}</td>
-                            {/* {/* <td>{e.deuSoon}</td> */}
-                            {/* <td>{e.all}</td> */}
-                          </tr>
-                        ))}
-                        <tr style={{ fontWeight: "bold" }}>
-                          <td>Totals</td>
-                          <td>xxxx</td>
-                          <td>xxxx</td>
-                          <td>xxxx</td>
-                        </tr>
-                      </tbody>
-                    </Table>
-                  </div>
-                </div>
-              </Card>
-            </div>
 
-            <Card className="p-3 mt-2">
-              <strong className="mb-3">Open Claims Avg Age</strong>
-              <div
-                className="d-flex justify-content-between financial_box"
-                style={{ width: "50%" }}
-              >
-                <div className="financial_text">
-                  <h5 className=" text_color">Unsubmitted</h5>
-                  <h5 className="text-center">63</h5>
-                  <ProgressBar
-                    now={75}
-                    label={`${75}%`}
-                    className="my-2"
-                    style={{ height: "0.6rem" }}
-                  />
-                </div>
-                <div className="financial_text">
-                  <h5 className=" text_color">Unsubmitted $</h5>
-                  <h5 className="text-center">$4163</h5>
-                  <ProgressBar
-                    now={75}
-                    label={`${75}%`}
-                    className="my-2"
-                    style={{ height: "0.6rem" }}
-                  />
-                </div>
+              {/* Filter Pills */}
+              <div className="d-flex align-items-center gap-2 mb-3 mt-3">
+                {filterButtons.map((filter) => (
+                  <button
+                    key={filter.key}
+                    onClick={() => handleFilterClick(filter.key)}
+                    className={`filter-pill ${
+                      activeFilter === filter.key ? "active" : ""
+                    }`}
+                    style={{
+                      padding: "6px 16px",
+                      borderRadius: "20px",
+                      border:
+                        activeFilter === filter.key
+                          ? "2px solid #1890ff"
+                          : "1px solid #d9d9d9",
+                      background:
+                        activeFilter === filter.key ? "#e6f7ff" : "white",
+                      color:
+                        activeFilter === filter.key ? "#1890ff" : "#595959",
+                      cursor: "pointer",
+                      fontSize: "14px",
+                      fontWeight: activeFilter === filter.key ? "600" : "400",
+                      transition: "all 0.3s ease",
+                      outline: "none",
+                    }}
+                  >
+                    {filter.label}
+                  </button>
+                ))}
+
+                {/* <span
+                  style={{
+                    marginLeft: "10px",
+                    color: "#595959",
+                    fontSize: "14px",
+                  }}
+                >
+                  Patient AR:{" "}
+                  <strong style={{ color: "#1890ff" }}>
+                    {filteredData.length}
+                  </strong>
+                </span> */}
               </div>
-              <div className="d-flex justify-content-between mt-4">
-                <Dropdown
+
+              <div className="d-flex justify-content-between">
+                {/* <Dropdown
                   placement="rightTop"
                   arrow
                   trigger={["click"]}
@@ -2387,21 +2453,31 @@ const Financial = () => {
                   <Button className="addOne mb-2" style={{ width: "115px" }}>
                     <strong>Create +</strong>
                   </Button>
-                </Dropdown>
+                </Dropdown> */}
+                <div></div>
                 <div className="search_wrapper">
-                  <Search
-                    placeholder="input search text search_financial"
-                    onSearch={onSearch}
+                  <Input
+                    placeholder="Search patient name"
+                    onChange={onSearchChange}
+                    allowClear
+                    value={searchText}
+                    style={{
+                      borderRadius: "999px",
+                      padding: "6px 16px",
+                      height: "36px",
+                      border: "1px solid #d9d9d9",
+                    }}
                   />
                 </div>
               </div>
+
               <div
                 className="ag-theme-alpine mt-1"
                 style={{ height: "40vh", width: "100%", color: "#1b2a55" }}
               >
                 <AgGridReact
                   ref={gridRef}
-                  rowData={rowData}
+                  rowData={filteredData || []}
                   columnDefs={columnDefs}
                   defaultColDef={defaultColDef}
                   animateRows={true}
@@ -2410,12 +2486,23 @@ const Financial = () => {
                   enableBrowserTooltips={true}
                   pagination={true}
                   paginationPageSize={50}
-                  debounceVerticalScrollbar={true}
-                  // paginationAutoPageSize={true}
+                  gridOptions={{
+                    getRowStyle: (params) =>
+                      params.node.rowPinned
+                        ? {
+                            fontWeight: 500,
+                            background: "rgb(209 209 209)",
+                            color: "black",
+                          }
+                        : {},
+                  }}
                 />
               </div>
             </Card>
           </div>
+
+          {/* ------------------------Claims Data------------------------ */}
+          <FinancialCliamModal />
         </Container>
       </div>
       <Help
@@ -2438,6 +2525,12 @@ const Financial = () => {
       <PatientArModal
         setPatientARurrentShow={setPatientARurrentShow}
         patientARurrentShow={patientARurrentShow}
+      />
+      <SelectedPatientOverview
+        patientOverViewModal={patientOverViewModal}
+        setPatientOverViewModal={setPatientOverViewModal}
+        patientOverViewData={patientOverViewData}
+        isOpd={false}
       />
     </>
   );
