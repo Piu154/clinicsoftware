@@ -65,7 +65,7 @@ const Financial = () => {
   const { inputFields, inputFieldsValue, setPatientInputFields } =
     useContext(Context);
 
-  // console.log("arClaimData", arDetailData);
+  // console.log("arDetailData", arDetailData);
   const { totalsAndAverages } =
     InsurenceArReportEnterpriseDataFinancial?.data || {};
   // const[rowData,setRowData]=useState([]);
@@ -181,6 +181,65 @@ const Financial = () => {
   }, 0);
 
   const roundedTotal = parseFloat(totalSum.toFixed(2));
+  // Helper function to format large numbers (e.g., 5.83M)
+  const formatLargeNumber = (num) => {
+    if (num >= 1000000) {
+      return (num / 1000000).toFixed(2) + "M";
+    } else if (num >= 1000) {
+      return num.toLocaleString();
+    }
+    return num.toString();
+  };
+
+  // Calculate credit totals from filtered data
+  // Calculate credit totals from filtered data based on active filter
+  const calculateCreditTotals = () => {
+    if (!filteredData || filteredData.length === 0) {
+      return {
+        current: 0,
+        over30: 0,
+        over60: 0,
+        over90: 0,
+        over90Percent: 0,
+      };
+    }
+
+    let current = 0;
+    let over30 = 0;
+    let over60 = 0;
+    let over90 = 0;
+    let total = 0;
+
+    filteredData.forEach((row) => {
+      if (activeFilter === "negative") {
+        // Sum negative balances (credits) only
+        if (row.bal_0_30 < 0) current += row.bal_0_30;
+        if (row.bal_31_60 < 0) over30 += row.bal_31_60;
+        if (row.bal_61_90 < 0) over60 += row.bal_61_90;
+        if (row.balOver90 < 0) over90 += row.balOver90;
+        if (row.balTotal < 0) total += row.balTotal;
+      } else if (activeFilter === "positive") {
+        // Sum positive balances only
+        if (row.bal_0_30 > 0) current += row.bal_0_30;
+        if (row.bal_31_60 > 0) over30 += row.bal_31_60;
+        if (row.bal_61_90 > 0) over60 += row.bal_61_90;
+        if (row.balOver90 > 0) over90 += row.balOver90;
+        if (row.balTotal > 0) total += row.balTotal;
+      }
+    });
+
+    // Calculate percentage of over90 from total
+    const over90Percent =
+      total !== 0 ? Math.abs((over90 / total) * 100).toFixed(0) : 0;
+
+    return {
+      current: Math.round(current),
+      over30: Math.round(over30),
+      over60: Math.round(over60),
+      over90: Math.round(over90),
+      over90Percent: over90Percent,
+    };
+  };
 
   const totalPatientRefundHelpText = (
     <>
@@ -2421,39 +2480,157 @@ const Financial = () => {
                     {filter.label}
                   </button>
                 ))}
-
-                {/* <span
-                  style={{
-                    marginLeft: "10px",
-                    color: "#595959",
-                    fontSize: "14px",
-                  }}
-                >
-                  Patient AR:{" "}
-                  <strong style={{ color: "#1890ff" }}>
-                    {filteredData.length}
-                  </strong>
-                </span> */}
               </div>
 
+              {/* Credit Summary Cards - Show for negative and positive filters only */}
+              {(activeFilter === "negative" || activeFilter === "positive") && (
+                <>
+                  <div className="d-flex gap-3 mb-3 credit-summary-wrapper">
+                    <div
+                      style={{
+                        flex: 1,
+                        padding: "16px 20px",
+                        background: "#f5f5f5",
+                        borderRadius: "8px",
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: "8px",
+                      }}
+                    >
+                      <div style={{ fontSize: "13px", color: "#8c8c8c" }}>
+                        Current Credit
+                      </div>
+                      <div
+                        style={{
+                          fontSize: "20px",
+                          fontWeight: "600",
+                          color: "#262626",
+                        }}
+                      >
+                        $
+                        {Math.abs(
+                          calculateCreditTotals().current
+                        ).toLocaleString()}
+                      </div>
+                    </div>
+
+                    <div
+                      style={{
+                        flex: 1,
+                        padding: "16px 20px",
+                        background: "#f5f5f5",
+                        borderRadius: "8px",
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: "8px",
+                      }}
+                    >
+                      <div style={{ fontSize: "13px", color: "#8c8c8c" }}>
+                        Over 30 Credit
+                      </div>
+                      <div
+                        style={{
+                          fontSize: "20px",
+                          fontWeight: "600",
+                          color: "#262626",
+                        }}
+                      >
+                        $
+                        {Math.abs(
+                          calculateCreditTotals().over30
+                        ).toLocaleString()}
+                      </div>
+                    </div>
+
+                    <div
+                      style={{
+                        flex: 1,
+                        padding: "16px 20px",
+                        background: "#f5f5f5",
+                        borderRadius: "8px",
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: "8px",
+                      }}
+                    >
+                      <div style={{ fontSize: "13px", color: "#8c8c8c" }}>
+                        Over 60 Credit
+                      </div>
+                      <div
+                        style={{
+                          fontSize: "20px",
+                          fontWeight: "600",
+                          color: "#262626",
+                        }}
+                      >
+                        $
+                        {Math.abs(
+                          calculateCreditTotals().over60
+                        ).toLocaleString()}
+                      </div>
+                    </div>
+
+                    <div
+                      style={{
+                        flex: 1,
+                        padding: "16px 20px",
+                        background: "#f5f5f5",
+                        borderRadius: "8px",
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: "8px",
+                      }}
+                    >
+                      <div style={{ fontSize: "13px", color: "#8c8c8c" }}>
+                        Over 90 Credit
+                      </div>
+                      <div
+                        style={{
+                          fontSize: "20px",
+                          fontWeight: "600",
+                          color: "#262626",
+                        }}
+                      >
+                        $
+                        {formatLargeNumber(
+                          Math.abs(calculateCreditTotals().over90)
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Secondary Row with Percentage */}
+                  <div className="d-flex gap-3 mb-3 credit-summary-wrapper">
+                    <div
+                      style={{
+                        flex: 1,
+                        padding: "12px 20px",
+                        background: "#fafafa",
+                        borderRadius: "8px",
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: "6px",
+                      }}
+                    >
+                      <div style={{ fontSize: "13px", color: "#8c8c8c" }}>
+                        Over 90 Credit
+                      </div>
+                      <div
+                        style={{
+                          fontSize: "18px",
+                          fontWeight: "600",
+                          color: "#262626",
+                        }}
+                      >
+                        {calculateCreditTotals().over90Percent}%
+                      </div>
+                    </div>
+                    <div style={{ flex: 3 }}></div>
+                  </div>
+                </>
+              )}
+
               <div className="d-flex justify-content-between">
-                {/* <Dropdown
-                  placement="rightTop"
-                  arrow
-                  trigger={["click"]}
-                  overlay={() => (
-                    <Menu
-                      items={[
-                        { label: <span>Campaigns</span>, key: "0" },
-                        { label: <span>Tasks</span>, key: "1" },
-                      ]}
-                    />
-                  )}
-                >
-                  <Button className="addOne mb-2" style={{ width: "115px" }}>
-                    <strong>Create +</strong>
-                  </Button>
-                </Dropdown> */}
                 <div></div>
                 <div className="search_wrapper">
                   <Input

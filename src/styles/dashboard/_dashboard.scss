@@ -782,3 +782,22 @@ h4.treatment-heading {
 .custom-dropdown {
   margin-left: 70px !important;
 }
+.credit-summary-wrapper {
+  display: flex;
+  flex-wrap: nowrap; // default for desktop
+  gap: 1rem;
+
+  @media (max-width: 768px) {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  > div {
+    flex: 1 1 45%; // two per row on mobile
+    min-width: 150px;
+
+    @media (max-width: 480px) {
+      flex: 1 1 100%; // one per row on very small phones
+    }
+  }
+}
