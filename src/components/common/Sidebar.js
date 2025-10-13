@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { AiOutlineUsergroupDelete, AiOutlineSchedule } from "react-icons/ai";
 import { MdDomain, MdOutlineAddBox, MdOutlineComputer } from "react-icons/md";
@@ -45,10 +45,12 @@ const Sidebar = ({ toggle, setToggle }) => {
   const [dashDelConfirm, setDashDelConfirm] = useState(false);
   const [delCustomBoard, setDelCustomBoard] = useState({});
   const [isMobile, setIsMobile] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [showSearchResults, setShowSearchResults] = useState(false);
   const { CustomDashBoard, isLoadingCustomDashBoard } = useSelector(
     (state) => state.CustomDashboardSlice
   );
-
+  const [expandedSearchGroups, setExpandedSearchGroups] = useState({});
   const [showDropdowns, setShowDropdowns] = useState({
     showReports: true,
     showEnterprise: false,
@@ -1000,10 +1002,322 @@ const Sidebar = ({ toggle, setToggle }) => {
       ],
     },
   ];
+  const allMenuItems = useMemo(() => {
+    const items = [];
 
+    // 1. Add regular nav items
+    navItems?.forEach((item) => {
+      if (item.role) {
+        items.push({
+          display: item.display,
+          path: item.path,
+          icon: item.icon,
+          type: "nav",
+          parent: "Navigation",
+        });
+      }
+    });
+
+    // 2. Add Masters dropdown items
+    mastersDropDown?.forEach((menu) => {
+      menu.items?.forEach((item) => {
+        if (item.role) {
+          items.push({
+            display: item.display,
+            link: item.link,
+            type: "dropdown",
+            parent: "Masters",
+          });
+        }
+      });
+    });
+
+    // 3. Add PracticeIQ dropdown items with sub-items
+    practiceIQDropDown?.forEach((menu) => {
+      menu.items?.forEach((item) => {
+        if (item.role) {
+          items.push({
+            display: item.display,
+            link: item.link,
+            type: "dropdown",
+            parent: "PracticeIQ",
+          });
+          item.subItems?.forEach((subItem) => {
+            items.push({
+              display: subItem.display,
+              link: subItem.link,
+              type: "sub-item",
+              parent: `PracticeIQ - ${item.display}`,
+            });
+          });
+        }
+      });
+    });
+
+    // 4. Add Reports dropdown items - FIXED for nested structure
+    reportsDropDown?.forEach((menu) => {
+      menu.items?.forEach((item) => {
+        if (item.role) {
+          // Check if this item has nested items (like Enterprise)
+          if (item.items) {
+            items.push({
+              display: item.display,
+              link: item.link,
+              type: "dropdown",
+              parent: "Reports",
+            });
+            // Add nested items
+            item.items.forEach((subItem) => {
+              if (subItem.role) {
+                items.push({
+                  display: subItem.display,
+                  link: subItem.link,
+                  type: "sub-item",
+                  parent: `Reports - ${item.display}`, // This identifies nested items
+                });
+              }
+            });
+          } else {
+            // Direct Reports item (like Payments)
+            items.push({
+              display: item.display,
+              link: item.link,
+              type: "dropdown",
+              parent: "Reports",
+            });
+          }
+        }
+      });
+    });
+
+    // 5. Add RevenueIQ dropdown items
+    revenueIQDropDown?.forEach((menu) => {
+      menu.items?.forEach((item) => {
+        if (item.role && !item.hidden) {
+          items.push({
+            display: item.display,
+            link: item.link,
+            type: "dropdown",
+            parent: "RevenueIQ",
+          });
+        }
+      });
+    });
+
+    // 6. Add Enterprise dropdown items
+    enterPriseDropDowm?.forEach((menu) => {
+      menu.items?.forEach((item) => {
+        if (item.role) {
+          items.push({
+            display: item.display,
+            link: item.link,
+            type: "dropdown",
+            parent: "Enterprise",
+          });
+        }
+      });
+    });
+
+    // 7. Add Settings dropdown items
+    settingsDropDown?.forEach((menu) => {
+      menu.items?.forEach((item) => {
+        if (item.role) {
+          items.push({
+            display: item.display,
+            link: item.link,
+            type: "dropdown",
+            parent: "Settings",
+          });
+        }
+      });
+    });
+
+    // 8. Add Others dropdown items
+    dropDown?.forEach((menu) => {
+      menu.items?.forEach((item) => {
+        if (item.role && !item.hidden) {
+          items.push({
+            display: item.display,
+            link: item.link,
+            type: "dropdown",
+            parent: "Others",
+          });
+        }
+      });
+    });
+
+    return items;
+  }, [
+    navItems,
+    practiceIQDropDown,
+    mastersDropDown,
+    reportsDropDown,
+    revenueIQDropDown,
+    enterPriseDropDowm,
+    settingsDropDown,
+    dropDown,
+  ]);
+  const groupedSearchResults = useMemo(() => {
+    if (!searchQuery.trim()) return {};
+
+    const query = searchQuery.toLowerCase();
+
+    // Filter items - prioritize exact matches, then starts with, then contains
+    const filtered = allMenuItems.filter((item) => {
+      const itemDisplay = item.display.toLowerCase();
+      // Only show items that START with the query
+      return itemDisplay.startsWith(query);
+    });
+
+    // Group by parent category
+    const grouped = filtered.reduce((acc, item) => {
+      const parent = item.parent || "Other";
+      if (!acc[parent]) {
+        acc[parent] = [];
+      }
+      acc[parent].push(item);
+      return acc;
+    }, {});
+
+    return grouped;
+  }, [searchQuery, allMenuItems]);
+  const toggleSearchGroup = (groupName) => {
+    setExpandedSearchGroups((prev) => ({
+      ...prev,
+      [groupName]: !prev[groupName],
+    }));
+  };
+
+  const searchResults = useMemo(() => {
+    if (!searchQuery.trim()) return [];
+
+    const query = searchQuery.toLowerCase();
+
+    return allMenuItems
+      .filter((item) => item.display.toLowerCase().includes(query))
+      .slice(0, 15); // Limit to 15 results for performance
+  }, [searchQuery, allMenuItems]);
+
+  const handleSearchResultClick = (result) => {
+    setSearchQuery("");
+    setShowSearchResults(false);
+
+    // Handle parent dropdown and nested categories expansion
+    if (result.parent.includes("Reports -")) {
+      // For nested items under Reports (like "Reports - Enterprise")
+      setShowDropdowns({
+        ...showDropdowns,
+        Reports: true,
+        "Reports-Enterprise": true, // Expand the nested Enterprise section
+      });
+    } else if (result.parent === "Reports") {
+      // For direct Reports items (like Payments)
+      setShowDropdowns({
+        ...showDropdowns,
+        Reports: true,
+      });
+    } else if (result.parent.includes("PracticeIQ -")) {
+      // For nested items under PracticeIQ
+      setPracticeIQDropdown({
+        ...showPracticeIQDropdown,
+        active: true,
+        show: true,
+      });
+    } else if (result.parent === "PracticeIQ") {
+      setPracticeIQDropdown({
+        ...showPracticeIQDropdown,
+        active: true,
+        show: true,
+      });
+    } else if (result.parent === "Masters") {
+      setShowMasterDropdown({
+        ...showMasterDropdown,
+        active: true,
+        show: true,
+      });
+    } else if (result.parent === "RevenueIQ") {
+      setShowRevenueIQDropdown({
+        ...showRevenueIQDropdown,
+        active: true,
+        show: true,
+      });
+    } else if (result.parent === "Enterprise") {
+      setShowEnterPriseDropDown({
+        ...showEnterPriseDropDown,
+        active: true,
+        show: true,
+      });
+    } else if (result.parent === "Settings") {
+      setShowSettingsDropdown({
+        ...showSettingsDropdown,
+        active: true,
+        show: true,
+      });
+    } else if (result.parent === "Others") {
+      setDropdown({
+        ...showDropdown,
+        active: true,
+        show: true,
+      });
+    }
+
+    // Navigate to the selected item
+    if (result.path) {
+      navigation(result.path);
+    } else if (result.link) {
+      navigation(`/dashboard/${result.link}`);
+    }
+
+    if (isMobile) {
+      setToggle(false);
+    }
+  };
   useEffect(() => {
-    // When the component mounts, check if the initial path is "/dashboard"
-    // and set the appropriate sidebar state accordingly.
+    // Handle parent dropdown expansion for nested items
+    if (location.pathname.includes("PracticeIQ")) {
+      setPracticeIQDropdown({
+        ...showPracticeIQDropdown,
+        active: true,
+        show: true,
+      });
+    }
+    if (location.pathname.includes("Reports")) {
+      setShowDropdowns({
+        ...showDropdowns,
+        Reports: true,
+      });
+    }
+    if (location.pathname.includes("Enterprise")) {
+      setShowEnterPriseDropDown({
+        ...showEnterPriseDropDown,
+        active: true,
+        show: true,
+      });
+    }
+    if (location.pathname.includes("Masters")) {
+      setShowMasterDropdown({
+        ...showMasterDropdown,
+        active: true,
+        show: true,
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.pathname]);
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      const searchContainer = document.querySelector(".sidebar_search");
+      if (searchContainer && !searchContainer.contains(e.target)) {
+        setShowSearchResults(false);
+      }
+    };
+
+    if (showSearchResults) {
+      document.addEventListener("mousedown", handleClickOutside);
+      return () =>
+        document.removeEventListener("mousedown", handleClickOutside);
+    }
+  }, [showSearchResults]);
+  useEffect(() => {
     if (window.location.pathname === "/dashboard/PracticeIQ") {
       setPracticeIQDropdown({
         showPractice: true,
@@ -1054,9 +1368,164 @@ const Sidebar = ({ toggle, setToggle }) => {
           toggle ? "sidebar_active " : "sidebar_not"
         }`}
       >
-        <div className="sidebar_logo mt-2 p-3 ">
+        <div className="sidebar_logo  p-3 ">
           <img src={logo} alt="" />
         </div>
+        <div
+          className="sidebar_search p-3"
+          // style={{ borderBottom: "1px solid #e0e0e0" }}
+        >
+          <div style={{ position: "relative" }}>
+            <input
+              type="text"
+              placeholder="Search menu"
+              value={searchQuery}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setShowSearchResults(true);
+              }}
+              onFocus={() => setShowSearchResults(true)}
+              style={{
+                width: "100%",
+                padding: "8px 12px",
+                borderRadius: "6px",
+                border: "1px solid #ddd",
+                fontSize: "14px",
+                outline: "none",
+              }}
+            />
+
+            {showSearchResults &&
+              Object.keys(groupedSearchResults).length > 0 && (
+                <div
+                  style={{
+                    position: "absolute",
+                    top: "100%",
+                    left: 0,
+                    right: 0,
+                    backgroundColor: "white",
+                    border: "1px solid #ddd",
+                    borderTop: "none",
+                    borderRadius: "0 0 6px 6px",
+                    maxHeight: "400px",
+                    overflowY: "auto",
+                    zIndex: 1000,
+                    boxShadow: "0 4px 6px rgba(0,0,0,0.1)",
+                  }}
+                >
+                  {Object.entries(groupedSearchResults).map(
+                    ([groupName, items]) => (
+                      <div key={groupName}>
+                        {/* Group Header */}
+                        <div
+                          onClick={() => toggleSearchGroup(groupName)}
+                          style={{
+                            padding: "10px 12px",
+                            cursor: "pointer",
+                            backgroundColor: "#f9f9f9",
+                            borderBottom: "1px solid #f0f0f0",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "space-between",
+                            fontWeight: "500",
+                            color: "#666",
+                            fontSize: "13px",
+                          }}
+                          onMouseEnter={(e) => {
+                            e.currentTarget.style.backgroundColor = "#f0f0f0";
+                          }}
+                          onMouseLeave={(e) => {
+                            e.currentTarget.style.backgroundColor = "#f9f9f9";
+                          }}
+                        >
+                          <span>{groupName}</span>
+                          <span>
+                            {expandedSearchGroups[groupName] ? (
+                              <RiArrowDropUpLine size={16} />
+                            ) : (
+                              <RiArrowDropDownLine size={16} />
+                            )}
+                          </span>
+                        </div>
+
+                        {/* Group Items */}
+                        {expandedSearchGroups[groupName] !== false && (
+                          <ul
+                            style={{ listStyle: "none", margin: 0, padding: 0 }}
+                          >
+                            {items.map((item, index) => (
+                              <li
+                                key={index}
+                                style={{
+                                  padding: "10px 12px 10px 32px",
+                                  borderBottom: "1px solid #f0f0f0",
+                                  cursor: "pointer",
+                                  display: "flex",
+                                  alignItems: "center",
+                                  justifyContent: "space-between",
+                                }}
+                                onMouseEnter={(e) => {
+                                  e.currentTarget.style.backgroundColor =
+                                    "#f5f5f5";
+                                }}
+                                onMouseLeave={(e) => {
+                                  e.currentTarget.style.backgroundColor =
+                                    "white";
+                                }}
+                              >
+                                <Link
+                                  to={item.path || `/dashboard/${item.link}`}
+                                  onClick={() => handleSearchResultClick(item)}
+                                  style={{
+                                    textDecoration: "none",
+                                    color: "#0066cc",
+                                    fontSize: "13px",
+                                    flex: 1,
+                                    display: "flex",
+                                    alignItems: "center",
+                                    gap: "8px",
+                                  }}
+                                >
+                                  {item.icon && <span>{item.icon}</span>}
+                                  <span>{item.display.replace("-", " ")}</span>
+                                </Link>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                    )
+                  )}
+                </div>
+              )}
+
+            {/* No Results Message */}
+            {showSearchResults &&
+              searchQuery &&
+              Object.keys(groupedSearchResults).length === 0 && (
+                <div
+                  style={{
+                    position: "absolute",
+                    top: "100%",
+                    left: 0,
+                    right: 0,
+                    backgroundColor: "white",
+                    border: "1px solid #ddd",
+                    borderTop: "none",
+                    borderRadius: "0 0 6px 6px",
+                    padding: "12px",
+                    textAlign: "center",
+                    color: "#999",
+                    fontSize: "14px",
+                    zIndex: 1000,
+                  }}
+                >
+                  No results found
+                </div>
+              )}
+          </div>
+        </div>
+
         <div className="sidebar_menu mt-2  ">
           <div>
             {isLoadingCustomDashBoard ? (

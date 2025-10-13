@@ -16,7 +16,7 @@ import "ag-grid-community/styles/ag-theme-alpine.css";
 import { useContext, useRef } from "react";
 import Search from "antd/lib/input/Search";
 import { useDispatch, useSelector } from "react-redux";
-
+import { BsThreeDots } from "react-icons/bs";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
 
 import {
@@ -41,18 +41,43 @@ const FinancialCliamModal = () => {
   const [activeFilter, setActiveFilter] = useState("all");
   const [filteredData, setFilteredData] = useState([]);
   const [ARurrentShow, setARurrentShow] = useState(false);
-
+  const { isModalOpen, setIsModalOpen, msg, setMsg } = useContext(Context);
   const [patientOverViewData, setPatientOverViewData] = useState([]);
   const [patientOverViewModal, setPatientOverViewModal] = useState(false);
   const [searchText, setSearchText] = useState("");
+  const claimsDataHelpText = (
+    <div style={{ fontFamily: "Arial, sans-serif", lineHeight: 1.6 }}>
+      <h5 style={{ marginBottom: "8px" }}>Claims Data – Help Guide</h5>
 
+      <p>
+        <strong>Description:</strong>
+        <br />
+        Accounts receivables in dollars due from insurance companies. This KPI
+        measures the efficiency and timeliness of settling open claims. It helps
+        the dental office understand how long claims have been unresolved,
+        giving insights into process efficiency and areas for potential
+        improvement.
+      </p>
+
+      <p>
+        <strong>Calculation:</strong>
+        <br />
+        The Open Claims Average Age is calculated by adding up the total number
+        of days all open claims have been unresolved.
+      </p>
+    </div>
+  );
+  const helpMsg = (e) => {
+    setMsg(e);
+    setIsModalOpen(true);
+  };
   useEffect(() => {
     dispatch(fetchArClaimData({ inputFields }));
   }, [inputFields]);
 
   const openPatientOverView = (params) => {
-    setPatientOverViewData(params?.data?.id);
-    setPatientInputFields(params?.data?.id);
+    setPatientOverViewData(params?.data?.patientId);
+    setPatientInputFields(params?.data?.patientId);
     setPatientOverViewModal(true);
   };
 
@@ -296,7 +321,44 @@ const FinancialCliamModal = () => {
           <h5 className="text_color">Claims Data</h5>
 
           <Card className="p-3 mt-3">
-            <strong className="mb-3">Open Claims Avg Age</strong>
+            <div className="d-flex justify-content-between align-items-center">
+              <strong className="mb-3">Open Claims Avg Age</strong>
+
+              <Dropdown
+                placement="topRight"
+                arrow
+                trigger={["click"]}
+                overlay={() => (
+                  <Menu
+                    items={[
+                      {
+                        label: (
+                          <div
+                            onClick={() => navigate("/dashboard/Goal-Settings")}
+                          >
+                            Set Goal
+                          </div>
+                        ),
+                        key: "0",
+                      },
+                      { label: <span>Add to Home Page</span>, key: "1" },
+                      { label: <span>Show Detail Panel</span>, key: "3" },
+                      {
+                        label: (
+                          <div onClick={() => helpMsg(claimsDataHelpText)}>
+                            Help
+                          </div>
+                        ),
+                        key: "4",
+                      },
+                    ]}
+                  />
+                )}
+              >
+                <BsThreeDots className="text_color hover_dots" />
+              </Dropdown>
+            </div>
+
             <div
               className="d-flex justify-content-between financial_box"
               style={{ width: "50%" }}
@@ -335,6 +397,16 @@ const FinancialCliamModal = () => {
                 pagination={true}
                 paginationPageSize={50}
                 debounceVerticalScrollbar={true}
+                gridOptions={{
+                  getRowStyle: (params) =>
+                    params.node.rowPinned
+                      ? {
+                          fontWeight: 500,
+                          background: "rgb(209 209 209)",
+                          color: "#000",
+                        }
+                      : {},
+                }}
               />
             </div>
           </Card>

@@ -249,7 +249,7 @@ const GoalSettings = () => {
                     Month
                   </th>
                   {[
-                    "Days",
+                    "# Days",
                     "NP Added",
                     "NP Seen",
                     "Production",

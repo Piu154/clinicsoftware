@@ -9,7 +9,11 @@ import {
   Table,
   Button,
 } from "react-bootstrap";
-import { BsFillCalendar2CheckFill, BsThreeDots } from "react-icons/bs";
+import {
+  BsFillCalendar2CheckFill,
+  BsThreeDots,
+  BsThreeDotsVertical,
+} from "react-icons/bs";
 import { FaPercentage } from "react-icons/fa";
 import { MdOutlineAttachMoney } from "react-icons/md";
 import { RiMoneyDollarBoxFill } from "react-icons/ri";
@@ -96,10 +100,10 @@ const Financial = () => {
     { key: "positive", label: "+ve only" },
   ];
   const openPatientOverView = (params) => {
-    console.log("params?.data?", params?.data);
-    setPatientOverViewData(params?.data?.id);
+    // console.log("params?.data?", params);
+    setPatientOverViewData(params?.data?.patnum);
 
-    setPatientInputFields(params?.data?.id);
+    setPatientInputFields(params?.data?.patnum);
     setPatientOverViewModal(true);
   };
   const formatCurrency = (amount) => {
@@ -664,6 +668,40 @@ const Financial = () => {
       <p>
         <strong>Total AR Ratio = $120,000 ÷ $80,000 = 1.5</strong>
       </p>
+    </div>
+  );
+  const accountsReceivableHelpTextt = (
+    <div style={{ lineHeight: "1.6", fontSize: "14px" }}>
+      <h5 style={{ marginBottom: "8px" }}>
+        AR Details (30, 60, 90 Days) – Help Guide
+      </h5>
+
+      <p>
+        <strong>Description:</strong>
+        <br />
+        This report provides an analysis of accounts receivable over{" "}
+        <strong>30, 60, and 90 days</strong>, aiding dental practices in
+        understanding the aging of their outstanding balances for effective
+        financial management.
+      </p>
+
+      <p>
+        <strong>Categories:</strong>
+      </p>
+      <ul style={{ marginLeft: "20px", marginTop: "4px" }}>
+        <li>
+          <strong>30 Days:</strong> Outstanding receivables due for 30 days or
+          less.
+        </li>
+        <li>
+          <strong>60 Days:</strong> Outstanding receivables due for 31 to 60
+          days.
+        </li>
+        <li>
+          <strong>90 Days:</strong> Outstanding receivables due for 61 to 90
+          days.
+        </li>
+      </ul>
     </div>
   );
 
@@ -1259,7 +1297,7 @@ const Financial = () => {
                           />
                         )}
                       >
-                        <BsThreeDots className="text_color hover_dots text-white" />
+                        <BsThreeDots className="text_color hover_dotss text-white" />
                       </Dropdown>
                     </div>
                     <div className="d-flex justify-content-around align-items-center">
@@ -2448,9 +2486,53 @@ const Financial = () => {
           <div className="mb-3">
             <h5 className="text_color">AR Detail</h5>
             <Card className="p-3 mt-2">
-              <strong className="mb-3">AR Detail Negative Balances only</strong>
+              <div className="d-flex justify-content-between align-items-center">
+                {/* Left: AR Detail text */}
+                <strong className="mb-0">
+                  AR Detail Negative Balances only
+                </strong>
 
-              {/* Filter Pills */}
+                {/* Right: Three dots Dropdown */}
+                <Dropdown
+                  placement="topRight"
+                  arrow
+                  trigger={["click"]}
+                  overlay={() => (
+                    <Menu
+                      items={[
+                        {
+                          label: (
+                            <div
+                              onClick={() =>
+                                navigate("/dashboard/Goal-Settings")
+                              }
+                            >
+                              Set Goal
+                            </div>
+                          ),
+                          key: "0",
+                        },
+                        { label: <span>Add to Home Page</span>, key: "1" },
+                        { label: <span>Show Detail Panel</span>, key: "3" },
+                        {
+                          label: (
+                            <div
+                              onClick={() =>
+                                helpMsg(accountsReceivableHelpTextt)
+                              }
+                            >
+                              Help
+                            </div>
+                          ),
+                          key: "4",
+                        },
+                      ]}
+                    />
+                  )}
+                >
+                  <BsThreeDots className="text_color hover_dots" />
+                </Dropdown>
+              </div>
               <div className="d-flex align-items-center gap-2 mb-3 mt-3">
                 {filterButtons.map((filter) => (
                   <button
@@ -2669,7 +2751,7 @@ const Financial = () => {
                         ? {
                             fontWeight: 500,
                             background: "rgb(209 209 209)",
-                            color: "black",
+                            color: "#000",
                           }
                         : {},
                   }}
@@ -2707,7 +2789,7 @@ const Financial = () => {
         patientOverViewModal={patientOverViewModal}
         setPatientOverViewModal={setPatientOverViewModal}
         patientOverViewData={patientOverViewData}
-        isOpd={false}
+        isOpd={true}
       />
     </>
   );
