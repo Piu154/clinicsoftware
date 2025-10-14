@@ -3046,8 +3046,15 @@ const BigCards = ({ addTagData }) => {
             <div className="border-bottom py-2 progress_card">
               <div className="d-flex align-items-center justify-content-between py-2 ">
                 <p className="progress_heading text_color">AR Days</p>
-
-                <Dropdown
+                <p
+                  className="progress_heading "
+                  style={{
+                    fontSize: "12px",
+                  }}
+                >
+                  Last update Data and Time :{" "}
+                </p>
+                {/* <Dropdown
                   placement="topRight"
                   arrow
                   trigger={["click"]}
@@ -3085,7 +3092,7 @@ const BigCards = ({ addTagData }) => {
                   )}
                 >
                   <BsThreeDots className="text_color hover_dots text-white" />
-                </Dropdown>
+                </Dropdown> */}
               </div>
               <div>
                 <span className="d-flex justify-content-center ">

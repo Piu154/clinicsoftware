@@ -436,16 +436,20 @@ const DataSync = () => {
     },
     {
       headerName: "Status",
-      field: "isActive", // this is boolean true/false
-      floatingFilter: true,
+      field: "isActive",
       width: 100,
       minWidth: 80,
+      filter: "agTextColumnFilter",
+      filterParams: {
+        defaultOption: "startsWith",
+      },
+      floatingFilter: true,
+      valueGetter: (params) => (params.data.isActive ? "Active" : "Inactive"),
       cellRenderer: (params) => {
-        const isActive = params.value === true;
-
+        const isActive = params.value === "Active";
         return (
           <span className={isActive ? "Is_Active" : "In_Active"}>
-            {isActive ? "Active" : "Inactive"}
+            {params.value}
           </span>
         );
       },
@@ -628,7 +632,7 @@ const DataSync = () => {
                 width="100%"
               />
             ) : (
-              <div style={{ overflowX: "auto", width: "100%" }}>
+              <div style={{ width: "100%" }}>
                 {groupBy === "DataSync" ? (
                   <table
                     className="table table-bordered mt-3"

@@ -835,6 +835,14 @@ const Sidebar = ({ toggle, setToggle }) => {
           // hidden: hidden,
           // disable: true,
         },
+        {
+          display: "Tag-Performance",
+          targe: "_self",
+          link: "Tag-Performance",
+          role: true,
+          disable: true,
+          hidden: hidden,
+        },
       ],
     },
   ];
@@ -1363,7 +1371,13 @@ const Sidebar = ({ toggle, setToggle }) => {
   return (
     <>
       <div
-        style={{ paddingBottom: "80px" }}
+        style={{
+          paddingBottom: "80px",
+          display: "flex",
+          flexDirection: "column",
+          height: "100vh",
+          maxHeight: "100vh",
+        }}
         className={`sidebar shadow ${
           toggle ? "sidebar_active " : "sidebar_not"
         }`}
@@ -1526,7 +1540,15 @@ const Sidebar = ({ toggle, setToggle }) => {
           </div>
         </div>
 
-        <div className="sidebar_menu mt-2  ">
+        <div
+          className="sidebar_menu mt-2  "
+          style={{
+            flex: 1,
+            overflowY: "auto",
+            overflowX: "hidden",
+            paddingRight: "8px",
+          }}
+        >
           <div>
             {isLoadingCustomDashBoard ? (
               <div style={{ marginTop: "15rem" }}>
