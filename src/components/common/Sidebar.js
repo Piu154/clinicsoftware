@@ -840,7 +840,7 @@ const Sidebar = ({ toggle, setToggle }) => {
           targe: "_self",
           link: "Tag-Performance",
           role: true,
-          disable: true,
+          disable: false,
           hidden: hidden,
         },
       ],

@@ -16,6 +16,11 @@ const initialState = {
   statusInsurenceenEnterPriseAR: "",
   isErrorInsurenceenEnterPriseAR: null,
   isLoadingInsurenceenEnterPriseAR: false,
+  ////////////////////////////////
+  tagDetailsData: [],
+  statustagDetails: "",
+  isErrortagDetails: null,
+  isLoadingtagDetails: false,
 };
 
 // https://api.dentalbookingonline.com/api/Practice/Get-EnterPriseReports?startDate=2024-11-01&endDate=2024-11-28
@@ -66,6 +71,23 @@ export const fetchInsurenceEnterPriseReportAR = createAsyncThunk(
     }
   }
 );
+///https://api.dentalbookingonline.com/api/Report/GetTagEnterpriseReport/2025-10-14/2025-10-15
+export const fetchtagDetails = createAsyncThunk(
+  "tagDetails/tagDetailsList",
+  async (params, { rejectWithValue }) => {
+    // console.log('params', params)
+    try {
+      const { data } = await axiosInstance.get(
+        `/api/Report/GetTagEnterpriseReport/${params.startDate}/${params.endDate}`
+      );
+      // console.log("data", data);
+      return data;
+    } catch (error) {
+      return rejectWithValue("data Not Found");
+    }
+  }
+);
+
 const enterPriseReportSlice = createSlice({
   name: "enterPriseReport",
   initialState,
@@ -144,6 +166,31 @@ const enterPriseReportSlice = createSlice({
         state.isLoadingInsurenceenEnterPriseAR = false;
         state.isErrorInsurenceenEnterPriseAR = true;
         state.statusInsurenceenEnterPriseAR = "Rejected";
+      });
+    ///////////////////
+    builder
+      .addCase(fetchtagDetails.fulfilled, (state, { payload }) => {
+        // console.log("payload", payload);
+        if (payload.status.isSuccess === true) {
+          state.tagDetailsData = payload.data;
+        } else {
+          state.tagDetailsData = [];
+        }
+        state.isLoadingtagDetails = false;
+        state.statustagDetails = "Success";
+        state.isErrortagDetails = false;
+      })
+      .addCase(fetchtagDetails.pending, (state) => {
+        state.tagDetailsData = [];
+        state.isLoadingtagDetails = true;
+        state.statustagDetails = "";
+        state.isErrortagDetails = false;
+      })
+      .addCase(fetchtagDetails.rejected, (state) => {
+        state.tagDetailsData = [];
+        state.isLoadingtagDetails = false;
+        state.isErrortagDetails = true;
+        state.statustagDetails = "Rejected";
       });
   },
 });

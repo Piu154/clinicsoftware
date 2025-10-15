@@ -1,380 +1,93 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
 import { Button, Card, Col, Container, Row } from "react-bootstrap";
 import { DownloadTableExcel } from "react-export-table-to-excel";
 import { FaFileDownload } from "react-icons/fa";
 import { useDispatch, useSelector } from "react-redux";
-import {
-  fetchEnterPriseReportAR,
-  fetchInsurenceEnterPriseReportAR,
-} from "../../../redux/enterPriseslice/EnterPriseSlice";
+import { fetchtagDetails } from "../../../redux/enterPriseslice/EnterPriseSlice";
 import Skeleton from "react-loading-skeleton";
-
+import { Context } from "../../../components/common/AppCentralisedDataStore";
 const TagPerformence = () => {
   const tableRef = useRef(null);
-  const [enterpriseRowData, setEnterpriseRowData] = useState([]);
-  const [insuranceRowData, setInsuranceRowData] = useState([]);
-  const [activeTab, setActiveTab] = useState("enterprise"); // 'enterprise' or 'insurance'
   const dispatch = useDispatch();
-
-  const {
-    enterPriseARReportData,
-    isLoadingEnterPriseAR,
-    InsurenceenterPriseARReportData,
-    isLoadingInsurenceenEnterPriseAR,
-  } = useSelector((state) => state.enterPriseReportSlices);
-
+  const { startDate, endDate } = useContext(Context);
+  const { tagDetailsData, isLoadingtagDetails } = useSelector(
+    (state) => state.enterPriseReportSlices
+  );
+  // console.log("tagDetailsData", tagDetailsData);
   useEffect(() => {
-    dispatch(fetchEnterPriseReportAR());
-    dispatch(fetchInsurenceEnterPriseReportAR());
+    dispatch(fetchtagDetails({ startDate, endDate }));
   }, []);
+
   const renderEnterpriseTableHeader = () => {
     return (
       <tr>
-        <th
-          className="text-center text-white"
-          style={{ padding: "10px 73px", backgroundColor: "#0c4e99" }}
-        >
-          Clinic Name
+        <th className="text-center" style={{ padding: "10px 73px" }}>
+          User Name
         </th>
-        <th
-          className="text-center text-white"
-          style={{ padding: "10px 73px", backgroundColor: "#0c4e99" }}
-        >
-          Bal 0-30
+        {/* <th className="text-center " style={{ padding: "10px 73px" }}>
+          User Name
+        </th> */}
+        <th className="text-center " style={{ padding: "10px 73px" }}>
+          # Tags Assigned
         </th>
-        <th
-          className="text-center text-white"
-          style={{ padding: "10px 73px", backgroundColor: "#0c4e99" }}
-        >
-          Bal 31-60
-        </th>
-        <th
-          className="text-center text-white"
-          style={{ padding: "10px 73px", backgroundColor: "#0c4e99" }}
-        >
-          Bal 61-90
-        </th>
-        <th
-          className="text-center text-white"
-          style={{ padding: "10px 73px", backgroundColor: "#0c4e99" }}
-        >
-          Bal Over 90
-        </th>
-        <th
-          className="text-center text-white"
-          style={{ padding: "10px 73px", backgroundColor: "#0c4e99" }}
-        >
-          Total Bal
-        </th>
-      </tr>
-    );
-  };
-  const handleCellClick = (
-    clinicId,
-    columnKey,
-    value,
-    clinicName,
-    headerName
-  ) => {
-    setSelectedCell({ clinicId, columnKey, value, clinicName, headerName });
-    setmodalIsopen(true);
-  };
-  const handleCellClick2 = (
-    clinicId,
-    columnKey,
-    value,
-    clinicName,
-    headerName
-  ) => {
-    setSelectedCell2({ clinicId, columnKey, value, clinicName, headerName });
-    setmodal2Isopen(true);
-  };
-  const handleCellClick3 = (
-    clinicId,
-    columnKey,
-    value,
-    clinicName,
-    headerName
-  ) => {
-    setSelectedCell3({ clinicId, columnKey, value, clinicName, headerName });
-    setmodal3Isopen(true);
-  };
-  const handleCellClick4 = (
-    clinicId,
-    columnKey,
-    value,
-    clinicName,
-    headerName
-  ) => {
-    setSelectedCell4({ clinicId, columnKey, value, clinicName, headerName });
-    setmodal4Isopen(true);
-  };
-  const handleCellClick5 = (
-    clinicId,
-    columnKey,
-    value,
-    clinicName,
-    headerName
-  ) => {
-    setSelectedCell5({ clinicId, columnKey, value, clinicName, headerName });
-    setmodal5Isopen(true);
-  };
-  // Insurance AR Table Header
-  const renderInsuranceTableHeader = () => {
-    return (
-      <tr>
-        <th
-          className="text-center text-white"
-          style={{ padding: "10px 73px", backgroundColor: "#0c4e99" }}
-        >
-          Clinic Name
-        </th>
-        <th
-          className="text-center text-white"
-          style={{ padding: "10px 73px", backgroundColor: "#0c4e99" }}
-        >
-          Bal 0-30
-        </th>
-        <th
-          className="text-center text-white"
-          style={{ padding: "10px 73px", backgroundColor: "#0c4e99" }}
-        >
-          Bal 31-60
-        </th>
-        <th
-          className="text-center text-white"
-          style={{ padding: "10px 73px", backgroundColor: "#0c4e99" }}
-        >
-          Bal 61-90
-        </th>
-        <th
-          className="text-center text-white"
-          style={{ padding: "10px 73px", backgroundColor: "#0c4e99" }}
-        >
-          Bal Over 90
-        </th>
-        <th
-          className="text-center text-white"
-          style={{ padding: "10px 73px", backgroundColor: "#0c4e99" }}
-        >
-          Total Bal
+        <th className="text-center " style={{ padding: "10px 73px" }}>
+          Last Assigned On
         </th>
       </tr>
     );
   };
 
-  useEffect(() => {
-    if (enterPriseARReportData && enterPriseARReportData.length > 0) {
-      setEnterpriseRowData(enterPriseARReportData);
-    } else {
-      setEnterpriseRowData([]);
-    }
-  }, [enterPriseARReportData]);
-
-  useEffect(() => {
-    // Handle both possible shapes: array directly or { data: [...] }
-    const rawData = Array.isArray(InsurenceenterPriseARReportData)
-      ? InsurenceenterPriseARReportData
-      : Array.isArray(InsurenceenterPriseARReportData?.data)
-      ? InsurenceenterPriseARReportData.data
-      : [];
-
-    const cleanedData = rawData.map((item) => {
-      const normalize = (val) =>
-        typeof val === "string"
-          ? parseFloat(val.replace(/,/g, "")) || 0
-          : typeof val === "number"
-          ? val
-          : 0;
-
-      return {
-        ...item,
-        ins0to30: normalize(item.ins0to30),
-        ins30to60: normalize(item.ins30to60),
-        ins60to90: normalize(item.ins60to90),
-        insOver90: normalize(item.insOver90),
-        total: normalize(item.total),
-      };
-    });
-
-    setInsuranceRowData(cleanedData);
-  }, [InsurenceenterPriseARReportData]);
-
-  // Enterprise AR Table Rows
   const renderEnterpriseTableRows = () => {
-    return enterpriseRowData?.map((data, index) => (
-      <tr key={index}>
-        <td
-          className="text-right"
-          style={{ paddingTop: "14px", fontWeight: "bold" }}
-        >
-          {data?.clinicName || ""}
-        </td>
-        <td className="text-right" style={{ paddingTop: "14px" }}>
-          {data?.total_Bal_0_30?.toLocaleString(undefined, {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-          }) || "0.00"}
-        </td>
-        <td className="text-right" style={{ paddingTop: "14px" }}>
-          {data?.total_Bal_31_60?.toLocaleString(undefined, {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-          }) || "0.00"}
-        </td>
-        <td className="text-right" style={{ paddingTop: "14px" }}>
-          {data?.total_Bal_61_90?.toLocaleString(undefined, {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-          }) || "0.00"}
-        </td>
-        <td className="text-right" style={{ paddingTop: "14px" }}>
-          {data?.total_BalOver90?.toLocaleString(undefined, {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-          }) || "0.00"}
-        </td>
-        <td className="text-right" style={{ paddingTop: "14px" }}>
-          {data?.total_BalTotal?.toLocaleString(undefined, {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-          }) || "0.00"}
-        </td>
-      </tr>
+    // Group data by clinicName
+    const groupedData = tagDetailsData?.reduce((acc, item) => {
+      const { clinicName } = item;
+      if (!acc[clinicName]) acc[clinicName] = [];
+      acc[clinicName].push(item);
+      return acc;
+    }, {});
+
+    return Object.entries(groupedData)?.map(([clinicName, users]) => (
+      <React.Fragment key={clinicName}>
+        {/* Clinic name row (single full-width row) */}
+        <tr>
+          <td
+            className=" align-middle fw-bold test-white"
+            colSpan={4}
+            style={{
+              color: "white",
+              padding: "14px 20px",
+              backgroundColor: "#1e63b3ff",
+            }}
+          >
+            {clinicName}
+          </td>
+        </tr>
+
+        {/* Users under that clinic */}
+        {users.map((data, index) => (
+          <tr key={`${clinicName}-${index}`}>
+            <td className="text-center" style={{ paddingTop: "14px" }}>
+              {data?.userName || ""}
+            </td>
+
+            <td className="text-center" style={{ paddingTop: "14px" }}>
+              {data?.totalTags || 0}
+            </td>
+
+            <td className="text-center" style={{ paddingTop: "14px" }}>
+              {data?.lastAssignedOn
+                ? new Date(data.lastAssignedOn).toLocaleDateString("en-US", {
+                    year: "numeric",
+                    month: "short",
+                    day: "numeric",
+                  })
+                : "N/A"}
+            </td>
+          </tr>
+        ))}
+      </React.Fragment>
     ));
   };
-
-  // Insurance AR Table Rows
-  const renderInsuranceTableRows = () => {
-    return insuranceRowData?.map((data, index) => (
-      <tr key={index}>
-        <td
-          className="text-right"
-          style={{ paddingTop: "14px", fontWeight: "bold" }}
-        >
-          {data?.clinicName || ""}
-        </td>
-
-        <td
-          className="text-right"
-          style={{ paddingTop: "14px", cursor: "pointer" }}
-          onClick={() =>
-            handleCellClick(
-              data?.id,
-              "ins0to30",
-              data?.ins0to30,
-              data?.clinicName,
-              "Bal 0-30"
-            )
-          }
-        >
-          {data?.ins0to30?.toLocaleString(undefined, {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-          }) || "0.00"}
-        </td>
-
-        <td
-          className="text-right"
-          style={{ paddingTop: "14px", cursor: "pointer" }}
-          onClick={() =>
-            handleCellClick2(
-              data?.id,
-              "ins30to60",
-              data?.ins30to60,
-              data?.clinicName,
-              "Bal31-60"
-            )
-          }
-        >
-          {data?.ins30to60?.toLocaleString(undefined, {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-          }) || "0.00"}
-        </td>
-
-        <td
-          className="text-right"
-          style={{ paddingTop: "14px", cursor: "pointer" }}
-          onClick={() =>
-            handleCellClick3(
-              data?.id,
-              "ins60to90",
-              data?.ins60to90,
-              data?.clinicName,
-              "Bal61-90"
-            )
-          }
-        >
-          {data?.ins60to90?.toLocaleString(undefined, {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-          }) || "0.00"}
-        </td>
-
-        <td
-          className="text-right"
-          style={{ paddingTop: "14px", cursor: "pointer" }}
-          onClick={() =>
-            handleCellClick4(
-              data?.id,
-              "insOver90",
-              data?.insOver90,
-              data?.clinicName,
-              "BalOver 90"
-            )
-          }
-        >
-          {data?.insOver90?.toLocaleString(undefined, {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-          }) || "0.00"}
-        </td>
-
-        <td
-          className="text-right"
-          style={{ paddingTop: "14px", cursor: "pointer" }}
-          onClick={() =>
-            handleCellClick5(
-              data?.id,
-              "total",
-              data?.total,
-              data?.clinicName,
-              "TotalBal"
-            )
-          }
-        >
-          {data?.total?.toLocaleString(undefined, {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-          }) || "0.00"}
-        </td>
-      </tr>
-    ));
-  };
-
-  // Get current data and loading state based on active tab
-  const getCurrentData = () => {
-    if (activeTab === "enterprise") {
-      return {
-        data: enterpriseRowData,
-        isLoading: isLoadingEnterPriseAR,
-        renderHeader: renderEnterpriseTableHeader,
-        renderRows: renderEnterpriseTableRows,
-        filename: "EnterpriseReportAR",
-      };
-    } else {
-      return {
-        data: insuranceRowData,
-        isLoading: isLoadingInsurenceenEnterPriseAR,
-        renderHeader: renderInsuranceTableHeader,
-        renderRows: renderInsuranceTableRows,
-        filename: "InsuranceReportAR",
-      };
-    }
-  };
-
-  const currentData = getCurrentData();
 
   return (
     <Container
@@ -395,7 +108,7 @@ const TagPerformence = () => {
               {/* Export Button */}
               <div className="w-100 d-flex justify-content-end export-btn-wrapper">
                 <DownloadTableExcel
-                  filename={currentData.filename}
+                  filename="TagPerformanceReport"
                   sheet="ReportSheet"
                   currentTableRef={tableRef.current}
                 >
@@ -405,35 +118,10 @@ const TagPerformence = () => {
                 </DownloadTableExcel>
               </div>
             </div>
-
-            {/* Tab Navigation */}
-            {/* <div className="d-flex filter_enterPrice mt-3">
-              <div className="d-flex enterprise_filter">
-                <p className="filter_enterPrice_title">Group by</p>
-                <div className="filter_enterPrice_btnContainer mb-1">
-                  <div
-                    onClick={() => setActiveTab("enterprise")}
-                    className={`filter_enterPrice_btnContainer_left ${
-                      activeTab === "enterprise" ? "active" : ""
-                    }`}
-                  >
-                    <p className="m-0 p-0">Enterprise AR</p>
-                  </div>
-                  <div
-                    onClick={() => setActiveTab("insurance")}
-                    className={`filter_enterPrice_btnContainer_right ${
-                      activeTab === "insurance" ? "active" : ""
-                    }`}
-                  >
-                    <p className="m-0 p-0">Insurance AR</p>
-                  </div>
-                </div>
-              </div>
-            </div> */}
           </Col>
         </Row>
 
-        {currentData.isLoading ? (
+        {isLoadingtagDetails ? (
           <Skeleton
             count={12}
             style={{ height: "3rem" }}
@@ -456,17 +144,17 @@ const TagPerformence = () => {
               ref={tableRef}
             >
               <thead style={{ backgroundColor: "#0c4e99" }}>
-                {currentData.renderHeader()}
+                {renderEnterpriseTableHeader()}
               </thead>
               <tbody>
-                {currentData.data.length === 0 ? (
+                {!tagDetailsData || tagDetailsData.length === 0 ? (
                   <tr>
-                    <td colSpan="6" className="text-center">
+                    <td colSpan="4" className="text-center">
                       No data present here
                     </td>
                   </tr>
                 ) : (
-                  <>{currentData.renderRows()}</>
+                  <>{renderEnterpriseTableRows()}</>
                 )}
               </tbody>
             </table>

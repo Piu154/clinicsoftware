@@ -3003,58 +3003,66 @@ const BigCards = ({ addTagData }) => {
         <Col lg={4} md={6} className="mt-4 mb-4">
           <div className="big_cards_card mt-3 p-3 bg-white shadow-sm">
             {/*card heading  */}
-            <div className="d-flex px-2 justify-content-between ">
-              <h6 className="font_bold">Accounts Receivables</h6>
-              <Dropdown
-                placement="topRight"
-                arrow
-                trigger={["click"]}
-                overlay={() => (
-                  <Menu
-                    items={[
-                      {
-                        label: (
-                          <div
-                            onClick={() => navigate("/dashboard/Goal-Settings")}
-                          >
-                            Set Goal
-                          </div>
-                        ),
-                        key: "0",
-                      },
-                      { label: <span>Add to Home Page</span>, key: "1" },
-                      { label: <span>Show Detail Panel</span>, key: "3" },
-                      {
-                        label: (
-                          <div
-                            onClick={() => helpMsg(accountsReceivableHelpText)}
-                          >
-                            Help{" "}
-                          </div>
-                        ),
-                        key: "4",
-                      },
-                    ]}
-                  />
-                )}
+            <div className="d-flex px-2  ">
+              <h6
+                className="font_bold"
+                style={{
+                  marginLeft: "-15px",
+                }}
               >
-                <BsThreeDots className="text_color" />
-              </Dropdown>
+                Accounts Receivables
+              </h6>
+              <div
+                className="progress_heading mb-0 text-muted"
+                style={{
+                  fontSize: "12px",
+                  textAlign: "right",
+                  wordBreak: "break-word",
+                  maxWidth: "70%",
+                  lineHeight: "1.3",
+                  marginLeft: "48px",
+                }}
+              >
+                <span
+                  style={{
+                    color: "#0687deff",
+                  }}
+                >
+                  Last updated Date and Time:
+                </span>
+                <br />
+                {isLoadingaccountsReceivablesData ? (
+                  <Loader paramsHeight={10} />
+                ) : (
+                  <span
+                    style={{
+                      fontWeight: "650",
+                    }}
+                  >
+                    {moment(accountsReceivablesData?.lastupdate)
+                      .tz("America/Menominee")
+                      .format("MM-DD-YYYY h:mm:ss A")}{" "}
+                    {/* {moment(accountsReceivablesData?.lastupdate).format(
+                        "HH:mm:ss"
+                      )}{" "} */}
+                  </span>
+                )}
+              </div>
             </div>
             {/*end card heading  */}
             {/* progress  */}
             <div className="border-bottom py-2 progress_card">
-              <div className="d-flex align-items-center justify-content-between py-2 ">
-                <p className="progress_heading text_color">AR Days</p>
+              <div className="d-flex align-items-start justify-content-between flex-wrap py-2">
                 <p
-                  className="progress_heading "
+                  className="progress_heading text_color mb-0"
                   style={{
-                    fontSize: "12px",
+                    marginLeft: "-15px !important",
                   }}
                 >
-                  Last update Data and Time :{" "}
+                  AR Days
                 </p>
-                {/* <Dropdown
+
+                <Dropdown
                   placement="topRight"
                   arrow
                   trigger={["click"]}
@@ -3091,9 +3099,15 @@ const BigCards = ({ addTagData }) => {
                     />
                   )}
                 >
-                  <BsThreeDots className="text_color hover_dots text-white" />
-                </Dropdown> */}
+                  <BsThreeDots
+                    className="text_color"
+                    style={{
+                      marginRight: "12px",
+                    }}
+                  />
+                </Dropdown>
               </div>
+
               <div>
                 <span className="d-flex justify-content-center ">
                   {/* $<h4 className="amt_data">XXXX</h4> */}
