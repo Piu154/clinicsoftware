@@ -6,6 +6,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { fetchtagDetails } from "../../../redux/enterPriseslice/EnterPriseSlice";
 import Skeleton from "react-loading-skeleton";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
+import FilterDashboard from "../dashboardHome/FilterDashboard";
 const TagPerformence = () => {
   const tableRef = useRef(null);
   const dispatch = useDispatch();
@@ -95,6 +96,27 @@ const TagPerformence = () => {
       className="mt-md-2 mt-0 mt-0_9rem overflow-x-auto container-fluid"
     >
       <Card className="mt-3 p-3 rounded_md shadow-md enterprise_cardd">
+        {/* Card Container */}
+
+        {/* Filter + Status */}
+        <div className="m-2 d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-2">
+          <div className="w-100 w-md-auto">
+            <FilterDashboard />
+          </div>
+          {/* Export Button */}
+          <div className="w-100 d-flex justify-content-end export-btn-wrapper">
+            <DownloadTableExcel
+              filename="TagPerformanceReport"
+              sheet="ReportSheet"
+              currentTableRef={tableRef.current}
+            >
+              <Button className="export-btn-responsive export-btn-mobile-mb">
+                Export <FaFileDownload className="mx-1" />
+              </Button>
+            </DownloadTableExcel>
+          </div>
+        </div>
+
         <Row>
           <Col>
             <div className="d-flex align-items-center justify-content-between flex-wrap flex-md-nowrap">
@@ -103,19 +125,6 @@ const TagPerformence = () => {
                 <h6 className="text-secondary m-0">
                   Tag Performance - Enterprise
                 </h6>
-              </div>
-
-              {/* Export Button */}
-              <div className="w-100 d-flex justify-content-end export-btn-wrapper">
-                <DownloadTableExcel
-                  filename="TagPerformanceReport"
-                  sheet="ReportSheet"
-                  currentTableRef={tableRef.current}
-                >
-                  <Button className="export-btn-responsive export-btn-mobile-mb">
-                    Export <FaFileDownload className="mx-1" />
-                  </Button>
-                </DownloadTableExcel>
               </div>
             </div>
           </Col>

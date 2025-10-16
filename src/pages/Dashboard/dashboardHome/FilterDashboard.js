@@ -47,7 +47,10 @@ import {
   TCC,
 } from "../../../redux/TreateMentCoOrdinatorSlice/TreatMentCoOrdinatorSlice";
 import { fetchTccCollectionReportData } from "../../../redux/employeeprodvalueSlice/EmployeeProdValueSlice";
-import { fetchEnterPriseReport } from "../../../redux/enterPriseslice/EnterPriseSlice";
+import {
+  fetchEnterPriseReport,
+  fetchtagDetails,
+} from "../../../redux/enterPriseslice/EnterPriseSlice";
 import { toast } from "react-toastify";
 import { fetchDoctorDashboard } from "../../../redux/DoctorDashboardSlice/DoctorDashboardSlice";
 import { GoSearch } from "react-icons/go";
@@ -196,6 +199,8 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
         );
       } else if (path === "/dashboard/Enterprise-Dashboard") {
         promises.push(dispatch(fetchEnterPriseReport({ startDate, endDate })));
+      } else if (path === "/dashboard/Tag-Performance") {
+        promises.push(dispatch(fetchtagDetails({ startDate, endDate })));
       } else if (path === "/dashboard/Doctor-Dashboard") {
         promises.push(dispatch(fetchDoctorDashboard({ startDate, endDate })));
       } else if (path === "/dashboard/Treatment-Coordinator") {
@@ -414,6 +419,9 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
       }
       if (path === "/dashboard/Enterprise-Dashboard") {
         promises.push(dispatch(fetchEnterPriseReport({ startDate, endDate })));
+      }
+      if (path === "/dashboard/Tag-Performance") {
+        promises.push(dispatch(fetchtagDetails({ startDate, endDate })));
       }
       if (path === "/dashboard/Doctor-Dashboard") {
         promises.push(dispatch(fetchDoctorDashboard({ startDate, endDate })));
