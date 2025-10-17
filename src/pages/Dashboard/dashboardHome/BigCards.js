@@ -3020,7 +3020,7 @@ const BigCards = ({ addTagData }) => {
                   wordBreak: "break-word",
                   maxWidth: "70%",
                   lineHeight: "1.3",
-                  marginLeft: "48px",
+                  marginLeft: "54px",
                 }}
               >
                 <span
@@ -3028,25 +3028,26 @@ const BigCards = ({ addTagData }) => {
                     color: "#0687deff",
                   }}
                 >
-                  Last updated Date and Time:
+                  Last Updated:{" "}
                 </span>
+                <span
+                  style={{
+                    fontWeight: "650",
+                  }}
+                >
+                  {accountsReceivablesData?.lastupdate
+                    ? moment(accountsReceivablesData.lastupdate)
+                        .tz("America/Menominee")
+                        .fromNow()
+                    : "—"}
+                </span>
+
                 <br />
-                {isLoadingaccountsReceivablesData ? (
-                  <Loader paramsHeight={10} />
-                ) : (
-                  <span
-                    style={{
-                      fontWeight: "650",
-                    }}
-                  >
-                    {moment(accountsReceivablesData?.lastupdate)
-                      .tz("America/Menominee")
-                      .format("MM-DD-YYYY h:mm:ss A")}{" "}
-                    {/* {moment(accountsReceivablesData?.lastupdate).format(
-                        "HH:mm:ss"
-                      )}{" "} */}
-                  </span>
-                )}
+                {/* {isLoadingaccountsReceivablesData ? (
+    <Loader paramsHeight={10} />
+  ) : (
+   
+  )} */}
               </div>
             </div>
             {/*end card heading  */}
