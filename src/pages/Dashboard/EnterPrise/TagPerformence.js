@@ -7,17 +7,29 @@ import { fetchtagDetails } from "../../../redux/enterPriseslice/EnterPriseSlice"
 import Skeleton from "react-loading-skeleton";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
 import FilterDashboard from "../dashboardHome/FilterDashboard";
+import moment from "moment";
 const TagPerformence = () => {
   const tableRef = useRef(null);
   const dispatch = useDispatch();
-  const { startDate, endDate } = useContext(Context);
+  const { startDate, endDate, setDefaultDate } = useContext(Context);
   const { tagDetailsData, isLoadingtagDetails } = useSelector(
     (state) => state.enterPriseReportSlices
   );
-  // console.log("tagDetailsData", tagDetailsData);
   useEffect(() => {
-    dispatch(fetchtagDetails({ startDate, endDate }));
-  }, []);
+    if (window.location.pathname === "/dashboard/Tag-Performance") {
+      const start = moment().tz("America/Menominee").startOf("year");
+      const end = moment().tz("America/Menominee");
+
+      setDefaultDate([start, end]);
+
+      dispatch(
+        fetchtagDetails({
+          startDate: start.format("YYYY-MM-DD"),
+          endDate: end.format("YYYY-MM-DD"),
+        })
+      );
+    }
+  }, [dispatch, setDefaultDate]);
 
   const renderEnterpriseTableHeader = () => {
     return (

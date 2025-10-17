@@ -154,7 +154,7 @@ const ProductionLeaderBoard = () => {
   }, []);
 
   const handleChange = (value) => {
-    console.log("productionLeaderData", productionLeaderData);
+    // console.log("productionLeaderData", productionLeaderData);
     setClinicId(value);
     if (value == 0) {
       setRowData(productionLeaderData);
