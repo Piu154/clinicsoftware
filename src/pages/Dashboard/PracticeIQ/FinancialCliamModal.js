@@ -37,7 +37,7 @@ const FinancialCliamModal = () => {
   } = useSelector((state) => state.financialArSlices);
   const { inputFields, inputFieldsValue, setPatientInputFields } =
     useContext(Context);
-
+  // console.log("arClaimData?.patients", arClaimData?.patients);
   const [activeFilter, setActiveFilter] = useState("all");
   const [filteredData, setFilteredData] = useState([]);
   const [ARurrentShow, setARurrentShow] = useState(false);
@@ -185,18 +185,18 @@ const FinancialCliamModal = () => {
 
   const applyFiltersAndSearch = (data, filterType, searchQuery) => {
     // First apply the +ve/-ve/all filter
-    let filtered = filterData(data, filterType);
+    // let filtered = filterData(data, filterType);
 
     // Then apply search if there's a search query
     if (searchQuery && searchQuery.trim() !== "") {
       const searchLower = searchQuery.toLowerCase().trim();
-      filtered = filtered.filter(
+      data = data.filter(
         (row) =>
           row.patientName && row.patientName.toLowerCase().includes(searchLower)
       );
     }
 
-    return filtered;
+    return data;
   };
 
   const defaultColDef = {
@@ -208,58 +208,12 @@ const FinancialCliamModal = () => {
     height: 100,
     minWidth: 100,
   };
-
-  const filterData = (data, filterType) => {
-    if (filterType === "all") {
-      return data;
-    } else if (filterType === "positive") {
-      // Filter rows where total is positive
-      return data
-        .filter((row) => row.total > 0)
-        .map((row) => {
-          // For each row, only show positive values in columns
-          return {
-            ...row,
-            ins0to30: row.ins0to30 > 0 ? row.ins0to30 : 0,
-            ins30to60: row.ins30to60 > 0 ? row.ins30to60 : 0,
-            ins60to90: row.ins60to90 > 0 ? row.ins60to90 : 0,
-            insOver90: row.insOver90 > 0 ? row.insOver90 : 0,
-            total: row.total > 0 ? row.total : 0,
-          };
-        });
-    } else if (filterType === "negative") {
-      // Filter rows where total is negative
-      return data
-        .filter((row) => row.total < 0)
-        .map((row) => {
-          // For each row, only show negative values in columns
-          return {
-            ...row,
-            ins0to30: row.ins0to30 < 0 ? row.ins0to30 : 0,
-            ins30to60: row.ins30to60 < 0 ? row.ins30to60 : 0,
-            ins60to90: row.ins60to90 < 0 ? row.ins60to90 : 0,
-            insOver90: row.insOver90 < 0 ? row.insOver90 : 0,
-            total: row.total < 0 ? row.total : 0,
-          };
-        });
-    }
-    return data;
-  };
-
-  const handleFilterClick = (filterKey) => {
-    setActiveFilter(filterKey);
-    const filtered = applyFiltersAndSearch(rowData, filterKey, searchText);
-    setFilteredData(filtered);
-  };
-
   const totalRow = (api, data) => {
-    if (!data || data.length === 0) {
+    if (!Array.isArray(data) || data.length === 0) {
       api.setPinnedBottomRowData([]);
       return;
     }
 
-    let totalRow = {};
-    let averageRow = {};
     const calcTotalCols = [
       "ins0to30",
       "ins30to60",
@@ -268,26 +222,40 @@ const FinancialCliamModal = () => {
       "total",
     ];
 
-    calcTotalCols.forEach((column) => {
-      totalRow[column] = 0;
-      averageRow[column] = 0;
-    });
+    // helper: safely convert to number (handles commas, $ symbols, parentheses)
+    const toNumber = (val) => {
+      if (val === null || val === undefined || val === "") return NaN;
+      if (typeof val === "number" && isFinite(val)) return val;
 
-    totalRow["patientName"] = "TOTAL";
-    averageRow["patientName"] = "AVERAGE";
+      let s = String(val).trim();
+      if (/^\(.*\)$/.test(s)) s = "-" + s.replace(/^\(|\)$/g, ""); // handle (123)
+      s = s.replace(/[, ]+/g, "").replace(/[^\d.\-]/g, ""); // remove commas, symbols
+      const n = parseFloat(s);
+      return isNaN(n) ? NaN : n;
+    };
 
-    const rowCount = data.length;
+    const totalRowObj = {};
+    const averageRowObj = {};
+    totalRowObj["patientName"] = "TOTAL";
+    averageRowObj["patientName"] = "AVERAGE";
 
-    calcTotalCols.forEach((column) => {
+    calcTotalCols.forEach((col) => {
+      let total = 0;
+      let count = 0;
+
       data.forEach((line) => {
-        const value = parseFloat(line[column]) || 0;
-        totalRow[column] += value;
+        const num = toNumber(line[col]);
+        if (!isNaN(num)) {
+          total += num;
+          count++;
+        }
       });
-      totalRow[column] = parseFloat(totalRow[column].toFixed(2));
-      averageRow[column] = parseFloat((totalRow[column] / rowCount).toFixed(2));
+
+      totalRowObj[col] = Number(total.toFixed(2));
+      averageRowObj[col] = count > 0 ? Number((total / count).toFixed(2)) : 0;
     });
 
-    api.setPinnedBottomRowData([totalRow, averageRow]);
+    api.setPinnedBottomRowData([totalRowObj, averageRowObj]);
   };
 
   const onGridReady = (params) => {

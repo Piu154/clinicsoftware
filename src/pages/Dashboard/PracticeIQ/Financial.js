@@ -761,7 +761,7 @@ const Financial = () => {
   const { FinancialBasic, isLoadingFinancialBasic } = useSelector(
     (state) => state.PracticeFinancial
   );
-
+  // console.log("FinancialBasic", FinancialBasic);
   const helpMsg = (e) => {
     setMsg(e);
     setIsModalOpen(true);
@@ -1454,7 +1454,17 @@ const Financial = () => {
                       OTC Collections
                     </Col>
                     <Col xs={6} className="d-flex align-items-center">
-                      XXX
+                      {isLoadingFinancialBasic ? (
+                        <Loader paramsHeight={2} imgSize={"25px"} />
+                      ) : (
+                        FinancialBasic?.otcCollections?.toLocaleString(
+                          "en-US",
+                          {
+                            style: "currency",
+                            currency: "USD",
+                          }
+                        )
+                      )}
                     </Col>
                   </Row>
                   <Row className="border-bottom py-2">
@@ -1462,7 +1472,17 @@ const Financial = () => {
                       Other Collections
                     </Col>
                     <Col xs={6} className="d-flex align-items-center">
-                      XXX
+                      {isLoadingFinancialBasic ? (
+                        <Loader paramsHeight={2} imgSize={"25px"} />
+                      ) : (
+                        FinancialBasic?.otherCollections?.toLocaleString(
+                          "en-US",
+                          {
+                            style: "currency",
+                            currency: "USD",
+                          }
+                        )
+                      )}
                     </Col>
                   </Row>
                   <Row className="border-bottom py-2">
@@ -1470,7 +1490,17 @@ const Financial = () => {
                       Financed Collections
                     </Col>
                     <Col xs={6} className="d-flex align-items-center">
-                      XXX
+                      {isLoadingFinancialBasic ? (
+                        <Loader paramsHeight={2} imgSize={"25px"} />
+                      ) : (
+                        FinancialBasic?.financedCollection?.toLocaleString(
+                          "en-US",
+                          {
+                            style: "currency",
+                            currency: "USD",
+                          }
+                        )
+                      )}
                     </Col>
                   </Row>
                 </div>

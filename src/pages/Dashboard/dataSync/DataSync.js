@@ -254,6 +254,7 @@ const DataSync = () => {
             return (
               <th
                 key={index}
+                className="dataSync-table-header"
                 style={{
                   padding: "5px",
                   minWidth: "120px",
@@ -511,40 +512,42 @@ const DataSync = () => {
 
               {groupBy === "DataSync" && (
                 <div className="d-flex flex-column flex-sm-row align-items-start align-items-sm-center gap-2 yyyyyyy">
-                  <div className="d-flex flex-sm-row gap-2 zzzzzzzzz">
+                  <div className="d-flex align-items-center gap-2 select-clinic-row">
                     {showdataSyncs && (
-                      <>
-                        <Form.Group className="mb-2 mb-sm-0 xxxxxx">
-                          <Form.Label>Select Clinic</Form.Label>
-                          <Select
-                            className="select_view"
-                            value={selectedClinic}
-                            style={{ width: "320px", marginLeft: "10px" }}
-                            onChange={handleChange}
-                            options={options}
-                            dropdownClassName="custom-dropdown"
-                            dropdownStyle={{ width: "100%" }}
-                            popupMatchSelectWidth={true}
-                            getPopupContainer={(triggerNode) =>
-                              triggerNode.parentNode
-                            }
-                          />
-                        </Form.Group>
-
-                        <Button
-                          className="ne_btn ne_btn_primary responsive-check-btn responsive-btn-dataSync"
-                          onClick={handleStatusCheck}
-                          disabled={isChecking}
-                        >
-                          {isChecking ? "Checking..." : "Check e-Connector"}
-                        </Button>
-                      </>
+                      <Form.Group className="mb-2 mb-sm-0 xxxxxx d-flex align-items-center gap-2">
+                        <Form.Label className="mb-0">Select Clinic</Form.Label>
+                        <Select
+                          className="select_view"
+                          value={selectedClinic}
+                          style={{ width: "320px" }}
+                          onChange={handleChange}
+                          options={options}
+                          dropdownClassName="custom-dropdown"
+                          popupMatchSelectWidth={true}
+                          getPopupContainer={(triggerNode) =>
+                            triggerNode.parentNode
+                          }
+                        />
+                      </Form.Group>
                     )}
-                    <div
-                      style={{ position: "relative" }}
-                      id="download-btn-wrapper"
-                    >
-                      {showDownload && (
+                  </div>
+
+                  <div className="d-flex flex-wrap align-items-center gap-2 button-row">
+                    {showdataSyncs && (
+                      <Button
+                        className="ne_btn ne_btn_primary responsive-check-btn responsive-btn-dataSync"
+                        onClick={handleStatusCheck}
+                        disabled={isChecking}
+                      >
+                        {isChecking ? "Checking..." : "Check e-Connector"}
+                      </Button>
+                    )}
+
+                    {showDownload && (
+                      <div
+                        style={{ position: "relative" }}
+                        id="download-btn-wrapper"
+                      >
                         <Button
                           onClick={handleDownloadClick}
                           disabled={isLoading}
@@ -552,8 +555,8 @@ const DataSync = () => {
                         >
                           {isLoading ? "Downloading..." : "Download Logs"}
                         </Button>
-                      )}
-                    </div>
+                      </div>
+                    )}
 
                     <DownloadTableExcel
                       filename="DataSync"
@@ -566,7 +569,7 @@ const DataSync = () => {
                     </DownloadTableExcel>
                   </div>
 
-                  {/* Move DatePicker outside flex row */}
+                  {/* Hidden DatePicker */}
                   <DatePicker
                     ref={datePickerRef}
                     open={showCalendar}
@@ -575,18 +578,17 @@ const DataSync = () => {
                       width: 0,
                       height: 0,
                       opacity: 0,
+                      position: "absolute",
                       left: 1399,
                       top: 85,
-                      position: "absolute",
                     }}
                     getPopupContainer={() =>
                       document.getElementById("download-btn-wrapper")
                     }
                     onOpenChange={(open) => {
                       setShowCalendar(open);
-                      if (!open) {
+                      if (!open)
                         setTimeout(() => datePickerRef.current?.blur(), 0);
-                      }
                     }}
                     onChange={handleDateChange}
                     disabledDate={(current) => {
@@ -596,12 +598,6 @@ const DataSync = () => {
                         "America/Menominee"
                       );
                       const nowInMenominee = moment().tz("America/Menominee");
-
-                      if (currentInMenominee.isSame(nowInMenominee, "day")) {
-                        return nowInMenominee.isBefore(
-                          nowInMenominee.clone().startOf("day").add(1, "second")
-                        );
-                      }
                       return currentInMenominee.isAfter(nowInMenominee, "day");
                     }}
                   />

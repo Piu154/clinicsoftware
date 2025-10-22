@@ -834,46 +834,46 @@ tbody tr {
 }
 
 @media (max-width: 768px) {
+  .yyyyyyy {
+    gap: 0.5rem !important;
+  }
+
+  /* The Select Clinic row stays in one line */
+  .select-clinic-row {
+    display: flex;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start;
+    width: 100%;
+  }
+
+  /* Buttons move below the select row */
+  .button-row {
+    display: flex;
+    flex-wrap: wrap;
+    flex-direction: row !important;
+    justify-content: flex-start;
+    width: 100%;
+    margin-top: 4px;
+  }
+
+  .responsive-check-btn,
   .export-btn,
-  .responsive-check-btn {
-    width: 100% !important;
-    font-size: 9px !important;
+  .responsive-btn-dataSyncc {
+    width: 94% !important;
+    font-size: 14px !important;
     padding: 4px 8px !important;
   }
-.yyyyyyy{
-  gap:1px !important
-}
 
-  .custom-dropdown {
-    min-width: 160px;
-  }
-
-  .custom-mobile-margin {
-    margin-top: 1rem !important;
-  }
-
-  .d-flex {
-    display: flex;
-  }
-
-  .d-flex.flex-sm-row {
-    flex-direction: row !important;
-    gap: 1rem;
-  }
-
-  .d-flex.flex-column {
-    flex-direction: column !important;
-  }
-
-  .d-flex.flex-sm-row .ne_btn,
-  .d-flex.flex-sm-row .export-btn {
-    width: 152% !important;
+  .xxxxxx {
+    margin-left: -6px !important;
   }
 }
+
 @media (max-width: 768px) {
  .responsive-btn-dataSync.d-flex.flex-sm-row .ne_btn,
   .d-flex.flex-sm-row .export-btn {
-    width: 100% !important;
+    width: 94% !important;
    
   }
    .d-flex.flex-sm-row {
@@ -1623,8 +1623,8 @@ tbody tr {
   }
 }
 .select_view .ant-select-arrow {
-  right: 7px !important; // move arrow closer to the right edge
-  top: 69%;
+  right: -193px !important; // move arrow closer to the right edge
+  top:57%;
   transform: translateY(-50%);
 }
 .fjlkdjflk.ant-select-selector{
