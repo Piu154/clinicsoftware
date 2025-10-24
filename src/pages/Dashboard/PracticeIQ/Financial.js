@@ -704,6 +704,55 @@ const Financial = () => {
       </ul>
     </div>
   );
+  const otcCollectionsHelpTextKpi = (
+    <div style={{ lineHeight: "1.6", fontSize: "14px" }}>
+      <h5>OTC Collections – Help Guide</h5>
+
+      <p>
+        The Over-the-Counter (OTC) Collections KPI measures the total amount of
+        payments collected directly from patients at the office. These are
+        payments made at the time of service or during a patient’s visit,
+        typically categorized as <strong>"Office Payments"</strong>.
+      </p>
+
+      <h6 style={{ marginTop: "16px" }}>KPI Calculation Explanation</h6>
+      <ul style={{ paddingLeft: "20px", marginBottom: "16px" }}>
+        <li>
+          <strong>Over-the-Counter Payments:</strong> Payments received from
+          patients at the clinic during their appointment or at the front desk,
+          recorded as <strong>"Office Payments"</strong> in the system.
+        </li>
+        <li>
+          <strong>Time Period:</strong> The specific reporting period (such as a
+          month, quarter, or year) during which these payments are collected.
+        </li>
+      </ul>
+
+      <p>
+        <strong>Formula:</strong>
+        <br />
+        OTC Collections = Sum of all payments marked as "Office Payments" within
+        the selected time period
+      </p>
+
+      <h6 style={{ marginTop: "16px" }}>In Simple Terms:</h6>
+      <ol style={{ paddingLeft: "20px", marginBottom: "16px" }}>
+        <li>Identify all payments recorded as "Office Payments".</li>
+        <li>Filter them based on the desired reporting period.</li>
+        <li>Sum up the payment amounts to get the total OTC Collections.</li>
+      </ol>
+
+      <h6 style={{ marginTop: "16px" }}>Example</h6>
+      <ul style={{ paddingLeft: "20px", marginBottom: "16px" }}>
+        <li>Payment 1 (Office Payment) = $50</li>
+        <li>Payment 2 (Office Payment) = $75</li>
+        <li>Payment 3 (Office Payment) = $30</li>
+      </ul>
+      <p>
+        <strong>Total OTC Collections = $50 + $75 + $30 = $155</strong>
+      </p>
+    </div>
+  );
 
   const dueThisWeek = [
     {
@@ -1404,11 +1453,11 @@ const Financial = () => {
                     </div>
                   </div>
                   {/* end rounded progress  */}
-                  <Row className="border-bottom py-2">
-                    <Col xs={6} style={{ textAlign: "right" }}>
+                  <Row className="border-bottom  py-1 d-flex align-items-center hover-row">
+                    <Col xs={6} className="px-3">
                       Adj Credits
                     </Col>
-                    <Col xs={6} className="d-flex align-items-center">
+                    <Col xs={3} className="text-center ">
                       {isLoadingFinancialBasic ? (
                         <Loader paramsHeight={2} imgSize={"25px"} />
                       ) : (
@@ -1418,12 +1467,67 @@ const Financial = () => {
                         })
                       )}
                     </Col>
+                    <Col xs={3} className="text-start pe-4">
+                      <div className="d-flex justify-content-end icon-container">
+                        <Dropdown
+                          placement="topRight"
+                          arrow
+                          trigger={["click"]}
+                          overlay={() => (
+                            <Menu
+                              items={[
+                                {
+                                  label: (
+                                    <div
+                                      onClick={() =>
+                                        navigate("/dashboard/Goal-Settings")
+                                      }
+                                    >
+                                      Set Goal
+                                    </div>
+                                  ),
+                                  key: "0",
+                                },
+                                {
+                                  label: <span>Add to Home Page</span>,
+                                  key: "1",
+                                },
+                                {
+                                  label: (
+                                    <div
+                                    // onClick={() => sethygPtsShow(true)}
+                                    >
+                                      Show Detail Panel
+                                    </div>
+                                  ),
+                                  key: "3",
+                                },
+                                {
+                                  label: (
+                                    <div
+                                    // onClick={() =>
+                                    //   helpMsg(otcCollectionsHelpTextKpi)
+                                    // }
+                                    >
+                                      Help{" "}
+                                    </div>
+                                  ),
+                                  key: "4",
+                                },
+                              ]}
+                            />
+                          )}
+                        >
+                          <BsThreeDots className="cursor-pointer three-dots-icon" />
+                        </Dropdown>
+                      </div>
+                    </Col>
                   </Row>
-                  <Row className="border-bottom py-2">
-                    <Col xs={6} style={{ textAlign: "right" }}>
+                  <Row className="border-bottom  py-1 d-flex align-items-center hover-row">
+                    <Col xs={6} className="px-3">
                       Adj Debits
                     </Col>
-                    <Col xs={6} className="d-flex align-items-center">
+                    <Col xs={3} className="text-center ">
                       {isLoadingFinancialBasic ? (
                         <Loader paramsHeight={2} imgSize={"25px"} />
                       ) : (
@@ -1433,12 +1537,67 @@ const Financial = () => {
                         })
                       )}
                     </Col>
+                    <Col xs={3} className="text-start pe-4">
+                      <div className="d-flex justify-content-end icon-container">
+                        <Dropdown
+                          placement="topRight"
+                          arrow
+                          trigger={["click"]}
+                          overlay={() => (
+                            <Menu
+                              items={[
+                                {
+                                  label: (
+                                    <div
+                                      onClick={() =>
+                                        navigate("/dashboard/Goal-Settings")
+                                      }
+                                    >
+                                      Set Goal
+                                    </div>
+                                  ),
+                                  key: "0",
+                                },
+                                {
+                                  label: <span>Add to Home Page</span>,
+                                  key: "1",
+                                },
+                                {
+                                  label: (
+                                    <div
+                                    // onClick={() => sethygPtsShow(true)}
+                                    >
+                                      Show Detail Panel
+                                    </div>
+                                  ),
+                                  key: "3",
+                                },
+                                {
+                                  label: (
+                                    <div
+                                    // onClick={() =>
+                                    //   helpMsg(otcCollectionsHelpTextKpi)
+                                    // }
+                                    >
+                                      Help{" "}
+                                    </div>
+                                  ),
+                                  key: "4",
+                                },
+                              ]}
+                            />
+                          )}
+                        >
+                          <BsThreeDots className="cursor-pointer three-dots-icon" />
+                        </Dropdown>
+                      </div>
+                    </Col>
                   </Row>
-                  <Row className="border-bottom py-2">
-                    <Col xs={6} style={{ textAlign: "right" }}>
+                  <Row className="border-bottom  py-1 d-flex align-items-center hover-row">
+                    <Col xs={6} className="px-3">
                       Collections
                     </Col>
-                    <Col xs={6} className="d-flex align-items-center">
+                    <Col xs={3} className="text-center ">
                       {isLoadingFinancialBasic ? (
                         <Loader paramsHeight={2} imgSize={"25px"} />
                       ) : (
@@ -1448,12 +1607,67 @@ const Financial = () => {
                         })
                       )}
                     </Col>
+                    <Col xs={3} className="text-start pe-4">
+                      <div className="d-flex justify-content-end icon-container">
+                        <Dropdown
+                          placement="topRight"
+                          arrow
+                          trigger={["click"]}
+                          overlay={() => (
+                            <Menu
+                              items={[
+                                {
+                                  label: (
+                                    <div
+                                      onClick={() =>
+                                        navigate("/dashboard/Goal-Settings")
+                                      }
+                                    >
+                                      Set Goal
+                                    </div>
+                                  ),
+                                  key: "0",
+                                },
+                                {
+                                  label: <span>Add to Home Page</span>,
+                                  key: "1",
+                                },
+                                {
+                                  label: (
+                                    <div
+                                    // onClick={() => sethygPtsShow(true)}
+                                    >
+                                      Show Detail Panel
+                                    </div>
+                                  ),
+                                  key: "3",
+                                },
+                                {
+                                  label: (
+                                    <div
+                                    // onClick={() =>
+                                    //   helpMsg(otcCollectionsHelpTextKpi)
+                                    // }
+                                    >
+                                      Help{" "}
+                                    </div>
+                                  ),
+                                  key: "4",
+                                },
+                              ]}
+                            />
+                          )}
+                        >
+                          <BsThreeDots className="cursor-pointer three-dots-icon" />
+                        </Dropdown>
+                      </div>
+                    </Col>
                   </Row>
-                  <Row className="border-bottom py-2">
-                    <Col xs={6} style={{ textAlign: "right" }}>
+                  <Row className="border-bottom  py-1 d-flex align-items-center hover-row">
+                    <Col xs={6} className="px-3">
                       OTC Collections
                     </Col>
-                    <Col xs={6} className="d-flex align-items-center">
+                    <Col xs={3} className="text-center ">
                       {isLoadingFinancialBasic ? (
                         <Loader paramsHeight={2} imgSize={"25px"} />
                       ) : (
@@ -1466,12 +1680,67 @@ const Financial = () => {
                         )
                       )}
                     </Col>
+                    <Col xs={3} className="text-start pe-4">
+                      <div className="d-flex justify-content-end icon-container">
+                        <Dropdown
+                          placement="topRight"
+                          arrow
+                          trigger={["click"]}
+                          overlay={() => (
+                            <Menu
+                              items={[
+                                {
+                                  label: (
+                                    <div
+                                      onClick={() =>
+                                        navigate("/dashboard/Goal-Settings")
+                                      }
+                                    >
+                                      Set Goal
+                                    </div>
+                                  ),
+                                  key: "0",
+                                },
+                                {
+                                  label: <span>Add to Home Page</span>,
+                                  key: "1",
+                                },
+                                {
+                                  label: (
+                                    <div
+                                    // onClick={() => sethygPtsShow(true)}
+                                    >
+                                      Show Detail Panel
+                                    </div>
+                                  ),
+                                  key: "3",
+                                },
+                                {
+                                  label: (
+                                    <div
+                                      onClick={() =>
+                                        helpMsg(otcCollectionsHelpTextKpi)
+                                      }
+                                    >
+                                      Help{" "}
+                                    </div>
+                                  ),
+                                  key: "4",
+                                },
+                              ]}
+                            />
+                          )}
+                        >
+                          <BsThreeDots className="cursor-pointer three-dots-icon" />
+                        </Dropdown>
+                      </div>
+                    </Col>
                   </Row>
-                  <Row className="border-bottom py-2">
-                    <Col xs={6} style={{ textAlign: "right" }}>
+                  <Row className="border-bottom  py-1 d-flex align-items-center hover-row">
+                    <Col xs={6} className="px-3">
                       Other Collections
                     </Col>
-                    <Col xs={6} className="d-flex align-items-center">
+                    <Col xs={3} className="text-center ">
                       {isLoadingFinancialBasic ? (
                         <Loader paramsHeight={2} imgSize={"25px"} />
                       ) : (
@@ -1484,12 +1753,67 @@ const Financial = () => {
                         )
                       )}
                     </Col>
+                    <Col xs={3} className="text-start pe-4">
+                      <div className="d-flex justify-content-end icon-container">
+                        <Dropdown
+                          placement="topRight"
+                          arrow
+                          trigger={["click"]}
+                          overlay={() => (
+                            <Menu
+                              items={[
+                                {
+                                  label: (
+                                    <div
+                                      onClick={() =>
+                                        navigate("/dashboard/Goal-Settings")
+                                      }
+                                    >
+                                      Set Goal
+                                    </div>
+                                  ),
+                                  key: "0",
+                                },
+                                {
+                                  label: <span>Add to Home Page</span>,
+                                  key: "1",
+                                },
+                                {
+                                  label: (
+                                    <div
+                                    // onClick={() => sethygPtsShow(true)}
+                                    >
+                                      Show Detail Panel
+                                    </div>
+                                  ),
+                                  key: "3",
+                                },
+                                {
+                                  label: (
+                                    <div
+                                    // onClick={() =>
+                                    //   helpMsg(otcCollectionsHelpTextKpi)
+                                    // }
+                                    >
+                                      Help{" "}
+                                    </div>
+                                  ),
+                                  key: "4",
+                                },
+                              ]}
+                            />
+                          )}
+                        >
+                          <BsThreeDots className="cursor-pointer three-dots-icon" />
+                        </Dropdown>
+                      </div>
+                    </Col>
                   </Row>
-                  <Row className="border-bottom py-2">
-                    <Col xs={6} style={{ textAlign: "right" }}>
+                  <Row className="border-bottom  py-1 d-flex align-items-center hover-row">
+                    <Col xs={6} className="px-3">
                       Financed Collections
                     </Col>
-                    <Col xs={6} className="d-flex align-items-center">
+                    <Col xs={3} className="text-center ">
                       {isLoadingFinancialBasic ? (
                         <Loader paramsHeight={2} imgSize={"25px"} />
                       ) : (
@@ -1501,6 +1825,61 @@ const Financial = () => {
                           }
                         )
                       )}
+                    </Col>
+                    <Col xs={3} className="text-start pe-4">
+                      <div className="d-flex justify-content-end icon-container">
+                        <Dropdown
+                          placement="topRight"
+                          arrow
+                          trigger={["click"]}
+                          overlay={() => (
+                            <Menu
+                              items={[
+                                {
+                                  label: (
+                                    <div
+                                      onClick={() =>
+                                        navigate("/dashboard/Goal-Settings")
+                                      }
+                                    >
+                                      Set Goal
+                                    </div>
+                                  ),
+                                  key: "0",
+                                },
+                                {
+                                  label: <span>Add to Home Page</span>,
+                                  key: "1",
+                                },
+                                {
+                                  label: (
+                                    <div
+                                    // onClick={() => sethygPtsShow(true)}
+                                    >
+                                      Show Detail Panel
+                                    </div>
+                                  ),
+                                  key: "3",
+                                },
+                                {
+                                  label: (
+                                    <div
+                                    // onClick={() =>
+                                    //   helpMsg(otcCollectionsHelpTextKpi)
+                                    // }
+                                    >
+                                      Help{" "}
+                                    </div>
+                                  ),
+                                  key: "4",
+                                },
+                              ]}
+                            />
+                          )}
+                        >
+                          <BsThreeDots className="cursor-pointer three-dots-icon" />
+                        </Dropdown>
+                      </div>
                     </Col>
                   </Row>
                 </div>
