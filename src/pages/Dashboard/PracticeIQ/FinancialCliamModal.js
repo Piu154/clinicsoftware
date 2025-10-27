@@ -25,6 +25,7 @@ import {
 } from "../../../redux/FinancialArSlice";
 import SelectedPatientOverview from "../../../components/PatientOverviews/SelectedPatientOverview";
 import Grid from "../../../components/common/ModalGrid";
+import Skeleton from "react-loading-skeleton";
 
 const FinancialCliamModal = () => {
   const dispatch = useDispatch();
@@ -349,34 +350,47 @@ const FinancialCliamModal = () => {
                 />
               </div>
             </div>
-            <div
-              className="ag-theme-alpine mt-1"
-              style={{ height: "40vh", width: "100%", color: "#1b2a55" }}
-            >
-              <AgGridReact
-                ref={gridRef}
-                rowData={filteredData}
-                columnDefs={columnDefs}
-                defaultColDef={defaultColDef}
-                animateRows={true}
-                rowSelection="multiple"
-                onGridReady={onGridReady}
-                enableBrowserTooltips={true}
-                pagination={true}
-                paginationPageSize={50}
-                debounceVerticalScrollbar={true}
-                gridOptions={{
-                  getRowStyle: (params) =>
-                    params.node.rowPinned
-                      ? {
-                          fontWeight: 500,
-                          background: "rgb(209 209 209)",
-                          color: "#000",
-                        }
-                      : {},
-                }}
-              />
-            </div>
+            {isLoadingarClaimData ? (
+              <div className="mt-0" style={{ height: "80vh", width: "100%" }}>
+                {" "}
+                <Skeleton
+                  count={12}
+                  style={{ height: "3rem" }}
+                  baseColor="#f7f7f7"
+                  highlightColor="#D4D4D8"
+                  width="100%"
+                />
+              </div>
+            ) : (
+              <div
+                className="ag-theme-alpine mt-1"
+                style={{ height: "40vh", width: "100%", color: "#1b2a55" }}
+              >
+                <AgGridReact
+                  ref={gridRef}
+                  rowData={filteredData}
+                  columnDefs={columnDefs}
+                  defaultColDef={defaultColDef}
+                  animateRows={true}
+                  rowSelection="multiple"
+                  onGridReady={onGridReady}
+                  enableBrowserTooltips={true}
+                  pagination={true}
+                  paginationPageSize={50}
+                  debounceVerticalScrollbar={true}
+                  gridOptions={{
+                    getRowStyle: (params) =>
+                      params.node.rowPinned
+                        ? {
+                            fontWeight: 500,
+                            background: "rgb(209 209 209)",
+                            color: "#000",
+                          }
+                        : {},
+                  }}
+                />
+              </div>
+            )}
           </Card>
         </div>
       </div>

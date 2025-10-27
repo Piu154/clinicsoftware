@@ -869,7 +869,7 @@ const Sidebar = ({ toggle, setToggle }) => {
           targe: "_self",
           link: "Finance",
           role: pageVisibility.Finance,
-          // hidden: hidden,
+          disable: false,
         },
         {
           display: "home",
@@ -1651,7 +1651,8 @@ const Sidebar = ({ toggle, setToggle }) => {
                             <Link
                               to={dItems.link}
                               className={`w-100 p-0 m-0 d-flex ${
-                                curPathOne === dItems.display
+                                curPathOne === dItems.display ||
+                                curPathOne === dItems.link
                                   ? "text-primary"
                                   : "text-secondary"
                               }  ${dItems.disable ? "disable" : ""}`}
