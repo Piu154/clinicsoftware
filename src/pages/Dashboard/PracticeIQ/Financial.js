@@ -14,7 +14,7 @@ import {
   BsThreeDots,
   BsThreeDotsVertical,
 } from "react-icons/bs";
-import { FaPercentage } from "react-icons/fa";
+import { FaFileDownload, FaPercentage } from "react-icons/fa";
 import { MdOutlineAttachMoney } from "react-icons/md";
 import { RiMoneyDollarBoxFill } from "react-icons/ri";
 import { AgGridReact } from "ag-grid-react";
@@ -48,7 +48,10 @@ import SelectedPatientOverview from "../../../components/PatientOverviews/Select
 import Grid from "../../../components/common/ModalGrid";
 import FinancialCliamModal from "./FinancialCliamModal";
 import Skeleton from "react-loading-skeleton";
+import { DownloadTableExcel } from "react-export-table-to-excel";
+import { useCallback } from "react";
 const Financial = () => {
+  const gridRef = useRef();
   const dispatch = useDispatch();
   const {
     InsurenceArReportEnterpriseDataFinancial,
@@ -805,7 +808,7 @@ const Financial = () => {
       // all: "xx",
     },
   ];
-  const gridRef = useRef();
+ 
   const [rowData, setRowData] = useState([]);
   const { isModalOpen, setIsModalOpen, msg, setMsg } = useContext(Context);
   const { FinancialBasic, isLoadingFinancialBasic } = useSelector(
@@ -1052,6 +1055,17 @@ const Financial = () => {
       totalRow(gridRef.current.api, filtered);
     }
   }, [activeFilter, rowData, searchText]);
+  // useEffect(() => {
+  //   if (gridRef.current && rowData.length > 0) {
+  //     totalRow(gridRef.current.api, rowData);
+  //   }
+  // }, [rowData]);
+  const onBtnExport = useCallback(() => {
+    const params = {
+      fileName: "AR Detail.csv",
+    };
+    gridRef.current.api.exportDataAsCsv(params);
+  }, []);
   return (
     <>
       <div className="mt-3">
@@ -1883,6 +1897,7 @@ const Financial = () => {
                       </div>
                     </Col>
                   </Row>
+                  <div style={{ height: "52px" }} />
                 </div>
               </Col>
               <Col lg={4} md={6} className="mt-3 mt-md-0">
@@ -2850,7 +2865,7 @@ const Financial = () => {
                     </div>
                   </div>
 
-                  <div style={{ height: "200px" }}></div>
+                  <div style={{ height: "208px" }}></div>
                   {/* end rounded progress  */}
                   {/* <Row className="border-bottom py-2">
                     <Col xs={6} style={{ textAlign: "right" }}>
@@ -2943,36 +2958,49 @@ const Financial = () => {
                   <BsThreeDots className="text_color hover_dots" />
                 </Dropdown>
               </div>
-              <div className="d-flex align-items-center gap-2 mb-3 mt-3">
-                {filterButtons.map((filter) => (
-                  <button
-                    key={filter.key}
-                    onClick={() => handleFilterClick(filter.key)}
-                    className={`filter-pill ${
-                      activeFilter === filter.key ? "active" : ""
-                    }`}
-                    style={{
-                      padding: "6px 16px",
-                      borderRadius: "20px",
-                      border:
-                        activeFilter === filter.key
-                          ? "2px solid #1890ff"
-                          : "1px solid #d9d9d9",
-                      background:
-                        activeFilter === filter.key ? "#e6f7ff" : "white",
-                      color:
-                        activeFilter === filter.key ? "#1890ff" : "#595959",
-                      cursor: "pointer",
-                      fontSize: "14px",
-                      fontWeight: activeFilter === filter.key ? "600" : "400",
-                      transition: "all 0.3s ease",
-                      outline: "none",
-                    }}
-                  >
-                    {filter.label}
-                  </button>
-                ))}
-              </div>
+              <div className="d-flex justify-content-between align-items-center mb-3 mt-3">
+  {/* Left side – Filter pills */}
+  <div className="d-flex align-items-center gap-2">
+    {filterButtons.map((filter) => (
+      <button
+        key={filter.key}
+        onClick={() => handleFilterClick(filter.key)}
+        className={`filter-pill ${
+          activeFilter === filter.key ? "active" : ""
+        }`}
+        style={{
+          padding: "6px 16px",
+          borderRadius: "20px",
+          border:
+            activeFilter === filter.key
+              ? "2px solid #1890ff"
+              : "1px solid #d9d9d9",
+          background: activeFilter === filter.key ? "#e6f7ff" : "white",
+          color: activeFilter === filter.key ? "#1890ff" : "#595959",
+          cursor: "pointer",
+          fontSize: "14px",
+          fontWeight: activeFilter === filter.key ? "600" : "400",
+          transition: "all 0.3s ease",
+          outline: "none",
+        }}
+      >
+        {filter.label}
+      </button>
+    ))}
+  </div>
+
+  {/* Right side – Export button */}
+  {rowData && rowData.length > 0 && (
+    <Button
+      onClick={onBtnExport}
+      className="d-flex exportBtn align-items-center"
+    >
+      Export
+      <FaFileDownload className="mx-1" />
+    </Button>
+  )}
+</div>
+
 
               {/* Credit Summary Cards - Show for negative and positive filters only */}
               {(activeFilter === "negative" || activeFilter === "positive") && (

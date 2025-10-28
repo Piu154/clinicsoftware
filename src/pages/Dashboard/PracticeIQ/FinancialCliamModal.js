@@ -26,6 +26,8 @@ import {
 import SelectedPatientOverview from "../../../components/PatientOverviews/SelectedPatientOverview";
 import Grid from "../../../components/common/ModalGrid";
 import Skeleton from "react-loading-skeleton";
+import { FaFileDownload } from "react-icons/fa";
+import { useCallback } from "react";
 
 const FinancialCliamModal = () => {
   const dispatch = useDispatch();
@@ -282,7 +284,12 @@ const FinancialCliamModal = () => {
       totalRow(gridRef.current.api, filtered);
     }
   }, [activeFilter, rowData, searchText]);
-
+  const onBtnExport = useCallback(() => {
+    const params = {
+      fileName: "Claims Data.csv",
+    };
+    gridRef.current.api.exportDataAsCsv(params);
+  }, []);
   return (
     <>
       <div className="mt-6">
@@ -329,9 +336,20 @@ const FinancialCliamModal = () => {
             </div>
 
             <div
-              className="d-flex justify-content-between financial_box"
-              style={{ width: "50%" }}
-            ></div>
+              className="d-flex justify-content-between "
+              
+            > 
+            <div></div>
+            <div>          {rowData && rowData.length > 0 && (
+    <Button
+      onClick={onBtnExport}
+      className="d-flex exportBtn align-items-center"
+    >
+      Export
+      <FaFileDownload className="mx-1" />
+    </Button>
+  )}</div>
+           </div>
             <div className="d-flex justify-content-between mt-4">
               <div></div>
               <div className="search_wrapper">
