@@ -147,6 +147,23 @@ $timer-color:rgb(187, 189, 48);
     }
   }
 }
+.big_cards {
+  &_card {
+    // height: 600px;
+    border-radius: 12px;
+    .progress_cardd {
+      &:hover {
+        .hover_dots {
+          color: black !important;
+        }
+      }
+    }
+    .progress_heading {
+      font-size: 1rem;
+      font-weight: 600 !important;
+    }
+  }
+}
 .amt_data {
   color: black;
   font-weight: bold;
@@ -283,4 +300,7 @@ strong:hover .circle-hover {
 
 .hover_dotss:hover {
   color: black !important;  
+}
+.TxAccept{
+  margin-right: 55px !important;
 }

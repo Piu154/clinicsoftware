@@ -32,6 +32,8 @@ import { fetchCustomDashboardData } from "../../../redux/CustomDashboardSlice/Cu
 import { fetchAdminReport } from "../../../redux/AdminReportSlice/AdminReportSlice";
 import {
   fetchGross,
+  fetchtptAcceptData,
+  fetchtreatmentAcceptanceData,
   // fetchGrossGraphData,
 } from "../../../redux/DoctorSlice/doctorSlice";
 import {
@@ -188,6 +190,14 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
         // );
         promises.push(
           dispatch(fetchcollections({ inputFields, startDate, endDate }))
+        );
+        promises.push(
+          dispatch(
+            fetchtreatmentAcceptanceData({ inputFields, startDate, endDate })
+          )
+        );
+        promises.push(
+          dispatch(fetchtptAcceptData({ inputFields, startDate, endDate }))
         );
         // promises.push(
         //   dispatch(fetchCollectionGraph({ inputFields, startDate, endDate }))
@@ -409,9 +419,14 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
         promises.push(
           dispatch(fetchcollections({ inputFields, startDate, endDate }))
         );
-        // promises.push(
-        //   dispatch(fetchCollectionGraph({ inputFields, startDate, endDate }))
-        // );
+        promises.push(
+          dispatch(
+            fetchtreatmentAcceptanceData({ inputFields, startDate, endDate })
+          )
+        );
+        promises.push(
+          dispatch(fetchtptAcceptData({ inputFields, startDate, endDate }))
+        );
         promises.push(
           dispatch(
             fetchUnallocatedColection({ inputFields, startDate, endDate })

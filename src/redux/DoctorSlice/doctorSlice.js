@@ -20,7 +20,48 @@ const initialState = {
   grossGraphData: [],
   isLoadinggrossGraphData: false,
   isGraphError: null,
+  ///////////////Treatment Acceptance
+  treatmentAcceptanceData: [],
+  isLoadingtreatmentAcceptanceData: false,
+  statustreatmentAcceptanceData: "Success",
+  isErrortreatmentAcceptanceData: null,
+  ///////////////Pt Accept %
+  ptAcceptData: [],
+  isLoadingptAcceptData: false,
+  statusptAcceptData: "Success",
+  isErrorptAcceptData: null,
 };
+/////////////////////// https://api.dentalbookingonline.com/api/Doctor/GetAllPtAcceptBasic/{clinicId}/{startDate}/{endDate}
+export const fetchtptAcceptData = createAsyncThunk(
+  "ptAcceptData/ptAcceptData",
+  async (params, { rejectWithValue }) => {
+    try {
+      const { data } = await axiosInstance.get(
+        `api/Doctor/GetAllPtAcceptBasic/${params.inputFields}/${params.startDate}/${params.endDate}`
+      );
+
+      return data;
+    } catch (error) {
+      return rejectWithValue("Data Not Found");
+    }
+  }
+);
+
+///////////////////////////https://api.dentalbookingonline.com/api/Doctor/GetAllTreatmentAcceptanceBasic/{clinicId}/{startDate}/{endtDate}
+export const fetchtreatmentAcceptanceData = createAsyncThunk(
+  "treatmentAcceptanceData/treatmentAcceptanceDataList",
+  async (params, { rejectWithValue }) => {
+    try {
+      const { data } = await axiosInstance.get(
+        `api/Doctor/GetAllTreatmentAcceptanceBasic/${params.inputFields}/${params.startDate}/${params.endDate}`
+      );
+
+      return data;
+    } catch (error) {
+      return rejectWithValue("Data Not Found");
+    }
+  }
+);
 
 export const fetchGross = createAsyncThunk(
   "gross/gross",
@@ -179,6 +220,54 @@ const grossSlice = createSlice({
       state.isLoadingdoctorGross = false;
       state.statusdoctorGross = "error";
       state.isErrordoctorGross = null;
+    },
+    ///////////////////////
+    [fetchtreatmentAcceptanceData.fulfilled]: (state, { payload }) => {
+      if (payload.status.isSuccess === true) {
+        state.treatmentAcceptanceData = payload?.data;
+      } else {
+        state.treatmentAcceptanceData = [];
+      }
+      state.isLoadingtreatmentAcceptanceData = false;
+      state.statustreatmentAcceptanceData = "Success";
+      state.isErrortreatmentAcceptanceData = null;
+    },
+    [fetchtreatmentAcceptanceData.pending]: (state, { payload }) => {
+      state.treatmentAcceptanceData = [];
+
+      state.isLoadingtreatmentAcceptanceData = true;
+      state.statustreatmentAcceptanceData = null;
+      state.isErrortreatmentAcceptanceData = null;
+    },
+    [fetchtreatmentAcceptanceData.rejected]: (state, { payload }) => {
+      state.treatmentAcceptanceData = [];
+      state.isLoadingtreatmentAcceptanceData = false;
+      state.statustreatmentAcceptanceData = "error";
+      state.isErrortreatmentAcceptanceData = null;
+    },
+    ////////////////////
+    [fetchtptAcceptData.fulfilled]: (state, { payload }) => {
+      if (payload.status.isSuccess === true) {
+        state.ptAcceptData = payload?.data;
+      } else {
+        state.ptAcceptData = [];
+      }
+      state.isLoadingptAcceptData = false;
+      state.statusptAcceptData = "Success";
+      state.isErrorptAcceptData = null;
+    },
+    [fetchtptAcceptData.pending]: (state, { payload }) => {
+      state.ptAcceptData = [];
+
+      state.isLoadingptAcceptData = true;
+      state.statusptAcceptData = null;
+      state.isErrorptAcceptData = null;
+    },
+    [fetchtptAcceptData.rejected]: (state, { payload }) => {
+      state.ptAcceptData = [];
+      state.isLoadingptAcceptData = false;
+      state.statusptAcceptData = "error";
+      state.isErrorptAcceptData = null;
     },
   },
 });

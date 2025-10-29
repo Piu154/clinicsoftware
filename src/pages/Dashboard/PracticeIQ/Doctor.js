@@ -126,15 +126,20 @@ const Doctor = () => {
   const [selectedProvider, setSelectedProvider] = useState([]);
   const { colectionData, isLoadingcollectionData, unColectionData } =
     useSelector((state) => state.collection);
-
+  const [activeTab, setActiveTab] = useState("All");
   // const { inputFields, inputFieldsValue, isModalOpen, setIsModalOpen, msg, setMsg } = useContext(Context)
-  const { grossData, isLoadinggrossData } = useSelector(
-    (state) => state.doctorSlice
-  );
+  const {
+    grossData,
+    isLoadinggrossData,
+    treatmentAcceptanceData,
+    isLoadingtreatmentAcceptanceData,
+    ptAcceptData,
+    isLoadingptAcceptData,
+  } = useSelector((state) => state.doctorSlice);
   const { dshboardProvider } = useSelector((state) => state.dashboardProvider);
   const { setIsModalOpen, setMsg, isModalOpen, msg } = useContext(Context);
   const onSearch = (value) => console.log(value);
-
+  // console.log("ptAcceptData", ptAcceptData);
   function handleChange(value) {
     console.log(`selected ${value}`);
   }
@@ -1042,9 +1047,7 @@ const Doctor = () => {
                 <div className="border-bottom py-1 progress_card">
                   <div className="d-flex align-items-center justify-content-between px-2 ">
                     <div></div>
-                    <p className="progress_heading  text_color text-center">
-                      Hyg Pre-appmt
-                    </p>
+
                     <Dropdown
                       className="mt-4"
                       placement="topRight"
@@ -1107,10 +1110,11 @@ const Doctor = () => {
                 </Row>
                 <Row className="border-bottom py-2">
                   <Col xs={6} style={{ textAlign: "right" }}>
-                    Hyg Pts Re-appntd.
+                    Hyg Pts Re-appntd
                   </Col>
                   <Col xs={6}>XX</Col>
                 </Row>
+                <div style={{ height: "64px" }} />
               </div>
             </Col>
             <Col lg={4} md={6}>
@@ -1171,9 +1175,7 @@ const Doctor = () => {
                 <div className="border-bottom py-1 progress_card">
                   <div className="d-flex align-items-center justify-content-between px-2 ">
                     <div></div>
-                    <p className="progress_heading  text_color text-center">
-                      Hyg Pre-appmt
-                    </p>
+
                     <Dropdown
                       className="mt-4"
                       placement="topRight"
@@ -1236,10 +1238,11 @@ const Doctor = () => {
                 </Row>
                 <Row className="border-bottom py-2">
                   <Col xs={6} style={{ textAlign: "right" }}>
-                    Hyg Pts Re-appntd.
+                    Hyg Pts Re-appntd
                   </Col>
                   <Col xs={6}>XX</Col>
                 </Row>
+                <div style={{ height: "64px" }} />
               </div>
             </Col>
             <Col lg={4} md={6}>
@@ -1284,91 +1287,294 @@ const Doctor = () => {
                 {/*end card heading  */}
                 <div className="d-flex mt-2 align-items-center">
                   <div
-                    className=" px-4   py-2 shadow mr-2 bg-white"
+                    className={`px-4 py-2 mr-1 ${
+                      activeTab === "All"
+                        ? "active-tab-pill shadow"
+                        : "bg-white"
+                    }`}
                     style={{ borderRadius: "16px", cursor: "pointer" }}
+                    onClick={() => setActiveTab("All")}
                   >
-                    Hyg
+                    All
                   </div>
                   <div
+                    className={`px-4 py-2 mr-1 ${
+                      activeTab === "NP" ? "active-tab-pill shadow" : "bg-white"
+                    }`}
+                    style={{ borderRadius: "16px", cursor: "pointer" }}
+                    onClick={() => setActiveTab("NP")}
+                  >
+                    NP
+                  </div>
+                  <div
+                    className={`px-4 py-2 mr-1 ${
+                      activeTab === "Recall"
+                        ? "active-tab-pill shadow"
+                        : "bg-white"
+                    }`}
+                    style={{ borderRadius: "16px", cursor: "pointer" }}
+                    onClick={() => setActiveTab("Recall")}
+                  >
+                    Recall
+                  </div>
+                  <div
+                    className={`px-4 py-2 mr-1 ${
+                      activeTab === "Emergency"
+                        ? "active-tab-pill shadow"
+                        : "bg-white"
+                    }`}
+                    style={{ borderRadius: "16px", cursor: "pointer" }}
+                    onClick={() => setActiveTab("Emergency")}
+                  >
+                    Emergency
+                  </div>
+                  {/* <div
                     className="  px-4   py-2  mr-2 bg-white"
                     style={{ borderRadius: "16px", cursor: "pointer" }}
                   >
                     Detail
-                  </div>
+                  </div> */}
                 </div>
                 {/* rounded progress  */}
-                <div className="border-bottom py-1 progress_card">
-                  <div className="d-flex align-items-center justify-content-between px-2 ">
-                    <div></div>
-                    <p className="progress_heading  text_color text-center">
-                      Hyg Pre-appmt
-                    </p>
-                    <Dropdown
-                      className="mt-4"
-                      placement="topRight"
-                      arrow
-                      trigger={["click"]}
-                      overlay={() => (
-                        <Menu
-                          items={[
-                            { label: <span>Set Goal</span>, key: "0" },
-                            { label: <span>Add to Home Page</span>, key: "1" },
-                            { label: <span>Show Detail Panel</span>, key: "3" },
-                            {
-                              label: (
-                                <Popover
-                                  placement="bottomLeft"
-                                  content={
-                                    <p>
-                                      Total data for the time range being viewed
-                                    </p>
-                                  }
-                                  trigger="click"
-                                  style={{ zIndex: "9999999" }}
-                                >
-                                  <span>Help</span>
-                                </Popover>
-                              ),
-                              key: "4",
-                            },
-                          ]}
-                        />
-                      )}
-                    >
-                      <BsThreeDots className="text_color hover_dots text-white" />
-                    </Dropdown>
-                  </div>
-                  <div className="d-flex justify-content-around align-items-center">
-                    <span className="text_color">XX.x%</span>
-                    <Progress
-                      type="dashboard"
-                      percent={75}
-                      width={80}
-                      gapDegree={180}
-                      strokeColor="rgb(69, 210, 185)"
-                    />
+                <div className="border-bottom py-1  ">
+                  <div className="d-flex justify-content-around align-items-center py-3">
+                    <div className="text-center progress_card">
+                      {/* Label + Dots Row */}
+                      <div className="d-flex align-items-center justify-content-center mb-1">
+                        <span
+                          className="mb-0 TxAccept"
+                          style={{
+                            fontSize: "17px",
+                            fontWeight: "550",
+                            color: "rgb(141 144 147 / 75%)",
+                          }}
+                        >
+                          Tx Accept %
+                        </span>
+
+                        <Dropdown
+                          placement="topRight"
+                          arrow
+                          trigger={["click"]}
+                          overlay={() => (
+                            <Menu
+                              items={[
+                                { label: <span>Set Goal</span>, key: "0" },
+                                {
+                                  label: <span>Add to Home Page</span>,
+                                  key: "1",
+                                },
+                                {
+                                  label: <span>Show Detail Panel</span>,
+                                  key: "3",
+                                },
+                                {
+                                  label: (
+                                    <Popover
+                                      placement="bottomLeft"
+                                      // content={
+                                      //   <p style={{ margin: 0 }}>
+                                      //     Total data for the time range being
+                                      //     viewed
+                                      //   </p>
+                                      // }
+                                      trigger="click"
+                                    >
+                                      <span>Help</span>
+                                    </Popover>
+                                  ),
+                                  key: "4",
+                                },
+                              ]}
+                            />
+                          )}
+                        >
+                          <BsThreeDots
+                            className="text_color hover_dots text-white ms-1"
+                            style={{ cursor: "pointer", fontSize: "14px" }}
+                          />
+                        </Dropdown>
+                      </div>
+
+                      <div
+                        className="d-flex align-items-center justify-content-center gap-3"
+                        style={{ marginTop: "1.8rem" }}
+                      >
+                        {isLoadingtreatmentAcceptanceData ? (
+                          <Loader paramsHeight={7} imgSize={"60px"} />
+                        ) : (
+                          <>
+                            {/* Progress Circle */}
+
+                            {/* Value beside progress */}
+                            <h5
+                              className=" cursors"
+                              style={{
+                                marginBottom: "30px",
+                              }}
+                            >
+                              {treatmentAcceptanceData?.txAcceptance
+                                ? treatmentAcceptanceData.txAcceptance.toFixed(
+                                    2
+                                  )
+                                : "0.00"}{" "}
+                              %
+                            </h5>
+                            <Progress
+                              type="dashboard"
+                              percent={
+                                treatmentAcceptanceData?.txAcceptance
+                                  ? Number(
+                                      treatmentAcceptanceData.txAcceptance.toFixed(
+                                        2
+                                      )
+                                    )
+                                  : 0
+                              }
+                              width={60}
+                              gapDegree={180}
+                              strokeColor="rgb(69, 210, 185)"
+                              showInfo={false}
+                            />
+                          </>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Right */}
+                    <div className="text-center progress_cardd">
+                      <div className="d-flex align-items-center justify-content-center mb-1">
+                        <span
+                          className="mb-0 TxAccept"
+                          style={{
+                            fontSize: "17px",
+                            fontWeight: "550",
+                            color: "rgb(141 144 147 / 75%)",
+                          }}
+                        >
+                          Pt Accept %
+                        </span>
+                        <Dropdown
+                          className="mt-2"
+                          placement="topRight"
+                          arrow
+                          trigger={["click"]}
+                          overlay={() => (
+                            <Menu
+                              items={[
+                                { label: <span>Set Goal</span>, key: "0" },
+                                {
+                                  label: <span>Add to Home Page</span>,
+                                  key: "1",
+                                },
+                                {
+                                  label: <span>Show Detail Panel</span>,
+                                  key: "3",
+                                },
+                                {
+                                  label: (
+                                    <Popover
+                                      placement="bottomLeft"
+                                      // content={
+                                      //   <p style={{ margin: 0 }}>
+                                      //     Total data for the time range being
+                                      //     viewed
+                                      //   </p>
+                                      // }
+                                      trigger="click"
+                                    >
+                                      <span>Help</span>
+                                    </Popover>
+                                  ),
+                                  key: "4",
+                                },
+                              ]}
+                            />
+                          )}
+                        >
+                          <BsThreeDots className="text_color hover_dots text-white" />
+                        </Dropdown>
+                      </div>
+                      <div
+                        className="d-flex align-items-center justify-content-center gap-3"
+                        style={{ marginTop: "1.8rem" }}
+                      >
+                        {isLoadingptAcceptData ? (
+                          <Loader paramsHeight={7} imgSize={"60px"} />
+                        ) : (
+                          <>
+                            <h5
+                              className="cursors"
+                              style={{
+                                marginBottom: "30px",
+                              }}
+                            >
+                              {ptAcceptData?.ptAcceptance
+                                ? ptAcceptData.ptAcceptance.toFixed(2)
+                                : "0.00"}{" "}
+                              %
+                            </h5>
+
+                            <Progress
+                              type="dashboard"
+                              percent={
+                                ptAcceptData?.ptAcceptance
+                                  ? Number(ptAcceptData.ptAcceptance.toFixed(2))
+                                  : 0
+                              }
+                              width={60}
+                              gapDegree={180}
+                              strokeColor="rgb(69, 210, 185)"
+                              showInfo={false}
+                            />
+                          </>
+                        )}
+                      </div>
+                    </div>
                   </div>
                 </div>
                 {/* end rounded progress  */}
 
                 <Row className="border-bottom py-2">
                   <Col xs={6} style={{ textAlign: "right" }}>
-                    Hyg Pts Seen
+                    Patients Seen
                   </Col>
-                  <Col xs={6}>XXX</Col>
+                  <Col xs={6}>
+                    {" "}
+                    <div>
+                      {isLoadingptAcceptData ? (
+                        <Loader paramsHeight={3} imgSize={"60px"} />
+                      ) : (
+                        <h6 xs={6} style={{ textAlign: "left" }}>
+                          {ptAcceptData?.patientSeen || 0}
+                        </h6>
+                      )}
+                    </div>
+                  </Col>
                 </Row>
                 <Row className="border-bottom py-2">
                   <Col xs={6} style={{ textAlign: "right" }}>
-                    Hyg Not Re-appntd.
+                    Diag %
                   </Col>
-                  <Col xs={6}>XX</Col>
+                  <Col xs={6}>
+                    <div>
+                      {isLoadingptAcceptData ? (
+                        <Loader paramsHeight={3} imgSize={"60px"} />
+                      ) : (
+                        <h6 xs={6} style={{ textAlign: "left" }}>
+                          {(ptAcceptData?.diag ?? 0).toFixed(2)}%
+                        </h6>
+                      )}
+                    </div>
+                  </Col>
                 </Row>
                 <Row className="border-bottom py-2">
                   <Col xs={6} style={{ textAlign: "right" }}>
-                    Hyg Pts Re-appntd.
+                    Hyg Pts Re-appntd
                   </Col>
                   <Col xs={6}>XX</Col>
                 </Row>
+                <div style={{ height: "64px" }} />
               </div>
             </Col>
             <Col lg={8} md={12}>
