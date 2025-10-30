@@ -209,9 +209,8 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
         );
       } else if (path === "/dashboard/Enterprise-Dashboard") {
         promises.push(dispatch(fetchEnterPriseReport({ startDate, endDate })));
-
-        // } else if (path === "/dashboard/Tag-Performance") {
-        //   promises.push(dispatch(fetchtagDetails({ startDate, endDate })));
+      } else if (path === "/dashboard/Tag-Performance") {
+        promises.push(dispatch(fetchtagDetails({ startDate, endDate })));
       } else if (path === "/dashboard/Doctor-Dashboard") {
         promises.push(dispatch(fetchDoctorDashboard({ startDate, endDate })));
       } else if (path === "/dashboard/Treatment-Coordinator") {

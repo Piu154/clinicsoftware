@@ -1505,7 +1505,7 @@ const BigCards = ({ addTagData }) => {
                 </div>
               </Col>
             </Row>
-            <div style={{ height: "72px" }} />
+            <div style={{ height: "77px" }} />
           </div>
         </Col>
         {/* 2nd card  *******************************************************************8*/}
@@ -1693,7 +1693,7 @@ const BigCards = ({ addTagData }) => {
               </Col>
               <Col xs={6}>XXX</Col>
             </Row>
-            <div style={{ height: "262px" }} />
+            <div style={{ height: "285px" }} />
           </div>
         </Col>
         {/* 3rd card ***********************************************************************************8 */}
@@ -2501,7 +2501,7 @@ const BigCards = ({ addTagData }) => {
                 </span>
                 <Progress
                   type="dashboard"
-                  percent={recallData?.data?.percentage || 0}
+                  percent={recallData?.data?.currentRecallPer || 0}
                   width={80}
                   gapDegree={180}
                   strokeColor="rgb(69, 210, 185)"
@@ -2946,7 +2946,7 @@ const BigCards = ({ addTagData }) => {
                 </div>
               </Col>
             </Row>
-            <Row className="border-bottom  py-2 d-flex align-items-center hover-row">
+            <Row className="  py-2 d-flex align-items-center hover-row">
               <Col xs={6} className="px-3 ">
                 Hyg Pts Re-appntd.
               </Col>
@@ -2996,6 +2996,7 @@ const BigCards = ({ addTagData }) => {
                   </Dropdown>
                 </div>
               </Col>
+              {/* <div style={{ height: "30px" }} /> */}
             </Row>
           </div>
         </Col>
@@ -3003,15 +3004,17 @@ const BigCards = ({ addTagData }) => {
         <Col lg={4} md={6} className="mt-4 mb-4">
           <div className="big_cards_card mt-3 p-3 bg-white shadow-sm">
             {/*card heading  */}
-            <div className="d-flex px-2  ">
+            <div className="px-2">
               <h6
                 className="font_bold"
                 style={{
-                  marginLeft: "-15px",
+                  marginLeft: "-8px",
+                  marginBottom: "15px",
                 }}
               >
                 Accounts Receivables
               </h6>
+
               <div
                 className="progress_heading mb-0 text-muted"
                 style={{
@@ -3020,36 +3023,26 @@ const BigCards = ({ addTagData }) => {
                   wordBreak: "break-word",
                   maxWidth: "70%",
                   lineHeight: "1.3",
-                  marginLeft: "54px",
+                  marginLeft: accountsReceivablesData?.lastupdate
+                    ? "-35px"
+                    : "-97px",
                 }}
               >
-                <span
-                  style={{
-                    color: "#0687deff",
-                  }}
-                >
-                  Last Updated:{" "}
-                </span>
-                <span
-                  style={{
-                    fontWeight: "650",
-                  }}
-                >
+                <span style={{ color: "#0687deff" }}>Last Updated: </span>
+                <span style={{ fontWeight: "650" }}>
                   {accountsReceivablesData?.lastupdate
                     ? moment(accountsReceivablesData.lastupdate)
                         .tz("America/Menominee")
                         .fromNow()
                     : "—"}
                 </span>
-
                 <br />
                 {/* {isLoadingaccountsReceivablesData ? (
-    <Loader paramsHeight={10} />
-  ) : (
-   
-  )} */}
+      <Loader paramsHeight={10} />
+    ) : null} */}
               </div>
             </div>
+
             {/*end card heading  */}
             {/* progress  */}
             <div className="border-bottom py-2 progress_card">
@@ -3101,7 +3094,7 @@ const BigCards = ({ addTagData }) => {
                   )}
                 >
                   <BsThreeDots
-                    className="text_color"
+                    className="text_color hover_dots text-white"
                     style={{
                       marginRight: "12px",
                     }}
@@ -3626,7 +3619,7 @@ const BigCards = ({ addTagData }) => {
                 </div>
               </Col>
             </Row>
-            <div style={{ height: "126px" }} />
+            <div style={{ height: "95px" }} />
           </div>
         </Col>
         {/* 6h Cards *************************************************************************************** */}
@@ -3874,7 +3867,7 @@ const BigCards = ({ addTagData }) => {
                       </div>
                     </Col>
                   </Row>
-                  <div style={{ height: "293px" }} />
+                  <div style={{ height: "284px" }} />
                 </div>
               ) : (
                 <div className="container-fluid ">

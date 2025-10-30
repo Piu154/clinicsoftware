@@ -116,7 +116,7 @@ const NPSeenTag = ({
             marginTop: "22px",
             ...customStyle,
           }}
-          placeholder="Select tag"
+          placeholder="Select Tag"
           labelInValue
           onChange={handleSelectChange}
           options={tagOptions}

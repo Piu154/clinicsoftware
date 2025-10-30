@@ -1287,43 +1287,64 @@ const Doctor = () => {
                 {/*end card heading  */}
                 <div className="d-flex mt-2 align-items-center">
                   <div
-                    className={`px-4 py-2 mr-1 ${
+                    className={` py-2 mr-1 ${
                       activeTab === "All"
                         ? "active-tab-pill shadow"
                         : "bg-white"
                     }`}
-                    style={{ borderRadius: "16px", cursor: "pointer" }}
+                    style={{
+                      borderRadius: "16px",
+                      cursor: "pointer",
+                      paddingRight: "2.5rem",
+                      paddingleft: "2.5rem",
+                    }}
                     onClick={() => setActiveTab("All")}
                   >
                     All
                   </div>
+
                   <div
-                    className={`px-4 py-2 mr-1 ${
+                    className={` py-2 mr-1 ${
                       activeTab === "NP" ? "active-tab-pill shadow" : "bg-white"
                     }`}
-                    style={{ borderRadius: "16px", cursor: "pointer" }}
+                    style={{
+                      borderRadius: "16px",
+                      cursor: "pointer",
+                      paddingRight: "2.5rem",
+                      paddingleft: "2.5rem",
+                    }}
                     onClick={() => setActiveTab("NP")}
                   >
                     NP
                   </div>
                   <div
-                    className={`px-4 py-2 mr-1 ${
+                    className={` py-2 mr-1 ${
                       activeTab === "Recall"
                         ? "active-tab-pill shadow"
                         : "bg-white"
                     }`}
-                    style={{ borderRadius: "16px", cursor: "pointer" }}
+                    style={{
+                      borderRadius: "16px",
+                      cursor: "pointer",
+                      paddingRight: "2.5rem",
+                      paddingleft: "2.5rem",
+                    }}
                     onClick={() => setActiveTab("Recall")}
                   >
                     Recall
                   </div>
                   <div
-                    className={`px-4 py-2 mr-1 ${
+                    className={` py-2 mr-1 ${
                       activeTab === "Emergency"
                         ? "active-tab-pill shadow"
                         : "bg-white"
                     }`}
-                    style={{ borderRadius: "16px", cursor: "pointer" }}
+                    style={{
+                      borderRadius: "16px",
+                      cursor: "pointer",
+                      paddingRight: "2.5rem",
+                      paddingleft: "2.5rem",
+                    }}
                     onClick={() => setActiveTab("Emergency")}
                   >
                     Emergency

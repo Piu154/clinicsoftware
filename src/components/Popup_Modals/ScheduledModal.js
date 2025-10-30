@@ -152,7 +152,7 @@ const ScheduledModal = ({ schedeuledModal, setIsScheduledModal }) => {
 
   const onBtnExport = useCallback(() => {
     const params = {
-      fileName: `${inputFieldsValue} NP Seen.csv`, // Set your custom file name here
+      fileName: `On Schedule.csv`, // Set your custom file name here
     };
     gridRef.current.api.exportDataAsCsv(params);
   }, [inputFieldsValue]);

@@ -145,7 +145,7 @@ const HygPtsModal = ({ HygPtsSeenData, hygPtsShow, sethygPtsShow }) => {
 
   const onBtnExport = useCallback(() => {
     if (gridRef.current?.api) {
-      gridRef.current.api.exportDataAsCsv({ fileName: "ReCallPts.csv" });
+      gridRef.current.api.exportDataAsCsv({ fileName: "Hyg Pts Seen.csv" });
     } else {
       console.warn("Grid API not ready");
     }

@@ -11,25 +11,16 @@ import moment from "moment";
 const TagPerformence = () => {
   const tableRef = useRef(null);
   const dispatch = useDispatch();
+  const [rowData, setRowData] = useState([]);
   const { startDate, endDate, setDefaultDate } = useContext(Context);
   const { tagDetailsData, isLoadingtagDetails } = useSelector(
     (state) => state.enterPriseReportSlices
   );
   useEffect(() => {
-    if (window.location.pathname === "/dashboard/Tag-Performance") {
-      const start = moment().tz("America/Menominee").startOf("year");
-      const end = moment().tz("America/Menominee");
-
-      setDefaultDate([start, end]);
-
-      dispatch(
-        fetchtagDetails({
-          startDate: start.format("YYYY-MM-DD"),
-          endDate: end.format("YYYY-MM-DD"),
-        })
-      );
+    if (tagDetailsData && Array.isArray(tagDetailsData)) {
+      setRowData(tagDetailsData);
     }
-  }, [dispatch, setDefaultDate]);
+  }, [tagDetailsData]);
 
   const renderEnterpriseTableHeader = () => {
     return (
@@ -52,7 +43,7 @@ const TagPerformence = () => {
 
   const renderEnterpriseTableRows = () => {
     // Group data by clinicName
-    const groupedData = tagDetailsData?.reduce((acc, item) => {
+    const groupedData = rowData?.reduce((acc, item) => {
       const { clinicName } = item;
       if (!acc[clinicName]) acc[clinicName] = [];
       acc[clinicName].push(item);
@@ -64,12 +55,12 @@ const TagPerformence = () => {
         {/* Clinic name row (single full-width row) */}
         <tr>
           <td
-            className=" align-middle fw-bold test-white"
+            className=" fw-bold test-white"
             colSpan={4}
             style={{
               color: "white",
-              padding: "14px 20px",
-              backgroundColor: "#1e63b3ff",
+              padding: "4px ",
+              backgroundColor: "#0c4e99",
             }}
           >
             {clinicName}
@@ -79,21 +70,13 @@ const TagPerformence = () => {
         {/* Users under that clinic */}
         {users.map((data, index) => (
           <tr key={`${clinicName}-${index}`}>
-            <td className="text-center" style={{ paddingTop: "14px" }}>
-              {data?.userName || ""}
-            </td>
+            <td className="">{data?.userName || ""}</td>
 
-            <td className="text-center" style={{ paddingTop: "14px" }}>
-              {data?.totalTags || 0}
-            </td>
+            <td className="">{data?.totalTags || 0}</td>
 
-            <td className="text-center" style={{ paddingTop: "14px" }}>
+            <td className="">
               {data?.lastAssignedOn
-                ? new Date(data.lastAssignedOn).toLocaleDateString("en-US", {
-                    year: "numeric",
-                    month: "short",
-                    day: "numeric",
-                  })
+                ? moment(data?.lastAssignedOn).format("MM-DD-YYYY")
                 : "N/A"}
             </td>
           </tr>
@@ -117,15 +100,17 @@ const TagPerformence = () => {
           </div>
           {/* Export Button */}
           <div className="w-100 d-flex justify-content-end export-btn-wrapper">
-            <DownloadTableExcel
-              filename="TagPerformanceReport"
-              sheet="ReportSheet"
-              currentTableRef={tableRef.current}
-            >
-              <Button className="export-btn-responsive export-btn-mobile-mb">
-                Export <FaFileDownload className="mx-1" />
-              </Button>
-            </DownloadTableExcel>
+            {rowData.length > 0 && (
+              <DownloadTableExcel
+                filename="TagPerformanceReport"
+                sheet="ReportSheet"
+                currentTableRef={tableRef.current}
+              >
+                <Button className="export-btn-responsive export-btn-mobile-mb">
+                  Export <FaFileDownload className="mx-1" />
+                </Button>
+              </DownloadTableExcel>
+            )}
           </div>
         </div>
 

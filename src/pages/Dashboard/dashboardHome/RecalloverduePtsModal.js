@@ -221,7 +221,9 @@ const RecallOverduePtsModal = ({
 
   const onBtnExport = useCallback(() => {
     if (gridRef.current?.api) {
-      gridRef.current.api.exportDataAsCsv({ fileName: "ReCallPts.csv" });
+      gridRef.current.api.exportDataAsCsv({
+        fileName: "Recall Overdue Pts.csv",
+      });
     } else {
       console.warn("Grid API not ready");
     }

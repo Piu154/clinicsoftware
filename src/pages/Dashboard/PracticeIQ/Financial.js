@@ -50,6 +50,7 @@ import FinancialCliamModal from "./FinancialCliamModal";
 import Skeleton from "react-loading-skeleton";
 import { DownloadTableExcel } from "react-export-table-to-excel";
 import { useCallback } from "react";
+import moment from "moment/moment";
 const Financial = () => {
   const gridRef = useRef();
   const dispatch = useDispatch();
@@ -57,6 +58,7 @@ const Financial = () => {
     InsurenceArReportEnterpriseDataFinancial,
     isLoadingInsurenceArReportEnterpriseFinancial,
     isLoadingaccountsReceivablesData,
+    accountsReceivablesData,
   } = useSelector((state) => state.practiceIQData);
   const {
     accountsReceivablesDataFinancial,
@@ -808,7 +810,7 @@ const Financial = () => {
       // all: "xx",
     },
   ];
- 
+
   const [rowData, setRowData] = useState([]);
   const { isModalOpen, setIsModalOpen, msg, setMsg } = useContext(Context);
   const { FinancialBasic, isLoadingFinancialBasic } = useSelector(
@@ -1120,7 +1122,7 @@ const Financial = () => {
                         {isLoadingFinancialBasic ? (
                           <Loader paramsHeight={4} imgSize={"60px"} />
                         ) : (
-                          FinancialBasic?.gross?.toLocaleString("en-US", {
+                          (FinancialBasic?.gross || 0).toLocaleString("en-US", {
                             style: "currency",
                             currency: "USD",
                           })
@@ -1176,10 +1178,13 @@ const Financial = () => {
                         {isLoadingFinancialBasic ? (
                           <Loader paramsHeight={4} imgSize={"60px"} />
                         ) : (
-                          FinancialBasic?.adjusted?.toLocaleString("en-US", {
-                            style: "currency",
-                            currency: "USD",
-                          })
+                          (FinancialBasic?.adjusted || 0).toLocaleString(
+                            "en-US",
+                            {
+                              style: "currency",
+                              currency: "USD",
+                            }
+                          )
                         )}
                       </h4>
                     </div>
@@ -1232,10 +1237,13 @@ const Financial = () => {
                         {isLoadingFinancialBasic ? (
                           <Loader paramsHeight={4} imgSize={"60px"} />
                         ) : (
-                          FinancialBasic?.collections?.toLocaleString("en-US", {
-                            style: "currency",
-                            currency: "USD",
-                          })
+                          (FinancialBasic?.collections || 0).toLocaleString(
+                            "en-US",
+                            {
+                              style: "currency",
+                              currency: "USD",
+                            }
+                          )
                         )}
                       </h4>
                     </div>
@@ -1902,6 +1910,43 @@ const Financial = () => {
               </Col>
               <Col lg={4} md={6} className="mt-3 mt-md-0">
                 <div className="big_cards_card mt-1 p-3 bg-white shadow-sm">
+                  <div className="px-2">
+                    <h6
+                      className="font_bold"
+                      style={{
+                        marginLeft: "-8px",
+                        marginBottom: "15px",
+                      }}
+                    >
+                      Accounts Receivables
+                    </h6>
+                    <div
+                      className="progress_heading mb-0 text-muted"
+                      style={{
+                        fontSize: "12px",
+                        textAlign: "right",
+                        wordBreak: "break-word",
+                        maxWidth: "70%",
+                        lineHeight: "1.3",
+                        marginLeft: accountsReceivablesData?.lastupdate
+                          ? "-35px"
+                          : "-97px",
+                      }}
+                    >
+                      <span style={{ color: "#0687deff" }}>Last Updated: </span>
+                      <span style={{ fontWeight: "650" }}>
+                        {accountsReceivablesData?.lastupdate
+                          ? moment(accountsReceivablesData.lastupdate)
+                              .tz("America/Menominee")
+                              .fromNow()
+                          : "—"}
+                      </span>
+                      <br />
+                      {/* {isLoadingaccountsReceivablesData ? (
+    <Loader paramsHeight={10} />
+  ) : null} */}
+                    </div>
+                  </div>
                   <div className="border-bottom py-1 progress_card">
                     <div className="d-flex align-items-center justify-content-between py-2 ">
                       <p className="progress_heading text_color">AR Days</p>
@@ -2512,7 +2557,7 @@ const Financial = () => {
                       </div>
                     </Col>
                   </Row>
-                  <div style={{ height: "74px" }} />
+                  <div style={{ height: "49px" }} />
                 </div>
               </Col>
               <Col lg={4} md={6} className="mt-3 mt-md-0">
@@ -2865,7 +2910,7 @@ const Financial = () => {
                     </div>
                   </div>
 
-                  <div style={{ height: "208px" }}></div>
+                  <div style={{ height: "232px" }}></div>
                   {/* end rounded progress  */}
                   {/* <Row className="border-bottom py-2">
                     <Col xs={6} style={{ textAlign: "right" }}>
@@ -2959,48 +3004,49 @@ const Financial = () => {
                 </Dropdown>
               </div>
               <div className="d-flex justify-content-between align-items-center mb-3 mt-3">
-  {/* Left side – Filter pills */}
-  <div className="d-flex align-items-center gap-2">
-    {filterButtons.map((filter) => (
-      <button
-        key={filter.key}
-        onClick={() => handleFilterClick(filter.key)}
-        className={`filter-pill ${
-          activeFilter === filter.key ? "active" : ""
-        }`}
-        style={{
-          padding: "6px 16px",
-          borderRadius: "20px",
-          border:
-            activeFilter === filter.key
-              ? "2px solid #1890ff"
-              : "1px solid #d9d9d9",
-          background: activeFilter === filter.key ? "#e6f7ff" : "white",
-          color: activeFilter === filter.key ? "#1890ff" : "#595959",
-          cursor: "pointer",
-          fontSize: "14px",
-          fontWeight: activeFilter === filter.key ? "600" : "400",
-          transition: "all 0.3s ease",
-          outline: "none",
-        }}
-      >
-        {filter.label}
-      </button>
-    ))}
-  </div>
+                {/* Left side – Filter pills */}
+                <div className="d-flex align-items-center gap-2">
+                  {filterButtons.map((filter) => (
+                    <button
+                      key={filter.key}
+                      onClick={() => handleFilterClick(filter.key)}
+                      className={`filter-pill ${
+                        activeFilter === filter.key ? "active" : ""
+                      }`}
+                      style={{
+                        padding: "6px 16px",
+                        borderRadius: "20px",
+                        border:
+                          activeFilter === filter.key
+                            ? "2px solid #1890ff"
+                            : "1px solid #d9d9d9",
+                        background:
+                          activeFilter === filter.key ? "#e6f7ff" : "white",
+                        color:
+                          activeFilter === filter.key ? "#1890ff" : "#595959",
+                        cursor: "pointer",
+                        fontSize: "14px",
+                        fontWeight: activeFilter === filter.key ? "600" : "400",
+                        transition: "all 0.3s ease",
+                        outline: "none",
+                      }}
+                    >
+                      {filter.label}
+                    </button>
+                  ))}
+                </div>
 
-  {/* Right side – Export button */}
-  {rowData && rowData.length > 0 && (
-    <Button
-      onClick={onBtnExport}
-      className="d-flex exportBtn align-items-center"
-    >
-      Export
-      <FaFileDownload className="mx-1" />
-    </Button>
-  )}
-</div>
-
+                {/* Right side – Export button */}
+                {rowData && rowData.length > 0 && (
+                  <Button
+                    onClick={onBtnExport}
+                    className="d-flex exportBtn align-items-center"
+                  >
+                    Export
+                    <FaFileDownload className="mx-1" />
+                  </Button>
+                )}
+              </div>
 
               {/* Credit Summary Cards - Show for negative and positive filters only */}
               {(activeFilter === "negative" || activeFilter === "positive") && (

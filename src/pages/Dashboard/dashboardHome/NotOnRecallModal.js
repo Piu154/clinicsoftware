@@ -137,7 +137,9 @@ const NotOnRecallPts = ({ notOnRecallPtsShow, setNotOnRecallPtsShow }) => {
 
   const onBtnExport = useCallback(() => {
     if (gridRef.current?.api) {
-      gridRef.current.api.exportDataAsCsv({ fileName: "ReCallPts.csv" });
+      gridRef.current.api.exportDataAsCsv({
+        fileName: "Not on Recall Pts.csv",
+      });
     } else {
       console.warn("Grid API not ready");
     }

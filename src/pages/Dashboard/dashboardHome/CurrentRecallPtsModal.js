@@ -137,7 +137,9 @@ const CurrentRecallPtsModal = ({
   }, [currentRecallPtsData]);
   const onBtnExport = useCallback(() => {
     if (gridRef.current?.api) {
-      gridRef.current.api.exportDataAsCsv({ fileName: "ReCallPts.csv" });
+      gridRef.current.api.exportDataAsCsv({
+        fileName: "Current Recall pts.csv",
+      });
     } else {
       console.warn("Grid API not ready");
     }

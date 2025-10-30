@@ -1372,7 +1372,7 @@ const Sidebar = ({ toggle, setToggle }) => {
     <>
       <div
         style={{
-          paddingBottom: "80px",
+          // paddingBottom: "80px",
           display: "flex",
           flexDirection: "column",
           height: "100vh",
