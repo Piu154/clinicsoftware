@@ -1929,8 +1929,8 @@ const Financial = () => {
                         maxWidth: "70%",
                         lineHeight: "1.3",
                         marginLeft: accountsReceivablesData?.lastupdate
-                          ? "-35px"
-                          : "-97px",
+                          ? "-34px"
+                          : "-132px",
                       }}
                     >
                       <span style={{ color: "#0687deff" }}>Last Updated: </span>
@@ -1939,7 +1939,7 @@ const Financial = () => {
                           ? moment(accountsReceivablesData.lastupdate)
                               .tz("America/Menominee")
                               .fromNow()
-                          : "—"}
+                          : "—"}{" "}
                       </span>
                       <br />
                       {/* {isLoadingaccountsReceivablesData ? (

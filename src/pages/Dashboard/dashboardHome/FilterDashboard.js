@@ -54,7 +54,10 @@ import {
   fetchtagDetails,
 } from "../../../redux/enterPriseslice/EnterPriseSlice";
 import { toast } from "react-toastify";
-import { fetchDoctorDashboard } from "../../../redux/DoctorDashboardSlice/DoctorDashboardSlice";
+import {
+  fetchDoctorDashboard,
+  fetchsameDayTreatment,
+} from "../../../redux/DoctorDashboardSlice/DoctorDashboardSlice";
 import { GoSearch } from "react-icons/go";
 import { fetchHygPtsSeen } from "../../../redux/hygPtsSlice/HygPtsSlice";
 const { RangePicker } = DatePicker;
@@ -196,8 +199,12 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
             fetchtreatmentAcceptanceData({ inputFields, startDate, endDate })
           )
         );
+
         promises.push(
           dispatch(fetchtptAcceptData({ inputFields, startDate, endDate }))
+        );
+        promises.push(
+          dispatch(fetchsameDayTreatment({ inputFields, startDate, endDate }))
         );
         // promises.push(
         //   dispatch(fetchCollectionGraph({ inputFields, startDate, endDate }))
@@ -423,8 +430,12 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
             fetchtreatmentAcceptanceData({ inputFields, startDate, endDate })
           )
         );
+
         promises.push(
           dispatch(fetchtptAcceptData({ inputFields, startDate, endDate }))
+        );
+        promises.push(
+          dispatch(fetchsameDayTreatment({ inputFields, startDate, endDate }))
         );
         promises.push(
           dispatch(

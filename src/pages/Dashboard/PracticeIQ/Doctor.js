@@ -34,12 +34,15 @@ import { Context } from "../../../components/common/AppCentralisedDataStore";
 import { fetchCollectionGraph } from "../../../redux/CollectionSlice/CollectionSlice";
 import Skeleton from "react-loading-skeleton";
 import HelpMessage from "../../../components/common/HelpMessage";
+import TxAcceptanceModaldoctor from "../../../components/Popup_Modals/TxAcceptanceModal/TxAcceptanceModaldoctor";
+import PtAcceptanceModaldoctor from "../../../components/Popup_Modals/TxAcceptanceModal/PtAcceptanceModaldoctor";
 
 const defaultCheckedList = ["Apple", "Orange"];
 
 const Doctor = () => {
   const [isPopoverVisible, setPopoverVisible] = useState(false);
-
+  const [showTxAccept, setShowTxAccept] = useState(false);
+  const [showPtAccept, setShowPtAccept] = useState(false);
   const handleVisibleChange = (visible) => {
     setPopoverVisible(visible);
   };
@@ -136,10 +139,13 @@ const Doctor = () => {
     ptAcceptData,
     isLoadingptAcceptData,
   } = useSelector((state) => state.doctorSlice);
+  const { sameDayTreatmentData, isLoadingsameDayTreatmentData } = useSelector(
+    (state) => state.doctorDashboardtSlices
+  );
   const { dshboardProvider } = useSelector((state) => state.dashboardProvider);
   const { setIsModalOpen, setMsg, isModalOpen, msg } = useContext(Context);
   const onSearch = (value) => console.log(value);
-  // console.log("ptAcceptData", ptAcceptData);
+  // console.log("sameDayTreatmentData", sameDayTreatmentData);
   function handleChange(value) {
     console.log(`selected ${value}`);
   }
@@ -255,6 +261,118 @@ const Doctor = () => {
   const onCheckboxChange = (selection) => {
     setSelectedProvider(selection);
   };
+  const txPlanAcceptedHelpText = (
+    <>
+      <h5>Tx Plan Accepted % – Help Guide</h5>
+
+      <div style={{ marginTop: "4px" }}>
+        <strong>Description:</strong> Percentage of the Total Treatment Plan
+        Accepted by All Patients (Provider)
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Overview:</strong>
+        <br />
+        The Tx Plan Accepted % tracks the percentage of the dollar amount of
+        treatment plan items that have been accepted (either completed or
+        scheduled) out of the total dollar amount of all treatment plans
+        presented to patients.
+      </div>
+
+      <ul style={{ marginLeft: "16px", marginTop: "4px" }}>
+        <li>
+          <strong>Accepted Treatment Plan Amount:</strong> The total dollar
+          amount of treatment plan items that have been accepted, whether they
+          have been completed or scheduled.
+        </li>
+        <li>
+          <strong>Total Treatment Plan Amount:</strong> The total dollar amount
+          of all treatment plans presented to patients.
+        </li>
+      </ul>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Calculation:</strong>
+        <br />
+        To calculate the Tx Plan Accepted %, follow these steps:
+      </div>
+
+      <ul style={{ marginLeft: "16px", marginTop: "4px" }}>
+        <li>
+          <strong>Step 1:</strong> Determine the Accepted Treatment Plan Amount
+          for a specific provider.
+        </li>
+        <li>
+          <strong>Step 2:</strong> Determine the Total Treatment Plan Amount for
+          the same provider.
+        </li>
+        <li>
+          <strong>Step 3:</strong> Use the following formula:
+          <br />
+          <span
+            style={{ display: "block", marginTop: "4px", fontStyle: "italic" }}
+          >
+            Tx Plan Accepted % = (Accepted Treatment Plan Amount / Total
+            Treatment Plan Amount) * 100
+          </span>
+        </li>
+      </ul>
+    </>
+  );
+  const ptAcceptHelpText = (
+    <>
+      <h5>PtAccept % – Help Guide</h5>
+
+      <div style={{ marginTop: "4px" }}>
+        <strong>Description:</strong> Percentage of patients where at least one
+        plan item was accepted (completed or scheduled) out of all patients
+        presented a treatment plan.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        This KPI measures the percentage of patients who have accepted (either
+        completed or scheduled) at least one item from their treatment plan
+        after being presented with it. The calculation is specific to each
+        provider. To appropriately allocate a treatment plan to a provider, the
+        patient must have undergone an exam within the 30 days leading up to the
+        creation of the treatment plan.
+      </div>
+
+      <ul style={{ marginLeft: "16px", marginTop: "4px" }}>
+        <li>
+          <strong>Exam Code:</strong> The specific codes for the types of exams
+          can be edited in the <em>Settings - Service Code Sets</em> page.
+        </li>
+        <li>
+          <strong>Timeline:</strong> The exam must be performed within 30 days
+          before the creation of the treatment plan.
+        </li>
+      </ul>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Calculation:</strong>
+        <br />
+        To calculate the KPI:
+      </div>
+
+      <ul style={{ marginLeft: "16px", marginTop: "4px" }}>
+        <li>
+          Count the number of patients who have accepted (completed or
+          scheduled) at least one item from their treatment plan.
+        </li>
+        <li>
+          Count the total number of patients who were presented with a treatment
+          plan.
+        </li>
+        <li>
+          Divide the number of patients who accepted the treatment by the total
+          number of patients who were presented a treatment plan and multiply by
+          100 to get the percentage.
+        </li>
+      </ul>
+    </>
+  );
+
   const providerCollectionsAllocatedHelpText = (
     <div style={{ lineHeight: "1.6", fontSize: "14px" }}>
       <h5>Collection (Allocated) – Help Guide</h5>
@@ -1264,11 +1382,11 @@ const Doctor = () => {
                             label: (
                               <Popover
                                 placement="bottomLeft"
-                                content={
-                                  <p>
-                                    Total data for the time range being viewed
-                                  </p>
-                                }
+                                // content={
+                                //   <p>
+                                //     Total data for the time range being viewed
+                                //   </p>
+                                // }
                                 trigger="click"
                                 style={{ zIndex: "9999999" }}
                               >
@@ -1287,7 +1405,7 @@ const Doctor = () => {
                 {/*end card heading  */}
                 <div className="d-flex mt-2 align-items-center">
                   <div
-                    className={` py-2 mr-1 ${
+                    className={`allDoctor py-2 mr-1 ${
                       activeTab === "All"
                         ? "active-tab-pill shadow"
                         : "bg-white"
@@ -1295,8 +1413,7 @@ const Doctor = () => {
                     style={{
                       borderRadius: "16px",
                       cursor: "pointer",
-                      paddingRight: "2.5rem",
-                      paddingleft: "2.5rem",
+                      paddingRight: "1rem",
                     }}
                     onClick={() => setActiveTab("All")}
                   >
@@ -1304,21 +1421,20 @@ const Doctor = () => {
                   </div>
 
                   <div
-                    className={` py-2 mr-1 ${
+                    className={`allDoctor py-2 mr-1 ${
                       activeTab === "NP" ? "active-tab-pill shadow" : "bg-white"
                     }`}
                     style={{
                       borderRadius: "16px",
                       cursor: "pointer",
-                      paddingRight: "2.5rem",
-                      paddingleft: "2.5rem",
+                      paddingRight: "1rem",
                     }}
                     onClick={() => setActiveTab("NP")}
                   >
                     NP
                   </div>
                   <div
-                    className={` py-2 mr-1 ${
+                    className={`allDoctor py-2 mr-1 ${
                       activeTab === "Recall"
                         ? "active-tab-pill shadow"
                         : "bg-white"
@@ -1326,15 +1442,14 @@ const Doctor = () => {
                     style={{
                       borderRadius: "16px",
                       cursor: "pointer",
-                      paddingRight: "2.5rem",
-                      paddingleft: "2.5rem",
+                      paddingRight: "1rem",
                     }}
                     onClick={() => setActiveTab("Recall")}
                   >
                     Recall
                   </div>
                   <div
-                    className={` py-2 mr-1 ${
+                    className={`allDoctor py-2 mr-1 ${
                       activeTab === "Emergency"
                         ? "active-tab-pill shadow"
                         : "bg-white"
@@ -1342,8 +1457,7 @@ const Doctor = () => {
                     style={{
                       borderRadius: "16px",
                       cursor: "pointer",
-                      paddingRight: "2.5rem",
-                      paddingleft: "2.5rem",
+                      paddingRight: "1rem",
                     }}
                     onClick={() => setActiveTab("Emergency")}
                   >
@@ -1391,18 +1505,13 @@ const Doctor = () => {
                                 },
                                 {
                                   label: (
-                                    <Popover
-                                      placement="bottomLeft"
-                                      // content={
-                                      //   <p style={{ margin: 0 }}>
-                                      //     Total data for the time range being
-                                      //     viewed
-                                      //   </p>
-                                      // }
-                                      trigger="click"
+                                    <div
+                                      onClick={() =>
+                                        helpMsg(txPlanAcceptedHelpText)
+                                      }
                                     >
-                                      <span>Help</span>
-                                    </Popover>
+                                      Help{" "}
+                                    </div>
                                   ),
                                   key: "4",
                                 },
@@ -1429,10 +1538,11 @@ const Doctor = () => {
 
                             {/* Value beside progress */}
                             <h5
-                              className=" cursors"
+                              className=" cursors amt_data"
                               style={{
                                 marginBottom: "30px",
                               }}
+                              onClick={() => setShowTxAccept(true)}
                             >
                               {treatmentAcceptanceData?.txAcceptance
                                 ? treatmentAcceptanceData.txAcceptance.toFixed(
@@ -1494,18 +1604,11 @@ const Doctor = () => {
                                 },
                                 {
                                   label: (
-                                    <Popover
-                                      placement="bottomLeft"
-                                      // content={
-                                      //   <p style={{ margin: 0 }}>
-                                      //     Total data for the time range being
-                                      //     viewed
-                                      //   </p>
-                                      // }
-                                      trigger="click"
+                                    <div
+                                      onClick={() => helpMsg(ptAcceptHelpText)}
                                     >
-                                      <span>Help</span>
-                                    </Popover>
+                                      Help{" "}
+                                    </div>
                                   ),
                                   key: "4",
                                 },
@@ -1529,6 +1632,7 @@ const Doctor = () => {
                               style={{
                                 marginBottom: "30px",
                               }}
+                              onClick={() => setShowPtAccept(true)}
                             >
                               {ptAcceptData?.ptAcceptance
                                 ? ptAcceptData.ptAcceptance.toFixed(2)
@@ -1556,15 +1660,15 @@ const Doctor = () => {
                 </div>
                 {/* end rounded progress  */}
 
-                <Row className="border-bottom py-2">
-                  <Col xs={6} style={{ textAlign: "right" }}>
+                <Row className="border-bottom  py-1 d-flex align-items-center hover-row">
+                  <Col xs={6} className="px-3">
                     Patients Seen
                   </Col>
-                  <Col xs={6}>
+                  <Col xs={3} className="text-center ">
                     {" "}
                     <div>
                       {isLoadingptAcceptData ? (
-                        <Loader paramsHeight={3} imgSize={"60px"} />
+                        <Loader paramsHeight={2} imgSize={"60px"} />
                       ) : (
                         <h6 xs={6} style={{ textAlign: "left" }}>
                           {ptAcceptData?.patientSeen || 0}
@@ -1573,14 +1677,14 @@ const Doctor = () => {
                     </div>
                   </Col>
                 </Row>
-                <Row className="border-bottom py-2">
-                  <Col xs={6} style={{ textAlign: "right" }}>
+                <Row className="border-bottom  py-1 d-flex align-items-center hover-row">
+                  <Col xs={6} className="px-3">
                     Diag %
                   </Col>
-                  <Col xs={6}>
+                  <Col xs={3} className="text-center ">
                     <div>
                       {isLoadingptAcceptData ? (
-                        <Loader paramsHeight={3} imgSize={"60px"} />
+                        <Loader paramsHeight={2} imgSize={"60px"} />
                       ) : (
                         <h6 xs={6} style={{ textAlign: "left" }}>
                           {(ptAcceptData?.diag ?? 0).toFixed(2)}%
@@ -1589,11 +1693,66 @@ const Doctor = () => {
                     </div>
                   </Col>
                 </Row>
-                <Row className="border-bottom py-2">
-                  <Col xs={6} style={{ textAlign: "right" }}>
-                    Hyg Pts Re-appntd
+                <Row className="border-bottom  py-1 d-flex align-items-center hover-row">
+                  <Col xs={6} className="px-3">
+                    Same Day Treatment
                   </Col>
-                  <Col xs={6}>XX</Col>
+                  <Col xs={3}>XX</Col>
+                  <Col xs={3} className="text-start pe-4">
+                    <div className="d-flex justify-content-end icon-container">
+                      <Dropdown
+                        placement="topRight"
+                        arrow
+                        trigger={["click"]}
+                        overlay={() => (
+                          <Menu
+                            items={[
+                              {
+                                label: (
+                                  <div
+                                    onClick={() =>
+                                      navigate("/dashboard/Goal-Settings")
+                                    }
+                                  >
+                                    Set Goal
+                                  </div>
+                                ),
+                                key: "0",
+                              },
+                              {
+                                label: <span>Add to Home Page</span>,
+                                key: "1",
+                              },
+                              {
+                                label: (
+                                  <div
+                                  // onClick={() => sethygPtsShow(true)}
+                                  >
+                                    Show Detail Panel
+                                  </div>
+                                ),
+                                key: "3",
+                              },
+                              {
+                                label: (
+                                  <div
+                                  // onClick={() =>
+                                  //   helpMsg(otcCollectionsHelpTextKpi)
+                                  // }
+                                  >
+                                    Help{" "}
+                                  </div>
+                                ),
+                                key: "4",
+                              },
+                            ]}
+                          />
+                        )}
+                      >
+                        <BsThreeDots className="cursor-pointer three-dots-icon" />
+                      </Dropdown>
+                    </div>
+                  </Col>
                 </Row>
                 <div style={{ height: "64px" }} />
               </div>
@@ -1712,6 +1871,14 @@ const Doctor = () => {
       <UnCollectioin
         setUnCollectionOpen={setUnCollectionOpen}
         UnCollectionOpen={UnCollectionOpen}
+      />
+      <TxAcceptanceModaldoctor
+        showTxAccept={showTxAccept}
+        setShowTxAccept={setShowTxAccept}
+      />
+      <PtAcceptanceModaldoctor
+        showPtAccept={showPtAccept}
+        setShowPtAccept={setShowPtAccept}
       />
       <Adjusted setAdjustedOpen={setAdjustedOpen} adjustedOpen={adjustedOpen} />
     </>
