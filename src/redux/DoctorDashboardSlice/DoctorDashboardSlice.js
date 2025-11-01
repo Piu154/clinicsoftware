@@ -21,7 +21,102 @@ const initialState = {
   statussameDayTreatmentData: "",
   isErrorsameDayTreatmentData: null,
   isLoadingsameDayTreatmentData: false,
+  /////////////////////////
+  NpTxAcceptData: [],
+  statusNpTxAccept: "",
+  isErrorNpTxAccept: null,
+  isLoadingNpTxAccept: false,
+  ///////////////////////
+  PatientDetailsNpTxAcceptData: [],
+  statusPatientDetailsNpTxAccept: "",
+  isErrorPatientDetailsNpTxAccept: null,
+  isLoadingPatientDetailsNpTxAccept: false,
+  ////////////////////////
+  PtAcceptanceData: [],
+  statusPtAcceptance: "",
+  isErrorPtAcceptance: null,
+  isLoadingPtAcceptance: false,
+  //////////////////////////
+  RecallTxAcceptData: [],
+  statusRecallTxAccept: "",
+  isErrorRecallTxAccept: null,
+  isLoadingRecallTxAccept: false,
+  /////////////////////////
 };
+///////////////////////////////////
+export const fetchRecallTxAccept = createAsyncThunk(
+  "RecallTxAccept/RecallTxAcceptListt",
+  async (params, { rejectWithValue }) => {
+    // console.log('params-------->', params);
+    //https://api.dentalbookingonline.com/api/Doctor/GetRecallTreatmentAcceptanceBasic/{clinicId}/{startD…
+
+    https: try {
+      const { data } = await axiosInstance.get(
+        `/api/Doctor/GetRecallTreatmentAcceptanceBasic/${params.inputFields}/${params.startDate}/${params.endDate}`
+      );
+      console.log("data----->", data);
+      return data;
+    } catch (error) {
+      return rejectWithValue("data Not Found");
+    }
+  }
+);
+//////////////////////
+
+export const fetchNpPtAcceptance = createAsyncThunk(
+  "PtAcceptancee/PtAcceptanceListt",
+  async (params, { rejectWithValue }) => {
+    // console.log('params-------->', params);
+    //https://api.dentalbookingonline.com/api/Doctor/GetNpPtAcceptBasic/{clinicId}/{startDate}/{endDate}
+    https: try {
+      const { data } = await axiosInstance.get(
+        `/api/Doctor/GetNPPtAcceptBasic/${params.inputFields}/${params.startDate}/${params.endDate}`
+      );
+      console.log("data----->", data);
+      return data;
+    } catch (error) {
+      return rejectWithValue("data Not Found");
+    }
+  }
+);
+
+////////////////////////////////////
+export const fetchPatientDetailsNpTxAccept = createAsyncThunk(
+  "PatientDetailsNpTxAccept/PatientDetailsNpTxAcceptList",
+  async (params, { rejectWithValue }) => {
+    // console.log('params-------->', params);
+    //https://api.dentalbookingonline.com/api/Doctor/GetNpTreatmentAcceptanceData/{clinicId}/{startDate}…
+
+    https: try {
+      const { data } = await axiosInstance.get(
+        `/api/Doctor/GetNpTreatmentAcceptanceData/${params.inputFields}/${params.startDate}/${params.endDate}`
+      );
+      // console.log("data----->", data);
+      return data;
+    } catch (error) {
+      return rejectWithValue("data Not Found");
+    }
+  }
+);
+
+///////////////////////
+export const fetchNpTxAccept = createAsyncThunk(
+  "NpTxAcceptt/NpTxAccepttListt",
+  async (params, { rejectWithValue }) => {
+    // console.log('params-------->', params);
+    //https://api.dentalbookingonline.com/api/Doctor/GetNpTreatmentAcceptanceBasic/{clinicId}/{startDate…
+
+    https: try {
+      const { data } = await axiosInstance.get(
+        `/api/Doctor/GetNpTreatmentAcceptanceBasic/${params.inputFields}/${params.startDate}/${params.endDate}`
+      );
+      // console.log("data----->", data);
+      return data;
+    } catch (error) {
+      return rejectWithValue("data Not Found");
+    }
+  }
+);
 ///////////////////////////
 export const fetchsameDayTreatment = createAsyncThunk(
   "sameDayTreatment/sameDayTreatmentList",
@@ -175,27 +270,107 @@ const doctorDashboardtSlice = createSlice({
       });
     ///////////////////////////////
     builder
-      .addCase(fetchsameDayTreatment.fulfilled, (state, { payload }) => {
+      .addCase(fetchNpTxAccept.fulfilled, (state, { payload }) => {
+        // console.log("payload----->", payload?.data);
         if (payload.status.isSuccess === true) {
-          state.sameDayTreatmentData = payload.data;
+          state.NpTxAcceptData = payload?.data;
         } else {
-          state.sameDayTreatmentData = [];
+          state.NpTxAcceptData = [];
         }
-        state.isLoadingsameDayTreatmentData = false;
-        state.statussameDayTreatmentData = "Success";
-        state.isErrorsameDayTreatmentData = false;
+        state.isLoadingNpTxAccept = false;
+        state.statusNpTxAccept = "Success";
+        state.isErrorNpTxAccept = false;
       })
-      .addCase(fetchsameDayTreatment.pending, (state) => {
-        state.sameDayTreatmentData = [];
-        state.isLoadingsameDayTreatmentData = true;
-        state.statussameDayTreatmentData = "";
-        state.isErrorsameDayTreatmentData = false;
+      .addCase(fetchNpTxAccept.pending, (state) => {
+        state.NpTxAcceptData = [];
+        state.isLoadingNpTxAccept = true;
+        state.statusNpTxAccept = "";
+        state.isErrorNpTxAccept = false;
       })
-      .addCase(fetchsameDayTreatment.rejected, (state) => {
-        state.sameDayTreatmentData = [];
-        state.isLoadingsameDayTreatmentData = false;
-        state.isErrorsameDayTreatmentData = true;
-        state.statussameDayTreatmentData = "Rejected";
+      .addCase(fetchNpTxAccept.rejected, (state) => {
+        state.NpTxAcceptData = [];
+        state.isLoadingNpTxAccept = false;
+        state.isErrorNpTxAccept = true;
+        state.statusNpTxAccept = "Rejected";
+      });
+    ////////////////////////
+    builder
+      .addCase(
+        fetchPatientDetailsNpTxAccept.fulfilled,
+        (state, { payload }) => {
+          // console.log("payload----->", payload?.data);
+          if (payload.status.isSuccess === true) {
+            state.PatientDetailsNpTxAcceptData = payload?.data;
+          } else {
+            state.PatientDetailsNpTxAcceptData = [];
+          }
+          state.isLoadingPatientDetailsNpTxAccept = false;
+          state.statusPatientDetailsNpTxAccept = "Success";
+          state.isErrorPatientDetailsNpTxAccept = false;
+        }
+      )
+      .addCase(fetchPatientDetailsNpTxAccept.pending, (state) => {
+        state.PatientDetailsNpTxAcceptData = [];
+        state.isLoadingPatientDetailsNpTxAccept = true;
+        state.statusPatientDetailsNpTxAccept = "";
+        state.isErrorPatientDetailsNpTxAccept = false;
+      })
+      .addCase(fetchPatientDetailsNpTxAccept.rejected, (state) => {
+        state.PatientDetailsNpTxAcceptData = [];
+        state.isLoadingPatientDetailsNpTxAccept = false;
+        state.isErrorPatientDetailsNpTxAccept = true;
+        state.statusPatientDetailsNpTxAccept = "Rejected";
+      });
+
+    ////////////////////////////
+    builder
+      .addCase(fetchNpPtAcceptance.fulfilled, (state, { payload }) => {
+        console.log("payload----->", payload?.data);
+        if (payload.status.isSuccess === true) {
+          state.PtAcceptanceData = payload?.data;
+        } else {
+          state.PtAcceptanceData = [];
+        }
+        state.isLoadingPtAcceptance = false;
+        state.statusPtAcceptance = "Success";
+        state.isErrorPtAcceptance = false;
+      })
+      .addCase(fetchNpPtAcceptance.pending, (state) => {
+        state.PtAcceptanceData = [];
+        state.isLoadingPtAcceptance = true;
+        state.statusPtAcceptance = "";
+        state.isErrorPtAcceptance = false;
+      })
+      .addCase(fetchNpPtAcceptance.rejected, (state) => {
+        state.PtAcceptanceData = [];
+        state.isLoadingPtAcceptance = false;
+        state.isErrorPtAcceptance = true;
+        state.statusPtAcceptance = "Rejected";
+      });
+    ///////////////////////////////
+    builder
+      .addCase(fetchRecallTxAccept.fulfilled, (state, { payload }) => {
+        console.log("payload----->", payload?.data);
+        if (payload.status.isSuccess === true) {
+          state.RecallTxAcceptData = payload?.data;
+        } else {
+          state.RecallTxAcceptData = [];
+        }
+        state.isLoadingRecallTxAccept = false;
+        state.statusRecallTxAccept = "Success";
+        state.isErrorRecallTxAccept = false;
+      })
+      .addCase(fetchRecallTxAccept.pending, (state) => {
+        state.RecallTxAcceptData = [];
+        state.isLoadingRecallTxAccept = true;
+        state.statusRecallTxAccept = "";
+        state.isErrorRecallTxAccept = false;
+      })
+      .addCase(fetchRecallTxAccept.rejected, (state) => {
+        state.RecallTxAcceptData = [];
+        state.isLoadingRecallTxAccept = false;
+        state.isErrorRecallTxAccept = true;
+        state.statusRecallTxAccept = "Rejected";
       });
   },
 });

@@ -36,12 +36,10 @@ const TxAcceptanceModaldoctor = ({ showTxAccept, setShowTxAccept }) => {
   }, [startDate, endDate, inputFields, dispatch]);
 
   const openPatientOverView = (params) => {
-    const patientId = params?.data?.patientId;
-    // console.log('patientId :>> ', patientId);
-    setPatientOverViewData(patientId);
+    // console.log("params ", params);
+    setPatientOverViewData(params?.data?.id);
     setPatientOverViewModal(true);
-    setPatientInputFields(patientId);
-    const payload = { patientOverViewData: patientId };
+    setPatientInputFields(params?.data?.id);
   };
 
   const [columnDefs] = useState([
@@ -52,7 +50,14 @@ const TxAcceptanceModaldoctor = ({ showTxAccept, setShowTxAccept }) => {
       width: 150,
       minWidth: 200,
       cellRenderer: function (params) {
-        return <p className="ag_grid_caps cursors head_td ">{params.value}</p>;
+        return (
+          <p
+            className="ag_grid_caps cursors head_td "
+            onClick={() => openPatientOverView(params)}
+          >
+            {params.value}
+          </p>
+        );
       },
     },
 

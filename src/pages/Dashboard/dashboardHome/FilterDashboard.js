@@ -56,6 +56,10 @@ import {
 import { toast } from "react-toastify";
 import {
   fetchDoctorDashboard,
+  fetchNpPtAcceptance,
+  fetchNpTxAccept,
+  fetchPtAcceptance,
+  fetchRecallTxAccept,
   fetchsameDayTreatment,
 } from "../../../redux/DoctorDashboardSlice/DoctorDashboardSlice";
 import { GoSearch } from "react-icons/go";
@@ -199,12 +203,20 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
             fetchtreatmentAcceptanceData({ inputFields, startDate, endDate })
           )
         );
-
+        promises.push(
+          dispatch(fetchNpTxAccept({ inputFields, startDate, endDate }))
+        );
+        promises.push(
+          dispatch(fetchNpPtAcceptance({ inputFields, startDate, endDate }))
+        );
         promises.push(
           dispatch(fetchtptAcceptData({ inputFields, startDate, endDate }))
         );
         promises.push(
           dispatch(fetchsameDayTreatment({ inputFields, startDate, endDate }))
+        );
+        promises.push(
+          dispatch(fetchRecallTxAccept({ inputFields, startDate, endDate }))
         );
         // promises.push(
         //   dispatch(fetchCollectionGraph({ inputFields, startDate, endDate }))
@@ -430,6 +442,12 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
             fetchtreatmentAcceptanceData({ inputFields, startDate, endDate })
           )
         );
+        promises.push(
+          dispatch(fetchNpTxAccept({ inputFields, startDate, endDate }))
+        );
+        promises.push(
+          dispatch(fetchNpPtAcceptance({ inputFields, startDate, endDate }))
+        );
 
         promises.push(
           dispatch(fetchtptAcceptData({ inputFields, startDate, endDate }))
@@ -437,6 +455,10 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
         promises.push(
           dispatch(fetchsameDayTreatment({ inputFields, startDate, endDate }))
         );
+        promises.push(
+          dispatch(fetchRecallTxAccept({ inputFields, startDate, endDate }))
+        );
+
         promises.push(
           dispatch(
             fetchUnallocatedColection({ inputFields, startDate, endDate })

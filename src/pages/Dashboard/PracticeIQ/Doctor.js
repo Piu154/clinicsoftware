@@ -36,6 +36,8 @@ import Skeleton from "react-loading-skeleton";
 import HelpMessage from "../../../components/common/HelpMessage";
 import TxAcceptanceModaldoctor from "../../../components/Popup_Modals/TxAcceptanceModal/TxAcceptanceModaldoctor";
 import PtAcceptanceModaldoctor from "../../../components/Popup_Modals/TxAcceptanceModal/PtAcceptanceModaldoctor";
+import { fetchNpTxAccept } from "../../../redux/DoctorDashboardSlice/DoctorDashboardSlice";
+import NpTxAcceptanceModaldoctor from "../../../components/Popup_Modals/TxAcceptanceModal/NpTxAcceptanceModaldoctor";
 
 const defaultCheckedList = ["Apple", "Orange"];
 
@@ -43,6 +45,7 @@ const Doctor = () => {
   const [isPopoverVisible, setPopoverVisible] = useState(false);
   const [showTxAccept, setShowTxAccept] = useState(false);
   const [showPtAccept, setShowPtAccept] = useState(false);
+  const [showNpTxAccept, setShowNpTxAccept] = useState(false);
   const handleVisibleChange = (visible) => {
     setPopoverVisible(visible);
   };
@@ -139,16 +142,26 @@ const Doctor = () => {
     ptAcceptData,
     isLoadingptAcceptData,
   } = useSelector((state) => state.doctorSlice);
-  const { sameDayTreatmentData, isLoadingsameDayTreatmentData } = useSelector(
-    (state) => state.doctorDashboardtSlices
-  );
+  const {
+    sameDayTreatmentData,
+    isLoadingsameDayTreatmentData,
+    NpTxAcceptData,
+    isLoadingNpTxAccept,
+    PtAcceptanceData,
+    isLoadingPtAcceptance,
+    RecallTxAcceptData,
+    isLoadingRecallTxAccept,
+  } = useSelector((state) => state.doctorDashboardtSlices);
   const { dshboardProvider } = useSelector((state) => state.dashboardProvider);
   const { setIsModalOpen, setMsg, isModalOpen, msg } = useContext(Context);
   const onSearch = (value) => console.log(value);
-  // console.log("sameDayTreatmentData", sameDayTreatmentData);
+  console.log("RecallTxAcceptData", RecallTxAcceptData);
   function handleChange(value) {
     console.log(`selected ${value}`);
   }
+  useEffect(() => {
+    dispatch(fetchNpTxAccept({ inputFields, startDate, endDate }));
+  }, [inputFields, startDate, endDate]);
 
   const children = [];
   for (let i = 10; i < 36; i++) {
@@ -261,6 +274,124 @@ const Doctor = () => {
   const onCheckboxChange = (selection) => {
     setSelectedProvider(selection);
   };
+  const txPlanAcceptedRecallHelpText = (
+    <>
+      <h5>Tx Plan Accepted % for Recall – Help Guide</h5>
+
+      <div style={{ marginTop: "4px" }}>
+        <strong>Description:</strong> Percentage of the Total Treatment Plan
+        Accepted by All Patients with service code <strong>'D0120'</strong>
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Overview:</strong>
+        <br />
+        The Tx Plan Accepted % tracks the percentage of the dollar amount of
+        treatment plan items that have been accepted (either completed or
+        scheduled) out of the total dollar amount of all treatment plans
+        presented to patients.
+      </div>
+
+      <ul style={{ marginLeft: "16px", marginTop: "4px" }}>
+        <li>
+          <strong>Accepted Treatment Plan Amount:</strong> The total dollar
+          amount of treatment plan items that have been accepted, whether they
+          have been completed or scheduled.
+        </li>
+        <li>
+          <strong>Total Treatment Plan Amount:</strong> The total dollar amount
+          of all treatment plans presented to patients.
+        </li>
+      </ul>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Calculation:</strong>
+        <br />
+        To calculate the Tx Plan Accepted %, follow these steps:
+      </div>
+
+      <ul style={{ marginLeft: "16px", marginTop: "4px" }}>
+        <li>
+          <strong>Step 1:</strong> Determine the Accepted Treatment Plan Amount
+          for a specific provider.
+        </li>
+        <li>
+          <strong>Step 2:</strong> Determine the Total Treatment Plan Amount for
+          the same provider.
+        </li>
+        <li>
+          <strong>Step 3:</strong> Use the following formula:
+          <br />
+          <span
+            style={{ display: "block", marginTop: "4px", fontStyle: "italic" }}
+          >
+            Tx Plan Accepted % = (Accepted Treatment Plan Amount / Total
+            Treatment Plan Amount) * 100
+          </span>
+        </li>
+      </ul>
+    </>
+  );
+
+  const txPlanAcceptedNPHelpText = (
+    <>
+      <h5>Tx Plan Accepted % for NP – Help Guide</h5>
+
+      <div style={{ marginTop: "4px" }}>
+        <strong>Description:</strong> Percentage of the Total Treatment Plan
+        Accepted by All Patients (Provider)
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Overview:</strong>
+        <br />
+        The Tx Plan Accepted % tracks the percentage of the dollar amount of
+        treatment plan items that have been accepted (either completed or
+        scheduled) out of the total dollar amount of all treatment plans
+        presented to patients.
+      </div>
+
+      <ul style={{ marginLeft: "16px", marginTop: "4px" }}>
+        <li>
+          <strong>Accepted Treatment Plan Amount:</strong> The total dollar
+          amount of treatment plan items that have been accepted, whether they
+          have been completed or scheduled.
+        </li>
+        <li>
+          <strong>Total Treatment Plan Amount:</strong> The total dollar amount
+          of all treatment plans presented to patients.
+        </li>
+      </ul>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Calculation:</strong>
+        <br />
+        To calculate the Tx Plan Accepted %, follow these steps:
+      </div>
+
+      <ul style={{ marginLeft: "16px", marginTop: "4px" }}>
+        <li>
+          <strong>Step 1:</strong> Determine the Accepted Treatment Plan Amount
+          for a specific provider.
+        </li>
+        <li>
+          <strong>Step 2:</strong> Determine the Total Treatment Plan Amount for
+          the same provider.
+        </li>
+        <li>
+          <strong>Step 3:</strong> Use the following formula:
+          <br />
+          <span
+            style={{ display: "block", marginTop: "4px", fontStyle: "italic" }}
+          >
+            Tx Plan Accepted % = (Accepted Treatment Plan Amount / Total
+            Treatment Plan Amount) * 100
+          </span>
+        </li>
+      </ul>
+    </>
+  );
+
   const txPlanAcceptedHelpText = (
     <>
       <h5>Tx Plan Accepted % – Help Guide</h5>
@@ -1463,298 +1594,919 @@ const Doctor = () => {
                   >
                     Emergency
                   </div>
-                  {/* <div
-                    className="  px-4   py-2  mr-2 bg-white"
-                    style={{ borderRadius: "16px", cursor: "pointer" }}
-                  >
-                    Detail
-                  </div> */}
                 </div>
-                {/* rounded progress  */}
-                <div className="border-bottom py-1  ">
-                  <div className="d-flex justify-content-around align-items-center py-3">
-                    <div className="text-center progress_card">
-                      {/* Label + Dots Row */}
-                      <div className="d-flex align-items-center justify-content-center mb-1">
-                        <span
-                          className="mb-0 TxAccept"
-                          style={{
-                            fontSize: "17px",
-                            fontWeight: "550",
-                            color: "rgb(141 144 147 / 75%)",
-                          }}
-                        >
-                          Tx Accept %
-                        </span>
-
-                        <Dropdown
-                          placement="topRight"
-                          arrow
-                          trigger={["click"]}
-                          overlay={() => (
-                            <Menu
-                              items={[
-                                { label: <span>Set Goal</span>, key: "0" },
-                                {
-                                  label: <span>Add to Home Page</span>,
-                                  key: "1",
-                                },
-                                {
-                                  label: <span>Show Detail Panel</span>,
-                                  key: "3",
-                                },
-                                {
-                                  label: (
-                                    <div
-                                      onClick={() =>
-                                        helpMsg(txPlanAcceptedHelpText)
-                                      }
-                                    >
-                                      Help{" "}
-                                    </div>
-                                  ),
-                                  key: "4",
-                                },
-                              ]}
-                            />
-                          )}
-                        >
-                          <BsThreeDots
-                            className="text_color hover_dots text-white ms-1"
-                            style={{ cursor: "pointer", fontSize: "14px" }}
-                          />
-                        </Dropdown>
-                      </div>
-
-                      <div
-                        className="d-flex align-items-center justify-content-center gap-3"
-                        style={{ marginTop: "1.8rem" }}
-                      >
-                        {isLoadingtreatmentAcceptanceData ? (
-                          <Loader paramsHeight={7} imgSize={"60px"} />
-                        ) : (
-                          <>
-                            {/* Progress Circle */}
-
-                            {/* Value beside progress */}
-                            <h5
-                              className=" cursors amt_data"
+                {activeTab === "All" && (
+                  <>
+                    <div className=" py-1  ">
+                      <div className="border-bottom d-flex justify-content-around align-items-center py-3">
+                        <div className="text-center progress_card">
+                          {/* Label + Dots Row */}
+                          <div className="d-flex align-items-center justify-content-center mb-1">
+                            <span
+                              className="mb-0 TxAccept"
                               style={{
-                                marginBottom: "30px",
+                                fontSize: "17px",
+                                fontWeight: "550",
+                                color: "rgb(141 144 147 / 75%)",
                               }}
-                              onClick={() => setShowTxAccept(true)}
                             >
-                              {treatmentAcceptanceData?.txAcceptance
-                                ? treatmentAcceptanceData.txAcceptance.toFixed(
-                                    2
-                                  )
-                                : "0.00"}{" "}
-                              %
-                            </h5>
-                            <Progress
-                              type="dashboard"
-                              percent={
-                                treatmentAcceptanceData?.txAcceptance
-                                  ? Number(
-                                      treatmentAcceptanceData.txAcceptance.toFixed(
+                              Tx Accept %
+                            </span>
+
+                            <Dropdown
+                              placement="topRight"
+                              arrow
+                              trigger={["click"]}
+                              overlay={() => (
+                                <Menu
+                                  items={[
+                                    { label: <span>Set Goal</span>, key: "0" },
+                                    {
+                                      label: <span>Add to Home Page</span>,
+                                      key: "1",
+                                    },
+                                    {
+                                      label: <span>Show Detail Panel</span>,
+                                      key: "3",
+                                    },
+                                    {
+                                      label: (
+                                        <div
+                                          onClick={() =>
+                                            helpMsg(txPlanAcceptedHelpText)
+                                          }
+                                        >
+                                          Help{" "}
+                                        </div>
+                                      ),
+                                      key: "4",
+                                    },
+                                  ]}
+                                />
+                              )}
+                            >
+                              <BsThreeDots
+                                className="text_color hover_dots text-white ms-1"
+                                style={{ cursor: "pointer", fontSize: "14px" }}
+                              />
+                            </Dropdown>
+                          </div>
+
+                          <div
+                            className="d-flex align-items-center justify-content-center gap-3"
+                            style={{ marginTop: "1.8rem" }}
+                          >
+                            {isLoadingtreatmentAcceptanceData ? (
+                              <Loader paramsHeight={7} imgSize={"60px"} />
+                            ) : (
+                              <>
+                                {/* Progress Circle */}
+
+                                {/* Value beside progress */}
+                                <h5
+                                  className=" cursors amt_data"
+                                  style={{
+                                    marginBottom: "30px",
+                                  }}
+                                  onClick={() => setShowTxAccept(true)}
+                                >
+                                  {treatmentAcceptanceData?.txAcceptance
+                                    ? treatmentAcceptanceData.txAcceptance.toFixed(
                                         2
                                       )
-                                    )
-                                  : 0
-                              }
-                              width={60}
-                              gapDegree={180}
-                              strokeColor="rgb(69, 210, 185)"
-                              showInfo={false}
-                            />
-                          </>
-                        )}
-                      </div>
-                    </div>
+                                    : "0.00"}{" "}
+                                  %
+                                </h5>
+                                <Progress
+                                  type="dashboard"
+                                  percent={
+                                    treatmentAcceptanceData?.txAcceptance
+                                      ? Number(
+                                          treatmentAcceptanceData.txAcceptance.toFixed(
+                                            2
+                                          )
+                                        )
+                                      : 0
+                                  }
+                                  width={60}
+                                  gapDegree={180}
+                                  strokeColor="rgb(69, 210, 185)"
+                                  showInfo={false}
+                                />
+                              </>
+                            )}
+                          </div>
+                        </div>
 
-                    {/* Right */}
-                    <div className="text-center progress_cardd">
-                      <div className="d-flex align-items-center justify-content-center mb-1">
-                        <span
-                          className="mb-0 TxAccept"
-                          style={{
-                            fontSize: "17px",
-                            fontWeight: "550",
-                            color: "rgb(141 144 147 / 75%)",
-                          }}
-                        >
-                          Pt Accept %
-                        </span>
-                        <Dropdown
-                          className="mt-2"
-                          placement="topRight"
-                          arrow
-                          trigger={["click"]}
-                          overlay={() => (
-                            <Menu
-                              items={[
-                                { label: <span>Set Goal</span>, key: "0" },
-                                {
-                                  label: <span>Add to Home Page</span>,
-                                  key: "1",
-                                },
-                                {
-                                  label: <span>Show Detail Panel</span>,
-                                  key: "3",
-                                },
-                                {
-                                  label: (
-                                    <div
-                                      onClick={() => helpMsg(ptAcceptHelpText)}
-                                    >
-                                      Help{" "}
-                                    </div>
-                                  ),
-                                  key: "4",
-                                },
-                              ]}
-                            />
-                          )}
-                        >
-                          <BsThreeDots className="text_color hover_dots text-white" />
-                        </Dropdown>
-                      </div>
-                      <div
-                        className="d-flex align-items-center justify-content-center gap-3"
-                        style={{ marginTop: "1.8rem" }}
-                      >
-                        {isLoadingptAcceptData ? (
-                          <Loader paramsHeight={7} imgSize={"60px"} />
-                        ) : (
-                          <>
-                            <h5
-                              className="cursors"
+                        {/* Right */}
+                        <div className="text-center progress_cardd">
+                          <div className="d-flex align-items-center justify-content-center mb-1">
+                            <span
+                              className="mb-0 TxAccept"
                               style={{
-                                marginBottom: "30px",
+                                fontSize: "17px",
+                                fontWeight: "550",
+                                color: "rgb(141 144 147 / 75%)",
                               }}
-                              onClick={() => setShowPtAccept(true)}
                             >
-                              {ptAcceptData?.ptAcceptance
-                                ? ptAcceptData.ptAcceptance.toFixed(2)
-                                : "0.00"}{" "}
-                              %
-                            </h5>
+                              Pt Accept %
+                            </span>
+                            <Dropdown
+                              className="mt-2"
+                              placement="topRight"
+                              arrow
+                              trigger={["click"]}
+                              overlay={() => (
+                                <Menu
+                                  items={[
+                                    { label: <span>Set Goal</span>, key: "0" },
+                                    {
+                                      label: <span>Add to Home Page</span>,
+                                      key: "1",
+                                    },
+                                    {
+                                      label: <span>Show Detail Panel</span>,
+                                      key: "3",
+                                    },
+                                    {
+                                      label: (
+                                        <div
+                                          onClick={() =>
+                                            helpMsg(ptAcceptHelpText)
+                                          }
+                                        >
+                                          Help{" "}
+                                        </div>
+                                      ),
+                                      key: "4",
+                                    },
+                                  ]}
+                                />
+                              )}
+                            >
+                              <BsThreeDots className="text_color hover_dots text-white" />
+                            </Dropdown>
+                          </div>
+                          <div
+                            className="d-flex align-items-center justify-content-center gap-3"
+                            style={{ marginTop: "1.8rem" }}
+                          >
+                            {isLoadingptAcceptData ? (
+                              <Loader paramsHeight={7} imgSize={"60px"} />
+                            ) : (
+                              <>
+                                <h5
+                                  className="cursors"
+                                  style={{
+                                    marginBottom: "30px",
+                                  }}
+                                  onClick={() => setShowPtAccept(true)}
+                                >
+                                  {ptAcceptData?.ptAcceptance
+                                    ? ptAcceptData.ptAcceptance.toFixed(2)
+                                    : "0.00"}{" "}
+                                  %
+                                </h5>
 
-                            <Progress
-                              type="dashboard"
-                              percent={
-                                ptAcceptData?.ptAcceptance
-                                  ? Number(ptAcceptData.ptAcceptance.toFixed(2))
-                                  : 0
-                              }
-                              width={60}
-                              gapDegree={180}
-                              strokeColor="rgb(69, 210, 185)"
-                              showInfo={false}
-                            />
-                          </>
-                        )}
+                                <Progress
+                                  type="dashboard"
+                                  percent={
+                                    ptAcceptData?.ptAcceptance
+                                      ? Number(
+                                          ptAcceptData.ptAcceptance.toFixed(2)
+                                        )
+                                      : 0
+                                  }
+                                  width={60}
+                                  gapDegree={180}
+                                  strokeColor="rgb(69, 210, 185)"
+                                  showInfo={false}
+                                />
+                              </>
+                            )}
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                  </div>
-                </div>
-                {/* end rounded progress  */}
+                      <Row className="border-bottom py-1 d-flex align-items-center hover-row">
+                        <Col xs={6} className="px-3">
+                          Patients Seen
+                        </Col>
+                        <Col xs={3} className="text-center">
+                          <div>
+                            {isLoadingptAcceptData ? (
+                              <Loader paramsHeight={2} imgSize={"30px"} />
+                            ) : (
+                              <h6 style={{ textAlign: "left" }}>
+                                {ptAcceptData?.patientSeen || 0}
+                              </h6>
+                            )}
+                          </div>
+                        </Col>
+                      </Row>
 
-                <Row className="border-bottom  py-1 d-flex align-items-center hover-row">
-                  <Col xs={6} className="px-3">
-                    Patients Seen
-                  </Col>
-                  <Col xs={3} className="text-center ">
-                    {" "}
-                    <div>
-                      {isLoadingptAcceptData ? (
-                        <Loader paramsHeight={2} imgSize={"60px"} />
-                      ) : (
-                        <h6 xs={6} style={{ textAlign: "left" }}>
-                          {ptAcceptData?.patientSeen || 0}
-                        </h6>
-                      )}
+                      <Row className="border-bottom py-1 d-flex align-items-center hover-row">
+                        <Col xs={6} className="px-3">
+                          Diag %
+                        </Col>
+                        <Col xs={3} className="text-center">
+                          <div>
+                            {isLoadingptAcceptData ? (
+                              <Loader paramsHeight={2} imgSize={"30px"} />
+                            ) : (
+                              <h6 style={{ textAlign: "left" }}>
+                                {(ptAcceptData?.diag ?? 0).toFixed(2)}%
+                              </h6>
+                            )}
+                          </div>
+                        </Col>
+                      </Row>
+
+                      <Row className="border-bottom py-1 d-flex align-items-center hover-row">
+                        <Col xs={6} className="px-3">
+                          Same Day Treatment
+                        </Col>
+                        <Col xs={3}>XX</Col>
+                        <Col xs={3} className="text-start pe-4">
+                          <div className="d-flex justify-content-end icon-container">
+                            <Dropdown
+                              placement="topRight"
+                              arrow
+                              trigger={["click"]}
+                              overlay={() => (
+                                <Menu
+                                  items={[
+                                    {
+                                      label: (
+                                        <div
+                                          onClick={() =>
+                                            navigate("/dashboard/Goal-Settings")
+                                          }
+                                        >
+                                          Set Goal
+                                        </div>
+                                      ),
+                                      key: "0",
+                                    },
+                                    {
+                                      label: <span>Add to Home Page</span>,
+                                      key: "1",
+                                    },
+                                    {
+                                      label: <span>Show Detail Panel</span>,
+                                      key: "3",
+                                    },
+                                    { label: <div>Help</div>, key: "4" },
+                                  ]}
+                                />
+                              )}
+                            >
+                              <BsThreeDots className="cursor-pointer three-dots-icon" />
+                            </Dropdown>
+                          </div>
+                        </Col>
+                      </Row>
+                      <div style={{ height: "64px" }} />
                     </div>
-                  </Col>
-                </Row>
-                <Row className="border-bottom  py-1 d-flex align-items-center hover-row">
-                  <Col xs={6} className="px-3">
-                    Diag %
-                  </Col>
-                  <Col xs={3} className="text-center ">
-                    <div>
-                      {isLoadingptAcceptData ? (
-                        <Loader paramsHeight={2} imgSize={"60px"} />
-                      ) : (
-                        <h6 xs={6} style={{ textAlign: "left" }}>
-                          {(ptAcceptData?.diag ?? 0).toFixed(2)}%
-                        </h6>
-                      )}
-                    </div>
-                  </Col>
-                </Row>
-                <Row className="border-bottom  py-1 d-flex align-items-center hover-row">
-                  <Col xs={6} className="px-3">
-                    Same Day Treatment
-                  </Col>
-                  <Col xs={3}>XX</Col>
-                  <Col xs={3} className="text-start pe-4">
-                    <div className="d-flex justify-content-end icon-container">
-                      <Dropdown
-                        placement="topRight"
-                        arrow
-                        trigger={["click"]}
-                        overlay={() => (
-                          <Menu
-                            items={[
-                              {
-                                label: (
-                                  <div
-                                    onClick={() =>
-                                      navigate("/dashboard/Goal-Settings")
-                                    }
-                                  >
-                                    Set Goal
-                                  </div>
-                                ),
-                                key: "0",
-                              },
-                              {
-                                label: <span>Add to Home Page</span>,
-                                key: "1",
-                              },
-                              {
-                                label: (
-                                  <div
-                                  // onClick={() => sethygPtsShow(true)}
-                                  >
-                                    Show Detail Panel
-                                  </div>
-                                ),
-                                key: "3",
-                              },
-                              {
-                                label: (
-                                  <div
-                                  // onClick={() =>
-                                  //   helpMsg(otcCollectionsHelpTextKpi)
+                  </>
+                )}
+                {activeTab === "NP" && (
+                  <>
+                    <div className=" py-1  ">
+                      <div className="d-flex justify-content-around align-items-center py-3 border-bottom">
+                        <div className="text-center progress_card">
+                          {/* Label + Dots Row */}
+                          <div className="d-flex align-items-center justify-content-center mb-1">
+                            <span
+                              className="mb-0 TxAccept"
+                              style={{
+                                fontSize: "17px",
+                                fontWeight: "550",
+                                color: "rgb(141 144 147 / 75%)",
+                              }}
+                            >
+                              Tx Acceptance
+                            </span>
+
+                            <Dropdown
+                              placement="topRight"
+                              arrow
+                              trigger={["click"]}
+                              overlay={() => (
+                                <Menu
+                                  items={[
+                                    { label: <span>Set Goal</span>, key: "0" },
+                                    {
+                                      label: <span>Add to Home Page</span>,
+                                      key: "1",
+                                    },
+                                    {
+                                      label: <span>Show Detail Panel</span>,
+                                      key: "3",
+                                    },
+                                    {
+                                      label: (
+                                        <div
+                                          onClick={() =>
+                                            helpMsg(txPlanAcceptedNPHelpText)
+                                          }
+                                        >
+                                          Help{" "}
+                                        </div>
+                                      ),
+                                      key: "4",
+                                    },
+                                  ]}
+                                />
+                              )}
+                            >
+                              <BsThreeDots
+                                className="text_color hover_dots text-white ms-1"
+                                style={{ cursor: "pointer", fontSize: "14px" }}
+                              />
+                            </Dropdown>
+                          </div>
+
+                          <div
+                            className="d-flex align-items-center justify-content-center gap-3"
+                            style={{ marginTop: "1.8rem" }}
+                          >
+                            {isLoadingNpTxAccept ? (
+                              <Loader paramsHeight={7} imgSize={"60px"} />
+                            ) : (
+                              <>
+                                {/* Progress Circle */}
+
+                                {/* Value beside progress */}
+                                <h5
+                                  className=" cursors amt_data"
+                                  style={{
+                                    marginBottom: "30px",
+                                  }}
+                                  onClick={() => setShowNpTxAccept(true)}
+                                >
+                                  {NpTxAcceptData?.txAcceptance
+                                    ? NpTxAcceptData?.txAcceptance.toFixed(2)
+                                    : "0.00"}{" "}
+                                  %
+                                </h5>
+                                <Progress
+                                  type="dashboard"
+                                  percent={
+                                    NpTxAcceptData?.txAcceptance
+                                      ? Number(
+                                          NpTxAcceptData?.txAcceptance.toFixed(
+                                            2
+                                          )
+                                        )
+                                      : 0
+                                  }
+                                  width={60}
+                                  gapDegree={180}
+                                  strokeColor="rgb(69, 210, 185)"
+                                  showInfo={false}
+                                />
+                              </>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Right */}
+                        <div className="text-center progress_cardd">
+                          <div className="d-flex align-items-center justify-content-center mb-1">
+                            <span
+                              className="mb-0 TxAccept"
+                              style={{
+                                fontSize: "17px",
+                                fontWeight: "550",
+                                color: "rgb(141 144 147 / 75%)",
+                              }}
+                            >
+                              Pt Acceptance
+                            </span>
+                            <Dropdown
+                              className="mt-2"
+                              placement="topRight"
+                              arrow
+                              trigger={["click"]}
+                              overlay={() => (
+                                <Menu
+                                  items={[
+                                    { label: <span>Set Goal</span>, key: "0" },
+                                    {
+                                      label: <span>Add to Home Page</span>,
+                                      key: "1",
+                                    },
+                                    {
+                                      label: <span>Show Detail Panel</span>,
+                                      key: "3",
+                                    },
+                                    {
+                                      label: (
+                                        <div
+                                        // onClick={() =>
+                                        //   helpMsg(ptAcceptHelpText)
+                                        // }
+                                        >
+                                          Help{" "}
+                                        </div>
+                                      ),
+                                      key: "4",
+                                    },
+                                  ]}
+                                />
+                              )}
+                            >
+                              <BsThreeDots className="text_color hover_dots text-white" />
+                            </Dropdown>
+                          </div>
+                          <div
+                            className="d-flex align-items-center justify-content-center gap-3"
+                            style={{ marginTop: "1.8rem" }}
+                          >
+                            {isLoadingptAcceptData ? (
+                              <Loader paramsHeight={7} imgSize={"60px"} />
+                            ) : (
+                              <>
+                                <h5
+                                  className="cursors"
+                                  style={{
+                                    marginBottom: "30px",
+                                  }}
+                                  // onClick={() => setShowPtAccept(true)}
+                                >
+                                  {/* {ptAcceptData?.ptAcceptance
+                                    ? ptAcceptData.ptAcceptance.toFixed(2)
+                                    : "0.00"}{" "}
+                                  % */}
+                                  0.00
+                                </h5>
+
+                                <Progress
+                                  type="dashboard"
+                                  // percent={
+                                  //   ptAcceptData?.ptAcceptance
+                                  //     ? Number(
+                                  //         ptAcceptData.ptAcceptance.toFixed(2)
+                                  //       )
+                                  //     : 0
                                   // }
-                                  >
-                                    Help{" "}
-                                  </div>
-                                ),
-                                key: "4",
-                              },
-                            ]}
-                          />
-                        )}
-                      >
-                        <BsThreeDots className="cursor-pointer three-dots-icon" />
-                      </Dropdown>
+                                  width={60}
+                                  gapDegree={180}
+                                  strokeColor="rgb(69, 210, 185)"
+                                  showInfo={false}
+                                />
+                              </>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                      <Row className="border-bottom py-1 d-flex align-items-center hover-row">
+                        <Col xs={6} className="px-3">
+                          Pts Presented
+                        </Col>
+                        <Col xs={3} className="text-center">
+                          <div>
+                            {isLoadingptAcceptData ? (
+                              <Loader paramsHeight={2} imgSize={"30px"} />
+                            ) : (
+                              <h6 style={{ textAlign: "left" }}>
+                                {/* {ptAcceptData?.patientSeen || 0} */}0
+                              </h6>
+                            )}
+                          </div>
+                        </Col>
+                      </Row>
+
+                      <Row className="border-bottom py-1 d-flex align-items-center hover-row">
+                        <Col xs={6} className="px-3">
+                          Pts Accepted
+                        </Col>
+                        <Col xs={3} className="text-center">
+                          <div>
+                            {isLoadingptAcceptData ? (
+                              <Loader paramsHeight={2} imgSize={"30px"} />
+                            ) : (
+                              <h6 style={{ textAlign: "left" }}>
+                                {/* {(ptAcceptData?.diag ?? 0).toFixed(2)}% */}0
+                              </h6>
+                            )}
+                          </div>
+                        </Col>
+                      </Row>
+
+                      <Row className="border-bottom py-1 d-flex align-items-center hover-row">
+                        <Col xs={6} className="px-3">
+                          Comp Exams
+                        </Col>
+                        <Col xs={3}>XX</Col>
+                        <Col xs={3} className="text-start pe-4">
+                          <div className="d-flex justify-content-end icon-container">
+                            <Dropdown
+                              placement="topRight"
+                              arrow
+                              trigger={["click"]}
+                              overlay={() => (
+                                <Menu
+                                  items={[
+                                    {
+                                      label: (
+                                        <div
+                                          onClick={() =>
+                                            navigate("/dashboard/Goal-Settings")
+                                          }
+                                        >
+                                          Set Goal
+                                        </div>
+                                      ),
+                                      key: "0",
+                                    },
+                                    {
+                                      label: <span>Add to Home Page</span>,
+                                      key: "1",
+                                    },
+                                    {
+                                      label: <span>Show Detail Panel</span>,
+                                      key: "3",
+                                    },
+                                    { label: <div>Help</div>, key: "4" },
+                                  ]}
+                                />
+                              )}
+                            >
+                              <BsThreeDots className="cursor-pointer three-dots-icon" />
+                            </Dropdown>
+                          </div>
+                        </Col>
+                      </Row>
+                      <Row className="border-bottom py-1 d-flex align-items-center hover-row">
+                        <Col xs={6} className="px-3">
+                          Diag %
+                        </Col>
+                        <Col xs={3}>XX</Col>
+                        <Col xs={3} className="text-start pe-4">
+                          <div className="d-flex justify-content-end icon-container">
+                            <Dropdown
+                              placement="topRight"
+                              arrow
+                              trigger={["click"]}
+                              overlay={() => (
+                                <Menu
+                                  items={[
+                                    {
+                                      label: (
+                                        <div
+                                          onClick={() =>
+                                            navigate("/dashboard/Goal-Settings")
+                                          }
+                                        >
+                                          Set Goal
+                                        </div>
+                                      ),
+                                      key: "0",
+                                    },
+                                    {
+                                      label: <span>Add to Home Page</span>,
+                                      key: "1",
+                                    },
+                                    {
+                                      label: <span>Show Detail Panel</span>,
+                                      key: "3",
+                                    },
+                                    { label: <div>Help</div>, key: "4" },
+                                  ]}
+                                />
+                              )}
+                            >
+                              <BsThreeDots className="cursor-pointer three-dots-icon" />
+                            </Dropdown>
+                          </div>
+                        </Col>
+                      </Row>
+                      <div style={{ height: "64px" }} />
                     </div>
-                  </Col>
-                </Row>
-                <div style={{ height: "64px" }} />
+                  </>
+                )}
+                {activeTab === "Recall" && (
+                  <>
+                    <div className=" py-1  ">
+                      <div className="d-flex justify-content-around align-items-center py-3 border-bottom">
+                        <div className="text-center progress_card">
+                          {/* Label + Dots Row */}
+                          <div className="d-flex align-items-center justify-content-center mb-1">
+                            <span
+                              className="mb-0 TxAccept"
+                              style={{
+                                fontSize: "17px",
+                                fontWeight: "550",
+                                color: "rgb(141 144 147 / 75%)",
+                              }}
+                            >
+                              Tx Acceptance
+                            </span>
+
+                            <Dropdown
+                              placement="topRight"
+                              arrow
+                              trigger={["click"]}
+                              overlay={() => (
+                                <Menu
+                                  items={[
+                                    { label: <span>Set Goal</span>, key: "0" },
+                                    {
+                                      label: <span>Add to Home Page</span>,
+                                      key: "1",
+                                    },
+                                    {
+                                      label: <span>Show Detail Panel</span>,
+                                      key: "3",
+                                    },
+                                    {
+                                      label: (
+                                        <div
+                                          onClick={() =>
+                                            helpMsg(
+                                              txPlanAcceptedRecallHelpText
+                                            )
+                                          }
+                                        >
+                                          Help{" "}
+                                        </div>
+                                      ),
+                                      key: "4",
+                                    },
+                                  ]}
+                                />
+                              )}
+                            >
+                              <BsThreeDots
+                                className="text_color hover_dots text-white ms-1"
+                                style={{ cursor: "pointer", fontSize: "14px" }}
+                              />
+                            </Dropdown>
+                          </div>
+
+                          <div
+                            className="d-flex align-items-center justify-content-center gap-3"
+                            style={{ marginTop: "1.8rem" }}
+                          >
+                            {isLoadingRecallTxAccept ? (
+                              <Loader paramsHeight={7} imgSize={"60px"} />
+                            ) : (
+                              <>
+                                {/* Progress Circle */}
+
+                                {/* Value beside progress */}
+                                <h5
+                                  className=" cursors amt_data"
+                                  style={{
+                                    marginBottom: "30px",
+                                  }}
+                                  // onClick={() => setShowNpTxAccept(true)}
+                                >
+                                  {RecallTxAcceptData?.txAcceptance
+                                    ? RecallTxAcceptData?.txAcceptance.toFixed(
+                                        2
+                                      )
+                                    : "0.00"}{" "}
+                                  %
+                                </h5>
+                                <Progress
+                                  type="dashboard"
+                                  percent={
+                                    RecallTxAcceptData?.txAcceptance
+                                      ? Number(
+                                          RecallTxAcceptData?.txAcceptance.toFixed(
+                                            2
+                                          )
+                                        )
+                                      : 0
+                                  }
+                                  width={60}
+                                  gapDegree={180}
+                                  strokeColor="rgb(69, 210, 185)"
+                                  showInfo={false}
+                                />
+                              </>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Right */}
+                        <div className="text-center progress_cardd">
+                          <div className="d-flex align-items-center justify-content-center mb-1">
+                            <span
+                              className="mb-0 TxAccept"
+                              style={{
+                                fontSize: "17px",
+                                fontWeight: "550",
+                                color: "rgb(141 144 147 / 75%)",
+                              }}
+                            >
+                              Pt Acceptance
+                            </span>
+                            <Dropdown
+                              className="mt-2"
+                              placement="topRight"
+                              arrow
+                              trigger={["click"]}
+                              overlay={() => (
+                                <Menu
+                                  items={[
+                                    { label: <span>Set Goal</span>, key: "0" },
+                                    {
+                                      label: <span>Add to Home Page</span>,
+                                      key: "1",
+                                    },
+                                    {
+                                      label: <span>Show Detail Panel</span>,
+                                      key: "3",
+                                    },
+                                    {
+                                      label: (
+                                        <div
+                                          onClick={() =>
+                                            helpMsg(ptAcceptHelpText)
+                                          }
+                                        >
+                                          Help{" "}
+                                        </div>
+                                      ),
+                                      key: "4",
+                                    },
+                                  ]}
+                                />
+                              )}
+                            >
+                              <BsThreeDots className="text_color hover_dots text-white" />
+                            </Dropdown>
+                          </div>
+                          <div
+                            className="d-flex align-items-center justify-content-center gap-3"
+                            style={{ marginTop: "1.8rem" }}
+                          >
+                            {isLoadingptAcceptData ? (
+                              <Loader paramsHeight={7} imgSize={"60px"} />
+                            ) : (
+                              <>
+                                <h5
+                                  className="cursors"
+                                  style={{
+                                    marginBottom: "30px",
+                                  }}
+                                  // onClick={() => setShowPtAccept(true)}
+                                >
+                                  {/* {ptAcceptData?.ptAcceptance
+                                    ? ptAcceptData.ptAcceptance.toFixed(2)
+                                    : "0.00"}{" "}
+                                  % */}
+                                  0.00
+                                </h5>
+
+                                <Progress
+                                  type="dashboard"
+                                  // percent={
+                                  //   ptAcceptData?.ptAcceptance
+                                  //     ? Number(
+                                  //         ptAcceptData.ptAcceptance.toFixed(2)
+                                  //       )
+                                  //     : 0
+                                  // }
+                                  width={60}
+                                  gapDegree={180}
+                                  strokeColor="rgb(69, 210, 185)"
+                                  showInfo={false}
+                                />
+                              </>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                      <Row className="border-bottom py-1 d-flex align-items-center hover-row">
+                        <Col xs={6} className="px-3">
+                          Pts Presented
+                        </Col>
+                        <Col xs={3} className="text-center">
+                          <div>
+                            {isLoadingptAcceptData ? (
+                              <Loader paramsHeight={2} imgSize={"30px"} />
+                            ) : (
+                              <h6 style={{ textAlign: "left" }}>
+                                {/* {ptAcceptData?.patientSeen || 0} */}0
+                              </h6>
+                            )}
+                          </div>
+                        </Col>
+                      </Row>
+
+                      <Row className="border-bottom py-1 d-flex align-items-center hover-row">
+                        <Col xs={6} className="px-3">
+                          Pts Accepted
+                        </Col>
+                        <Col xs={3} className="text-center">
+                          <div>
+                            {isLoadingptAcceptData ? (
+                              <Loader paramsHeight={2} imgSize={"30px"} />
+                            ) : (
+                              <h6 style={{ textAlign: "left" }}>
+                                {/* {(ptAcceptData?.diag ?? 0).toFixed(2)}% */}0
+                              </h6>
+                            )}
+                          </div>
+                        </Col>
+                      </Row>
+
+                      <Row className="border-bottom py-1 d-flex align-items-center hover-row">
+                        <Col xs={6} className="px-3">
+                          Recall Exams
+                        </Col>
+                        <Col xs={3}>XX</Col>
+                        <Col xs={3} className="text-start pe-4">
+                          <div className="d-flex justify-content-end icon-container">
+                            <Dropdown
+                              placement="topRight"
+                              arrow
+                              trigger={["click"]}
+                              overlay={() => (
+                                <Menu
+                                  items={[
+                                    {
+                                      label: (
+                                        <div
+                                          onClick={() =>
+                                            navigate("/dashboard/Goal-Settings")
+                                          }
+                                        >
+                                          Set Goal
+                                        </div>
+                                      ),
+                                      key: "0",
+                                    },
+                                    {
+                                      label: <span>Add to Home Page</span>,
+                                      key: "1",
+                                    },
+                                    {
+                                      label: <span>Show Detail Panel</span>,
+                                      key: "3",
+                                    },
+                                    { label: <div>Help</div>, key: "4" },
+                                  ]}
+                                />
+                              )}
+                            >
+                              <BsThreeDots className="cursor-pointer three-dots-icon" />
+                            </Dropdown>
+                          </div>
+                        </Col>
+                      </Row>
+                      <Row className="border-bottom py-1 d-flex align-items-center hover-row">
+                        <Col xs={6} className="px-3">
+                          Diag %
+                        </Col>
+                        <Col xs={3}>XX</Col>
+                        <Col xs={3} className="text-start pe-4">
+                          <div className="d-flex justify-content-end icon-container">
+                            <Dropdown
+                              placement="topRight"
+                              arrow
+                              trigger={["click"]}
+                              overlay={() => (
+                                <Menu
+                                  items={[
+                                    {
+                                      label: (
+                                        <div
+                                          onClick={() =>
+                                            navigate("/dashboard/Goal-Settings")
+                                          }
+                                        >
+                                          Set Goal
+                                        </div>
+                                      ),
+                                      key: "0",
+                                    },
+                                    {
+                                      label: <span>Add to Home Page</span>,
+                                      key: "1",
+                                    },
+                                    {
+                                      label: <span>Show Detail Panel</span>,
+                                      key: "3",
+                                    },
+                                    { label: <div>Help</div>, key: "4" },
+                                  ]}
+                                />
+                              )}
+                            >
+                              <BsThreeDots className="cursor-pointer three-dots-icon" />
+                            </Dropdown>
+                          </div>
+                        </Col>
+                      </Row>
+                      <div style={{ height: "64px" }} />
+                    </div>
+                  </>
+                )}
               </div>
             </Col>
             <Col lg={8} md={12}>
@@ -1871,6 +2623,10 @@ const Doctor = () => {
       <UnCollectioin
         setUnCollectionOpen={setUnCollectionOpen}
         UnCollectionOpen={UnCollectionOpen}
+      />
+      <NpTxAcceptanceModaldoctor
+        setShowNpTxAccept={setShowNpTxAccept}
+        showNpTxAccept={showNpTxAccept}
       />
       <TxAcceptanceModaldoctor
         showTxAccept={showTxAccept}
