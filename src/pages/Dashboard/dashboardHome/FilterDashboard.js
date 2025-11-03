@@ -59,6 +59,7 @@ import {
   fetchNpPtAcceptance,
   fetchNpTxAccept,
   fetchPtAcceptance,
+  fetchrecallPtAcceptance,
   fetchRecallTxAccept,
   fetchsameDayTreatment,
 } from "../../../redux/DoctorDashboardSlice/DoctorDashboardSlice";
@@ -217,6 +218,9 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
         );
         promises.push(
           dispatch(fetchRecallTxAccept({ inputFields, startDate, endDate }))
+        );
+        promises.push(
+          dispatch(fetchrecallPtAcceptance({ inputFields, startDate, endDate }))
         );
         // promises.push(
         //   dispatch(fetchCollectionGraph({ inputFields, startDate, endDate }))
@@ -458,6 +462,9 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
         promises.push(
           dispatch(fetchRecallTxAccept({ inputFields, startDate, endDate }))
         );
+        promises.push(
+          dispatch(fetchrecallPtAcceptance({ inputFields, startDate, endDate }))
+        );
 
         promises.push(
           dispatch(
@@ -518,7 +525,8 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
               value={
                 window.location.pathname ===
                   "/dashboard/Enterprise-Dashboard" ||
-                window.location.pathname === "/dashboard/PracticeIQ"
+                window.location.pathname === "/dashboard/PracticeIQ" ||
+                window.location.pathname === "dashboard/Tag-Performance"
                   ? defaultDate
                   : defaultDate
               }

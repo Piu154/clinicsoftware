@@ -38,6 +38,8 @@ import TxAcceptanceModaldoctor from "../../../components/Popup_Modals/TxAcceptan
 import PtAcceptanceModaldoctor from "../../../components/Popup_Modals/TxAcceptanceModal/PtAcceptanceModaldoctor";
 import { fetchNpTxAccept } from "../../../redux/DoctorDashboardSlice/DoctorDashboardSlice";
 import NpTxAcceptanceModaldoctor from "../../../components/Popup_Modals/TxAcceptanceModal/NpTxAcceptanceModaldoctor";
+import RecallTxAcceptanceModaldoctor from "../../../components/Popup_Modals/TxAcceptanceModal/RecallTxAcceptanceModaldoctor";
+import RecallPtAcceptanceModaldoctor from "../../../components/Popup_Modals/TxAcceptanceModal/RecallPtAcceptanceModaldoctor";
 
 const defaultCheckedList = ["Apple", "Orange"];
 
@@ -46,6 +48,8 @@ const Doctor = () => {
   const [showTxAccept, setShowTxAccept] = useState(false);
   const [showPtAccept, setShowPtAccept] = useState(false);
   const [showNpTxAccept, setShowNpTxAccept] = useState(false);
+  const [showRecallTxAccept, seRecallTxAccept] = useState(false);
+  const [showRecallPtAccept, setShowRecallPtAccept] = useState(false);
   const handleVisibleChange = (visible) => {
     setPopoverVisible(visible);
   };
@@ -143,19 +147,18 @@ const Doctor = () => {
     isLoadingptAcceptData,
   } = useSelector((state) => state.doctorSlice);
   const {
-    sameDayTreatmentData,
-    isLoadingsameDayTreatmentData,
     NpTxAcceptData,
     isLoadingNpTxAccept,
-    PtAcceptanceData,
-    isLoadingPtAcceptance,
+
     RecallTxAcceptData,
     isLoadingRecallTxAccept,
+    recallPtAcceptanceData,
+    isLoadingrecallPtAcceptance,
   } = useSelector((state) => state.doctorDashboardtSlices);
   const { dshboardProvider } = useSelector((state) => state.dashboardProvider);
   const { setIsModalOpen, setMsg, isModalOpen, msg } = useContext(Context);
   const onSearch = (value) => console.log(value);
-  console.log("RecallTxAcceptData", RecallTxAcceptData);
+  // console.log("recallPtAcceptanceData", recallPtAcceptanceData);
   function handleChange(value) {
     console.log(`selected ${value}`);
   }
@@ -274,6 +277,60 @@ const Doctor = () => {
   const onCheckboxChange = (selection) => {
     setSelectedProvider(selection);
   };
+  const recallPtAcceptHelpText = (
+    <>
+      <h5>Recall PtAccept % – Help Guide</h5>
+
+      <div style={{ marginTop: "4px" }}>
+        <strong>Description:</strong> Percentage of patients where at least one
+        plan item was accepted (completed or scheduled) out of all patients
+        presented a treatment plan with service code <strong>'D0120'</strong>.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        This KPI measures the percentage of patients who have accepted (either
+        completed or scheduled) at least one item from their treatment plan
+        after being presented with it. The calculation is specific to each
+        provider. To appropriately allocate a treatment plan to a provider, the
+        patient must have undergone an exam within the 30 days leading up to the
+        creation of the treatment plan.
+      </div>
+
+      <ul style={{ marginLeft: "16px", marginTop: "4px" }}>
+        <li>
+          <strong>Exam Code:</strong> The specific codes for the types of exams
+          can be edited in the <em>Settings - Service Code Sets</em> page.
+        </li>
+        <li>
+          <strong>Timeline:</strong> The exam must be performed within 30 days
+          before the creation of the treatment plan.
+        </li>
+      </ul>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Calculation:</strong>
+        <br />
+        To calculate the KPI:
+      </div>
+
+      <ul style={{ marginLeft: "16px", marginTop: "4px" }}>
+        <li>
+          Count the number of patients who have accepted (completed or
+          scheduled) at least one item from their treatment plan.
+        </li>
+        <li>
+          Count the total number of patients who were presented with a treatment
+          plan.
+        </li>
+        <li>
+          Divide the number of patients who accepted the treatment by the total
+          number of patients who were presented a treatment plan and multiply by
+          100 to get the percentage.
+        </li>
+      </ul>
+    </>
+  );
+
   const txPlanAcceptedRecallHelpText = (
     <>
       <h5>Tx Plan Accepted % for Recall – Help Guide</h5>
@@ -2249,7 +2306,7 @@ const Doctor = () => {
                             className="d-flex align-items-center justify-content-center gap-3"
                             style={{ marginTop: "1.8rem" }}
                           >
-                            {isLoadingRecallTxAccept ? (
+                            {isLoadingrecallPtAcceptance ? (
                               <Loader paramsHeight={7} imgSize={"60px"} />
                             ) : (
                               <>
@@ -2261,7 +2318,7 @@ const Doctor = () => {
                                   style={{
                                     marginBottom: "30px",
                                   }}
-                                  // onClick={() => setShowNpTxAccept(true)}
+                                  onClick={() => seRecallTxAccept(true)}
                                 >
                                   {RecallTxAcceptData?.txAcceptance
                                     ? RecallTxAcceptData?.txAcceptance.toFixed(
@@ -2325,7 +2382,7 @@ const Doctor = () => {
                                       label: (
                                         <div
                                           onClick={() =>
-                                            helpMsg(ptAcceptHelpText)
+                                            helpMsg(recallPtAcceptHelpText)
                                           }
                                         >
                                           Help{" "}
@@ -2344,33 +2401,38 @@ const Doctor = () => {
                             className="d-flex align-items-center justify-content-center gap-3"
                             style={{ marginTop: "1.8rem" }}
                           >
-                            {isLoadingptAcceptData ? (
+                            {isLoadingrecallPtAcceptance ? (
                               <Loader paramsHeight={7} imgSize={"60px"} />
                             ) : (
                               <>
+                                {/* Progress Circle */}
+
+                                {/* Value beside progress */}
                                 <h5
-                                  className="cursors"
+                                  className=" cursors amt_data"
                                   style={{
                                     marginBottom: "30px",
                                   }}
-                                  // onClick={() => setShowPtAccept(true)}
+                                  onClick={() => setShowRecallPtAccept(true)}
                                 >
-                                  {/* {ptAcceptData?.ptAcceptance
-                                    ? ptAcceptData.ptAcceptance.toFixed(2)
+                                  {recallPtAcceptanceData?.ptAcceptance
+                                    ? recallPtAcceptanceData?.ptAcceptance.toFixed(
+                                        2
+                                      )
                                     : "0.00"}{" "}
-                                  % */}
-                                  0.00
+                                  %
                                 </h5>
-
                                 <Progress
                                   type="dashboard"
-                                  // percent={
-                                  //   ptAcceptData?.ptAcceptance
-                                  //     ? Number(
-                                  //         ptAcceptData.ptAcceptance.toFixed(2)
-                                  //       )
-                                  //     : 0
-                                  // }
+                                  percent={
+                                    recallPtAcceptanceData?.ptAcceptance
+                                      ? Number(
+                                          recallPtAcceptanceData?.ptAcceptance.toFixed(
+                                            2
+                                          )
+                                        )
+                                      : 0
+                                  }
                                   width={60}
                                   gapDegree={180}
                                   strokeColor="rgb(69, 210, 185)"
@@ -2387,11 +2449,11 @@ const Doctor = () => {
                         </Col>
                         <Col xs={3} className="text-center">
                           <div>
-                            {isLoadingptAcceptData ? (
+                            {isLoadingrecallPtAcceptance ? (
                               <Loader paramsHeight={2} imgSize={"30px"} />
                             ) : (
                               <h6 style={{ textAlign: "left" }}>
-                                {/* {ptAcceptData?.patientSeen || 0} */}0
+                                {recallPtAcceptanceData?.ptsPresented || 0}
                               </h6>
                             )}
                           </div>
@@ -2404,11 +2466,14 @@ const Doctor = () => {
                         </Col>
                         <Col xs={3} className="text-center">
                           <div>
-                            {isLoadingptAcceptData ? (
+                            {isLoadingrecallPtAcceptance ? (
                               <Loader paramsHeight={2} imgSize={"30px"} />
                             ) : (
                               <h6 style={{ textAlign: "left" }}>
-                                {/* {(ptAcceptData?.diag ?? 0).toFixed(2)}% */}0
+                                {(
+                                  recallPtAcceptanceData?.ptsAccepted ?? 0
+                                ).toFixed(2)}
+                                %
                               </h6>
                             )}
                           </div>
@@ -2419,7 +2484,21 @@ const Doctor = () => {
                         <Col xs={6} className="px-3">
                           Recall Exams
                         </Col>
-                        <Col xs={3}>XX</Col>
+                        <Col xs={3}>
+                          {" "}
+                          <div>
+                            {isLoadingrecallPtAcceptance ? (
+                              <Loader paramsHeight={2} imgSize={"30px"} />
+                            ) : (
+                              <h6 style={{ textAlign: "left" }}>
+                                {(
+                                  recallPtAcceptanceData?.compExams ?? 0
+                                ).toFixed(2)}
+                                %
+                              </h6>
+                            )}
+                          </div>
+                        </Col>
                         <Col xs={3} className="text-start pe-4">
                           <div className="d-flex justify-content-end icon-container">
                             <Dropdown
@@ -2463,7 +2542,372 @@ const Doctor = () => {
                         <Col xs={6} className="px-3">
                           Diag %
                         </Col>
-                        <Col xs={3}>XX</Col>
+                        <Col xs={3}>
+                          {" "}
+                          {isLoadingrecallPtAcceptance ? (
+                            <Loader paramsHeight={2} imgSize={"30px"} />
+                          ) : (
+                            <h6 style={{ textAlign: "left" }}>
+                              {(recallPtAcceptanceData?.diag ?? 0).toFixed(2)}%
+                            </h6>
+                          )}
+                        </Col>
+                        <Col xs={3} className="text-start pe-4">
+                          <div className="d-flex justify-content-end icon-container">
+                            <Dropdown
+                              placement="topRight"
+                              arrow
+                              trigger={["click"]}
+                              overlay={() => (
+                                <Menu
+                                  items={[
+                                    {
+                                      label: (
+                                        <div
+                                          onClick={() =>
+                                            navigate("/dashboard/Goal-Settings")
+                                          }
+                                        >
+                                          Set Goal
+                                        </div>
+                                      ),
+                                      key: "0",
+                                    },
+                                    {
+                                      label: <span>Add to Home Page</span>,
+                                      key: "1",
+                                    },
+                                    {
+                                      label: <span>Show Detail Panel</span>,
+                                      key: "3",
+                                    },
+                                    { label: <div>Help</div>, key: "4" },
+                                  ]}
+                                />
+                              )}
+                            >
+                              <BsThreeDots className="cursor-pointer three-dots-icon" />
+                            </Dropdown>
+                          </div>
+                        </Col>
+                      </Row>
+                      <div style={{ height: "64px" }} />
+                    </div>
+                  </>
+                )}
+                {activeTab === "Emergency" && (
+                  <>
+                    <div className=" py-1  ">
+                      <div className="d-flex justify-content-around align-items-center py-3 border-bottom">
+                        <div className="text-center progress_card">
+                          {/* Label + Dots Row */}
+                          <div className="d-flex align-items-center justify-content-center mb-1">
+                            <span
+                              className="mb-0 TxAccept"
+                              style={{
+                                fontSize: "17px",
+                                fontWeight: "550",
+                                color: "rgb(141 144 147 / 75%)",
+                              }}
+                            >
+                              Tx Acceptance
+                            </span>
+
+                            <Dropdown
+                              placement="topRight"
+                              arrow
+                              trigger={["click"]}
+                              overlay={() => (
+                                <Menu
+                                  items={[
+                                    { label: <span>Set Goal</span>, key: "0" },
+                                    {
+                                      label: <span>Add to Home Page</span>,
+                                      key: "1",
+                                    },
+                                    {
+                                      label: <span>Show Detail Panel</span>,
+                                      key: "3",
+                                    },
+                                    {
+                                      label: (
+                                        <div
+                                          onClick={
+                                            () => helpMsg()
+                                            // txPlanAcceptedRecallHelpText
+                                          }
+                                        >
+                                          Help{" "}
+                                        </div>
+                                      ),
+                                      key: "4",
+                                    },
+                                  ]}
+                                />
+                              )}
+                            >
+                              <BsThreeDots
+                                className="text_color hover_dots text-white ms-1"
+                                style={{ cursor: "pointer", fontSize: "14px" }}
+                              />
+                            </Dropdown>
+                          </div>
+
+                          <div
+                            className="d-flex align-items-center justify-content-center gap-3"
+                            style={{ marginTop: "1.8rem" }}
+                          >
+                            {isLoadingrecallPtAcceptance ? (
+                              <Loader paramsHeight={7} imgSize={"60px"} />
+                            ) : (
+                              <>
+                                {/* Progress Circle */}
+
+                                {/* Value beside progress */}
+                                <h5
+                                  className=" cursors amt_data"
+                                  style={{
+                                    marginBottom: "30px",
+                                  }}
+                                  // onClick={() => seRecallTxAccept(true)}
+                                >
+                                  {/* {RecallTxAcceptData?.txAcceptance
+                                    ? RecallTxAcceptData?.txAcceptance.toFixed(
+                                        2
+                                      )
+                                    : "0.00"}{" "} */}
+                                  0.00 %
+                                </h5>
+                                <Progress
+                                  type="dashboard"
+                                  percent={
+                                    RecallTxAcceptData?.txAcceptance
+                                      ? Number(
+                                          RecallTxAcceptData?.txAcceptance.toFixed(
+                                            2
+                                          )
+                                        )
+                                      : 0
+                                  }
+                                  width={60}
+                                  gapDegree={180}
+                                  strokeColor="rgb(69, 210, 185)"
+                                  showInfo={false}
+                                />
+                              </>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Right */}
+                        <div className="text-center progress_cardd">
+                          <div className="d-flex align-items-center justify-content-center mb-1">
+                            <span
+                              className="mb-0 TxAccept"
+                              style={{
+                                fontSize: "17px",
+                                fontWeight: "550",
+                                color: "rgb(141 144 147 / 75%)",
+                              }}
+                            >
+                              Pt Acceptance
+                            </span>
+                            <Dropdown
+                              className="mt-2"
+                              placement="topRight"
+                              arrow
+                              trigger={["click"]}
+                              overlay={() => (
+                                <Menu
+                                  items={[
+                                    { label: <span>Set Goal</span>, key: "0" },
+                                    {
+                                      label: <span>Add to Home Page</span>,
+                                      key: "1",
+                                    },
+                                    {
+                                      label: <span>Show Detail Panel</span>,
+                                      key: "3",
+                                    },
+                                    {
+                                      label: (
+                                        <div
+                                        // onClick={() =>
+                                        //   helpMsg(recallPtAcceptHelpText)
+                                        // }
+                                        >
+                                          Help{" "}
+                                        </div>
+                                      ),
+                                      key: "4",
+                                    },
+                                  ]}
+                                />
+                              )}
+                            >
+                              <BsThreeDots className="text_color hover_dots text-white" />
+                            </Dropdown>
+                          </div>
+                          <div
+                            className="d-flex align-items-center justify-content-center gap-3"
+                            style={{ marginTop: "1.8rem" }}
+                          >
+                            {isLoadingrecallPtAcceptance ? (
+                              <Loader paramsHeight={7} imgSize={"60px"} />
+                            ) : (
+                              <>
+                                {/* Progress Circle */}
+
+                                {/* Value beside progress */}
+                                <h5
+                                  className=" cursors amt_data"
+                                  style={{
+                                    marginBottom: "30px",
+                                  }}
+                                  // onClick={() => setShowRecallPtAccept(true)}
+                                >
+                                  {/* {recallPtAcceptanceData?.ptAcceptance
+                                    ? recallPtAcceptanceData?.ptAcceptance.toFixed(
+                                        2
+                                      )
+                                    : "0.00"}{" "}
+                                  % */}
+                                  0.00%
+                                </h5>
+                                <Progress
+                                  type="dashboard"
+                                  percent={
+                                    recallPtAcceptanceData?.ptAcceptance
+                                      ? Number(
+                                          recallPtAcceptanceData?.ptAcceptance.toFixed(
+                                            2
+                                          )
+                                        )
+                                      : 0
+                                  }
+                                  width={60}
+                                  gapDegree={180}
+                                  strokeColor="rgb(69, 210, 185)"
+                                  showInfo={false}
+                                />
+                              </>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                      <Row className="border-bottom py-1 d-flex align-items-center hover-row">
+                        <Col xs={6} className="px-3">
+                          Pts Presented
+                        </Col>
+                        <Col xs={3} className="text-center">
+                          <div>
+                            {isLoadingrecallPtAcceptance ? (
+                              <Loader paramsHeight={2} imgSize={"30px"} />
+                            ) : (
+                              <h6 style={{ textAlign: "left" }}>
+                                {/* {recallPtAcceptanceData?.ptsPresented || 0} */}
+                                0
+                              </h6>
+                            )}
+                          </div>
+                        </Col>
+                      </Row>
+
+                      <Row className="border-bottom py-1 d-flex align-items-center hover-row">
+                        <Col xs={6} className="px-3">
+                          Pts Accepted
+                        </Col>
+                        <Col xs={3} className="text-center">
+                          <div>
+                            {isLoadingrecallPtAcceptance ? (
+                              <Loader paramsHeight={2} imgSize={"30px"} />
+                            ) : (
+                              <h6 style={{ textAlign: "left" }}>
+                                {/* {(
+                                  recallPtAcceptanceData?.ptsAccepted ?? 0
+                                ).toFixed(2)}
+                                % */}
+                                0.00%
+                              </h6>
+                            )}
+                          </div>
+                        </Col>
+                      </Row>
+
+                      <Row className="border-bottom py-1 d-flex align-items-center hover-row">
+                        <Col xs={6} className="px-3">
+                          Emergency Exams
+                        </Col>
+                        <Col xs={3}>
+                          {" "}
+                          <div>
+                            {isLoadingrecallPtAcceptance ? (
+                              <Loader paramsHeight={2} imgSize={"30px"} />
+                            ) : (
+                              <h6 style={{ textAlign: "left" }}>
+                                {/* {(
+                                  recallPtAcceptanceData?.compExams ?? 0
+                                ).toFixed(2)}
+                                % */}
+                                0.00%
+                              </h6>
+                            )}
+                          </div>
+                        </Col>
+                        <Col xs={3} className="text-start pe-4">
+                          <div className="d-flex justify-content-end icon-container">
+                            <Dropdown
+                              placement="topRight"
+                              arrow
+                              trigger={["click"]}
+                              overlay={() => (
+                                <Menu
+                                  items={[
+                                    {
+                                      label: (
+                                        <div
+                                          onClick={() =>
+                                            navigate("/dashboard/Goal-Settings")
+                                          }
+                                        >
+                                          Set Goal
+                                        </div>
+                                      ),
+                                      key: "0",
+                                    },
+                                    {
+                                      label: <span>Add to Home Page</span>,
+                                      key: "1",
+                                    },
+                                    {
+                                      label: <span>Show Detail Panel</span>,
+                                      key: "3",
+                                    },
+                                    { label: <div>Help</div>, key: "4" },
+                                  ]}
+                                />
+                              )}
+                            >
+                              <BsThreeDots className="cursor-pointer three-dots-icon" />
+                            </Dropdown>
+                          </div>
+                        </Col>
+                      </Row>
+                      <Row className="border-bottom py-1 d-flex align-items-center hover-row">
+                        <Col xs={6} className="px-3">
+                          Diag %
+                        </Col>
+                        <Col xs={3}>
+                          {" "}
+                          {isLoadingrecallPtAcceptance ? (
+                            <Loader paramsHeight={2} imgSize={"30px"} />
+                          ) : (
+                            <h6 style={{ textAlign: "left" }}>
+                              {/* {(recallPtAcceptanceData?.diag ?? 0).toFixed(2)}% */}
+                              0.00%
+                            </h6>
+                          )}
+                        </Col>
                         <Col xs={3} className="text-start pe-4">
                           <div className="d-flex justify-content-end icon-container">
                             <Dropdown
@@ -2635,6 +3079,14 @@ const Doctor = () => {
       <PtAcceptanceModaldoctor
         showPtAccept={showPtAccept}
         setShowPtAccept={setShowPtAccept}
+      />
+      <RecallTxAcceptanceModaldoctor
+        seRecallTxAccept={seRecallTxAccept}
+        showRecallTxAccept={showRecallTxAccept}
+      />
+      <RecallPtAcceptanceModaldoctor
+        setShowRecallPtAccept={setShowRecallPtAccept}
+        showRecallPtAccept={showRecallPtAccept}
       />
       <Adjusted setAdjustedOpen={setAdjustedOpen} adjustedOpen={adjustedOpen} />
     </>
