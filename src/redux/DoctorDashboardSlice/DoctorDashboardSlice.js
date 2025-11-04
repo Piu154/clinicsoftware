@@ -56,7 +56,102 @@ const initialState = {
   statusPatientDetailsRecallPtAccep: "",
   isErrorPatientDetailsRecallPtAccep: null,
   isLoadingPatientDetailsRecallPtAccep: false,
+  ///////////////////////
+  EmergencyTxAcceptData: [],
+  statusEmergencyTxAccept: "",
+  isErrorEmergencyTxAccept: null,
+  isLoadingEmergencyTxAccept: false,
+  ///////////////////////////
+  PatientDetailsEmergencyTxAcceptData: [],
+  statusPatientDetailsEmergencyTxAccep: "",
+  isErrorPatientDetailsEmergencyTxAccep: null,
+  isLoadingPatientDetailsEmergencyTxAccep: false,
+  /////////////
+  EmergencyPtAcceptanceData: [],
+  statusEmergencyPtAcceptance: "",
+  isErrorEmergencyPtAcceptance: null,
+  isLoadingEmergencyPtAcceptance: false,
+  //////////////////////
+  PatientDetailsEmergencyPtAcceptData: [],
+  statusPatientDetailsEmergencyPtAccep: "",
+  isErrorPatientDetailsEmergencyptAccep: null,
+  isLoadingPatientDetailsEmergencyPtAccep: false,
 };
+///////////////////////////////
+export const fetchPatientDetailsEmergencyPtAccept = createAsyncThunk(
+  "PatientDetailsEmergencyPtAccept/PatientDetailsEmergencyPtAcceptListt",
+  async (params, { rejectWithValue }) => {
+    // console.log('params-------->', params);
+    //https://api.dentalbookingonline.com/api/Doctor/GetEmergencyPtAcceptData/{clinicId}/{startDate}/{end…
+
+    https: try {
+      const { data } = await axiosInstance.get(
+        `/api/Doctor/GetEmergencyPtAcceptData/${params.inputFields}/${params.startDate}/${params.endDate}`
+      );
+      // console.log("data----->", data);
+      return data;
+    } catch (error) {
+      return rejectWithValue("data Not Found");
+    }
+  }
+);
+
+////////////////////////////////////
+export const fetchEmergencyPtAcceptancee = createAsyncThunk(
+  "EmergencyPtAcceptance/EmergencyPtAcceptanceListt",
+  async (params, { rejectWithValue }) => {
+    // console.log('params-------->', params);
+    //https://api.dentalbookingonline.com/api/Doctor/GetEmergencyPtAccept/{clinicId}/{startDate}/{endDate}
+
+    https: try {
+      const { data } = await axiosInstance.get(
+        `/api/Doctor/GetEmergencyPtAccept/${params.inputFields}/${params.startDate}/${params.endDate}`
+      );
+      // console.log("data----->", data);
+      return data;
+    } catch (error) {
+      return rejectWithValue("data Not Found");
+    }
+  }
+);
+
+///////////////////////////////////
+export const fetchPatientDetailsEmergencyTxAccept = createAsyncThunk(
+  "PatientDetailsEmergencyTxAccept/PatientDetailsEmergencyTxAcceptListt",
+  async (params, { rejectWithValue }) => {
+    // console.log('params-------->', params);
+    //https://api.dentalbookingonline.com/api/Doctor/GetEmergencyTreatmentAcceptanceData/{clinicId}/{star…
+
+    https: try {
+      const { data } = await axiosInstance.get(
+        `/api/Doctor/GetEmergencyTreatmentAcceptanceData/${params.inputFields}/${params.startDate}/${params.endDate}`
+      );
+      // console.log("data----->", data);
+      return data;
+    } catch (error) {
+      return rejectWithValue("data Not Found");
+    }
+  }
+);
+
+////////////////////////////
+export const fetchEmergencyTxAccept = createAsyncThunk(
+  "EmergencyTxAccept/EmergencyTxAcceptListt",
+  async (params, { rejectWithValue }) => {
+    // console.log('params-------->', params);
+    //https://api.dentalbookingonline.com/api/Doctor/GetEmergencyTreatmentAcceptanceBasic/{clinicId}/{sta…
+    https: try {
+      const { data } = await axiosInstance.get(
+        `/api/Doctor/GetEmergencyTreatmentAcceptanceBasic/${params.inputFields}/${params.startDate}/${params.endDate}`
+      );
+      // console.log("data----->", data);
+      return data;
+    } catch (error) {
+      return rejectWithValue("data Not Found");
+    }
+  }
+);
+
 ////////////////////
 export const fetchPatientDetailsRecallPtAccept = createAsyncThunk(
   "PatientDetailsRecallPtAccept/PatientDetailsRecallPtAcceptListt",
@@ -519,6 +614,108 @@ const doctorDashboardtSlice = createSlice({
         state.isLoadingPatientDetailsRecallPtAccep = false;
         state.isErrorPatientDetailsRecallPtAccep = true;
         state.statusPatientDetailsRecallPtAccep = "Rejected";
+      });
+    ///////////////////////////////
+    builder
+      .addCase(fetchEmergencyTxAccept.fulfilled, (state, { payload }) => {
+        if (payload.status.isSuccess === true) {
+          state.EmergencyTxAcceptData = payload.data;
+        } else {
+          state.EmergencyTxAcceptData = [];
+        }
+        state.isLoadingEmergencyTxAccept = false;
+        state.statusEmergencyTxAccept = "Success";
+        state.isErrorEmergencyTxAccept = false;
+      })
+      .addCase(fetchEmergencyTxAccept.pending, (state) => {
+        state.EmergencyTxAcceptData = [];
+        state.isLoadingEmergencyTxAccept = true;
+        state.statusEmergencyTxAccept = "";
+        state.isErrorEmergencyTxAccept = false;
+      })
+      .addCase(fetchEmergencyTxAccept.rejected, (state) => {
+        state.EmergencyTxAcceptData = [];
+        state.isLoadingEmergencyTxAccept = false;
+        state.isErrorEmergencyTxAccept = true;
+        state.statusEmergencyTxAccept = "Rejected";
+      });
+    ///////////////////////////
+    builder
+      .addCase(
+        fetchPatientDetailsEmergencyTxAccept.fulfilled,
+        (state, { payload }) => {
+          if (payload.status.isSuccess === true) {
+            state.PatientDetailsEmergencyTxAcceptData = payload.data;
+          } else {
+            state.PatientDetailsEmergencyTxAcceptData = [];
+          }
+          state.isLoadingPatientDetailsEmergencyTxAccep = false;
+          state.statusPatientDetailsEmergencyTxAccep = "Success";
+          state.isErrorPatientDetailsEmergencyTxAccep = false;
+        }
+      )
+      .addCase(fetchPatientDetailsEmergencyTxAccept.pending, (state) => {
+        state.PatientDetailsEmergencyTxAcceptData = [];
+        state.isLoadingPatientDetailsEmergencyTxAccep = true;
+        state.statusPatientDetailsEmergencyTxAccep = "";
+        state.isErrorPatientDetailsEmergencyTxAccep = false;
+      })
+      .addCase(fetchPatientDetailsEmergencyTxAccept.rejected, (state) => {
+        state.PatientDetailsEmergencyTxAcceptData = [];
+        state.isLoadingPatientDetailsEmergencyTxAccep = false;
+        state.isErrorPatientDetailsEmergencyTxAccep = true;
+        state.statusPatientDetailsEmergencyTxAccep = "Rejected";
+      });
+    ////////////////////////////////
+    builder
+      .addCase(fetchEmergencyPtAcceptancee.fulfilled, (state, { payload }) => {
+        if (payload.status.isSuccess === true) {
+          state.EmergencyPtAcceptanceData = payload.data;
+        } else {
+          state.EmergencyPtAcceptanceData = [];
+        }
+        state.isLoadingEmergencyPtAcceptance = false;
+        state.statusEmergencyPtAcceptance = "Success";
+        state.isErrorEmergencyPtAcceptance = false;
+      })
+      .addCase(fetchEmergencyPtAcceptancee.pending, (state) => {
+        state.EmergencyPtAcceptanceData = [];
+        state.isLoadingEmergencyPtAcceptance = true;
+        state.statusEmergencyPtAcceptance = "";
+        state.isErrorEmergencyPtAcceptance = false;
+      })
+      .addCase(fetchEmergencyPtAcceptancee.rejected, (state) => {
+        state.EmergencyPtAcceptanceData = [];
+        state.isLoadingEmergencyPtAcceptance = false;
+        state.isErrorEmergencyPtAcceptance = true;
+        state.statusEmergencyPtAcceptance = "Rejected";
+      });
+    /////////////////////////////
+    builder
+      .addCase(
+        fetchPatientDetailsEmergencyPtAccept.fulfilled,
+        (state, { payload }) => {
+          if (payload.status.isSuccess === true) {
+            state.PatientDetailsEmergencyPtAcceptData = payload.data;
+          } else {
+            state.PatientDetailsEmergencyPtAcceptData = [];
+          }
+          state.isLoadingPatientDetailsEmergencyPtAccep = false;
+          state.statusPatientDetailsEmergencyPtAccep = "Success";
+          state.isErrorPatientDetailsEmergencyptAccep = false;
+        }
+      )
+      .addCase(fetchPatientDetailsEmergencyPtAccept.pending, (state) => {
+        state.PatientDetailsEmergencyPtAcceptData = [];
+        state.isLoadingPatientDetailsEmergencyPtAccep = true;
+        state.statusPatientDetailsEmergencyPtAccep = "";
+        state.isErrorPatientDetailsEmergencyptAccep = false;
+      })
+      .addCase(fetchPatientDetailsEmergencyPtAccept.rejected, (state) => {
+        state.PatientDetailsEmergencyPtAcceptData = [];
+        state.isLoadingPatientDetailsEmergencyPtAccep = false;
+        state.isErrorPatientDetailsEmergencyptAccep = true;
+        state.statusPatientDetailsEmergencyPtAccep = "Rejected";
       });
   },
 });

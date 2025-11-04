@@ -40,6 +40,8 @@ import { fetchNpTxAccept } from "../../../redux/DoctorDashboardSlice/DoctorDashb
 import NpTxAcceptanceModaldoctor from "../../../components/Popup_Modals/TxAcceptanceModal/NpTxAcceptanceModaldoctor";
 import RecallTxAcceptanceModaldoctor from "../../../components/Popup_Modals/TxAcceptanceModal/RecallTxAcceptanceModaldoctor";
 import RecallPtAcceptanceModaldoctor from "../../../components/Popup_Modals/TxAcceptanceModal/RecallPtAcceptanceModaldoctor";
+import EmergencyTxAcceptanceModaldoctor from "../../../components/Popup_Modals/TxAcceptanceModal/EmergencyTxAcceptanceModaldoctor";
+import EmergencyPtAcceptanceModaldoctor from "../../../components/Popup_Modals/TxAcceptanceModal/EmergencyPtAcceptanceModaldoctor";
 
 const defaultCheckedList = ["Apple", "Orange"];
 
@@ -50,6 +52,8 @@ const Doctor = () => {
   const [showNpTxAccept, setShowNpTxAccept] = useState(false);
   const [showRecallTxAccept, seRecallTxAccept] = useState(false);
   const [showRecallPtAccept, setShowRecallPtAccept] = useState(false);
+  const [showEmergencyTxAccept, setShowEmergencyTxAccept] = useState(false);
+  const [showEmergencyPtAccept, setShowEmergencyPtAccept] = useState(false);
   const handleVisibleChange = (visible) => {
     setPopoverVisible(visible);
   };
@@ -133,6 +137,7 @@ const Doctor = () => {
   const [UnCollectionOpen, setUnCollectionOpen] = useState(false);
   const [checkedList, setCheckedList] = useState(defaultCheckedList);
   const [adjustedOpen, setAdjustedOpen] = useState(false);
+
   const [selectedProvider, setSelectedProvider] = useState([]);
   const { colectionData, isLoadingcollectionData, unColectionData } =
     useSelector((state) => state.collection);
@@ -154,11 +159,15 @@ const Doctor = () => {
     isLoadingRecallTxAccept,
     recallPtAcceptanceData,
     isLoadingrecallPtAcceptance,
+    EmergencyTxAcceptData,
+    isLoadingEmergencyTxAccept,
+    EmergencyPtAcceptanceData,
+    isLoadingEmergencyPtAcceptance,
   } = useSelector((state) => state.doctorDashboardtSlices);
   const { dshboardProvider } = useSelector((state) => state.dashboardProvider);
   const { setIsModalOpen, setMsg, isModalOpen, msg } = useContext(Context);
   const onSearch = (value) => console.log(value);
-  // console.log("recallPtAcceptanceData", recallPtAcceptanceData);
+  // console.log("EmergencyPtAcceptanceData", EmergencyPtAcceptanceData);
   function handleChange(value) {
     console.log(`selected ${value}`);
   }
@@ -277,6 +286,119 @@ const Doctor = () => {
   const onCheckboxChange = (selection) => {
     setSelectedProvider(selection);
   };
+  const emergencyPtAcceptHelpText = (
+    <>
+      <h5>Emergency PtAccept % – Help Guide</h5>
+
+      <div style={{ marginTop: "4px" }}>
+        <strong>Description:</strong> Percentage of patients where at least one
+        plan item was accepted (completed or scheduled) out of all patients
+        presented a treatment plan with service code <strong>'D0140'</strong>.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        This KPI measures the percentage of patients who have accepted (either
+        completed or scheduled) at least one item from their treatment plan
+        after being presented with it. The calculation is specific to each
+        provider. To appropriately allocate a treatment plan to a provider, the
+        patient must have undergone an exam within the 30 days leading up to the
+        creation of the treatment plan.
+      </div>
+
+      <ul style={{ marginLeft: "16px", marginTop: "4px" }}>
+        <li>
+          <strong>Exam Code:</strong> The specific codes for the types of exams
+          can be edited in the <em>Settings - Service Code Sets</em> page.
+        </li>
+        <li>
+          <strong>Timeline:</strong> The exam must be performed within 30 days
+          before the creation of the treatment plan.
+        </li>
+      </ul>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Calculation:</strong>
+        <br />
+        To calculate the KPI:
+      </div>
+
+      <ul style={{ marginLeft: "16px", marginTop: "4px" }}>
+        <li>
+          Count the number of patients who have accepted (completed or
+          scheduled) at least one item from their treatment plan.
+        </li>
+        <li>
+          Count the total number of patients who were presented with a treatment
+          plan.
+        </li>
+        <li>
+          Divide the number of patients who accepted the treatment by the total
+          number of patients who were presented a treatment plan and multiply by
+          100 to get the percentage.
+        </li>
+      </ul>
+    </>
+  );
+
+  const txPlanAcceptedEmergencyHelpText = (
+    <>
+      <h5>Tx Plan Accepted % – Emergency – Help Guide</h5>
+
+      <div style={{ marginTop: "4px" }}>
+        <strong>Description:</strong> Percentage of the Total Treatment Plan
+        Accepted by All Patients with service code <strong>'D0140'</strong>
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Overview:</strong>
+        <br />
+        The Tx Plan Accepted % tracks the percentage of the dollar amount of
+        treatment plan items that have been accepted (either completed or
+        scheduled) out of the total dollar amount of all treatment plans
+        presented to patients.
+      </div>
+
+      <ul style={{ marginLeft: "16px", marginTop: "4px" }}>
+        <li>
+          <strong>Accepted Treatment Plan Amount:</strong> The total dollar
+          amount of treatment plan items that have been accepted, whether they
+          have been completed or scheduled.
+        </li>
+        <li>
+          <strong>Total Treatment Plan Amount:</strong> The total dollar amount
+          of all treatment plans presented to patients.
+        </li>
+      </ul>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Calculation:</strong>
+        <br />
+        To calculate the Tx Plan Accepted %, follow these steps:
+      </div>
+
+      <ul style={{ marginLeft: "16px", marginTop: "4px" }}>
+        <li>
+          <strong>Step 1:</strong> Determine the Accepted Treatment Plan Amount
+          for a specific provider.
+        </li>
+        <li>
+          <strong>Step 2:</strong> Determine the Total Treatment Plan Amount for
+          the same provider.
+        </li>
+        <li>
+          <strong>Step 3:</strong> Use the following formula:
+          <br />
+          <span
+            style={{ display: "block", marginTop: "4px", fontStyle: "italic" }}
+          >
+            Tx Plan Accepted % = (Accepted Treatment Plan Amount / Total
+            Treatment Plan Amount) * 100
+          </span>
+        </li>
+      </ul>
+    </>
+  );
+
   const recallPtAcceptHelpText = (
     <>
       <h5>Recall PtAccept % – Help Guide</h5>
@@ -2632,9 +2754,10 @@ const Doctor = () => {
                                     {
                                       label: (
                                         <div
-                                          onClick={
-                                            () => helpMsg()
-                                            // txPlanAcceptedRecallHelpText
+                                          onClick={() =>
+                                            helpMsg(
+                                              txPlanAcceptedEmergencyHelpText
+                                            )
                                           }
                                         >
                                           Help{" "}
@@ -2657,7 +2780,7 @@ const Doctor = () => {
                             className="d-flex align-items-center justify-content-center gap-3"
                             style={{ marginTop: "1.8rem" }}
                           >
-                            {isLoadingrecallPtAcceptance ? (
+                            {isLoadingEmergencyTxAccept ? (
                               <Loader paramsHeight={7} imgSize={"60px"} />
                             ) : (
                               <>
@@ -2669,14 +2792,14 @@ const Doctor = () => {
                                   style={{
                                     marginBottom: "30px",
                                   }}
-                                  // onClick={() => seRecallTxAccept(true)}
+                                  onClick={() => setShowEmergencyTxAccept(true)}
                                 >
-                                  {/* {RecallTxAcceptData?.txAcceptance
-                                    ? RecallTxAcceptData?.txAcceptance.toFixed(
+                                  {EmergencyTxAcceptData?.txAcceptance
+                                    ? EmergencyTxAcceptData?.txAcceptance.toFixed(
                                         2
                                       )
-                                    : "0.00"}{" "} */}
-                                  0.00 %
+                                    : "0.00"}{" "}
+                                  %
                                 </h5>
                                 <Progress
                                   type="dashboard"
@@ -2732,9 +2855,9 @@ const Doctor = () => {
                                     {
                                       label: (
                                         <div
-                                        // onClick={() =>
-                                        //   helpMsg(recallPtAcceptHelpText)
-                                        // }
+                                          onClick={() =>
+                                            helpMsg(emergencyPtAcceptHelpText)
+                                          }
                                         >
                                           Help{" "}
                                         </div>
@@ -2752,7 +2875,7 @@ const Doctor = () => {
                             className="d-flex align-items-center justify-content-center gap-3"
                             style={{ marginTop: "1.8rem" }}
                           >
-                            {isLoadingrecallPtAcceptance ? (
+                            {isLoadingEmergencyPtAcceptance ? (
                               <Loader paramsHeight={7} imgSize={"60px"} />
                             ) : (
                               <>
@@ -2764,22 +2887,21 @@ const Doctor = () => {
                                   style={{
                                     marginBottom: "30px",
                                   }}
-                                  // onClick={() => setShowRecallPtAccept(true)}
+                                  onClick={() => setShowEmergencyPtAccept(true)}
                                 >
-                                  {/* {recallPtAcceptanceData?.ptAcceptance
-                                    ? recallPtAcceptanceData?.ptAcceptance.toFixed(
+                                  {EmergencyPtAcceptanceData?.ptAcceptance
+                                    ? EmergencyPtAcceptanceData?.ptAcceptance.toFixed(
                                         2
                                       )
                                     : "0.00"}{" "}
-                                  % */}
-                                  0.00%
+                                  %
                                 </h5>
                                 <Progress
                                   type="dashboard"
                                   percent={
-                                    recallPtAcceptanceData?.ptAcceptance
+                                    EmergencyPtAcceptanceData?.ptAcceptance
                                       ? Number(
-                                          recallPtAcceptanceData?.ptAcceptance.toFixed(
+                                          EmergencyPtAcceptanceData?.ptAcceptance.toFixed(
                                             2
                                           )
                                         )
@@ -2801,12 +2923,11 @@ const Doctor = () => {
                         </Col>
                         <Col xs={3} className="text-center">
                           <div>
-                            {isLoadingrecallPtAcceptance ? (
+                            {isLoadingEmergencyPtAcceptance ? (
                               <Loader paramsHeight={2} imgSize={"30px"} />
                             ) : (
                               <h6 style={{ textAlign: "left" }}>
-                                {/* {recallPtAcceptanceData?.ptsPresented || 0} */}
-                                0
+                                {EmergencyPtAcceptanceData?.ptsPresented || 0}
                               </h6>
                             )}
                           </div>
@@ -2819,15 +2940,14 @@ const Doctor = () => {
                         </Col>
                         <Col xs={3} className="text-center">
                           <div>
-                            {isLoadingrecallPtAcceptance ? (
+                            {isLoadingEmergencyPtAcceptance ? (
                               <Loader paramsHeight={2} imgSize={"30px"} />
                             ) : (
                               <h6 style={{ textAlign: "left" }}>
-                                {/* {(
-                                  recallPtAcceptanceData?.ptsAccepted ?? 0
+                                {(
+                                  EmergencyPtAcceptanceData?.ptsAccepted ?? 0
                                 ).toFixed(2)}
-                                % */}
-                                0.00%
+                                %
                               </h6>
                             )}
                           </div>
@@ -2841,15 +2961,14 @@ const Doctor = () => {
                         <Col xs={3}>
                           {" "}
                           <div>
-                            {isLoadingrecallPtAcceptance ? (
+                            {isLoadingEmergencyPtAcceptance ? (
                               <Loader paramsHeight={2} imgSize={"30px"} />
                             ) : (
                               <h6 style={{ textAlign: "left" }}>
-                                {/* {(
-                                  recallPtAcceptanceData?.compExams ?? 0
+                                {(
+                                  EmergencyPtAcceptanceData?.compExams ?? 0
                                 ).toFixed(2)}
-                                % */}
-                                0.00%
+                                %
                               </h6>
                             )}
                           </div>
@@ -2899,12 +3018,14 @@ const Doctor = () => {
                         </Col>
                         <Col xs={3}>
                           {" "}
-                          {isLoadingrecallPtAcceptance ? (
+                          {isLoadingEmergencyPtAcceptance ? (
                             <Loader paramsHeight={2} imgSize={"30px"} />
                           ) : (
                             <h6 style={{ textAlign: "left" }}>
-                              {/* {(recallPtAcceptanceData?.diag ?? 0).toFixed(2)}% */}
-                              0.00%
+                              {(EmergencyPtAcceptanceData?.diag ?? 0).toFixed(
+                                2
+                              )}
+                              %
                             </h6>
                           )}
                         </Col>
@@ -3089,6 +3210,14 @@ const Doctor = () => {
         showRecallPtAccept={showRecallPtAccept}
       />
       <Adjusted setAdjustedOpen={setAdjustedOpen} adjustedOpen={adjustedOpen} />
+      <EmergencyTxAcceptanceModaldoctor
+        setShowEmergencyTxAccept={setShowEmergencyTxAccept}
+        showEmergencyTxAccept={showEmergencyTxAccept}
+      />
+      <EmergencyPtAcceptanceModaldoctor
+        setShowEmergencyPtAccept={setShowEmergencyPtAccept}
+        showEmergencyPtAccept={showEmergencyPtAccept}
+      />
     </>
   );
 };

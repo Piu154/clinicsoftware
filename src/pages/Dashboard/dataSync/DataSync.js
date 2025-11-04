@@ -232,7 +232,7 @@ const DataSync = () => {
               fontWeight: "bold",
               border: "1px solid #ccc",
               position: "sticky",
-              left: "-4px",
+              left: "-20px",
               zIndex: 3,
               width: "px",
             }}
@@ -475,7 +475,14 @@ const DataSync = () => {
 
   return (
     <Container fluid className="mt-2 custom-mobile-margin container-fluid">
-      <Card className="mt-3 p-3 rounded_md shadow-md dataSync_card">
+      <Card
+        className="mt-3 p-3 rounded_md shadow-md dataSync_card"
+        style={
+          groupBy === "DataSync"
+            ? { height: "80vh", overflowY: "auto" }
+            : { height: "auto", overflowY: "visible" }
+        }
+      >
         <Row>
           <div className="d-flex enterprise_filter">
             <div className="filter_enterPrice_btnContainer  mb-1">
@@ -579,12 +586,10 @@ const DataSync = () => {
                       height: 0,
                       opacity: 0,
                       position: "absolute",
-                      left: 1399,
-                      top: 85,
+                      left: 700,
+                      top: 75,
                     }}
-                    getPopupContainer={() =>
-                      document.getElementById("download-btn-wrapper")
-                    }
+                    getPopupContainer={() => document.body} // ✅ Fix here
                     onOpenChange={(open) => {
                       setShowCalendar(open);
                       if (!open)
@@ -650,7 +655,7 @@ const DataSync = () => {
                                 whiteSpace: "nowrap",
                                 background: "white",
                                 position: "sticky",
-                                left: "-4px",
+                                left: "-20px",
                                 zIndex: 2,
                                 fontSize: "11px",
                               }}

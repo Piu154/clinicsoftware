@@ -6,26 +6,39 @@ import Grid from "../ModalGrid";
 import Skeleton from "react-loading-skeleton";
 import moment from "moment";
 import { FaFileDownload, FaWpforms } from "react-icons/fa";
-import { Button, Modal } from "react-bootstrap";
+import { Button, Col, Modal, Row } from "react-bootstrap";
 import { Tooltip } from "antd";
 import { fetchFormsHistory } from "../../../redux/FormsSlice/FormsSlice";
 import axiosInstance from "../../../helper/axiosInstance/axiosInstance";
 import { toast } from "react-toastify";
-
+import { SiGoogleforms } from "react-icons/si";
+import ClinicFormsModal from "../../../pages/Dashboard/AppointmentList/ClinicForms";
 const DocHistory = ({ patientOverViewData, isopd, clinicId }) => {
+  // console.log("patientOverViewData", patientOverViewData);
   const gridRef = useRef();
   const dispatch = useDispatch();
   const [isPDFModalOpen, setIsPDFModalOpen] = useState(false);
   const [rowData, setRowData] = useState([]);
   const [pdfUrl, setPdfUrl] = useState("");
   const [pdfName, setPdfName] = useState("");
+  const [selectedFilters, setSelectedFilters] = useState({
+    Forms: true,
+  });
+  const [paramsData, setParamsdata] = useState([]);
+
+  const [showFormsModal, setShowFormsModal] = useState(false);
   const { practiceIQTxPatientOverview } = useSelector(
     (state) => state.practiceIQList
   );
   const { FormsHistory, isLoadingFormsHistory } = useSelector(
     (state) => state.FormsSlice
   );
-
+  const filterColors = {
+    Forms: "bg-primary",
+  };
+  const filterIcons = {
+    Forms: <SiGoogleforms />,
+  };
   useEffect(() => {
     dispatch(
       fetchFormsHistory({
@@ -171,33 +184,40 @@ const DocHistory = ({ patientOverViewData, isopd, clinicId }) => {
     };
     gridRef.current.api.exportDataAsCsv(params);
   }, [practiceIQTxPatientOverview.name]);
+  const openModal = (params) => {
+    setShowFormsModal(true);
+
+    setParamsdata(patientOverViewData);
+  };
 
   const FormPDF = () => {
     return (
-      <Modal
-        size="xl"
-        show={isPDFModalOpen}
-        onHide={() => {
-          setIsPDFModalOpen(false);
-          URL.revokeObjectURL(pdfUrl); // Clean up the blob URL
-          setPdfUrl("");
-        }}
-        centered
-        aria-labelledby="contained-modal-title-vcenter"
-      >
-        <Modal.Header closeButton>
-          <Modal.Title>{pdfName}</Modal.Title>
-        </Modal.Header>
-        <Modal.Body>
-          {pdfUrl && (
-            <embed
-              src={pdfUrl + "#toolbar=0"}
-              style={{ width: "100%", height: "80vh" }}
-              frameBorder="0"
-            ></embed>
-          )}
-        </Modal.Body>
-      </Modal>
+      <Row>
+        <Modal
+          size="xl"
+          show={isPDFModalOpen}
+          onHide={() => {
+            setIsPDFModalOpen(false);
+            URL.revokeObjectURL(pdfUrl); // Clean up the blob URL
+            setPdfUrl("");
+          }}
+          centered
+          aria-labelledby="contained-modal-title-vcenter"
+        >
+          <Modal.Header closeButton>
+            <Modal.Title>{pdfName}</Modal.Title>
+          </Modal.Header>
+          <Modal.Body>
+            {pdfUrl && (
+              <embed
+                src={pdfUrl + "#toolbar=0"}
+                style={{ width: "100%", height: "80vh" }}
+                frameBorder="0"
+              ></embed>
+            )}
+          </Modal.Body>
+        </Modal>
+      </Row>
     );
   };
 
@@ -216,29 +236,67 @@ const DocHistory = ({ patientOverViewData, isopd, clinicId }) => {
         </div>
       ) : (
         <>
-          <div className="d-flex justify-content-end">
-            {rowData && rowData.length > 0 && (
-              <Button
-                onClick={onBtnExport}
-                className="d-flex exportBtn align-items-center"
-              >
-                Export
-                <FaFileDownload className="mx-1" />
-              </Button>
-            )}
+          <div>
+            <Row className="align-items-center mb-1">
+              <Col xs={12} onClick={() => openModal()}>
+                <div className="d-flex justify-content-end">
+                  {" "}
+                  {/* ✅ aligns items to right */}
+                  {Object.keys(filterIcons)?.map((filter) => (
+                    <span
+                      key={filter}
+                      className={`log_filters_btn d-inline-flex align-items-center ${
+                        selectedFilters[filter] ? "bg-success" : "bg-secondary"
+                      } mx-2 px-3 py-1 mobile-filter-btn`}
+                      style={{
+                        cursor: "pointer",
+                        borderRadius: "4px",
+                        color: "white",
+                        fontWeight: "bold",
+                      }}
+                    >
+                      <span className="d-flex align-items-center">
+                        {filterIcons[filter]}
+                        <span className="ml-1 filter-label-text">
+                          {filter.split("_").join(" ")}
+                        </span>
+                      </span>
+                    </span>
+                  ))}
+                </div>
+              </Col>
+            </Row>
           </div>
-          <Grid
-            onGridReady={onGridReady}
-            columnDefs={columnDefs}
-            rowData={rowData}
-            gridRef={gridRef}
-            defaultColDef={defaultColDef}
-            isLoading={isLoadingFormsHistory}
-            setRowData={setRowData}
-          />
+          <Row>
+            <div className="d-flex justify-content-end">
+              {rowData && rowData.length > 0 && (
+                <Button
+                  onClick={onBtnExport}
+                  className="d-flex exportBtn align-items-center"
+                >
+                  Export
+                  <FaFileDownload className="mx-1" />
+                </Button>
+              )}
+            </div>
+            <Grid
+              onGridReady={onGridReady}
+              columnDefs={columnDefs}
+              rowData={rowData}
+              gridRef={gridRef}
+              defaultColDef={defaultColDef}
+              isLoading={isLoadingFormsHistory}
+              setRowData={setRowData}
+            />
+          </Row>
         </>
       )}
       <FormPDF />
+      <ClinicFormsModal
+        setShowFormsModal={setShowFormsModal}
+        showFormsModal={showFormsModal}
+        paramsData={paramsData}
+      />
     </>
   );
 };

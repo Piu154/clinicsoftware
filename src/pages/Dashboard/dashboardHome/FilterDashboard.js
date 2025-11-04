@@ -56,6 +56,9 @@ import {
 import { toast } from "react-toastify";
 import {
   fetchDoctorDashboard,
+  fetchEmergencyPtAcceptance,
+  fetchEmergencyPtAcceptancee,
+  fetchEmergencyTxAccept,
   fetchNpPtAcceptance,
   fetchNpTxAccept,
   fetchPtAcceptance,
@@ -221,6 +224,14 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
         );
         promises.push(
           dispatch(fetchrecallPtAcceptance({ inputFields, startDate, endDate }))
+        );
+        promises.push(
+          dispatch(fetchEmergencyTxAccept({ inputFields, startDate, endDate }))
+        );
+        promises.push(
+          dispatch(
+            fetchEmergencyPtAcceptancee({ inputFields, startDate, endDate })
+          )
         );
         // promises.push(
         //   dispatch(fetchCollectionGraph({ inputFields, startDate, endDate }))
@@ -464,6 +475,14 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
         );
         promises.push(
           dispatch(fetchrecallPtAcceptance({ inputFields, startDate, endDate }))
+        );
+        promises.push(
+          dispatch(fetchEmergencyTxAccept({ inputFields, startDate, endDate }))
+        );
+        promises.push(
+          dispatch(
+            fetchEmergencyPtAcceptancee({ inputFields, startDate, endDate })
+          )
         );
 
         promises.push(

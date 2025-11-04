@@ -26,7 +26,7 @@ const ClinicFormsModal = ({
     (state) => state.appointments
   );
 
-  // console.log('clinicForms', clinicForms)
+  // console.log("paramsData", paramsData);
   useEffect(() => {
     // eslint-disable-next-line no-lone-blocks
     {
@@ -34,7 +34,7 @@ const ClinicFormsModal = ({
         dispatch(
           fetchClinicForms({
             inputFields: inputFields,
-            patientId: paramsData.patientId,
+            patientId: paramsData.patientId || paramsData,
           })
         );
     }
@@ -127,11 +127,8 @@ const ClinicFormsModal = ({
       const response = await axiosInstance.post(
         `/api/appointment/send-formbyep/${formId}/patients/${paramsData.patientId}/${param}?clinicId=${inputFields}`
       );
-      // console.log('response', response)
-      if (
-        response.data === "Send Url Success via email " ||
-        response.data === "Send Url Success via sms "
-      ) {
+      // console.log("response", response);
+      if (response.data?.status?.isSuccess === true) {
         toast.success(`Form Sent on ${param} Successfully`, {
           position: "top-right",
         });

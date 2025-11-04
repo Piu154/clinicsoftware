@@ -18,7 +18,7 @@ import { checkAndUpdateBuildVersion } from "./utils/checkBuildVersion";
 const APP_VERSION = "2025-06-05-v8";
 const App = lazy(() => import("./App"));
 setTimeout(() => {
-  checkAndUpdateBuildVersion("app_build_version", "2025-9-8-v31", [
+  checkAndUpdateBuildVersion("app_build_version", "2025-9-9-v31", [
     "isLogin",
     "lastRoute",
   ]);
