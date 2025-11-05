@@ -1784,7 +1784,7 @@ const Doctor = () => {
                             <span
                               className="mb-0 TxAccept"
                               style={{
-                                fontSize: "17px",
+                                fontSize: "14px",
                                 fontWeight: "550",
                                 color: "rgb(141 144 147 / 75%)",
                               }}
@@ -1842,7 +1842,7 @@ const Doctor = () => {
                                 {/* Progress Circle */}
 
                                 {/* Value beside progress */}
-                                <h5
+                                <h6
                                   className=" cursors amt_data"
                                   style={{
                                     marginBottom: "30px",
@@ -1855,7 +1855,7 @@ const Doctor = () => {
                                       )
                                     : "0.00"}{" "}
                                   %
-                                </h5>
+                                </h6>
                                 <Progress
                                   type="dashboard"
                                   percent={
@@ -1883,7 +1883,7 @@ const Doctor = () => {
                             <span
                               className="mb-0 TxAccept"
                               style={{
-                                fontSize: "17px",
+                                fontSize: "14px",
                                 fontWeight: "550",
                                 color: "rgb(141 144 147 / 75%)",
                               }}
@@ -1934,7 +1934,7 @@ const Doctor = () => {
                               <Loader paramsHeight={7} imgSize={"60px"} />
                             ) : (
                               <>
-                                <h5
+                                <h6
                                   className="cursors"
                                   style={{
                                     marginBottom: "30px",
@@ -1945,7 +1945,7 @@ const Doctor = () => {
                                     ? ptAcceptData.ptAcceptance.toFixed(2)
                                     : "0.00"}{" "}
                                   %
-                                </h5>
+                                </h6>
 
                                 <Progress
                                   type="dashboard"
@@ -1967,7 +1967,13 @@ const Doctor = () => {
                         </div>
                       </div>
                       <Row className="border-bottom py-1 d-flex align-items-center hover-row">
-                        <Col xs={6} className="px-3">
+                        <Col
+                          xs={6}
+                          className="px-3"
+                          style={{
+                            fontSize: "13px",
+                          }}
+                        >
                           Patients Seen
                         </Col>
                         <Col xs={3} className="text-center">
@@ -1984,7 +1990,13 @@ const Doctor = () => {
                       </Row>
 
                       <Row className="border-bottom py-1 d-flex align-items-center hover-row">
-                        <Col xs={6} className="px-3">
+                        <Col
+                          xs={6}
+                          className="px-3"
+                          style={{
+                            fontSize: "13px",
+                          }}
+                        >
                           Diag %
                         </Col>
                         <Col xs={3} className="text-center">
@@ -2001,7 +2013,13 @@ const Doctor = () => {
                       </Row>
 
                       <Row className="border-bottom py-1 d-flex align-items-center hover-row">
-                        <Col xs={6} className="px-3">
+                        <Col
+                          xs={6}
+                          className="px-3"
+                          style={{
+                            fontSize: "13px",
+                          }}
+                        >
                           Same Day Treatment
                         </Col>
                         <Col xs={3}>XX</Col>
@@ -2044,7 +2062,7 @@ const Doctor = () => {
                           </div>
                         </Col>
                       </Row>
-                      <div style={{ height: "64px" }} />
+                      {/* <div style={{ height: "61px" }} /> */}
                     </div>
                   </>
                 )}
@@ -2058,7 +2076,7 @@ const Doctor = () => {
                             <span
                               className="mb-0 TxAccept"
                               style={{
-                                fontSize: "17px",
+                                fontSize: "13px",
                                 fontWeight: "550",
                                 color: "rgb(141 144 147 / 75%)",
                               }}
@@ -2116,7 +2134,7 @@ const Doctor = () => {
                                 {/* Progress Circle */}
 
                                 {/* Value beside progress */}
-                                <h5
+                                <h6
                                   className=" cursors amt_data"
                                   style={{
                                     marginBottom: "30px",
@@ -2127,7 +2145,7 @@ const Doctor = () => {
                                     ? NpTxAcceptData?.txAcceptance.toFixed(2)
                                     : "0.00"}{" "}
                                   %
-                                </h5>
+                                </h6>
                                 <Progress
                                   type="dashboard"
                                   percent={
@@ -2155,7 +2173,7 @@ const Doctor = () => {
                             <span
                               className="mb-0 TxAccept"
                               style={{
-                                fontSize: "17px",
+                                fontSize: "13px",
                                 fontWeight: "550",
                                 color: "rgb(141 144 147 / 75%)",
                               }}
@@ -2206,7 +2224,7 @@ const Doctor = () => {
                               <Loader paramsHeight={7} imgSize={"60px"} />
                             ) : (
                               <>
-                                <h5
+                                <h6
                                   className="cursors"
                                   style={{
                                     marginBottom: "30px",
@@ -2218,7 +2236,7 @@ const Doctor = () => {
                                     : "0.00"}{" "}
                                   % */}
                                   0.00
-                                </h5>
+                                </h6>
 
                                 <Progress
                                   type="dashboard"
@@ -2240,7 +2258,13 @@ const Doctor = () => {
                         </div>
                       </div>
                       <Row className="border-bottom py-1 d-flex align-items-center hover-row">
-                        <Col xs={6} className="px-3">
+                        <Col
+                          xs={6}
+                          className="px-3"
+                          style={{
+                            fontSize: "13px",
+                          }}
+                        >
                           Pts Presented
                         </Col>
                         <Col xs={3} className="text-center">
@@ -2257,7 +2281,13 @@ const Doctor = () => {
                       </Row>
 
                       <Row className="border-bottom py-1 d-flex align-items-center hover-row">
-                        <Col xs={6} className="px-3">
+                        <Col
+                          xs={6}
+                          className="px-3"
+                          style={{
+                            fontSize: "13px",
+                          }}
+                        >
                           Pts Accepted
                         </Col>
                         <Col xs={3} className="text-center">
@@ -2274,7 +2304,13 @@ const Doctor = () => {
                       </Row>
 
                       <Row className="border-bottom py-1 d-flex align-items-center hover-row">
-                        <Col xs={6} className="px-3">
+                        <Col
+                          xs={6}
+                          className="px-3"
+                          style={{
+                            fontSize: "13px",
+                          }}
+                        >
                           Comp Exams
                         </Col>
                         <Col xs={3}>XX</Col>
@@ -2318,7 +2354,13 @@ const Doctor = () => {
                         </Col>
                       </Row>
                       <Row className="border-bottom py-1 d-flex align-items-center hover-row">
-                        <Col xs={6} className="px-3">
+                        <Col
+                          xs={6}
+                          className="px-3"
+                          style={{
+                            fontSize: "13px",
+                          }}
+                        >
                           Diag %
                         </Col>
                         <Col xs={3}>XX</Col>
@@ -2375,7 +2417,7 @@ const Doctor = () => {
                             <span
                               className="mb-0 TxAccept"
                               style={{
-                                fontSize: "17px",
+                                fontSize: "13px",
                                 fontWeight: "550",
                                 color: "rgb(141 144 147 / 75%)",
                               }}
@@ -2435,7 +2477,7 @@ const Doctor = () => {
                                 {/* Progress Circle */}
 
                                 {/* Value beside progress */}
-                                <h5
+                                <h6
                                   className=" cursors amt_data"
                                   style={{
                                     marginBottom: "30px",
@@ -2448,7 +2490,7 @@ const Doctor = () => {
                                       )
                                     : "0.00"}{" "}
                                   %
-                                </h5>
+                                </h6>
                                 <Progress
                                   type="dashboard"
                                   percent={
@@ -2476,7 +2518,7 @@ const Doctor = () => {
                             <span
                               className="mb-0 TxAccept"
                               style={{
-                                fontSize: "17px",
+                                fontSize: "13px",
                                 fontWeight: "550",
                                 color: "rgb(141 144 147 / 75%)",
                               }}
@@ -2530,7 +2572,7 @@ const Doctor = () => {
                                 {/* Progress Circle */}
 
                                 {/* Value beside progress */}
-                                <h5
+                                <h6
                                   className=" cursors amt_data"
                                   style={{
                                     marginBottom: "30px",
@@ -2543,7 +2585,7 @@ const Doctor = () => {
                                       )
                                     : "0.00"}{" "}
                                   %
-                                </h5>
+                                </h6>
                                 <Progress
                                   type="dashboard"
                                   percent={
@@ -2566,7 +2608,13 @@ const Doctor = () => {
                         </div>
                       </div>
                       <Row className="border-bottom py-1 d-flex align-items-center hover-row">
-                        <Col xs={6} className="px-3">
+                        <Col
+                          xs={6}
+                          className="px-3"
+                          style={{
+                            fontSize: "13px",
+                          }}
+                        >
                           Pts Presented
                         </Col>
                         <Col xs={3} className="text-center">
@@ -2583,7 +2631,13 @@ const Doctor = () => {
                       </Row>
 
                       <Row className="border-bottom py-1 d-flex align-items-center hover-row">
-                        <Col xs={6} className="px-3">
+                        <Col
+                          xs={6}
+                          className="px-3"
+                          style={{
+                            fontSize: "13px",
+                          }}
+                        >
                           Pts Accepted
                         </Col>
                         <Col xs={3} className="text-center">
@@ -2603,7 +2657,13 @@ const Doctor = () => {
                       </Row>
 
                       <Row className="border-bottom py-1 d-flex align-items-center hover-row">
-                        <Col xs={6} className="px-3">
+                        <Col
+                          xs={6}
+                          className="px-3"
+                          style={{
+                            fontSize: "13px",
+                          }}
+                        >
                           Recall Exams
                         </Col>
                         <Col xs={3}>
@@ -2661,7 +2721,13 @@ const Doctor = () => {
                         </Col>
                       </Row>
                       <Row className="border-bottom py-1 d-flex align-items-center hover-row">
-                        <Col xs={6} className="px-3">
+                        <Col
+                          xs={6}
+                          className="px-3"
+                          style={{
+                            fontSize: "13px",
+                          }}
+                        >
                           Diag %
                         </Col>
                         <Col xs={3}>
@@ -2727,7 +2793,7 @@ const Doctor = () => {
                             <span
                               className="mb-0 TxAccept"
                               style={{
-                                fontSize: "17px",
+                                fontSize: "13px",
                                 fontWeight: "550",
                                 color: "rgb(141 144 147 / 75%)",
                               }}
@@ -2787,7 +2853,7 @@ const Doctor = () => {
                                 {/* Progress Circle */}
 
                                 {/* Value beside progress */}
-                                <h5
+                                <h6
                                   className=" cursors amt_data"
                                   style={{
                                     marginBottom: "30px",
@@ -2800,7 +2866,7 @@ const Doctor = () => {
                                       )
                                     : "0.00"}{" "}
                                   %
-                                </h5>
+                                </h6>
                                 <Progress
                                   type="dashboard"
                                   percent={
@@ -2828,7 +2894,7 @@ const Doctor = () => {
                             <span
                               className="mb-0 TxAccept"
                               style={{
-                                fontSize: "17px",
+                                fontSize: "13px",
                                 fontWeight: "550",
                                 color: "rgb(141 144 147 / 75%)",
                               }}
@@ -2882,7 +2948,7 @@ const Doctor = () => {
                                 {/* Progress Circle */}
 
                                 {/* Value beside progress */}
-                                <h5
+                                <h6
                                   className=" cursors amt_data"
                                   style={{
                                     marginBottom: "30px",
@@ -2895,7 +2961,7 @@ const Doctor = () => {
                                       )
                                     : "0.00"}{" "}
                                   %
-                                </h5>
+                                </h6>
                                 <Progress
                                   type="dashboard"
                                   percent={
@@ -2918,7 +2984,13 @@ const Doctor = () => {
                         </div>
                       </div>
                       <Row className="border-bottom py-1 d-flex align-items-center hover-row">
-                        <Col xs={6} className="px-3">
+                        <Col
+                          xs={6}
+                          className="px-3"
+                          style={{
+                            fontSize: "13px",
+                          }}
+                        >
                           Pts Presented
                         </Col>
                         <Col xs={3} className="text-center">
@@ -2935,7 +3007,13 @@ const Doctor = () => {
                       </Row>
 
                       <Row className="border-bottom py-1 d-flex align-items-center hover-row">
-                        <Col xs={6} className="px-3">
+                        <Col
+                          xs={6}
+                          className="px-3"
+                          style={{
+                            fontSize: "13px",
+                          }}
+                        >
                           Pts Accepted
                         </Col>
                         <Col xs={3} className="text-center">
@@ -2955,7 +3033,13 @@ const Doctor = () => {
                       </Row>
 
                       <Row className="border-bottom py-1 d-flex align-items-center hover-row">
-                        <Col xs={6} className="px-3">
+                        <Col
+                          xs={6}
+                          className="px-3"
+                          style={{
+                            fontSize: "13px",
+                          }}
+                        >
                           Emergency Exams
                         </Col>
                         <Col xs={3}>
@@ -3013,7 +3097,13 @@ const Doctor = () => {
                         </Col>
                       </Row>
                       <Row className="border-bottom py-1 d-flex align-items-center hover-row">
-                        <Col xs={6} className="px-3">
+                        <Col
+                          xs={6}
+                          className="px-3"
+                          style={{
+                            fontSize: "13px",
+                          }}
+                        >
                           Diag %
                         </Col>
                         <Col xs={3}>
@@ -3075,7 +3165,12 @@ const Doctor = () => {
               </div>
             </Col>
             <Col lg={8} md={12}>
-              <Card className="p-3 mt-3">
+              <Card
+                className="p-3 mt-3"
+                style={{
+                  height: "70vh",
+                }}
+              >
                 <strong className="mb-3">Top Production Codes</strong>
                 {/* <div className='d-flex justify-content-between'>
                   <Select

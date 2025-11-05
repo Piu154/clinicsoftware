@@ -1905,7 +1905,7 @@ const Financial = () => {
                       </div>
                     </Col>
                   </Row>
-                  <div style={{ height: "52px" }} />
+                  <div style={{ height: "54px" }} />
                 </div>
               </Col>
               <Col lg={4} md={6} className="mt-3 mt-md-0">
@@ -1929,7 +1929,7 @@ const Financial = () => {
                         maxWidth: "70%",
                         lineHeight: "1.3",
                         marginLeft: accountsReceivablesData?.lastupdate
-                          ? "-34px"
+                          ? "-14px"
                           : "-132px",
                       }}
                     >
@@ -2557,7 +2557,7 @@ const Financial = () => {
                       </div>
                     </Col>
                   </Row>
-                  <div style={{ height: "49px" }} />
+                  <div style={{ height: "27px" }} />
                 </div>
               </Col>
               <Col lg={4} md={6} className="mt-3 mt-md-0">

@@ -479,7 +479,7 @@ const DataSync = () => {
         className="mt-3 p-3 rounded_md shadow-md dataSync_card"
         style={
           groupBy === "DataSync"
-            ? { height: "80vh", overflowY: "auto" }
+            ? { height: "78vh", overflowY: "auto" }
             : { height: "auto", overflowY: "visible" }
         }
       >

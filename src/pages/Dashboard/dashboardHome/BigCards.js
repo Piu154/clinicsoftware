@@ -1505,7 +1505,7 @@ const BigCards = ({ addTagData }) => {
                 </div>
               </Col>
             </Row>
-            <div style={{ height: "77px" }} />
+            <div style={{ height: "120px" }} />
           </div>
         </Col>
         {/* 2nd card  *******************************************************************8*/}
@@ -1693,7 +1693,7 @@ const BigCards = ({ addTagData }) => {
               </Col>
               <Col xs={6}>XXX</Col>
             </Row>
-            <div style={{ height: "285px" }} />
+            <div style={{ height: "331px" }} />
           </div>
         </Col>
         {/* 3rd card ***********************************************************************************8 */}
@@ -3024,7 +3024,7 @@ const BigCards = ({ addTagData }) => {
                   maxWidth: "70%",
                   lineHeight: "1.3",
                   marginLeft: accountsReceivablesData?.lastupdate
-                    ? "-34px"
+                    ? "-14px"
                     : "-97px",
                 }}
               >
@@ -3619,7 +3619,7 @@ const BigCards = ({ addTagData }) => {
                 </div>
               </Col>
             </Row>
-            <div style={{ height: "95px" }} />
+            <div style={{ height: "117px" }} />
           </div>
         </Col>
         {/* 6h Cards *************************************************************************************** */}
@@ -3867,7 +3867,7 @@ const BigCards = ({ addTagData }) => {
                       </div>
                     </Col>
                   </Row>
-                  <div style={{ height: "284px" }} />
+                  <div style={{ height: "330px" }} />
                 </div>
               ) : (
                 <div className="container-fluid ">
