@@ -21,8 +21,28 @@ const initialState = {
   statustagDetails: "",
   isErrortagDetails: null,
   isLoadingtagDetails: false,
+  ///////////////////
+  PatientDetailstagData: [],
+  statusPatientDetailstag: "",
+  isErrorPatientDetailstag: null,
+  isLoadingPatientDetailstag: false,
 };
+//////////////////////////////   https://api.dentalbookingonline.com/api/Report/GetTagsSummaryDetails/{clinicid}/2025-11-01/2025-11-…
 
+export const fetchPatientDetailstag = createAsyncThunk(
+  "PatientDetailstag/PatientDetailstagList",
+  async (params, { rejectWithValue }) => {
+    try {
+      const { data } = await axiosInstance.get(
+        `/api/Report/GetTagsSummaryDetails/${params.clinicData}/${params.startDate}/${params.endDate}`
+      );
+      // console.log("data",data);
+      return data;
+    } catch (error) {
+      return rejectWithValue("data Not Found");
+    }
+  }
+);
 // https://api.dentalbookingonline.com/api/Practice/Get-EnterPriseReports?startDate=2024-11-01&endDate=2024-11-28
 export const fetchEnterPriseReport = createAsyncThunk(
   "enterPrise/enterPriseReport",
@@ -191,6 +211,30 @@ const enterPriseReportSlice = createSlice({
         state.isLoadingtagDetails = false;
         state.isErrortagDetails = true;
         state.statustagDetails = "Rejected";
+      });
+    ///////////////////////////////////////
+    builder
+      .addCase(fetchPatientDetailstag.fulfilled, (state, { payload }) => {
+        if (payload.status.isSuccess === true) {
+          state.PatientDetailstagData = payload.data;
+        } else {
+          state.PatientDetailstagData = [];
+        }
+        state.isLoadingPatientDetailstag = false;
+        state.statusPatientDetailstag = "Success";
+        state.isErrorPatientDetailstag = false;
+      })
+      .addCase(fetchPatientDetailstag.pending, (state) => {
+        state.PatientDetailstagData = [];
+        state.isLoadingPatientDetailstag = true;
+        state.statusPatientDetailstag = "";
+        state.isErrorPatientDetailstag = false;
+      })
+      .addCase(fetchPatientDetailstag.rejected, (state) => {
+        state.PatientDetailstagData = [];
+        state.isLoadingPatientDetailstag = false;
+        state.isErrorPatientDetailstag = true;
+        state.statusPatientDetailstag = "Rejected";
       });
   },
 });

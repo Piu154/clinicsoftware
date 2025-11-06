@@ -17,7 +17,11 @@ import FilterDashboard from "../dashboardHome/FilterDashboard";
 import moment from "moment";
 import { Select } from "antd";
 import { debounce } from "lodash";
+import TagPerformancePatientdetails from "./TagPerformencePatientDetails";
 const TagPerformence = () => {
+  const [newPatientsAddedShow, setNewPatientsAddedShow] = useState(false);
+  const [selectedClinicData, setSelectedClinicData] = useState(null);
+  const [selectedClinicName, setSelectedClinicname] = useState(null);
   const tableRef = useRef(null);
   const dispatch = useDispatch();
   const [rowData, setRowData] = useState([]);
@@ -28,6 +32,7 @@ const TagPerformence = () => {
   const { tagDetailsData, isLoadingtagDetails } = useSelector(
     (state) => state.enterPriseReportSlices
   );
+  // console.log("tagDetailsData", tagDetailsData);
   const [selectedValue, setSelectedValue] = useState(() => {
     try {
       const today = moment().tz("America/Menominee").startOf("day");
@@ -431,7 +436,17 @@ const TagPerformence = () => {
           <tr key={`${clinicName}-${index}`}>
             <td className="">{data?.userName || ""}</td>
 
-            <td className="">{data?.totalTags || 0}</td>
+            <td
+              className=""
+              style={{ cursor: "pointer" }}
+              onClick={() => {
+                setNewPatientsAddedShow(true);
+                setSelectedClinicData(data?.clinicId);
+                setSelectedClinicname(data);
+              }}
+            >
+              {data?.totalTags || 0}
+            </td>
 
             <td className="">
               {data?.lastAssignedOn
@@ -591,6 +606,12 @@ const TagPerformence = () => {
           </div>
         )}
       </Card>
+      <TagPerformancePatientdetails
+        newPatientsAddedShow={newPatientsAddedShow}
+        setNewPatientsAddedShow={setNewPatientsAddedShow}
+        clinicData={selectedClinicData}
+        selectedClinicName={selectedClinicName}
+      />
     </Container>
   );
 };
