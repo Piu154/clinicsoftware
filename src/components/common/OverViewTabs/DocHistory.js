@@ -13,7 +13,12 @@ import axiosInstance from "../../../helper/axiosInstance/axiosInstance";
 import { toast } from "react-toastify";
 import { SiGoogleforms } from "react-icons/si";
 import ClinicFormsModal from "../../../pages/Dashboard/AppointmentList/ClinicForms";
-const DocHistory = ({ patientOverViewData, isopd, clinicId }) => {
+const DocHistory = ({
+  patientOverViewData,
+  isopd,
+  clinicId,
+  practiceIQTxPatientOverview,
+}) => {
   // console.log("patientOverViewData", patientOverViewData);
   const gridRef = useRef();
   const dispatch = useDispatch();
@@ -25,11 +30,11 @@ const DocHistory = ({ patientOverViewData, isopd, clinicId }) => {
     Forms: true,
   });
   const [paramsData, setParamsdata] = useState([]);
-
+  // console.log("practiceIQTxPatientOverview", practiceIQTxPatientOverview);
   const [showFormsModal, setShowFormsModal] = useState(false);
-  const { practiceIQTxPatientOverview } = useSelector(
-    (state) => state.practiceIQList
-  );
+  // const { practiceIQTxPatientOverview } = useSelector(
+  //   (state) => state.practiceIQList
+  // );
   const { FormsHistory, isLoadingFormsHistory } = useSelector(
     (state) => state.FormsSlice
   );
@@ -295,7 +300,7 @@ const DocHistory = ({ patientOverViewData, isopd, clinicId }) => {
       <ClinicFormsModal
         setShowFormsModal={setShowFormsModal}
         showFormsModal={showFormsModal}
-        paramsData={paramsData}
+        paramsData={practiceIQTxPatientOverview}
       />
     </>
   );

@@ -34,11 +34,17 @@ const ClinicFormsModal = ({
         dispatch(
           fetchClinicForms({
             inputFields: inputFields,
-            patientId: paramsData.patientId || paramsData,
+            patientId: paramsData?.patientId || paramsData?.id,
           })
         );
     }
-  }, [showFormsModal, paramsData.patientId, inputFields, dispatch]);
+  }, [
+    showFormsModal,
+    paramsData?.patientId,
+    inputFields,
+    dispatch,
+    paramsData?.id,
+  ]);
 
   const handleClose = () => {
     setSendLoading(false);
@@ -125,7 +131,9 @@ const ClinicFormsModal = ({
     // console.log('param', param, formId)
     try {
       const response = await axiosInstance.post(
-        `/api/appointment/send-formbyep/${formId}/patients/${paramsData.patientId}/${param}?clinicId=${inputFields}`
+        `/api/appointment/send-formbyep/${formId}/patients/${
+          paramsData.patientId || paramsData?.id
+        }/${param}?clinicId=${inputFields}`
       );
       // console.log("response", response);
       if (response.data?.status?.isSuccess === true) {

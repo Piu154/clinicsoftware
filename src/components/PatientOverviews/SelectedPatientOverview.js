@@ -274,6 +274,7 @@ const SelectedPatientOverview = ({
                       patientOverViewData={patientInputFields}
                       clinicId={inputFields}
                       isopd={isOpd || false}
+                      practiceIQTxPatientOverview={practiceIQTxPatientOverview}
                     />
                   </Suspense>
                 </Tabs.TabPane>

@@ -438,7 +438,12 @@ const TagPerformence = () => {
 
             <td
               className=""
-              style={{ cursor: "pointer" }}
+              style={{
+                cursor: "pointer",
+                color: "#1ba8bbff",
+                fontSize: "16px",
+                fontWeight: "500",
+              }}
               onClick={() => {
                 setNewPatientsAddedShow(true);
                 setSelectedClinicData(data?.clinicId);
@@ -450,7 +455,7 @@ const TagPerformence = () => {
 
             <td className="">
               {data?.lastAssignedOn
-                ? moment(data?.lastAssignedOn).format("MM-DD-YYYY")
+                ? moment(data?.lastAssignedOn).format("MM-DD-YYYY h:mm A")
                 : "N/A"}
             </td>
           </tr>
