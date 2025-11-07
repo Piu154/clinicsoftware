@@ -60,11 +60,11 @@ const ClinicFormsModal = ({
     setSendLoading(true);
 
     const finalValues = {
-      Id: values.id,
-      ClinicId: values.clinicId,
-      ProviderId: values.providerId,
-      PatientId: values.patientId,
-      FormIds: [...checkedForms],
+      Id: values.id || 0,
+      ClinicId: values.clinicId || 0,
+      ProviderId: values.providerId || 0,
+      PatientId: values.patientId || 0,
+      FormIds: checkedForms.length > 0 ? [...checkedForms] : [0],
     };
 
     if (finalValues.FormIds.length === 0) {

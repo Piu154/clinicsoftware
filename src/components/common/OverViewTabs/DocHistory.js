@@ -13,6 +13,7 @@ import axiosInstance from "../../../helper/axiosInstance/axiosInstance";
 import { toast } from "react-toastify";
 import { SiGoogleforms } from "react-icons/si";
 import ClinicFormsModal from "../../../pages/Dashboard/AppointmentList/ClinicForms";
+import ClinicFormsModalSchedule from "../../../pages/Dashboard/AppointmentList/ClinicFormsModalSchedular";
 const DocHistory = ({
   patientOverViewData,
   isopd,
@@ -297,7 +298,7 @@ const DocHistory = ({
         </>
       )}
       <FormPDF />
-      <ClinicFormsModal
+      <ClinicFormsModalSchedule
         setShowFormsModal={setShowFormsModal}
         showFormsModal={showFormsModal}
         paramsData={practiceIQTxPatientOverview}

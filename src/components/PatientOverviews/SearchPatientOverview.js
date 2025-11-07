@@ -269,6 +269,7 @@ const SearchPatientOverview = ({
                       patientOverViewData={patientInputFields}
                       clinicId={inputFields}
                       isopd={false}
+                      practiceIQTxPatientOverview={practiceIQTxPatientOverview}
                     />
                   </Suspense>
                 </Tabs.TabPane>
