@@ -75,7 +75,7 @@ const Financial = () => {
   const { inputFields, inputFieldsValue, setPatientInputFields } =
     useContext(Context);
 
-  // console.log("arDetailData", arDetailData);
+  // console.log("arClaimData", arClaimData);
   const { totalsAndAverages } =
     InsurenceArReportEnterpriseDataFinancial?.data || {};
   // const[rowData,setRowData]=useState([]);

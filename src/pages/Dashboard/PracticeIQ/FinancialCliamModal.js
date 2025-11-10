@@ -28,6 +28,7 @@ import Grid from "../../../components/common/ModalGrid";
 import Skeleton from "react-loading-skeleton";
 import { FaFileDownload } from "react-icons/fa";
 import { useCallback } from "react";
+import { Loader } from "../../../UI/Loader/Loader";
 
 const FinancialCliamModal = () => {
   const dispatch = useDispatch();
@@ -38,9 +39,13 @@ const FinancialCliamModal = () => {
     arClaimData,
     isLoadingarClaimData,
   } = useSelector((state) => state.financialArSlices);
+
   const { inputFields, inputFieldsValue, setPatientInputFields } =
     useContext(Context);
-  // console.log("arClaimData?.patients", arClaimData?.patients);
+  console.log(
+    "arClaimData?.totalsAndAverages?.avgAge",
+    arClaimData?.totalsAndAverages?.avgAge
+  );
   const [activeFilter, setActiveFilter] = useState("all");
   const [filteredData, setFilteredData] = useState([]);
   const [ARurrentShow, setARurrentShow] = useState(false);
@@ -335,21 +340,80 @@ const FinancialCliamModal = () => {
               </Dropdown>
             </div>
 
-            <div
-              className="d-flex justify-content-between "
-              
-            > 
-            <div></div>
-            <div>          {rowData && rowData.length > 0 && (
-    <Button
-      onClick={onBtnExport}
-      className="d-flex exportBtn align-items-center"
-    >
-      Export
-      <FaFileDownload className="mx-1" />
-    </Button>
-  )}</div>
-           </div>
+            <div className="d-flex justify-content-between align-items-center">
+              {/* Statistics Card */}
+              <div
+                className="d-flex gap-4 p-3 bg-light rounded"
+                style={{ flex: 1, maxWidth: "400px" }}
+              >
+                <div className="text-center" style={{ flex: 1 }}>
+                  <div className="text-muted small mb-1">
+                    Open Claims Avg Age
+                  </div>
+                  <div className="fw-bold" style={{ fontSize: "24px" }}>
+                    <span className="d-flex justify-content-center ">
+                      {/* $<h4 className="amt_data">XXXX</h4> */}
+                      <div
+                        style={{
+                          fontSize: "20px",
+                          fontWeight: "600",
+                          color: "#262626",
+                        }}
+                      >
+                        {" "}
+                        {isLoadingarClaimData ? (
+                          <Loader paramsHeight={10} />
+                        ) : (
+                          <> {arClaimData?.totalsAndAverages?.avgAge || 0}</>
+                        )}
+                      </div>
+                    </span>
+                  </div>
+                </div>
+                <div className="border-start"></div>
+                <div className="text-center" style={{ flex: 1 }}>
+                  <div className="text-muted small mb-1">
+                    No. of Open Claims
+                  </div>
+                  <div className="fw-bold" style={{ fontSize: "24px" }}>
+                    <span className="d-flex justify-content-center ">
+                      {/* $<h4 className="amt_data">XXXX</h4> */}
+                      <div
+                        tyle={{
+                          fontSize: "20px",
+                          fontWeight: "600",
+                          color: "#262626",
+                        }}
+                      >
+                        {" "}
+                        {isLoadingarClaimData ? (
+                          <Loader paramsHeight={10} />
+                        ) : (
+                          <>
+                            {" "}
+                            {arClaimData?.totalsAndAverages?.totalOpenClaims ||
+                              0}
+                          </>
+                        )}
+                      </div>
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Export Button */}
+              <div>
+                {rowData && rowData.length > 0 && (
+                  <Button
+                    onClick={onBtnExport}
+                    className="d-flex exportBtn align-items-center"
+                  >
+                    Export
+                    <FaFileDownload className="mx-1" />
+                  </Button>
+                )}
+              </div>
+            </div>
             <div className="d-flex justify-content-between mt-4">
               <div></div>
               <div className="search_wrapper">
