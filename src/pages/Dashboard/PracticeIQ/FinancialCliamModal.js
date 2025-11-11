@@ -42,10 +42,10 @@ const FinancialCliamModal = () => {
 
   const { inputFields, inputFieldsValue, setPatientInputFields } =
     useContext(Context);
-  console.log(
-    "arClaimData?.totalsAndAverages?.avgAge",
-    arClaimData?.totalsAndAverages?.avgAge
-  );
+  // console.log(
+  //   "arClaimData?.totalsAndAverages?.avgAge",
+  //   arClaimData?.totalsAndAverages?.avgAge
+  // );
   const [activeFilter, setActiveFilter] = useState("all");
   const [filteredData, setFilteredData] = useState([]);
   const [ARurrentShow, setARurrentShow] = useState(false);

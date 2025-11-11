@@ -24,6 +24,8 @@ const TagPerformancePatientdetails = ({
     (state) => state.enterPriseReportSlices
   );
 
+  // console.log("selectedClinicName", selectedClinicName);
+
   const dispatch = useDispatch();
   const gridRef = useRef();
   const [rowData, setRowData] = useState([]);
@@ -80,7 +82,15 @@ const TagPerformancePatientdetails = ({
         return <p className="">{params.value}</p>;
       },
     },
-
+    {
+      headerName: "Tag Name",
+      field: "tagName",
+      width: 80,
+      minWidth: 80,
+      cellRenderer: function (params) {
+        return <p className="">{params.value}</p>;
+      },
+    },
     {
       headerName: "Added on",
       field: "createdOn",
@@ -117,12 +127,30 @@ const TagPerformancePatientdetails = ({
     setNewPatientsAddedShow(false);
   };
 
+  // Generate filename with fallback
+  const getExportFileName = useCallback(() => {
+    const clinicName =
+      selectedClinicName?.clinicName ||
+      selectedClinicName?.userName ||
+      "Tag Performance";
+    return `tag_perform_details_for_${clinicName.replace(/\s+/g, "_")}.csv`;
+  }, [selectedClinicName]);
+
   const onBtnExport = useCallback(() => {
     const params = {
-      fileName: `tag perform details for ${selectedClinicName?.clinicName} .csv`,
+      fileName: getExportFileName(),
     };
     gridRef.current.api.exportDataAsCsv(params);
-  }, []);
+  }, [getExportFileName]);
+
+  // Generate modal title with fallback
+  const getModalTitle = () => {
+    const name =
+      selectedClinicName?.clinicName ||
+      selectedClinicName?.userName ||
+      "Unknown";
+    return `Tag perform details for ${name}`;
+  };
 
   return (
     <>
@@ -134,7 +162,7 @@ const TagPerformancePatientdetails = ({
         aria-labelledby="contained-modal-title-vcenter"
       >
         <Modal.Header closeButton>
-          <Modal.Title>{`Tag perform details for ${selectedClinicName?.clinicName}`}</Modal.Title>
+          <Modal.Title>{getModalTitle()}</Modal.Title>
         </Modal.Header>
         <div className="d-flex justify-content-end mt-2 mr-3">
           {rowData && rowData.length > 0 && (
