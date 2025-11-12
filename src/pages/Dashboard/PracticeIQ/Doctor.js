@@ -42,6 +42,7 @@ import RecallTxAcceptanceModaldoctor from "../../../components/Popup_Modals/TxAc
 import RecallPtAcceptanceModaldoctor from "../../../components/Popup_Modals/TxAcceptanceModal/RecallPtAcceptanceModaldoctor";
 import EmergencyTxAcceptanceModaldoctor from "../../../components/Popup_Modals/TxAcceptanceModal/EmergencyTxAcceptanceModaldoctor";
 import EmergencyPtAcceptanceModaldoctor from "../../../components/Popup_Modals/TxAcceptanceModal/EmergencyPtAcceptanceModaldoctor";
+import PtAcceptanceModalNp from "../../../components/Popup_Modals/TxAcceptanceModal/PtAcceptanceModalNp";
 
 const defaultCheckedList = ["Apple", "Orange"];
 
@@ -52,6 +53,7 @@ const Doctor = () => {
   const [showNpTxAccept, setShowNpTxAccept] = useState(false);
   const [showRecallTxAccept, seRecallTxAccept] = useState(false);
   const [showRecallPtAccept, setShowRecallPtAccept] = useState(false);
+  const [showNPPtAccept, setNPShowPtAccept] = useState(false);
   const [showEmergencyTxAccept, setShowEmergencyTxAccept] = useState(false);
   const [showEmergencyPtAccept, setShowEmergencyPtAccept] = useState(false);
   const handleVisibleChange = (visible) => {
@@ -163,11 +165,16 @@ const Doctor = () => {
     isLoadingEmergencyTxAccept,
     EmergencyPtAcceptanceData,
     isLoadingEmergencyPtAcceptance,
+    sameDayTreatmentData,
+    isLoadingsameDayTreatmentData,
+    PtAcceptanceData,
+    isLoadingPtAcceptance,
   } = useSelector((state) => state.doctorDashboardtSlices);
   const { dshboardProvider } = useSelector((state) => state.dashboardProvider);
   const { setIsModalOpen, setMsg, isModalOpen, msg } = useContext(Context);
   const onSearch = (value) => console.log(value);
-  // console.log("EmergencyPtAcceptanceData", EmergencyPtAcceptanceData);
+  // console.log("PtAcceptanceData?.ptAcceptance", PtAcceptanceData?.ptAcceptance);
+  // console.log("ptAcceptData?.ptAcceptance", ptAcceptData?.ptAcceptance);
   function handleChange(value) {
     console.log(`selected ${value}`);
   }
@@ -1211,8 +1218,27 @@ const Doctor = () => {
                       <BsThreeDots className="text_color cursors" />
                     </Dropdown>
                   </div>
-                  <div className="" style={{ marginTop: "2rem" }}>
-                    <h4 className=" text-start d-flex mb-1"> XX</h4>
+                  <div className="mt-4">
+                    {isLoadingptAcceptData ? (
+                      <Loader paramsHeight={7} imgSize={"60px"} />
+                    ) : (
+                      <div
+                        className=" text-center d-flex   justify-content-between"
+                        style={{ marginTop: "35px" }}
+                      >
+                        <h4 className=" text-center d-flex mb-1 cursors">
+                          <p
+                            // className=" text_color"
+                            style={{ fontSize: "21px", color: "rgb(60 62 66)" }}
+                          >
+                            {ptAcceptData?.ptAcceptance
+                              ? ptAcceptData.ptAcceptance.toFixed(2)
+                              : "0.00"}{" "}
+                            %
+                          </p>
+                        </h4>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
@@ -1935,7 +1961,7 @@ const Doctor = () => {
                             ) : (
                               <>
                                 <h6
-                                  className="cursors"
+                                  className=" cursors amt_data"
                                   style={{
                                     marginBottom: "30px",
                                   }}
@@ -2220,33 +2246,34 @@ const Doctor = () => {
                             className="d-flex align-items-center justify-content-center gap-3"
                             style={{ marginTop: "1.8rem" }}
                           >
-                            {isLoadingptAcceptData ? (
+                            {isLoadingPtAcceptance ? (
                               <Loader paramsHeight={7} imgSize={"60px"} />
                             ) : (
                               <>
                                 <h6
-                                  className="cursors"
+                                  className=" cursors amt_data"
                                   style={{
                                     marginBottom: "30px",
                                   }}
-                                  // onClick={() => setShowPtAccept(true)}
+                                  onClick={() => setNPShowPtAccept(true)}
                                 >
-                                  {/* {ptAcceptData?.ptAcceptance
-                                    ? ptAcceptData.ptAcceptance.toFixed(2)
-                                    : "0.00"}{" "}
-                                  % */}
-                                  0.00
+                                  {PtAcceptanceData?.ptAcceptance
+                                    ? PtAcceptanceData.ptAcceptance.toFixed(2)
+                                    : "0.00"}
+                                  % {/* % 0.00 */}
                                 </h6>
 
                                 <Progress
                                   type="dashboard"
-                                  // percent={
-                                  //   ptAcceptData?.ptAcceptance
-                                  //     ? Number(
-                                  //         ptAcceptData.ptAcceptance.toFixed(2)
-                                  //       )
-                                  //     : 0
-                                  // }
+                                  percent={
+                                    PtAcceptanceData?.ptAcceptance
+                                      ? Number(
+                                          PtAcceptanceData?.ptAcceptance.toFixed(
+                                            2
+                                          )
+                                        )
+                                      : 0
+                                  }
                                   width={60}
                                   gapDegree={180}
                                   strokeColor="rgb(69, 210, 185)"
@@ -2269,11 +2296,11 @@ const Doctor = () => {
                         </Col>
                         <Col xs={3} className="text-center">
                           <div>
-                            {isLoadingptAcceptData ? (
+                            {isLoadingPtAcceptance ? (
                               <Loader paramsHeight={2} imgSize={"30px"} />
                             ) : (
                               <h6 style={{ textAlign: "left" }}>
-                                {/* {ptAcceptData?.patientSeen || 0} */}0
+                                {PtAcceptanceData?.ptsPresented || 0}
                               </h6>
                             )}
                           </div>
@@ -2292,11 +2319,13 @@ const Doctor = () => {
                         </Col>
                         <Col xs={3} className="text-center">
                           <div>
-                            {isLoadingptAcceptData ? (
+                            {isLoadingPtAcceptance ? (
                               <Loader paramsHeight={2} imgSize={"30px"} />
                             ) : (
                               <h6 style={{ textAlign: "left" }}>
-                                {/* {(ptAcceptData?.diag ?? 0).toFixed(2)}% */}0
+                                {(PtAcceptanceData?.ptsAccepted ?? 0).toFixed(
+                                  2
+                                )}
                               </h6>
                             )}
                           </div>
@@ -2313,7 +2342,18 @@ const Doctor = () => {
                         >
                           Comp Exams
                         </Col>
-                        <Col xs={3}>XX</Col>
+                        <Col xs={3}>
+                          {" "}
+                          <div>
+                            {isLoadingPtAcceptance ? (
+                              <Loader paramsHeight={2} imgSize={"30px"} />
+                            ) : (
+                              <h6 style={{ textAlign: "left" }}>
+                                {(PtAcceptanceData?.compExams ?? 0).toFixed(2)}
+                              </h6>
+                            )}
+                          </div>
+                        </Col>
                         <Col xs={3} className="text-start pe-4">
                           <div className="d-flex justify-content-end icon-container">
                             <Dropdown
@@ -2363,7 +2403,17 @@ const Doctor = () => {
                         >
                           Diag %
                         </Col>
-                        <Col xs={3}>XX</Col>
+                        <Col xs={3}>
+                          <div>
+                            {isLoadingPtAcceptance ? (
+                              <Loader paramsHeight={2} imgSize={"30px"} />
+                            ) : (
+                              <h6 style={{ textAlign: "left" }}>
+                                {(PtAcceptanceData?.diag ?? 0).toFixed(2)}%
+                              </h6>
+                            )}
+                          </div>
+                        </Col>
                         <Col xs={3} className="text-start pe-4">
                           <div className="d-flex justify-content-end icon-container">
                             <Dropdown
@@ -2894,6 +2944,7 @@ const Doctor = () => {
                             <span
                               className="mb-0 TxAccept"
                               style={{
+                                cursor: "pointer",
                                 fontSize: "13px",
                                 fontWeight: "550",
                                 color: "rgb(141 144 147 / 75%)",
@@ -3312,6 +3363,10 @@ const Doctor = () => {
       <EmergencyPtAcceptanceModaldoctor
         setShowEmergencyPtAccept={setShowEmergencyPtAccept}
         showEmergencyPtAccept={showEmergencyPtAccept}
+      />
+      <PtAcceptanceModalNp
+        setNPShowPtAccept={setNPShowPtAccept}
+        showNPPtAccept={showNPPtAccept}
       />
     </>
   );

@@ -244,13 +244,13 @@ const DocHistory = ({
         <>
           <div>
             <Row className="align-items-center mb-1">
-              <Col xs={12} onClick={() => openModal()}>
-                <div className="d-flex justify-content-end">
-                  {" "}
-                  {/* ✅ aligns items to right */}
+              <Col xs={12}>
+                <div className="d-flex justify-content-end align-items-center">
+                  {/* Filter (Form) Button */}
                   {Object.keys(filterIcons)?.map((filter) => (
                     <span
                       key={filter}
+                      onClick={() => openModal()}
                       className={`log_filters_btn d-inline-flex align-items-center ${
                         selectedFilters[filter] ? "bg-success" : "bg-secondary"
                       } mx-2 px-3 py-1 mobile-filter-btn`}
@@ -262,39 +262,49 @@ const DocHistory = ({
                       }}
                     >
                       <span className="d-flex align-items-center">
-                        {filterIcons[filter]}
                         <span className="ml-1 filter-label-text">
                           {filter.split("_").join(" ")}
                         </span>
+                        {filterIcons[filter]}
                       </span>
                     </span>
                   ))}
+
+                  {/* Conditionally show Export button when data exists */}
+                  {rowData && rowData.length > 0 && (
+                    <Button
+                      onClick={onBtnExport}
+                      className="d-flex exportBtn align-items-center mx-2 px-3 py-1"
+                      style={{
+                        padding: "3px",
+                        width: "94px",
+                        cursor: "pointer",
+                        borderRadius: "4px",
+                        color: "white",
+                        fontWeight: "bold",
+                        fontSize: "13px",
+                      }}
+                    >
+                      <span style={{ marginLeft: "7px" }}>Export</span>
+                      <FaFileDownload fontSize="14px" />
+                    </Button>
+                  )}
                 </div>
               </Col>
             </Row>
+
+            <Row>
+              <Grid
+                onGridReady={onGridReady}
+                columnDefs={columnDefs}
+                rowData={rowData}
+                gridRef={gridRef}
+                defaultColDef={defaultColDef}
+                isLoading={isLoadingFormsHistory}
+                setRowData={setRowData}
+              />
+            </Row>
           </div>
-          <Row>
-            <div className="d-flex justify-content-end">
-              {rowData && rowData.length > 0 && (
-                <Button
-                  onClick={onBtnExport}
-                  className="d-flex exportBtn align-items-center"
-                >
-                  Export
-                  <FaFileDownload className="mx-1" />
-                </Button>
-              )}
-            </div>
-            <Grid
-              onGridReady={onGridReady}
-              columnDefs={columnDefs}
-              rowData={rowData}
-              gridRef={gridRef}
-              defaultColDef={defaultColDef}
-              isLoading={isLoadingFormsHistory}
-              setRowData={setRowData}
-            />
-          </Row>
         </>
       )}
       <FormPDF />

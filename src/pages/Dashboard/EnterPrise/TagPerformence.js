@@ -18,8 +18,7 @@ import moment from "moment";
 import { Select } from "antd";
 import { debounce } from "lodash";
 import TagPerformancePatientdetails from "./TagPerformencePatientDetails";
-import TagPerformancePatientdetailsUser from "./TagPerformancePatientdetailsUser";
-
+// import TagPerformancePatientdetailsUser from "./TagPerformancePatientdetailsUser";
 const TagPerformence = () => {
   const [groupBy, setGroupBy] = useState("ClinicLevel");
   const [newPatientsAddedShow, setNewPatientsAddedShow] = useState(false);
@@ -35,6 +34,7 @@ const TagPerformence = () => {
   const [rowData, setRowData] = useState([]);
   const [rowDataUser, setRowDataUser] = useState([]);
   const [isDateSelectionDisabled, setIsDateSelectionDisabled] = useState(false);
+  const [filteredClinicData, setFilteredClinicData] = useState([]);
 
   const { startDate, endDate, setDefaultDate, setStartDate, setEndDate } =
     useContext(Context);
@@ -409,7 +409,7 @@ const TagPerformence = () => {
     return (
       <tr>
         <th className="" style={{ padding: "10px 73px" }}>
-          User Name
+          Clinic Name
         </th>
         <th className=" " style={{ padding: "10px 73px" }}>
           # Tags Assigned
@@ -468,7 +468,7 @@ const TagPerformence = () => {
 
             <td className="">
               {data?.lastAssignedOn
-                ? moment(data?.lastAssignedOn).format("MM-DD-YYYY h:mm A")
+                ? moment(data?.lastAssignedOn).format("MM-DD-YYYY ")
                 : "N/A"}
             </td>
           </tr>
@@ -476,35 +476,79 @@ const TagPerformence = () => {
       </React.Fragment>
     ));
   };
+  const groupedData = Array.isArray(tagDetailsData?.userWise)
+    ? tagDetailsData.userWise.map((user) => ({
+        ...user,
+        clinics: Array.isArray(tagDetailsData?.clinicWise)
+          ? tagDetailsData.clinicWise.filter(
+              (clinic) => clinic.createdBy === user.createdBy
+            )
+          : [],
+      }))
+    : [];
 
   const rendertagUserTableRows = () => {
-    return rowDataUser.map((data, index) => (
-      <tr key={index}>
-        <td className="">{data?.userName || ""}</td>
+    return groupedData?.map((user, userIndex) => (
+      <React.Fragment key={userIndex}>
+        {/* === User Header Row === */}
+        <tr>
+          <td
+            className="fw-bold text-white"
+            colSpan={3}
+            style={{
+              color: "white",
+              padding: "4px",
+              backgroundColor: "#0c4e99",
+            }}
+          >
+            {user.userName || "N/A"}
+          </td>
+        </tr>
 
-        <td
-          className=""
-          style={{
-            cursor: "pointer",
-            color: "#1ba8bbff",
-            fontSize: "16px",
-            fontWeight: "500",
-          }}
-          onClick={() => {
-            setuserTagDetails(true);
-            // setSelectedClinicData(data?.clinicId);
-            // setSelectedClinicname(data);
-          }}
-        >
-          {data?.totalTags || 0}
-        </td>
+        {/* === Clinic Rows under each user === */}
+        {user.clinics?.length > 0 ? (
+          user.clinics.map((clinic, clinicIndex) => (
+            <tr key={`${userIndex}-${clinicIndex}`}>
+              <td className="">{clinic?.clinicName || "N/A"}</td>
 
-        <td className="">
-          {data?.lastAssignedOn
-            ? moment(data?.lastAssignedOn).format("MM-DD-YYYY h:mm A")
-            : "N/A"}
-        </td>
-      </tr>
+              <td
+                className=""
+                style={{
+                  // cursor: "pointer",
+                  // color: "#1ba8bbff",
+                  fontSize: "16px",
+                  fontWeight: "500",
+                }}
+                onClick={() => {
+                  // optional click handler if needed
+                  setSelectedClinicData?.(clinic?.clinicId);
+                  setSelectedClinicname?.(clinic);
+                }}
+              >
+                {clinic?.totalTags || 0}
+              </td>
+
+              <td className="">
+                {clinic?.lastAssignedOn
+                  ? moment(clinic?.lastAssignedOn).format("MM-DD-YYYY")
+                  : "N/A"}
+              </td>
+            </tr>
+          ))
+        ) : (
+          <tr>
+            <td
+              style={{
+                paddingLeft: "40px",
+                color: "#999",
+              }}
+              colSpan={3}
+            >
+              No clinics found for this user
+            </td>
+          </tr>
+        )}
+      </React.Fragment>
     ));
   };
 
@@ -737,10 +781,12 @@ const TagPerformence = () => {
         clinicData={selectedClinicData}
         selectedClinicName={selectedClinicName}
       />
-      <TagPerformancePatientdetailsUser
+      {/* <TagPerformancePatientdetailsUser
         setuserTagDetails={setuserTagDetails}
         userTagDetails={userTagDetails}
-      />
+        setFilteredClinicData={setFilteredClinicData}
+        filteredClinicData={filteredClinicData}
+      /> */}
     </Container>
   );
 };

@@ -33,7 +33,7 @@ const initialState = {
 };
 /////////////////////// https://api.dentalbookingonline.com/api/Doctor/GetAllPtAcceptBasic/{clinicId}/{startDate}/{endDate}
 export const fetchtptAcceptData = createAsyncThunk(
-  "ptAcceptData/ptAcceptData",
+  "ptAcceptData/ptAcceptDataList",
   async (params, { rejectWithValue }) => {
     try {
       const { data } = await axiosInstance.get(
