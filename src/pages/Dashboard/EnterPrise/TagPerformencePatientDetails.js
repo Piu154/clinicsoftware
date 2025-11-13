@@ -98,10 +98,7 @@ const TagPerformancePatientdetails = ({
       minWidth: 80,
       cellRenderer: function (params) {
         return (
-          <p className="">
-            {" "}
-            {moment(params.value).format("MM-DD-YYYY h:mm A")}
-          </p>
+          <p className=""> {moment(params.value).format("MM-DD-YYYY ")}</p>
         );
       },
     },
