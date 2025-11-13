@@ -18,7 +18,7 @@ import moment from "moment";
 import { Select } from "antd";
 import { debounce } from "lodash";
 import TagPerformancePatientdetails from "./TagPerformencePatientDetails";
-// import TagPerformancePatientdetailsUser from "./TagPerformancePatientdetailsUser";
+import TagPerformancePatientdetailsUser from "./TagPerformancePatientdetailsUser";
 const TagPerformence = () => {
   const [groupBy, setGroupBy] = useState("ClinicLevel");
   const [newPatientsAddedShow, setNewPatientsAddedShow] = useState(false);
@@ -514,15 +514,15 @@ const TagPerformence = () => {
               <td
                 className=""
                 style={{
-                  // cursor: "pointer",
-                  // color: "#1ba8bbff",
+                  cursor: "pointer",
+                  color: "#1ba8bbff",
                   fontSize: "16px",
                   fontWeight: "500",
                 }}
                 onClick={() => {
-                  // optional click handler if needed
-                  setSelectedClinicData?.(clinic?.clinicId);
-                  setSelectedClinicname?.(clinic);
+                  setuserTagDetails(true);
+
+                  setFilteredClinicData(clinic);
                 }}
               >
                 {clinic?.totalTags || 0}
@@ -781,12 +781,12 @@ const TagPerformence = () => {
         clinicData={selectedClinicData}
         selectedClinicName={selectedClinicName}
       />
-      {/* <TagPerformancePatientdetailsUser
+      <TagPerformancePatientdetailsUser
         setuserTagDetails={setuserTagDetails}
         userTagDetails={userTagDetails}
         setFilteredClinicData={setFilteredClinicData}
         filteredClinicData={filteredClinicData}
-      /> */}
+      />
     </Container>
   );
 };

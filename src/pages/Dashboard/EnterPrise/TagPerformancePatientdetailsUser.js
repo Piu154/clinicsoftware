@@ -1,178 +1,209 @@
-// import React, {
-//   useCallback,
-//   useContext,
-//   useEffect,
-//   useRef,
-//   useState,
-// } from "react";
-// import { Context } from "../../../components/common/AppCentralisedDataStore";
-// import { useDispatch, useSelector } from "react-redux";
-// import { fetchPatientDetailstag } from "../../../redux/enterPriseslice/EnterPriseSlice";
-// import { Button, Modal } from "react-bootstrap";
-// import { FaFileDownload } from "react-icons/fa";
-// import moment from "moment";
-// import SelectedPatientOverview from "../../../components/PatientOverviews/SelectedPatientOverview";
-// import Grid from "../../../components/common/ModalGrid";
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import { Context } from "../../../components/common/AppCentralisedDataStore";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  fetchPatientDetailstag,
+  fetchPatientDetailstagUser,
+} from "../../../redux/enterPriseslice/EnterPriseSlice";
+import { Button, Modal } from "react-bootstrap";
+import { FaFileDownload } from "react-icons/fa";
+import moment from "moment";
+import SelectedPatientOverview from "../../../components/PatientOverviews/SelectedPatientOverview";
+import Grid from "../../../components/common/ModalGrid";
 
-// const TagPerformancePatientdetailsUser = ({
-//   userTagDetails,
-//   setuserTagDetails,
-//   clinicData,
-//   selectedClinicName,
-//   filteredClinicData,
-//   setFilteredClinicData,
-// }) => {
-//   const { tagDetailsData, isLoadingtagDetails } = useSelector(
-//     (state) => state.enterPriseReportSlices
-//   );
+const TagPerformancePatientdetailsUser = ({
+  userTagDetails,
+  setuserTagDetails,
+  clinicData,
+  //   selectedClinicName,
+  filteredClinicData,
+  setFilteredClinicData,
+}) => {
+  const {
+    UserlevelPatientDetailstagData,
+    isLoadingUserlevelPatientDetailstag,
+  } = useSelector((state) => state.enterPriseReportSlices);
 
-//   console.log("tagDetailsData", tagDetailsData);
+  //   console.log("UserlevelPatientDetailstagData", UserlevelPatientDetailstagData);
 
-//   const dispatch = useDispatch();
-//   const gridRef = useRef();
-//   const [rowData, setRowData] = useState([]);
-//   const [patientOverViewData, setPatientOverViewData] = useState([]);
-//   const [patientOverViewModal, setPatientOverViewModal] = useState(false);
-//   const { inputFieldsValue, setPatientInputFields, startDate, endDate } =
-//     useContext(Context);
+  const dispatch = useDispatch();
+  const gridRef = useRef();
+  const [rowData, setRowData] = useState([]);
+  const [patientOverViewData, setPatientOverViewData] = useState([]);
+  const [patientOverViewModal, setPatientOverViewModal] = useState(false);
+  const { inputFieldsValue, setPatientInputFields, startDate, endDate } =
+    useContext(Context);
 
-//   // Fetch data only when modal opens and clinicData is available
-//   useEffect(() => {
-//     if (userTagDetails && clinicData && startDate && endDate) {
-//       dispatch(fetchPatientDetailstag({ clinicData, startDate, endDate }));
-//     }
-//   }, [userTagDetails, clinicData, startDate, endDate, dispatch]);
+  useEffect(() => {
+    if (userTagDetails && filteredClinicData?.createdBy) {
+      dispatch(
+        fetchPatientDetailstagUser({
+          userId: filteredClinicData?.createdBy,
+          startDate,
+          endDate,
+        })
+      );
+    }
+  }, [
+    userTagDetails,
+    filteredClinicData?.createdBy,
+    startDate,
+    endDate,
+    dispatch,
+  ]);
+  useEffect(() => {
+    if (
+      Array.isArray(UserlevelPatientDetailstagData) &&
+      filteredClinicData?.clinicId
+    ) {
+      const filteredData = UserlevelPatientDetailstagData.filter(
+        (item) => item.clinicId === filteredClinicData.clinicId
+      );
+      setRowData(filteredData);
+    }
+  }, [UserlevelPatientDetailstagData, filteredClinicData]);
 
-//   // Priority: use filteredClinicData passed from parent
-//   useEffect(() => {
-//     if (filteredClinicData && Array.isArray(filteredClinicData)) {
-//       // fallback if filteredClinicData is empty
-//       setRowData(filteredClinicData);
-//     }
-//   }, [filteredClinicData]);
+  const openPatientOverView = (params) => {
+    setPatientOverViewData(params?.data?.patientId);
+    setPatientOverViewModal(true);
+    setPatientInputFields(params?.data?.patientId);
+  };
 
-//   const openPatientOverView = (params) => {
-//     setPatientOverViewData(params?.data?.patientId);
-//     setPatientOverViewModal(true);
-//     setPatientInputFields(params?.data?.patientId);
-//   };
+  const [columnDefs] = useState([
+    {
+      headerName: "Patient Name",
+      field: "name",
+      floatingFilter: true,
+      width: 80,
+      minWidth: 80,
+      cellRenderer: function (params) {
+        return (
+          <p
+            className="ag_grid_caps cursors head_td "
+            onClick={() => openPatientOverView(params)}
+          >
+            {params.value}
+          </p>
+        );
+      },
+    },
 
-//   const [columnDefs] = useState([
-//     {
-//       headerName: "Clinic Name",
-//       field: "clinicName",
-//       cellRenderer: (params) => (
-//         <p
-//           className="ag_grid_caps cursors head_td"
-//           onClick={() => openPatientOverView(params)}
-//         >
-//           {params.value}
-//         </p>
-//       ),
-//     },
-//     {
-//       headerName: "#Tags Assigned",
-//       field: "totalTags",
-//       cellRenderer: (params) => <p>{params.value}</p>,
-//     },
-//     {
-//       headerName: "Last Assigned On",
-//       field: "lastAssignedOn",
-//       cellRenderer: (params) => (
-//         <p>
-//           {params.value
-//             ? new Date(params.value).toLocaleDateString("en-US")
-//             : "-"}
-//         </p>
-//       ),
-//     },
-//   ]);
+    {
+      headerName: "Added by",
+      field: "userName",
+      width: 80,
+      minWidth: 80,
+      cellRenderer: function (params) {
+        return <p className="">{params.value}</p>;
+      },
+    },
+    {
+      headerName: "Tag Name",
+      field: "tagName",
+      width: 80,
+      minWidth: 80,
+      cellRenderer: function (params) {
+        return <p className="">{params.value}</p>;
+      },
+    },
+    {
+      headerName: "Added on",
+      field: "createdOn",
+      width: 80,
+      minWidth: 80,
+      cellRenderer: function (params) {
+        return (
+          <p className=""> {moment(params.value).format("MM-DD-YYYY ")}</p>
+        );
+      },
+    },
+  ]);
 
-//   const defaultColDef = {
-//     filter: true,
-//     sortable: true,
-//     floatingFilter: true,
-//     flex: 1,
-//     resizable: true,
-//     height: 100,
-//     minWidth: 50,
-//     enableAutoSizeColumns: true,
-//     suppressSizeToFit: true,
-//   };
+  const defaultColDef = {
+    filter: true,
+    sortable: true,
+    floatingFilter: true,
+    flex: 1,
+    resizable: true,
+    height: 100,
+    minWidth: 50,
+    enableAutoSizeColumns: true,
+    suppressSizeToFit: true,
+  };
 
-//   const onGridReady = (params) => {
-//     // Grid will use rowData from state
-//   };
+  const onGridReady = (params) => {
+    // Grid will use rowData from state
+  };
 
-//   const handleClose = () => {
-//     setuserTagDetails(false);
-//   };
+  const handleClose = () => {
+    setuserTagDetails(false);
+  };
 
-//   // Generate filename with fallback
-//   const getExportFileName = useCallback(() => {
-//     const clinicName =
-//       selectedClinicName?.clinicName ||
-//       selectedClinicName?.userName ||
-//       "Tag Performance";
-//     return `tag_perform_details_for_${clinicName.replace(/\s+/g, "_")}.csv`;
-//   }, [selectedClinicName]);
+  const getExportFileName = useCallback(() => {
+    const userName = rowData?.[0]?.userName || "User";
+    return `tag_perform_details_for_${userName.replace(/\s+/g, "_")}.csv`;
+  }, [rowData]);
 
-//   const onBtnExport = useCallback(() => {
-//     const params = {
-//       fileName: getExportFileName(),
-//     };
-//     gridRef.current.api.exportDataAsCsv(params);
-//   }, [getExportFileName]);
+  const onBtnExport = useCallback(() => {
+    const params = {
+      fileName: getExportFileName(),
+    };
+    gridRef.current.api.exportDataAsCsv(params);
+  }, [getExportFileName]);
 
-//   // Generate modal title with fallback
-//   const getModalTitle = () => {
-//     const name = filteredClinicData?.userName;
-//     return `Tag perform details for ${name}`;
-//   };
-
-//   return (
-//     <>
-//       <Modal
-//         size="xl"
-//         show={userTagDetails}
-//         onHide={handleClose}
-//         className=""
-//         aria-labelledby="contained-modal-title-vcenter"
-//       >
-//         <Modal.Header closeButton>
-//           <Modal.Title>{getModalTitle()}</Modal.Title>
-//         </Modal.Header>
-//         <div className="d-flex justify-content-end mt-2 mr-3">
-//           {rowData && rowData.length > 0 && (
-//             <Button
-//               onClick={onBtnExport}
-//               className="d-flex exportBtn align-items-center"
-//             >
-//               Export
-//               <FaFileDownload className="mx-1" />
-//             </Button>
-//           )}
-//         </div>
-//         <Modal.Body className="mb-1 pt-0">
-//           <Grid
-//             onGridReady={onGridReady}
-//             columnDefs={columnDefs}
-//             rowData={rowData}
-//             gridRef={gridRef}
-//             defaultColDef={defaultColDef}
-//             isLoading={isLoadingtagDetails}
-//             setRowData={setRowData}
-//           />
-//         </Modal.Body>
-//       </Modal>
-//       <SelectedPatientOverview
-//         patientOverViewModal={patientOverViewModal}
-//         setPatientOverViewModal={setPatientOverViewModal}
-//         patientOverViewData={patientOverViewData}
-//         isOpd={false}
-//       />
-//     </>
-//   );
-// };
-
-// export default TagPerformancePatientdetailsUser;
+  const getModalTitle = () => {
+    const userName = rowData?.[0]?.userName || "User";
+    const clinicName = filteredClinicData?.clinicName || "Clinic";
+    return `Tag perform details for ${userName} `;
+  };
+  return (
+    <>
+      <Modal
+        size="xl"
+        show={userTagDetails}
+        onHide={handleClose}
+        className=""
+        aria-labelledby="contained-modal-title-vcenter"
+      >
+        <Modal.Header closeButton>
+          <Modal.Title>{getModalTitle()}</Modal.Title>
+        </Modal.Header>
+        <div className="d-flex justify-content-end mt-2 mr-3">
+          {rowData && rowData.length > 0 && (
+            <Button
+              onClick={onBtnExport}
+              className="d-flex exportBtn align-items-center"
+            >
+              Export
+              <FaFileDownload className="mx-1" />
+            </Button>
+          )}
+        </div>
+        <Modal.Body className="mb-1 pt-0">
+          <Grid
+            onGridReady={onGridReady}
+            columnDefs={columnDefs}
+            rowData={rowData}
+            gridRef={gridRef}
+            defaultColDef={defaultColDef}
+            isLoading={isLoadingUserlevelPatientDetailstag}
+            setRowData={setRowData}
+          />
+        </Modal.Body>
+      </Modal>
+      <SelectedPatientOverview
+        patientOverViewModal={patientOverViewModal}
+        setPatientOverViewModal={setPatientOverViewModal}
+        patientOverViewData={patientOverViewData}
+        isOpd={false}
+      />
+    </>
+  );
+};
+export default TagPerformancePatientdetailsUser;
