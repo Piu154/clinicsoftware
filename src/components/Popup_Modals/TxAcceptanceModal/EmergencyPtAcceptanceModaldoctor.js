@@ -40,11 +40,16 @@ const EmergencyPtAcceptanceModaldoctor = ({
   } = useContext(Context);
   useEffect(() => {
     // console.log("trigger from patient acceptance");
-
-    dispatch(
-      fetchPatientDetailsEmergencyPtAccept({ inputFields, startDate, endDate })
-    );
-  }, [startDate, endDate, inputFields, dispatch]);
+    if (showEmergencyPtAccept) {
+      dispatch(
+        fetchPatientDetailsEmergencyPtAccept({
+          inputFields,
+          startDate,
+          endDate,
+        })
+      );
+    }
+  }, [startDate, endDate, inputFields, dispatch, showEmergencyPtAccept]);
 
   const openPatientOverView = (params) => {
     setPatientOverViewData(params?.data?.id);

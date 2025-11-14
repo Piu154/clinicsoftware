@@ -39,6 +39,7 @@ const DocHistory = ({
   const { FormsHistory, isLoadingFormsHistory } = useSelector(
     (state) => state.FormsSlice
   );
+  console.log("FormsHistory", FormsHistory);
   const filterColors = {
     Forms: "bg-primary",
   };
@@ -48,12 +49,11 @@ const DocHistory = ({
   useEffect(() => {
     dispatch(
       fetchFormsHistory({
-        patientOverViewData: patientOverViewData,
-        isopd: isopd,
+        patientOverViewData,
+        isopd,
         clinicid: clinicId,
       })
     );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [patientOverViewData]);
 
   const formDownload = async (params) => {
@@ -143,24 +143,24 @@ const DocHistory = ({
     },
     {
       headerName: "Action",
-      field: "",
-      width: 110,
-      minWidth: 110,
-      cellRenderer: function (params) {
+      width: 160,
+      cellRenderer: (params) => {
+        {
+          console.log("params", params);
+        }
+        const forms = params?.data || [];
+
         return (
-          <>
-            <Tooltip placement="top" title="View Form">
-              <FaWpforms
-                // id={`${accessEdit === true ? "showTabs" : "dnone"}`}
-                className="mx-2 edit_btn"
-                onClick={() => formDownload(params.data)}
-                style={{
-                  fontSize: "1.6rem",
-                  cursor: "pointer",
-                }}
-              />
-            </Tooltip>
-          </>
+          <div style={{ display: "flex", gap: "10px" }}>
+            {forms.map((form, i) => (
+              <Tooltip key={i} title={form.docName || "Form"}>
+                <FaWpforms
+                  onClick={() => formDownload(form)}
+                  style={{ fontSize: "1.5rem", cursor: "pointer" }}
+                />
+              </Tooltip>
+            ))}
+          </div>
         );
       },
     },
@@ -263,6 +263,7 @@ const DocHistory = ({
                     >
                       <span className="d-flex align-items-center">
                         <span className="ml-1 filter-label-text">
+                          {console.log("filter", filter)}
                           {filter.split("_").join(" ")}
                         </span>
                         {filterIcons[filter]}
@@ -312,6 +313,9 @@ const DocHistory = ({
         setShowFormsModal={setShowFormsModal}
         showFormsModal={showFormsModal}
         paramsData={practiceIQTxPatientOverview}
+        patientOverViewData={patientOverViewData}
+        isopd={isopd}
+        clinicId={clinicId}
       />
     </>
   );

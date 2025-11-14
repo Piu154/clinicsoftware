@@ -910,7 +910,7 @@ const Doctor = () => {
 
   return (
     <>
-      <Container className="dashboard_section mt-2">
+      <Container className="dashboard_sectionn mt-2">
         <div className="d-flex flex-column flex-md-row justify-content-between mb-2 ">
           <div className="filter_dashboard_left_side d-flex align-items-center mb-2 mb-sm-0 doctorDashboard">
             <FilterDashboard />
@@ -1226,17 +1226,12 @@ const Doctor = () => {
                         className=" text-center d-flex   justify-content-between"
                         style={{ marginTop: "35px" }}
                       >
-                        <h4 className=" text-center d-flex mb-1 cursors">
-                          <p
-                            // className=" text_color"
-                            style={{ fontSize: "21px", color: "rgb(60 62 66)" }}
-                          >
-                            {ptAcceptData?.ptAcceptance
-                              ? ptAcceptData.ptAcceptance.toFixed(2)
-                              : "0.00"}{" "}
-                            %
-                          </p>
-                        </h4>
+                        <h3 className=" text-center d-flex mb-1 cursors">
+                          {ptAcceptData?.ptAcceptance
+                            ? ptAcceptData.ptAcceptance.toFixed(2)
+                            : "0.00"}{" "}
+                          %
+                        </h3>
                       </div>
                     )}
                   </div>
@@ -1245,7 +1240,13 @@ const Doctor = () => {
             </div>
           </div>
           <Row>
-            <Col lg={4} md={6}>
+            <Col
+              lg={4}
+              md={6}
+              style={{
+                marginBottom: "16px",
+              }}
+            >
               <div className="big_cards_card  mt-3  p-3 bg-white shadow-sm">
                 {/*card heading  */}
                 <div className="d-flex px-2 justify-content-between ">
@@ -1443,7 +1444,13 @@ const Doctor = () => {
                 </Row>
               </div>
             </Col>
-            <Col lg={4} md={6}>
+            <Col
+              lg={4}
+              md={6}
+              style={{
+                marginBottom: "16px",
+              }}
+            >
               <div className="big_cards_card  mt-3  p-3 bg-white shadow-sm">
                 {/*card heading  */}
                 <div className="d-flex px-2 justify-content-between ">
@@ -1571,7 +1578,13 @@ const Doctor = () => {
                 <div style={{ height: "64px" }} />
               </div>
             </Col>
-            <Col lg={4} md={6}>
+            <Col
+              lg={4}
+              md={6}
+              style={{
+                marginBottom: "16px",
+              }}
+            >
               <div className="big_cards_card  mt-3  p-3 bg-white shadow-sm">
                 {/*card heading  */}
                 <div className="d-flex px-2 justify-content-between ">
@@ -1699,7 +1712,13 @@ const Doctor = () => {
                 <div style={{ height: "64px" }} />
               </div>
             </Col>
-            <Col lg={4} md={6}>
+            <Col
+              lg={4}
+              md={6}
+              style={{
+                marginBottom: "16px",
+              }}
+            >
               <div className="big_cards_card  mt-3  p-3 bg-white shadow-sm">
                 {/*card heading  */}
                 <div className="d-flex px-2 justify-content-between ">
@@ -3219,7 +3238,7 @@ const Doctor = () => {
               <Card
                 className="p-3 mt-3"
                 style={{
-                  height: "70vh",
+                  height: "75vh",
                 }}
               >
                 <strong className="mb-3">Top Production Codes</strong>
@@ -3246,7 +3265,7 @@ const Doctor = () => {
                   {isLoadinggrossData ? (
                     <Skeleton
                       count={12}
-                      style={{ height: "3rem", marginBottom: "0.5rem" }}
+                      style={{ height: "2rem", marginBottom: "0.5rem" }}
                       baseColor="#f7f7f7"
                       highlightColor="#D4D4D8"
                       width="100%"

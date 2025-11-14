@@ -34,11 +34,12 @@ const NpTxAcceptanceModaldoctor = ({ showNpTxAccept, setShowNpTxAccept }) => {
   } = useContext(Context);
   useEffect(() => {
     // console.log("trigger from patient acceptance");
-
-    dispatch(
-      fetchPatientDetailsNpTxAccept({ inputFields, startDate, endDate })
-    );
-  }, [startDate, endDate, inputFields, dispatch]);
+    if (showNpTxAccept) {
+      dispatch(
+        fetchPatientDetailsNpTxAccept({ inputFields, startDate, endDate })
+      );
+    }
+  }, [startDate, endDate, inputFields, dispatch, showNpTxAccept]);
 
   const openPatientOverView = (params) => {
     // console.log("params ", params);

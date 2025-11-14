@@ -142,11 +142,10 @@ const TagPerformancePatientdetails = ({
 
   // Generate modal title with fallback
   const getModalTitle = () => {
-    const name =
-      selectedClinicName?.clinicName ||
-      selectedClinicName?.userName ||
-      "Unknown";
-    return `Tag perform details for ${name}`;
+    const name = selectedClinicName?.clinicName;
+    const userName = selectedClinicName?.userName;
+
+    return `Tag perform details for ${name} ${userName}`;
   };
 
   return (

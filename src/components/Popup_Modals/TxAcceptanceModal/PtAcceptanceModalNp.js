@@ -37,9 +37,10 @@ const PtAcceptanceModalNp = ({ showNPPtAccept, setNPShowPtAccept }) => {
   } = useContext(Context);
   useEffect(() => {
     // console.log("trigger from patient acceptance");
-
-    dispatch(fetchNPPtAcceptancee({ inputFields, startDate, endDate }));
-  }, [startDate, endDate, inputFields, dispatch]);
+    if (showNPPtAccept) {
+      dispatch(fetchNPPtAcceptancee({ inputFields, startDate, endDate }));
+    }
+  }, [startDate, endDate, inputFields, dispatch, showNPPtAccept]);
 
   const openPatientOverView = (params) => {
     setPatientOverViewData(params?.data?.id);

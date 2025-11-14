@@ -264,9 +264,11 @@ const BasicView = ({ addTagData }) => {
         <Col className="basic-view-col">
           <div
             className="p-3 mb-4   justify-content-center text-center shadow-sm bg-white d-flex border_radius"
-            style={{
-              minHeight: "176px",
-            }}
+            style={
+              {
+                // minHeight: "176px",
+              }
+            }
           >
             <div className="w-100">
               <BsAlarmFill className="clock_icon dash_icon" />
@@ -336,9 +338,11 @@ const BasicView = ({ addTagData }) => {
         <Col className="basic-view-col">
           <div
             className="p-3 mb-4   justify-content-center text-center shadow-sm bg-white d-flex border_radius"
-            style={{
-              minHeight: "176px",
-            }}
+            style={
+              {
+                // minHeight: "176px",
+              }
+            }
           >
             <div className="w-100">
               <BsCalendar className="cal_icon dash_icon" />
@@ -481,9 +485,11 @@ const BasicView = ({ addTagData }) => {
         <Col className="basic-view-col">
           <div
             className="p-3 mb-4   justify-content-center text-center shadow-sm bg-white d-flex border_radius"
-            style={{
-              minHeight: "176px",
-            }}
+            style={
+              {
+                // minHeight: "176px",
+              }
+            }
           >
             <div className="w-100">
               <FaUsers className="dash_icon user_icon " />
@@ -532,11 +538,19 @@ const BasicView = ({ addTagData }) => {
                     <BsThreeDots className="text_color cursors" />
                   </Dropdown>
                 </div>
-                <div className="">
+                <div
+                  className=""
+                  style={{
+                    marginBottom: "-9px",
+                  }}
+                >
                   {/* {/ <small className="text_color">$</small> /} */}
                   <h4
                     className="amt_data cursors "
                     onClick={() => setNewPatientsAddedShow(true)}
+                    style={{
+                      marginTop: "-14px",
+                    }}
                   >
                     {isLoadingPracticeIQBasic ? (
                       <Loader paramsHeight={3.5} imgSize={"60px"} />
@@ -561,9 +575,11 @@ const BasicView = ({ addTagData }) => {
         <Col className="basic-view-col">
           <div
             className="p-3 mb-4   justify-content-center text-center shadow-sm bg-white d-flex border_radius"
-            style={{
-              minHeight: "176px",
-            }}
+            style={
+              {
+                // minHeight: "176px",
+              }
+            }
           >
             <div className="w-100">
               <MdSmsFailed

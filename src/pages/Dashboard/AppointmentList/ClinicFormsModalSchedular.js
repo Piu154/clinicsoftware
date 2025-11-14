@@ -11,11 +11,15 @@ import { useEffect } from "react";
 import Skeleton from "react-loading-skeleton";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
 import { MdOutlineEmail, MdOutlineSms } from "react-icons/md";
+import { fetchFormsHistory } from "../../../redux/FormsSlice/FormsSlice";
 
 const ClinicFormsModalSchedule = ({
   showFormsModal,
   setShowFormsModal,
   paramsData,
+  patientOverViewData,
+  isopd,
+  clinicId,
 }) => {
   const dispatch = useDispatch();
   const [checkedForms, setCheckedForms] = useState([]);
@@ -86,6 +90,13 @@ const ClinicFormsModalSchedule = ({
           toast.success(`Form Sent Successfully`, {
             position: "top-right",
           });
+          dispatch(
+            fetchFormsHistory({
+              patientOverViewData,
+              isopd,
+              clinicid: clinicId,
+            })
+          );
         } else {
           toast.error(`Failed to Send Form`, {
             position: "top-right",

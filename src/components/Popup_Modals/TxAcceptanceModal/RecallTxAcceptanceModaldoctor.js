@@ -36,11 +36,12 @@ const RecallTxAcceptanceModaldoctor = ({
   } = useContext(Context);
   useEffect(() => {
     // console.log("trigger from patient acceptance");
-
-    dispatch(
-      fetchPatientDetailsRecallTxAccept({ inputFields, startDate, endDate })
-    );
-  }, [startDate, endDate, inputFields, dispatch]);
+    if (showRecallTxAccept) {
+      dispatch(
+        fetchPatientDetailsRecallTxAccept({ inputFields, startDate, endDate })
+      );
+    }
+  }, [startDate, endDate, inputFields, dispatch, showRecallTxAccept]);
 
   const openPatientOverView = (params) => {
     // console.log("params ", params);

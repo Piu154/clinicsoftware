@@ -3221,7 +3221,7 @@ const Financial = () => {
                     style={{ height: "3rem" }}
                     baseColor="#f7f7f7"
                     highlightColor="#D4D4D8"
-                    width="100%"
+                    width="80%"
                   />
                 </div>
               ) : (

@@ -31,9 +31,12 @@ const TxAcceptanceModaldoctor = ({ showTxAccept, setShowTxAccept }) => {
   } = useContext(Context);
   useEffect(() => {
     // console.log("trigger from patient acceptance");
-
-    dispatch(fetchPatientDetailsTxAccept({ inputFields, startDate, endDate }));
-  }, [startDate, endDate, inputFields, dispatch]);
+    if (showTxAccept) {
+      dispatch(
+        fetchPatientDetailsTxAccept({ inputFields, startDate, endDate })
+      );
+    }
+  }, [startDate, endDate, inputFields, showTxAccept, dispatch]);
 
   const openPatientOverView = (params) => {
     // console.log("params ", params);

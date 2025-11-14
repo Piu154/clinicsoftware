@@ -615,6 +615,7 @@ const doctorDashboardtSlice = createSlice({
       .addCase(
         fetchPatientDetailsRecallPtAccept.fulfilled,
         (state, { payload }) => {
+          console.log("payload", payload);
           if (payload.status.isSuccess === true) {
             state.PatientDetailsRecallPtAcceptData = payload.data;
           } else {
