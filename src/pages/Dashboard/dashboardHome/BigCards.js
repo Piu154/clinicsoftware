@@ -30,6 +30,11 @@ import InsurenceArModal from "./InsurenceArModal";
 import { fetchAppmt } from "../../../redux/PracticeIQSlice/PracticeIQSlice";
 import moment from "moment";
 import RevenueLostModal from "./RevenueLostModal";
+import {
+  fetchArClaimData,
+  fetchARClaimDataDashboard,
+} from "../../../redux/FinancialArSlice";
+import ClaimsdataModalDashboard from "../PracticeIQ/ClaimsdataModalDashboard";
 const BigCards = ({ addTagData }) => {
   // console.log("addTagData", addTagData);
   const navigate = useNavigate();
@@ -45,6 +50,10 @@ const BigCards = ({ addTagData }) => {
     appmtData,
     isLoadingAppmt,
   } = useSelector((state) => state.practiceIQList);
+  const { arClaimDataDashboard, isLoadingarClaimDataDashboard } = useSelector(
+    (state) => state.financialArSlices
+  );
+  // console.log("arClaimDataDashboard", arClaimDataDashboard);
   const { TxAccept, isLoadingTxAccept } = useSelector(
     (state) => state.practiceIQData
   );
@@ -83,6 +92,7 @@ const BigCards = ({ addTagData }) => {
   const [recallOverduePtsShow, setRecallOverduePtsShow] = useState(false);
   const [currentRecallPtsShow, setcurrentRecallPtsShow] = useState(false);
   const [ARurrentShow, setARurrentShow] = useState(false);
+  const [noOfClaimsOpen, setnoOfClaimsOpen] = useState(false);
   const [revenueLostShow, setRevenueLost] = useState(false);
   const [InsurenceARShow, setInsurenceARShow] = useState(false);
   const [notOnRecallPtsShow, setNotOnRecallPtsShow] = useState(false);
@@ -134,6 +144,7 @@ const BigCards = ({ addTagData }) => {
     if (currentDate) {
       dispatch(fetchAppmt({ inputFields, currentDate }));
     }
+    dispatch(fetchARClaimDataDashboard({ inputFields }));
   }, [inputFields, currentDate]);
 
   // console.log("revenueLostData", revenueLostData);
@@ -2390,7 +2401,7 @@ const BigCards = ({ addTagData }) => {
         </Col>
         {/* 4th Cards *************************************************************************************** */}
         <Col lg={4} md={6} className="mt-4 mb-4">
-          <div className="big_cards_card  mt-3  p-3 bg-white shadow-sm">
+          <div className="big_cards_cardd  mt-3  p-3 bg-white shadow-sm">
             {/*card heading  */}
             <div className="d-flex px-2 justify-content-between ">
               <h6 className="font_bold">Hyg Retention</h6>
@@ -2946,14 +2957,14 @@ const BigCards = ({ addTagData }) => {
                 </div>
               </Col>
             </Row>
-            <Row className="  py-2 d-flex align-items-center hover-row">
-              <Col xs={6} className="px-3 ">
+            <Row className="  py-2 d-flex align-items-center hover-row big_cards_cardd">
+              {/* <Col xs={6} className="px-3 ">
                 Hyg Pts Re-appntd.
               </Col>
               <Col xs={3} className="text-center ">
                 XX
-              </Col>
-              <Col xs={3} className="text-start pe-4">
+              </Col> */}
+              {/* <Col xs={3} className="text-start pe-4">
                 <div className="d-flex justify-content-end icon-container">
                   <Dropdown
                     placement="topRight"
@@ -2995,14 +3006,14 @@ const BigCards = ({ addTagData }) => {
                     <BsThreeDots className="cursor-pointer three-dots-icon" />
                   </Dropdown>
                 </div>
-              </Col>
+              </Col> */}
               {/* <div style={{ height: "30px" }} /> */}
             </Row>
           </div>
         </Col>
         {/* 5th Cards *************************************************************************************** */}
         <Col lg={4} md={6} className="mt-4 mb-4">
-          <div className="big_cards_card mt-3 p-3 bg-white shadow-sm">
+          <div className="big_cards_cardd mt-3 p-3 bg-white shadow-sm">
             {/*card heading  */}
             <div className="px-2">
               <h6
@@ -3624,7 +3635,7 @@ const BigCards = ({ addTagData }) => {
         </Col>
         {/* 6h Cards *************************************************************************************** */}
         <Col lg={4} md={6} className="mt-4 mb-4">
-          <div className="big_cards_card mt-3 p-3 bg-white shadow-sm">
+          <div className="big_cards_cardd mt-3 p-3 bg-white shadow-sm">
             {/*card heading  */}
             <div className="d-flex px-2 justify-content-between ">
               <h6 className="font_bold">Revenue Lost</h6>
@@ -3791,6 +3802,178 @@ const BigCards = ({ addTagData }) => {
                       <ProgressBar
                         now={revenueLostData?.data?.totalReamount || 0}
                         label={`${revenueLostData?.data?.totalReamount || 0}%`}
+                        className="mt-3"
+                        style={{ height: "1rem", fontSize: "0.7rem" }}
+                      />
+                    </div>
+                  </div>
+                  <div className="border-bottom py-2 progress_card">
+                    <div className="d-flex align-items-center justify-content-between py-2 ">
+                      <p className="progress_heading text_color">
+                        Open Claims Avg Age
+                      </p>
+                      <Dropdown
+                        placement="topRight"
+                        arrow
+                        trigger={["click"]}
+                        overlay={() => (
+                          <Menu
+                            items={[
+                              {
+                                label: (
+                                  <div
+                                    onClick={() =>
+                                      navigate("/dashboard/Goal-Settings")
+                                    }
+                                  >
+                                    Set Goal
+                                  </div>
+                                ),
+                                key: "0",
+                              },
+                              {
+                                label: <span>Add to Home Page</span>,
+                                key: "1",
+                              },
+                              {
+                                label: <span>Show Detail Panel</span>,
+                                key: "3",
+                              },
+                              {
+                                label: (
+                                  <div
+                                    onClick={() =>
+                                      helpMsg(
+                                        "Total Rescheduled for the time range being viewed"
+                                      )
+                                    }
+                                  >
+                                    Help{" "}
+                                  </div>
+                                ),
+                                key: "4",
+                              },
+                            ]}
+                          />
+                        )}
+                      >
+                        <BsThreeDots className="text_color hover_dots text-white" />
+                      </Dropdown>
+                    </div>
+                    <div>
+                      <span className="d-flex justify-content-center ">
+                        {/* $<h4 className="amt_data">XXXX</h4> */}
+                        <h4 className="amt_data">
+                          {" "}
+                          <strong className="mb-1 ">
+                            {isLoadingarClaimDataDashboard ? (
+                              <Loader paramsHeight={10} />
+                            ) : (
+                              <>
+                                {" "}
+                                {arClaimDataDashboard?.totalsAndAverages
+                                  ?.avgAge || 0}
+                              </>
+                            )}
+                          </strong>
+                        </h4>
+                      </span>
+                      <ProgressBar
+                        now={
+                          arClaimDataDashboard?.totalsAndAverages?.avgAge || 0
+                        }
+                        label={`${
+                          arClaimDataDashboard?.totalsAndAverages?.avgAge || 0
+                        }%`}
+                        className="mt-3"
+                        style={{ height: "1rem", fontSize: "0.7rem" }}
+                      />
+                    </div>
+                  </div>
+                  <div className="border-bottom py-2 progress_card">
+                    <div className="d-flex align-items-center justify-content-between py-2 ">
+                      <p className="progress_heading text_color">
+                        No. of Open Claims
+                      </p>
+                      <Dropdown
+                        placement="topRight"
+                        arrow
+                        trigger={["click"]}
+                        overlay={() => (
+                          <Menu
+                            items={[
+                              {
+                                label: (
+                                  <div
+                                    onClick={() =>
+                                      navigate("/dashboard/Goal-Settings")
+                                    }
+                                  >
+                                    Set Goal
+                                  </div>
+                                ),
+                                key: "0",
+                              },
+                              {
+                                label: <span>Add to Home Page</span>,
+                                key: "1",
+                              },
+                              {
+                                label: <span>Show Detail Panel</span>,
+                                key: "3",
+                              },
+                              {
+                                label: (
+                                  <div
+                                    onClick={() =>
+                                      helpMsg(
+                                        "Total Rescheduled for the time range being viewed"
+                                      )
+                                    }
+                                  >
+                                    Help{" "}
+                                  </div>
+                                ),
+                                key: "4",
+                              },
+                            ]}
+                          />
+                        )}
+                      >
+                        <BsThreeDots className="text_color hover_dots text-white" />
+                      </Dropdown>
+                    </div>
+                    <div>
+                      <span
+                        className="d-flex justify-content-center "
+                        onClick={() => setnoOfClaimsOpen(true)}
+                        style={{ cursor: "pointer" }}
+                      >
+                        {/* $<h4 className="amt_data">XXXX</h4> */}
+                        <h4 className="amt_data">
+                          {" "}
+                          <strong className="mb-1 ">
+                            {isLoadingarClaimDataDashboard ? (
+                              <Loader paramsHeight={10} />
+                            ) : (
+                              <>
+                                {" "}
+                                {arClaimDataDashboard?.totalsAndAverages
+                                  ?.totalOpenClaims || 0}
+                              </>
+                            )}
+                          </strong>
+                        </h4>
+                      </span>
+                      <ProgressBar
+                        now={
+                          arClaimDataDashboard?.totalsAndAverages
+                            ?.totalOpenClaims || 0
+                        }
+                        label={`${
+                          arClaimDataDashboard?.totalsAndAverages
+                            ?.totalOpenClaims || 0
+                        }%`}
                         className="mt-3"
                         style={{ height: "1rem", fontSize: "0.7rem" }}
                       />
@@ -4309,6 +4492,10 @@ const BigCards = ({ addTagData }) => {
       <AdjProductionModal
         showAdjProductionModal={showAdjProductionModal}
         setShowAdjProductionModal={setShowAdjProductionModal}
+      />
+      <ClaimsdataModalDashboard
+        setnoOfClaimsOpen={setnoOfClaimsOpen}
+        noOfClaimsOpen={noOfClaimsOpen}
       />
     </div>
   );

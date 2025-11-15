@@ -379,7 +379,7 @@ const FinancialCliamModal = () => {
                     <span className="d-flex justify-content-center ">
                       {/* $<h4 className="amt_data">XXXX</h4> */}
                       <div
-                        tyle={{
+                        style={{
                           fontSize: "20px",
                           fontWeight: "600",
                           color: "#262626",

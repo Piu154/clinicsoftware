@@ -12,7 +12,30 @@ const initialState = {
   isLoadingarClaimData: false,
   isErrorarClaimData: null,
   statusarClaimData: "",
+  ///////////////////////
+  arClaimDataDashboard: [],
+  isLoadingarClaimDataDashboard: false,
+  isErrorarClaimDataDashboard: null,
+  statusarClaimDataDashboard: "",
 };
+////////////////////////////////////////////
+export const fetchARClaimDataDashboard = createAsyncThunk(
+  "ARClaimDataDashboard/ARClaimDataDashboardList",
+  async (params, { rejectWithValue }) => {
+    // console.log("params-------- :>> ", params);
+    try {
+      const { data } = await axiosInstance.get(
+        //https://api.dentalbookingonline.com/api/Practice/GetArClaimsData/66
+        `api/Practice/GetArClaimsData/${params.inputFields}`
+      );
+
+      return data;
+    } catch (error) {
+      return rejectWithValue("Data Not Found");
+    }
+  }
+);
+////////////////////////////////////////
 
 export const fetchARDetail = createAsyncThunk(
   "ARDetail/ARDetailList",
@@ -97,6 +120,29 @@ const financialArSlice = createSlice({
       state.isErrorarClaimData = payload;
       state.statusarClaimData = "Rejected";
       state.arClaimData = [];
+    },
+    //////////////////////////
+    [fetchARClaimDataDashboard.fulfilled]: (state, { payload }) => {
+      if (payload.status.isSuccess === true) {
+        state.arClaimDataDashboard = payload.data;
+      } else {
+        state.arClaimDataDashboard = [];
+      }
+      state.isLoadingarClaimDataDashboard = false;
+      state.statusarClaimDataDashboard = "Success";
+      state.isErrorarClaimDataDashboard = null;
+    },
+    [fetchARClaimDataDashboard.pending]: (state, { payload }) => {
+      state.isLoadingarClaimDataDashboard = true;
+      state.statusarClaimDataDashboard = "";
+      state.isErrorarClaimDataDashboard = null;
+      state.arClaimDataDashboard = [];
+    },
+    [fetchARClaimDataDashboard.rejected]: (state, { payload }) => {
+      state.isLoadingarClaimDataDashboard = false;
+      state.isErrorarClaimDataDashboard = payload;
+      state.statusarClaimDataDashboard = "Rejected";
+      state.arClaimDataDashboard = [];
     },
   },
 });
