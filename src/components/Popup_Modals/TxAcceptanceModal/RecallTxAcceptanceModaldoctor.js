@@ -21,7 +21,10 @@ const RecallTxAcceptanceModaldoctor = ({
     PatientDetailsRecallTxAcceptData,
     isLoadingPatientDetailsRecallTxAccep,
   } = useSelector((state) => state.doctorDashboardtSlices);
-  //   console.log("PatientDetailsNpTxAcceptData", PatientDetailsNpTxAcceptData);
+  // console.log(
+  //   "PatientDetailsRecallTxAcceptData",
+  //   PatientDetailsRecallTxAcceptData
+  // );
   const dispatch = useDispatch();
   const gridRef = useRef();
   const [rowData, setRowData] = useState([]);
@@ -132,9 +135,12 @@ const RecallTxAcceptanceModaldoctor = ({
     enableAutoSizeColumns: true,
     suppressSizeToFit: true,
   };
+  useEffect(() => {
+    setRowData(PatientDetailsRecallTxAcceptData || []);
+  }, [PatientDetailsRecallTxAcceptData]);
 
   const onGridReady = (params) => {
-    setRowData(PatientDetailsRecallTxAcceptData || []);
+    // setRowData(PatientDetailsRecallTxAcceptData || []);
   };
 
   const handleClose = () => {

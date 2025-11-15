@@ -24,10 +24,7 @@ const RecallPtAcceptanceModaldoctor = ({
     PatientDetailsRecallPtAcceptData,
     isLoadingPatientDetailsRecallPtAccep,
   } = useSelector((state) => state.doctorDashboardtSlices);
-  console.log(
-    "PatientDetailsRecallPtAcceptData",
-    PatientDetailsRecallPtAcceptData
-  );
+
   const dispatch = useDispatch();
   const gridRef = useRef();
   const [rowData, setRowData] = useState([]);
@@ -46,7 +43,7 @@ const RecallPtAcceptanceModaldoctor = ({
         fetchPatientDetailsRecallPtAccept({ inputFields, startDate, endDate })
       );
     }
-  }, [startDate, endDate, inputFields, dispatch]);
+  }, [startDate, endDate, inputFields, showRecallPtAccept, dispatch]);
 
   const openPatientOverView = (params) => {
     setPatientOverViewData(params?.data?.id);

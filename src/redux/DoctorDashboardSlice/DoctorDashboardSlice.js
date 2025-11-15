@@ -179,13 +179,12 @@ export const fetchEmergencyTxAccept = createAsyncThunk(
 export const fetchPatientDetailsRecallPtAccept = createAsyncThunk(
   "PatientDetailsRecallPtAccept/PatientDetailsRecallPtAcceptListt",
   async (params, { rejectWithValue }) => {
-    // console.log('params-------->', params);
     //https://api.dentalbookingonline.com/api/Doctor/GetRecallPtAcceptData/{clinicId}/{startDate}/{endDat…
     https: try {
       const { data } = await axiosInstance.get(
         `/api/Doctor/GetRecallPtAcceptData/${params.inputFields}/${params.startDate}/${params.endDate}`
       );
-      // console.log("data----->", data);
+
       return data;
     } catch (error) {
       return rejectWithValue("data Not Found");
@@ -615,7 +614,6 @@ const doctorDashboardtSlice = createSlice({
       .addCase(
         fetchPatientDetailsRecallPtAccept.fulfilled,
         (state, { payload }) => {
-          console.log("payload", payload);
           if (payload.status.isSuccess === true) {
             state.PatientDetailsRecallPtAcceptData = payload.data;
           } else {
