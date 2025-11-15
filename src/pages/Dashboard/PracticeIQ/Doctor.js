@@ -1287,72 +1287,22 @@ const Doctor = () => {
                     Detail
                   </div>
                 </div>
-                {/* rounded progress  */}
-                <div className="border-bottom py-1 progress_card">
-                  <div className="d-flex align-items-center justify-content-between px-2 ">
-                    <div></div>
-                    <div className="mt-2">
-                      {/* <strong className=" text_color mb-1">$</strong> 290,954 */}
-                      {isLoadinggrossData ? (
-                        <Loader paramsHeight={7} imgSize={"60px"} />
-                      ) : (
-                        <h5>
-                          {(grossData?.[0]?.totalSum || 0)?.toLocaleString(
-                            "en-US",
-                            {
-                              style: "currency",
-                              currency: "USD",
-                            }
-                          )}{" "}
-                        </h5>
-                      )}
-                    </div>
-                    <Dropdown
-                      className="mt-4"
-                      placement="topRight"
-                      arrow
-                      trigger={["click"]}
-                      overlay={() => (
-                        <Menu
-                          items={[
-                            { label: <span>Set Goal</span>, key: "0" },
-                            { label: <span>Add to Home Page</span>, key: "1" },
-                            { label: <span>Show Detail Panel</span>, key: "3" },
-                            {
-                              label: (
-                                <Popover
-                                  placement="bottomLeft"
-                                  content={
-                                    <p>
-                                      Total data for the time range being viewed
-                                    </p>
-                                  }
-                                  trigger="click"
-                                  style={{ zIndex: "9999999" }}
-                                >
-                                  <span>Help</span>
-                                </Popover>
-                              ),
-                              key: "4",
-                            },
-                          ]}
-                        />
-                      )}
-                    >
-                      <BsThreeDots className="text_color hover_dots text-white" />
-                    </Dropdown>
-                  </div>
-                  <div className="d-flex justify-content-around align-items-center">
-                    <Progress
-                      type="dashboard"
-                      percent={75}
-                      width={80}
-                      gapDegree={180}
-                      strokeColor="rgb(69, 210, 185)"
-                    />
-                  </div>
+                <div className="d-flex justify-content-between align-items-center px-3 py-2 border-bottom">
+                  <h5 className="m-0">
+                    {(grossData?.[0]?.totalSum || 0)?.toLocaleString("en-US", {
+                      style: "currency",
+                      currency: "USD",
+                    })}
+                  </h5>
+
+                  <Progress
+                    type="dashboard"
+                    percent={75}
+                    width={80}
+                    gapDegree={180}
+                    strokeColor="rgb(69, 210, 185)"
+                  />
                 </div>
-                {/* end rounded progress  */}
 
                 <Row className="border-bottom py-2">
                   <Col xs={6} style={{ textAlign: "right" }}>

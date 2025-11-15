@@ -3217,7 +3217,7 @@ const Financial = () => {
                 <div className="mt-0" style={{ height: "80vh", width: "100%" }}>
                   {" "}
                   <Skeleton
-                    count={12}
+                    count={11}
                     style={{ height: "3rem" }}
                     baseColor="#f7f7f7"
                     highlightColor="#D4D4D8"

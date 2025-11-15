@@ -39,7 +39,7 @@ const DocHistory = ({
   const { FormsHistory, isLoadingFormsHistory } = useSelector(
     (state) => state.FormsSlice
   );
-  console.log("FormsHistory", FormsHistory);
+  // console.log("FormsHistory", FormsHistory);
   const filterColors = {
     Forms: "bg-primary",
   };

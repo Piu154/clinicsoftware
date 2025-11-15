@@ -439,7 +439,7 @@ const BigCards = ({ addTagData }) => {
       <div style={{ marginTop: "8px" }}>
         <strong>Final Output:</strong>
       </div>
-      <ul style={{ marginTop: "8px" }}>
+      <ul style={{ marginTop: "8px", padding: "8px" }}>
         <li>Completed their first dental procedure on the selected date.</li>
         <li>Have no prior completed procedures in their patient history.</li>
         <li>
@@ -1156,11 +1156,11 @@ const BigCards = ({ addTagData }) => {
                         {
                           label: (
                             <div
-                              onClick={() =>
-                                helpMsg(
-                                  "Total By Provider(gross) for the time range being viewed."
-                                )
-                              }
+                            // onClick={() =>
+                            //   helpMsg(
+                            //     "Total By Provider(gross) for the time range being viewed."
+                            //   )
+                            // }
                             >
                               Help{" "}
                             </div>
