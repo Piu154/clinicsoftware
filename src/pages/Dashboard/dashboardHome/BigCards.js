@@ -3035,7 +3035,7 @@ const BigCards = ({ addTagData }) => {
                   maxWidth: "70%",
                   lineHeight: "1.3",
                   marginLeft: accountsReceivablesData?.lastupdate
-                    ? "-14px"
+                    ? "-35px"
                     : "-97px",
                 }}
               >

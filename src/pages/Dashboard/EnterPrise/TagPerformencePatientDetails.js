@@ -145,7 +145,7 @@ const TagPerformancePatientdetails = ({
     const name = selectedClinicName?.clinicName;
     const userName = selectedClinicName?.userName;
 
-    return `Tag perform details for ${name} ${userName}`;
+    return `Tag performance details for ${name} ${userName}`;
   };
 
   return (

@@ -160,7 +160,7 @@ const TagPerformancePatientdetailsUser = ({
   const getModalTitle = () => {
     const userName = rowData?.[0]?.userName || "User";
     const clinicName = filteredClinicData?.clinicName || "Clinic";
-    return `Tag perform details for ${userName} ${clinicName}`;
+    return `Tag performance details for ${userName} ${clinicName}`;
   };
   return (
     <>

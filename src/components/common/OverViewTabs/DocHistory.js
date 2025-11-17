@@ -145,21 +145,24 @@ const DocHistory = ({
       headerName: "Action",
       width: 160,
       cellRenderer: (params) => {
-        {
-          console.log("params", params);
-        }
         const forms = params?.data || [];
 
         return (
           <div style={{ display: "flex", gap: "10px" }}>
-            {forms.map((form, i) => (
+            {/* {forms.map((form, i) => (
               <Tooltip key={i} title={form.docName || "Form"}>
                 <FaWpforms
                   onClick={() => formDownload(form)}
                   style={{ fontSize: "1.5rem", cursor: "pointer" }}
                 />
               </Tooltip>
-            ))}
+            ))} */}
+            <Tooltip title={forms.docName || "Form"}>
+              <FaWpforms
+                onClick={() => formDownload(forms)}
+                style={{ fontSize: "1.5rem", cursor: "pointer" }}
+              />
+            </Tooltip>
           </div>
         );
       },
