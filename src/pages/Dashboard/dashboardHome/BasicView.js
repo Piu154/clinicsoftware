@@ -317,7 +317,7 @@ const BasicView = ({ addTagData }) => {
                     onClick={() => setIsScheduledModal(true)}
                   >
                     {isLoadingPracticeIQBasiconSchedule ? (
-                      <Loader paramsHeight={3.5} imgSize={"60px"} />
+                      <Loader paramsHeight={3.5} imgSize={"40px"} />
                     ) : (
                       (
                         scheduledItems?.[0]?.grandTotalProcFee || 0
@@ -396,7 +396,7 @@ const BasicView = ({ addTagData }) => {
                     onClick={() => setApptAddedShow(true)}
                   >
                     {isLoadingPracticeIQBasic ? (
-                      <Loader paramsHeight={3.5} imgSize={"60px"} />
+                      <Loader paramsHeight={3.5} imgSize={"40px"} />
                     ) : (
                       practiceIQBasic?.appmtsAdded || 0
                     )}
@@ -464,7 +464,7 @@ const BasicView = ({ addTagData }) => {
                     onClick={() => setApptDollarShow(true)}
                   >
                     {isLoadingPracticeIQBasiconSchedule ? (
-                      <Loader paramsHeight={3.5} imgSize={"60px"} />
+                      <Loader paramsHeight={3.5} imgSize={"40px"} />
                     ) : (
                       (
                         appointmentItems?.[0]?.grandTotalProcFee || 0
@@ -553,7 +553,7 @@ const BasicView = ({ addTagData }) => {
                     }}
                   >
                     {isLoadingPracticeIQBasic ? (
-                      <Loader paramsHeight={3.5} imgSize={"60px"} />
+                      <Loader paramsHeight={3.5} imgSize={"40px"} />
                     ) : (
                       practiceIQBasic?.newPatientsAdded || 0
                     )}
@@ -563,7 +563,7 @@ const BasicView = ({ addTagData }) => {
                   now={newPtAdded}
                   label={`${newPtAdded}%`}
                   className="my-2"
-                  style={{ height: "1rem", fontSize: "0.7rem" }}
+                  style={{ height: "0.6rem", fontSize: "0.7rem" }}
                 />
               </div>
               {/* <small className=" mt-2 font_bold text_color justify-content-start d-flex">
@@ -638,7 +638,7 @@ const BasicView = ({ addTagData }) => {
                     onClick={() => setBrokenAppmtShow(true)}
                   >
                     {isLoadingPracticeIQBasic ? (
-                      <Loader paramsHeight={3.5} imgSize={"60px"} />
+                      <Loader paramsHeight={3.5} imgSize={"40px"} />
                     ) : (
                       practiceIQBasic?.brokenAppmtsAdded || 0
                     )}

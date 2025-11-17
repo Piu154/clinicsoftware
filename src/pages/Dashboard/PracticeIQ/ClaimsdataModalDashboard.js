@@ -218,9 +218,7 @@ const ClaimsdataModalDashboard = ({ noOfClaimsOpen, setnoOfClaimsOpen }) => {
   };
 
   const onGridReady = (params) => {
-    // if (filteredData && filteredData.length > 0) {
-    //   totalRow(params.api, filteredData);
-    // }
+    totalRow(params.api, rowData);
   };
 
   const onBtnExport = useCallback(() => {
@@ -235,8 +233,8 @@ const ClaimsdataModalDashboard = ({ noOfClaimsOpen, setnoOfClaimsOpen }) => {
         show={noOfClaimsOpen}
         onHide={() => setnoOfClaimsOpen(false)}
         size="xl"
-        centered
-        scrollable
+        className=""
+        aria-labelledby="contained-modal-title-vcenter"
       >
         <Modal.Header closeButton>
           <Modal.Title>No. of Open Claims</Modal.Title>

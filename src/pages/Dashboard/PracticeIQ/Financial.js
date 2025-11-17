@@ -2019,7 +2019,7 @@ const Financial = () => {
                         now={0}
                         label={`${0}%`}
                         className="mt-3"
-                        style={{ height: "1rem", fontSize: "0.7rem" }}
+                        style={{ height: "0.7rem", fontSize: "0.7rem" }}
                       />
                     </div>
                   </div>
@@ -3221,7 +3221,7 @@ const Financial = () => {
                     style={{ height: "3rem" }}
                     baseColor="#f7f7f7"
                     highlightColor="#D4D4D8"
-                    width="80%"
+                    width="100%"
                   />
                 </div>
               ) : (

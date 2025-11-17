@@ -1132,7 +1132,7 @@ const BigCards = ({ addTagData }) => {
                   now={grosspercent}
                   label={`${grosspercent}%`}
                   className="my-2"
-                  style={{ height: "1rem", fontSize: "0.7rem" }}
+                  style={{ height: "0.7rem", fontSize: "0.7rem" }}
                 />
               </div>
             </div>
@@ -1262,7 +1262,7 @@ const BigCards = ({ addTagData }) => {
                   now={collectionPer}
                   label={`${collectionPer}%`}
                   className="mt-3"
-                  style={{ height: "1rem", fontSize: "0.7rem" }}
+                  style={{ height: "0.7rem", fontSize: "0.7rem" }}
                 />
               </div>
             </div>
@@ -1617,7 +1617,7 @@ const BigCards = ({ addTagData }) => {
                   now={npSeenPercent}
                   label={`${npSeenPercent.toFixed(2)}%`}
                   className="my-2"
-                  style={{ height: "1rem", fontSize: "0.7rem" }}
+                  style={{ height: "0.7rem", fontSize: "0.7rem" }}
                 />
               </div>
             </div>
@@ -1681,7 +1681,7 @@ const BigCards = ({ addTagData }) => {
                   now={Number(recallData?.data?.activePtsCount || 0)}
                   label={`${Number(recallData?.data?.activePtsCount || 0)}%`}
                   className="mt-3"
-                  style={{ height: "1rem", fontSize: "0.7rem" }}
+                  style={{ height: "0.7rem", fontSize: "0.7rem" }}
                 />
               </div>
             </div>
@@ -3132,7 +3132,7 @@ const BigCards = ({ addTagData }) => {
                   now={0}
                   label={`${0}%`}
                   className="mt-3"
-                  style={{ height: "1rem", fontSize: "0.7rem" }}
+                  style={{ height: "0.7rem", fontSize: "0.7rem" }}
                 />
               </div>
             </div>
@@ -3803,7 +3803,7 @@ const BigCards = ({ addTagData }) => {
                         now={revenueLostData?.data?.totalReamount || 0}
                         label={`${revenueLostData?.data?.totalReamount || 0}%`}
                         className="mt-3"
-                        style={{ height: "1rem", fontSize: "0.7rem" }}
+                        style={{ height: "0.7rem", fontSize: "0.7rem" }}
                       />
                     </div>
                   </div>
@@ -3878,7 +3878,7 @@ const BigCards = ({ addTagData }) => {
                           </strong>
                         </h4>
                       </span>
-                      <ProgressBar
+                      {/* <ProgressBar
                         now={
                           arClaimDataDashboard?.totalsAndAverages?.avgAge || 0
                         }
@@ -3887,7 +3887,7 @@ const BigCards = ({ addTagData }) => {
                         }%`}
                         className="mt-3"
                         style={{ height: "1rem", fontSize: "0.7rem" }}
-                      />
+                      /> */}
                     </div>
                   </div>
                   <div className="border-bottom py-2 progress_card">
@@ -3965,7 +3965,7 @@ const BigCards = ({ addTagData }) => {
                           </strong>
                         </h4>
                       </span>
-                      <ProgressBar
+                      {/* <ProgressBar
                         now={
                           arClaimDataDashboard?.totalsAndAverages
                             ?.totalOpenClaims || 0
@@ -3976,7 +3976,7 @@ const BigCards = ({ addTagData }) => {
                         }%`}
                         className="mt-3"
                         style={{ height: "1rem", fontSize: "0.7rem" }}
-                      />
+                      /> */}
                     </div>
                   </div>
                   {/* end progress  */}
