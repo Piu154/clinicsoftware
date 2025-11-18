@@ -3100,7 +3100,7 @@ const Financial = () => {
                   {" "}
                   <Skeleton
                     count={11}
-                    style={{ height: "3rem" }}
+                    style={{ height: "2.5rem" }}
                     baseColor="#f7f7f7"
                     highlightColor="#D4D4D8"
                     width="100%"

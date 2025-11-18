@@ -23,6 +23,7 @@ $timer-color:rgb(187, 189, 48);
 }
 .font_bold {
   font-weight: bold;
+  margin-left:-7px !important
 }
 .details_value {
   color: $user-text;
@@ -31,7 +32,7 @@ $timer-color:rgb(187, 189, 48);
   p {
     padding: 0 !important;
     margin: 0 !important;
-    font-size: 14px !important;
+    font-size: 13px !important;
   }
   .dash_icon {
     font-size: 1.5rem;
@@ -334,4 +335,5 @@ strong:hover .circle-hover {
 }
  .big_cards_cardd{
   height:80% !important;
+  border-radius: 14px !important;
 }
