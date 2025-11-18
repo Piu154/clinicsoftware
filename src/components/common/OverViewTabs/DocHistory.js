@@ -158,10 +158,25 @@ const DocHistory = ({
               </Tooltip>
             ))} */}
             <Tooltip title={forms.docName || "Form"}>
-              <FaWpforms
+              {/* <FaWpforms
                 onClick={() => formDownload(forms)}
                 style={{ fontSize: "1.5rem", cursor: "pointer" }}
-              />
+              /> */}
+              <Button
+                onClick={() => formDownload(forms)}
+                className="actions_ag_grid_btn shadow rounded align-items-center d-flexo-row forms action_button"
+                style={{
+                  cursor: "pointer",
+                  backgroundColor: "transparent",
+                }}
+              >
+                <img
+                  src={require("../../../assets/img/Form/form.svg")}
+                  alt="form"
+                  className="form_icon"
+                  style={{ marginBottom: "5px" }}
+                />
+              </Button>
             </Tooltip>
           </div>
         );
@@ -266,7 +281,7 @@ const DocHistory = ({
                     >
                       <span className="d-flex align-items-center">
                         <span className="ml-1 filter-label-text">
-                          {console.log("filter", filter)}
+                          {/* {console.log("filter", filter)} */}
                           {filter.split("_").join(" ")}
                         </span>
                         {filterIcons[filter]}

@@ -3027,16 +3027,14 @@ const BigCards = ({ addTagData }) => {
               </h6>
 
               <div
-                className="progress_heading mb-0 text-muted"
+                className="progress_heading mb-0 text-muted d-flex align-items-start"
                 style={{
                   fontSize: "12px",
                   textAlign: "right",
                   wordBreak: "break-word",
                   maxWidth: "70%",
                   lineHeight: "1.3",
-                  marginLeft: accountsReceivablesData?.lastupdate
-                    ? "-35px"
-                    : "-97px",
+                  marginLeft: "-7px",
                 }}
               >
                 <span style={{ color: "#0687deff" }}>Last Updated: </span>

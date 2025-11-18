@@ -158,10 +158,11 @@ const TagPerformancePatientdetailsUser = ({
   }, [getExportFileName]);
 
   const getModalTitle = () => {
-    const userName = rowData?.[0]?.userName || "User";
-    const clinicName = filteredClinicData?.clinicName || "Clinic";
-    return `Tag performance details for ${userName} ${clinicName}`;
+    const userName = rowData?.[0]?.userName || "";
+    const clinicName = filteredClinicData?.clinicName || "";
+    return `Tag performance details-${userName}(${clinicName})`;
   };
+
   return (
     <>
       <Modal

@@ -63,54 +63,50 @@ const ClinicFormsModalSchedule = ({
   const sendForms = async (values) => {
     setSendLoading(true);
 
+    if (checkedForms.length === 0) {
+      toast.error("Please select at least one form", {
+        position: "top-right",
+      });
+      setSendLoading(false);
+      return;
+    }
+
+    setFormsError("");
+
     const finalValues = {
       Id: 0,
       ClinicId: values.clinicId || 0,
       ProviderId: 0,
       PatientId: values.id || 0,
-      FormIds: checkedForms.length > 0 ? [...checkedForms] : [0],
+      FormIds: [...checkedForms], // <-- fixed
     };
 
-    if (finalValues.FormIds.length === 0) {
-      setFormsError("Forms are required");
-    } else {
-      try {
-        setFormsError("");
-        const response = await axiosInstance.post(
-          "/api/Appointment/send-forms",
-          finalValues
-        );
+    try {
+      const response = await axiosInstance.post(
+        "/api/Appointment/send-forms",
+        finalValues
+      );
 
-        // Check the response using isSuccess property
-        if (
-          response.data &&
-          response.data.status &&
-          response.data.status.isSuccess
-        ) {
-          toast.success(`Form Sent Successfully`, {
-            position: "top-right",
-          });
-          dispatch(
-            fetchFormsHistory({
-              patientOverViewData,
-              isopd,
-              clinicid: clinicId,
-            })
-          );
-        } else {
-          toast.error(`Failed to Send Form`, {
-            position: "top-right",
-          });
-          setShowFormsModal(false);
-        }
-      } catch (error) {
-        toast.error(`An Error Occurred`, {
+      if (response.data?.status?.isSuccess) {
+        toast.success(`Form Sent Successfully`, {
           position: "top-right",
         });
-        console.error("error", error);
-      } finally {
-        setSendLoading(false); // This will ensure loading is set to false regardless of the outcome
+        dispatch(
+          fetchFormsHistory({
+            patientOverViewData,
+            isopd,
+            clinicid: clinicId,
+          })
+        );
+      } else {
+        toast.error(`Failed to Send Form`, { position: "top-right" });
       }
+    } catch (error) {
+      toast.error(`An Error Occurred`, {
+        position: "top-right",
+      });
+    } finally {
+      setSendLoading(false);
     }
   };
 
@@ -139,14 +135,19 @@ const ClinicFormsModalSchedule = ({
   };
 
   const sendFormOn = async (param, formId) => {
-    // console.log('param', param, formId)
+    // Check if formId is selected
+    if (!checkedForms.includes(formId)) {
+      toast.error("Please select the form first", { position: "top-right" });
+      return;
+    }
+
     try {
       const response = await axiosInstance.post(
         `/api/appointment/send-formbyep/${formId}/patients/${
           paramsData.patientId || paramsData?.id
         }/${param}?clinicId=${inputFields}`
       );
-      // console.log("response", response);
+
       if (response.data?.status?.isSuccess === true) {
         toast.success(`Form Sent on ${param} Successfully`, {
           position: "top-right",
@@ -161,7 +162,6 @@ const ClinicFormsModalSchedule = ({
         position: "top-right",
       });
       console.error("error", error);
-    } finally {
     }
   };
 

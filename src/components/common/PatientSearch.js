@@ -55,19 +55,25 @@ const PatientSearch = () => {
   }
 
   const debouncedHandleSearchPatient = useCallback(
-    debounce(async (text) => {
-      // console.log("text", text);
-      const searchText = text?.trim() || "";
-      if (searchText?.length >= 3 && inputFields !== 0 && inputFields !== "") {
-        dispatch(
-          fetchPatientsID({ inputFields: inputFields, text: searchText })
-        );
-      } else {
-        setPatientInputFields(0);
+    debounce((text) => {
+      const searchText = text.trim();
+      // console.log("searchText----?", searchText);
+      if (searchText.length >= 3 && inputFields) {
+        dispatch(fetchPatientsID({ inputFields, text: searchText }));
       }
     }, 800),
-    [inputFields]
+    []
   );
+
+  const handleSearch = (value) => {
+    const text = value?.trim() || "";
+    // console.log("text", text);
+    if (text.length < 3) {
+      setPatientInputFields(0);
+    }
+
+    debouncedHandleSearchPatient(text);
+  };
 
   const onChangePatient = (e) => {
     // console.log("e",e)
@@ -114,7 +120,7 @@ const PatientSearch = () => {
           backfill
           onFocus={() => {
             const inputEl = inputRef.current?.getInputElement?.();
-            inputEl?.focus(); // Only focus, don't call click
+            inputEl?.focus();
           }}
           onSelect={(value, option) => {
             setPatientInputFieldsValue(option.label);
@@ -123,7 +129,7 @@ const PatientSearch = () => {
             setOptionsPatients([]);
           }}
           disabled={getDisabled()}
-          onSearch={debouncedHandleSearchPatient}
+          onSearch={handleSearch}
           onChange={onChangePatient}
           placeholder={getPlaceholderText()}
           notFoundContent={
@@ -136,18 +142,19 @@ const PatientSearch = () => {
           autoFocus={true}
           value={patientInputFieldsValue}
           filterOption={(inputValue, option) => {
-            const searchValue = inputValue.toUpperCase();
-            const labelValue = option.label.toUpperCase();
-            const nameValue = option.name.toUpperCase();
-            // const opdPatNumValue = option.opdPatNum.toUpperCase();
-            const phoneNumberValue = option.phoneNumber
+            const searchValue = inputValue.trim().toUpperCase();
+            // console.log("searchValue", searchValue);
+            const nameValue = option.name.trim().toUpperCase();
+            const labelValue = option.label.trim().toUpperCase();
+            const phoneValue = option.phoneNumber
               .replace(/\D/g, "")
+              .trim()
               .toUpperCase();
+
             return (
-              labelValue.includes(searchValue) ||
               nameValue.includes(searchValue) ||
-              phoneNumberValue.includes(searchValue)
-              // opdPatNumValue.includes(searchValue)
+              labelValue.includes(searchValue) ||
+              phoneValue.includes(searchValue)
             );
           }}
           onPaste={handlePaste}

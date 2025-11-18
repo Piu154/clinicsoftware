@@ -44,7 +44,7 @@ const ClaimsdataModalDashboard = ({ noOfClaimsOpen, setnoOfClaimsOpen }) => {
 
   const { inputFields, inputFieldsValue, setPatientInputFields } =
     useContext(Context);
-  console.log("arClaimDataDashboard", arClaimDataDashboard);
+  // console.log("arClaimDataDashboard", arClaimDataDashboard);
   const [activeFilter, setActiveFilter] = useState("all");
   const [filteredData, setFilteredData] = useState([]);
   const [ARurrentShow, setARurrentShow] = useState(false);

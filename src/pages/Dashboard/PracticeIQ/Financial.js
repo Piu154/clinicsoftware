@@ -75,7 +75,7 @@ const Financial = () => {
   const { inputFields, inputFieldsValue, setPatientInputFields } =
     useContext(Context);
 
-  // console.log("arClaimData", arClaimData);
+  // console.log("isLoadingarDetailData", isLoadingarDetailData);
   const { totalsAndAverages } =
     InsurenceArReportEnterpriseDataFinancial?.data || {};
   // const[rowData,setRowData]=useState([]);
@@ -139,39 +139,9 @@ const Financial = () => {
   const percent0to30 = items?.total_BalTotal
     ? (items.total_Bal_0_30 / items.total_BalTotal) * 100
     : 0;
-  // ////////////////////
-  // const curArInsPayEst = accountsReceivablesDataFinancial?.data
-  //   ? (accountsReceivablesDataFinancial.data[0].total_InsPayEst /
-  //       accountsReceivablesDataFinancial.data[0].total_BalTotal) *
-  //     100
-  //   : 0;
 
-  // const PatinetRefund = accountsReceivablesDataFinancial?.data
-  //   ? (accountsReceivablesDataFinancial.data[0].total_PatientOwes /
-  //       accountsReceivablesDataFinancial.data[0].total_BalTotal) *
-  //     100
-  //   : 0;
   const totals =
     InsurenceArReportEnterpriseDataFinancial?.data?.totalsAndAverages;
-
-  const percent0to30Finance = totals?.total_Total
-    ? (totals.total_Ins0to30 / totals.total_Total) * 100
-    : 0;
-
-  const percent31to60Finance = totals?.total_Total
-    ? (totals.total_Ins30to60 / totals.total_Total) * 100
-    : 0;
-
-  const percent61to90Finance = totals?.total_Total
-    ? (totals.total_Ins60to90 / totals.total_Total) * 100
-    : 0;
-
-  const percentOver90Finance = totals?.total_Total
-    ? (totals.total_InsOver90 / totals.total_Total) * 100
-    : 0;
-  const percentCurArPatient = totals?.total_Total
-    ? (totals.total_InsOver90 / totals.total_Total) * 100
-    : 0;
 
   const insuranceData = InsurenceArReportData?.data || [];
   const safeInsuranceData = Array.isArray(insuranceData)
@@ -1032,14 +1002,6 @@ const Financial = () => {
     api.setPinnedBottomRowData([totalRow, averageRow]);
   };
 
-  const onGridReady = (params) => {
-    // console.log("Grid Ready - Params:", params);
-    // console.log("Filtered Data:", filteredData);
-    if (filteredData && filteredData.length > 0) {
-      totalRow(params.api, filteredData);
-    }
-  };
-
   useEffect(() => {
     const patients = arDetailData?.patients || [];
     setRowData(patients);
@@ -1047,21 +1009,22 @@ const Financial = () => {
     setFilteredData(filtered);
   }, [arDetailData]);
 
-  // Update filtered data when activeFilter, rowData, or searchText changes
   useEffect(() => {
     const filtered = applyFiltersAndSearch(rowData, activeFilter, searchText);
     setFilteredData(filtered);
 
-    // Update totals if grid is ready
-    if (gridRef.current?.api && filtered.length > 0) {
-      totalRow(gridRef.current.api, filtered);
+    // If grid is ready, update rows + totals
+    if (gridRef.current?.api) {
+      gridRef.current.api.setRowData(filtered);
+      if (filtered.length > 0) {
+        totalRow(gridRef.current.api, filtered);
+      }
     }
   }, [activeFilter, rowData, searchText]);
-  // useEffect(() => {
-  //   if (gridRef.current && rowData.length > 0) {
-  //     totalRow(gridRef.current.api, rowData);
-  //   }
-  // }, [rowData]);
+  const onGridReady = (params) => {
+    gridRef.current = params;
+  };
+
   const onBtnExport = useCallback(() => {
     const params = {
       fileName: "AR Detail.csv",
@@ -1921,16 +1884,14 @@ const Financial = () => {
                       Accounts Receivables
                     </h6>
                     <div
-                      className="progress_heading mb-0 text-muted"
+                      className="progress_heading mb-0 text-muted d-flex align-items-start"
                       style={{
                         fontSize: "12px",
                         textAlign: "right",
                         wordBreak: "break-word",
                         maxWidth: "70%",
                         lineHeight: "1.3",
-                        marginLeft: accountsReceivablesData?.lastupdate
-                          ? "-35px"
-                          : "-132px",
+                        marginLeft: "-7px",
                       }}
                     >
                       <span style={{ color: "#0687deff" }}>Last Updated: </span>
@@ -2566,48 +2527,6 @@ const Financial = () => {
                   {/*end card heading  */}
                   {/* rounded progress  */}
                   <div className="border-bottom py-1 progress_card">
-                    {/* <div className="d-flex align-items-center justify-content-between px-2 ">
-                      <p className="progress_heading  text_color text-center">
-                        AR(Insurance)
-                      </p>
-                      <Dropdown
-                        className="mt-4"
-                        placement="topRight"
-                        arrow
-                        trigger={["click"]}
-                        overlay={() => (
-                          <Menu
-                            items={[
-                              { label: <span>Set Goal</span>, key: "0" },
-                              {
-                                label: <span>Add to Home Page</span>,
-                                key: "1",
-                              },
-                              {
-                                label: <span>Show Detail Panel</span>,
-                                key: "3",
-                              },
-                              {
-                                label: (
-                                  <div
-                                    onClick={() =>
-                                      helpMsg(
-                                        "Total AR(Insurance) for the time range being viewed"
-                                      )
-                                    }
-                                  >
-                                    Help{" "}
-                                  </div>
-                                ),
-                                key: "4",
-                              },
-                            ]}
-                          />
-                        )}
-                      >
-                        <BsThreeDots className="text_color hover_dots text-white" />
-                      </Dropdown>
-                    </div> */}
                     <div className="d-flex align-items-center justify-content-between py-2 ">
                       <p className="progress_heading text_color">
                         AR(Insurance)
@@ -2911,43 +2830,6 @@ const Financial = () => {
                   </div>
 
                   <div style={{ height: "232px" }}></div>
-                  {/* end rounded progress  */}
-                  {/* <Row className="border-bottom py-2">
-                    <Col xs={6} style={{ textAlign: "right" }}>
-                      AR Ratio
-                    </Col>
-                    <Col xs={6}>XXX</Col>
-                  </Row>
-                  <Row className="border-bottom py-2">
-                    <Col xs={6} style={{ textAlign: "right" }}>
-                      Total Ratio
-                    </Col>
-                    <Col xs={6}>XX%</Col>
-                  </Row>
-                  <Row className="border-bottom py-2">
-                    <Col xs={6} style={{ textAlign: "right" }}>
-                      Insurance
-                    </Col>
-                    <Col xs={6}>$XXX</Col>
-                  </Row>
-                  <Row className="border-bottom py-2">
-                    <Col xs={6} style={{ textAlign: "right" }}>
-                      Patient AR
-                    </Col>
-                    <Col xs={6}>XXX</Col>
-                  </Row>
-                  <Row className="border-bottom py-2">
-                    <Col xs={6} style={{ textAlign: "right" }}>
-                      Patient Credits
-                    </Col>
-                    <Col xs={6}>XX%</Col>
-                  </Row>
-                  <Row className="border-bottom py-2">
-                    <Col xs={6} style={{ textAlign: "right" }}>
-                      Insurance Over 90
-                    </Col>
-                    <Col xs={6}>$XXX</Col>
-                  </Row> */}
                 </div>
               </Col>
             </Row>
