@@ -109,7 +109,7 @@ const ClaimsDetails = () => {
       headerName: "Date Received",
       field: "dateReceived",
       width: 200,
-      maxWidth: 200,
+
       cellRenderer: (params) => (
         <p>{moment(params.value).format("MM-DD-YYYY")}</p>
       ),
