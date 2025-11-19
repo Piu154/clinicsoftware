@@ -632,6 +632,14 @@ const Sidebar = ({ toggle, setToggle }) => {
           hidden: hidden,
         },
         {
+          display: "Claims",
+          targe: "_self",
+          link: "Claims",
+          role: true,
+          disable: false,
+          hidden: hidden,
+        },
+        {
           display: "Contacts",
           targe: "_self",
           link: "Contacts",

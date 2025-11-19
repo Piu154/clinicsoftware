@@ -68,6 +68,7 @@ import goalSettingsSlice from "../redux/GoalSettingsSlice/GoalSettingsSlice";
 import reCallSlice from "../redux/REcallPtsSlice/RecallPatientSlice";
 import hygPtsSeenSlice from "../redux/hygPtsSlice/HygPtsSlice";
 import financialArSlice from "../redux/FinancialArSlice";
+import claimDataSlice from "../redux/ClaimsDataSlice/ClaimsDataSlice";
 const rootReducer = combineReducers({
   insuranceCareerList: insuranceCareerListSlice,
   insurancePlanList: insurancePlanSlice,
@@ -139,6 +140,7 @@ const rootReducer = combineReducers({
   reCallSlices: reCallSlice,
   hygPtsSeenSlices: hygPtsSeenSlice,
   financialArSlices: financialArSlice,
+  claimDataSlices: claimDataSlice,
 });
 
 export default rootReducer;

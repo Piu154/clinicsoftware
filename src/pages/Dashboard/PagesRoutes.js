@@ -121,7 +121,12 @@ const FollowUpCampaigns = lazyWithRetry(() =>
 const CampaignEdit = lazyWithRetry(() =>
   import(/* webpackPrefetch: true */ "./RevenueIQ/Campaign/CampaignEditPage")
 );
-
+const Claims = lazyWithRetry(() =>
+  import(/* webpackPrefetch: true */ "../Dashboard/others/Claims/Claim")
+);
+const ClaimsDetails = lazyWithRetry(() =>
+  import(/* webpackPrefetch: true */ "../Dashboard/others/Claims/ClaimsDetails")
+);
 ///PracticeIQ Tabs
 const DashboardHome = lazyWithRetry(() =>
   import(/* webpackPrefetch: true */ "./PracticeIQ/index")
@@ -996,6 +1001,21 @@ const PagesRoutes = () => {
             </Suspense>
           }
         />
+        <Route
+          exact
+          path="/Claims/Claims-Details"
+          element={
+            <Suspense
+              fallback={
+                <div>
+                  <Loader />
+                </div>
+              }
+            >
+              <ClaimsDetails />
+            </Suspense>
+          }
+        />
         {/* <Route path="/user-Audit" element={<UserAudit />} /> */}
         <Route
           exact
@@ -1286,6 +1306,21 @@ const PagesRoutes = () => {
               }
             >
               <DashboardLib />
+            </Suspense>
+          }
+        />
+        <Route
+          exact
+          path="/Claims"
+          element={
+            <Suspense
+              fallback={
+                <div>
+                  <Loader />
+                </div>
+              }
+            >
+              <Claims />
             </Suspense>
           }
         />
