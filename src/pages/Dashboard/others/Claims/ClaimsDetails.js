@@ -114,6 +114,12 @@ const ClaimsDetails = () => {
         <p>{moment(params.value).format("MM-DD-YYYY")}</p>
       ),
     },
+    {
+      headerName: "Primary",
+      field: "primary",
+      width: 80,
+      cellRenderer: (params) => <p>{params.value}</p>,
+    },
   ]);
 
   const gridOptions = {
