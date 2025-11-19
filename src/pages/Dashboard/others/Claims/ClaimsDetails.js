@@ -193,7 +193,7 @@ const ClaimsDetails = () => {
       ) : (
         <div
           className="ag-theme-alpine mt-3"
-          style={{ height: "100vh", width: "100%" }}
+          style={{ height: "500px", width: "100%" }}
         >
           <AgGridReact
             ref={gridRef}
