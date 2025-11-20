@@ -1,16 +1,16 @@
-import { AgGridReact } from 'ag-grid-react';
-import { Button, Col, Row } from 'react-bootstrap';
-import React, { useCallback, useContext, useEffect, useRef } from 'react';
-import { useState } from 'react';
-import Skeleton from 'react-loading-skeleton';
-import { useDispatch, useSelector } from 'react-redux';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { fetchPaymentDetails } from '../../../redux/paymentsSlice/paymentsSlice';
-import moment from 'moment';
-import { FaFileDownload } from 'react-icons/fa';
-import { Context } from '../../../components/common/AppCentralisedDataStore';
-import SelectedPatientOverview from '../../../components/PatientOverviews/SelectedPatientOverview';
-import SearchPatientOverview from '../../../components/PatientOverviews/SearchPatientOverview';
+import { AgGridReact } from "ag-grid-react";
+import { Button, Col, Row } from "react-bootstrap";
+import React, { useCallback, useContext, useEffect, useRef } from "react";
+import { useState } from "react";
+import Skeleton from "react-loading-skeleton";
+import { useDispatch, useSelector } from "react-redux";
+import { useLocation, useNavigate } from "react-router-dom";
+import { fetchPaymentDetails } from "../../../redux/paymentsSlice/paymentsSlice";
+import moment from "moment";
+import { FaFileDownload } from "react-icons/fa";
+import { Context } from "../../../components/common/AppCentralisedDataStore";
+import SelectedPatientOverview from "../../../components/PatientOverviews/SelectedPatientOverview";
+import SearchPatientOverview from "../../../components/PatientOverviews/SearchPatientOverview";
 
 const PaymentDetails = () => {
   const location = useLocation();
@@ -24,10 +24,10 @@ const PaymentDetails = () => {
   const { paymentDetailsList, paymentDetailsIsLoading } = useSelector(
     (state) => state.paymentsList
   );
-   const { setPatientInputFields, inputFields } = useContext(Context);
-   const [searchPatientOverviewModal, setSearchPatientOverviewModal] =
-     useState(false);
-       const [activeTab, setActiveTab] = useState('Tab1');
+  const { setPatientInputFields, inputFields } = useContext(Context);
+  const [searchPatientOverviewModal, setSearchPatientOverviewModal] =
+    useState(false);
+  const [activeTab, setActiveTab] = useState("Tab1");
 
   // console.log('paymentDetailsList', paymentDetailsList);
   useEffect(() => {
@@ -52,25 +52,25 @@ const PaymentDetails = () => {
   // };
 
   const PaymentsView = () => {
-    navigation('/dashboard/payments');
+    navigation("/dashboard/payments");
   };
-  const showModalPlan=(params)=>{
+  const showModalPlan = (params) => {
     setSearchPatientOverviewModal(true);
     setPatientInputFields(params);
-    setActiveTab('Tab5');
-  }
+    setActiveTab("Tab5");
+  };
 
   const [columnDefs] = useState([
     {
-      headerName: 'Patient Name',
-      field: 'patientName',
+      headerName: "Patient Name",
+      field: "patientName",
       width: 800,
       maxWidth: 860,
       cellRenderer: function (params) {
         // console.log('params xxxxx', params);
         return (
           <p
-            className='ag_grid_caps cursors head_td'
+            className="ag_grid_caps cursors head_td"
             onClick={() => showModalPlan(params?.data?.patientId)}
           >
             {params.value}
@@ -79,29 +79,29 @@ const PaymentDetails = () => {
       },
     },
     {
-      headerName: 'Date',
-      field: 'date',
+      headerName: "Date",
+      field: "date",
       width: 360,
       maxWidth: 420,
       cellRenderer: function (params) {
         return (
-          <p className=' '>
-            {moment(params.value).format('MM-DD-YYYY') || '...'}
+          <p className=" ">
+            {moment(params.value).format("MM-DD-YYYY") || "..."}
           </p>
         );
       },
     },
     {
-      headerName: 'Total Amount',
-      field: 'amount',
+      headerName: "Total Amount",
+      field: "amount",
       width: 280,
       minWidth: 270,
       cellRenderer: function (params) {
         return (
-          <p className='  '>
-            {params.value?.toLocaleString('en-US', {
-              style: 'currency',
-              currency: 'USD',
+          <p className="  ">
+            {params.value?.toLocaleString("en-US", {
+              style: "currency",
+              currency: "USD",
             })}
           </p>
         );
@@ -134,53 +134,60 @@ const PaymentDetails = () => {
 
   return (
     <>
-      <Row className='my-3 align-items-center'>
+      <Row className="my-3 align-items-center">
         <Col lg={2} md={2} sm={2}></Col>
         <Col lg={8} md={8} sm={8}>
-          <h5 className='text-center' style={{ color: '#6C757D' }}>
-            Payment Details For {location?.state?.clinicName} on{' '}
-            {moment(location?.state?.date).format('MM-DD-YYYY')}{' '}
-          </h5>
+          <h6 className="text-center" style={{ color: "#6C757D" }}>
+            Payment Details For {location?.state?.clinicName} on{" "}
+            {moment(location?.state?.date).format("MM-DD-YYYY")}{" "}
+          </h6>
         </Col>
         <Col lg={2} md={2} sm={2}>
-          <div className='d-flex justify-content-end mb-2'>
-            <Button onClick={PaymentsView}>Go Back</Button>
+          <div className="d-flex justify-content-end mb-2">
+            <Button
+              onClick={PaymentsView}
+              style={{
+                width: "94px",
+              }}
+            >
+              Go Back
+            </Button>
           </div>
         </Col>
       </Row>
 
-      <div className='d-flex justify-content-end '>
+      <div className="d-flex justify-content-end ">
         {rowData && rowData.length > 0 && (
           <Button
             onClick={onBtnExport}
-            className='d-flex exportBtn align-items-center'
+            className="d-flex exportBtn align-items-center"
           >
             Export
-            <FaFileDownload className='mx-1' />
+            <FaFileDownload className="mx-1" />
           </Button>
         )}
       </div>
       {paymentDetailsIsLoading ? (
-        <div className='mt-2' style={{ height: '80vh', width: '100%' }}>
+        <div className="mt-2" style={{ height: "80vh", width: "100%" }}>
           <Skeleton
             count={15}
-            style={{ height: '2rem' }}
-            baseColor='#f7f7f7'
-            highlightColor='#D4D4D8'
-            width='100%'
+            style={{ height: "2rem" }}
+            baseColor="#f7f7f7"
+            highlightColor="#D4D4D8"
+            width="100%"
           />
         </div>
       ) : (
         <div
-          className='ag-theme-alpine mt-3'
-          style={{ height: '100vh', width: '100%' }}
+          className="ag-theme-alpine mt-3"
+          style={{ height: "100vh", width: "100%" }}
         >
           <AgGridReact
             ref={gridRef}
             rowData={rowData}
             columnDefs={columnDefs}
             animateRows={true}
-            rowSelection='multiple'
+            rowSelection="multiple"
             onGridReady={onGridReady}
             enableBrowserTooltips={true}
             pagination={true}
@@ -191,7 +198,7 @@ const PaymentDetails = () => {
           />
         </div>
       )}
-       <SearchPatientOverview
+      <SearchPatientOverview
         searchPatientOverviewModal={searchPatientOverviewModal}
         setSearchPatientOverviewModal={setSearchPatientOverviewModal}
         activeTab={activeTab}
