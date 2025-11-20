@@ -1889,7 +1889,7 @@ const Financial = () => {
                         fontSize: "12px",
                         textAlign: "right",
                         wordBreak: "break-word",
-                        maxWidth: "70%",
+                        // maxWidth: "70%",
                         lineHeight: "1.3",
                         marginLeft: "-7px",
                       }}

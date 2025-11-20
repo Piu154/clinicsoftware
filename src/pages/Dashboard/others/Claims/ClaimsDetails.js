@@ -139,14 +139,26 @@ const ClaimsDetails = () => {
   };
 
   const onBtnExport = useCallback(() => {
+    const headerTitle = `Claims Details For ${location?.state?.name}`;
+
     const params = {
-      fileName: `Claims Details - ${location?.state?.name}`, // Set your custom file name here
+      fileName: `Claims Details - ${location?.state?.name}`,
+      customHeader: `${headerTitle}\n`,
     };
+
     gridRef.current.api.exportDataAsCsv(params);
   }, [location?.state?.name]);
+
   useEffect(() => {
-    if (claimDetailsData && claimDetailsData.length > 0) {
-      setRowData(claimDetailsData);
+    if (claimDetailsData?.length) {
+      const sorted = [...claimDetailsData].sort((a, b) => {
+        const getTime = (dateStr) => (dateStr ? moment(dateStr).valueOf() : 0);
+
+        // Compare in priority order:
+        return getTime(b.dateCreated) - getTime(a.dateCreated);
+      });
+
+      setRowData(sorted);
     }
   }, [claimDetailsData]);
 
@@ -157,7 +169,6 @@ const ClaimsDetails = () => {
         <Col lg={8} md={8} sm={8}>
           <h5 className="text-center" style={{ color: "#6C757D" }}>
             Claims Details For {location?.state?.name}
-            {/* {moment(location?.state?.date).format("MM-DD-YYYY")}{" "} */}
           </h5>
         </Col>
         <Col lg={2} md={2} sm={2}>

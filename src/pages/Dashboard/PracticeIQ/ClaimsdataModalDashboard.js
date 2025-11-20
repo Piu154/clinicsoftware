@@ -32,18 +32,18 @@ import { FaFileDownload } from "react-icons/fa";
 import { useCallback } from "react";
 import { Loader } from "../../../UI/Loader/Loader";
 
-const ClaimsdataModalDashboard = ({ noOfClaimsOpen, setnoOfClaimsOpen }) => {
+const ClaimsdataModalDashboard = ({
+  noOfClaimsOpen,
+  setnoOfClaimsOpen,
+  inputFields,
+}) => {
   const dispatch = useDispatch();
 
-  const {
-    arClaimDataDashboard,
-    isLoadingarClaimDataDashboard,
-    arClaimData,
-    isLoadingarClaimData,
-  } = useSelector((state) => state.financialArSlices);
+  const { arClaimDataDashboard, isLoadingarClaimDataDashboard } = useSelector(
+    (state) => state.financialArSlices
+  );
 
-  const { inputFields, inputFieldsValue, setPatientInputFields } =
-    useContext(Context);
+  const { inputFieldsValue, setPatientInputFields } = useContext(Context);
   // console.log("arClaimDataDashboard", arClaimDataDashboard);
   const [activeFilter, setActiveFilter] = useState("all");
   const [filteredData, setFilteredData] = useState([]);
@@ -222,11 +222,16 @@ const ClaimsdataModalDashboard = ({ noOfClaimsOpen, setnoOfClaimsOpen }) => {
   };
 
   const onBtnExport = useCallback(() => {
+    const headerTitle = `No. of Open Claims - ${inputFieldsValue}`;
+
     const params = {
       fileName: "No. of Open Claims.csv",
+      customHeader: `${headerTitle}\n`,
     };
+
     gridRef.current.api.exportDataAsCsv(params);
-  }, []);
+  }, [inputFieldsValue]);
+
   return (
     <>
       <Modal
@@ -237,7 +242,7 @@ const ClaimsdataModalDashboard = ({ noOfClaimsOpen, setnoOfClaimsOpen }) => {
         aria-labelledby="contained-modal-title-vcenter"
       >
         <Modal.Header closeButton>
-          <Modal.Title>No. of Open Claims</Modal.Title>
+          <Modal.Title>No. of Open Claims - {inputFieldsValue}</Modal.Title>
         </Modal.Header>
         <div className="d-flex justify-content-end mt-2 mr-3">
           {rowData && rowData.length > 0 && (

@@ -160,9 +160,13 @@ const Claims = () => {
   };
 
   const onBtnExport = useCallback(() => {
+    const headerTitle = `Claims - ${inputFieldsValue}`;
+
     const params = {
-      fileName: `${inputFieldsValue} claimData.csv`, // Set your custom file name here
+      fileName: `${inputFieldsValue} claimData.csv`,
+      customHeader: `${headerTitle}\n`,
     };
+
     gridRef.current.api.exportDataAsCsv(params);
   }, [inputFieldsValue]);
 

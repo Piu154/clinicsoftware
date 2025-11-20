@@ -3032,7 +3032,7 @@ const BigCards = ({ addTagData }) => {
                   fontSize: "12px",
                   textAlign: "right",
                   wordBreak: "break-word",
-                  maxWidth: "70%",
+                  // maxWidth: "70%",
                   lineHeight: "1.3",
                   marginLeft: "-7px",
                 }}
@@ -4494,6 +4494,7 @@ const BigCards = ({ addTagData }) => {
       <ClaimsdataModalDashboard
         setnoOfClaimsOpen={setnoOfClaimsOpen}
         noOfClaimsOpen={noOfClaimsOpen}
+        // inputFields={inputFields}
       />
     </div>
   );
