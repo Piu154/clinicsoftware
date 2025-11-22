@@ -130,6 +130,8 @@ const ApptBookingModal = ({ isApptBookOpen, setIsApptBookOpen, slotInfo }) => {
   const { PatientsID, PatientsIDIsLoading } = useSelector(
     (state) => state.patientsList
   );
+  // console.log('PatientsID', PatientsID)
+
   const { isLoadingBookAppmtSchedular } = useSelector(
     (state) => state.schedular
   );
@@ -326,14 +328,19 @@ const ApptBookingModal = ({ isApptBookOpen, setIsApptBookOpen, slotInfo }) => {
       setFormErrors(errors);
     }
   };
-
   const optionsPatients =
-    PatientsID?.isSuccess !== false
-      ? PatientsID?.map((item) => ({
+  PatientsID?.isSuccess !== false
+    ? PatientsID?.map((item) => {
+        const first = item?.firstName?.trim()?.replace(/\s+/g, " ");
+        const last = item?.lastName?.trim()?.replace(/\s+/g, " ");
+        const fullName = `${first} ${last}`.trim();
+
+        return {
           id: item?.id,
           key: item?.id,
-          value: `${item?.name}`,
-
+          value: fullName,
+          label: fullName, // important for select display
+          fullNameLower: fullName.toLowerCase(), // for custom filter if needed
           email: item?.email,
           number: item?.phoneNumber,
           city: item?.city,
@@ -342,10 +349,10 @@ const ApptBookingModal = ({ isApptBookOpen, setIsApptBookOpen, slotInfo }) => {
           zipCode: item?.zipcode,
           dob: item?.birthdate,
           gender: item?.gender,
-          firstName: item?.firstName?.trim()?.replace(/\s+/g, " ").trim(),
-          lastName: item?.lastName?.trim()?.replace(/\s+/g, " ").trim(),
-        }))
-      : [];
+        };
+      })
+    : [];
+
 
   function debounce(func, delay) {
     let timer;
