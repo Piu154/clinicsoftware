@@ -62,7 +62,7 @@ const PatientSearch = () => {
         dispatch(fetchPatientsID({ inputFields, text: searchText }));
       }
     }, 800),
-    []
+    [inputFields]
   );
 
   const handleSearch = (value) => {
