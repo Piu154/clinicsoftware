@@ -149,8 +149,7 @@ const PaymentDetails = () => {
         <Col lg={2} md={2} sm={2}></Col>
         <Col lg={8} md={8} sm={8}>
           <h6 className="text-center" style={{ color: "#6C757D" }}>
-            Payment Details For {location?.state?.clinicName} on{" "}
-            {moment(location?.state?.date).format("MM-DD-YYYY")}{" "}
+            Payment Details For {location?.state?.clinicName}
           </h6>
         </Col>
         <Col lg={2} md={2} sm={2}>
