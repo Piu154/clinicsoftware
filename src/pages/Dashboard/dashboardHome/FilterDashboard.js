@@ -68,6 +68,7 @@ import {
 } from "../../../redux/DoctorDashboardSlice/DoctorDashboardSlice";
 import { GoSearch } from "react-icons/go";
 import { fetchHygPtsSeen } from "../../../redux/hygPtsSlice/HygPtsSlice";
+import { fetchcollectionReportData } from "../../../redux/Collectionreport/CollectionreportSlice";
 const { RangePicker } = DatePicker;
 // ];
 const dateFormat = "MM-DD-YYYY";
@@ -133,6 +134,7 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
         promises.push(
           dispatch(fetchRevenueLostData({ inputFields, startDate, endDate }))
         );
+
         promises.push(
           dispatch(fetchHygPtsSeen({ inputFields, startDate, endDate }))
         );
@@ -243,6 +245,10 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
         );
       } else if (path === "/dashboard/Enterprise-Dashboard") {
         promises.push(dispatch(fetchEnterPriseReport({ startDate, endDate })));
+      } else if (path === "/dashboard/Collection-Report") {
+        promises.push(
+          dispatch(fetchcollectionReportData({ startDate, endDate }))
+        );
       } else if (path === "/dashboard/Tag-Performance") {
         promises.push(dispatch(fetchtagDetails({ startDate, endDate })));
       } else if (path === "/dashboard/Doctor-Dashboard") {
@@ -329,6 +335,9 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
       if (path === "/dashboard/PracticeIQ") {
         promises.push(
           dispatch(fetchPracticeIQBasic({ startDate, endDate, inputFields }))
+        );
+        promises.push(
+          dispatch(fetchcollectionReportData({ startDate, endDate }))
         );
         promises.push(
           dispatch(fetchpracticeIQSchedule({ inputFields, startDate, endDate }))
@@ -493,6 +502,11 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
       }
       if (path === "/dashboard/Enterprise-Dashboard") {
         promises.push(dispatch(fetchEnterPriseReport({ startDate, endDate })));
+      }
+      if (path === "/dashboard/Collection-Report") {
+        promises.push(
+          dispatch(fetchcollectionReportData({ startDate, endDate }))
+        );
       }
       if (path === "/dashboard/Tag-Performance") {
         promises.push(dispatch(fetchtagDetails({ startDate, endDate })));

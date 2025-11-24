@@ -1683,23 +1683,23 @@ const Doctor = () => {
                           { label: <span>Set Goal</span>, key: "0" },
                           { label: <span>Add to Home Page</span>, key: "1" },
                           { label: <span>Show Detail Panel</span>, key: "3" },
-                          {
-                            label: (
-                              <Popover
-                                placement="bottomLeft"
-                                // content={
-                                //   <p>
-                                //     Total data for the time range being viewed
-                                //   </p>
-                                // }
-                                trigger="click"
-                                style={{ zIndex: "9999999" }}
-                              >
-                                <span>Help</span>
-                              </Popover>
-                            ),
-                            key: "4",
-                          },
+                          // {
+                          //   label: (
+                          //     <Popover
+                          //       placement="bottomLeft"
+                          //       // content={
+                          //       //   <p>
+                          //       //     Total data for the time range being viewed
+                          //       //   </p>
+                          //       // }
+                          //       trigger="click"
+                          //       style={{ zIndex: "9999999" }}
+                          //     >
+                          //       <span>Help</span>
+                          //     </Popover>
+                          //   ),
+                          //   key: "4",
+                          // },
                         ]}
                       />
                     )}

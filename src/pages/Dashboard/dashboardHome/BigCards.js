@@ -1019,6 +1019,41 @@ const BigCards = ({ addTagData }) => {
       </div>
     </>
   );
+  const openClaimsAvgAgeHelpText = (
+    <>
+      <h5>Open Claims Avg Age</h5>
+
+      <strong>Details:</strong>
+      <div style={{ marginTop: "8px" }}>
+        Purpose: To track and reduce the time taken to settle claims.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        The Open Claims Average Age is calculated by adding up the total number
+        of days all open claims have been unresolved and then dividing this sum
+        by the number of open claims.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Steps:</strong>
+      </div>
+      <ul style={{ marginLeft: "16px", marginTop: "4px" }}>
+        <li>Step 1: Identify all open claims.</li>
+        <li>Step 2: Calculate the number of days each claim has been open.</li>
+        <li>Step 3: Sum the number of days for all open claims.</li>
+        <li>
+          Step 4: Divide the total number of days by the total number of open
+          claims.
+        </li>
+      </ul>
+
+      <h5 style={{ marginTop: "12px" }}>Formula</h5>
+      <div style={{ marginTop: "4px" }}>
+        <strong>Description:</strong> Total Days of Open Claims / Number of Open
+        Claims
+      </div>
+    </>
+  );
   useEffect(() => {
     dispatch(fetchInsurenceArReportData({ inputFields }));
   }, [inputFields]);
@@ -3805,8 +3840,8 @@ const BigCards = ({ addTagData }) => {
                       />
                     </div>
                   </div>
-                  <div className="border-bottom py-2 progress_card">
-                    <div className="d-flex align-items-center justify-content-between py-2 ">
+                  <div className="border-bottom py-2 progress_card icon-container">
+                    <div className="d-flex align-items-center justify-content-between py-2 icon-container">
                       <p className="progress_heading text_color">
                         Open Claims Avg Age
                       </p>
@@ -3841,9 +3876,7 @@ const BigCards = ({ addTagData }) => {
                                 label: (
                                   <div
                                     onClick={() =>
-                                      helpMsg(
-                                        "Total Rescheduled for the time range being viewed"
-                                      )
+                                      helpMsg(openClaimsAvgAgeHelpText)
                                     }
                                   >
                                     Help{" "}
@@ -3855,7 +3888,7 @@ const BigCards = ({ addTagData }) => {
                           />
                         )}
                       >
-                        <BsThreeDots className="text_color hover_dots text-white" />
+                        <BsThreeDots className="cursor-pointer hover_dots " />
                       </Dropdown>
                     </div>
                     <div>

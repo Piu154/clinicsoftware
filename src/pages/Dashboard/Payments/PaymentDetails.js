@@ -107,6 +107,17 @@ const PaymentDetails = () => {
         );
       },
     },
+    {
+      headerName: "Payment Source",
+      field: "paymentSource",
+      width: 280,
+      minWidth: 270,
+      cellRenderer: function (params) {
+        return (
+          <p className="ag_grid_caps ag-header-cell-text">{params.value}</p>
+        );
+      },
+    },
   ]);
 
   const gridOptions = {

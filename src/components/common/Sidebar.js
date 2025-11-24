@@ -824,6 +824,14 @@ const Sidebar = ({ toggle, setToggle }) => {
       role: enterpriseMenu,
       items: [
         {
+          display: "Collection-Report",
+          targe: "_self",
+          link: "Collection-Report",
+          role: true,
+          disable: false,
+          hidden: hidden,
+        },
+        {
           display: "Enterprise-Dashboard",
           targe: "_self",
           link: "Enterprise-Dashboard",
