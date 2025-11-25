@@ -868,44 +868,44 @@ const Sidebar = ({ toggle, setToggle }) => {
       ],
     },
   ];
-  const marketingDropDown = [
-    {
-      display: "Enterprise",
+  // const marketingDropDown = [
+  //   {
+  //     display: "Enterprise",
 
-      icon: <SiGooglemarketingplatform />,
-      role: marketingMenu,
-      items: [
-        // {
-        //   display: "Enterprise-Dashboard",
-        //   targe: "_self",
-        //   link: "Enterprise-Dashboard",
-        //   role: pageVisibility.EnterpriseDashboard,
-        // },
-        // {
-        //   display: "Enterprise-Dashboard(AR)",
-        //   targe: "_self",
-        //   link: "Enterprise-Dashboard(AR)",
-        //   // role: pageVisibility.EnterpriseDashboardAR,
-        // },
-        // {
-        //   display: "Doctor-Dashboard",
-        //   targe: "_self",
-        //   link: "Doctor-Dashboard",
-        //   // role: pageVisibility.DoctorDashboard,
-        //   // hidden: hidden,
-        //   // disable: true,
-        // },
-        // {
-        //   display: "Tag-Performance",
-        //   targe: "_self",
-        //   link: "Tag-Performance",
-        //   // role: pageVisibility.TagPerformence,
-        //   disable: false,
-        //   hidden: hidden,
-        // },
-      ],
-    },
-  ];
+  //     icon: <SiGooglemarketingplatform />,
+  //     role: marketingMenu,
+  //     items: [
+  //       // {
+  //       //   display: "Enterprise-Dashboard",
+  //       //   targe: "_self",
+  //       //   link: "Enterprise-Dashboard",
+  //       //   role: pageVisibility.EnterpriseDashboard,
+  //       // },
+  //       // {
+  //       //   display: "Enterprise-Dashboard(AR)",
+  //       //   targe: "_self",
+  //       //   link: "Enterprise-Dashboard(AR)",
+  //       //   // role: pageVisibility.EnterpriseDashboardAR,
+  //       // },
+  //       // {
+  //       //   display: "Doctor-Dashboard",
+  //       //   targe: "_self",
+  //       //   link: "Doctor-Dashboard",
+  //       //   // role: pageVisibility.DoctorDashboard,
+  //       //   // hidden: hidden,
+  //       //   // disable: true,
+  //       // },
+  //       // {
+  //       //   display: "Tag-Performance",
+  //       //   targe: "_self",
+  //       //   link: "Tag-Performance",
+  //       //   // role: pageVisibility.TagPerformence,
+  //       //   disable: false,
+  //       //   hidden: hidden,
+  //       // },
+  //     ],
+  //   },
+  // ];
 
   const practiceIQDropDown = [
     {
