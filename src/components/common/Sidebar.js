@@ -27,7 +27,11 @@ import { IoMdRemoveCircleOutline } from "react-icons/io";
 import DashboardDelConfirm from "./../../pages/Dashboard/PracticeIQ/CustomDashBoards/DashboardDelConfirm";
 import { Loader } from "../../UI/Loader/Loader";
 import { SpaceContext } from "antd/lib/space";
-import { SiEnterprisedb, SiGooglemarketingplatform } from "react-icons/si";
+import {
+  SiEnterprisedb,
+  SiGooglemarketingplatform,
+  SiMarketo,
+} from "react-icons/si";
 import logo from "../../assets/img/logo/logo-1.png";
 const Sidebar = ({ toggle, setToggle }) => {
   const dispatch = useDispatch();
@@ -396,6 +400,13 @@ const Sidebar = ({ toggle, setToggle }) => {
       role: pageVisibility.appointment,
     },
     {
+      display: "marketing",
+      icon: <SiMarketo />,
+      path: "/dashboard/marketing",
+      targe: "_self",
+      role: true,
+    },
+    {
       display: "patients",
       icon: <FaUserInjured />,
       path: "/dashboard/patients",
@@ -685,14 +696,14 @@ const Sidebar = ({ toggle, setToggle }) => {
           disable: true,
           hidden: hidden,
         },
-        {
-          display: "marketing",
-          targe: "_self",
-          // link: "marketing",
-          role: true,
-          disable: true,
-          hidden: hidden,
-        },
+        // {
+        //   display: "marketing",
+        //   targe: "_self",
+        //   // link: "marketing",
+        //   role: true,
+        //   disable: true,
+        //   hidden: hidden,
+        // },
         {
           display: "Marketing-ROI",
           targe: "_self",
@@ -868,44 +879,6 @@ const Sidebar = ({ toggle, setToggle }) => {
       ],
     },
   ];
-  // const marketingDropDown = [
-  //   {
-  //     display: "Enterprise",
-
-  //     icon: <SiGooglemarketingplatform />,
-  //     role: marketingMenu,
-  //     items: [
-  //       // {
-  //       //   display: "Enterprise-Dashboard",
-  //       //   targe: "_self",
-  //       //   link: "Enterprise-Dashboard",
-  //       //   role: pageVisibility.EnterpriseDashboard,
-  //       // },
-  //       // {
-  //       //   display: "Enterprise-Dashboard(AR)",
-  //       //   targe: "_self",
-  //       //   link: "Enterprise-Dashboard(AR)",
-  //       //   // role: pageVisibility.EnterpriseDashboardAR,
-  //       // },
-  //       // {
-  //       //   display: "Doctor-Dashboard",
-  //       //   targe: "_self",
-  //       //   link: "Doctor-Dashboard",
-  //       //   // role: pageVisibility.DoctorDashboard,
-  //       //   // hidden: hidden,
-  //       //   // disable: true,
-  //       // },
-  //       // {
-  //       //   display: "Tag-Performance",
-  //       //   targe: "_self",
-  //       //   link: "Tag-Performance",
-  //       //   // role: pageVisibility.TagPerformence,
-  //       //   disable: false,
-  //       //   hidden: hidden,
-  //       // },
-  //     ],
-  //   },
-  // ];
 
   const practiceIQDropDown = [
     {
@@ -1400,9 +1373,11 @@ const Sidebar = ({ toggle, setToggle }) => {
   useEffect(() => {
     const curPath =
       location.pathname.split("/")[2] || location.pathname.split("/")[1];
-    // console.log('curPath', curPath)
+    // console.log("curPath", curPath);
     const activeItem = navItems.findIndex((item) => item.display === curPath);
+    // console.log("activeItem", activeItem);
     setActiveIndex(curPath.length === 0 ? 0 : activeItem);
+    // console.log("activeIndex", activeIndex);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location]);
 
@@ -1617,24 +1592,21 @@ const Sidebar = ({ toggle, setToggle }) => {
             ) : (
               <>
                 {/* 1. Scheduler */}
-                {navItems
-                  ?.filter((item) => item.display === "scheduler")
-                  .map((item, index) => (
+                {navItems?.map((item, index) => {
+                  if (item.display !== "scheduler") return null; // filtering here
+
+                  return (
                     <Link
                       to={item.path}
                       key={index}
                       target={item.targe}
-                      className={`${
-                        item.role === true ? "showTabs" : "d-none"
-                      }`}
+                      className={`${item.role ? "showTabs" : "d-none"}`}
                     >
                       <div
                         onClick={() => {
-                          if (isMobile) {
-                            setToggle(!toggle); // In mobile, toggle open/close
-                          } else {
-                            setToggle(false); // In desktop, just close
-                          }
+                          if (isMobile) setToggle(!toggle);
+                          else setToggle(false);
+
                           setDropdown({
                             ...showDropdown,
                             active: false,
@@ -1654,7 +1626,8 @@ const Sidebar = ({ toggle, setToggle }) => {
                         </div>
                       </div>
                     </Link>
-                  ))}
+                  );
+                })}
 
                 {/* 2. PracticeIQ Dropdown */}
                 {practiceIQDropDown?.map((item, index) => (
@@ -1784,24 +1757,21 @@ const Sidebar = ({ toggle, setToggle }) => {
                 ))}
 
                 {/* 3. Appointments */}
-                {navItems
-                  ?.filter((item) => item.display === "appointments")
-                  .map((item, index) => (
+                {navItems?.map((item, index) => {
+                  if (item.display !== "appointments") return null; // <-- filter here
+
+                  return (
                     <Link
                       to={item.path}
                       key={index}
                       target={item.targe}
-                      className={`${
-                        item.role === true ? "showTabs" : "d-none"
-                      }`}
+                      className={`${item.role ? "showTabs" : "d-none"}`}
                     >
                       <div
                         onClick={() => {
-                          if (isMobile) {
-                            setToggle(!toggle); // In mobile, toggle open/close
-                          } else {
-                            setToggle(false); // In desktop, just close
-                          }
+                          if (isMobile) setToggle(!toggle);
+                          else setToggle(false);
+
                           setDropdown({
                             ...showDropdown,
                             active: false,
@@ -1820,7 +1790,44 @@ const Sidebar = ({ toggle, setToggle }) => {
                         </div>
                       </div>
                     </Link>
-                  ))}
+                  );
+                })}
+
+                {navItems?.map((item, index) => {
+                  if (item.display !== "marketing") return null; // filter here safely
+
+                  return (
+                    <Link
+                      to={item.path}
+                      key={index}
+                      target={item.targe}
+                      className={`${item.role ? "showTabs" : "d-none"}`}
+                    >
+                      <div
+                        onClick={() => {
+                          if (isMobile) setToggle(!toggle);
+                          else setToggle(false);
+
+                          setDropdown({
+                            ...showDropdown,
+                            active: false,
+                            show: false,
+                          });
+                        }}
+                        className={`sidebar_menu_item d-flex pb-3 align-items-center ${
+                          activeIndex === index ? "active" : ""
+                        }`}
+                      >
+                        <div className="menu_item_icon text-secondary">
+                          {item.icon}
+                        </div>
+                        <div className="sidebar_menu_item_text ml-2">
+                          {item.display}
+                        </div>
+                      </div>
+                    </Link>
+                  );
+                })}
 
                 {/* 4. Reports Dropdown */}
                 {reportMenu &&
@@ -2179,25 +2186,22 @@ const Sidebar = ({ toggle, setToggle }) => {
                     </div>
                   ))}
                 {/* 6. Patients */}
-                {navItems
-                  ?.filter((item) => item.display === "patients")
-                  .map((item, index) => (
+                {navItems?.map((item, index) => {
+                  if (item.display !== "patients") return null; // filtering here
+
+                  return (
                     <Link
                       to={item.path}
                       key={index}
                       target={item.targe}
-                      className={`${
-                        item.role === true ? "showTabs" : "d-none"
-                      }`}
+                      className={`${item.role ? "showTabs" : "d-none"}`}
                       style={{ marginBottom: "6px" }}
                     >
                       <div
                         onClick={() => {
-                          if (isMobile) {
-                            setToggle(!toggle); // In mobile, toggle open/close
-                          } else {
-                            setToggle(false); // In desktop, just close
-                          }
+                          if (isMobile) setToggle(!toggle);
+                          else setToggle(false);
+
                           setDropdown({
                             ...showDropdown,
                             active: false,
@@ -2216,7 +2220,9 @@ const Sidebar = ({ toggle, setToggle }) => {
                         </div>
                       </div>
                     </Link>
-                  ))}
+                  );
+                })}
+
                 {/* 9. Masters Dropdown */}
                 {mastersMenu &&
                   mastersDropDown?.map((item, index) => (
@@ -2329,24 +2335,21 @@ const Sidebar = ({ toggle, setToggle }) => {
                   ))}
 
                 {/* 7. Reputation */}
-                {navItems
-                  ?.filter((item) => item.display === "reputation")
-                  .map((item, index) => (
+                {navItems?.map((item, index) => {
+                  if (item.display !== "reputation") return null; // filter here
+
+                  return (
                     <Link
                       to={item.path}
                       key={index}
                       target={item.targe}
-                      className={`${
-                        item.role === true ? "showTabs" : "d-none"
-                      }`}
+                      className={`${item.role ? "showTabs" : "d-none"}`}
                     >
                       <div
                         onClick={() => {
-                          if (isMobile) {
-                            setToggle(!toggle); // In mobile, toggle open/close
-                          } else {
-                            setToggle(false); // In desktop, just close
-                          }
+                          if (isMobile) setToggle(!toggle);
+                          else setToggle(false);
+
                           setDropdown({
                             ...showDropdown,
                             active: false,
@@ -2366,27 +2369,25 @@ const Sidebar = ({ toggle, setToggle }) => {
                         </div>
                       </div>
                     </Link>
-                  ))}
+                  );
+                })}
 
                 {/* 8. Insurance */}
-                {navItems
-                  ?.filter((item) => item.display === "insurance")
-                  .map((item, index) => (
+                {navItems?.map((item, index) => {
+                  if (item.display !== "insurance") return null; // filter here
+
+                  return (
                     <Link
                       to={item.path}
                       key={index}
                       target={item.targe}
-                      className={`${
-                        item.role === true ? "showTabs" : "d-none"
-                      }`}
+                      className={`${item.role ? "showTabs" : "d-none"}`}
                     >
                       <div
                         onClick={() => {
-                          if (isMobile) {
-                            setToggle(!toggle); // In mobile, toggle open/close
-                          } else {
-                            setToggle(false); // In desktop, just close
-                          }
+                          if (isMobile) setToggle(!toggle);
+                          else setToggle(false);
+
                           setDropdown({
                             ...showDropdown,
                             active: false,
@@ -2406,7 +2407,8 @@ const Sidebar = ({ toggle, setToggle }) => {
                         </div>
                       </div>
                     </Link>
-                  ))}
+                  );
+                })}
 
                 {/* 11. Others Dropdown */}
                 {dropDown?.map((item, index) => (

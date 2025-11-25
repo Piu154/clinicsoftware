@@ -70,21 +70,21 @@ const Payments = () => {
         return <p className="ag_grid_cap ">{params.value}</p>;
       },
     },
-    {
-      headerName: "Date",
-      field: "date",
-      width: isMobile ? 100 : 160,
-      minWidth: isMobile ? 100 : 120,
+    // {
+    //   headerName: "Date",
+    //   field: "date",
+    //   width: isMobile ? 100 : 160,
+    //   minWidth: isMobile ? 100 : 120,
 
-      cellRenderer: function (params) {
-        return (
-          <p className=" ">
-            {/* {params.value} */}
-            {moment(params.value).format("MM-DD-YYYY") || "..."}
-          </p>
-        );
-      },
-    },
+    //   cellRenderer: function (params) {
+    //     return (
+    //       <p className=" ">
+    //         {/* {params.value} */}
+    //         {moment(params.value).format("MM-DD-YYYY") || "..."}
+    //       </p>
+    //     );
+    //   },
+    // },
     {
       headerName: "Collection Amount",
       field: "amount",

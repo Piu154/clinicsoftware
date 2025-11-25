@@ -186,7 +186,7 @@ const Analytics = lazyWithRetry(() => import("./others/analytics"));
 const Analytics2 = lazyWithRetry(() => import("./others/analytics2"));
 const Forms = lazyWithRetry(() => import("./others/forms"));
 const Reputation = lazyWithRetry(() => import("./others/reputation"));
-const MarketingIQ = lazyWithRetry(() => import("./others/marketing"));
+const MarketingIQ = lazyWithRetry(() => import("./others/marketing/index"));
 const PhoneIQ = lazyWithRetry(() => import("./others/phoneIQ"));
 const Role = lazyWithRetry(() => import("./roles/RoleAccess"));
 const Exception = lazyWithRetry(() =>

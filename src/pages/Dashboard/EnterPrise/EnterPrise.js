@@ -53,7 +53,7 @@ const Dashboard = () => {
   const { arClaimData, isLoadingarClaimData } = useSelector(
     (state) => state.financialArSlices
   );
-  // console.log("arClaimData", arClaimData);
+  console.log("enterPriseReportData", enterPriseReportData);
   const [isDateSelectionDisabled, setIsDateSelectionDisabled] = useState(false);
   useEffect(() => {
     dispatch(fetchArClaimData({ inputFields }));
@@ -248,6 +248,7 @@ const Dashboard = () => {
         { label: "Avg. Collection/New Patient", key: "avgCollections" },
         { label: "Collections / Gross Prod", key: "collectionsPerGross" },
         { label: "Adj Prod / Gross Prod", key: "adjustedPerGross" },
+        { label: "Open Claims Avg Age", key: "openClaimsAvgAge" },
       ];
 
       // Clone metrics so original order is preserved
@@ -516,6 +517,10 @@ const Dashboard = () => {
       {
         label: "Adj Prod / Gross Prod Enterprise Total",
         key: "adjustedPerGross",
+      },
+      {
+        label: "Open Claims Avg Age",
+        key: "openClaimsAvgAge",
       },
     ];
 
@@ -1130,6 +1135,16 @@ const Dashboard = () => {
                     </td>
                   </tr>
                   {generateMetricRow("avgCollections")}
+
+                  <tr className="header-row">
+                    <td
+                      colSpan={months.length + 3}
+                      style={{ backgroundColor: "#0c4e99", color: "white" }}
+                    >
+                      Open Claims Avg Age
+                    </td>
+                  </tr>
+                  {generateMetricRow("openClaimsAvgAge")}
 
                   {renderEnterpriseTotalsSection()}
                 </tbody>
