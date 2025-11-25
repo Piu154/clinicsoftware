@@ -142,6 +142,7 @@ const Role = () => {
   const filteredUsers = users.filter((u) =>
     u.groupName.toLowerCase().includes(searchTerm.toLowerCase())
   );
+  // console.log("filteredUsers", filteredUsers);
 
   return (
     <>

@@ -27,7 +27,7 @@ import { IoMdRemoveCircleOutline } from "react-icons/io";
 import DashboardDelConfirm from "./../../pages/Dashboard/PracticeIQ/CustomDashBoards/DashboardDelConfirm";
 import { Loader } from "../../UI/Loader/Loader";
 import { SpaceContext } from "antd/lib/space";
-import { SiEnterprisedb } from "react-icons/si";
+import { SiEnterprisedb, SiGooglemarketingplatform } from "react-icons/si";
 import logo from "../../assets/img/logo/logo-1.png";
 const Sidebar = ({ toggle, setToggle }) => {
   const dispatch = useDispatch();
@@ -55,7 +55,7 @@ const Sidebar = ({ toggle, setToggle }) => {
     showReports: true,
     showEnterprise: false,
   });
-
+  // console.log("authData", authData);
   const toggleDropdown = (dropdown) => {
     setShowDropdowns((prevState) => ({
       ...prevState,
@@ -111,6 +111,8 @@ const Sidebar = ({ toggle, setToggle }) => {
     ClinicsOperatories: false,
     Clinicsprovider: false,
     ClinicsEdit: false,
+    CollectionReport: true,
+    TagPerformence: true,
   });
 
   // console.log("pageVisibility", pageVisibility);
@@ -160,6 +162,8 @@ const Sidebar = ({ toggle, setToggle }) => {
       ClinicsOperatories: "/dashboard/clinics/operatories",
       Clinicsprovider: "/dashboard/clinics/providers",
       ClinicsEdit: "/dashboard/clinics/Edit",
+      CollectionReport: "/dashboard/Collection-Report",
+      TagPerformence: "/dashboard/Tag-Performance",
     };
 
     // Create a new visibility object based on authData
@@ -214,7 +218,9 @@ const Sidebar = ({ toggle, setToggle }) => {
   const enterpriseMenu =
     pageVisibility.EnterpriseDashboard ||
     pageVisibility.EnterpriseDashboardAR ||
-    pageVisibility.DoctorDashboard
+    pageVisibility.DoctorDashboard ||
+    pageVisibility.CollectionReport ||
+    pageVisibility.TagPerformence
       ? true
       : false;
   ////////////////PAGES//////////////////////
@@ -463,16 +469,16 @@ const Sidebar = ({ toggle, setToggle }) => {
           disable: false,
         },
 
-        {
-          display: "availability",
-          icon: <MdEventAvailable />,
-          link: "availability",
-          // path: "/dashboard/availability",
-          role: pageVisibility.availability,
-          targe: "_self",
-          disable: true,
-          hidden: hidden,
-        },
+        // {
+        //   display: "availability",
+        //   icon: <MdEventAvailable />,
+        //   link: "availability",
+        //   // path: "/dashboard/availability",
+        //   role: pageVisibility.availability,
+        //   targe: "_self",
+        //   disable: true,
+        //   hidden: hidden,
+        // },
         {
           display: "users",
           icon: <FiUsers />,
@@ -575,7 +581,7 @@ const Sidebar = ({ toggle, setToggle }) => {
             },
             {
               display: "P&L Report",
-              link: "P-L-Report",
+              // link: "P-L-Report",
               target: "_self",
               role: true,
               disable: true,
@@ -609,7 +615,7 @@ const Sidebar = ({ toggle, setToggle }) => {
         {
           display: "Analytics",
           targe: "_self",
-          link: "Analytics",
+          // link: "Analytics",
           role: true,
           disable: true,
           hidden: hidden,
@@ -618,7 +624,7 @@ const Sidebar = ({ toggle, setToggle }) => {
         {
           display: "Analytics2",
           targe: "_self",
-          link: "Analytics2",
+          // link: "Analytics2",
           role: true,
           disable: true,
           hidden: hidden,
@@ -626,7 +632,7 @@ const Sidebar = ({ toggle, setToggle }) => {
         {
           display: "call_Logs",
           targe: "_self",
-          link: "call_Logs",
+          // link: "call_Logs",
           role: true,
           disable: true,
           hidden: hidden,
@@ -642,7 +648,7 @@ const Sidebar = ({ toggle, setToggle }) => {
         {
           display: "Contacts",
           targe: "_self",
-          link: "Contacts",
+          // link: "Contacts",
           role: true,
           disable: true,
           hidden: hidden,
@@ -650,7 +656,7 @@ const Sidebar = ({ toggle, setToggle }) => {
         {
           display: "Opportunities",
           targe: "_self",
-          link: "Opportunities",
+          // link: "Opportunities",
           role: true,
           disable: true,
           hidden: hidden,
@@ -658,7 +664,7 @@ const Sidebar = ({ toggle, setToggle }) => {
         {
           display: "revenue",
           targe: "_self",
-          link: "revenue",
+          // link: "revenue",
           role: true,
           disable: true,
           hidden: hidden,
@@ -666,7 +672,7 @@ const Sidebar = ({ toggle, setToggle }) => {
         {
           display: "tasks",
           targe: "_self",
-          link: "tasks",
+          // link: "tasks",
           role: true,
           disable: true,
           hidden: hidden,
@@ -674,7 +680,7 @@ const Sidebar = ({ toggle, setToggle }) => {
         {
           display: "phone",
           targe: "_self",
-          link: "phone",
+          // link: "phone",
           role: true,
           disable: true,
           hidden: hidden,
@@ -682,7 +688,7 @@ const Sidebar = ({ toggle, setToggle }) => {
         {
           display: "marketing",
           targe: "_self",
-          link: "marketing",
+          // link: "marketing",
           role: true,
           disable: true,
           hidden: hidden,
@@ -690,7 +696,7 @@ const Sidebar = ({ toggle, setToggle }) => {
         {
           display: "Marketing-ROI",
           targe: "_self",
-          link: "marketingRoi",
+          // link: "marketingRoi",
           role: true,
           disable: true,
           hidden: hidden,
@@ -698,7 +704,7 @@ const Sidebar = ({ toggle, setToggle }) => {
         {
           display: "huddle",
           targe: "_self",
-          link: "huddle",
+          // link: "huddle",
           role: true,
           disable: true,
           hidden: hidden,
@@ -707,7 +713,7 @@ const Sidebar = ({ toggle, setToggle }) => {
         {
           display: "forms",
           targe: "_self",
-          link: "forms",
+          // link: "forms",
           role: true,
           disable: true,
           hidden: hidden,
@@ -715,7 +721,7 @@ const Sidebar = ({ toggle, setToggle }) => {
         {
           display: "payment",
           targe: "_self",
-          link: "payment",
+          // link: "payment",
           role: true,
           disable: true,
           hidden: hidden,
@@ -740,7 +746,7 @@ const Sidebar = ({ toggle, setToggle }) => {
         {
           display: "summary",
           targe: "_self",
-          link: "summary",
+          // link: "summary",
           role: true,
           disable: true,
           hidden: hidden,
@@ -748,7 +754,7 @@ const Sidebar = ({ toggle, setToggle }) => {
         {
           display: "performance",
           targe: "_self",
-          link: "performance",
+          // link: "performance",
           role: true,
           disable: true,
           hidden: hidden,
@@ -756,7 +762,7 @@ const Sidebar = ({ toggle, setToggle }) => {
         {
           display: "treatment",
           targe: "_self",
-          link: "treatment",
+          // link: "treatment",
           role: true,
           disable: true,
           hidden: hidden,
@@ -764,7 +770,7 @@ const Sidebar = ({ toggle, setToggle }) => {
         {
           display: "recall",
           targe: "_self",
-          link: "recall",
+          // link: "recall",
           role: true,
           disable: true,
           hidden: hidden,
@@ -772,7 +778,7 @@ const Sidebar = ({ toggle, setToggle }) => {
         {
           display: "reactivation",
           targe: "_self",
-          link: "reactivation",
+          // link: "reactivation",
           role: true,
           disable: true,
           hidden: hidden,
@@ -780,7 +786,7 @@ const Sidebar = ({ toggle, setToggle }) => {
         {
           display: "cancelled-Appointments",
           targe: "_self",
-          link: "cancelled-Appointments",
+          // link: "cancelled-Appointments",
           role: true,
           disable: true,
           hidden: hidden,
@@ -788,7 +794,7 @@ const Sidebar = ({ toggle, setToggle }) => {
         {
           display: "preappointments",
           targe: "_self",
-          link: "preappointments",
+          // link: "preappointments",
           role: true,
           disable: true,
           hidden: hidden,
@@ -804,7 +810,7 @@ const Sidebar = ({ toggle, setToggle }) => {
         {
           display: "automatic-Tasks",
           targe: "_self",
-          link: "automatic-Tasks",
+          // link: "automatic-Tasks",
           role: true,
           disable: true,
           hidden: hidden,
@@ -827,7 +833,7 @@ const Sidebar = ({ toggle, setToggle }) => {
           display: "Collection-Report",
           targe: "_self",
           link: "Collection-Report",
-          role: true,
+          role: pageVisibility.CollectionReport,
           disable: false,
           hidden: hidden,
         },
@@ -855,10 +861,48 @@ const Sidebar = ({ toggle, setToggle }) => {
           display: "Tag-Performance",
           targe: "_self",
           link: "Tag-Performance",
-          role: true,
+          role: pageVisibility.TagPerformence,
           disable: false,
           hidden: hidden,
         },
+      ],
+    },
+  ];
+  const marketingDropDown = [
+    {
+      display: "Enterprise",
+
+      icon: <SiGooglemarketingplatform />,
+      role: marketingMenu,
+      items: [
+        // {
+        //   display: "Enterprise-Dashboard",
+        //   targe: "_self",
+        //   link: "Enterprise-Dashboard",
+        //   role: pageVisibility.EnterpriseDashboard,
+        // },
+        // {
+        //   display: "Enterprise-Dashboard(AR)",
+        //   targe: "_self",
+        //   link: "Enterprise-Dashboard(AR)",
+        //   // role: pageVisibility.EnterpriseDashboardAR,
+        // },
+        // {
+        //   display: "Doctor-Dashboard",
+        //   targe: "_self",
+        //   link: "Doctor-Dashboard",
+        //   // role: pageVisibility.DoctorDashboard,
+        //   // hidden: hidden,
+        //   // disable: true,
+        // },
+        // {
+        //   display: "Tag-Performance",
+        //   targe: "_self",
+        //   link: "Tag-Performance",
+        //   // role: pageVisibility.TagPerformence,
+        //   disable: false,
+        //   hidden: hidden,
+        // },
       ],
     },
   ];
@@ -891,7 +935,7 @@ const Sidebar = ({ toggle, setToggle }) => {
           display: "home",
           targe: "_self",
           link: "home",
-          role: true,
+          // role: true,
           role: pageVisibility.Home,
           icon: (
             <Tooltip placement="top" title="Create Dashboard">
@@ -928,7 +972,7 @@ const Sidebar = ({ toggle, setToggle }) => {
         {
           display: "hygienists",
           targe: "_self",
-          link: "hygienists",
+          // link: "hygienists",
           role: true,
           disable: true,
           hidden: hidden,
@@ -936,7 +980,7 @@ const Sidebar = ({ toggle, setToggle }) => {
         {
           display: "role-based",
           targe: "_self",
-          link: "role-based",
+          // link: "role-based",
           role: true,
           disable: true,
           hidden: hidden,
@@ -951,7 +995,7 @@ const Sidebar = ({ toggle, setToggle }) => {
         {
           display: "advanced",
           targe: "_self",
-          link: "advanced",
+          // link: "advanced",
           role: true,
           disable: true,
           hidden: hidden,
@@ -959,7 +1003,7 @@ const Sidebar = ({ toggle, setToggle }) => {
         {
           display: "dashboard-lib",
           targe: "_self",
-          link: "dashboard-lib",
+          // link: "dashboard-lib",
           role: true,
           disable: true,
           hidden: hidden,
@@ -982,7 +1026,7 @@ const Sidebar = ({ toggle, setToggle }) => {
         },
         {
           display: "Provider-Hours",
-          link: "Provider-Hours",
+          // link: "Provider-Hours",
 
           role: true,
           disable: true,
@@ -990,7 +1034,7 @@ const Sidebar = ({ toggle, setToggle }) => {
         },
         {
           display: "Provider-Hours-Worked",
-          link: "Provider-Hours-Worked",
+          // link: "Provider-Hours-Worked",
 
           role: true,
           disable: true,

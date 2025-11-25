@@ -130,6 +130,7 @@ const ApptBookingModal = ({ isApptBookOpen, setIsApptBookOpen, slotInfo }) => {
   const { PatientsID, PatientsIDIsLoading } = useSelector(
     (state) => state.patientsList
   );
+  // console.log("PatientsID", PatientsID);
   const { isLoadingBookAppmtSchedular } = useSelector(
     (state) => state.schedular
   );
@@ -326,26 +327,24 @@ const ApptBookingModal = ({ isApptBookOpen, setIsApptBookOpen, slotInfo }) => {
       setFormErrors(errors);
     }
   };
-
-  const optionsPatients =
-    PatientsID?.isSuccess !== false
-      ? PatientsID?.map((item) => ({
-          id: item?.id,
-          key: item?.id,
-          value: `${item?.name}`,
-
-          email: item?.email,
-          number: item?.phoneNumber,
-          city: item?.city,
-          state: item?.state,
-          address: item?.address,
-          zipCode: item?.zipcode,
-          dob: item?.birthdate,
-          gender: item?.gender,
-          firstName: item?.firstName?.trim()?.replace(/\s+/g, " ").trim(),
-          lastName: item?.lastName?.trim()?.replace(/\s+/g, " ").trim(),
-        }))
-      : [];
+  const optionsPatients = Array.isArray(PatientsID)
+    ? PatientsID.map((item) => ({
+        label: item.name,
+        id: item.id,
+        key: item.id,
+        value: item.id,
+        email: item.email,
+        number: item.phoneNumber,
+        city: item.city,
+        state: item.state,
+        address: item.address,
+        zipCode: item.zipcode,
+        dob: item.birthdate,
+        gender: item.gender,
+        firstName: item.firstName?.trim()?.replace(/\s+/g, " ").trim(),
+        lastName: item.lastName?.trim()?.replace(/\s+/g, " ").trim(),
+      }))
+    : [];
 
   function debounce(func, delay) {
     let timer;
@@ -357,7 +356,7 @@ const ApptBookingModal = ({ isApptBookOpen, setIsApptBookOpen, slotInfo }) => {
 
   const debouncedHandleSearchPatient = useCallback(
     debounce(async (searchText) => {
-      if (searchText.length >= 3 && inputFields !== 0 && inputFields !== "") {
+      if (inputFields !== 0 && inputFields !== "") {
         dispatch(
           fetchPatientsID({ inputFields: inputFields, text: searchText })
         );
@@ -509,24 +508,18 @@ const ApptBookingModal = ({ isApptBookOpen, setIsApptBookOpen, slotInfo }) => {
             </Form.Label>
             <AutoComplete
               name="FirstName"
-              options={patientSearch.length < 3 ? null : optionsPatients}
-              allowClear={true}
+              options={patientSearch.length < 3 ? [] : optionsPatients}
+              allowClear
               className={`custom-autocomplete ${
                 formErrors.firstName ? "is-invalid" : ""
               }`}
               backfill
-              onSelect={(value, option) => {
-                autoFill(option);
-              }}
+              onSelect={(value, option) => autoFill(option)}
               onSearch={debouncedHandleSearchPatient}
               onChange={(value) => {
                 setPatientSearch(value);
-                // Update formData and reset any related errors upon changing the value
                 handleInputChange("firstName", value);
-                if (value === "" || value === undefined) {
-                  // Checks if the input is explicitly cleared
-                  handleClear(); // Call the function when the input is cleared
-                }
+                if (!value) handleClear();
               }}
               placeholder="First Name"
               notFoundContent={
@@ -536,14 +529,11 @@ const ApptBookingModal = ({ isApptBookOpen, setIsApptBookOpen, slotInfo }) => {
                   "No Data Found"
                 )
               }
-              autoFocus={true}
+              autoFocus
               value={formData.firstName}
-              filterOption={(inputValue, option) =>
-                option.firstName
-                  ?.toUpperCase()
-                  .indexOf(inputValue?.toUpperCase()) !== -1
-              }
+              filterOption={false} // 🔥 IMPORTANT FIX
             />
+
             {formErrors.firstName && (
               <div className="invalid-feedback d-block">
                 {formErrors.firstName}

@@ -26,6 +26,7 @@ export const defaultLogin = async (values) => {
 
 export const defaultOtpVerify = async (values) => {
   const { data } = await axiosInstance.post(`api/Auth/verify-2fa`, values);
+
   data.token && setSession(data.token);
   return data;
 };

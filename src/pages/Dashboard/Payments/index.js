@@ -32,7 +32,7 @@ const Payments = () => {
   );
   const isMobile = window.innerWidth <= 768;
   const { authData } = useSelector((state) => state.OtpSlices);
-
+  ///dashboard/payments/payments-Details
   const getPaymentDetailsView = () => {
     const matchPaymentDetailsUrl = authData.includes(
       "/dashboard/paymentsdetails"
@@ -114,7 +114,7 @@ const Payments = () => {
       cellRenderer: function (params) {
         return (
           <div className="d-flex  mt-2 actions_ag_grid">
-            {params.data.accessPaymentsDetails && (
+            {authData.includes("/dashboard/payments/payments-Details") && (
               <Tooltip placement="right" title="Payment Details">
                 <BsCashCoin
                   className="mx-2 edit_btn"

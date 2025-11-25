@@ -24,6 +24,7 @@ import FilterCheckBox from "../schedule/FilterCheckBox";
 import FilterEnterPrise from "./FilterEnterPrise";
 import { fetchEnterPriseReport } from "../../../redux/enterPriseslice/EnterPriseSlice";
 import moment, { now } from "moment";
+import { fetchArClaimData } from "../../../redux/FinancialArSlice";
 
 const Dashboard = () => {
   const tableRef = useRef(null);
@@ -49,7 +50,14 @@ const Dashboard = () => {
   const { enterPriseReportData, isLoadingEnterPrise } = useSelector(
     (state) => state.enterPriseReportSlices
   );
+  const { arClaimData, isLoadingarClaimData } = useSelector(
+    (state) => state.financialArSlices
+  );
+  // console.log("arClaimData", arClaimData);
   const [isDateSelectionDisabled, setIsDateSelectionDisabled] = useState(false);
+  useEffect(() => {
+    dispatch(fetchArClaimData({ inputFields }));
+  }, [inputFields]);
   // utility to shuffle array
   const shuffleArray = (array) => {
     let shuffled = [...array];

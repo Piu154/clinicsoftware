@@ -150,8 +150,7 @@ const CollectionReportDetails = () => {
         <Col lg={2} md={2} sm={2}></Col>
         <Col lg={8} md={8} sm={8}>
           <h6 className="text-center" style={{ color: "#6C757D" }}>
-            Collection Report Details For {location?.state?.clinicName} on{" "}
-            {moment(location?.state?.date).format("MM-DD-YYYY")}{" "}
+            Collection Report Details For {location?.state?.clinicName}
           </h6>
         </Col>
         <Col lg={2} md={2} sm={2}>
