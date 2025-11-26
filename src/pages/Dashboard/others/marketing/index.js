@@ -1,7 +1,13 @@
-import React, { useState, useRef } from "react";
+import React, {
+  useState,
+  useRef,
+  useEffect,
+  useCallback,
+  useContext,
+} from "react";
 import { Dropdown, Menu, Popover, Select } from "antd";
 
-import { Card, Col, Container, Form, Row } from "react-bootstrap";
+import { Button, Card, Col, Container, Form, Row } from "react-bootstrap";
 import {
   BsCalendar,
   BsCurrencyDollar,
@@ -15,6 +21,12 @@ import { AgGridReact } from "ag-grid-react";
 import "ag-grid-community/styles/ag-grid.css";
 import "ag-grid-community/styles/ag-theme-alpine.css";
 import BarChart from "../../../../components/common/BarChart";
+import { useDispatch, useSelector } from "react-redux";
+import { FaFileDownload } from "react-icons/fa";
+import moment from "moment";
+import Grid from "../../../../components/common/ModalGrid";
+import SelectedPatientOverview from "../../../../components/PatientOverviews/SelectedPatientOverview";
+import { Context } from "../../../../components/common/AppCentralisedDataStore";
 
 // ChartJS.register(...registerables);
 // ag grid
@@ -23,35 +35,66 @@ const MarketingIQ = () => {
   const gridRef = useRef();
   const [rowData, setRowData] = useState([]);
   const [filterShow, setFilterShow] = useState(false);
+  const { MarketingData, MarketingIsLoading } = useSelector(
+    (state) => state.marketingSlices
+  );
+  const { setPatientInputFields } = useContext(Context);
+  const [patientOverViewData, setPatientOverViewData] = useState([]);
+  const [patientOverViewModal, setPatientOverViewModal] = useState(false);
+  const openPatientOverView = (params) => {
+    // console.log("params?.data?", params?.data);
+    setPatientOverViewData(params?.data?.patientId);
 
+    setPatientInputFields(params?.data?.patientId);
+    setPatientOverViewModal(true);
+  };
   const [columnDefs] = useState([
     {
       headerName: "Name",
-      field: "",
+      field: "name",
       width: 100,
       minWidth: 150,
       cellRenderer: function (params) {
         return (
-          <p className="ag_grid_caps cursors head_td ">
-            {params.value} {params.data.lastName}
+          <p
+            className="ag_grid_caps cursors head_td "
+            onClick={() => openPatientOverView(params)}
+          >
+            {params.value}
           </p>
         );
       },
     },
-
+    {
+      headerName: "Email",
+      field: "email",
+      width: 150,
+      minWidth: 150,
+      cellRenderer: function (params) {
+        return <p className="  cursors ">{params.value}</p>;
+      },
+    },
     {
       headerName: "Phone Number",
-      field: "",
+      field: "phone",
       width: 100,
       minWidth: 150,
       cellRenderer: function (params) {
         return <p className="  cursors ">{params.value}</p>;
       },
     },
-
     {
-      headerName: "Email",
-      field: "",
+      headerName: "Appointment Time",
+      field: "startTime",
+      width: 100,
+      minWidth: 150,
+      cellRenderer: (params) => {
+        return params.value ? moment(params.value).format("MM-DD-YYYY") : "";
+      },
+    },
+    {
+      headerName: "Status",
+      field: "status",
       width: 100,
       minWidth: 150,
       cellRenderer: function (params) {
@@ -59,20 +102,33 @@ const MarketingIQ = () => {
       },
     },
   ]);
+
   const defaultColDef = {
-    //  filter: true,
-    //  sortable: true,
-    //  floatingFilter: true,
+    filter: true,
+    sortable: true,
+    floatingFilter: true,
     flex: 1,
     resizable: true,
     height: 100,
-    minWidth: 100,
+    minWidth: 50,
+    enableAutoSizeColumns: true,
+    suppressSizeToFit: true,
   };
+  useEffect(() => {
+    setRowData(MarketingData);
+  }, [MarketingData]);
 
   const onGridReady = (params) => {
-    // gridApi = params.api;
-    setRowData([]);
+    // totalRow(params?.api, rowData);
+    // setRowData(productionLeaderData);
   };
+  const onBtnExport = useCallback(() => {
+    const params = {
+      fileName: "MarketingReport.csv",
+    };
+    gridRef.current.api.exportDataAsCsv(params);
+  }, []);
+
   return (
     <div>
       <Container className="p-3">
@@ -80,10 +136,8 @@ const MarketingIQ = () => {
 
         <Card className="mt-5 p-3">
           <div className="d-flex justify-content-between align-items-center">
-            <div></div>
             <div>
-              {" "}
-              <Form.Group className="d-flex align-items-center filter-item">
+              {/* <Form.Group className="d-flex align-items-center filter-item">
                 <Form.Label
                   style={{ marginRight: "10px", marginBottom: "2px" }}
                   className="form_select"
@@ -95,51 +149,49 @@ const MarketingIQ = () => {
                   style={{ width: "150px" }}
                   // onChange={handleChange}
                   // options={options}
-                  dropdownClassName="custom-dropdown-style"
-                  dropdownStyle={{ width: "150px" }}
+                  dropdownClassName="custom-dropdown-styles"
+                  // dropdownStyle={{ width: "150px" }}
                   popupMatchSelectWidth={false}
                   className="custom_dropdown"
                 />
-              </Form.Group>
+              </Form.Group> */}
+            </div>
+            <div>
+              {" "}
+              {rowData && rowData.length > 0 && (
+                <Button
+                  onClick={onBtnExport}
+                  className="d-flex exportBtn  exportBtnn align-items-center"
+                >
+                  Export <FaFileDownload className="mx-1" />
+                </Button>
+              )}{" "}
             </div>
           </div>
-          {/* {filterShow && (
-            <div className="filter_show mt-2 mx-5">
-              <Select
-                className="rounded_md"
-                defaultValue="Open"
-                placeholder="Select Status"
-                style={{
-                  width: 120,
-                }}
-                //  onChange={handleChange}
-              >
-                <Option value="Open">Open</Option>
-                <Option value="Completed">Completed</Option>
-              </Select>
-            </div>
-          )} */}
+
           <div
             className="ag-theme-alpine mt-4"
             style={{ height: "40vh", width: "100%", color: "#1b2a55" }}
           >
-            <AgGridReact
-              ref={gridRef}
-              rowData={rowData}
-              columnDefs={columnDefs}
-              defaultColDef={defaultColDef}
-              animateRows={true}
-              rowSelection="multiple"
+            <Grid
               onGridReady={onGridReady}
-              enableBrowserTooltips={true}
-              pagination={true}
-              paginationPageSize={50}
-              debounceVerticalScrollbar={true}
-              // paginationAutoPageSize={true}
+              columnDefs={columnDefs}
+              rowData={rowData}
+              gridRef={gridRef}
+              defaultColDef={defaultColDef}
+              isLoading={MarketingIsLoading}
+              setRowData={setRowData}
+              // gridOptions={gridOptions}
             />
           </div>
         </Card>
       </Container>
+      <SelectedPatientOverview
+        patientOverViewModal={patientOverViewModal}
+        setPatientOverViewModal={setPatientOverViewModal}
+        patientOverViewData={patientOverViewData}
+        isOpd={false}
+      />
     </div>
   );
 };

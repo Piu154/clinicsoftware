@@ -69,6 +69,7 @@ import {
 import { GoSearch } from "react-icons/go";
 import { fetchHygPtsSeen } from "../../../redux/hygPtsSlice/HygPtsSlice";
 import { fetchcollectionReportData } from "../../../redux/Collectionreport/CollectionreportSlice";
+import { fetchMarketing } from "../../../redux/MarketingSlice/MarketingSlice";
 const { RangePicker } = DatePicker;
 // ];
 const dateFormat = "MM-DD-YYYY";
@@ -154,6 +155,10 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
       } else if (path === "/dashboard/appointments") {
         promises.push(
           dispatch(fetchAppointment({ inputFields, startDate, endDate }))
+        );
+      } else if (path === "/dashboard/marketing") {
+        promises.push(
+          dispatch(fetchMarketing({ inputFields, startDate, endDate }))
         );
       } else if (path === "/dashboard/payments") {
         promises.push(
@@ -369,6 +374,11 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
       if (path === "/dashboard/appointments") {
         promises.push(
           dispatch(fetchAppointment({ inputFields, startDate, endDate }))
+        );
+      }
+      if (path === "/dashboard/marketing") {
+        promises.push(
+          dispatch(fetchMarketing({ inputFields, startDate, endDate }))
         );
       }
       if (path === "/dashboard/payments") {

@@ -340,17 +340,25 @@ const Dashboard = () => {
             const avg = clinic.month.length
               ? (total / clinic.month.length).toFixed(2)
               : 0;
-
+            const isOpenClaimsAge = metric.key === "openClaimsAvgAge";
             return (
               <tr key={i}>
                 <td>{metric.label}</td>
                 {clinic.month.map((data, idx) => (
                   <td key={idx} className="text-right">
-                    {formatNumber(data?.[metric.key] || 0)}
+                    {isOpenClaimsAge
+                      ? (data?.[metric.key] || 0).toFixed(2)
+                      : formatNumber(data?.[metric.key] || 0)}
                   </td>
                 ))}
-                <td className="text-right">{formatNumber(total.toFixed(2))}</td>
-                <td className="text-right">{formatNumber(avg)}</td>
+                <td className="text-right">
+                  {isOpenClaimsAge
+                    ? total.toFixed(2)
+                    : formatNumber(total.toFixed(2))}
+                </td>
+                <td className="text-right">
+                  {isOpenClaimsAge ? avg : formatNumber(avg)}
+                </td>
               </tr>
             );
           })}
@@ -552,24 +560,31 @@ const Dashboard = () => {
             "patientsSeen",
             "appointmentsCompleted",
           ].includes(item.key);
+          const isOpenClaimsAge = item.key === "openClaimsAvgAge";
 
           return (
             <tr key={idx}>
               <td style={cellStyle}>{item.label}</td>
               {months.map((m, i) => (
                 <td className="text-right" style={cellStyle} key={i}>
-                  {isRounded
+                  {isOpenClaimsAge
+                    ? (monthTotals[m] || 0).toFixed(2)
+                    : isRounded
                     ? Math.round(monthTotals[m] || 0)
                     : formatNumber((monthTotals[m] || 0).toFixed(2))}
                 </td>
               ))}
               <td className="text-right" style={cellStyle}>
-                {isRounded
+                {isOpenClaimsAge
+                  ? grandTotal.toFixed(2)
+                  : isRounded
                   ? Math.round(grandTotal)
                   : formatNumber(grandTotal.toFixed(2))}
               </td>
               <td className="text-right" style={cellStyle}>
-                {isRounded
+                {isOpenClaimsAge
+                  ? average.toFixed(2)
+                  : isRounded
                   ? Math.round(average)
                   : formatNumber(average.toFixed(2))}
               </td>
