@@ -24,19 +24,20 @@ const PaymentDetails = () => {
   const { paymentDetailsList, paymentDetailsIsLoading } = useSelector(
     (state) => state.paymentsList
   );
-  const { setPatientInputFields, inputFields } = useContext(Context);
+  const { setPatientInputFields, inputFields, startDate, endDate } =
+    useContext(Context);
   const [searchPatientOverviewModal, setSearchPatientOverviewModal] =
     useState(false);
   const [activeTab, setActiveTab] = useState("Tab1");
 
-  // console.log('paymentDetailsList', paymentDetailsList);
+  // console.log("location?.state", location?.state);
   useEffect(() => {
     if (location?.state) {
       dispatch(
         fetchPaymentDetails({
           clinicID: location?.state?.clinicID,
-          startDate: location?.state?.date,
-          endDate: location?.state?.date,
+          startDate: startDate,
+          endDate: endDate,
         })
       );
     } else {
@@ -92,7 +93,7 @@ const PaymentDetails = () => {
       },
     },
     {
-      headerName: "Total Amount",
+      headerName: "Amount",
       field: "amount",
       width: 280,
       minWidth: 270,

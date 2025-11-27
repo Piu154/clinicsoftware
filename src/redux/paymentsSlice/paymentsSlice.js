@@ -30,7 +30,7 @@ export const fetchPayments = createAsyncThunk(
 export const fetchPaymentDetails = createAsyncThunk(
   "paymentDetails/paymentDetailsList",
   async (params, { rejectWithValue }) => {
-    // console.log('params', params)
+    // console.log("params", params);
     try {
       const { data } = await axiosInstance.get(
         `/Api/Practice/get-paymentsBypatient?clinicId=${params.clinicID}&startDate=${params.startDate}&endDate=${params.endDate}`
