@@ -28,6 +28,7 @@ import Grid from "../../../../components/common/ModalGrid";
 import SelectedPatientOverview from "../../../../components/PatientOverviews/SelectedPatientOverview";
 import { Context } from "../../../../components/common/AppCentralisedDataStore";
 import {
+  fetchMarketing,
   fetchMarketingallpatients,
   fetchMarketingPatientNotonRecalls,
 } from "../../../../redux/MarketingSlice/MarketingSlice";
@@ -36,6 +37,8 @@ import {
 // ag grid
 const { Option } = Select;
 const MarketingIQ = () => {
+  const [showFilterDashboard, setShowFilterDashboard] = useState(false);
+
   const dispatch = useDispatch();
   const gridRef = useRef(null);
   const [rowData, setRowData] = useState([]);
@@ -51,7 +54,8 @@ const MarketingIQ = () => {
     MarketingallpatientsIsLoading,
   } = useSelector((state) => state.marketingSlices);
 
-  const { setPatientInputFields, inputFields } = useContext(Context);
+  const { setPatientInputFields, inputFields, startDate, endDate } =
+    useContext(Context);
 
   const [patientOverViewData, setPatientOverViewData] = useState([]);
   const [patientOverViewModal, setPatientOverViewModal] = useState(false);
@@ -64,11 +68,19 @@ const MarketingIQ = () => {
 
   const [selectedPatientType, setSelectedPatientType] = useState("all");
 
-  // FETCH API CALLS
   useEffect(() => {
-    dispatch(fetchMarketingallpatients(inputFields));
-    dispatch(fetchMarketingPatientNotonRecalls(inputFields));
-  }, [inputFields, selectedPatientType]);
+    if (selectedPatientType === "all") {
+      dispatch(fetchMarketingallpatients(inputFields));
+    }
+
+    if (selectedPatientType === "scheduled") {
+      dispatch(fetchMarketing({ inputFields, startDate, endDate }));
+    }
+
+    if (selectedPatientType === "recalls") {
+      dispatch(fetchMarketingPatientNotonRecalls(inputFields));
+    }
+  }, [selectedPatientType, inputFields, startDate, endDate]);
 
   // OPEN MODAL
   const openPatientOverView = (params) => {
@@ -165,7 +177,7 @@ const MarketingIQ = () => {
   return (
     <div>
       <Container className="p-3">
-        <FilterDashboard />
+        {showFilterDashboard && <FilterDashboard />}
 
         <Card className="mt-5 p-3">
           <div className="d-flex justify-content-end align-items-center gap-3">
@@ -174,13 +186,16 @@ const MarketingIQ = () => {
                 style={{ marginRight: "10px", marginBottom: "2px" }}
                 className="form_select"
               >
-                Select Clinic
+                Select
               </Form.Label>
 
               <Select
                 value={selectedPatientType}
                 style={{ width: "260px" }}
-                onChange={(value) => setSelectedPatientType(value)}
+                onChange={(value) => {
+                  setSelectedPatientType(value);
+                  setShowFilterDashboard(value === "scheduled");
+                }}
                 options={patientOptions}
                 dropdownClassName="custom-dropdown-styles"
                 popupMatchSelectWidth={false}

@@ -170,7 +170,7 @@ const Payments = () => {
       {isLoading ? (
         <div className="mt-2" style={{ height: "80vh", width: "100%" }}>
           <Skeleton
-            count={15}
+            count={20}
             style={{ height: "3rem" }}
             baseColor="#f7f7f7"
             highlightColor="#D4D4D8"

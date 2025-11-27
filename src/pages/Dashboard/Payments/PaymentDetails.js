@@ -30,7 +30,7 @@ const PaymentDetails = () => {
     useState(false);
   const [activeTab, setActiveTab] = useState("Tab1");
 
-  // console.log("location?.state", location?.state);
+  // console.log("paymentDetailsList", paymentDetailsList);
   useEffect(() => {
     if (location?.state) {
       dispatch(
@@ -132,9 +132,17 @@ const PaymentDetails = () => {
       floatingFilter: true,
     },
   };
+  useEffect(() => {
+    if (paymentDetailsList && location.state?.paymentSource) {
+      const filtered = paymentDetailsList.filter(
+        (x) => x.paymentSource === location.state.paymentSource
+      );
+      setRowData(filtered);
+    }
+  }, [paymentDetailsList, location.state?.paymentSource]);
 
   const onGridReady = (params) => {
-    setRowData(paymentDetailsList);
+    // setRowData(paymentDetailsList);
   };
 
   const onBtnExport = useCallback(() => {
@@ -181,7 +189,7 @@ const PaymentDetails = () => {
       {paymentDetailsIsLoading ? (
         <div className="mt-2" style={{ height: "80vh", width: "100%" }}>
           <Skeleton
-            count={15}
+            count={20}
             style={{ height: "2rem" }}
             baseColor="#f7f7f7"
             highlightColor="#D4D4D8"

@@ -156,10 +156,10 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
         promises.push(
           dispatch(fetchAppointment({ inputFields, startDate, endDate }))
         );
-      } else if (path === "/dashboard/marketing") {
-        promises.push(
-          dispatch(fetchMarketing({ inputFields, startDate, endDate }))
-        );
+        // } else if (path === "/dashboard/marketing") {
+        //   promises.push(
+        //     dispatch(fetchMarketing({ inputFields, startDate, endDate }))
+        //   );
       } else if (path === "/dashboard/payments") {
         promises.push(
           dispatch(fetchPayments({ inputFields, startDate, endDate }))
