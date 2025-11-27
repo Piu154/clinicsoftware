@@ -91,6 +91,7 @@ const ClinicFormsModalSchedule = ({
         toast.success(`Form Sent Successfully`, {
           position: "top-right",
         });
+        setShowFormsModal(false);
         dispatch(
           fetchFormsHistory({
             patientOverViewData,
