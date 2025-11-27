@@ -441,7 +441,9 @@ const Dashboard = () => {
           <td>{row.clinicName}</td>
           {row.monthValues.map((value, idx) => (
             <td key={idx} className="text-right">
-              {metric === "newPatientAdded" ? value : formatNumber(value)}
+              {metric === "newPatientAdded" || metric === "openClaimsAvgAge"
+                ? value
+                : formatNumber(value)}
             </td>
           ))}
           <td
@@ -456,7 +458,9 @@ const Dashboard = () => {
               }))
             }
           >
-            {metric === "newPatientAdded" ? row.total : formatNumber(row.total)}
+            {metric === "newPatientAdded" || metric === "openClaimsAvgAge"
+              ? row.total
+              : formatNumber(row.total)}
           </td>
           <td
             className="text-right sortable"
@@ -470,7 +474,7 @@ const Dashboard = () => {
               }))
             }
           >
-            {metric === "newPatientAdded"
+            {metric === "newPatientAdded" || metric === "openClaimsAvgAge"
               ? row.average.toFixed(2)
               : formatNumber(row.average)}
           </td>
