@@ -56,7 +56,7 @@ const MarketingIQ = () => {
 
   const { setPatientInputFields, inputFields, startDate, endDate } =
     useContext(Context);
-
+    // console.log("MarketingPatientNotonRecallsData",MarketingPatientNotonRecallsData);
   const [patientOverViewData, setPatientOverViewData] = useState([]);
   const [patientOverViewModal, setPatientOverViewModal] = useState(false);
 
@@ -134,31 +134,47 @@ const MarketingIQ = () => {
     minWidth: 50,
   };
 
-  // 🔥 FIXED DROPDOWN BEHAVIOUR — ALWAYS REFRESH GRID
   useEffect(() => {
     let newData = [];
-
+  
+    // pick data based on selection
     switch (selectedPatientType) {
       case "scheduled":
         newData = MarketingData || [];
         break;
+  
       case "recalls":
         newData = MarketingPatientNotonRecallsData || [];
         break;
+  
       case "all":
         newData = MarketingallpatientsData || [];
         break;
     }
-
-    setRowData([...newData]); // always new array so AG Grid refreshes
+  
+    // CLEAN DATA
+    const cleaned = newData.filter((item) => {
+      const name = (item.name || item.patientName || "").trim();
+      const email = (item.email || "").trim();
+      const phone = (item.phone || "").trim();
+  
+      return (
+        name !== "" &&
+        name !== "." &&
+        email !== "" &&
+        phone !== ""
+      );
+    });
+  
+    setRowData([...cleaned]);
   }, [
     selectedPatientType,
     MarketingData,
     MarketingPatientNotonRecallsData,
     MarketingallpatientsData,
-    selectedPatientType,
   ]);
-
+  
+  
   const onGridReady = (params) => {
     gridRef.current = params.api; // ✔ assigns AG Grid API
   };

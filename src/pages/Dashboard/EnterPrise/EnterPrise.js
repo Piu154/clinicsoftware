@@ -199,7 +199,7 @@ const Dashboard = () => {
       <tr style={{ backgroundColor: "gray" }}>
         <th
           className="text-center sortable"
-          style={{ padding: "10px 73px", cursor: "pointer" }}
+          style={{ padding: "10px 73px", cursor: "pointer",color: "white", }}
           onClick={() => {
             // Special handling for KPI column - shuffle data
             setRowData((prev) => shuffleArray(prev));
@@ -210,7 +210,7 @@ const Dashboard = () => {
         </th>
         {headerMonths?.map((month, index) => (
           <th
-            style={{ padding: "10px 73px", cursor: "pointer" }}
+            style={{ padding: "10px 73px", cursor: "pointer",color: "white", }}
             className="text-center sortable"
             key={index}
             onClick={() => handleSort(month)}
@@ -219,14 +219,14 @@ const Dashboard = () => {
           </th>
         ))}
         <th
-          style={{ padding: "10px 73px", cursor: "pointer" }}
+          style={{ padding: "10px 73px", cursor: "pointer",color: "white", }}
           className="text-center sortable"
           onClick={() => handleSort("total")}
         >
           Total {getSortIcon("total")}
         </th>
         <th
-          style={{ padding: "10px 73px", cursor: "pointer" }}
+          style={{ padding: "10px 73px", cursor: "pointer" ,color: "white",}}
           className="text-center sortable"
           onClick={() => handleSort("average")}
         >
@@ -1078,28 +1078,30 @@ const Dashboard = () => {
             }}
           >
             {groupBy === "Practice" ? (
-              <table
-                className="table table-bordered mt-md-3 mt-0 p-3 w-20"
-                ref={tableRef}
-              >
-                <thead>{renderTableHeader()}</thead>
-                <tbody>
-                  {sortedRowData.length === 0 ? (
-                    <tr>
-                      <td colSpan={months.length + 3} className="text-center">
-                        No data present here
-                      </td>
-                    </tr>
-                  ) : (
-                    <>
-                      {renderTableRows()}
-                      {renderEnterpriseTotalsSection()}
-                    </>
-                  )}
-                </tbody>
-              </table>
+              <div className="table-container">  <table
+              className="table table-bordered mt-md-3 mt-0 p-3 w-20"
+              ref={tableRef}
+            >
+              <thead>{renderTableHeader()}</thead>
+              <tbody>
+                {sortedRowData.length === 0 ? (
+                  <tr>
+                    <td colSpan={months.length + 3} className="text-center">
+                      No data present here
+                    </td>
+                  </tr>
+                ) : (
+                  <>
+                    {renderTableRows()}
+                    {renderEnterpriseTotalsSection()}
+                  </>
+                )}
+              </tbody>
+            </table></div>
+            
             ) : (
-              <table
+              <div className="table-container">
+<table
                 className="table table-bordered mt-3 responsive-table"
                 ref={tableRef}
               >
@@ -1168,6 +1170,8 @@ const Dashboard = () => {
                   {renderEnterpriseTotalsSection()}
                 </tbody>
               </table>
+              </div>
+              
             )}
           </div>
         )}

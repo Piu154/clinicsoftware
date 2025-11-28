@@ -470,6 +470,7 @@ const EnterPriseAr = () => {
             }}
             className="table-scroll-wrapperrr"
           >
+            <div className="table-container">
             <table
               className="table table-bordered mt-md-3 mt-0 p-3 w-20"
               ref={tableRef}
@@ -489,6 +490,8 @@ const EnterPriseAr = () => {
                 )}
               </tbody>
             </table>
+            </div>
+           
           </div>
         )}
       </Card>

@@ -30,7 +30,7 @@ const Dashboard = () => {
     if (!rowData || rowData.length === 0) {
       return (
         <tr>
-          <th className="text-center">KPI</th>
+          <th className="text-center ">KPI</th>
           <th className="text-center">Total</th>
           <th className="text-center">Average</th>
         </tr>
@@ -50,18 +50,18 @@ const Dashboard = () => {
 
     return (
       <tr style={{ backgroundColor: "gray" }}>
-        <th className="text-center">KPI</th>
+        <th className="text-center" style={{color: "white"}}>KPI</th>
         {headers?.map((month, index) => (
           <th
-            style={{ padding: "10px 50px" }}
+            style={{ padding: "10px 50px" ,color: "white"}}
             className="text-center"
             key={index}
           >
             {month || ""}
           </th>
         ))}
-        <th className="text-center">Total</th>
-        <th className="text-center">Average</th>
+        <th className="text-center" style={{color: "white"}}>Total</th>
+        <th className="text-center" style={{color: "white"}}>Average</th>
       </tr>
     );
   };
@@ -409,8 +409,8 @@ const Dashboard = () => {
             }}
           >
             {groupBy === "Practice" ? (
-              // Option 1: Render table for 'Practice'
-              <table className="table table-bordered mt-3" ref={tableRef}>
+              <div className="table-container">
+ <table className="table table-bordered mt-3" ref={tableRef}>
                 <thead>{renderTableHeader()}</thead>
                 <tbody>
                   {rowData?.length === 0 ? (
@@ -424,35 +424,39 @@ const Dashboard = () => {
                   )}
                 </tbody>
               </table>
+              </div>
+              // Option 1: Render table for 'Practice'
+             
             ) : groupBy === "KPI" ? (
-              // Option 2: Render table for 'OtherCondition'
-              <table className="table table-bordered mt-3" ref={tableRef}>
-                <thead>{renderTableHeader()}</thead>
-                <tbody>
-                  {transformData?.length === 0 ? (
-                    <tr>
-                      <td colSpan={months.length + 3} className="text-center">
-                        No data present here
-                      </td>
-                    </tr>
-                  ) : (
-                    renderTableKPI()
-                  )}
-                  {/* <tr className='header-row'>
-                    <td
-                      colSpan={months.length + 3}
-                      style={{ backgroundColor: '#0c4e99', color: 'white' }}
-                    >
-                      Collections
+              <div className="table-container"> <table className="table table-bordered mt-3" ref={tableRef}>
+              <thead>{renderTableHeader()}</thead>
+              <tbody>
+                {transformData?.length === 0 ? (
+                  <tr>
+                    <td colSpan={months.length + 3} className="text-center">
+                      No data present here
                     </td>
                   </tr>
-                  {generateMetricRow('collections')}
-                  */}
-                </tbody>
-              </table>
+                ) : (
+                  renderTableKPI()
+                )}
+                {/* <tr className='header-row'>
+                  <td
+                    colSpan={months.length + 3}
+                    style={{ backgroundColor: '#0c4e99', color: 'white' }}
+                  >
+                    Collections
+                  </td>
+                </tr>
+                {generateMetricRow('collections')}
+                */}
+              </tbody>
+            </table> </div>
+              // Option 2: Render table for 'OtherCondition'
+             
             ) : groupBy === "Provider" ? (
-              // Option 3: Render table for 'ThirdOption'
-              <table className="table table-bordered mt-3" ref={tableRef}>
+              <div className="table-container">
+ <table className="table table-bordered mt-3" ref={tableRef}>
                 <thead>{renderTableHeader()}</thead>
                 <tbody>
                   {rowData?.length === 0 ? (
@@ -466,6 +470,10 @@ const Dashboard = () => {
                   )}
                 </tbody>
               </table>
+
+              </div>
+              // Option 3: Render table for 'ThirdOption'
+             
             ) : null}
           </div>
         )}

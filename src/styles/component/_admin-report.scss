@@ -457,3 +457,17 @@
  .basic-view-col{
   height:100% !important
 }
+
+.table-container {
+  max-height: 500px;      /* adjust as needed */
+  overflow-y: auto;
+  overflow-x: auto;       /* for horizontal scroll if required */
+}
+
+/* Sticky Header */
+.table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: #4a81b8;    /* your header bg */
+}
