@@ -392,13 +392,13 @@ const TagPerformence = () => {
   const renderEnterpriseTableHeader = () => {
     return (
       <tr>
-        <th className="" style={{ padding: "10px 73px" }}>
+        <th className="text-white" style={{ padding: "10px 73px " }}>
           User Name
         </th>
-        <th className=" " style={{ padding: "10px 73px" }}>
+        <th className="text-white " style={{ padding: "10px 73px " }}>
           # Tags Assigned
         </th>
-        <th className=" " style={{ padding: "10px 73px" }}>
+        <th className=" text-white" style={{ padding: "10px 73px " }}>
           Last Assigned On
         </th>
       </tr>
@@ -408,13 +408,13 @@ const TagPerformence = () => {
   const renderTagUselevelTableHeader = () => {
     return (
       <tr>
-        <th className="" style={{ padding: "10px 73px" }}>
+        <th className="text-white" style={{ padding: "10px 73px " }}>
           Clinic Name
         </th>
-        <th className=" " style={{ padding: "10px 73px" }}>
+        <th className=" text-white" style={{ padding: "10px 73px " }}>
           # Tags Assigned
         </th>
-        <th className=" " style={{ padding: "10px 73px" }}>
+        <th className=" text-white" style={{ padding: "10px 73px " }}>
           Last Assigned On
         </th>
       </tr>
@@ -731,45 +731,47 @@ const TagPerformence = () => {
             }}
           >
             {groupBy === "ClinicLevel" ? (
-              <table
-                className="table table-bordered mt-md-3 mt-0 p-3 w-20"
-                ref={clinicTableRef}
-              >
-                <thead style={{ backgroundColor: "#0c4e99" }}>
-                  {renderEnterpriseTableHeader()}
-                </thead>
-                <tbody>
-                  {!tagDetailsData || tagDetailsData.length === 0 ? (
-                    <tr>
-                      <td colSpan="4" className="text-center">
-                        No data present here
-                      </td>
-                    </tr>
-                  ) : (
-                    <>{renderEnterpriseTableRows()}</>
-                  )}
-                </tbody>
-              </table>
+              <div className="table-container">      <table
+              className="table table-bordered mt-md-3 mt-0 p-3 w-20"
+              ref={clinicTableRef}
+            >
+              <thead style={{ backgroundColor: "#0c4e99" }}>
+                {renderEnterpriseTableHeader()}
+              </thead>
+              <tbody>
+                {!tagDetailsData || tagDetailsData.length === 0 ? (
+                  <tr>
+                    <td colSpan="4" className="text-center">
+                      No data present here
+                    </td>
+                  </tr>
+                ) : (
+                  <>{renderEnterpriseTableRows()}</>
+                )}
+              </tbody>
+            </table></div>
+        
             ) : (
-              <table
-                className="table table-bordered mt-md-3 mt-0 p-3 w-20"
-                ref={userTableRef}
-              >
-                <thead style={{ backgroundColor: "#0c4e99" }}>
-                  {renderTagUselevelTableHeader()}
-                </thead>
-                <tbody>
-                  {!tagDetailsData || tagDetailsData.length === 0 ? (
-                    <tr>
-                      <td colSpan="4" className="text-center">
-                        No data present here
-                      </td>
-                    </tr>
-                  ) : (
-                    <>{rendertagUserTableRows()}</>
-                  )}
-                </tbody>
-              </table>
+              <div className="table-container"> <table
+              className="table table-bordered mt-md-3 mt-0 p-3 w-20"
+              ref={userTableRef}
+            >
+              <thead style={{ backgroundColor: "#0c4e99" }}>
+                {renderTagUselevelTableHeader()}
+              </thead>
+              <tbody>
+                {!tagDetailsData || tagDetailsData.length === 0 ? (
+                  <tr>
+                    <td colSpan="4" className="text-center">
+                      No data present here
+                    </td>
+                  </tr>
+                ) : (
+                  <>{rendertagUserTableRows()}</>
+                )}
+              </tbody>
+            </table></div>
+             
             )}
           </div>
         )}

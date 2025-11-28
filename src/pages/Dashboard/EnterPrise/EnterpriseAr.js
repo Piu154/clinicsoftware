@@ -49,37 +49,37 @@ const EnterPriseAr = () => {
       <tr>
         <th
           className="text-center text-white"
-          style={{ padding: "10px 73px", backgroundColor: "#0c4e99" }}
+          style={{ padding: "10px 73px",  }}
         >
           Clinic Name
         </th>
         <th
           className="text-center text-white"
-          style={{ padding: "10px 73px", backgroundColor: "#0c4e99" }}
+          style={{ padding: "10px 73px" }}
         >
           Bal 0-30
         </th>
         <th
           className="text-center text-white"
-          style={{ padding: "10px 73px", backgroundColor: "#0c4e99" }}
+          style={{ padding: "10px 73px",  }}
         >
           Bal 31-60
         </th>
         <th
           className="text-center text-white"
-          style={{ padding: "10px 73px", backgroundColor: "#0c4e99" }}
+          style={{ padding: "10px 73px",  }}
         >
           Bal 61-90
         </th>
         <th
           className="text-center text-white"
-          style={{ padding: "10px 73px", backgroundColor: "#0c4e99" }}
+          style={{ padding: "10px 73px", }}
         >
           Bal Over 90
         </th>
         <th
           className="text-center text-white"
-          style={{ padding: "10px 73px", backgroundColor: "#0c4e99" }}
+          style={{ padding: "10px 73px", }}
         >
           Total Bal
         </th>
@@ -475,7 +475,7 @@ const EnterPriseAr = () => {
               className="table table-bordered mt-md-3 mt-0 p-3 w-20"
               ref={tableRef}
             >
-              <thead style={{ backgroundColor: "#0c4e99" }}>
+              <thead  >
                 {currentData.renderHeader()}
               </thead>
               <tbody>

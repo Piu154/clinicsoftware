@@ -30,9 +30,9 @@ const Dashboard = () => {
     if (!rowData || rowData.length === 0) {
       return (
         <tr>
-          <th className="text-center ">KPI</th>
-          <th className="text-center">Total</th>
-          <th className="text-center">Average</th>
+          <th className="text-center text-white">KPI</th>
+          <th className="text-center text-white">Total</th>
+          <th className="text-center text-white">Average</th>
         </tr>
       );
     }
