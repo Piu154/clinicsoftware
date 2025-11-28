@@ -75,6 +75,43 @@ const FinancialCliamModal = () => {
       </p>
     </div>
   );
+
+  const openClaimsAvgAgeHelpText = (
+    <>
+      <h5>Open Claims Avg Age</h5>
+
+      <strong>Details:</strong>
+      <div style={{ marginTop: "8px" }}>
+        Purpose: To track and reduce the time taken to settle claims.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        The Open Claims Average Age is calculated by adding up the total number
+        of days all open claims have been unresolved and then dividing this sum
+        by the number of open claims.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Steps:</strong>
+      </div>
+      <ul style={{ marginLeft: "16px", marginTop: "4px" }}>
+        <li>Step 1: Identify all open claims.</li>
+        <li>Step 2: Calculate the number of days each claim has been open.</li>
+        <li>Step 3: Sum the number of days for all open claims.</li>
+        <li>
+          Step 4: Divide the total number of days by the total number of open
+          claims.
+        </li>
+      </ul>
+
+      <h5 style={{ marginTop: "12px" }}>Formula</h5>
+      <div style={{ marginTop: "4px" }}>
+        <strong>Description:</strong> Total Days of Open Claims / Number of Open
+        Claims
+      </div>
+    </>
+  );
+
   const helpMsg = (e) => {
     setMsg(e);
     setIsModalOpen(true);
@@ -347,9 +384,49 @@ const FinancialCliamModal = () => {
                 style={{ flex: 1, maxWidth: "400px" }}
               >
                 <div className="text-center" style={{ flex: 1 }}>
-                  <div className="text-muted small mb-1">
+                  <div className="text-muted small mb-1 d-flex justify-content-between">
                     Open Claims Avg Age
+                    <Dropdown
+                      placement="topRight"
+                      arrow
+                      trigger={["click"]}
+                      overlay={() => (
+                        <Menu
+                          items={[
+                            {
+                              label: (
+                                <div
+                                  onClick={() =>
+                                    navigate("/dashboard/Goal-Settings")
+                                  }
+                                >
+                                  Set Goal
+                                </div>
+                              ),
+                              key: "0",
+                            },
+                            { label: <span>Add to Home Page</span>, key: "1" },
+                            { label: <span>Show Detail Panel</span>, key: "3" },
+                            {
+                              label: (
+                                <div
+                                  onClick={() =>
+                                    helpMsg(openClaimsAvgAgeHelpText)
+                                  }
+                                >
+                                  Help
+                                </div>
+                              ),
+                              key: "4",
+                            },
+                          ]}
+                        />
+                      )}
+                    >
+                      <BsThreeDots className="text_color hover_dots" />
+                    </Dropdown>
                   </div>
+
                   <div className="fw-bold" style={{ fontSize: "24px" }}>
                     <span className="d-flex justify-content-center ">
                       {/* $<h4 className="amt_data">XXXX</h4> */}

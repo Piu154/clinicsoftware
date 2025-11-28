@@ -86,6 +86,7 @@ const ClinicFormsModal = ({
           toast.success(`Form Sent Successfully`, {
             position: "top-right",
           });
+          setShowFormsModal(false);
         } else {
           toast.error(`Failed to Send Form`, {
             position: "top-right",

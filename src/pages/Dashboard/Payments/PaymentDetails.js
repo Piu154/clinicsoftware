@@ -24,19 +24,20 @@ const PaymentDetails = () => {
   const { paymentDetailsList, paymentDetailsIsLoading } = useSelector(
     (state) => state.paymentsList
   );
-  const { setPatientInputFields, inputFields } = useContext(Context);
+  const { setPatientInputFields, inputFields, startDate, endDate } =
+    useContext(Context);
   const [searchPatientOverviewModal, setSearchPatientOverviewModal] =
     useState(false);
   const [activeTab, setActiveTab] = useState("Tab1");
 
-  // console.log('paymentDetailsList', paymentDetailsList);
+  // console.log("paymentDetailsList", paymentDetailsList);
   useEffect(() => {
     if (location?.state) {
       dispatch(
         fetchPaymentDetails({
           clinicID: location?.state?.clinicID,
-          startDate: location?.state?.date,
-          endDate: location?.state?.date,
+          startDate: startDate,
+          endDate: endDate,
         })
       );
     } else {
@@ -92,7 +93,7 @@ const PaymentDetails = () => {
       },
     },
     {
-      headerName: "Total Amount",
+      headerName: "Amount",
       field: "amount",
       width: 280,
       minWidth: 270,
@@ -104,6 +105,17 @@ const PaymentDetails = () => {
               currency: "USD",
             })}
           </p>
+        );
+      },
+    },
+    {
+      headerName: "Payment Source",
+      field: "paymentSource",
+      width: 280,
+      minWidth: 270,
+      cellRenderer: function (params) {
+        return (
+          <p className="ag_grid_caps ag-header-cell-text">{params.value}</p>
         );
       },
     },
@@ -120,9 +132,17 @@ const PaymentDetails = () => {
       floatingFilter: true,
     },
   };
+  useEffect(() => {
+    if (paymentDetailsList && location.state?.paymentSource) {
+      const filtered = paymentDetailsList.filter(
+        (x) => x.paymentSource === location.state.paymentSource
+      );
+      setRowData(filtered);
+    }
+  }, [paymentDetailsList, location.state?.paymentSource]);
 
   const onGridReady = (params) => {
-    setRowData(paymentDetailsList);
+    // setRowData(paymentDetailsList);
   };
 
   const onBtnExport = useCallback(() => {
@@ -138,8 +158,7 @@ const PaymentDetails = () => {
         <Col lg={2} md={2} sm={2}></Col>
         <Col lg={8} md={8} sm={8}>
           <h6 className="text-center" style={{ color: "#6C757D" }}>
-            Payment Details For {location?.state?.clinicName} on{" "}
-            {moment(location?.state?.date).format("MM-DD-YYYY")}{" "}
+            Payment Details For {location?.state?.clinicName}
           </h6>
         </Col>
         <Col lg={2} md={2} sm={2}>
@@ -170,7 +189,7 @@ const PaymentDetails = () => {
       {paymentDetailsIsLoading ? (
         <div className="mt-2" style={{ height: "80vh", width: "100%" }}>
           <Skeleton
-            count={15}
+            count={20}
             style={{ height: "2rem" }}
             baseColor="#f7f7f7"
             highlightColor="#D4D4D8"

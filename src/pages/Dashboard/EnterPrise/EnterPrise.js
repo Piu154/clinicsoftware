@@ -24,6 +24,7 @@ import FilterCheckBox from "../schedule/FilterCheckBox";
 import FilterEnterPrise from "./FilterEnterPrise";
 import { fetchEnterPriseReport } from "../../../redux/enterPriseslice/EnterPriseSlice";
 import moment, { now } from "moment";
+import { fetchArClaimData } from "../../../redux/FinancialArSlice";
 
 const Dashboard = () => {
   const tableRef = useRef(null);
@@ -49,7 +50,14 @@ const Dashboard = () => {
   const { enterPriseReportData, isLoadingEnterPrise } = useSelector(
     (state) => state.enterPriseReportSlices
   );
+  const { arClaimData, isLoadingarClaimData } = useSelector(
+    (state) => state.financialArSlices
+  );
+  console.log("enterPriseReportData", enterPriseReportData);
   const [isDateSelectionDisabled, setIsDateSelectionDisabled] = useState(false);
+  useEffect(() => {
+    dispatch(fetchArClaimData({ inputFields }));
+  }, [inputFields]);
   // utility to shuffle array
   const shuffleArray = (array) => {
     let shuffled = [...array];
@@ -240,6 +248,7 @@ const Dashboard = () => {
         { label: "Avg. Collection/New Patient", key: "avgCollections" },
         { label: "Collections / Gross Prod", key: "collectionsPerGross" },
         { label: "Adj Prod / Gross Prod", key: "adjustedPerGross" },
+        { label: "Open Claims Avg Age", key: "openClaimsAvgAge" },
       ];
 
       // Clone metrics so original order is preserved
@@ -331,17 +340,25 @@ const Dashboard = () => {
             const avg = clinic.month.length
               ? (total / clinic.month.length).toFixed(2)
               : 0;
-
+            const isOpenClaimsAge = metric.key === "openClaimsAvgAge";
             return (
               <tr key={i}>
                 <td>{metric.label}</td>
                 {clinic.month.map((data, idx) => (
                   <td key={idx} className="text-right">
-                    {formatNumber(data?.[metric.key] || 0)}
+                    {isOpenClaimsAge
+                      ? (data?.[metric.key] || 0).toFixed(2)
+                      : formatNumber(data?.[metric.key] || 0)}
                   </td>
                 ))}
-                <td className="text-right">{formatNumber(total.toFixed(2))}</td>
-                <td className="text-right">{formatNumber(avg)}</td>
+                <td className="text-right">
+                  {isOpenClaimsAge
+                    ? total.toFixed(2)
+                    : formatNumber(total.toFixed(2))}
+                </td>
+                <td className="text-right">
+                  {isOpenClaimsAge ? avg : formatNumber(avg)}
+                </td>
               </tr>
             );
           })}
@@ -424,7 +441,9 @@ const Dashboard = () => {
           <td>{row.clinicName}</td>
           {row.monthValues.map((value, idx) => (
             <td key={idx} className="text-right">
-              {metric === "newPatientAdded" ? value : formatNumber(value)}
+              {metric === "newPatientAdded" || metric === "openClaimsAvgAge"
+                ? value
+                : formatNumber(value)}
             </td>
           ))}
           <td
@@ -439,7 +458,9 @@ const Dashboard = () => {
               }))
             }
           >
-            {metric === "newPatientAdded" ? row.total : formatNumber(row.total)}
+            {metric === "newPatientAdded" || metric === "openClaimsAvgAge"
+              ? row.total
+              : formatNumber(row.total)}
           </td>
           <td
             className="text-right sortable"
@@ -453,7 +474,7 @@ const Dashboard = () => {
               }))
             }
           >
-            {metric === "newPatientAdded"
+            {metric === "newPatientAdded" || metric === "openClaimsAvgAge"
               ? row.average.toFixed(2)
               : formatNumber(row.average)}
           </td>
@@ -509,6 +530,10 @@ const Dashboard = () => {
         label: "Adj Prod / Gross Prod Enterprise Total",
         key: "adjustedPerGross",
       },
+      {
+        label: "Open Claims Avg Age",
+        key: "openClaimsAvgAge",
+      },
     ];
 
     const cellStyle = {
@@ -539,24 +564,31 @@ const Dashboard = () => {
             "patientsSeen",
             "appointmentsCompleted",
           ].includes(item.key);
+          const isOpenClaimsAge = item.key === "openClaimsAvgAge";
 
           return (
             <tr key={idx}>
               <td style={cellStyle}>{item.label}</td>
               {months.map((m, i) => (
                 <td className="text-right" style={cellStyle} key={i}>
-                  {isRounded
+                  {isOpenClaimsAge
+                    ? (monthTotals[m] || 0).toFixed(2)
+                    : isRounded
                     ? Math.round(monthTotals[m] || 0)
                     : formatNumber((monthTotals[m] || 0).toFixed(2))}
                 </td>
               ))}
               <td className="text-right" style={cellStyle}>
-                {isRounded
+                {isOpenClaimsAge
+                  ? grandTotal.toFixed(2)
+                  : isRounded
                   ? Math.round(grandTotal)
                   : formatNumber(grandTotal.toFixed(2))}
               </td>
               <td className="text-right" style={cellStyle}>
-                {isRounded
+                {isOpenClaimsAge
+                  ? average.toFixed(2)
+                  : isRounded
                   ? Math.round(average)
                   : formatNumber(average.toFixed(2))}
               </td>
@@ -1122,6 +1154,16 @@ const Dashboard = () => {
                     </td>
                   </tr>
                   {generateMetricRow("avgCollections")}
+
+                  <tr className="header-row">
+                    <td
+                      colSpan={months.length + 3}
+                      style={{ backgroundColor: "#0c4e99", color: "white" }}
+                    >
+                      Open Claims Avg Age
+                    </td>
+                  </tr>
+                  {generateMetricRow("openClaimsAvgAge")}
 
                   {renderEnterpriseTotalsSection()}
                 </tbody>

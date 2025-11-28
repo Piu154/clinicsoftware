@@ -146,6 +146,9 @@ const Enterprise = lazyWithRetry(() =>
 const EnterpriseAr = lazyWithRetry(() =>
   import(/* webpackPrefetch: true */ "./EnterPrise/EnterpriseAr")
 );
+const CollectionReport = lazyWithRetry(() =>
+  import(/* webpackPrefetch: true */ "./EnterPrise/CollectionReport")
+);
 const TagPerformence = lazyWithRetry(() =>
   import(/* webpackPrefetch: true */ "./EnterPrise/TagPerformence")
 );
@@ -183,7 +186,7 @@ const Analytics = lazyWithRetry(() => import("./others/analytics"));
 const Analytics2 = lazyWithRetry(() => import("./others/analytics2"));
 const Forms = lazyWithRetry(() => import("./others/forms"));
 const Reputation = lazyWithRetry(() => import("./others/reputation"));
-const MarketingIQ = lazyWithRetry(() => import("./others/marketing"));
+const MarketingIQ = lazyWithRetry(() => import("./others/marketing/index"));
 const PhoneIQ = lazyWithRetry(() => import("./others/phoneIQ"));
 const Role = lazyWithRetry(() => import("./roles/RoleAccess"));
 const Exception = lazyWithRetry(() =>
@@ -191,6 +194,9 @@ const Exception = lazyWithRetry(() =>
 );
 const PaymentDetails = lazyWithRetry(() =>
   import(/* webpackPrefetch: true */ "./Payments/PaymentDetails")
+);
+const CollectionReportDetails = lazyWithRetry(() =>
+  import(/* webpackPrefetch: true */ "./Payments/CollectionReportDetails")
 );
 const UserAudit = lazyWithRetry(() => import("./users/UserAudit"));
 const MarketingRoi = lazyWithRetry(() => import("./others/marketingRoi"));
@@ -797,6 +803,21 @@ const PagesRoutes = () => {
         />
         <Route
           exact
+          path="/Collection-Report"
+          element={
+            <Suspense
+              fallback={
+                <div>
+                  <Loader />
+                </div>
+              }
+            >
+              <CollectionReport />
+            </Suspense>
+          }
+        />
+        <Route
+          exact
           path="/Tag-Performance"
           element={
             <Suspense
@@ -998,6 +1019,21 @@ const PagesRoutes = () => {
               }
             >
               <PaymentDetails />
+            </Suspense>
+          }
+        />
+        <Route
+          exact
+          path="/Collection-Report/Collection-Report-Details"
+          element={
+            <Suspense
+              fallback={
+                <div>
+                  <Loader />
+                </div>
+              }
+            >
+              <CollectionReportDetails />
             </Suspense>
           }
         />

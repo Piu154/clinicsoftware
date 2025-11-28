@@ -30,9 +30,10 @@ const Payments = () => {
   const { paymentsList, isLoading } = useSelector(
     (state) => state.paymentsList
   );
+  // console.log("paymentsList", paymentsList);
   const isMobile = window.innerWidth <= 768;
   const { authData } = useSelector((state) => state.OtpSlices);
-
+  ///dashboard/payments/payments-Details
   const getPaymentDetailsView = () => {
     const matchPaymentDetailsUrl = authData.includes(
       "/dashboard/paymentsdetails"
@@ -63,30 +64,49 @@ const Payments = () => {
     {
       headerName: "Clinic Name",
       field: "clinicName",
-      width: isMobile ? 250 : 600,
-      minWidth: isMobile ? 250 : 560,
+      width: isMobile ? 250 : 300,
+      minWidth: isMobile ? 250 : 360,
 
       cellRenderer: function (params) {
         return <p className="ag_grid_cap ">{params.value}</p>;
       },
     },
+    // {
+    //   headerName: "Date",
+    //   field: "date",
+    //   width: isMobile ? 100 : 160,
+    //   minWidth: isMobile ? 100 : 120,
+
+    //   cellRenderer: function (params) {
+    //     return (
+    //       <p className=" ">
+    //         {/* {params.value} */}
+    //         {moment(params.value).format("MM-DD-YYYY") || "..."}
+    //       </p>
+    //     );
+    //   },
+    // },
     {
-      headerName: "Date",
-      field: "date",
-      width: isMobile ? 100 : 160,
-      minWidth: isMobile ? 100 : 120,
+      headerName: "Payment Source",
+      field: "paymentSource",
+      width: isMobile ? 160 : 180,
+      minWidth: isMobile ? 160 : 180,
 
       cellRenderer: function (params) {
         return (
-          <p className=" ">
-            {/* {params.value} */}
-            {moment(params.value).format("MM-DD-YYYY") || "..."}
+          <p
+            className="ag_grid_cap edit_btn cursors"
+            onClick={() => {
+              PaymentDetailsView(params);
+            }}
+          >
+            {params.value}
           </p>
         );
       },
     },
     {
-      headerName: "Collection Amount",
+      headerName: "Total Amount",
       field: "amount",
       width: isMobile ? 160 : 180,
       minWidth: isMobile ? 160 : 180,
@@ -104,33 +124,6 @@ const Payments = () => {
       // cellRender: function (params) {
       //   return <p className=' '>${params.value}</p>;
       // },
-    },
-    {
-      headerName: "Actions",
-      width: isMobile ? 100 : 120,
-      minWidth: isMobile ? 150 : 290,
-
-      filter: false,
-      cellRenderer: function (params) {
-        return (
-          <div className="d-flex  mt-2 actions_ag_grid">
-            {params.data.accessPaymentsDetails && (
-              <Tooltip placement="right" title="Payment Details">
-                <BsCashCoin
-                  className="mx-2 edit_btn"
-                  onClick={() => {
-                    PaymentDetailsView(params);
-                  }}
-                  style={{
-                    fontSize: "1.4rem",
-                    cursor: "pointer",
-                  }}
-                />
-              </Tooltip>
-            )}
-          </div>
-        );
-      },
     },
   ]);
 
@@ -177,7 +170,7 @@ const Payments = () => {
       {isLoading ? (
         <div className="mt-2" style={{ height: "80vh", width: "100%" }}>
           <Skeleton
-            count={15}
+            count={20}
             style={{ height: "3rem" }}
             baseColor="#f7f7f7"
             highlightColor="#D4D4D8"
