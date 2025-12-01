@@ -5,45 +5,33 @@ import React, {
   useCallback,
   useContext,
 } from "react";
-import { Dropdown, Menu, Popover, Select } from "antd";
-
-import { Button, Card, Col, Container, Form, Row } from "react-bootstrap";
-import {
-  BsCalendar,
-  BsCurrencyDollar,
-  BsPenFill,
-  BsThreeDots,
-} from "react-icons/bs";
-import { GiElectric } from "react-icons/gi";
-import { BiUserPlus } from "react-icons/bi";
-import FilterDashboard from "../../dashboardHome/FilterDashboard";
-import { AgGridReact } from "ag-grid-react";
-import "ag-grid-community/styles/ag-grid.css";
-import "ag-grid-community/styles/ag-theme-alpine.css";
-import BarChart from "../../../../components/common/BarChart";
-import { useDispatch, useSelector } from "react-redux";
+import { Dropdown, Menu, Select } from "antd";
+import { Button, Card, Container, Form } from "react-bootstrap";
+import { BsThreeDots } from "react-icons/bs";
 import { FaFileDownload } from "react-icons/fa";
+import FilterDashboard from "../../dashboardHome/FilterDashboard";
+import { useDispatch, useSelector } from "react-redux";
 import moment from "moment";
 import Grid from "../../../../components/common/ModalGrid";
 import SelectedPatientOverview from "../../../../components/PatientOverviews/SelectedPatientOverview";
 import { Context } from "../../../../components/common/AppCentralisedDataStore";
+
 import {
   fetchMarketing,
   fetchMarketingallpatients,
   fetchMarketingPatientNotonRecalls,
 } from "../../../../redux/MarketingSlice/MarketingSlice";
 
-// ChartJS.register(...registerables);
-// ag grid
 const { Option } = Select;
+
 const MarketingIQ = () => {
   const [showFilterDashboard, setShowFilterDashboard] = useState(false);
-
-  const dispatch = useDispatch();
-  const gridRef = useRef(null);
   const [rowData, setRowData] = useState([]);
-  const [filterShow, setFilterShow] = useState(false);
-  const [localLoading, setLocalLoading] = useState(false);
+  const [patientOverViewModal, setPatientOverViewModal] = useState(false);
+  const [patientOverViewData, setPatientOverViewData] = useState(null);
+
+  const gridRef = useRef(null);
+  const dispatch = useDispatch();
 
   const {
     MarketingData,
@@ -54,11 +42,53 @@ const MarketingIQ = () => {
     MarketingallpatientsIsLoading,
   } = useSelector((state) => state.marketingSlices);
 
-  const { setPatientInputFields, inputFields, startDate, endDate } =
-    useContext(Context);
-    // console.log("MarketingPatientNotonRecallsData",MarketingPatientNotonRecallsData);
-  const [patientOverViewData, setPatientOverViewData] = useState([]);
-  const [patientOverViewModal, setPatientOverViewModal] = useState(false);
+  const {
+    setPatientInputFields,
+    setMsg,
+    setIsModalOpen,
+    inputFields,
+    startDate,
+    endDate,
+  } = useContext(Context);
+
+  // ----------------------------------------------------------
+  // HELP TEXT (as safe HTML string so modal can render it)
+  // ----------------------------------------------------------
+
+  const patientsHelpText = `
+      <h5>Get all patients – List of all Active patients</h5>
+
+      <h5 style="margin-top:12px">Patients Not on Recall – Help Guide</h5>
+      <div style="margin-top:4px">
+        <strong>Description:</strong>
+        <div style="margin-top:8px">
+          This section tracks the list of active patients who are not currently
+          enrolled in any recall program. It helps in identifying patients who 
+          may not be receiving regular dental care, allowing for targeted 
+          follow-up to improve patient health outcomes.
+        </div>
+      </div>
+
+      <h5 style="margin-top:12px">Patients Not on Scheduled Treatment – Help Guide</h5>
+      <div style="margin-top:4px">
+        <strong>Description:</strong>
+        <div style="margin-top:8px">
+          This section tracks the list of active patients who have appointment 
+          during date range but not scheduled any treatment (not assigned any 
+          procedure code). It helps in identifying patients who may not be 
+          receiving regular dental care.
+        </div>
+      </div>
+    `;
+
+  const helpMsg = () => {
+    setMsg(patientsHelpText);
+    setIsModalOpen(true);
+  };
+
+  // ----------------------------------------------------------
+  // PATIENT SELECT TYPE
+  // ----------------------------------------------------------
 
   const patientOptions = [
     { label: "All Patients", value: "all" },
@@ -68,21 +98,51 @@ const MarketingIQ = () => {
 
   const [selectedPatientType, setSelectedPatientType] = useState("all");
 
+  // ----------------------------------------------------------
+  // FETCH DATA BASED ON SELECTION
+  // ----------------------------------------------------------
+
   useEffect(() => {
     if (selectedPatientType === "all") {
       dispatch(fetchMarketingallpatients(inputFields));
-    }
-
-    if (selectedPatientType === "scheduled") {
+    } else if (selectedPatientType === "scheduled") {
       dispatch(fetchMarketing({ inputFields, startDate, endDate }));
-    }
-
-    if (selectedPatientType === "recalls") {
+    } else if (selectedPatientType === "recalls") {
       dispatch(fetchMarketingPatientNotonRecalls(inputFields));
     }
   }, [selectedPatientType, inputFields, startDate, endDate]);
 
-  // OPEN MODAL
+  // ----------------------------------------------------------
+  // CLEAN AND SET ROWDATA
+  // ----------------------------------------------------------
+
+  useEffect(() => {
+    let newData = [];
+
+    if (selectedPatientType === "scheduled") newData = MarketingData || [];
+    if (selectedPatientType === "recalls")
+      newData = MarketingPatientNotonRecallsData || [];
+    if (selectedPatientType === "all") newData = MarketingallpatientsData || [];
+
+    const cleaned = newData.filter((item) => {
+      const name = (item.name || item.patientName || "").trim();
+      const email = (item.email || "").trim();
+      const phone = (item.phone || "").trim();
+      return name !== "" && name !== "." && email !== "" && phone !== "";
+    });
+
+    setRowData(cleaned);
+  }, [
+    selectedPatientType,
+    MarketingData,
+    MarketingPatientNotonRecallsData,
+    MarketingallpatientsData,
+  ]);
+
+  // ----------------------------------------------------------
+  // OPEN PATIENT OVERVIEW MODAL
+  // ----------------------------------------------------------
+
   const openPatientOverView = (params) => {
     const id = params?.data?.patientId || params?.data?.id;
     setPatientOverViewData(id);
@@ -90,41 +150,39 @@ const MarketingIQ = () => {
     setPatientOverViewModal(true);
   };
 
+  // ----------------------------------------------------------
   // COLUMN DEFINITIONS
-  const [columnDefs] = useState([
+  // ----------------------------------------------------------
+
+  const columnDefs = [
     {
       headerName: "Name",
       minWidth: 150,
       valueGetter: (params) =>
         params.data.name || params.data.patientName || "N/A",
-      cellRenderer: function (params) {
-        return (
-          <p
-            className="ag_grid_caps cursors head_td"
-            onClick={() => openPatientOverView(params)}
-          >
-            {params.value}
-          </p>
-        );
-      },
+      cellRenderer: (params) => (
+        <p
+          className="ag_grid_caps cursors head_td"
+          onClick={() => openPatientOverView(params)}
+        >
+          {params.value}
+        </p>
+      ),
     },
     {
       headerName: "Email",
       field: "email",
       width: 150,
       minWidth: 150,
-      cellRenderer: (params) => <p className="cursors">{params.value}</p>,
     },
     {
       headerName: "Phone Number",
       field: "phone",
       width: 150,
       minWidth: 150,
-      cellRenderer: (params) => <p className="cursors">{params.value}</p>,
     },
-  ]);
+  ];
 
-  // AG GRID DEFAULT SETTINGS
   const defaultColDef = {
     filter: true,
     sortable: true,
@@ -134,69 +192,30 @@ const MarketingIQ = () => {
     minWidth: 50,
   };
 
-  useEffect(() => {
-    let newData = [];
-  
-    // pick data based on selection
-    switch (selectedPatientType) {
-      case "scheduled":
-        newData = MarketingData || [];
-        break;
-  
-      case "recalls":
-        newData = MarketingPatientNotonRecallsData || [];
-        break;
-  
-      case "all":
-        newData = MarketingallpatientsData || [];
-        break;
-    }
-  
-    // CLEAN DATA
-    const cleaned = newData.filter((item) => {
-      const name = (item.name || item.patientName || "").trim();
-      const email = (item.email || "").trim();
-      const phone = (item.phone || "").trim();
-  
-      return (
-        name !== "" &&
-        name !== "." &&
-        email !== "" &&
-        phone !== ""
-      );
-    });
-  
-    setRowData([...cleaned]);
-  }, [
-    selectedPatientType,
-    MarketingData,
-    MarketingPatientNotonRecallsData,
-    MarketingallpatientsData,
-  ]);
-  
-  
   const onGridReady = (params) => {
-    gridRef.current = params.api; // ✔ assigns AG Grid API
+    gridRef.current = params.api;
   };
 
-  const onBtnExport = useCallback(() => {
-    if (!gridRef.current) {
-      console.error("Grid API not set");
-      return;
+  const onBtnExport = () => {
+    if (gridRef.current) {
+      gridRef.current.exportDataAsCsv({
+        fileName: "MarketingReport.csv",
+      });
     }
+  };
 
-    gridRef.current.exportDataAsCsv({
-      fileName: "MarketingReport.csv",
-    });
-  }, []);
+  // ----------------------------------------------------------
+  // RENDER
+  // ----------------------------------------------------------
 
   return (
     <div>
-      <Container className="p-3">
+      <Container className="p-3 big_cards">
         {showFilterDashboard && <FilterDashboard />}
 
         <Card className="mt-5 p-3">
           <div className="d-flex justify-content-end align-items-center gap-3">
+            {/* PATIENT TYPE SELECT */}
             <Form.Group className="d-flex align-items-center filter-item">
               <Form.Label
                 style={{ marginRight: "10px", marginBottom: "2px" }}
@@ -213,12 +232,12 @@ const MarketingIQ = () => {
                   setShowFilterDashboard(value === "scheduled");
                 }}
                 options={patientOptions}
-                dropdownClassName="custom-dropdown-styles"
                 popupMatchSelectWidth={false}
                 className="custom_dropdown"
               />
             </Form.Group>
 
+            {/* EXPORT BUTTON */}
             {rowData.length > 0 && (
               <Button
                 onClick={onBtnExport}
@@ -227,8 +246,33 @@ const MarketingIQ = () => {
                 Export <FaFileDownload className="mx-1" />
               </Button>
             )}
+
+            {/* THREE DOT MENU */}
+            <div className="big_cards_card">
+              <Dropdown
+                placement="topRight"
+                arrow
+                trigger={["click"]}
+                overlay={
+                  <Menu
+                    items={[
+                      { label: <span>Set Goal</span>, key: "0" },
+                      { label: <span>Add to Home Page</span>, key: "1" },
+                      { label: <span>Show Detail Panel</span>, key: "3" },
+                      {
+                        label: <span onClick={helpMsg}>Help</span>,
+                        key: "4",
+                      },
+                    ]}
+                  />
+                }
+              >
+                <BsThreeDots className="cursor-pointer three-dots-icon" />
+              </Dropdown>
+            </div>
           </div>
 
+          {/* GRID */}
           <div
             className="ag-theme-alpine mt-4"
             style={{ height: "40vh", width: "100%", color: "#1b2a55" }}
@@ -248,6 +292,7 @@ const MarketingIQ = () => {
         </Card>
       </Container>
 
+      {/* PATIENT OVERVIEW MODAL */}
       <SelectedPatientOverview
         patientOverViewModal={patientOverViewModal}
         setPatientOverViewModal={setPatientOverViewModal}
