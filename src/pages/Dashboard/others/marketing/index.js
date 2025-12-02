@@ -44,6 +44,7 @@ const MarketingIQ = () => {
     MarketingallpatientsData,
     MarketingallpatientsIsLoading,
   } = useSelector((state) => state.marketingSlices);
+
   const [IsModalOpen, setIsModalOpen] = useState(false);
   const {
     setPatientInputFields,
@@ -131,6 +132,10 @@ const MarketingIQ = () => {
       width: 150,
       minWidth: 150,
     },
+    { headerName: "Address", field: "address", hide: true },
+    { headerName: "City", field: "city", hide: true },
+    { headerName: "State", field: "state", hide: true },
+    { headerName: "Zip", field: "zipCode", hide: true },
   ];
 
   const defaultColDef = {
@@ -150,6 +155,15 @@ const MarketingIQ = () => {
     if (gridRef.current) {
       gridRef.current.exportDataAsCsv({
         fileName: "MarketingReport.csv",
+        columnKeys: [
+          "name",
+          "email",
+          "phone",
+          "address",
+          "city",
+          "state",
+          "zipCode",
+        ],
       });
     }
   };
