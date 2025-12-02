@@ -97,7 +97,7 @@ const MarketingIQ = () => {
     MarketingPatientNotonRecallsData,
     MarketingallpatientsData,
   ]);
-
+  console.log("rowData", rowData);
   const openPatientOverView = (params) => {
     const id = params?.data?.patientId || params?.data?.id;
     setPatientOverViewData(id);
@@ -108,9 +108,14 @@ const MarketingIQ = () => {
   const columnDefs = [
     {
       headerName: "Name",
+      colId: "nameColumn",
+      field: "name", // Add this
       minWidth: 150,
       valueGetter: (params) =>
-        params.data.name || params.data.patientName || "N/A",
+        params.data?.name ||
+        params.data?.patientName ||
+        params.data?.patient_name ||
+        "N/A",
       cellRenderer: (params) => (
         <p
           className="ag_grid_caps cursors head_td"
@@ -156,7 +161,7 @@ const MarketingIQ = () => {
       gridRef.current.exportDataAsCsv({
         fileName: "MarketingReport.csv",
         columnKeys: [
-          "name",
+          "nameColumn",
           "email",
           "phone",
           "address",
@@ -164,10 +169,19 @@ const MarketingIQ = () => {
           "state",
           "zipCode",
         ],
+        allColumns: false, // Keep this false when using columnKeys
+        processCellCallback: (params) => {
+          if (params.column.getColId() === "nameColumn") {
+            const data = params.node.data;
+            return (
+              data?.name || data?.patientName || data?.patient_name || "N/A"
+            );
+          }
+          return params.value;
+        },
       });
     }
   };
-
   return (
     <div className=" mt-2">
       {/* <Container className="dashboard_section"> */}
