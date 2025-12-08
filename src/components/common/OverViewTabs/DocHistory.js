@@ -196,7 +196,12 @@ const DocHistory = ({
 
   const onGridReady = (params) => {
     if (FormsHistory?.status?.isSuccess === true) {
-      setRowData(FormsHistory?.data);
+      const sortedData = [...FormsHistory.data].sort(
+        (a, b) =>
+          new Date(b.modifiedOn || b.createdOn) -
+          new Date(a.modifiedOn || a.createdOn)
+      );
+      setRowData(sortedData);
     } else {
       setRowData([]);
     }
