@@ -9,7 +9,7 @@ import "ag-grid-community/styles/ag-grid.css";
 import "ag-grid-community/styles/ag-theme-alpine.css";
 import { AgGridReact } from "ag-grid-react";
 import moment from "moment";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import Skeleton from "react-loading-skeleton";
 import { Tooltip } from "antd";
 import { useNavigate } from "react-router-dom";
@@ -18,15 +18,17 @@ import FilterDashboard from "../dashboardHome/FilterDashboard";
 import { FaFileDownload } from "react-icons/fa";
 import { Button } from "react-bootstrap";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
+import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 
 const Payments = () => {
   const navigation = useNavigate();
-
+  const dispatch = useDispatch();
   const [rowData, setRowData] = useState([]);
   const gridRef = useRef();
   const [accessPaymentsDetails, setAccessPaymentDetails] = useState();
   const [allData, setAlldata] = useState([]);
-  const { inputFieldsValue } = useContext(Context);
+  const { inputFieldsValue, inputFields, startDate, endDate } =
+    useContext(Context);
   const { paymentsList, isLoading } = useSelector(
     (state) => state.paymentsList
   );
@@ -144,6 +146,13 @@ const Payments = () => {
   };
 
   const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `Payment Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
+
     const params = {
       fileName: `${inputFieldsValue} Payments.csv`, // Set your custom file name here
     };

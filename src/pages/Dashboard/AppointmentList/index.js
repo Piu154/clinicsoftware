@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { FaFileDownload } from "react-icons/fa";
 import { BiEditAlt } from "react-icons/bi";
 // AG
@@ -19,10 +19,11 @@ import ClinicFormsModal from "./ClinicForms";
 import FilterDashboard from "../dashboardHome/FilterDashboard";
 import SelectedPatientOverview from "../../../components/PatientOverviews/SelectedPatientOverview";
 import InsuranceCompany from "./InsuranceCompany";
+import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 
 const Appointment = () => {
   const { Option } = Select;
-
+  const dispatch = useDispatch();
   const gridRef = useRef();
   // status filters
   const [statusSelect, setStatusSelect] = useState("");
@@ -37,6 +38,8 @@ const Appointment = () => {
     inputFieldsValue,
     patientInputFields, // patient id
     setPatientInputFields,
+    startDate,
+    endDate,
   } = useContext(Context);
   const [rowData, setRowData] = useState([]);
   const { authData } = useSelector((state) => state.OtpSlices);
@@ -334,6 +337,13 @@ const Appointment = () => {
   };
 
   const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `Appointments Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
+
     const params = {
       fileName: `${inputFieldsValue} Appointments.csv`, // Set your custom file name here
     };

@@ -21,6 +21,7 @@ import Skeleton from "react-loading-skeleton";
 // import DeleteRoles from "./DeleteRoles";
 import { FaFileDownload } from "react-icons/fa";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
+import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 
 // const userList = [
 //   { id: 1, userName: "Super Admin" },
@@ -32,7 +33,7 @@ const Roles = () => {
   const dispatch = useDispatch();
   const [rowData, setRowData] = useState([]);
   //  modal
-  const { roles } = useContext(Context);
+  const { roles, inputFields, startDate, endDate } = useContext(Context);
   const [addRolesShow, setAddRolesShow] = useState(false);
   const [editRolesShow, setEditRolesShow] = useState(false);
   const [modify, setModify] = useState({});
@@ -187,6 +188,12 @@ const Roles = () => {
   };
 
   const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `Role Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
     const params = {
       fileName: ` Roles.csv`, // Set your custom file name here
     };

@@ -13,13 +13,15 @@ import NewPatientAddedModal from "../../../components/Popup_Modals/NewPatientAdd
 import ApptAddedModal from "../../../components/Popup_Modals/ApptAddedModal";
 import BrokenAppmtModal from "../../../components/Popup_Modals/BrokenAppointments";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import CollectionModal from "../../../components/Popup_Modals/Collections";
 import { BsQuestionCircle } from "react-icons/bs";
 import moment from "moment";
 import { Popover } from "antd";
+import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 const AdminReport = () => {
+  const dispatch = useDispatch();
   const navigation = useNavigate();
   const [newPatientsAddedShow, setNewPatientsAddedShow] = useState(false);
   const [apptAddedShow, setApptAddedShow] = useState(false);
@@ -28,8 +30,14 @@ const AdminReport = () => {
   const [rowData, setRowData] = useState([]);
   const [clinicName, setClinicName] = useState("");
   const isMobile = window.innerWidth <= 768;
-  const { setClinicReport, setInputFieldsValue, setInputFields } =
-    useContext(Context);
+  const {
+    setClinicReport,
+    setInputFieldsValue,
+    setInputFields,
+    inputFields,
+    startDate,
+    endDate,
+  } = useContext(Context);
   const gridRef = useRef();
   const { adminReportData, isLoadingAdminReport } = useSelector(
     (state) => state.AdminReport
@@ -327,6 +335,12 @@ const AdminReport = () => {
   }, [rowData]);
 
   const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `AdminReport Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
     const params = {
       fileName: "AdminReport.csv",
     };

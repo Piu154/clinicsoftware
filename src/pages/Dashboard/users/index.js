@@ -24,6 +24,7 @@ import { useNavigate } from "react-router-dom";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
 import { fetchRoles } from "../../../redux/roleSlices/GetRolesSlice";
 import moment from "moment";
+import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 
 const Users = () => {
   const gridRef = useRef();
@@ -31,7 +32,8 @@ const Users = () => {
   const navigation = useNavigate();
   const { users, isLoading } = useSelector((state) => state.usersList);
   const { authData } = useSelector((state) => state.OtpSlices);
-  const { setUserSelected, user, role } = useContext(Context);
+  const { setUserSelected, user, role, inputFields, startDate, endDate } =
+    useContext(Context);
 
   const [modifyId, setModifyId] = useState(null);
   const [showEdit, setShowEdit] = useState(false);
@@ -212,6 +214,12 @@ const Users = () => {
   const onBtnExport = useCallback(() => {
     try {
       if (gridRef.current?.api) {
+        dispatch(
+          audittrial({
+            clinicId: inputFields,
+            comment: `Collection Report downloaded for the period ${startDate} to ${endDate}`,
+          })
+        );
         gridRef.current.api.exportDataAsCsv({ fileName: "Users.csv" });
       }
     } catch (error) {

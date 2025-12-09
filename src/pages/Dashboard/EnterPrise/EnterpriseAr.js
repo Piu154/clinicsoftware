@@ -47,40 +47,22 @@ const EnterPriseAr = () => {
   const renderEnterpriseTableHeader = () => {
     return (
       <tr>
-        <th
-          className="text-center text-white"
-          style={{ padding: "10px 73px",  }}
-        >
+        <th className="text-center text-white" style={{ padding: "10px 73px" }}>
           Clinic Name
         </th>
-        <th
-          className="text-center text-white"
-          style={{ padding: "10px 73px" }}
-        >
+        <th className="text-center text-white" style={{ padding: "10px 73px" }}>
           Bal 0-30
         </th>
-        <th
-          className="text-center text-white"
-          style={{ padding: "10px 73px",  }}
-        >
+        <th className="text-center text-white" style={{ padding: "10px 73px" }}>
           Bal 31-60
         </th>
-        <th
-          className="text-center text-white"
-          style={{ padding: "10px 73px",  }}
-        >
+        <th className="text-center text-white" style={{ padding: "10px 73px" }}>
           Bal 61-90
         </th>
-        <th
-          className="text-center text-white"
-          style={{ padding: "10px 73px", }}
-        >
+        <th className="text-center text-white" style={{ padding: "10px 73px" }}>
           Bal Over 90
         </th>
-        <th
-          className="text-center text-white"
-          style={{ padding: "10px 73px", }}
-        >
+        <th className="text-center text-white" style={{ padding: "10px 73px" }}>
           Total Bal
         </th>
       </tr>
@@ -471,27 +453,24 @@ const EnterPriseAr = () => {
             className="table-scroll-wrapperrr"
           >
             <div className="table-container">
-            <table
-              className="table table-bordered mt-md-3 mt-0 p-3 w-20"
-              ref={tableRef}
-            >
-              <thead  >
-                {currentData.renderHeader()}
-              </thead>
-              <tbody>
-                {currentData.data.length === 0 ? (
-                  <tr>
-                    <td colSpan="6" className="text-center">
-                      No data present here
-                    </td>
-                  </tr>
-                ) : (
-                  <>{currentData.renderRows()}</>
-                )}
-              </tbody>
-            </table>
+              <table
+                className="table table-bordered mt-md-3 mt-0 p-3 w-20"
+                ref={tableRef}
+              >
+                <thead>{currentData.renderHeader()}</thead>
+                <tbody>
+                  {currentData.data.length === 0 ? (
+                    <tr>
+                      <td colSpan="6" className="text-center">
+                        No data present here
+                      </td>
+                    </tr>
+                  ) : (
+                    <>{currentData.renderRows()}</>
+                  )}
+                </tbody>
+              </table>
             </div>
-           
           </div>
         )}
       </Card>

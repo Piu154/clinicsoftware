@@ -16,6 +16,7 @@ import { Select, Switch, Tooltip } from "antd";
 import Skeleton from "react-loading-skeleton";
 import FilterDashboard from "../dashboardHome/FilterDashboard";
 import { fetchUsers } from "../../../redux/getUsers/getUsersSlice";
+import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 
 const BookingReport = () => {
   const gridRef = useRef();
@@ -39,6 +40,7 @@ const BookingReport = () => {
     setIsNewPatientActive,
     user,
     Setuser,
+    inputFields,
   } = useContext(Context);
 
   const { clinics } = useSelector((state) => state.clinics);
@@ -160,6 +162,12 @@ const BookingReport = () => {
   };
 
   const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `Collection Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
     const params = {
       fileName: "bookingReport.csv",
     };

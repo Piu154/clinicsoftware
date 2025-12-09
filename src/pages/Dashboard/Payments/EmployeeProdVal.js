@@ -18,10 +18,12 @@ import DetailedView from "../dashboardHome/DetailedView";
 import DetailedSaleseport from "./DetailedSaleseport";
 import { fetchClinics } from "../../../redux/clinicsSlice/ClinicsSlice";
 import DetailedCollectionReport from "./DetailedCollectionReport";
+import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 const EmployeeProdVal = () => {
   const gridRef = useRef();
   const dispatch = useDispatch();
-  const { inputFields, setInputFields } = useContext(Context);
+  const { inputFields, setInputFields, startDate, endDate } =
+    useContext(Context);
   const [rowData, setRowData] = useState([]);
   const { tccCollectionReportsData, isTccReportDataLoading } = useSelector(
     (state) => state.EmployeeProdValueSlices
@@ -198,6 +200,12 @@ const EmployeeProdVal = () => {
   };
 
   const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `Sales Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
     const params = {
       fileName: "ProductionLeaderbordReport.csv",
     };

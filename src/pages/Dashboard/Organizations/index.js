@@ -21,6 +21,7 @@ import { Tooltip } from "antd";
 import EditOrganization from "./EditOrganization";
 import Skeleton from "react-loading-skeleton";
 import { Context } from "../../../components/common/AppCentralisedDataStore.js";
+import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice.js";
 
 const Organizations = () => {
   const navigation = useNavigate();
@@ -35,7 +36,8 @@ const Organizations = () => {
   const [rowData, setRowData] = useState([]);
 
   // Context
-  const { inputFieldsValue } = useContext(Context);
+  const { inputFieldsValue, startDate, endDate, inputFields } =
+    useContext(Context);
 
   // Redux selectors
   const { organizations, isLoading } = useSelector(
@@ -242,6 +244,12 @@ const Organizations = () => {
   const onBtnExport = useCallback(() => {
     try {
       if (gridRef.current?.api) {
+        dispatch(
+          audittrial({
+            clinicId: inputFields,
+            comment: `Organization Report downloaded for the period ${startDate} to ${endDate}`,
+          })
+        );
         const params = {
           fileName: `${inputFieldsValue || "Organizations"} Organizations.csv`,
         };

@@ -14,6 +14,7 @@ import moment from "moment";
 import { Button, Container, Form } from "react-bootstrap";
 import { FaFileDownload } from "react-icons/fa";
 import { Select } from "antd";
+import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 
 const ProductionLeaderBoard = () => {
   const gridRef = useRef();
@@ -147,6 +148,12 @@ const ProductionLeaderBoard = () => {
     // setRowData(productionLeaderData);
   };
   const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `Production Leaderboard Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
     const params = {
       fileName: "ProductionLeaderbordReport.csv",
     };
