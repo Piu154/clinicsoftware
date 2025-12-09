@@ -57,7 +57,18 @@ const DocHistory = ({
   }, [patientOverViewData]);
 
   const formDownload = async (params) => {
-    setPdfName(params.docDetails);
+    const firstUnderscoreIndex = params.docDetails.indexOf("_");
+    const patientName = params.docDetails.substring(0, firstUnderscoreIndex);
+
+    const dateMatch = params.docDetails.match(/\d{4}-\d{2}-\d{2}/);
+
+    const cleaned = dateMatch
+      ? `${patientName}_${dateMatch[0]}.pdf`
+      : patientName;
+
+    // console.log("cleaned", cleaned);
+    setPdfName(cleaned);
+
     try {
       const response = await axiosInstance.get(
         `/api/Patient/view-document/${params.id}`
@@ -108,9 +119,16 @@ const DocHistory = ({
       field: "remarks",
       width: 230,
       minWidth: 230,
-      // checkboxSelection: true,
       cellRenderer: function (params) {
-        return <p className="ag_grid_caps ">{params.value}</p>;
+        const mapRemarks = {
+          "Patient Health History form": "Health History Sheet",
+          "Patient Form": "Patient Information Form",
+          "Patient Arbitration Agreement form": "Arbitration Agreement",
+        };
+
+        const cleaned = mapRemarks[params.value];
+        // console.log("cleaned", cleaned);
+        return <p className="ag_grid_caps">{cleaned}</p>;
       },
     },
     {
@@ -118,9 +136,20 @@ const DocHistory = ({
       field: "docDetails",
       width: 400,
       minWidth: 400,
-      // checkboxSelection: true,
       cellRenderer: function (params) {
-        return <p className="ag_grid_caps ">{params.value}</p>;
+        const value = params.value;
+        if (!value) return "";
+
+        const firstUnderscoreIndex = value.indexOf("_");
+        const patientName = value.substring(0, firstUnderscoreIndex);
+
+        const dateMatch = value.match(/\d{4}-\d{2}-\d{2}/);
+
+        const cleaned = dateMatch
+          ? `${patientName}_${dateMatch[0]}.pdf`
+          : patientName;
+
+        return <p className="ag_grid_caps">{cleaned}</p>;
       },
     },
     {
