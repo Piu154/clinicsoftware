@@ -74,23 +74,26 @@ const Payments = () => {
       },
     },
     {
-      headerName: "Date",
-      field: "date",
-      width: isMobile ? 100 : 160,
-      minWidth: isMobile ? 100 : 120,
-
+      headerName: "Payment Source",
+      field: "paymentSource",
+      width: isMobile ? 160 : 180,
+      minWidth: isMobile ? 160 : 180,
+      filter: false,
       cellRenderer: function (params) {
         return (
-          <p className=" ">
-            {/* {params.value} */}
-            {moment(params.value).format("MM-DD-YYYY") || "..."}
+          <p
+            className="ag_grid_cap edit_btn cursors"
+            onClick={() => {
+              PaymentDetailsView(params);
+            }}
+          >
+            {params.value}
           </p>
         );
       },
     },
-
     {
-      headerName: "Amount",
+      headerName: "Total Amount",
       field: "amount",
       width: isMobile ? 160 : 180,
       minWidth: isMobile ? 160 : 180,
@@ -103,31 +106,6 @@ const Payments = () => {
               currency: "USD",
             })}
           </p>
-        );
-      },
-    },
-    {
-      headerName: "Payment Details",
-      width: isMobile ? 100 : 120,
-      minWidth: isMobile ? 150 : 290,
-
-      filter: false,
-      cellRenderer: function (params) {
-        return (
-          <div className="d-flex  mt-2 actions_ag_grid">
-            <Tooltip placement="right" title="Payment Details">
-              <BsCashCoin
-                className="mx-2 edit_btn"
-                onClick={() => {
-                  PaymentDetailsView(params);
-                }}
-                style={{
-                  fontSize: "1.4rem",
-                  cursor: "pointer",
-                }}
-              />
-            </Tooltip>
-          </div>
         );
       },
     },
