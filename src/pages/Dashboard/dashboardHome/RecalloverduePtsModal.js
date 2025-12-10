@@ -20,6 +20,7 @@ import RecallTag from "./RecallTags";
 import { fetchAddTag } from "../../../redux/tagSlice/AddTagSlice";
 import { toast } from "react-toastify";
 import axiosInstance from "../../../helper/axiosInstance/axiosInstance";
+import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 
 const RecallOverduePtsModal = ({
   recallOverduePtsShow,
@@ -221,6 +222,12 @@ const RecallOverduePtsModal = ({
 
   const onBtnExport = useCallback(() => {
     if (gridRef.current?.api) {
+      dispatch(
+        audittrial({
+          clinicId: inputFields,
+          comment: `Recall Overdue pts modal Report downloaded for the period ${startDate} to ${endDate}`,
+        })
+      );
       gridRef.current.api.exportDataAsCsv({
         fileName: "Recall Overdue Pts.csv",
       });

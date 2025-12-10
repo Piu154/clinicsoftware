@@ -21,8 +21,9 @@ import { toast } from "react-toastify";
 import PatientEliModal from "./PatientEliModal";
 import axiosInstance from "../../../../helper/axiosInstance/axiosInstance";
 import DentalBenefitForm from "./DentalBenefitForm";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import SearchPatientOverview from "../../../../components/PatientOverviews/SearchPatientOverview";
+import { audittrial } from "../../../../redux/AudittrailSlice/AudittrailSlice";
 
 const Insurance = () => {
   const gridRef = useRef();
@@ -40,7 +41,7 @@ const Insurance = () => {
   const [activeTab, setActiveTab] = useState("Tab1");
   const [searchPatientOverviewModal, setSearchPatientOverviewModal] =
     useState(false);
-
+  const dispatch = useDispatch();
   const {
     inputFields,
     inputFieldsValue,
@@ -49,6 +50,8 @@ const Insurance = () => {
     msg,
     setMsg,
     setPatientInputFields,
+    startDate,
+    endDate,
   } = useContext(Context);
   const {
     insuranceList,
@@ -259,6 +262,12 @@ const Insurance = () => {
   }, [toggle, allPatData]);
 
   const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `Insurance Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
     const params = {
       fileName: `${inputFieldsValue} Insurance.csv`, // Set your custom file name here
     };

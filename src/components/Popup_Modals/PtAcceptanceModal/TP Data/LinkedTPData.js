@@ -24,6 +24,7 @@ import PtsPresentedModal from "../NewPatientsModal/PtsPresented";
 import { Loader } from "../../../../UI/Loader/Loader";
 import PtsNotAcceptedModal from "../NewPatientsModal/PtsNotAccepted";
 import GraphLinkedTPData from "./GraphLinkedTPData";
+import { audittrial } from "../../../../redux/AudittrailSlice/AudittrailSlice";
 
 ///////////////////////////////  LINKED TP DATA = TREATMENT PLAN BASED  //////////////////////
 
@@ -185,6 +186,12 @@ const LinkedTPData = ({ tab }) => {
   }, [PtAcceptLinkedTP]);
 
   const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `Linked TP Data Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
     const params = {
       fileName: `${inputFieldsValue} Treatment Plan Based.csv`, // Set your custom file name here
     };

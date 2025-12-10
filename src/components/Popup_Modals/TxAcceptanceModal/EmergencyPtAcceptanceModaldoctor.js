@@ -17,6 +17,7 @@ import {
 import moment from "moment";
 import SelectedPatientOverview from "../../PatientOverviews/SelectedPatientOverview";
 import { FaFileDownload } from "react-icons/fa";
+import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 const EmergencyPtAcceptanceModaldoctor = ({
   showEmergencyPtAccept,
   setShowEmergencyPtAccept,
@@ -149,6 +150,12 @@ const EmergencyPtAcceptanceModaldoctor = ({
   };
 
   const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `Emergency pt Acceptance Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
     const params = {
       fileName: `Pt Accept %.csv`, // Set your custom file name here
     };

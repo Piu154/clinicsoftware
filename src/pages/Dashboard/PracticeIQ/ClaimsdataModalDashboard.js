@@ -31,6 +31,7 @@ import Skeleton from "react-loading-skeleton";
 import { FaFileDownload } from "react-icons/fa";
 import { useCallback } from "react";
 import { Loader } from "../../../UI/Loader/Loader";
+import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 
 const ClaimsdataModalDashboard = ({
   noOfClaimsOpen,
@@ -48,7 +49,8 @@ const ClaimsdataModalDashboard = ({
   const [activeFilter, setActiveFilter] = useState("all");
   const [filteredData, setFilteredData] = useState([]);
   const [ARurrentShow, setARurrentShow] = useState(false);
-  const { isModalOpen, setIsModalOpen, msg, setMsg } = useContext(Context);
+  const { isModalOpen, setIsModalOpen, msg, setMsg, startDate, endDate } =
+    useContext(Context);
   const [patientOverViewData, setPatientOverViewData] = useState([]);
   const [patientOverViewModal, setPatientOverViewModal] = useState(false);
   const [searchText, setSearchText] = useState("");
@@ -222,6 +224,12 @@ const ClaimsdataModalDashboard = ({
   };
 
   const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `Claims Data Modal Dashboard Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
     const headerTitle = `No. of Open Claims - ${inputFieldsValue}`;
 
     const params = {

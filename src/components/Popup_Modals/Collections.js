@@ -9,6 +9,7 @@ import { useCallback } from "react";
 import { FaFileDownload } from "react-icons/fa";
 import { useLocation } from "react-router-dom";
 import SearchPatientOverview from "../PatientOverviews/SearchPatientOverview";
+import { audittrial } from "../../redux/AudittrailSlice/AudittrailSlice";
 
 const CollectionModal = ({
   showCollectionModal,
@@ -134,6 +135,12 @@ const CollectionModal = ({
   };
 
   const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `Collection Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
     const params = {
       fileName: `${
         location.pathname === "/dashboard/Admin-Report"

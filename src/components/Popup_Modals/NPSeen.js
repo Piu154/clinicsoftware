@@ -13,6 +13,7 @@ import { fetchNPSeen } from "../../redux/PracticeIQSlice/DashboardDataSlice";
 import NPSeenTag from "./NPSeenTag";
 import { toast } from "react-toastify";
 import axiosInstance from "../../helper/axiosInstance/axiosInstance";
+import { audittrial } from "../../redux/AudittrailSlice/AudittrailSlice";
 
 const NPSeen = ({ showModal, setShowModal, addTagData, clinicId }) => {
   const [globalTags, setGlobalTags] = useState([]);
@@ -233,6 +234,12 @@ const NPSeen = ({ showModal, setShowModal, addTagData, clinicId }) => {
   };
 
   const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `NP Seen Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
     const params = {
       fileName: `${inputFieldsValue} NP Seen.csv`, // Set your custom file name here
     };

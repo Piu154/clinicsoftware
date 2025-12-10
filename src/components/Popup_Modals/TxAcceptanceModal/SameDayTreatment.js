@@ -13,6 +13,7 @@ import { FaFileDownload } from "react-icons/fa";
 import { Dropdown, Menu } from "antd";
 import { BsThreeDots } from "react-icons/bs";
 import { Loader } from "../../../UI/Loader/Loader";
+import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 
 const SameDayTreatment = ({ sameDayPlanData, isLoadingSameDayPlan }) => {
   const dispatch = useDispatch();
@@ -120,6 +121,12 @@ const SameDayTreatment = ({ sameDayPlanData, isLoadingSameDayPlan }) => {
   //   console.log("rowData", rowData);
 
   const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `Same Day treatment Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
     const params = {
       fileName: `${inputFieldsValue} Smae Day Treatment.csv`, // Set your custom file name here
     };

@@ -203,7 +203,7 @@ const EmployeeProdVal = () => {
     dispatch(
       audittrial({
         clinicId: inputFields,
-        comment: `Sales Report downloaded for the period ${startDate} to ${endDate}`,
+        comment: `Production Leaderbord Report downloaded for the period ${startDate} to ${endDate}`,
       })
     );
     const params = {

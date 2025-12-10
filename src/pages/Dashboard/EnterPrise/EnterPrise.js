@@ -25,6 +25,7 @@ import FilterEnterPrise from "./FilterEnterPrise";
 import { fetchEnterPriseReport } from "../../../redux/enterPriseslice/EnterPriseSlice";
 import moment, { now } from "moment";
 import { fetchArClaimData } from "../../../redux/FinancialArSlice";
+import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 
 const Dashboard = () => {
   const tableRef = useRef(null);
@@ -53,7 +54,7 @@ const Dashboard = () => {
   const { arClaimData, isLoadingarClaimData } = useSelector(
     (state) => state.financialArSlices
   );
-  console.log("enterPriseReportData", enterPriseReportData);
+  // console.log("enterPriseReportData", enterPriseReportData);
   const [isDateSelectionDisabled, setIsDateSelectionDisabled] = useState(false);
   useEffect(() => {
     dispatch(fetchArClaimData({ inputFields }));
@@ -199,7 +200,7 @@ const Dashboard = () => {
       <tr style={{ backgroundColor: "gray" }}>
         <th
           className="text-center sortable"
-          style={{ padding: "10px 73px", cursor: "pointer",color: "white", }}
+          style={{ padding: "10px 73px", cursor: "pointer", color: "white" }}
           onClick={() => {
             // Special handling for KPI column - shuffle data
             setRowData((prev) => shuffleArray(prev));
@@ -210,7 +211,7 @@ const Dashboard = () => {
         </th>
         {headerMonths?.map((month, index) => (
           <th
-            style={{ padding: "10px 73px", cursor: "pointer",color: "white", }}
+            style={{ padding: "10px 73px", cursor: "pointer", color: "white" }}
             className="text-center sortable"
             key={index}
             onClick={() => handleSort(month)}
@@ -219,14 +220,14 @@ const Dashboard = () => {
           </th>
         ))}
         <th
-          style={{ padding: "10px 73px", cursor: "pointer",color: "white", }}
+          style={{ padding: "10px 73px", cursor: "pointer", color: "white" }}
           className="text-center sortable"
           onClick={() => handleSort("total")}
         >
           Total {getSortIcon("total")}
         </th>
         <th
-          style={{ padding: "10px 73px", cursor: "pointer" ,color: "white",}}
+          style={{ padding: "10px 73px", cursor: "pointer", color: "white" }}
           className="text-center sortable"
           onClick={() => handleSort("average")}
         >
@@ -923,6 +924,14 @@ const Dashboard = () => {
     },
     [selectedValue]
   );
+  const handleExport = () => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `Enterprise Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
+  };
 
   return (
     <Container
@@ -1004,7 +1013,6 @@ const Dashboard = () => {
               <div className="w-100 text-center text-md-start mb-2 mb-md-0">
                 <h6 className="text-secondary m-0">Practices</h6>
               </div>
-
               <div className="w-100 d-flex justify-content-end export-btn-wrapper">
                 {rowData.length > 0 && (
                   <DownloadTableExcel
@@ -1012,7 +1020,10 @@ const Dashboard = () => {
                     sheet="ReportSheet"
                     currentTableRef={tableRef.current}
                   >
-                    <Button className="export-btn-responsive">
+                    <Button
+                      className="export-btn-responsive"
+                      onClick={handleExport}
+                    >
                       Export <FaFileDownload className="mx-1" />
                     </Button>
                   </DownloadTableExcel>
@@ -1078,100 +1089,101 @@ const Dashboard = () => {
             }}
           >
             {groupBy === "Practice" ? (
-              <div className="table-container">  <table
-              className="table table-bordered mt-md-3 mt-0 p-3 w-20"
-              ref={tableRef}
-            >
-              <thead>{renderTableHeader()}</thead>
-              <tbody>
-                {sortedRowData.length === 0 ? (
-                  <tr>
-                    <td colSpan={months.length + 3} className="text-center">
-                      No data present here
-                    </td>
-                  </tr>
-                ) : (
-                  <>
-                    {renderTableRows()}
-                    {renderEnterpriseTotalsSection()}
-                  </>
-                )}
-              </tbody>
-            </table></div>
-            
+              <div className="table-container">
+                {" "}
+                <table
+                  className="table table-bordered mt-md-3 mt-0 p-3 w-20"
+                  ref={tableRef}
+                >
+                  <thead>{renderTableHeader()}</thead>
+                  <tbody>
+                    {sortedRowData.length === 0 ? (
+                      <tr>
+                        <td colSpan={months.length + 3} className="text-center">
+                          No data present here
+                        </td>
+                      </tr>
+                    ) : (
+                      <>
+                        {renderTableRows()}
+                        {renderEnterpriseTotalsSection()}
+                      </>
+                    )}
+                  </tbody>
+                </table>
+              </div>
             ) : (
               <div className="table-container">
-<table
-                className="table table-bordered mt-3 responsive-table"
-                ref={tableRef}
-              >
-                <thead>{renderTableHeader()}</thead>
-                <tbody>
-                  <tr className="header-row">
-                    <td
-                      colSpan={months.length + 3}
-                      style={{ backgroundColor: "#0c4e99", color: "white" }}
-                    >
-                      Production (Gross)
-                    </td>
-                  </tr>
-                  {generateMetricRow("gross")}
+                <table
+                  className="table table-bordered mt-3 responsive-table"
+                  ref={tableRef}
+                >
+                  <thead>{renderTableHeader()}</thead>
+                  <tbody>
+                    <tr className="header-row">
+                      <td
+                        colSpan={months.length + 3}
+                        style={{ backgroundColor: "#0c4e99", color: "white" }}
+                      >
+                        Production (Gross)
+                      </td>
+                    </tr>
+                    {generateMetricRow("gross")}
 
-                  <tr className="header-row">
-                    <td
-                      colSpan={months.length + 3}
-                      style={{ backgroundColor: "#0c4e99", color: "white" }}
-                    >
-                      Collections
-                    </td>
-                  </tr>
-                  {generateMetricRow("collections")}
+                    <tr className="header-row">
+                      <td
+                        colSpan={months.length + 3}
+                        style={{ backgroundColor: "#0c4e99", color: "white" }}
+                      >
+                        Collections
+                      </td>
+                    </tr>
+                    {generateMetricRow("collections")}
 
-                  <tr className="header-row">
-                    <td
-                      colSpan={months.length + 3}
-                      style={{ backgroundColor: "#0c4e99", color: "white" }}
-                    >
-                      Production Adjusted
-                    </td>
-                  </tr>
-                  {generateMetricRow("adjusted")}
+                    <tr className="header-row">
+                      <td
+                        colSpan={months.length + 3}
+                        style={{ backgroundColor: "#0c4e99", color: "white" }}
+                      >
+                        Production Adjusted
+                      </td>
+                    </tr>
+                    {generateMetricRow("adjusted")}
 
-                  <tr className="header-row">
-                    <td
-                      colSpan={months.length + 3}
-                      style={{ backgroundColor: "#0c4e99", color: "white" }}
-                    >
-                      New Patients Seen
-                    </td>
-                  </tr>
-                  {generateMetricRow("newPatientAdded")}
+                    <tr className="header-row">
+                      <td
+                        colSpan={months.length + 3}
+                        style={{ backgroundColor: "#0c4e99", color: "white" }}
+                      >
+                        New Patients Seen
+                      </td>
+                    </tr>
+                    {generateMetricRow("newPatientAdded")}
 
-                  <tr className="header-row">
-                    <td
-                      colSpan={months.length + 3}
-                      style={{ backgroundColor: "#0c4e99", color: "white" }}
-                    >
-                      Avg. Collection/New Patient
-                    </td>
-                  </tr>
-                  {generateMetricRow("avgCollections")}
+                    <tr className="header-row">
+                      <td
+                        colSpan={months.length + 3}
+                        style={{ backgroundColor: "#0c4e99", color: "white" }}
+                      >
+                        Avg. Collection/New Patient
+                      </td>
+                    </tr>
+                    {generateMetricRow("avgCollections")}
 
-                  <tr className="header-row">
-                    <td
-                      colSpan={months.length + 3}
-                      style={{ backgroundColor: "#0c4e99", color: "white" }}
-                    >
-                      Open Claims Avg Age
-                    </td>
-                  </tr>
-                  {generateMetricRow("openClaimsAvgAge")}
+                    <tr className="header-row">
+                      <td
+                        colSpan={months.length + 3}
+                        style={{ backgroundColor: "#0c4e99", color: "white" }}
+                      >
+                        Open Claims Avg Age
+                      </td>
+                    </tr>
+                    {generateMetricRow("openClaimsAvgAge")}
 
-                  {renderEnterpriseTotalsSection()}
-                </tbody>
-              </table>
+                    {renderEnterpriseTotalsSection()}
+                  </tbody>
+                </table>
               </div>
-              
             )}
           </div>
         )}

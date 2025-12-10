@@ -247,9 +247,10 @@ const Organizations = () => {
         dispatch(
           audittrial({
             clinicId: inputFields,
-            comment: `Organization Report downloaded for the period ${startDate} to ${endDate}`,
+            comment: `Organizations Report downloaded for the period ${startDate} to ${endDate}`,
           })
         );
+
         const params = {
           fileName: `${inputFieldsValue || "Organizations"} Organizations.csv`,
         };

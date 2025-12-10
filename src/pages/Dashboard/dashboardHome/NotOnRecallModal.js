@@ -15,6 +15,7 @@ import Grid from "../../../components/common/ModalGrid";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
 import { fetchRecallPts } from "../../../redux/REcallPtsSlice/RecallPatientSlice";
 import { fetchNotOnRecallData } from "../../../redux/PracticeIQSlice/DashboardDataSlice";
+import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 // import { fetchHygPtsSeen } from "../../../redux/hygPtsSlice/HygPtsSlice";
 
 const NotOnRecallPts = ({ notOnRecallPtsShow, setNotOnRecallPtsShow }) => {
@@ -137,6 +138,12 @@ const NotOnRecallPts = ({ notOnRecallPtsShow, setNotOnRecallPtsShow }) => {
 
   const onBtnExport = useCallback(() => {
     if (gridRef.current?.api) {
+      dispatch(
+        audittrial({
+          clinicId: inputFields,
+          comment: `Not On Recall Modal Report downloaded for the period ${startDate} to ${endDate}`,
+        })
+      );
       gridRef.current.api.exportDataAsCsv({
         fileName: "Not on Recall Pts.csv",
       });

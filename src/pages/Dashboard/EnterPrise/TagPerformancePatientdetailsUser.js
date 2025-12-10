@@ -16,6 +16,7 @@ import { FaFileDownload } from "react-icons/fa";
 import moment from "moment";
 import SelectedPatientOverview from "../../../components/PatientOverviews/SelectedPatientOverview";
 import Grid from "../../../components/common/ModalGrid";
+import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 
 const TagPerformancePatientdetailsUser = ({
   userTagDetails,
@@ -151,6 +152,12 @@ const TagPerformancePatientdetailsUser = ({
   }, [rowData]);
 
   const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `Tag Performance Patient Details Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
     const params = {
       fileName: getExportFileName(),
     };

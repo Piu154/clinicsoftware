@@ -145,6 +145,12 @@ const HygPtsModal = ({ HygPtsSeenData, hygPtsShow, sethygPtsShow }) => {
 
   const onBtnExport = useCallback(() => {
     if (gridRef.current?.api) {
+      dispatch(
+        audittrial({
+          clinicId: inputFields,
+          comment: `Hyg Pts Modal Report downloaded for the period ${startDate} to ${endDate}`,
+        })
+      );
       gridRef.current.api.exportDataAsCsv({ fileName: "Hyg Pts Seen.csv" });
     } else {
       console.warn("Grid API not ready");

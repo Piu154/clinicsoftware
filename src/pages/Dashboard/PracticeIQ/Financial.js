@@ -51,6 +51,7 @@ import Skeleton from "react-loading-skeleton";
 import { DownloadTableExcel } from "react-export-table-to-excel";
 import { useCallback } from "react";
 import moment from "moment/moment";
+import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 const Financial = () => {
   const gridRef = useRef();
   const dispatch = useDispatch();
@@ -1026,6 +1027,12 @@ const Financial = () => {
   };
 
   const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `Financial Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
     const params = {
       fileName: "AR Detail.csv",
     };

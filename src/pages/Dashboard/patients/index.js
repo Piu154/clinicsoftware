@@ -5,7 +5,7 @@ import "ag-grid-community/styles/ag-theme-alpine.css";
 import { BiEditAlt } from "react-icons/bi";
 import { Tooltip } from "antd";
 import EditPatientsModal from "./editPatientsModal";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import moment from "moment";
 import Skeleton from "react-loading-skeleton";
 import { Button } from "react-bootstrap";
@@ -15,6 +15,7 @@ import FilterDashboard from "../dashboardHome/FilterDashboard";
 import { FaFileDownload } from "react-icons/fa";
 import SearchPatientOverview from "../../../components/PatientOverviews/SearchPatientOverview";
 import SelectedPatientOverview from "../../../components/PatientOverviews/SelectedPatientOverview";
+import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 // const patientsList = [
 //   {
 //     firstName: "Ripon",
@@ -43,7 +44,7 @@ const Patients = () => {
     navigation("/dashboard/patients/patient-Details", { state: params.data });
   };
   // const [activeTab, setActiveDay] = useState("Tab1");
-  // edit
+  const dispatch = useDispatch();
   const [show, setShow] = useState(false);
   const [modifyData, setModifyData] = useState({});
   const [searchPatientOverviewModal, setSearchPatientOverviewModal] =
@@ -212,6 +213,12 @@ const Patients = () => {
   };
 
   const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `Patient Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
     const params = {
       fileName: `${inputFieldsValue} Patients.csv`, // Set your custom file name here
     };

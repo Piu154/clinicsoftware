@@ -29,6 +29,7 @@ import Skeleton from "react-loading-skeleton";
 import { FaFileDownload } from "react-icons/fa";
 import { useCallback } from "react";
 import { Loader } from "../../../UI/Loader/Loader";
+import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 
 const FinancialCliamModal = () => {
   const dispatch = useDispatch();
@@ -40,8 +41,13 @@ const FinancialCliamModal = () => {
     isLoadingarClaimData,
   } = useSelector((state) => state.financialArSlices);
 
-  const { inputFields, inputFieldsValue, setPatientInputFields } =
-    useContext(Context);
+  const {
+    inputFields,
+    inputFieldsValue,
+    setPatientInputFields,
+    startDate,
+    endDate,
+  } = useContext(Context);
   // console.log(
   //   "arClaimData?.totalsAndAverages?.avgAge",
   //   arClaimData?.totalsAndAverages?.avgAge
@@ -327,6 +333,12 @@ const FinancialCliamModal = () => {
     }
   }, [activeFilter, rowData, searchText]);
   const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `Financial Cliam Modal Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
     const params = {
       fileName: "Claims Data.csv",
     };

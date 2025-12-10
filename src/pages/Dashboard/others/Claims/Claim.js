@@ -20,6 +20,7 @@ import { Button } from "react-bootstrap";
 import { Context } from "../../../../components/common/AppCentralisedDataStore";
 import { fetchClaims } from "../../../../redux/ClaimsDataSlice/ClaimsDataSlice";
 import SearchPatientOverview from "../../../../components/PatientOverviews/SearchPatientOverview";
+import { audittrial } from "../../../../redux/AudittrailSlice/AudittrailSlice";
 const Claims = () => {
   const navigation = useNavigate();
 
@@ -28,8 +29,13 @@ const Claims = () => {
   const dispatch = useDispatch();
   const [accessPaymentsDetails, setAccessPaymentDetails] = useState();
   const [allData, setAlldata] = useState([]);
-  const { inputFieldsValue, inputFields, setPatientInputFields } =
-    useContext(Context);
+  const {
+    inputFieldsValue,
+    inputFields,
+    setPatientInputFields,
+    startDate,
+    endDate,
+  } = useContext(Context);
   const { claimData, isLoadingclaimData } = useSelector(
     (state) => state.claimDataSlices
   );
@@ -161,7 +167,12 @@ const Claims = () => {
 
   const onBtnExport = useCallback(() => {
     const headerTitle = `Claims - ${inputFieldsValue}`;
-
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `Claims Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
     const params = {
       fileName: `${inputFieldsValue} claimData.csv`,
       customHeader: `${headerTitle}\n`,

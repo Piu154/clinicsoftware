@@ -21,6 +21,7 @@ import {
   fetchARReportDataFinancial,
   fetchPatientArData,
 } from "../../../redux/PracticeIQSlice/DashboardDataSlice";
+import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 // import { fetchHygPtsSeen } from "../../../redux/hygPtsSlice/HygPtsSlice";
 
 const PatientArModal = ({ patientARurrentShow, setPatientARurrentShow }) => {
@@ -29,8 +30,13 @@ const PatientArModal = ({ patientARurrentShow, setPatientARurrentShow }) => {
   const [rowData, setRowData] = useState([]);
   const [patientOverViewData, setPatientOverViewData] = useState([]);
   const [patientOverViewModal, setPatientOverViewModal] = useState(false);
-  const { inputFieldsValue, inputFields, setPatientInputFields } =
-    useContext(Context);
+  const {
+    inputFieldsValue,
+    inputFields,
+    setPatientInputFields,
+    startDate,
+    endDate,
+  } = useContext(Context);
 
   const { patientArData, isLoadingpatientArData } = useSelector(
     (state) => state.practiceIQData
@@ -118,6 +124,12 @@ const PatientArModal = ({ patientARurrentShow, setPatientARurrentShow }) => {
 
   const onBtnExport = useCallback(() => {
     if (gridRef.current?.api) {
+      dispatch(
+        audittrial({
+          clinicId: inputFields,
+          comment: `Patient Ar Modal Report downloaded for the period ${startDate} to ${endDate}`,
+        })
+      );
       gridRef.current.api.exportDataAsCsv({ fileName: "Patient AR.csv" });
     }
   }, []);

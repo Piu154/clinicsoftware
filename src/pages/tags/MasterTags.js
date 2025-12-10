@@ -24,6 +24,7 @@ import { toast } from "react-toastify";
 import axiosInstance from "../../helper/axiosInstance/axiosInstance";
 import DeleteTag from "./DeleteTagModal";
 import MasterTagHelp from "./MastertagHelp";
+import { audittrial } from "../../redux/AudittrailSlice/AudittrailSlice";
 const MasterTags = () => {
   const gridRef = useRef();
   const dispatch = useDispatch();
@@ -39,7 +40,8 @@ const MasterTags = () => {
   const [modifyId, setModifyId] = useState(null);
   const [editModal, setEditModal] = useState(false);
   const { clinics } = useSelector((state) => state.clinics);
-  const { clinicId, inputFields, setInputFields } = useContext(Context);
+  const { clinicId, inputFields, setInputFields, startDate, endDate } =
+    useContext(Context);
   const [selectedClinic, setSelectedClinic] = useState(inputFields);
   const { authData } = useSelector((state) => state.OtpSlices);
   const [editTagShow, setEditTagShow] = useState();
@@ -265,7 +267,7 @@ const MasterTags = () => {
           marginLeft: "6px",
           color: isGL ? "#777" : "#aaa",
         };
-  
+
         return (
           <div className="d-flex align-items-center">
             {/* Edit Tag */}
@@ -278,10 +280,10 @@ const MasterTags = () => {
                 />
               </Tooltip>
             )}
-  
+
             {/* GL / CL label */}
             <span style={clinicStyle}>{clinicType}</span>
-  
+
             {/* Delete Tag */}
             {params?.context?.removeTagShow && (
               <Tooltip placement="top" title="Delete Tag">
@@ -297,9 +299,14 @@ const MasterTags = () => {
       },
     },
   ]);
-  
 
   const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `Master Tags Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
     const params = {
       fileName: `Tag.csv`, // Set your custom file name here
     };
@@ -492,10 +499,10 @@ const MasterTags = () => {
         gridRef={gridRef}
         defaultColDef={defaultColDef}
         setRowData={setRowData}
-        context={{ 
-          editTagShow, 
-          removeTagShow,   // 👈 add this
-          addTagShow       // 👈 and this if needed
+        context={{
+          editTagShow,
+          removeTagShow, // 👈 add this
+          addTagShow, // 👈 and this if needed
         }}
         isLoading={isLoadingAddTag}
         onGridReady={(params) => {

@@ -13,6 +13,7 @@ import { fetchPatientDetailsRecallTxAccept } from "../../../redux/DoctorDashboar
 import moment from "moment";
 import SelectedPatientOverview from "../../PatientOverviews/SelectedPatientOverview";
 import { FaFileDownload } from "react-icons/fa";
+import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 const RecallTxAcceptanceModaldoctor = ({
   showRecallTxAccept,
   seRecallTxAccept,
@@ -148,6 +149,12 @@ const RecallTxAcceptanceModaldoctor = ({
   };
 
   const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `Recall tx Acceptance Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
     const params = {
       fileName: `Tx Accept %.csv`, // Set your custom file name here
     };

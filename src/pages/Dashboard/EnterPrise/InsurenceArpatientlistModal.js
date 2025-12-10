@@ -148,6 +148,12 @@ const InsurenceArpatientlistModal = ({ isOpen, onClose, selectedCell }) => {
   // console.log("rowData", rowData);
   const onBtnExport = useCallback(() => {
     if (gridRef.current?.api) {
+      dispatch(
+        audittrial({
+          clinicId: inputFields,
+          comment: `Insurence Ar Patient List Modal Report downloaded for the period ${startDate} to ${endDate}`,
+        })
+      );
       gridRef.current.api.exportDataAsCsv({
         fileName: "Enterprise Dashboard (Insurance AR) Bal 0-30.csv",
       });

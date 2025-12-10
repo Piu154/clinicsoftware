@@ -19,6 +19,7 @@ import { Select } from "antd";
 import { debounce } from "lodash";
 import TagPerformancePatientdetails from "./TagPerformencePatientDetails";
 import TagPerformancePatientdetailsUser from "./TagPerformancePatientdetailsUser";
+import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 const TagPerformence = () => {
   const [groupBy, setGroupBy] = useState("ClinicLevel");
   const [newPatientsAddedShow, setNewPatientsAddedShow] = useState(false);
@@ -36,8 +37,14 @@ const TagPerformence = () => {
   const [isDateSelectionDisabled, setIsDateSelectionDisabled] = useState(false);
   const [filteredClinicData, setFilteredClinicData] = useState([]);
 
-  const { startDate, endDate, setDefaultDate, setStartDate, setEndDate } =
-    useContext(Context);
+  const {
+    startDate,
+    endDate,
+    setDefaultDate,
+    setStartDate,
+    setEndDate,
+    inputFields,
+  } = useContext(Context);
   const { tagDetailsData, isLoadingtagDetails } = useSelector(
     (state) => state.enterPriseReportSlices
   );
@@ -551,6 +558,17 @@ const TagPerformence = () => {
       </React.Fragment>
     ));
   };
+  const handleExport = (type) => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment:
+          type === "clinic"
+            ? `Tag Performance Clinic Level Report downloaded for the period ${startDate} to ${endDate}`
+            : `Tag Performance User Level Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
+  };
 
   return (
     <Container
@@ -651,7 +669,10 @@ const TagPerformence = () => {
                     sheet="ClinicLevel"
                     currentTableRef={clinicTableRef.current}
                   >
-                    <Button className="export-btn-responsive export-btn-mobile-mb">
+                    <Button
+                      className="export-btn-responsive export-btn-mobile-mb"
+                      onClick={() => handleExport("clinic")}
+                    >
                       Export <FaFileDownload className="mx-1" />
                     </Button>
                   </DownloadTableExcel>
@@ -663,7 +684,10 @@ const TagPerformence = () => {
                     sheet="UserLevel"
                     currentTableRef={userTableRef.current}
                   >
-                    <Button className="export-btn-responsive export-btn-mobile-mb">
+                    <Button
+                      className="export-btn-responsive export-btn-mobile-mb"
+                      onClick={() => handleExport("user")}
+                    >
                       Export <FaFileDownload className="mx-1" />
                     </Button>
                   </DownloadTableExcel>
@@ -731,47 +755,51 @@ const TagPerformence = () => {
             }}
           >
             {groupBy === "ClinicLevel" ? (
-              <div className="table-container">      <table
-              className="table table-bordered mt-md-3 mt-0 p-3 w-20"
-              ref={clinicTableRef}
-            >
-              <thead style={{ backgroundColor: "#0c4e99" }}>
-                {renderEnterpriseTableHeader()}
-              </thead>
-              <tbody>
-                {!tagDetailsData || tagDetailsData.length === 0 ? (
-                  <tr>
-                    <td colSpan="4" className="text-center">
-                      No data present here
-                    </td>
-                  </tr>
-                ) : (
-                  <>{renderEnterpriseTableRows()}</>
-                )}
-              </tbody>
-            </table></div>
-        
+              <div className="table-container">
+                {" "}
+                <table
+                  className="table table-bordered mt-md-3 mt-0 p-3 w-20"
+                  ref={clinicTableRef}
+                >
+                  <thead style={{ backgroundColor: "#0c4e99" }}>
+                    {renderEnterpriseTableHeader()}
+                  </thead>
+                  <tbody>
+                    {!tagDetailsData || tagDetailsData.length === 0 ? (
+                      <tr>
+                        <td colSpan="4" className="text-center">
+                          No data present here
+                        </td>
+                      </tr>
+                    ) : (
+                      <>{renderEnterpriseTableRows()}</>
+                    )}
+                  </tbody>
+                </table>
+              </div>
             ) : (
-              <div className="table-container"> <table
-              className="table table-bordered mt-md-3 mt-0 p-3 w-20"
-              ref={userTableRef}
-            >
-              <thead style={{ backgroundColor: "#0c4e99" }}>
-                {renderTagUselevelTableHeader()}
-              </thead>
-              <tbody>
-                {!tagDetailsData || tagDetailsData.length === 0 ? (
-                  <tr>
-                    <td colSpan="4" className="text-center">
-                      No data present here
-                    </td>
-                  </tr>
-                ) : (
-                  <>{rendertagUserTableRows()}</>
-                )}
-              </tbody>
-            </table></div>
-             
+              <div className="table-container">
+                {" "}
+                <table
+                  className="table table-bordered mt-md-3 mt-0 p-3 w-20"
+                  ref={userTableRef}
+                >
+                  <thead style={{ backgroundColor: "#0c4e99" }}>
+                    {renderTagUselevelTableHeader()}
+                  </thead>
+                  <tbody>
+                    {!tagDetailsData || tagDetailsData.length === 0 ? (
+                      <tr>
+                        <td colSpan="4" className="text-center">
+                          No data present here
+                        </td>
+                      </tr>
+                    ) : (
+                      <>{rendertagUserTableRows()}</>
+                    )}
+                  </tbody>
+                </table>
+              </div>
             )}
           </div>
         )}

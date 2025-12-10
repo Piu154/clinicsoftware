@@ -23,6 +23,7 @@ import moment from "moment";
 import Skeleton from "react-loading-skeleton";
 import CampPatientsModal from "./RunCampPatient/CampPatientsModal";
 import { Tooltip } from "antd";
+import { audittrial } from "../../../../redux/AudittrailSlice/AudittrailSlice";
 
 const CampStatus = [
   { value: "Active", title: "Active" },
@@ -307,6 +308,12 @@ const FollowUpCampaigns = () => {
   };
 
   const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `Follow Up Campaign Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
     const params = {
       fileName: `${inputFieldsValue} Follow-up Campaigns.csv`, // Set your custom file name here
     };

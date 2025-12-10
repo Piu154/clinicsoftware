@@ -12,6 +12,7 @@ import { Loader } from "../../../UI/Loader/Loader";
 import { fetchTxAccpGrid } from "../../../redux/PracticeIQSlice/PracticeIQGridSlice";
 import SelectedPatientOverview from "../../PatientOverviews/SelectedPatientOverview";
 import { FaFileDownload } from "react-icons/fa";
+import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 
 const AllPatients = () => {
   const txAcceptHelpText = (
@@ -199,6 +200,12 @@ const AllPatients = () => {
   };
 
   const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `All Patinet Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
     const params = {
       fileName: `${inputFieldsValue} All Patients.csv`, // Set your custom file name here
     };

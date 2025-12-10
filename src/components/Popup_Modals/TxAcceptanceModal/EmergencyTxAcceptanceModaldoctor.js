@@ -13,6 +13,7 @@ import { fetchPatientDetailsEmergencyTxAccept } from "../../../redux/DoctorDashb
 import moment from "moment";
 import SelectedPatientOverview from "../../PatientOverviews/SelectedPatientOverview";
 import { FaFileDownload } from "react-icons/fa";
+import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 const EmergencyTxAcceptanceModaldoctor = ({
   showEmergencyTxAccept,
   setShowEmergencyTxAccept,
@@ -146,6 +147,12 @@ const EmergencyTxAcceptanceModaldoctor = ({
   };
 
   const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `Emergency Tx Acceptance Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
     const params = {
       fileName: `Tx Accept %.csv`, // Set your custom file name here
     };

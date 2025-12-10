@@ -16,6 +16,7 @@ import { Context } from "../../../components/common/AppCentralisedDataStore";
 import { fetchRecallPts } from "../../../redux/REcallPtsSlice/RecallPatientSlice";
 import { Switch, Tooltip } from "antd";
 import { fetchARReportData } from "../../../redux/PracticeIQSlice/DashboardDataSlice";
+import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 // import { fetchHygPtsSeen } from "../../../redux/hygPtsSlice/HygPtsSlice";
 
 const ARurrentModal = ({ ARurrentShow, setARurrentShow }) => {
@@ -26,8 +27,13 @@ const ARurrentModal = ({ ARurrentShow, setARurrentShow }) => {
   const [patientOverViewModal, setPatientOverViewModal] = useState(false);
   const [isSheduled, setIsScheduled] = useState("");
   const [filteredData, setFilteredData] = useState([]);
-  const { inputFieldsValue, inputFields, setPatientInputFields } =
-    useContext(Context);
+  const {
+    inputFieldsValue,
+    inputFields,
+    setPatientInputFields,
+    startDate,
+    endDate,
+  } = useContext(Context);
 
   const { ARReportdata, isLoadingARReport } = useSelector(
     (state) => state.practiceIQData
@@ -196,6 +202,12 @@ const ARurrentModal = ({ ARurrentShow, setARurrentShow }) => {
 
   const onBtnExport = useCallback(() => {
     if (gridRef.current?.api) {
+      dispatch(
+        audittrial({
+          clinicId: inputFields,
+          comment: `AR Current Modal Report downloaded for the period ${startDate} to ${endDate}`,
+        })
+      );
       gridRef.current.api.exportDataAsCsv({ fileName: "AR (Current).csv" });
     } else {
       console.warn("Grid API not ready");

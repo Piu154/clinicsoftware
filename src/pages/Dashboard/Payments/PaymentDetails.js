@@ -11,6 +11,7 @@ import { FaFileDownload } from "react-icons/fa";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
 import SelectedPatientOverview from "../../../components/PatientOverviews/SelectedPatientOverview";
 import SearchPatientOverview from "../../../components/PatientOverviews/SearchPatientOverview";
+import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 
 const PaymentDetails = () => {
   const location = useLocation();
@@ -146,6 +147,12 @@ const PaymentDetails = () => {
   };
 
   const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `Payment Details Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
     const params = {
       fileName: `Payment Details ${location?.state?.clinicName}`, // Set your custom file name here
     };

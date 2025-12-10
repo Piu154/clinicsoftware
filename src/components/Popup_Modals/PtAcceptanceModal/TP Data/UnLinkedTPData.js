@@ -24,6 +24,7 @@ import PtsPresentedModal from "../NewPatientsModal/PtsPresented";
 import { Loader } from "../../../../UI/Loader/Loader";
 import PtsNotAcceptedModal from "../NewPatientsModal/PtsNotAccepted";
 import GraphUnLinkedTPData from "./GraphUnLinkedTPData";
+import { audittrial } from "../../../../redux/AudittrailSlice/AudittrailSlice";
 
 ///////////////////////////////  UNLINKED TP DATA = PROCEDURE LOG BASED  //////////////////////
 
@@ -227,6 +228,12 @@ const UnLinkedTPData = ({ tab }) => {
   }, [PtAcceptUnLinkedTP]);
 
   const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `UnLinked TP Data Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
     const params = {
       fileName: `${inputFieldsValue} Procedure Log Based.csv`, // Set your custom file name here
     };

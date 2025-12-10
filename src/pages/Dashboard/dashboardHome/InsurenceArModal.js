@@ -197,6 +197,12 @@ const InsurenceArModal = ({ InsurenceARShow, setInsurenceARShow }) => {
 
   const onBtnExport = useCallback(() => {
     if (gridRef.current?.api) {
+      dispatch(
+        audittrial({
+          clinicId: inputFields,
+          comment: `Insurence Ar Modal Report downloaded for the period ${startDate} to ${endDate}`,
+        })
+      );
       gridRef.current.api.exportDataAsCsv({ fileName: "Insurance AR.csv" });
     } else {
       console.warn("Grid API not ready");

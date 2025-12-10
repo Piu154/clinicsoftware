@@ -151,6 +151,12 @@ const ScheduledModal = ({ schedeuledModal, setIsScheduledModal }) => {
   };
 
   const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `Schedule Modal Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
     const params = {
       fileName: `On Schedule.csv`, // Set your custom file name here
     };

@@ -50,9 +50,10 @@ const InsurenceArModalfinancial = ({ InsurenceARShow, setInsurenceARShow }) => {
     }
   }, [InsurenceARShow, inputFields]);
 
-  const { InsurenceArReportEnterpriseDataFinancial, isLoadingInsurenceArReportEnterpriseFinancial } = useSelector(
-    (state) => state.practiceIQData
-  );
+  const {
+    InsurenceArReportEnterpriseDataFinancial,
+    isLoadingInsurenceArReportEnterpriseFinancial,
+  } = useSelector((state) => state.practiceIQData);
   // console.log("InsurenceArReportData", InsurenceArReportData);
   const openPatientOverView = (params) => {
     // console.log("paraparams?.data?.patientId", params?.data?.patientId);
@@ -164,7 +165,8 @@ const InsurenceArModalfinancial = ({ InsurenceARShow, setInsurenceARShow }) => {
   };
   const onGridReady = (params) => {
     if (InsurenceArReportEnterpriseDataFinancial?.data?.totalsAndAverages) {
-      const tna = InsurenceArReportEnterpriseDataFinancial.data.totalsAndAverages;
+      const tna =
+        InsurenceArReportEnterpriseDataFinancial.data.totalsAndAverages;
 
       const format = (val) =>
         val !== null && val !== undefined ? parseFloat(val).toFixed(2) : "0.00";
@@ -192,7 +194,9 @@ const InsurenceArModalfinancial = ({ InsurenceARShow, setInsurenceARShow }) => {
   };
 
   useEffect(() => {
-    if (Array.isArray(InsurenceArReportEnterpriseDataFinancial?.data?.patients)) {
+    if (
+      Array.isArray(InsurenceArReportEnterpriseDataFinancial?.data?.patients)
+    ) {
       setRowData(InsurenceArReportEnterpriseDataFinancial.data.patients);
     } else {
       setRowData([]);
@@ -201,6 +205,12 @@ const InsurenceArModalfinancial = ({ InsurenceARShow, setInsurenceARShow }) => {
 
   const onBtnExport = useCallback(() => {
     if (gridRef.current?.api) {
+      dispatch(
+        audittrial({
+          clinicId: inputFields,
+          comment: `Insurence Ar Financial Modal Report downloaded for the period ${startDate} to ${endDate}`,
+        })
+      );
       gridRef.current.api.exportDataAsCsv({ fileName: "Insurance AR.csv" });
     } else {
       console.warn("Grid API not ready");

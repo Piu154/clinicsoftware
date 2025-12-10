@@ -14,6 +14,7 @@ import {
   fetchDoctorDashBoard,
   fetchDoctorgross,
 } from "../../../../redux/DoctorSlice/doctorSlice";
+import { audittrial } from "../../../../redux/AudittrailSlice/AudittrailSlice";
 
 const Adjusted = ({ adjustedOpen, setAdjustedOpen }) => {
   const gridRef = useRef();
@@ -82,6 +83,12 @@ const Adjusted = ({ adjustedOpen, setAdjustedOpen }) => {
   };
 
   const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `Adjusted Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
     const params = {
       fileName: `${inputFieldsValue} Gross.csv`, // Set your custom file name here
     };

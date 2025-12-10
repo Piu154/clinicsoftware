@@ -1,4 +1,10 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchDocuments } from "../../../../redux/clinicsSlice/DocumentSlice";
 import { Tooltip } from "antd";
@@ -10,6 +16,8 @@ import AddDocuments from "./AddDocuments";
 import { BiEditAlt } from "react-icons/bi";
 import EditDocument from "./EditDocuments";
 import DeleteDocument from "./DeleteDocuments";
+import { audittrial } from "../../../../redux/AudittrailSlice/AudittrailSlice";
+import { Context } from "../../../../components/common/AppCentralisedDataStore";
 
 const Documents = ({ clinic }) => {
   const gridRef = useRef();
@@ -22,7 +30,7 @@ const Documents = ({ clinic }) => {
   const { Documents, isLoadingDocuments } = useSelector(
     (state) => state.DocumentSlice
   );
-
+  const { inputFields, startDate, endDate } = useContext(Context);
   useEffect(() => {
     dispatch(fetchDocuments(clinic.clinicId));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -117,6 +125,12 @@ const Documents = ({ clinic }) => {
   };
 
   const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `Document Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
     const params = {
       fileName: `${clinic.clinicName} Document.csv`, // Set your custom file name here
     };

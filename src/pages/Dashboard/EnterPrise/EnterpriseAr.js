@@ -374,6 +374,14 @@ const EnterPriseAr = () => {
   };
 
   const currentData = getCurrentData();
+  const handleExport = () => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `Enterprise Ar Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
+  };
 
   return (
     <Container
@@ -395,15 +403,20 @@ const EnterPriseAr = () => {
 
               {/* Export Button */}
               <div className="w-100 d-flex justify-content-end export-btn-wrapper">
-                <DownloadTableExcel
-                  filename={currentData.filename}
-                  sheet="ReportSheet"
-                  currentTableRef={tableRef.current}
-                >
-                  <Button className="export-btn-responsive export-btn-mobile-mb">
-                    Export <FaFileDownload className="mx-1" />
-                  </Button>
-                </DownloadTableExcel>
+                {enterpriseRowData.length > 0 && (
+                  <DownloadTableExcel
+                    filename="EnterpriseARReport"
+                    sheet="ReportSheet"
+                    currentTableRef={tableRef.current}
+                  >
+                    <Button
+                      className="export-btn-responsive"
+                      onClick={handleExport}
+                    >
+                      Export <FaFileDownload className="mx-1" />
+                    </Button>
+                  </DownloadTableExcel>
+                )}
               </div>
             </div>
 

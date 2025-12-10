@@ -15,6 +15,7 @@ import { useDispatch } from "react-redux";
 import { fetchUsersAudit } from "../../../redux/getUsers/userAuditSlice";
 import * as XLSX from "xlsx";
 import Auditcompare from "./AuditCompare";
+import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 
 const UserAudit = () => {
   const { Option } = Select;
@@ -226,6 +227,12 @@ const UserAudit = () => {
   }, [usersAudit]);
 
   const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `User Audit Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
     const transformedData = usersAudit?.map((item) => ({
       Date: moment(new Date(item.activity)).format("MM-DD-YYYY h:mm:ss A"),
       Description: item?.description,

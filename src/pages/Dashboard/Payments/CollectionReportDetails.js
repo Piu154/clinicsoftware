@@ -12,6 +12,7 @@ import { Context } from "../../../components/common/AppCentralisedDataStore";
 import SelectedPatientOverview from "../../../components/PatientOverviews/SelectedPatientOverview";
 import SearchPatientOverview from "../../../components/PatientOverviews/SearchPatientOverview";
 import { fetchcollectionReporDetailstData } from "../../../redux/Collectionreport/CollectionreportSlice";
+import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 
 const CollectionReportDetails = () => {
   const location = useLocation();
@@ -138,6 +139,12 @@ const CollectionReportDetails = () => {
   };
 
   const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `Collection report Details Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
     const params = {
       fileName: `Collection Report Details ${location?.state?.clinicName}`, // Set your custom file name here
     };

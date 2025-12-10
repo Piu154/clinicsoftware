@@ -14,6 +14,7 @@ import SelectedPatientOverview from "../../../components/PatientOverviews/Select
 import Grid from "../../../components/common/ModalGrid";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
 import { fetchRecallPts } from "../../../redux/REcallPtsSlice/RecallPatientSlice";
+import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 
 const RecallPtsModal = ({ recallPtaShow, setrecallPtsShow, recallData }) => {
   const dispatch = useDispatch();
@@ -145,6 +146,12 @@ const RecallPtsModal = ({ recallPtaShow, setrecallPtsShow, recallData }) => {
 
   const onBtnExport = useCallback(() => {
     if (gridRef.current?.api) {
+      dispatch(
+        audittrial({
+          clinicId: inputFields,
+          comment: `Recall pts Modal Report downloaded for the period ${startDate} to ${endDate}`,
+        })
+      );
       gridRef.current.api.exportDataAsCsv({ fileName: "ReCallPts.csv" });
     } else {
       console.warn("Grid API not ready");

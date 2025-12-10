@@ -26,6 +26,7 @@ import { Spin, Switch, Tooltip } from "antd";
 import GraphbyDate from "./GraphbyDate";
 import GraphbyCode from "./GraphbyCode";
 import GraphbyProduction from "./GraphbyProduction";
+import { audittrial } from "../../../../redux/AudittrailSlice/AudittrailSlice";
 
 // import GrossChart from '../../../../components/common/GrossChart';
 
@@ -141,6 +142,12 @@ const Gross = ({ grossOpen, setGrossOpen }) => {
   };
 
   const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `Gross Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
     const params = {
       fileName: `${inputFieldsValue} Gross.csv`,
     };

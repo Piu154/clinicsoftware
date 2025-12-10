@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect } from "react";
+import React, { useCallback, useContext, useEffect } from "react";
 import { useState } from "react";
 import { useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -14,6 +14,8 @@ import { toast } from "react-toastify";
 import { SiGoogleforms } from "react-icons/si";
 import ClinicFormsModal from "../../../pages/Dashboard/AppointmentList/ClinicForms";
 import ClinicFormsModalSchedule from "../../../pages/Dashboard/AppointmentList/ClinicFormsModalSchedular";
+import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
+import { Context } from "../AppCentralisedDataStore";
 const DocHistory = ({
   patientOverViewData,
   isopd,
@@ -30,6 +32,7 @@ const DocHistory = ({
   const [selectedFilters, setSelectedFilters] = useState({
     Forms: true,
   });
+  const { inputFields, startDate, endDate } = useContext(Context);
   const [paramsData, setParamsdata] = useState([]);
   // console.log("practiceIQTxPatientOverview", practiceIQTxPatientOverview);
   const [showFormsModal, setShowFormsModal] = useState(false);
@@ -237,6 +240,12 @@ const DocHistory = ({
   };
 
   const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `Doc history Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
     const params = {
       fileName: `${practiceIQTxPatientOverview.name} FormHistory.csv`, // Set your custom file name here
     };

@@ -17,6 +17,7 @@ import {
 import axiosInstance from "../../helper/axiosInstance/axiosInstance";
 import BrokenApptTag from "../../../src/pages/Dashboard/dashboardHome/BrokenApptTag";
 import { toast } from "react-toastify";
+import { audittrial } from "../../redux/AudittrailSlice/AudittrailSlice";
 const stateAbbreviation = [
   { name: "Alabama", abbreviation: "AL" },
   { name: "Alaska", abbreviation: "AK" },
@@ -337,6 +338,12 @@ const BrokenAppmtModal = ({
   }, [AppmtBroken]);
 
   const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `Broken Appointment Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
     const params = {
       fileName: `${
         location.pathname === "/dashboard/admin-report"

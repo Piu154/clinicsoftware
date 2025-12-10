@@ -24,6 +24,7 @@ import { object } from "yup";
 import { toast } from "react-toastify";
 import { Loader } from "../../../UI/Loader/Loader";
 import SearchPatientOverview from "../../../components/PatientOverviews/SearchPatientOverview";
+import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 
 const TraetmentCoordinator = () => {
   const [loading, setLoading] = useState(false);
@@ -259,6 +260,12 @@ const TraetmentCoordinator = () => {
   };
 
   const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `Treatment Co-ordinator Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
     const params = {
       fileName: "TreatmentCoordinator.csv",
     };

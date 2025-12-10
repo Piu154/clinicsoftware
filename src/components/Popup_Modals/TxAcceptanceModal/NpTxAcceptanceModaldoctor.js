@@ -16,6 +16,7 @@ import {
 import moment from "moment";
 import SelectedPatientOverview from "../../PatientOverviews/SelectedPatientOverview";
 import { FaFileDownload } from "react-icons/fa";
+import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 const NpTxAcceptanceModaldoctor = ({ showNpTxAccept, setShowNpTxAccept }) => {
   const { PatientDetailsNpTxAcceptData, isLoadingPatientDetailsNpTxAccept } =
     useSelector((state) => state.doctorDashboardtSlices);
@@ -140,6 +141,12 @@ const NpTxAcceptanceModaldoctor = ({ showNpTxAccept, setShowNpTxAccept }) => {
   };
 
   const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `Np Tx Acceptance Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
     const params = {
       fileName: `Tx Accept %.csv`, // Set your custom file name here
     };

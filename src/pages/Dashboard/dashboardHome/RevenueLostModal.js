@@ -17,6 +17,7 @@ import { Context } from "../../../components/common/AppCentralisedDataStore";
 import RevenueLostFilter from "./RevenueLostFilter";
 import RevenueLostStatusFilter from "./RevenueLostStatusFilter";
 import { fetchRevenueLostData } from "../../../redux/PracticeIQSlice/DashboardDataSlice";
+import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 
 const RevenueLostModal = ({
   revenueLostShow,
@@ -180,6 +181,12 @@ const RevenueLostModal = ({
 
   const onBtnExport = useCallback(() => {
     if (gridRef.current?.api) {
+      dispatch(
+        audittrial({
+          clinicId: inputFields,
+          comment: `Revenue Lost Modal Report downloaded for the period ${startDate} to ${endDate}`,
+        })
+      );
       gridRef.current.api.exportDataAsCsv({ fileName: "Revenue Lost.csv" });
     }
   }, []);

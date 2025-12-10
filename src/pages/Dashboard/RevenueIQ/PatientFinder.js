@@ -31,6 +31,7 @@ import {
 import { MdHelp } from "react-icons/md";
 import PatientFinderHelpModal from "./PatientFilnderHelpModal ";
 import AgeRangeSlider from "./AgeRangeSlider";
+import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 
 const Status = [
   { value: "Active", title: "Active" },
@@ -50,8 +51,14 @@ const PatientFinder = () => {
   const [selectedate, setSelectedDate] = useState(null);
   const gridRef = useRef();
   const dispatch = useDispatch();
-  const { inputFields, inputFieldsValue, setPatientInputFields, clinicId } =
-    useContext(Context);
+  const {
+    inputFields,
+    inputFieldsValue,
+    setPatientInputFields,
+    clinicId,
+    startDate,
+    endDate,
+  } = useContext(Context);
   const { PatientFinder, isLoadingPatientFinder } = useSelector(
     (state) => state.PatientFinderData
   );
@@ -231,6 +238,12 @@ const PatientFinder = () => {
   }, [PatientFinder]);
 
   const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `Patinet Finder Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
     const params = {
       fileName: `${inputFieldsValue} Patient Finder.csv`,
     };

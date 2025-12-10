@@ -15,6 +15,7 @@ import { Context } from "../AppCentralisedDataStore";
 import { fetchCollectionReportPayment } from "../../../redux/CollectionPaymentSlice/CollectionPaymentSlice";
 import { toast } from "react-toastify";
 import { fetchPracticePatientOverviewCollection } from "../../../redux/PracticeIQSlice/PracticeIQSlice";
+import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 const PaymentCollection = ({
   patientOverViewData,
   patientTreatmentCoordinators,
@@ -201,6 +202,12 @@ const PaymentCollection = ({
   };
 
   const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `Payment Collection Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
     const params = {
       fileName: `${practiceIQTxPatientOverview.name} Collection.csv`, // Set your custom file name here
     };

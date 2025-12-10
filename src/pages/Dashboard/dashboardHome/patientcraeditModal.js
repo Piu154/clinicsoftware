@@ -1,4 +1,3 @@
-
 import React, { useContext, useEffect } from "react";
 import { Button, Modal } from "react-bootstrap";
 
@@ -16,13 +15,14 @@ import Grid from "../../../components/common/ModalGrid";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
 import { fetchRecallPts } from "../../../redux/REcallPtsSlice/RecallPatientSlice";
 import { Switch, Tooltip } from "antd";
-import {
-
-  fetchpatientcraeditdata,
-} from "../../../redux/PracticeIQSlice/DashboardDataSlice";
+import { fetchpatientcraeditdata } from "../../../redux/PracticeIQSlice/DashboardDataSlice";
+import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 // import { fetchHygPtsSeen } from "../../../redux/hygPtsSlice/HygPtsSlice";
 
-const PatientcraeditModal = ({ patientcraedittShow, setPatientcraeditShow }) => {
+const PatientcraeditModal = ({
+  patientcraedittShow,
+  setPatientcraeditShow,
+}) => {
   const dispatch = useDispatch();
   const gridRef = useRef();
   const [rowData, setRowData] = useState([]);
@@ -114,6 +114,12 @@ const PatientcraeditModal = ({ patientcraedittShow, setPatientcraeditShow }) => 
   }, [patientcraeditdata]);
 
   const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `Patient Credit Modal Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
     if (gridRef.current?.api) {
       gridRef.current.api.exportDataAsCsv({ fileName: "PatientCredits.csv" });
     }
@@ -173,8 +179,5 @@ const PatientcraeditModal = ({ patientcraedittShow, setPatientcraeditShow }) => 
     </>
   );
 };
-
-  
-  
 
 export default PatientcraeditModal;

@@ -11,6 +11,7 @@ import { FaFileDownload } from "react-icons/fa";
 // import { Context } from "../../../../components/common/AppCentralisedDataStore";
 import { Context } from "../../../../components/common/AppCentralisedDataStore";
 import { fetchClaimsDetails } from "../../../../redux/ClaimsDataSlice/ClaimsDataSlice";
+import { audittrial } from "../../../../redux/AudittrailSlice/AudittrailSlice";
 
 const ClaimsDetails = () => {
   const location = useLocation();
@@ -23,7 +24,8 @@ const ClaimsDetails = () => {
   const { claimDetailsData, isLoadingclaimDetailsData } = useSelector(
     (state) => state.claimDataSlices
   );
-  const { setPatientInputFields, inputFields } = useContext(Context);
+  const { setPatientInputFields, inputFields, endDate, startDate } =
+    useContext(Context);
   const [searchPatientOverviewModal, setSearchPatientOverviewModal] =
     useState(false);
   //   const [activeTab, setActiveTab] = useState("Tab1");
@@ -139,6 +141,12 @@ const ClaimsDetails = () => {
   };
 
   const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `Claims Details Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
     const headerTitle = `Claims Details For ${location?.state?.name}`;
 
     const params = {

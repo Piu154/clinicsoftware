@@ -11,6 +11,7 @@ import SelectedPatientOverview from "../PatientOverviews/SelectedPatientOverview
 import { FaFileDownload } from "react-icons/fa";
 import { useCallback } from "react";
 import { useLocation } from "react-router-dom";
+import { audittrial } from "../../redux/AudittrailSlice/AudittrailSlice";
 
 const ApptAddedModal = ({ apptAddedShow, setApptAddedShow, clinicName }) => {
   const location = useLocation();
@@ -135,6 +136,12 @@ const ApptAddedModal = ({ apptAddedShow, setApptAddedShow, clinicName }) => {
   };
 
   const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `Appointment Added Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
     const params = {
       fileName: `${
         location.pathname === "/dashboard/Admin-Report"

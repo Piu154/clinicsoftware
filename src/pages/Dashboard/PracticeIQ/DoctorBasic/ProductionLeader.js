@@ -3,16 +3,20 @@ import { Button } from "react-bootstrap";
 import { FaFileDownload } from "react-icons/fa";
 import Grid from "../../../../components/common/ModalGrid";
 import { Context } from "../../../../components/common/AppCentralisedDataStore";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { audittrial } from "../../../../redux/AudittrailSlice/AudittrailSlice";
 
 const ProductionLeader = () => {
   const gridRef = useRef();
   const [rowData, setRowData] = useState([]);
-  const { inputFieldsValue } = useContext(Context);
+  const { inputFieldsValue, inputFields, startDate, endDate } =
+    useContext(Context);
   const { doctorDashBoard, isLoadingdoctorDashBoard } = useSelector(
     (state) => state.doctorSlice
   );
-  console.log("doctorDashBoard", doctorDashBoard);
+
+  const dispatch = useDispatch();
+  // console.log("doctorDashBoard", doctorDashBoard);
 
   const [columnDefs] = useState([
     {
@@ -60,6 +64,12 @@ const ProductionLeader = () => {
   };
 
   const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `Production Leadernoard Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
     const params = {
       fileName: `${inputFieldsValue} Gross.csv`, // Set your custom file name here
     };

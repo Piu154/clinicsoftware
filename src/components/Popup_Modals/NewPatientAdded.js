@@ -10,6 +10,7 @@ import { Context } from "../common/AppCentralisedDataStore";
 import SelectedPatientOverview from "../PatientOverviews/SelectedPatientOverview";
 import { FaFileDownload } from "react-icons/fa";
 import { useLocation } from "react-router-dom";
+import { audittrial } from "../../redux/AudittrailSlice/AudittrailSlice";
 
 const NewPatientAddedModal = ({
   newPatientsAddedShow,
@@ -141,6 +142,12 @@ const NewPatientAddedModal = ({
   };
 
   const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `New Patient Added Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
     const params = {
       fileName: `${
         location.pathname === "/dashboard/Admin-Report"

@@ -1,4 +1,10 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { AiOutlineDelete } from "react-icons/ai";
 import { Button, Col, Row } from "react-bootstrap";
@@ -11,6 +17,8 @@ import Grid from "../../../../components/common/ModalGrid";
 import { Tooltip } from "antd";
 import { FaFileDownload } from "react-icons/fa";
 import DeleteForms from "./DeleteForms";
+import { audittrial } from "../../../../redux/AudittrailSlice/AudittrailSlice";
+import { Context } from "../../../../components/common/AppCentralisedDataStore";
 
 const ClinicFormsClinics = ({ showEdit, clinicId }) => {
   const gridRef = useRef();
@@ -24,7 +32,7 @@ const ClinicFormsClinics = ({ showEdit, clinicId }) => {
   const { ClinicFormsForClinics, isLoadingClinicFormsForClinics } = useSelector(
     (state) => state.clinics
   );
-
+  const { inputFields, startDate, endDate } = useContext(Context);
   // console.log('clinicId', clinicId)
   useEffect(() => {
     if (showEdit) {
@@ -137,6 +145,12 @@ const ClinicFormsClinics = ({ showEdit, clinicId }) => {
     minWidth: 100,
   };
   const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `Clinic Forms Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
     const params = {
       fileName: `${clinicId.clinicName} Forms.csv`, // Set your custom file name here
     };

@@ -148,6 +148,12 @@ const ApptDollarModal = ({ apptDollerShow, setApptDollarShow }) => {
   };
 
   const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `Appointment Dollar Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
     const params = {
       fileName: `${inputFieldsValue} Appmts Dollars Added.csv`, // Set your custom file name here
     };

@@ -6,6 +6,8 @@ import Grid from "../../../components/common/ModalGrid";
 import SearchPatientOverview from "../../../components/PatientOverviews/SearchPatientOverview";
 import moment from "moment";
 import { FaFileDownload } from "react-icons/fa";
+import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
+import { useDispatch } from "react-redux";
 
 const DetailedCollectionReport = ({
   setShowModal,
@@ -13,9 +15,11 @@ const DetailedCollectionReport = ({
   selectedRowData,
   setSelectedRowData,
 }) => {
-  const { setPatientInputFields, setInputFields } = useContext(Context);
+  const { setPatientInputFields, setInputFields, startDate, endDate } =
+    useContext(Context);
   const [searchPatientOverviewModal, setSearchPatientOverviewModal] =
     useState(false);
+  const dispatch = useDispatch();
 
   // console.log('selectedRowData---->', selectedRowData);
   const gridRef = useRef();
@@ -93,6 +97,12 @@ const DetailedCollectionReport = ({
     setRowData(selectedRowData?.totalcollectionsDetails);
   };
   const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `Detailed Collection  Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
     const params = {
       fileName: "AssignedollectionsInSalesReport.csv",
     };

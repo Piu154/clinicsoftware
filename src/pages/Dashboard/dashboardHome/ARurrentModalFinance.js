@@ -20,6 +20,7 @@ import {
   fetchARReportData,
   fetchARReportDataFinancial,
 } from "../../../redux/PracticeIQSlice/DashboardDataSlice";
+import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 // import { fetchHygPtsSeen } from "../../../redux/hygPtsSlice/HygPtsSlice";
 
 const ARurrentModalFinance = ({ ARurrentShow, setARurrentShow }) => {
@@ -30,8 +31,13 @@ const ARurrentModalFinance = ({ ARurrentShow, setARurrentShow }) => {
   const [patientOverViewModal, setPatientOverViewModal] = useState(false);
   const [isSheduled, setIsScheduled] = useState("");
   const [filteredData, setFilteredData] = useState([]);
-  const { inputFieldsValue, inputFields, setPatientInputFields } =
-    useContext(Context);
+  const {
+    inputFieldsValue,
+    inputFields,
+    setPatientInputFields,
+    startDate,
+    endDate,
+  } = useContext(Context);
 
   const {
     InsurenceArReportEnterpriseData,
@@ -198,11 +204,16 @@ const ARurrentModalFinance = ({ ARurrentShow, setARurrentShow }) => {
       setRowData([]);
     }
   }, [InsurenceArReportEnterpriseData]);
-  
 
   // console.log("rowData", rowData);
   const onBtnExport = useCallback(() => {
     if (gridRef.current?.api) {
+      dispatch(
+        audittrial({
+          clinicId: inputFields,
+          comment: `AR Current Finance Modal Report downloaded for the period ${startDate} to ${endDate}`,
+        })
+      );
       gridRef.current.api.exportDataAsCsv({ fileName: "AR (Current).csv" });
     } else {
       console.warn("Grid API not ready");

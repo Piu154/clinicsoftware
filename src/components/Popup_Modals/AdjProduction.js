@@ -9,6 +9,7 @@ import moment from "moment";
 import { fetchPracticeAdjProduction } from "../../redux/PracticeIQSlice/PracticeIQGridSlice";
 import { FaFileDownload } from "react-icons/fa";
 import SelectedPatientOverview from "../PatientOverviews/SelectedPatientOverview";
+import { audittrial } from "../../redux/AudittrailSlice/AudittrailSlice";
 
 const AdjProductionModal = ({
   showAdjProductionModal,
@@ -137,6 +138,12 @@ const AdjProductionModal = ({
   }, [PracticeAdjProduction]);
 
   const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `Adjustment Production Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
     const params = {
       fileName: `${inputFieldsValue} Adj Production.csv`, // Set your custom file name here
     };

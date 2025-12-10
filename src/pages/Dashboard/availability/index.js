@@ -1,32 +1,34 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { AgGridReact } from 'ag-grid-react';
-import 'ag-grid-community/styles/ag-grid.css';
-import 'ag-grid-community/styles/ag-theme-alpine.css';
-import { useDispatch, useSelector } from 'react-redux';
-import { fetchAvailability } from '../../../redux/availability/AvailabilitySlice';
-import moment from 'moment';
-import Skeleton from 'react-loading-skeleton';
-import { Button, Modal } from 'react-bootstrap';
-import { FaFileDownload } from 'react-icons/fa';
-import AddAvailability from './AddAvailability';
-import { useCallback } from 'react';
-import { BiEditAlt } from 'react-icons/bi';
-import { AiOutlineDelete } from 'react-icons/ai';
-import EditAvailability from './EditAvailability';
-import { RiCloseFill } from 'react-icons/ri';
-import axiosInstance from '../../../helper/axiosInstance/axiosInstance';
-import { toast } from 'react-toastify';
-import { useContext } from 'react';
-import { Context } from '../../../components/common/AppCentralisedDataStore';
-import { Tooltip } from 'antd';
+import React, { useEffect, useRef, useState } from "react";
+import { AgGridReact } from "ag-grid-react";
+import "ag-grid-community/styles/ag-grid.css";
+import "ag-grid-community/styles/ag-theme-alpine.css";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchAvailability } from "../../../redux/availability/AvailabilitySlice";
+import moment from "moment";
+import Skeleton from "react-loading-skeleton";
+import { Button, Modal } from "react-bootstrap";
+import { FaFileDownload } from "react-icons/fa";
+import AddAvailability from "./AddAvailability";
+import { useCallback } from "react";
+import { BiEditAlt } from "react-icons/bi";
+import { AiOutlineDelete } from "react-icons/ai";
+import EditAvailability from "./EditAvailability";
+import { RiCloseFill } from "react-icons/ri";
+import axiosInstance from "../../../helper/axiosInstance/axiosInstance";
+import { toast } from "react-toastify";
+import { useContext } from "react";
+import { Context } from "../../../components/common/AppCentralisedDataStore";
+import { Tooltip } from "antd";
+import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 
 // https://dentalsoftware.azurewebsites.net/api/appointment/get-availability
 
 const Availability = () => {
   const dispatch = useDispatch();
-
+  // const { inputFields, startDate, endDate } = useContext(Context);
   const gridRef = useRef();
-  const { inputFields, inputFieldsValue } = useContext(Context);
+  const { inputFields, inputFieldsValue, startDate, endDate } =
+    useContext(Context);
   const [addModal, setAddModal] = useState(false);
   const [rowData, setRowData] = useState([]);
   const [showEditModal, setShowEditModal] = useState(false);
@@ -69,9 +71,9 @@ const Availability = () => {
   const updatePageVisibility = () => {
     // Mapping of page keys to their respective URLs in authData
     const pageURLs = {
-      accesBtn: '/dashboard/availability/Edit',
-      accessEdit: '/dashboard/availability/Create',
-      accessDelete: '/dashboard/availability/Delete',
+      accesBtn: "/dashboard/availability/Edit",
+      accessEdit: "/dashboard/availability/Create",
+      accessDelete: "/dashboard/availability/Delete",
     };
 
     // Create a new visibility object based on authData
@@ -89,7 +91,7 @@ const Availability = () => {
   }, []);
 
   useEffect(() => {
-    if (inputFields === '') {
+    if (inputFields === "") {
       dispatch(fetchAvailability(0));
     } else {
       dispatch(fetchAvailability(inputFields));
@@ -131,8 +133,8 @@ const Availability = () => {
 
   const [columnDefs] = useState([
     {
-      headerName: 'Clinic Name',
-      field: 'clinicName',
+      headerName: "Clinic Name",
+      field: "clinicName",
       width: 300,
       minWidth: 300,
       // wrapText: true,
@@ -140,21 +142,21 @@ const Availability = () => {
       // autoHeaderHeight: true,
       // autoHeight: true,
       cellRenderer: function (params) {
-        return <p className=' head_td '>{params.value}</p>;
+        return <p className=" head_td ">{params.value}</p>;
       },
     },
     {
-      headerName: 'Provider Name',
-      field: 'providerName',
+      headerName: "Provider Name",
+      field: "providerName",
       width: 100,
       minWidth: 150,
       cellRenderer: function (params) {
-        return <p className=' head_td '>{params.value}</p>;
+        return <p className=" head_td ">{params.value}</p>;
       },
     },
     {
-      headerName: 'Days',
-      field: 'days',
+      headerName: "Days",
+      field: "days",
       width: 100,
       minWidth: 300,
       wrapText: true,
@@ -164,8 +166,8 @@ const Availability = () => {
       cellRenderer: function (params) {
         return (
           <>
-            {params.value.split('')?.map((el, indx) => (
-              <span className=' ' key={indx}>
+            {params.value.split("")?.map((el, indx) => (
+              <span className=" " key={indx}>
                 {el}
               </span>
             ))}
@@ -177,8 +179,8 @@ const Availability = () => {
       },
     },
     {
-      headerName: 'Operatory Name',
-      field: 'operatoryName',
+      headerName: "Operatory Name",
+      field: "operatoryName",
       width: 100,
       minWidth: 180,
       wrapText: true,
@@ -186,90 +188,90 @@ const Availability = () => {
       wrapHeaderText: true,
       autoHeaderHeight: true,
       cellRenderer: function (params) {
-        return <p className='ag_grid_caps cursors  p-0 m-0'>{params.value}</p>;
+        return <p className="ag_grid_caps cursors  p-0 m-0">{params.value}</p>;
       },
     },
     {
-      headerName: 'Start Time',
-      field: 'beginTime',
+      headerName: "Start Time",
+      field: "beginTime",
       width: 100,
       minWidth: 150,
       cellRenderer: function (params) {
         return (
-          <p className='  '>
+          <p className="  ">
             {params.value === null
-              ? '...'
-              : moment(params.value, 'h:mm A').format('h:mm A')}
+              ? "..."
+              : moment(params.value, "h:mm A").format("h:mm A")}
           </p>
         );
       },
     },
 
     {
-      headerName: 'End Time',
-      field: 'endTime',
+      headerName: "End Time",
+      field: "endTime",
       width: 100,
       minWidth: 150,
       cellRenderer: function (params) {
         return (
-          <p className='  '>
+          <p className="  ">
             {params.value === null
-              ? '...'
-              : moment(params.value, 'h:mm A').format('h:mm A')}
+              ? "..."
+              : moment(params.value, "h:mm A").format("h:mm A")}
           </p>
         );
       },
     },
     {
-      headerName: 'Active',
-      field: 'active',
-      filter: 'agTextColumnFilter', // Use a text column filter for 'startsWith'
+      headerName: "Active",
+      field: "active",
+      filter: "agTextColumnFilter", // Use a text column filter for 'startsWith'
       filterParams: {
-        defaultOption: 'startsWith', // Set 'startsWith' as the default filter
+        defaultOption: "startsWith", // Set 'startsWith' as the default filter
       },
       width: 100,
       minWidth: 150,
       cellRenderer: function (params) {
         return (
-          <div className=''>
-            <span className={`${params.value ? 'is_active' : 'in_active'}`}>
-              {params.value ? 'Active' : 'Inactive'}
+          <div className="">
+            <span className={`${params.value ? "is_active" : "in_active"}`}>
+              {params.value ? "Active" : "Inactive"}
             </span>
           </div>
         );
       },
     },
     {
-      headerName: 'Created On',
-      field: 'createdOn',
+      headerName: "Created On",
+      field: "createdOn",
       width: 100,
       minWidth: 150,
       cellRenderer: function (params) {
         return (
-          <p className='ag_grid_caps cursors '>
-            {moment(new Date(params.value)).format('MM-DD-YYYY')}
+          <p className="ag_grid_caps cursors ">
+            {moment(new Date(params.value)).format("MM-DD-YYYY")}
           </p>
         );
       },
     },
     {
-      headerName: 'Actions',
+      headerName: "Actions",
       width: 100,
       minWidth: 200,
       filter: false,
       cellRenderer: function (params) {
         return (
-          <div className='d-flex align-items-center mt-2 actions_ag_grid'>
+          <div className="d-flex align-items-center mt-2 actions_ag_grid">
             <>
               {params.data.accessEdit && (
-                <Tooltip placement='left' title='Edit availability'>
+                <Tooltip placement="left" title="Edit availability">
                   <BiEditAlt
-                    className='mx-2 edit_btn'
+                    className="mx-2 edit_btn"
                     // id={`${ === true ? "showTabs" : "dnone"}`}
                     onClick={() => handelEditShow(params)}
                     style={{
-                      fontSize: '1.4rem',
-                      cursor: 'pointer',
+                      fontSize: "1.4rem",
+                      cursor: "pointer",
                     }}
                   />
                 </Tooltip>
@@ -277,15 +279,15 @@ const Availability = () => {
             </>
             <>
               {params.data.accessDelete && (
-                <Tooltip placement='right' title='Delete availability'>
+                <Tooltip placement="right" title="Delete availability">
                   <AiOutlineDelete
-                    className='mx-2'
+                    className="mx-2"
                     onClick={() => handelDeleteRoles(params)}
                     // id={`${accessDelete === true ? "showTabs" : "dnone"}`}
                     style={{
-                      fontSize: '1.4rem',
-                      color: '#EF4444',
-                      cursor: 'pointer',
+                      fontSize: "1.4rem",
+                      color: "#EF4444",
+                      cursor: "pointer",
                     }}
                   />
                 </Tooltip>
@@ -315,6 +317,12 @@ const Availability = () => {
   };
 
   const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `Availability Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
     const params = {
       fileName: `${inputFieldsValue} Availability.csv`, // Set your custom file name here
     };
@@ -331,50 +339,50 @@ const Availability = () => {
       )
       .then((res) => {
         setShowDelete(false);
-        toast.success('Availability deleted successfully', {
-          position: 'top-right',
+        toast.success("Availability deleted successfully", {
+          position: "top-right",
         });
         dispatch(fetchAvailability(inputFields));
       })
       .catch((err) => {
-        toast.error('Something is Wrong', {
-          position: 'top-right',
+        toast.error("Something is Wrong", {
+          position: "top-right",
         });
       });
   };
 
   return (
     <div>
-      <div className='justify-content-between mb-2 d-flex'>
+      <div className="justify-content-between mb-2 d-flex">
         {pageVisibility.accesBtn ? (
           <Button onClick={handleAddModal}>Add Availability</Button>
         ) : null}
         {rowData && rowData.length > 0 && (
           <Button
             onClick={onBtnExport}
-            className='d-flex align-items-center exportBtn'
+            className="d-flex align-items-center exportBtn"
           >
             Export
-            <FaFileDownload className='mx-1' />
+            <FaFileDownload className="mx-1" />
           </Button>
         )}
       </div>
-      <div className='p-3 shadow rounded bg-white mt-3'>
+      <div className="p-3 shadow rounded bg-white mt-3">
         {isLoading ? (
-          <div style={{ height: '80vh', width: '100%' }}>
-            {' '}
+          <div style={{ height: "80vh", width: "100%" }}>
+            {" "}
             <Skeleton
               count={15}
-              style={{ height: '3rem' }}
-              baseColor='#f7f7f7'
-              highlightColor='#D4D4D8'
-              width='100%'
+              style={{ height: "3rem" }}
+              baseColor="#f7f7f7"
+              highlightColor="#D4D4D8"
+              width="100%"
             />
           </div>
         ) : (
           <div
-            className='ag-theme-alpine mt-2'
-            style={{ height: '80vh', width: '100%' }}
+            className="ag-theme-alpine mt-2"
+            style={{ height: "80vh", width: "100%" }}
           >
             <AgGridReact
               ref={gridRef}
@@ -382,7 +390,7 @@ const Availability = () => {
               columnDefs={columnDefs}
               defaultColDef={defaultColDef}
               animateRows={true}
-              rowSelection='multiple'
+              rowSelection="multiple"
               onGridReady={onGridReady}
               enableBrowserTooltips={true}
               pagination={true}
@@ -402,36 +410,36 @@ const Availability = () => {
 
       {/* delete Model   */}
       <Modal
-        size='xs'
+        size="xs"
         show={showDelete}
-        className='newModels'
+        className="newModels"
         centered
-        aria-labelledby='contained-modal-title-vcenter'
+        aria-labelledby="contained-modal-title-vcenter"
       >
-        <Modal.Body className=''>
-          <div className='d-flex justify-content-between'>
-            <h4 className='text-secondary ' style={{ fontWeight: '600' }}>
+        <Modal.Body className="">
+          <div className="d-flex justify-content-between">
+            <h4 className="text-secondary " style={{ fontWeight: "600" }}>
               Confirmation
             </h4>
             <RiCloseFill
               onClick={() => setShowDelete(false)}
-              style={{ fontSize: '2rem' }}
-              className='text-secondary cursors'
+              style={{ fontSize: "2rem" }}
+              className="text-secondary cursors"
             />
           </div>
-          <h6 className='mt-3'>Delete the selected record?</h6>
-          <div className='d-flex mt-4 justify-content-around'>
+          <h6 className="mt-3">Delete the selected record?</h6>
+          <div className="d-flex mt-4 justify-content-around">
             <Button
               onClick={() => setShowDelete(false)}
-              className='px-5 '
-              variant='outline-secondary'
+              className="px-5 "
+              variant="outline-secondary"
             >
               Cancel
             </Button>
             <Button
               onClick={() => yesDeleteBtn()}
-              className='px-5 '
-              variant='danger'
+              className="px-5 "
+              variant="danger"
             >
               Delete
             </Button>

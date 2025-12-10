@@ -1,11 +1,13 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
 import { Card, Col, Container, Row, Button } from "react-bootstrap";
 import FilterDashboard from "../dashboardHome/FilterDashboard";
 import { FaFileDownload } from "react-icons/fa";
 import { DownloadTableExcel } from "react-export-table-to-excel";
 import Skeleton from "react-loading-skeleton";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { AlertTitle } from "@mui/material";
+import { Context } from "../../../components/common/AppCentralisedDataStore";
+import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 
 const Dashboard = () => {
   const tableRef = useRef(null);
@@ -14,11 +16,11 @@ const Dashboard = () => {
   const { doctorDashboardData, isLoadingDocotrDashboard } = useSelector(
     (state) => state.doctorDashboardtSlices
   );
-
+  const dispatch = useDispatch();
   const changeGroupByName = (type) => {
     setGroupBy(type);
   };
-
+  const { inputFields, startDate, endDate } = useContext(Context);
   useEffect(() => {
     if (doctorDashboardData && doctorDashboardData.length > 0) {
       setRowData(doctorDashboardData);
@@ -50,18 +52,24 @@ const Dashboard = () => {
 
     return (
       <tr style={{ backgroundColor: "gray" }}>
-        <th className="text-center" style={{color: "white"}}>KPI</th>
+        <th className="text-center" style={{ color: "white" }}>
+          KPI
+        </th>
         {headers?.map((month, index) => (
           <th
-            style={{ padding: "10px 50px" ,color: "white"}}
+            style={{ padding: "10px 50px", color: "white" }}
             className="text-center"
             key={index}
           >
             {month || ""}
           </th>
         ))}
-        <th className="text-center" style={{color: "white"}}>Total</th>
-        <th className="text-center" style={{color: "white"}}>Average</th>
+        <th className="text-center" style={{ color: "white" }}>
+          Total
+        </th>
+        <th className="text-center" style={{ color: "white" }}>
+          Average
+        </th>
       </tr>
     );
   };
@@ -330,6 +338,14 @@ const Dashboard = () => {
       </React.Fragment>
     ));
   };
+  const handleExport = () => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `Doctor Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
+  };
 
   return (
     <Container fluid className="mt-2">
@@ -345,19 +361,21 @@ const Dashboard = () => {
               <div className="d-flex">
                 <h6 className="text-secondary">Doctors</h6>
               </div>
-              <div className="d-flex align-items-center gap-3">
-                {rowData.length > 0 ? (
+              <div className="w-100 d-flex justify-content-end export-btn-wrapper">
+                {rowData.length > 0 && (
                   <DownloadTableExcel
-                    filename="EnterpriseReport"
+                    filename="DoctorReport"
                     sheet="ReportSheet"
                     currentTableRef={tableRef.current}
                   >
-                    <Button>
-                      Export
-                      <FaFileDownload className="mx-1" />
+                    <Button
+                      className="export-btn-responsive"
+                      onClick={handleExport}
+                    >
+                      Export <FaFileDownload className="mx-1" />
                     </Button>
                   </DownloadTableExcel>
-                ) : null}
+                )}
               </div>
             </div>
             <div className="d-flex filter_doctor">
@@ -410,37 +428,39 @@ const Dashboard = () => {
           >
             {groupBy === "Practice" ? (
               <div className="table-container">
- <table className="table table-bordered mt-3" ref={tableRef}>
-                <thead>{renderTableHeader()}</thead>
-                <tbody>
-                  {rowData?.length === 0 ? (
-                    <tr>
-                      <td colSpan={months.length + 3} className="text-center">
-                        No data present here
-                      </td>
-                    </tr>
-                  ) : (
-                    renderTableRows()
-                  )}
-                </tbody>
-              </table>
+                <table className="table table-bordered mt-3" ref={tableRef}>
+                  <thead>{renderTableHeader()}</thead>
+                  <tbody>
+                    {rowData?.length === 0 ? (
+                      <tr>
+                        <td colSpan={months.length + 3} className="text-center">
+                          No data present here
+                        </td>
+                      </tr>
+                    ) : (
+                      renderTableRows()
+                    )}
+                  </tbody>
+                </table>
               </div>
-              // Option 1: Render table for 'Practice'
-             
-            ) : groupBy === "KPI" ? (
-              <div className="table-container"> <table className="table table-bordered mt-3" ref={tableRef}>
-              <thead>{renderTableHeader()}</thead>
-              <tbody>
-                {transformData?.length === 0 ? (
-                  <tr>
-                    <td colSpan={months.length + 3} className="text-center">
-                      No data present here
-                    </td>
-                  </tr>
-                ) : (
-                  renderTableKPI()
-                )}
-                {/* <tr className='header-row'>
+            ) : // Option 1: Render table for 'Practice'
+
+            groupBy === "KPI" ? (
+              <div className="table-container">
+                {" "}
+                <table className="table table-bordered mt-3" ref={tableRef}>
+                  <thead>{renderTableHeader()}</thead>
+                  <tbody>
+                    {transformData?.length === 0 ? (
+                      <tr>
+                        <td colSpan={months.length + 3} className="text-center">
+                          No data present here
+                        </td>
+                      </tr>
+                    ) : (
+                      renderTableKPI()
+                    )}
+                    {/* <tr className='header-row'>
                   <td
                     colSpan={months.length + 3}
                     style={{ backgroundColor: '#0c4e99', color: 'white' }}
@@ -450,31 +470,31 @@ const Dashboard = () => {
                 </tr>
                 {generateMetricRow('collections')}
                 */}
-              </tbody>
-            </table> </div>
-              // Option 2: Render table for 'OtherCondition'
-             
-            ) : groupBy === "Provider" ? (
-              <div className="table-container">
- <table className="table table-bordered mt-3" ref={tableRef}>
-                <thead>{renderTableHeader()}</thead>
-                <tbody>
-                  {rowData?.length === 0 ? (
-                    <tr>
-                      <td colSpan={months.length + 3} className="text-center">
-                        No data present here
-                      </td>
-                    </tr>
-                  ) : (
-                    renderTableRows()
-                  )}
-                </tbody>
-              </table>
-
+                  </tbody>
+                </table>{" "}
               </div>
-              // Option 3: Render table for 'ThirdOption'
-             
-            ) : null}
+            ) : // Option 2: Render table for 'OtherCondition'
+
+            groupBy === "Provider" ? (
+              <div className="table-container">
+                <table className="table table-bordered mt-3" ref={tableRef}>
+                  <thead>{renderTableHeader()}</thead>
+                  <tbody>
+                    {rowData?.length === 0 ? (
+                      <tr>
+                        <td colSpan={months.length + 3} className="text-center">
+                          No data present here
+                        </td>
+                      </tr>
+                    ) : (
+                      renderTableRows()
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            ) : // Option 3: Render table for 'ThirdOption'
+
+            null}
           </div>
         )}
       </Card>

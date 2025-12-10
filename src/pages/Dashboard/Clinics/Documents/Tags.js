@@ -1,4 +1,10 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchDocuments } from "../../../../redux/clinicsSlice/DocumentSlice";
 import { Tooltip } from "antd";
@@ -10,8 +16,11 @@ import AddTags from "./AddTags";
 import { fetchAddTag } from "../../../../redux/tagSlice/AddTagSlice";
 import EditTags from "./EditTags";
 import moment from "moment";
+import { audittrial } from "../../../../redux/AudittrailSlice/AudittrailSlice";
+import { Context } from "../../../../components/common/AppCentralisedDataStore";
 
 const Tags = ({ clinicId }) => {
+  const { inputFields, startDate, endDate } = useContext(Context);
   const gridRef = useRef();
   const dispatch = useDispatch();
   const [rowData, setRowData] = useState([]);
@@ -25,7 +34,6 @@ const Tags = ({ clinicId }) => {
 
   const isMobile = window.innerWidth <= 768;
   const handleEditTags = (params) => {
-
     setShowEdit(true);
     setModifyId(params);
   };
@@ -35,7 +43,6 @@ const Tags = ({ clinicId }) => {
   };
 
   useEffect(() => {
-
     addditTagShow();
   }, []);
   const [columnDefs] = useState([
@@ -123,6 +130,12 @@ const Tags = ({ clinicId }) => {
   };
 
   const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `Tag Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
     const params = {
       fileName: `Tag.csv`,
     };
@@ -152,16 +165,14 @@ const Tags = ({ clinicId }) => {
         className="my-3"
         style={{ display: "flex", justifyContent: "space-between" }}
       >
-        {
-            addTagShow && (
-              <Button
-              className="ne_btn ne_btn_primary"
-              onClick={() => setNewTagtOpen(true)}
-            >
-              Add Tag
-            </Button>
-            )
-          }
+        {addTagShow && (
+          <Button
+            className="ne_btn ne_btn_primary"
+            onClick={() => setNewTagtOpen(true)}
+          >
+            Add Tag
+          </Button>
+        )}
         {rowData && rowData.length > 0 && (
           <Button
             onClick={onBtnExport}

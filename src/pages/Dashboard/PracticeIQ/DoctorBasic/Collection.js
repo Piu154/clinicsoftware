@@ -128,6 +128,12 @@ const Collectioin = ({ collectionOpen, setcollectionOpen }) => {
   }
 
   const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `Collection Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
     const params = {
       fileName: `${inputFieldsValue} Collection.csv`, // Set your custom file name here
     };

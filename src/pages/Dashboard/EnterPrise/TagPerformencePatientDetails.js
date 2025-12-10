@@ -13,6 +13,7 @@ import { FaFileDownload } from "react-icons/fa";
 import moment from "moment";
 import SelectedPatientOverview from "../../../components/PatientOverviews/SelectedPatientOverview";
 import Grid from "../../../components/common/ModalGrid";
+import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 
 const TagPerformancePatientdetails = ({
   newPatientsAddedShow,
@@ -31,7 +32,7 @@ const TagPerformancePatientdetails = ({
   const [rowData, setRowData] = useState([]);
   const [patientOverViewData, setPatientOverViewData] = useState([]);
   const [patientOverViewModal, setPatientOverViewModal] = useState(false);
-  const { inputFieldsValue, setPatientInputFields, startDate, endDate } =
+  const { inputFields, setPatientInputFields, startDate, endDate } =
     useContext(Context);
 
   // Fetch data only when modal opens and clinicData is available
@@ -134,6 +135,12 @@ const TagPerformancePatientdetails = ({
   }, [selectedClinicName]);
 
   const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `Tag Performance Patient Details Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
     const params = {
       fileName: getExportFileName(),
     };

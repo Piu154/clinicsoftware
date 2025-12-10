@@ -17,6 +17,7 @@ import {
 import moment from "moment";
 import SelectedPatientOverview from "../../PatientOverviews/SelectedPatientOverview";
 import { FaFileDownload } from "react-icons/fa";
+import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 const PtAcceptanceModalNp = ({ showNPPtAccept, setNPShowPtAccept }) => {
   const {
     PatientDetailsNPPtAcceptData,
@@ -140,6 +141,12 @@ const PtAcceptanceModalNp = ({ showNPPtAccept, setNPShowPtAccept }) => {
   };
 
   const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `Pt Acceptance Modal Report downloaded for the period ${startDate} to ${endDate}`,
+      })
+    );
     const params = {
       fileName: `Pt Accept %.csv`, // Set your custom file name here
     };

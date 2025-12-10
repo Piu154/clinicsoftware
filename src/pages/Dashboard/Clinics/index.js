@@ -38,6 +38,7 @@ import Schedule from "./ScheduleModal";
 import { AiOutlineSchedule } from "react-icons/ai";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
 import Guide from "./Guide";
+import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 
 const Clinics = () => {
   const gridRef = useRef();
@@ -65,8 +66,14 @@ const Clinics = () => {
   const { authData } = useSelector((state) => state.OtpSlices);
 
   // Context
-  const { setInputFields, setInputFieldsValue, inputFieldsValue, inputFields } =
-    useContext(Context);
+  const {
+    setInputFields,
+    setInputFieldsValue,
+    inputFieldsValue,
+    inputFields,
+    startDate,
+    endDate,
+  } = useContext(Context);
 
   // Calculate permissions with proper error handling (similar to Users component)
   const permissions = useMemo(() => {
@@ -514,6 +521,12 @@ const Clinics = () => {
   const onBtnExport = useCallback(() => {
     try {
       if (gridRef.current?.api) {
+        dispatch(
+          audittrial({
+            clinicId: inputFields,
+            comment: `Clinics Report downloaded for the period ${startDate} to ${endDate}`,
+          })
+        );
         const params = {
           fileName: `${inputFieldsValue} Clinics.csv`,
         };
