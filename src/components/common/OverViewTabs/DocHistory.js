@@ -238,12 +238,12 @@ const DocHistory = ({
       setRowData([]);
     }
   };
-
+  //Appointments Excel exported: 2025-12-08 to 2025-12-10 for Affordable Dentist Near Me – Meadowbrook
   const onBtnExport = useCallback(() => {
     dispatch(
       audittrial({
         clinicId: inputFields,
-        comment: `Doc history Report downloaded for the period ${startDate} to ${endDate}`,
+        comment: `Doc history Excel exported : ${startDate} to ${endDate}`,
       })
     );
     const params = {

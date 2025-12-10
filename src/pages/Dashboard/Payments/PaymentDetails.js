@@ -133,14 +133,20 @@ const PaymentDetails = () => {
       floatingFilter: true,
     },
   };
+  const paymentSource = location.state?.paymentSource || null;
+
   useEffect(() => {
-    if (paymentDetailsList && location.state?.paymentSource) {
+    if (paymentDetailsList && paymentSource) {
       const filtered = paymentDetailsList.filter(
-        (x) => x.paymentSource === location.state.paymentSource
+        (x) => x.paymentSource === paymentSource
       );
+
       setRowData(filtered);
+    } else {
+      // If paymentSource is empty, show all
+      setRowData(paymentDetailsList || []);
     }
-  }, [paymentDetailsList, location.state?.paymentSource]);
+  }, [paymentDetailsList, paymentSource]);
 
   const onGridReady = (params) => {
     // setRowData(paymentDetailsList);
@@ -150,7 +156,7 @@ const PaymentDetails = () => {
     dispatch(
       audittrial({
         clinicId: inputFields,
-        comment: `Payment Details Report downloaded for the period ${startDate} to ${endDate}`,
+        comment: `Payment Details Excel exported : ${startDate} to ${endDate}`,
       })
     );
     const params = {

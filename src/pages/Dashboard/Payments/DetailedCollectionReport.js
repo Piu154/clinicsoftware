@@ -15,8 +15,13 @@ const DetailedCollectionReport = ({
   selectedRowData,
   setSelectedRowData,
 }) => {
-  const { setPatientInputFields, setInputFields, startDate, endDate } =
-    useContext(Context);
+  const {
+    setPatientInputFields,
+    setInputFields,
+    startDate,
+    endDate,
+    inputFields,
+  } = useContext(Context);
   const [searchPatientOverviewModal, setSearchPatientOverviewModal] =
     useState(false);
   const dispatch = useDispatch();
@@ -100,7 +105,7 @@ const DetailedCollectionReport = ({
     dispatch(
       audittrial({
         clinicId: inputFields,
-        comment: `Detailed Collection  Report downloaded for the period ${startDate} to ${endDate}`,
+        comment: `Detailed Collection Excel exported :  ${startDate} to ${endDate}`,
       })
     );
     const params = {

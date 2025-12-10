@@ -144,7 +144,7 @@ const ClaimsDetails = () => {
     dispatch(
       audittrial({
         clinicId: inputFields,
-        comment: `Claims Details Report downloaded for the period ${startDate} to ${endDate}`,
+        comment: `Claims Details Excel exported : ${startDate} to ${endDate}`,
       })
     );
     const headerTitle = `Claims Details For ${location?.state?.name}`;

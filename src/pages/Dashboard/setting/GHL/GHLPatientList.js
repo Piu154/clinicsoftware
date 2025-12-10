@@ -101,7 +101,7 @@ const GHLPatientList = ({ inputValue }) => {
     dispatch(
       audittrial({
         clinicId: inputFields,
-        comment: `GHL Patient List Report downloaded for the period ${startDate} to ${endDate}`,
+        comment: `GHL Patient List Excel exported : ${startDate} to ${endDate}`,
       })
     );
     const params = {

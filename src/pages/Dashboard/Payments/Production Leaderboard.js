@@ -151,7 +151,7 @@ const ProductionLeaderBoard = () => {
     dispatch(
       audittrial({
         clinicId: inputFields,
-        comment: `Production Leaderboard Report downloaded for the period ${startDate} to ${endDate}`,
+        comment: `Production Leaderboard Excel exported: ${startDate} to ${endDate}`,
       })
     );
     const params = {

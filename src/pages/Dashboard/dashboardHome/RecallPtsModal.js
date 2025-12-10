@@ -149,7 +149,7 @@ const RecallPtsModal = ({ recallPtaShow, setrecallPtsShow, recallData }) => {
       dispatch(
         audittrial({
           clinicId: inputFields,
-          comment: `Recall pts Modal Report downloaded for the period ${startDate} to ${endDate}`,
+          comment: `Recall pts Excel exported: ${startDate} to ${endDate}`,
         })
       );
       gridRef.current.api.exportDataAsCsv({ fileName: "ReCallPts.csv" });

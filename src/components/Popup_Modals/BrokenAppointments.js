@@ -341,7 +341,7 @@ const BrokenAppmtModal = ({
     dispatch(
       audittrial({
         clinicId: inputFields,
-        comment: `Broken Appointment Report downloaded for the period ${startDate} to ${endDate}`,
+        comment: `Broken Appointment Excel exported : ${startDate} to ${endDate}`,
       })
     );
     const params = {

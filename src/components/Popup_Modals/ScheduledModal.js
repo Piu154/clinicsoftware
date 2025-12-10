@@ -154,7 +154,7 @@ const ScheduledModal = ({ schedeuledModal, setIsScheduledModal }) => {
     dispatch(
       audittrial({
         clinicId: inputFields,
-        comment: `Schedule Modal Report downloaded for the period ${startDate} to ${endDate}`,
+        comment: `Schedule Modal Excel exported : ${startDate} to ${endDate}`,
       })
     );
     const params = {

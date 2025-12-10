@@ -564,8 +564,8 @@ const TagPerformence = () => {
         clinicId: inputFields,
         comment:
           type === "clinic"
-            ? `Tag Performance Clinic Level Report downloaded for the period ${startDate} to ${endDate}`
-            : `Tag Performance User Level Report downloaded for the period ${startDate} to ${endDate}`,
+            ? `Tag Performance Clinic Level Excel exported: ${startDate} to ${endDate}`
+            : `Tag Performance User Level Excel exported: ${startDate} to ${endDate}`,
       })
     );
   };

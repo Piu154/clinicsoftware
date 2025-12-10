@@ -141,7 +141,7 @@ const SMSTemplate = () => {
     dispatch(
       audittrial({
         clinicId: inputFields,
-        comment: `SMS Templates Report downloaded for the period ${startDate} to ${endDate}`,
+        comment: `SMS Templates Excel exported : ${startDate} to ${endDate}`,
       })
     );
     const params = {

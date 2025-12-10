@@ -333,12 +333,12 @@ const AdminReport = () => {
       totalRow(gridRef.current.api, rowData);
     }
   }, [rowData]);
-
+  //Appointments Excel exported: 2025-12-08 to 2025-12-10 for Affordable Dentist Near Me – Meadowbrook
   const onBtnExport = useCallback(() => {
     dispatch(
       audittrial({
         clinicId: inputFields,
-        comment: `AdminReport Report downloaded for the period ${startDate} to ${endDate}`,
+        comment: `Admin Report Excel exported: ${startDate} to ${endDate}`,
       })
     );
     const params = {

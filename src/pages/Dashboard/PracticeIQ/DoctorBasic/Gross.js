@@ -145,7 +145,7 @@ const Gross = ({ grossOpen, setGrossOpen }) => {
     dispatch(
       audittrial({
         clinicId: inputFields,
-        comment: `Gross Report downloaded for the period ${startDate} to ${endDate}`,
+        comment: `Gross Excel exported: ${startDate} to ${endDate}`,
       })
     );
     const params = {

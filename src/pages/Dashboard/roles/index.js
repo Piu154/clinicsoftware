@@ -191,7 +191,7 @@ const Roles = () => {
     dispatch(
       audittrial({
         clinicId: inputFields,
-        comment: `Role Report downloaded for the period ${startDate} to ${endDate}`,
+        comment: `Role Excel exported: ${startDate} to ${endDate}`,
       })
     );
     const params = {

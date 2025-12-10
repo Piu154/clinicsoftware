@@ -263,7 +263,7 @@ const TraetmentCoordinator = () => {
     dispatch(
       audittrial({
         clinicId: inputFields,
-        comment: `Treatment Co-ordinator Report downloaded for the period ${startDate} to ${endDate}`,
+        comment: `Treatment Co-ordinator Excel exported : ${startDate} to ${endDate}`,
       })
     );
     const params = {

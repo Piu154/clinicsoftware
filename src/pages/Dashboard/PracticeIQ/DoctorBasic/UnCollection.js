@@ -83,7 +83,7 @@ const UnCollectioin = ({ UnCollectionOpen, setUnCollectionOpen }) => {
     dispatch(
       audittrial({
         clinicId: inputFields,
-        comment: `Un Collection Report downloaded for the period ${startDate} to ${endDate}`,
+        comment: `Un Collection Excel exported : ${startDate} to ${endDate}`,
       })
     );
     const params = {

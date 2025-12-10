@@ -145,7 +145,7 @@ const NewPatientAddedModal = ({
     dispatch(
       audittrial({
         clinicId: inputFields,
-        comment: `New Patient Added Report downloaded for the period ${startDate} to ${endDate}`,
+        comment: `New Patient Added Excel exported :  ${startDate} to ${endDate}`,
       })
     );
     const params = {

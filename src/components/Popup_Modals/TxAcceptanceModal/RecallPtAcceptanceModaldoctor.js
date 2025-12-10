@@ -147,7 +147,7 @@ const RecallPtAcceptanceModaldoctor = ({
     dispatch(
       audittrial({
         clinicId: inputFields,
-        comment: `Recall Pt Acceptance Report downloaded for the period ${startDate} to ${endDate}`,
+        comment: `Recall Pt Acceptance Excel exported :  ${startDate} to ${endDate}`,
       })
     );
     const params = {

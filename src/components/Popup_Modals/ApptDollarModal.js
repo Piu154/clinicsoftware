@@ -151,7 +151,7 @@ const ApptDollarModal = ({ apptDollerShow, setApptDollarShow }) => {
     dispatch(
       audittrial({
         clinicId: inputFields,
-        comment: `Appointment Dollar Report downloaded for the period ${startDate} to ${endDate}`,
+        comment: `Appointment Dollar Excel exported : ${startDate} to ${endDate}`,
       })
     );
     const params = {

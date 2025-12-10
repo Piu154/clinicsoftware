@@ -247,7 +247,7 @@ const Organizations = () => {
         dispatch(
           audittrial({
             clinicId: inputFields,
-            comment: `Organizations Report downloaded for the period ${startDate} to ${endDate}`,
+            comment: `Organizations Excel exported: ${startDate} to ${endDate}`,
           })
         );
 

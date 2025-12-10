@@ -320,7 +320,7 @@ const Availability = () => {
     dispatch(
       audittrial({
         clinicId: inputFields,
-        comment: `Availability Report downloaded for the period ${startDate} to ${endDate}`,
+        comment: `Availability Excel exported : ${startDate} to ${endDate}`,
       })
     );
     const params = {

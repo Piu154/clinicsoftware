@@ -141,7 +141,7 @@ const CurrentRecallPtsModal = ({
       dispatch(
         audittrial({
           clinicId: inputFields,
-          comment: `Current Recall Pts Modal Report downloaded for the period ${startDate} to ${endDate}`,
+          comment: `Current Recall Pts Excel exported : ${startDate} to ${endDate}`,
         })
       );
       gridRef.current.api.exportDataAsCsv({

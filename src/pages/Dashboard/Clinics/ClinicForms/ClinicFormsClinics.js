@@ -148,7 +148,7 @@ const ClinicFormsClinics = ({ showEdit, clinicId }) => {
     dispatch(
       audittrial({
         clinicId: inputFields,
-        comment: `Clinic Forms Report downloaded for the period ${startDate} to ${endDate}`,
+        comment: `Clinic Forms Excel exported : ${startDate} to ${endDate}`,
       })
     );
     const params = {

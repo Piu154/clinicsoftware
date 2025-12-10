@@ -336,7 +336,7 @@ const FinancialCliamModal = () => {
     dispatch(
       audittrial({
         clinicId: inputFields,
-        comment: `Financial Cliam Modal Report downloaded for the period ${startDate} to ${endDate}`,
+        comment: `Financial Cliam Excel exported: ${startDate} to ${endDate}`,
       })
     );
     const params = {

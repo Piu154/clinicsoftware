@@ -124,7 +124,7 @@ const SameDayTreatment = ({ sameDayPlanData, isLoadingSameDayPlan }) => {
     dispatch(
       audittrial({
         clinicId: inputFields,
-        comment: `Same Day Treatment Report downloaded for the period ${startDate} to ${endDate}`,
+        comment: `Same Day Treatment Excel exported : ${startDate} to ${endDate}`,
       })
     );
     const params = {

@@ -189,7 +189,7 @@ const LinkedTPData = ({ tab }) => {
     dispatch(
       audittrial({
         clinicId: inputFields,
-        comment: `Linked TP Data Report downloaded for the period ${startDate} to ${endDate}`,
+        comment: `Linked TP Data Excel exported :  ${startDate} to ${endDate}`,
       })
     );
     const params = {

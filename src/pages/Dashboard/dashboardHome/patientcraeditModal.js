@@ -117,7 +117,7 @@ const PatientcraeditModal = ({
     dispatch(
       audittrial({
         clinicId: inputFields,
-        comment: `Patient Credit Modal Report downloaded for the period ${startDate} to ${endDate}`,
+        comment: `Patient Credit Excel exported: ${startDate} to ${endDate}`,
       })
     );
     if (gridRef.current?.api) {

@@ -139,7 +139,7 @@ const ApptAddedModal = ({ apptAddedShow, setApptAddedShow, clinicName }) => {
     dispatch(
       audittrial({
         clinicId: inputFields,
-        comment: `Appointment Added Report downloaded for the period ${startDate} to ${endDate}`,
+        comment: `Appointment Added Excel exported :  ${startDate} to ${endDate}`,
       })
     );
     const params = {

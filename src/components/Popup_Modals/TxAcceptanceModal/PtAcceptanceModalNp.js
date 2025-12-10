@@ -144,7 +144,7 @@ const PtAcceptanceModalNp = ({ showNPPtAccept, setNPShowPtAccept }) => {
     dispatch(
       audittrial({
         clinicId: inputFields,
-        comment: `Pt Acceptance Modal Report downloaded for the period ${startDate} to ${endDate}`,
+        comment: `Pt Acceptance Excel exported :${startDate} to ${endDate}`,
       })
     );
     const params = {

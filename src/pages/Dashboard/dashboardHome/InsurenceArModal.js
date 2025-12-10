@@ -200,7 +200,7 @@ const InsurenceArModal = ({ InsurenceARShow, setInsurenceARShow }) => {
       dispatch(
         audittrial({
           clinicId: inputFields,
-          comment: `Insurence Ar Modal Report downloaded for the period ${startDate} to ${endDate}`,
+          comment: `Insurence Ar Excel exported: ${startDate} to ${endDate}`,
         })
       );
       gridRef.current.api.exportDataAsCsv({ fileName: "Insurance AR.csv" });

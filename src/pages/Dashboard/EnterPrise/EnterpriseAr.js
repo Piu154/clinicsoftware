@@ -378,7 +378,7 @@ const EnterPriseAr = () => {
     dispatch(
       audittrial({
         clinicId: inputFields,
-        comment: `Enterprise Ar Report downloaded for the period ${startDate} to ${endDate}`,
+        comment: `Enterprise Ar Excel exported : ${startDate} to ${endDate}`,
       })
     );
   };

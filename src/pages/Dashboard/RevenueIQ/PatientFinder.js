@@ -241,7 +241,7 @@ const PatientFinder = () => {
     dispatch(
       audittrial({
         clinicId: inputFields,
-        comment: `Patinet Finder Report downloaded for the period ${startDate} to ${endDate}`,
+        comment: `Patinet Finder Excel exported: ${startDate} to ${endDate}`,
       })
     );
     const params = {

@@ -138,7 +138,7 @@ const TagPerformancePatientdetails = ({
     dispatch(
       audittrial({
         clinicId: inputFields,
-        comment: `Tag Performance Patient Details Report downloaded for the period ${startDate} to ${endDate}`,
+        comment: `Tag Performance Patient Details Excel exported : ${startDate} to ${endDate}`,
       })
     );
     const params = {

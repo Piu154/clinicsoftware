@@ -144,7 +144,7 @@ const NpTxAcceptanceModaldoctor = ({ showNpTxAccept, setShowNpTxAccept }) => {
     dispatch(
       audittrial({
         clinicId: inputFields,
-        comment: `Np Tx Acceptance Report downloaded for the period ${startDate} to ${endDate}`,
+        comment: `Np Tx Acceptance Excel exported :  ${startDate} to ${endDate}`,
       })
     );
     const params = {

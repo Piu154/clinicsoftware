@@ -127,7 +127,7 @@ const PatientArModal = ({ patientARurrentShow, setPatientARurrentShow }) => {
       dispatch(
         audittrial({
           clinicId: inputFields,
-          comment: `Patient Ar Modal Report downloaded for the period ${startDate} to ${endDate}`,
+          comment: `Patient Ar Excel exported: ${startDate} to ${endDate}`,
         })
       );
       gridRef.current.api.exportDataAsCsv({ fileName: "Patient AR.csv" });

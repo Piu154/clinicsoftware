@@ -205,7 +205,7 @@ const PaymentCollection = ({
     dispatch(
       audittrial({
         clinicId: inputFields,
-        comment: `Payment Collection Report downloaded for the period ${startDate} to ${endDate}`,
+        comment: `Payment Collection Excel Exported : ${startDate} to ${endDate}`,
       })
     );
     const params = {

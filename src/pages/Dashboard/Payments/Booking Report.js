@@ -165,7 +165,7 @@ const BookingReport = () => {
     dispatch(
       audittrial({
         clinicId: inputFields,
-        comment: `Collection Report downloaded for the period ${startDate} to ${endDate}`,
+        comment: `Booking Report Excel exported : ${startDate} to ${endDate}`,
       })
     );
     const params = {

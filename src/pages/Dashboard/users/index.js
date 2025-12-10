@@ -217,7 +217,7 @@ const Users = () => {
         dispatch(
           audittrial({
             clinicId: inputFields,
-            comment: `Collection Report downloaded for the period ${startDate} to ${endDate}`,
+            comment: `Collection Report Excel exported : ${startDate} to ${endDate}`,
           })
         );
         gridRef.current.api.exportDataAsCsv({ fileName: "Users.csv" });

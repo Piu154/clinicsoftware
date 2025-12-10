@@ -129,7 +129,7 @@ const CampPatientsModal = ({ campPatModal, setCampPatModal, runCampData }) => {
     dispatch(
       audittrial({
         clinicId: inputFields,
-        comment: `Campaign Patient Modal Report downloaded for the period ${startDate} to ${endDate}`,
+        comment: `Campaign Patient Excel exported: ${startDate} to ${endDate}`,
       })
     );
     const params = {

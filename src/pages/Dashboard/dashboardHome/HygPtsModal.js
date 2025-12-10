@@ -148,7 +148,7 @@ const HygPtsModal = ({ HygPtsSeenData, hygPtsShow, sethygPtsShow }) => {
       dispatch(
         audittrial({
           clinicId: inputFields,
-          comment: `Hyg Pts Modal Report downloaded for the period ${startDate} to ${endDate}`,
+          comment: `Hyg Pts Excel exported :${startDate} to ${endDate}`,
         })
       );
       gridRef.current.api.exportDataAsCsv({ fileName: "Hyg Pts Seen.csv" });

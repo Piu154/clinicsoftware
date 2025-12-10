@@ -216,7 +216,7 @@ const Patients = () => {
     dispatch(
       audittrial({
         clinicId: inputFields,
-        comment: `Patient Report downloaded for the period ${startDate} to ${endDate}`,
+        comment: `Patient Excel exported : ${startDate} to ${endDate}`,
       })
     );
     const params = {

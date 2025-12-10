@@ -227,7 +227,7 @@ const ClaimsdataModalDashboard = ({
     dispatch(
       audittrial({
         clinicId: inputFields,
-        comment: `Claims Data Modal Dashboard Report downloaded for the period ${startDate} to ${endDate}`,
+        comment: `Claims Data Excel exported: ${startDate} to ${endDate}`,
       })
     );
     const headerTitle = `No. of Open Claims - ${inputFieldsValue}`;

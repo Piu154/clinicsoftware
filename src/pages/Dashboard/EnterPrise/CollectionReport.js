@@ -123,7 +123,7 @@ const CollectionReport = () => {
     dispatch(
       audittrial({
         clinicId: inputFields,
-        comment: `Collection Report downloaded for the period ${startDate} to ${endDate}`,
+        comment: `Collection Excel exported :  ${startDate} to ${endDate}`,
       })
     );
 

@@ -153,7 +153,7 @@ const EmergencyPtAcceptanceModaldoctor = ({
     dispatch(
       audittrial({
         clinicId: inputFields,
-        comment: `Emergency pt Acceptance Report downloaded for the period ${startDate} to ${endDate}`,
+        comment: `Emergency pt Acceptance Excel exported :  ${startDate} to ${endDate}`,
       })
     );
     const params = {

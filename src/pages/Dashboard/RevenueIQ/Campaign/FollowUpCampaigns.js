@@ -311,7 +311,7 @@ const FollowUpCampaigns = () => {
     dispatch(
       audittrial({
         clinicId: inputFields,
-        comment: `Follow Up Campaign Report downloaded for the period ${startDate} to ${endDate}`,
+        comment: `Follow Up Campaign Excel exported : ${startDate} to ${endDate}`,
       })
     );
     const params = {

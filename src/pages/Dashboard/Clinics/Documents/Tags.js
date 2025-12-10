@@ -133,7 +133,7 @@ const Tags = ({ clinicId }) => {
     dispatch(
       audittrial({
         clinicId: inputFields,
-        comment: `Tag Report downloaded for the period ${startDate} to ${endDate}`,
+        comment: `Tag Excel exported :  ${startDate} to ${endDate}`,
       })
     );
     const params = {

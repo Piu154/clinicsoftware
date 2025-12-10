@@ -225,7 +225,7 @@ const RecallOverduePtsModal = ({
       dispatch(
         audittrial({
           clinicId: inputFields,
-          comment: `Recall Overdue pts modal Report downloaded for the period ${startDate} to ${endDate}`,
+          comment: `Recall Overdue pts Excel exported :${startDate} to ${endDate}`,
         })
       );
       gridRef.current.api.exportDataAsCsv({

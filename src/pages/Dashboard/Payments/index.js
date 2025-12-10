@@ -73,42 +73,24 @@ const Payments = () => {
         return <p className="ag_grid_cap ">{params.value}</p>;
       },
     },
-    // {
-    //   headerName: "Date",
-    //   field: "date",
-    //   width: isMobile ? 100 : 160,
-    //   minWidth: isMobile ? 100 : 120,
-
-    //   cellRenderer: function (params) {
-    //     return (
-    //       <p className=" ">
-    //         {/* {params.value} */}
-    //         {moment(params.value).format("MM-DD-YYYY") || "..."}
-    //       </p>
-    //     );
-    //   },
-    // },
     {
-      headerName: "Payment Source",
-      field: "paymentSource",
-      width: isMobile ? 160 : 180,
-      minWidth: isMobile ? 160 : 180,
+      headerName: "Date",
+      field: "date",
+      width: isMobile ? 100 : 160,
+      minWidth: isMobile ? 100 : 120,
 
       cellRenderer: function (params) {
         return (
-          <p
-            className="ag_grid_cap edit_btn cursors"
-            onClick={() => {
-              PaymentDetailsView(params);
-            }}
-          >
-            {params.value}
+          <p className=" ">
+            {/* {params.value} */}
+            {moment(params.value).format("MM-DD-YYYY") || "..."}
           </p>
         );
       },
     },
+
     {
-      headerName: "Total Amount",
+      headerName: "Amount",
       field: "amount",
       width: isMobile ? 160 : 180,
       minWidth: isMobile ? 160 : 180,
@@ -123,9 +105,31 @@ const Payments = () => {
           </p>
         );
       },
-      // cellRender: function (params) {
-      //   return <p className=' '>${params.value}</p>;
-      // },
+    },
+    {
+      headerName: "Payment Details",
+      width: isMobile ? 100 : 120,
+      minWidth: isMobile ? 150 : 290,
+
+      filter: false,
+      cellRenderer: function (params) {
+        return (
+          <div className="d-flex  mt-2 actions_ag_grid">
+            <Tooltip placement="right" title="Payment Details">
+              <BsCashCoin
+                className="mx-2 edit_btn"
+                onClick={() => {
+                  PaymentDetailsView(params);
+                }}
+                style={{
+                  fontSize: "1.4rem",
+                  cursor: "pointer",
+                }}
+              />
+            </Tooltip>
+          </div>
+        );
+      },
     },
   ]);
 
@@ -149,7 +153,7 @@ const Payments = () => {
     dispatch(
       audittrial({
         clinicId: inputFields,
-        comment: `Payment Report downloaded for the period ${startDate} to ${endDate}`,
+        comment: `Payment Report Excel exported : ${startDate} to ${endDate}`,
       })
     );
 

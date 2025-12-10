@@ -211,7 +211,7 @@ const ARurrentModalFinance = ({ ARurrentShow, setARurrentShow }) => {
       dispatch(
         audittrial({
           clinicId: inputFields,
-          comment: `AR Current Finance Modal Report downloaded for the period ${startDate} to ${endDate}`,
+          comment: `AR Current Finance Excel exported : ${startDate} to ${endDate}`,
         })
       );
       gridRef.current.api.exportDataAsCsv({ fileName: "AR (Current).csv" });

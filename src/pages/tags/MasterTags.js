@@ -304,7 +304,7 @@ const MasterTags = () => {
     dispatch(
       audittrial({
         clinicId: inputFields,
-        comment: `Master Tags Report downloaded for the period ${startDate} to ${endDate}`,
+        comment: `Master Tags Excel exported :  ${startDate} to ${endDate}`,
       })
     );
     const params = {

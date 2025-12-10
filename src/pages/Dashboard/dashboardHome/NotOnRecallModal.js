@@ -141,7 +141,7 @@ const NotOnRecallPts = ({ notOnRecallPtsShow, setNotOnRecallPtsShow }) => {
       dispatch(
         audittrial({
           clinicId: inputFields,
-          comment: `Not On Recall Modal Report downloaded for the period ${startDate} to ${endDate}`,
+          comment: `Not On Recall Excel exported : ${startDate} to ${endDate}`,
         })
       );
       gridRef.current.api.exportDataAsCsv({

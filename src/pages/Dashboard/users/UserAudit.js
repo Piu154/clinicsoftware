@@ -230,7 +230,7 @@ const UserAudit = () => {
     dispatch(
       audittrial({
         clinicId: inputFields,
-        comment: `User Audit Report downloaded for the period ${startDate} to ${endDate}`,
+        comment: `User Audit Excel exported : ${startDate} to ${endDate}`,
       })
     );
     const transformedData = usersAudit?.map((item) => ({

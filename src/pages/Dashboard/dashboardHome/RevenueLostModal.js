@@ -184,7 +184,7 @@ const RevenueLostModal = ({
       dispatch(
         audittrial({
           clinicId: inputFields,
-          comment: `Revenue Lost Modal Report downloaded for the period ${startDate} to ${endDate}`,
+          comment: `Revenue Lost Excel exported : ${startDate} to ${endDate}`,
         })
       );
       gridRef.current.api.exportDataAsCsv({ fileName: "Revenue Lost.csv" });

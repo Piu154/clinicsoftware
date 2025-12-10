@@ -342,7 +342,7 @@ const Dashboard = () => {
     dispatch(
       audittrial({
         clinicId: inputFields,
-        comment: `Doctor Report downloaded for the period ${startDate} to ${endDate}`,
+        comment: `Doctor Excel exported : ${startDate} to ${endDate}`,
       })
     );
   };

@@ -231,7 +231,7 @@ const UnLinkedTPData = ({ tab }) => {
     dispatch(
       audittrial({
         clinicId: inputFields,
-        comment: `UnLinked TP Data Report downloaded for the period ${startDate} to ${endDate}`,
+        comment: `UnLinked TP Data Excel exported :  ${startDate} to ${endDate}`,
       })
     );
     const params = {

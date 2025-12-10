@@ -203,7 +203,7 @@ const AllPatients = () => {
     dispatch(
       audittrial({
         clinicId: inputFields,
-        comment: `All Patinet Report downloaded for the period ${startDate} to ${endDate}`,
+        comment: `All Patinet Excel exported :  ${startDate} to ${endDate}`,
       })
     );
     const params = {

@@ -141,7 +141,7 @@ const AdjProductionModal = ({
     dispatch(
       audittrial({
         clinicId: inputFields,
-        comment: `Adjustment Production Report downloaded for the period ${startDate} to ${endDate}`,
+        comment: `Adjustment Production Excel exported : ${startDate} to ${endDate}`,
       })
     );
     const params = {

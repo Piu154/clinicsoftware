@@ -151,7 +151,7 @@ const InsurenceArpatientlistModal = ({ isOpen, onClose, selectedCell }) => {
       dispatch(
         audittrial({
           clinicId: inputFields,
-          comment: `Insurence Ar Patient List Modal Report downloaded for the period ${startDate} to ${endDate}`,
+          comment: `Insurence Ar Excel exported : ${startDate} to ${endDate}`,
         })
       );
       gridRef.current.api.exportDataAsCsv({

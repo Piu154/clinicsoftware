@@ -86,7 +86,7 @@ const Adjusted = ({ adjustedOpen, setAdjustedOpen }) => {
     dispatch(
       audittrial({
         clinicId: inputFields,
-        comment: `Adjusted Report downloaded for the period ${startDate} to ${endDate}`,
+        comment: `Adjusted Excel exported : ${startDate} to ${endDate}`,
       })
     );
     const params = {

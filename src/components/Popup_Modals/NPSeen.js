@@ -237,7 +237,7 @@ const NPSeen = ({ showModal, setShowModal, addTagData, clinicId }) => {
     dispatch(
       audittrial({
         clinicId: inputFields,
-        comment: `NP Seen Report downloaded for the period ${startDate} to ${endDate}`,
+        comment: `NP Seen Excel exported :  ${startDate} to ${endDate}`,
       })
     );
     const params = {
