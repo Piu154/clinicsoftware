@@ -149,6 +149,9 @@ const EnterpriseAr = lazyWithRetry(() =>
 const CollectionReport = lazyWithRetry(() =>
   import(/* webpackPrefetch: true */ "./EnterPrise/CollectionReport")
 );
+const EnterprisePaymentReport = lazyWithRetry(() =>
+  import(/* webpackPrefetch: true */ "./EnterPrise/EnterprisePaymentReport")
+);
 const TagPerformence = lazyWithRetry(() =>
   import(/* webpackPrefetch: true */ "./EnterPrise/TagPerformence")
 );
@@ -813,6 +816,21 @@ const PagesRoutes = () => {
               }
             >
               <CollectionReport />
+            </Suspense>
+          }
+        />
+        <Route
+          exact
+          path="/Enterprise-Payemnt-Report"
+          element={
+            <Suspense
+              fallback={
+                <div>
+                  <Loader />
+                </div>
+              }
+            >
+              <EnterprisePaymentReport />
             </Suspense>
           }
         />

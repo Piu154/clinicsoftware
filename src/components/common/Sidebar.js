@@ -849,6 +849,14 @@ const Sidebar = ({ toggle, setToggle }) => {
           hidden: hidden,
         },
         {
+          display: "Enterprise-Payemnt-Report",
+          targe: "_self",
+          link: "Enterprise-Payemnt-Report",
+          role: true,
+          disable: true,
+          hidden: hidden,
+        },
+        {
           display: "Enterprise-Dashboard",
           targe: "_self",
           link: "Enterprise-Dashboard",

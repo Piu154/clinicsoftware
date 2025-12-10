@@ -6,7 +6,7 @@ import Grid from "../ModalGrid";
 import Skeleton from "react-loading-skeleton";
 import moment from "moment";
 import { FaFileDownload, FaWpforms } from "react-icons/fa";
-import { Button, Col, Modal, Row } from "react-bootstrap";
+import { Button, Col, Modal, Row, Spinner } from "react-bootstrap";
 import { Tooltip } from "antd";
 import { fetchFormsHistory } from "../../../redux/FormsSlice/FormsSlice";
 import axiosInstance from "../../../helper/axiosInstance/axiosInstance";
@@ -16,6 +16,7 @@ import ClinicFormsModal from "../../../pages/Dashboard/AppointmentList/ClinicFor
 import ClinicFormsModalSchedule from "../../../pages/Dashboard/AppointmentList/ClinicFormsModalSchedular";
 import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 import { Context } from "../AppCentralisedDataStore";
+import { Loader } from "../../../UI/Loader/Loader";
 const DocHistory = ({
   patientOverViewData,
   isopd,
@@ -34,6 +35,8 @@ const DocHistory = ({
   });
   const { inputFields, startDate, endDate } = useContext(Context);
   const [paramsData, setParamsdata] = useState([]);
+  const [pdfLoading, setPdfLoading] = useState(false);
+
   // console.log("practiceIQTxPatientOverview", practiceIQTxPatientOverview);
   const [showFormsModal, setShowFormsModal] = useState(false);
   // const { practiceIQTxPatientOverview } = useSelector(
@@ -62,37 +65,30 @@ const DocHistory = ({
   const formDownload = async (params) => {
     const firstUnderscoreIndex = params.docDetails.indexOf("_");
     const patientName = params.docDetails.substring(0, firstUnderscoreIndex);
-
     const dateMatch = params.docDetails.match(/\d{4}-\d{2}-\d{2}/);
-
     const cleaned = dateMatch
       ? `${patientName}_${dateMatch[0]}.pdf`
       : patientName;
 
-    // console.log("cleaned", cleaned);
     setPdfName(cleaned);
+    setPdfLoading(true); // <<=== START LOADER
+    setIsPDFModalOpen(true); // <<=== OPEN MODAL IMMEDIATELY
 
     try {
       const response = await axiosInstance.get(
         `/api/Patient/view-document/${params.id}`
       );
-      // console.log('response', response)
+
       if (response?.data?.status?.isSuccess === false) {
-        toast.error("An Error Occured", {
-          position: "top-right",
-        });
+        toast.error("An Error Occured");
       } else {
         const blob = base64ToBlob(response?.data?.data);
         const blobUrl = URL.createObjectURL(blob);
         setPdfUrl(blobUrl);
-        setIsPDFModalOpen(true);
+        setPdfLoading(false);
       }
     } catch (error) {
-      console.error("API Call Failed:", error);
-      // setSendLoading(false);
-      toast.error("An Error Occured", {
-        position: "top-right",
-      });
+      toast.error("An Error Occured");
     }
   };
 
@@ -189,7 +185,7 @@ const DocHistory = ({
                 />
               </Tooltip>
             ))} */}
-            <Tooltip title={forms.docName || "Form"}>
+            <Tooltip title={forms.docName || "View Form"}>
               {/* <FaWpforms
                 onClick={() => formDownload(forms)}
                 style={{ fontSize: "1.5rem", cursor: "pointer" }}
@@ -275,12 +271,22 @@ const DocHistory = ({
             <Modal.Title>{pdfName}</Modal.Title>
           </Modal.Header>
           <Modal.Body>
-            {pdfUrl && (
+            {pdfLoading && (
+              <div
+                className="d-flex justify-content-center align-items-center"
+                style={{ height: "80vh" }}
+              >
+                <Loader />
+              </div>
+            )}
+
+            {!pdfLoading && pdfUrl && (
               <embed
                 src={pdfUrl + "#toolbar=0"}
                 style={{ width: "100%", height: "80vh" }}
                 frameBorder="0"
-              ></embed>
+                onLoad={() => setPdfLoading(false)}
+              />
             )}
           </Modal.Body>
         </Modal>

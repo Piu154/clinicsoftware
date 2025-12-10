@@ -109,7 +109,7 @@ const MarketingIQ = () => {
     {
       headerName: "Name",
       colId: "nameColumn",
-      field: "name", // Add this
+      field: "name",
       minWidth: 150,
       valueGetter: (params) =>
         params.data?.name ||
@@ -137,8 +137,18 @@ const MarketingIQ = () => {
       width: 150,
       minWidth: 150,
     },
-    { headerName: "Address", field: "address", hide: true },
-    { headerName: "City", field: "city", hide: true },
+    {
+      headerName: "Address",
+      field: "address",
+      width: 150,
+      minWidth: 150,
+    },
+    {
+      headerName: "City",
+      field: "city",
+      width: 150,
+      minWidth: 150,
+    },
     { headerName: "State", field: "state", hide: true },
     { headerName: "Zip", field: "zipCode", hide: true },
   ];
