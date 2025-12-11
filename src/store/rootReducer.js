@@ -71,6 +71,7 @@ import financialArSlice from "../redux/FinancialArSlice";
 import claimDataSlice from "../redux/ClaimsDataSlice/ClaimsDataSlice";
 import collectionreportSliceSlice from "../redux/Collectionreport/CollectionreportSlice";
 import marketingSlice from "../redux/MarketingSlice/MarketingSlice";
+import enterPrisePaymentReporSlice from "../redux/EnterprisePaymentReport/EnterprisePaymentReportSlice";
 const rootReducer = combineReducers({
   insuranceCareerList: insuranceCareerListSlice,
   insurancePlanList: insurancePlanSlice,
@@ -145,6 +146,7 @@ const rootReducer = combineReducers({
   claimDataSlices: claimDataSlice,
   collectionreportSliceSlices: collectionreportSliceSlice,
   marketingSlices: marketingSlice,
+  enterPrisePaymentReporSlices: enterPrisePaymentReporSlice,
 });
 
 export default rootReducer;

@@ -46,8 +46,8 @@ const CollectionReport = () => {
     {
       headerName: "Clinic Name",
       field: "clinicName",
-      width: isMobile ? 250 : 600,
-      minWidth: isMobile ? 250 : 560,
+      width: isMobile ? 250 : 400,
+      minWidth: isMobile ? 250 : 460,
 
       cellRenderer: function (params) {
         return <p className="ag_grid_cap ">{params.value}</p>;

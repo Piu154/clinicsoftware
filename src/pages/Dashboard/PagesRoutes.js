@@ -198,6 +198,15 @@ const Exception = lazyWithRetry(() =>
 const PaymentDetails = lazyWithRetry(() =>
   import(/* webpackPrefetch: true */ "./Payments/PaymentDetails")
 );
+//EnterPrisePaymentDetails
+const EnterPrisePaymentDetails = lazyWithRetry(() =>
+  import(/* webpackPrefetch: true */ "./Payments/EnterPrisePaymentDetails")
+);
+const EnterPrisePaymentReportByPaymentSource = lazyWithRetry(() =>
+  import(
+    /* webpackPrefetch: true */ "./Payments/EnterPrisePaymentReportByPaymentSource"
+  )
+);
 const CollectionReportDetails = lazyWithRetry(() =>
   import(/* webpackPrefetch: true */ "./Payments/CollectionReportDetails")
 );
@@ -1037,6 +1046,37 @@ const PagesRoutes = () => {
               }
             >
               <PaymentDetails />
+            </Suspense>
+          }
+        />
+        <Route
+          exact
+          path="/Enterprise-Payemnt-Report/EnterPrise-Payment-Details"
+          element={
+            <Suspense
+              fallback={
+                <div>
+                  <Loader />
+                </div>
+              }
+            >
+              <EnterPrisePaymentDetails />
+            </Suspense>
+          }
+        />
+
+        <Route
+          exact
+          path="/Enterprise-Payemnt-Report/EnterPrise-Payment-Report-By-PaymentSource"
+          element={
+            <Suspense
+              fallback={
+                <div>
+                  <Loader />
+                </div>
+              }
+            >
+              <EnterPrisePaymentReportByPaymentSource />
             </Suspense>
           }
         />

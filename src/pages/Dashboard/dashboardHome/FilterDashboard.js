@@ -70,6 +70,7 @@ import { GoSearch } from "react-icons/go";
 import { fetchHygPtsSeen } from "../../../redux/hygPtsSlice/HygPtsSlice";
 import { fetchcollectionReportData } from "../../../redux/Collectionreport/CollectionreportSlice";
 import { fetchMarketing } from "../../../redux/MarketingSlice/MarketingSlice";
+import { fetchenterPrisePaymentRepor } from "../../../redux/EnterprisePaymentReport/EnterprisePaymentReportSlice";
 const { RangePicker } = DatePicker;
 // ];
 const dateFormat = "MM-DD-YYYY";
@@ -163,6 +164,12 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
       } else if (path === "/dashboard/payments") {
         promises.push(
           dispatch(fetchPayments({ inputFields, startDate, endDate }))
+        );
+      } else if (path === "/dashboard/Enterprise-Payemnt-Report") {
+        promises.push(
+          dispatch(
+            fetchenterPrisePaymentRepor({ startDate, endDate, groupByClinic })
+          )
         );
       } else if (path === "/dashboard/patients") {
         promises.push(
@@ -384,6 +391,13 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
       if (path === "/dashboard/payments") {
         promises.push(
           dispatch(fetchPayments({ inputFields, startDate, endDate }))
+        );
+      }
+      if (path === "/dashboard/Enterprise-Payemnt-Report") {
+        promises.push(
+          dispatch(
+            fetchenterPrisePaymentRepor({ startDate, endDate, groupByClinic })
+          )
         );
       }
       if (path === "/dashboard/patients") {

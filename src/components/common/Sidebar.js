@@ -853,7 +853,7 @@ const Sidebar = ({ toggle, setToggle }) => {
           targe: "_self",
           link: "Enterprise-Payemnt-Report",
           role: true,
-          disable: true,
+          disable: false,
           hidden: hidden,
         },
         {
