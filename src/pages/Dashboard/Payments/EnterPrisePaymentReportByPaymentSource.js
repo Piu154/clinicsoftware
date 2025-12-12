@@ -24,7 +24,7 @@ const EnterPrisePaymentReportByPaymentSource = () => {
   const [patientOverViewModal, setPatientOverViewModal] = useState(false);
   const { enterPrisePaymentReporData, isenterPrisePaymentReporLoading } =
     useSelector((state) => state.enterPrisePaymentReporSlices);
-  //   console.log("enterPrisePaymentReporData", enterPrisePaymentReporData);
+
   const {
     setPatientInputFields,
     inputFields,
@@ -32,11 +32,11 @@ const EnterPrisePaymentReportByPaymentSource = () => {
     endDate,
     groupByClinic,
   } = useContext(Context);
+
   const [searchPatientOverviewModal, setSearchPatientOverviewModal] =
     useState(false);
   const [activeTab, setActiveTab] = useState("Tab1");
 
-  // console.log("paymentDetailsList", paymentDetailsList);
   useEffect(() => {
     if (location?.state) {
       dispatch(
@@ -55,6 +55,7 @@ const EnterPrisePaymentReportByPaymentSource = () => {
   const PaymentsView = () => {
     navigation("dashboard/Enterprise-Payemnt-Report");
   };
+
   const showModalPlan = (params) => {
     setSearchPatientOverviewModal(true);
     setPatientInputFields(params);
@@ -65,42 +66,24 @@ const EnterPrisePaymentReportByPaymentSource = () => {
     {
       headerName: "Clinic Name",
       field: "clinicName",
-      width: 800,
-      maxWidth: 860,
+      width: 600,
+      maxWidth: 600,
       cellRenderer: function (params) {
-        // console.log('params xxxxx', params);
-        return (
-          <p
-            className="ag_grid_caps  "
-            // onClick={() => showModalPlan(params?.data?.patientId)}
-          >
-            {params.value}
-          </p>
-        );
+        return <p className="ag_grid_caps">{params.value}</p>;
       },
     },
-    {
-      headerName: "Date",
-      field: "date",
-      width: 260,
-      maxWidth: 220,
-      cellRenderer: function (params) {
-        return (
-          <p className=" ">
-            {moment(params.value).format("MM-DD-YYYY") || "..."}
-          </p>
-        );
-      },
-    },
+
     {
       headerName: "Amount",
       field: "amount",
       width: 180,
       minWidth: 170,
       cellRenderer: function (params) {
+        if (params.value == null) return "$0.00";
+
         return (
-          <p className="  ">
-            {params.value?.toLocaleString("en-US", {
+          <p>
+            {params.value.toLocaleString("en-US", {
               style: "currency",
               currency: "USD",
             })}
@@ -110,8 +93,61 @@ const EnterPrisePaymentReportByPaymentSource = () => {
     },
   ]);
 
+  const totalRow = (api, data) => {
+    if (!data || data.length === 0) {
+      api.setPinnedBottomRowData([]);
+      return;
+    }
+
+    let totalAmount = 0;
+
+    data.forEach((row) => {
+      totalAmount += row.amount || 0;
+    });
+
+    let averageAmount = totalAmount / data.length;
+
+    const pinnedRows = [
+      {
+        clinicName: "TOTAL",
+        date: "",
+        amount: totalAmount,
+      },
+      {
+        clinicName: "AVERAGE",
+        date: "",
+        amount: averageAmount,
+      },
+    ];
+
+    api.setPinnedBottomRowData(pinnedRows);
+  };
+
+  useEffect(() => {
+    if (gridRef.current && rowData.length > 0) {
+      totalRow(gridRef.current.api, rowData);
+    }
+  }, [rowData]);
+
+  const onGridReady = (params) => {
+    totalRow(params.api, rowData);
+  };
+
   const gridOptions = {
+    groupTotalRow: "bottom",
+
+    getRowStyle: (params) => {
+      if (params.node.rowPinned) {
+        return {
+          fontWeight: 600,
+          background: "rgb(209 209 209)",
+          color: "black",
+        };
+      }
+    },
+
     columnDefs: columnDefs,
+
     defaultColDef: {
       filter: true,
       flex: 1,
@@ -121,6 +157,7 @@ const EnterPrisePaymentReportByPaymentSource = () => {
       floatingFilter: true,
     },
   };
+
   const paymentSource = location.state?.paymentSource || null;
 
   useEffect(() => {
@@ -136,10 +173,6 @@ const EnterPrisePaymentReportByPaymentSource = () => {
     }
   }, [enterPrisePaymentReporData, paymentSource]);
 
-  const onGridReady = (params) => {
-    // setRowData(paymentDetailsList);
-  };
-
   const onBtnExport = useCallback(() => {
     dispatch(
       audittrial({
@@ -147,9 +180,11 @@ const EnterPrisePaymentReportByPaymentSource = () => {
         comment: `EnterPrise Payment Details By Payment Source  Excel exported : ${startDate} to ${endDate}`,
       })
     );
+
     const params = {
-      fileName: `EnterPrise Payment Details By Payment Source  ${location?.state?.clinicName}`, // Set your custom file name here
+      fileName: `EnterPrise Payment Details By Payment Source  ${location?.state?.clinicName}`,
     };
+
     gridRef.current.api.exportDataAsCsv(params);
   }, [location?.state?.clinicName]);
 
@@ -164,12 +199,7 @@ const EnterPrisePaymentReportByPaymentSource = () => {
         </Col>
         <Col lg={2} md={2} sm={2}>
           <div className="d-flex justify-content-end mb-2">
-            <Button
-              onClick={PaymentsView}
-              style={{
-                width: "94px",
-              }}
-            >
+            <Button onClick={PaymentsView} style={{ width: "94px" }}>
               Go Back
             </Button>
           </div>
@@ -187,6 +217,7 @@ const EnterPrisePaymentReportByPaymentSource = () => {
           </Button>
         )}
       </div>
+
       {isenterPrisePaymentReporLoading ? (
         <div className="mt-2" style={{ height: "80vh", width: "100%" }}>
           <Skeleton
@@ -214,10 +245,10 @@ const EnterPrisePaymentReportByPaymentSource = () => {
             paginationPageSize={50}
             debounceVerticalScrollbar={true}
             gridOptions={gridOptions}
-            // paginationAutoPageSize={true}
           />
         </div>
       )}
+
       <SearchPatientOverview
         searchPatientOverviewModal={searchPatientOverviewModal}
         setSearchPatientOverviewModal={setSearchPatientOverviewModal}
