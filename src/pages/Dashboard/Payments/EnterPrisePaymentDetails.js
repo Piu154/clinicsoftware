@@ -54,7 +54,7 @@ const EnterPrisePaymentDetails = () => {
   // };
 
   const PaymentsView = () => {
-    navigation("dashboard/Enterprise-Payemnt-Report");
+    navigation("/dashboard/Enterprise-Payment-Report");
   };
   const showModalPlan = (params) => {
     setSearchPatientOverviewModal(true);
@@ -174,22 +174,14 @@ const EnterPrisePaymentDetails = () => {
             Payment Details For {location?.state?.clinicName}
           </h6>
         </Col>
-        <Col lg={2} md={2} sm={2}>
-          <div className="d-flex justify-content-end mb-2">
-            <Button
-              onClick={PaymentsView}
-              style={{
-                width: "94px",
-              }}
-            >
-              Go Back
-            </Button>
-          </div>
-        </Col>
       </Row>
 
-      <div className="d-flex justify-content-end ">
-        {rowData && rowData.length > 0 && (
+      <div className="d-flex justify-content-end gap-2 mb-2">
+        <Button onClick={PaymentsView} style={{ width: "94px" }}>
+          Go Back
+        </Button>
+
+        {rowData?.length > 0 && (
           <Button
             onClick={onBtnExport}
             className="d-flex exportBtn align-items-center"
@@ -199,6 +191,7 @@ const EnterPrisePaymentDetails = () => {
           </Button>
         )}
       </div>
+
       {paymentDetailsIsLoading ? (
         <div className="mt-2" style={{ height: "80vh", width: "100%" }}>
           <Skeleton

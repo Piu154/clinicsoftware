@@ -40,9 +40,10 @@ const EnterprisePaymentReport = () => {
   // console.log("enterPrisePaymentReporData", enterPrisePaymentReporData);
   const isMobile = window.innerWidth <= 768;
   const { authData } = useSelector((state) => state.OtpSlices);
+  // console.log("authData", authData);
   const PaymentDetailsView = (params) => {
     navigation(
-      "/dashboard/Enterprise-Payemnt-Report/EnterPrise-Payment-Details",
+      "/dashboard/Enterprise-Payment-Report/EnterPrise-Payment-Details",
       {
         state: params.data,
       }
@@ -51,7 +52,7 @@ const EnterprisePaymentReport = () => {
 
   const PaymentSourceReportView = (params) => {
     navigation(
-      "/dashboard/Enterprise-Payemnt-Report/EnterPrise-Payment-Report-By-PaymentSource",
+      "/dashboard/Enterprise-Payment-Report/EnterPrise-Payment-Report-By-PaymentSource",
       {
         state: params.data,
       }

@@ -830,7 +830,7 @@ const PagesRoutes = () => {
         />
         <Route
           exact
-          path="/Enterprise-Payemnt-Report"
+          path="/Enterprise-Payment-Report"
           element={
             <Suspense
               fallback={
@@ -1051,7 +1051,7 @@ const PagesRoutes = () => {
         />
         <Route
           exact
-          path="/Enterprise-Payemnt-Report/EnterPrise-Payment-Details"
+          path="/Enterprise-Payment-Report/EnterPrise-Payment-Details"
           element={
             <Suspense
               fallback={

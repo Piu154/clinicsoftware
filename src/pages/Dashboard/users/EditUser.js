@@ -272,28 +272,27 @@ const EditUser = ({ modifyId, showEdit, setShowEdit, title, user }) => {
                         </Form.Label>
                         <Form.Select
                           className="form-control"
-                          aria-label="Default select example"
+                          aria-label="Role select"
                           name="roleId"
-                          type="text"
-                          placeholder="Role Name"
-                          display="Role Name"
                           onChange={handleChange}
                           onBlur={handleBlur}
                           value={values.roleId}
-                          error={errors.roleId}
-                          touched={touched.roleId}
                           isInvalid={touched.roleId && !!errors.roleId}
                           isValid={touched.roleId && !errors.roleId}
                         >
-                          {roleList?.map((items, index) => (
-                            <option
-                              className="selectOptions"
-                              key={index}
-                              value={items.id}
-                            >
-                              {items.name}
-                            </option>
-                          ))}
+                          <option value="">Select Role</option>
+
+                          {roleList
+                            ?.filter((role) => role.isActive === true)
+                            .map((role) => (
+                              <option
+                                className="selectOptions"
+                                key={role.id}
+                                value={role.id}
+                              >
+                                {role.name}
+                              </option>
+                            ))}
                         </Form.Select>
 
                         {touched.roleId && errors.roleId && (

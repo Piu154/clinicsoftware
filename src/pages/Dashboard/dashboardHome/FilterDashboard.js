@@ -165,7 +165,7 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
         promises.push(
           dispatch(fetchPayments({ inputFields, startDate, endDate }))
         );
-      } else if (path === "/dashboard/Enterprise-Payemnt-Report") {
+      } else if (path === "/dashboard/Enterprise-Payment-Report") {
         promises.push(
           dispatch(
             fetchenterPrisePaymentRepor({ startDate, endDate, groupByClinic })
@@ -393,7 +393,7 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
           dispatch(fetchPayments({ inputFields, startDate, endDate }))
         );
       }
-      if (path === "/dashboard/Enterprise-Payemnt-Report") {
+      if (path === "/dashboard/Enterprise-Payment-Report") {
         promises.push(
           dispatch(
             fetchenterPrisePaymentRepor({ startDate, endDate, groupByClinic })

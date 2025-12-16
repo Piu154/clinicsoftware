@@ -117,6 +117,7 @@ const Sidebar = ({ toggle, setToggle }) => {
     ClinicsEdit: false,
     CollectionReport: true,
     TagPerformence: true,
+    EnterpRisePaymentReport: true,
   });
 
   // console.log("pageVisibility", pageVisibility);
@@ -150,7 +151,7 @@ const Sidebar = ({ toggle, setToggle }) => {
       DataSync: "/dashboard/Data-Sync",
       Tags: "/dashboard/Tags",
       Employees: "/dashboard/Employees",
-
+      EnterpRisePaymentReport: "/dashboard/Enterprise-Payment-Report",
       GoalSettings: "/dashboard/Goal-Settings",
       patientFinder: "/dashboard/patient-Finder",
       GHLContact: "/dashboard/GHL-Contact",
@@ -224,7 +225,8 @@ const Sidebar = ({ toggle, setToggle }) => {
     pageVisibility.EnterpriseDashboardAR ||
     pageVisibility.DoctorDashboard ||
     pageVisibility.CollectionReport ||
-    pageVisibility.TagPerformence
+    pageVisibility.TagPerformence ||
+    pageVisibility.EnterpRisePaymentReport
       ? true
       : false;
   ////////////////PAGES//////////////////////
@@ -849,10 +851,10 @@ const Sidebar = ({ toggle, setToggle }) => {
           hidden: hidden,
         },
         {
-          display: "Enterprise-Payemnt-Report",
+          display: "Enterprise-Payment-Report",
           targe: "_self",
-          link: "Enterprise-Payemnt-Report",
-          role: true,
+          link: "Enterprise-Payment-Report",
+          role: pageVisibility.EnterpRisePaymentReport,
           disable: false,
           hidden: hidden,
         },

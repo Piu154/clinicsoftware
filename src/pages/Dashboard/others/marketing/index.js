@@ -67,8 +67,6 @@ const MarketingIQ = () => {
   useEffect(() => {
     if (selectedPatientType === "all") {
       dispatch(fetchMarketingallpatients(inputFields));
-    } else if (selectedPatientType === "scheduled") {
-      dispatch(fetchMarketing({ inputFields, startDate, endDate }));
     } else if (selectedPatientType === "recalls") {
       dispatch(fetchMarketingPatientNotonRecalls(inputFields));
     }
