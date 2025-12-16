@@ -23,12 +23,13 @@ import {
 } from "../../../../redux/MarketingSlice/MarketingSlice";
 import { MdHelp } from "react-icons/md";
 import MarketingHelpTextModal from "./marketingHelpText";
+import { audittrial } from "../../../../redux/AudittrailSlice/AudittrailSlice";
 
 const { Option } = Select;
 
 const MarketingIQ = () => {
   const [showHelpModal, setShowHelpModal] = useState(false);
-  const [showFilterDashboard, setShowFilterDashboard] = useState(false);
+  const [showFilterDashboard, setShowFilterDashboard] = useState(true);
   const [rowData, setRowData] = useState([]);
   const [patientOverViewModal, setPatientOverViewModal] = useState(false);
   const [patientOverViewData, setPatientOverViewData] = useState(null);
@@ -57,11 +58,11 @@ const MarketingIQ = () => {
 
   const patientOptions = [
     { label: "All Patients", value: "all" },
-    { label: "Patient Not on Scheduled Treatment", value: "scheduled" },
-    { label: "Patient Not on Recalls", value: "recalls" },
+    { label: "Patient Not On Scheduled Treatment", value: "scheduled" },
+    { label: "Patient Not On Recalls", value: "recalls" },
   ];
 
-  const [selectedPatientType, setSelectedPatientType] = useState("all");
+  const [selectedPatientType, setSelectedPatientType] = useState("scheduled");
 
   useEffect(() => {
     if (selectedPatientType === "all") {
@@ -97,7 +98,7 @@ const MarketingIQ = () => {
     MarketingPatientNotonRecallsData,
     MarketingallpatientsData,
   ]);
-  console.log("rowData", rowData);
+  // console.log("rowData", rowData);
   const openPatientOverView = (params) => {
     const id = params?.data?.patientId || params?.data?.id;
     setPatientOverViewData(id);
@@ -168,6 +169,12 @@ const MarketingIQ = () => {
 
   const onBtnExport = () => {
     if (gridRef.current) {
+      dispatch(
+        audittrial({
+          clinicId: inputFields,
+          comment: `Marketing Excel exported : ${startDate} to ${endDate}`,
+        })
+      );
       gridRef.current.exportDataAsCsv({
         fileName: "MarketingReport.csv",
         columnKeys: [
@@ -179,7 +186,7 @@ const MarketingIQ = () => {
           "state",
           "zipCode",
         ],
-        allColumns: false, // Keep this false when using columnKeys
+        allColumns: false,
         processCellCallback: (params) => {
           if (params.column.getColId() === "nameColumn") {
             const data = params.node.data;

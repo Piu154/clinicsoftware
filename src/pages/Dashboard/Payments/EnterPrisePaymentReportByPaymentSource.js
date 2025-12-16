@@ -53,7 +53,7 @@ const EnterPrisePaymentReportByPaymentSource = () => {
   }, [inputFields, location?.state]);
 
   const PaymentsView = () => {
-    navigation("dashboard/Enterprise-Payemnt-Report");
+    navigation("/dashboard/Enterprise-Payemnt-Report");
   };
 
   const showModalPlan = (params) => {
@@ -190,24 +190,12 @@ const EnterPrisePaymentReportByPaymentSource = () => {
 
   return (
     <>
-      <Row className="my-3 align-items-center">
-        <Col lg={2} md={2} sm={2}></Col>
-        <Col lg={8} md={8} sm={8}>
-          <h6 className="text-center" style={{ color: "#6C757D" }}>
-            Payment Details For {location?.state?.paymentSource}
-          </h6>
-        </Col>
-        <Col lg={2} md={2} sm={2}>
-          <div className="d-flex justify-content-end mb-2">
-            <Button onClick={PaymentsView} style={{ width: "94px" }}>
-              Go Back
-            </Button>
-          </div>
-        </Col>
-      </Row>
+      <div className="d-flex justify-content-end gap-2 mb-2">
+        <Button onClick={PaymentsView} style={{ width: "94px" }}>
+          Go Back
+        </Button>
 
-      <div className="d-flex justify-content-end ">
-        {rowData && rowData.length > 0 && (
+        {rowData?.length > 0 && (
           <Button
             onClick={onBtnExport}
             className="d-flex exportBtn align-items-center"

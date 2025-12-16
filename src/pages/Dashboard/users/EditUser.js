@@ -25,7 +25,7 @@ const EditUser = ({ modifyId, showEdit, setShowEdit, title, user }) => {
   const { getAllClinics } = useSelector((state) => state.clinics);
   const [isLocationUpdating, setIsLocationUpdating] = useState(false);
   const [isInitialLoad, setIsInitialLoad] = useState(false); // Add this state
-
+  // console.log("roleList", roleList);
   const handleForgotPassword = () => {
     setShowOtpModal(true);
   };
