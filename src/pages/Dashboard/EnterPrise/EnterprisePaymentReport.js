@@ -61,12 +61,12 @@ const EnterprisePaymentReport = () => {
 
   const columnDefs = useMemo(() => {
     if (groupByClinic) {
-      // When Group by Clinic = TRUE → only 2 columns
       return [
         {
           headerName: "Payment Source",
           field: "paymentSource",
           width: 180,
+          sort: "asc",
           cellRenderer: (params) => (
             <p
               className="ag_grid_cap edit_btn cursors"
@@ -81,7 +81,7 @@ const EnterprisePaymentReport = () => {
           field: "totalAmount",
           width: 180,
           cellRenderer: (params) => (
-            <p className="ag_grid_cap ">
+            <p className="ag_grid_cap">
               {Number(params.value)?.toLocaleString("en-US", {
                 style: "currency",
                 currency: "USD",
@@ -92,15 +92,12 @@ const EnterprisePaymentReport = () => {
       ];
     }
 
-    // When Group by Clinic = FALSE → show normal columns
+    // Normal view
     return [
       {
         headerName: "Clinic Name",
         field: "clinicName",
         width: isMobile ? 200 : 350,
-        cellRenderer: (params) => (
-          <p className="ag_grid_caps ag-header-cell-text">{params.value}</p>
-        ),
       },
       {
         headerName: "Payment Source",
@@ -119,17 +116,6 @@ const EnterprisePaymentReport = () => {
         headerName: "Total Amount",
         field: "amount",
         width: 180,
-        cellRenderer: (params) => (
-          <p
-            className="ag_grid_cap "
-            // onClick={() => PaymentDetailsView(params)}
-          >
-            {Number(params.value)?.toLocaleString("en-US", {
-              style: "currency",
-              currency: "USD",
-            })}
-          </p>
-        ),
       },
     ];
   }, [groupByClinic, isMobile]);
