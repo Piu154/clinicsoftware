@@ -34,7 +34,7 @@ const Auditcompare = ({
       return {};
     }
   }, [selectedRow]);
-
+  // console.log("selectedRow", selectedRow);
   return (
     <Modal centered size="xl" show={viewCompareJsonModal} onHide={handleClose}>
       <Modal.Header closeButton>
@@ -139,7 +139,7 @@ const Auditcompare = ({
                     >
                       (
                       {moment(selectedRow.compareInsertedOn).format(
-                        "DD-MM-YYYY hh:mm a"
+                        "MM-DD-YYYY hh:mm a"
                       )}
                       )
                     </span>
