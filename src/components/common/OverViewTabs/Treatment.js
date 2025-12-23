@@ -16,7 +16,6 @@ import { fetchchangeEmployeeRole } from "../../../redux/getEmployeeSlice/getEmpl
 import { fetchPatientAdded } from "../../../redux/PracticeIQSlice/DashboardDataSlice";
 import { MdHelp } from "react-icons/md";
 import TreatmentHelpModal from "../../../pages/Dashboard/RevenueIQ/TreatmentHelp.Modal";
-
 const Treatment = ({
   patientOverViewData,
   modifyId,
@@ -30,10 +29,7 @@ const Treatment = ({
   );
   const { inputFields, patientInputFields, startDate, endDate } =
     useContext(Context);
-  // const { patientTreatmentCoordinators } = useSelector(
-  //   (state) => state.TreatMentCoOrdinatorSlices
-  // );
-  // console.log("patientTreatmentCoordinators", patientTreatmentCoordinators);
+  // console.log("practiceIQTxTratementPlan", practiceIQTxTratementPlan);
   const [showHelpModal, setShowHelpModal] = useState(false);
   const [selectedFilters, setSelectedFilters] = useState({
     SCHEDULED: true,
@@ -52,6 +48,20 @@ const Treatment = ({
       ...prevState,
       [filter]: !prevState[filter],
     }));
+  };
+
+  // Helper function to determine which total to display
+  const getTotalAmount = (plan) => {
+    const { SCHEDULED, COMPLETED } = selectedFilters;
+
+    if (SCHEDULED && COMPLETED) {
+      return plan.totalAmount;
+    } else if (SCHEDULED && !COMPLETED) {
+      return plan.totalScheduledAmount;
+    } else if (!SCHEDULED && COMPLETED) {
+      return plan.totalCompletedAmount;
+    }
+    return 0;
   };
 
   const handleTccChange = (newTccId, plan) => {
@@ -85,7 +95,6 @@ const Treatment = ({
       .catch((error) => {
         console.log(error);
       });
-    // {"PatNum":69408,"AptNum":0,"AptDate":"0001-00-00T00:00:00","EmpId":537," Plan":"Active Treatment Plan [Saved]","clinicid":66,"TreatPlanNum":98007}
   };
 
   useEffect(() => {
@@ -102,6 +111,7 @@ const Treatment = ({
   useEffect(() => {
     dispatch(getPatientTreatmentCoordinators(inputFields));
   }, [dispatch, inputFields]);
+
   useEffect(() => {
     dispatch(
       fetchTreatmentPlan({
@@ -187,13 +197,13 @@ const Treatment = ({
                         selectedFilters.SCHEDULED &&
                         !selectedFilters.COMPLETED
                       ) {
-                        return service.procstatus === "TP"; // Scheduled
+                        return service.procstatus === "TP";
                       }
                       if (
                         !selectedFilters.SCHEDULED &&
                         selectedFilters.COMPLETED
                       ) {
-                        return service.procstatus === "C"; // Completed
+                        return service.procstatus === "C";
                       }
                       return (
                         (selectedFilters.SCHEDULED &&
@@ -229,6 +239,18 @@ const Treatment = ({
                             )
                             .join(" ")}
                         </h5>
+
+                        {/* Total Amount Display */}
+                        <div
+                          style={{
+                            fontWeight: "bold",
+                            fontSize: "16px",
+                            color: "#0d6efd",
+                            marginRight: "20px",
+                          }}
+                        >
+                          Total: ${getTotalAmount(plan).toLocaleString()}
+                        </div>
 
                         <Form.Group className="d-flex align-items-center mb-0">
                           <Form.Label
