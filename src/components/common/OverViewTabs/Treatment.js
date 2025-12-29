@@ -228,6 +228,7 @@ const Treatment = ({
                           className="text_color"
                           style={{
                             marginRight: "20px",
+                            width: "35vw",
                           }}
                         >
                           {plan.plan
