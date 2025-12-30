@@ -228,7 +228,7 @@ const Treatment = ({
                           className="text_color"
                           style={{
                             marginRight: "20px",
-                            width: "35vw",
+                            // width: "35vw",
                           }}
                         >
                           {plan.plan
@@ -242,7 +242,7 @@ const Treatment = ({
                         </h5>
 
                         {/* Total Amount Display */}
-                        <div
+                        {/* <div
                           style={{
                             fontWeight: "bold",
                             fontSize: "16px",
@@ -251,7 +251,7 @@ const Treatment = ({
                           }}
                         >
                           Total: ${getTotalAmount(plan).toLocaleString()}
-                        </div>
+                        </div> */}
 
                         <Form.Group className="d-flex align-items-center mb-0">
                           <Form.Label
@@ -327,6 +327,41 @@ const Treatment = ({
                               </Col>
                             </Row>
                           ))}
+                          <Row
+                            className="p-2"
+                            style={{
+                              borderTop: "2px solid #ddd",
+                              fontWeight: "bold",
+                              backgroundColor: "#f8f9fa",
+                            }}
+                          >
+                            <Col
+                              xs={2}
+                              style={{
+                                fontWeight: "bold",
+                                fontSize: "16px",
+                                color: "#0d6efd",
+                                // marginRight: "20px",
+                              }}
+                            >
+                              {" "}
+                              Total
+                            </Col>
+                            <Col xs={2}></Col>
+                            <Col xs={2} className="text-end text_color"></Col>
+                            <Col
+                              xs={2}
+                              style={{
+                                fontWeight: "bold",
+                                fontSize: "16px",
+                                color: "#0d6efd",
+                                marginRight: "20px",
+                              }}
+                            >
+                              ${getTotalAmount(plan).toLocaleString()}
+                            </Col>
+                            <Col xs={4}></Col>
+                          </Row>
                         </>
                       )}
                     </div>

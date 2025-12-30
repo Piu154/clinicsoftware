@@ -1208,7 +1208,11 @@ const Doctor = () => {
                             { label: <span>Add to Home Page</span>, key: "1" },
                             { label: <span>Show Detail Panel</span>, key: "3" },
                             {
-                              label: <div>Help </div>,
+                              label: (
+                                <div onClick={() => helpMsg(ptAcceptHelpText)}>
+                                  Help{" "}
+                                </div>
+                              ),
                               key: "4",
                             },
                           ]}
