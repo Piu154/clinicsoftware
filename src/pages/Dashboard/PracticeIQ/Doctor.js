@@ -43,6 +43,7 @@ import RecallPtAcceptanceModaldoctor from "../../../components/Popup_Modals/TxAc
 import EmergencyTxAcceptanceModaldoctor from "../../../components/Popup_Modals/TxAcceptanceModal/EmergencyTxAcceptanceModaldoctor";
 import EmergencyPtAcceptanceModaldoctor from "../../../components/Popup_Modals/TxAcceptanceModal/EmergencyPtAcceptanceModaldoctor";
 import PtAcceptanceModalNp from "../../../components/Popup_Modals/TxAcceptanceModal/PtAcceptanceModalNp";
+import PatientSeen from "./PatientSeen";
 
 const defaultCheckedList = ["Apple", "Orange"];
 
@@ -169,11 +170,13 @@ const Doctor = () => {
     isLoadingsameDayTreatmentData,
     PtAcceptanceData,
     isLoadingPtAcceptance,
+    RestorationData,
+    isLoadingRestoration,
   } = useSelector((state) => state.doctorDashboardtSlices);
   const { dshboardProvider } = useSelector((state) => state.dashboardProvider);
   const { setIsModalOpen, setMsg, isModalOpen, msg } = useContext(Context);
   const onSearch = (value) => console.log(value);
-  // console.log("PtAcceptanceData?.ptAcceptance", PtAcceptanceData?.ptAcceptance);
+  // console.log("RestorationData", RestorationData);
   // console.log("ptAcceptData?.ptAcceptance", ptAcceptData?.ptAcceptance);
   function handleChange(value) {
     console.log(`selected ${value}`);
@@ -293,6 +296,104 @@ const Doctor = () => {
   const onCheckboxChange = (selection) => {
     setSelectedProvider(selection);
   };
+  const sameDayTreatmentHelpTextRestoration = (
+    <>
+      <h5>Same Day Treatment – Help Guide</h5>
+
+      <div style={{ marginTop: "4px" }}>
+        <strong>Description:</strong> The dollar amount of all treatment items
+        completed on the same day the treatment plan was created.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Overview:</strong>
+        <br />
+        This data tracks the financial efficiency and patient responsiveness of
+        the dental office. It reflects how well the office converts planned
+        treatments into revenue on the same day the treatment plan is proposed.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Calculation:</strong>
+        <br />
+        To calculate Same Day Treatment, you need to sum up the dollar amounts
+        of all treatment items that are finalized on the same day the treatment
+        plan is established.
+      </div>
+
+      <ul style={{ marginLeft: "16px", marginTop: "4px" }}>
+        <li>
+          <strong>Treatment A:</strong> $300
+        </li>
+        <li>
+          <strong>Treatment B:</strong> $150
+        </li>
+        <li>
+          <strong>Treatment C:</strong> $200
+        </li>
+        <li>
+          <strong>Total Same Day Treatment:</strong>
+          <br />
+          <span
+            style={{ display: "block", marginTop: "4px", fontStyle: "italic" }}
+          >
+            $300 + $150 + $200 = $650
+          </span>
+        </li>
+      </ul>
+    </>
+  );
+
+  const restorationCrownRatioHelpText = (
+    <>
+      <h5>Restoration : Crown Ratio – Help Guide</h5>
+
+      <div style={{ marginTop: "4px" }}>
+        <strong>Description:</strong> This data helps you understand the ratio
+        of restorations to crowns performed by a provider, giving insight into
+        their treatment style.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Overview:</strong>
+        <br />
+        This metric compares how often restorative procedures are performed
+        relative to crown procedures, helping evaluate clinical decision
+        patterns.
+      </div>
+
+      <ul style={{ marginLeft: "16px", marginTop: "4px" }}>
+        <li>
+          <strong>Restorations:</strong> Procedures where damaged teeth are
+          repaired using filling materials.
+        </li>
+        <li>
+          <strong>Crowns:</strong> Procedures where a tooth-shaped cap is placed
+          over a tooth to restore its shape, size, strength, and appearance.
+        </li>
+      </ul>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Calculation:</strong>
+        <br />
+        Simple Math Calculation:
+      </div>
+
+      <ul style={{ marginLeft: "16px", marginTop: "4px" }}>
+        <li>
+          <strong>Formula:</strong>
+          <br />
+          <span
+            style={{ display: "block", marginTop: "4px", fontStyle: "italic" }}
+          >
+            Restoration : Crown Ratio = (Total Number of Restorations) ÷ (Total
+            Number of Crowns)
+          </span>
+        </li>
+      </ul>
+    </>
+  );
+
   const emergencyPtAcceptHelpText = (
     <>
       <h5>Emergency PtAccept % – Help Guide</h5>
@@ -1578,20 +1679,7 @@ const Doctor = () => {
                   </Dropdown>
                 </div>
                 {/*end card heading  */}
-                <div className="d-flex mt-2 align-items-center">
-                  <div
-                    className=" px-4   py-2 shadow mr-2 bg-white"
-                    style={{ borderRadius: "16px", cursor: "pointer" }}
-                  >
-                    Hyg
-                  </div>
-                  <div
-                    className="  px-4   py-2  mr-2 bg-white"
-                    style={{ borderRadius: "16px", cursor: "pointer" }}
-                  >
-                    Detail
-                  </div>
-                </div>
+
                 {/* rounded progress  */}
                 <div className="border-bottom py-1 progress_card">
                   <div className="d-flex align-items-center justify-content-between px-2 ">
@@ -1610,18 +1698,13 @@ const Doctor = () => {
                             { label: <span>Show Detail Panel</span>, key: "3" },
                             {
                               label: (
-                                <Popover
-                                  placement="bottomLeft"
-                                  content={
-                                    <p>
-                                      Total data for the time range being viewed
-                                    </p>
+                                <div
+                                  onClick={() =>
+                                    helpMsg(restorationCrownRatioHelpText)
                                   }
-                                  trigger="click"
-                                  style={{ zIndex: "9999999" }}
                                 >
-                                  <span>Help</span>
-                                </Popover>
+                                  Help{" "}
+                                </div>
                               ),
                               key: "4",
                             },
@@ -1633,19 +1716,28 @@ const Doctor = () => {
                     </Dropdown>
                   </div>
                   <div className="d-flex justify-content-around align-items-center">
-                    <span className="text_color">XX.x%</span>
-                    <Progress
-                      type="dashboard"
-                      percent={75}
-                      width={80}
-                      gapDegree={180}
-                      strokeColor="rgb(69, 210, 185)"
-                    />
+                    {isLoadingRestoration ? (
+                      <Loader paramsHeight={7} imgSize={"60px"} />
+                    ) : (
+                      <>
+                        <h5 className="m-0">
+                          {RestorationData?.[0]?.ratio || 0}%
+                        </h5>
+
+                        <Progress
+                          type="dashboard"
+                          percent={RestorationData?.[0]?.ratio || 0}
+                          width={80}
+                          gapDegree={180}
+                          strokeColor="rgb(69, 210, 185)"
+                        />
+                      </>
+                    )}
                   </div>
                 </div>
                 {/* end rounded progress  */}
 
-                <Row className="border-bottom py-2">
+                {/* <Row className="border-bottom py-2">
                   <Col xs={6} style={{ textAlign: "right" }}>
                     Hyg Pts Seen
                   </Col>
@@ -1662,7 +1754,7 @@ const Doctor = () => {
                     Hyg Pts Re-appntd
                   </Col>
                   <Col xs={6}>XX</Col>
-                </Row>
+                </Row> */}
                 <div style={{ height: "64px" }} />
               </div>
             </Col>
@@ -3244,53 +3336,7 @@ const Doctor = () => {
             </Col>
           </Row>
           <Card className="p-3 mt-3">
-            <strong className="">Patients Seen</strong>
-            <div className="d-flex justify-content-between mt-4">
-              <Dropdown
-                placement="rightTop"
-                arrow
-                trigger={["click"]}
-                overlay={() => (
-                  <Menu
-                    items={[
-                      { label: <span>Campaigns</span>, key: "0" },
-                      { label: <span>Tasks</span>, key: "1" },
-                    ]}
-                  />
-                )}
-              >
-                <Button
-                  className="addOne mb-2"
-                  style={{ width: "max-content" }}
-                >
-                  <strong>Create +</strong>
-                </Button>
-              </Dropdown>
-              <Search
-                placeholder="input search text"
-                onSearch={onSearch}
-                style={{ width: 200 }}
-              />
-            </div>
-            <div
-              className="ag-theme-alpine mt-1"
-              style={{ height: "40vh", width: "100%", color: "#1b2a55" }}
-            >
-              <AgGridReact
-                ref={gridRef}
-                rowData={rowData}
-                columnDefs={columnDefs}
-                defaultColDef={defaultColDef}
-                animateRows={true}
-                rowSelection="multiple"
-                onGridReady={onGridReady}
-                enableBrowserTooltips={true}
-                pagination={true}
-                paginationPageSize={50}
-                debounceVerticalScrollbar={true}
-                // paginationAutoPageSize={true}
-              />
-            </div>
+            <PatientSeen />
           </Card>
         </div>
       </Container>

@@ -81,7 +81,31 @@ const initialState = {
   statusPatientDetailsNPPtAcceptData: "",
   isErrorPatientDetailsNPPtAcceptData: null,
   isLoadingPatientDetailsNPPtAcceptData: false,
+  //////////////////////////////
+  RestorationData: [],
+  statusRestoration: "",
+  isErrorRestoration: null,
+  isLoadingRestoration: false,
 };
+///////////////////////////
+export const fetchRestoration = createAsyncThunk(
+  "Restoration/RestorationListt",
+  async (params, { rejectWithValue }) => {
+    // console.log('params-------->', params);
+    //https://api.dentalbookingonline.com/api/Doctor/GetSameDayTreatment/66/2025-12-01/2025-12-31
+
+    https: try {
+      const { data } = await axiosInstance.get(
+        `/api/Doctor/GetSameDayTreatment/${params.inputFields}/${params.startDate}/${params.endDate}`
+      );
+      // console.log("data----->", data);
+      return data;
+    } catch (error) {
+      return rejectWithValue("data Not Found");
+    }
+  }
+);
+
 //////////////////
 export const fetchNPPtAcceptancee = createAsyncThunk(
   "NPPtAcceptancee/NPPtAcceptanceeListt",
@@ -786,6 +810,30 @@ const doctorDashboardtSlice = createSlice({
         state.isLoadingPatientDetailsNPPtAcceptData = false;
         state.isErrorPatientDetailsNPPtAcceptData = true;
         state.statusPatientDetailsNPPtAcceptData = "Rejected";
+      });
+    ////////////////////////////////
+    builder
+      .addCase(fetchRestoration.fulfilled, (state, { payload }) => {
+        if (payload.status.isSuccess === true) {
+          state.RestorationData = payload.data;
+        } else {
+          state.RestorationData = [];
+        }
+        state.isLoadingRestoration = false;
+        state.statusRestoration = "Success";
+        state.isErrorRestoration = false;
+      })
+      .addCase(fetchRestoration.pending, (state) => {
+        state.RestorationData = [];
+        state.isLoadingRestoration = true;
+        state.statusRestoration = "";
+        state.isErrorRestoration = false;
+      })
+      .addCase(fetchRestoration.rejected, (state) => {
+        state.RestorationData = [];
+        state.isLoadingRestoration = false;
+        state.isErrorRestoration = true;
+        state.statusRestoration = "Rejected";
       });
   },
 });

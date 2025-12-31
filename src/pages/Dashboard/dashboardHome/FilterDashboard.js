@@ -64,6 +64,7 @@ import {
   fetchPtAcceptance,
   fetchrecallPtAcceptance,
   fetchRecallTxAccept,
+  fetchRestoration,
   fetchsameDayTreatment,
 } from "../../../redux/DoctorDashboardSlice/DoctorDashboardSlice";
 import { GoSearch } from "react-icons/go";
@@ -71,6 +72,7 @@ import { fetchHygPtsSeen } from "../../../redux/hygPtsSlice/HygPtsSlice";
 import { fetchcollectionReportData } from "../../../redux/Collectionreport/CollectionreportSlice";
 import { fetchMarketing } from "../../../redux/MarketingSlice/MarketingSlice";
 import { fetchenterPrisePaymentRepor } from "../../../redux/EnterprisePaymentReport/EnterprisePaymentReportSlice";
+import { fetchPatientSeen } from "../../../redux/PatientSeenSlice/PatientSennSlice";
 const { RangePicker } = DatePicker;
 // ];
 const dateFormat = "MM-DD-YYYY";
@@ -210,9 +212,12 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
         promises.push(
           dispatch(fetchGross({ inputFields, startDate, endDate }))
         );
-        // promises.push(
-        //   dispatch(fetchGrossGraphData({ inputFields, startDate, endDate }))
-        // );
+        promises.push(
+          dispatch(fetchPatientSeen({ inputFields, startDate, endDate }))
+        );
+        promises.push(
+          dispatch(fetchRestoration({ inputFields, startDate, endDate }))
+        );
         promises.push(
           dispatch(fetchcollections({ inputFields, startDate, endDate }))
         );
@@ -354,6 +359,7 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
         promises.push(
           dispatch(fetchpracticeIQSchedule({ inputFields, startDate, endDate }))
         );
+
         promises.push(
           dispatch(fetchRevenueLostData({ inputFields, startDate, endDate }))
         );
@@ -478,6 +484,12 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
       if (path === "/dashboard/doctor") {
         promises.push(
           dispatch(fetchGross({ inputFields, startDate, endDate }))
+        );
+        promises.push(
+          dispatch(fetchPatientSeen({ inputFields, startDate, endDate }))
+        );
+        promises.push(
+          dispatch(fetchRestoration({ inputFields, startDate, endDate }))
         );
         // promises.push(
         //   dispatch(fetchGrossGraphData({ inputFields, startDate, endDate }))
