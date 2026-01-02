@@ -44,6 +44,7 @@ import EmergencyTxAcceptanceModaldoctor from "../../../components/Popup_Modals/T
 import EmergencyPtAcceptanceModaldoctor from "../../../components/Popup_Modals/TxAcceptanceModal/EmergencyPtAcceptanceModaldoctor";
 import PtAcceptanceModalNp from "../../../components/Popup_Modals/TxAcceptanceModal/PtAcceptanceModalNp";
 import PatientSeen from "./PatientSeen";
+import Restoration from "./DoctorBasic/restoration";
 
 const defaultCheckedList = ["Apple", "Orange"];
 
@@ -138,6 +139,7 @@ const Doctor = () => {
   const [grossOpen, setGrossOpen] = useState(false);
   const [collectionOpen, setcollectionOpen] = useState(false);
   const [UnCollectionOpen, setUnCollectionOpen] = useState(false);
+  const [restoration, setRestoration] = useState(false);
   const [checkedList, setCheckedList] = useState(defaultCheckedList);
   const [adjustedOpen, setAdjustedOpen] = useState(false);
 
@@ -176,7 +178,7 @@ const Doctor = () => {
   const { dshboardProvider } = useSelector((state) => state.dashboardProvider);
   const { setIsModalOpen, setMsg, isModalOpen, msg } = useContext(Context);
   const onSearch = (value) => console.log(value);
-  // console.log("RestorationData", RestorationData);
+ 
   // console.log("ptAcceptData?.ptAcceptance", ptAcceptData?.ptAcceptance);
   function handleChange(value) {
     console.log(`selected ${value}`);
@@ -343,6 +345,8 @@ const Doctor = () => {
       </ul>
     </>
   );
+const totalAmount = Number(RestorationData?.[0]?.totalAmount ?? 0);
+const totalAmountFixed = Number(totalAmount.toFixed(2));
 
   const restorationCrownRatioHelpText = (
     <>
@@ -1644,39 +1648,8 @@ const Doctor = () => {
                 {/*card heading  */}
                 <div className="d-flex px-2 justify-content-between ">
                   <h6 className="font_bold">Restoration/Crown Ratio</h6>
-                  <Dropdown
-                    placement="topRight"
-                    arrow
-                    trigger={["click"]}
-                    overlay={() => (
-                      <Menu
-                        items={[
-                          { label: <span>Set Goal</span>, key: "0" },
-                          { label: <span>Add to Home Page</span>, key: "1" },
-                          { label: <span>Show Detail Panel</span>, key: "3" },
-                          {
-                            label: (
-                              <Popover
-                                placement="bottomLeft"
-                                content={
-                                  <p>
-                                    Total data for the time range being viewed
-                                  </p>
-                                }
-                                trigger="click"
-                                style={{ zIndex: "9999999" }}
-                              >
-                                <span>Help</span>
-                              </Popover>
-                            ),
-                            key: "4",
-                          },
-                        ]}
-                      />
-                    )}
-                  >
-                    <BsThreeDots className="text_color" />
-                  </Dropdown>
+                  
+                 
                 </div>
                 {/*end card heading  */}
 
@@ -1715,28 +1688,88 @@ const Doctor = () => {
                       <BsThreeDots className="text_color hover_dots text-white" />
                     </Dropdown>
                   </div>
-                  <div className="d-flex justify-content-around align-items-center">
-                    {isLoadingRestoration ? (
-                      <Loader paramsHeight={7} imgSize={"60px"} />
-                    ) : (
-                      <>
-                        <h5 className="m-0">
-                          {RestorationData?.[0]?.ratio || 0}%
-                        </h5>
+                 <div className="d-flex justify-content-around align-items-center">
+  {isLoadingRestoration ? (
+    <Loader paramsHeight={7} imgSize={"60px"} />
+  ) : (
+    <>
+      <h5  onClick={() => setRestoration(true)}  className=" cursors amt_data">{Number(RestorationData?.[0]?.ratio ?? 0)}%</h5>
 
-                        <Progress
-                          type="dashboard"
-                          percent={RestorationData?.[0]?.ratio || 0}
-                          width={80}
-                          gapDegree={180}
-                          strokeColor="rgb(69, 210, 185)"
-                        />
-                      </>
-                    )}
-                  </div>
+      <Progress
+        type="dashboard"
+        percent={Number(RestorationData?.[0]?.ratio ?? 0)}
+        width={80}
+        gapDegree={180}
+        strokeColor="rgb(69, 210, 185)"
+      />
+    </>
+  )}
+</div>
+
                 </div>
                 {/* end rounded progress  */}
+                     <div className="d-flex px-2 justify-content-between ">
+                
+                  <h6 className="font_bold">Same Day Treatment</h6>
+                
+                </div>
+                {/*end card heading  */}
 
+                {/* rounded progress  */}
+                <div className="border-bottom py-1 progress_card">
+                  <div className="d-flex align-items-center justify-content-between px-2 ">
+                    <div></div>
+
+                    <Dropdown
+                      className="mt-4"
+                      placement="topRight"
+                      arrow
+                      trigger={["click"]}
+                      overlay={() => (
+                        <Menu
+                          items={[
+                            { label: <span>Set Goal</span>, key: "0" },
+                            { label: <span>Add to Home Page</span>, key: "1" },
+                            { label: <span>Show Detail Panel</span>, key: "3" },
+                            {
+                              label: (
+                                <div
+                                  onClick={() =>
+                                    helpMsg(sameDayTreatmentHelpTextRestoration)
+                                  }
+                                >
+                                  Help{" "}
+                                </div>
+                              ),
+                              key: "4",
+                            },
+                          ]}
+                        />
+                      )}
+                    >
+                      <BsThreeDots className="text_color hover_dots text-white" />
+                    </Dropdown>
+                  </div>
+                 <div className="d-flex justify-content-around align-items-center">
+ {isLoadingRestoration ? (
+  <Loader paramsHeight={7} imgSize={"60px"} />
+) : (
+  <>
+    <h5 className="m-0">{totalAmountFixed}%</h5>
+
+    <Progress
+      type="dashboard"
+      percent={totalAmountFixed}
+      width={80}
+      gapDegree={180}
+      strokeColor="rgb(69, 210, 185)"
+    />
+  </>
+)}
+
+</div>
+
+                </div>
                 {/* <Row className="border-bottom py-2">
                   <Col xs={6} style={{ textAlign: "right" }}>
                     Hyg Pts Seen
@@ -3353,6 +3386,10 @@ const Doctor = () => {
       <UnCollectioin
         setUnCollectionOpen={setUnCollectionOpen}
         UnCollectionOpen={UnCollectionOpen}
+      />
+      <Restoration
+      restoration={restoration}
+      setRestoration={setRestoration}
       />
       <NpTxAcceptanceModaldoctor
         setShowNpTxAccept={setShowNpTxAccept}

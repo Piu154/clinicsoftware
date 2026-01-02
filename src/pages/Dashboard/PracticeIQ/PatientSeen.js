@@ -1,26 +1,51 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { Card, Button, Dropdown, Menu, Input } from "antd";
 import { AgGridReact } from "ag-grid-react";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import moment from "moment";
+import { Context } from "../../../components/common/AppCentralisedDataStore";
+import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
+import { FaFileDownload } from "react-icons/fa";
+import SelectedPatientOverview from "../../../components/PatientOverviews/SelectedPatientOverview";
 
 const { Search } = Input;
 
 const PatientSeen = () => {
   const [rowData, setRowData] = useState([]);
+  const dispatch = useDispatch();
   const gridRef = useRef();
   const { PatientSeenData, isLoadingPatientSeen } = useSelector(
     (state) => state.PatientSeenSlices
   );
-  //   const onSearch = (value) => console.log(value);
-  // console.log("PatientSeenData", PatientSeenData);
+  const { inputFieldsValue, inputFields, startDate, endDate,setPatientInputFields, } =
+      useContext(Context);
+ const [patientOverViewData, setPatientOverViewData] = useState([]);
+      const [patientOverViewModal, setPatientOverViewModal] = useState(false);
+        useEffect(() => {
+          
+            dispatch(
+              audittrial({
+                clinicId: inputFields, // if you need clinic id
+                comment: `Details of patient seen on Doctor page for ${startDate} to ${endDate}`,
+              })
+            );
+          
+        }, [startDate, endDate, inputFields]);
+         const openPatientOverView = (params) => {
+          // console.log("params?.data?", params?.data);
+          setPatientOverViewData(params?.data?.id);
+      
+          setPatientInputFields(params?.data?.id);
+          setPatientOverViewModal(true);
+        };
+      
   const [columnDefs] = useState([
     {
       headerName: "Patient",
       field: "name",
       width: 250,
       cellRenderer: (params) => (
-        <p className="ag_grid_caps cursors head_td">{params.value}</p>
+        <p className="ag_grid_caps cursors head_td" onClick={() => openPatientOverView(params)}>{params.value}</p>
       ),
     },
     {
@@ -28,18 +53,27 @@ const PatientSeen = () => {
       field: "services",
       width: 180,
     },
-    {
-      headerName: "Next Appmnt",
-      field: "nextAppt",
-      width: 150,
-      cellRenderer: function (params) {
-        return (
-          <p className=" ">
-            {moment(params.value).format("MM-DD-YYYY") || "..."}
-          </p>
-        );
-      },
-    },
+{
+  headerName: "Next Appmnt",
+  field: "nextAppt",
+  width: 150,
+  cellRenderer: (params) => {
+    const value = params.value;
+    if (!value) return <p className="m-0"></p>;
+
+    const date = moment(value);
+
+
+    if (!date.isValid()) return <p className="m-0"></p>;
+
+    return (
+      <p className="m-0">
+        {date.format("MM-DD-YYYY")}
+      </p>
+    );
+  },
+},
+
     {
       headerName: "Amount",
       field: "amount",
@@ -87,6 +121,18 @@ const PatientSeen = () => {
   const onGridReady = (params) => {
     // setRowData(paymentDetailsList);
   };
+  const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `Patient Seen Excel exported : ${startDate} to ${endDate}`,
+      })
+    );
+    const params = {
+      fileName: `${inputFieldsValue} Patient seen.csv`, // Set your custom file name here
+    };
+    gridRef.current.api.exportDataAsCsv(params);
+  }, [inputFieldsValue]);
 
   return (
     <>
@@ -106,7 +152,17 @@ const PatientSeen = () => {
         >
           <Button size="small">Filter</Button>
         </Dropdown>
-
+{/* <div className="d-flex justify-content-end mt-2 mr-3">
+          {rowData && rowData.length > 0 && (
+            <Button
+              onClick={onBtnExport}
+              className="d-flex exportBtn align-items-center "
+            >
+              Export
+              <FaFileDownload className="mx-1" />
+            </Button>
+          )}
+        </div> */}
         <Search
           placeholder="Search patient, service, phone..."
           onSearch={onSearch}
@@ -135,6 +191,12 @@ const PatientSeen = () => {
           // paginationAutoPageSize={true}
         />
       </div>
+         <SelectedPatientOverview
+        patientOverViewModal={patientOverViewModal}
+        setPatientOverViewModal={setPatientOverViewModal}
+        patientOverViewData={patientOverViewData}
+        isOpd={false}
+      />
     </>
   );
 };
