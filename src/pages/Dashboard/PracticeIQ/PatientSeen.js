@@ -1,126 +1,203 @@
-import React, { useCallback, useContext, useEffect, useRef, useState } from "react";
-import { Card, Button, Dropdown, Menu, Input } from "antd";
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  useMemo,
+} from "react";
+import { Dropdown, Input, Menu } from "antd";
 import { AgGridReact } from "ag-grid-react";
 import { useDispatch, useSelector } from "react-redux";
 import moment from "moment";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
 import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
-import { FaFileDownload } from "react-icons/fa";
 import SelectedPatientOverview from "../../../components/PatientOverviews/SelectedPatientOverview";
-
-const { Search } = Input;
+import { BsThreeDots } from "react-icons/bs";
+import { FaFileDownload } from "react-icons/fa";
+import Help from "../../../components/common/HelpMessage";
+import { Button } from "react-bootstrap";
 
 const PatientSeen = () => {
-  const [rowData, setRowData] = useState([]);
   const dispatch = useDispatch();
   const gridRef = useRef();
-  const { PatientSeenData, isLoadingPatientSeen } = useSelector(
-    (state) => state.PatientSeenSlices
+
+  const [searchText, setSearchText] = useState("");
+  const [rowData, setRowData] = useState([]);
+  const [filteredData, setFilteredData] = useState([]);
+
+  const { PatientSeenData } = useSelector((state) => state.PatientSeenSlices);
+
+  const {
+    inputFieldsValue,
+    inputFields,
+    startDate,
+    endDate,
+    setPatientInputFields,
+    isModalOpen,
+    setIsModalOpen,
+    msg,
+    setMsg,
+  } = useContext(Context);
+
+  const [patientOverViewData, setPatientOverViewData] = useState(null);
+  const [patientOverViewModal, setPatientOverViewModal] = useState(false);
+
+  const patientsSeenHelpText = (
+    <>
+      <h5>Patients Seen – Help Guide</h5>
+
+      <div style={{ marginTop: "4px" }}>
+        <strong>Purpose:</strong> To track and understand patient traffic within
+        a specified timeframe.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Calculation:</strong>
+      </div>
+
+      <div style={{ marginTop: "4px" }}>
+        The KPI is calculated by simply counting each unique patient that has
+        been seen by the dental office during the selected time range. Each
+        patient is counted only once, regardless of the number of visits they
+        make.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>For example:</strong>
+      </div>
+
+      <div style={{ marginTop: "4px" }}>
+        If in the month of January, Patient A visits 3 times, and Patients B, C,
+        and D visit 1 time each, the Number of Patients Seen is 4. Each patient
+        is counted only once within the month.
+      </div>
+    </>
   );
-  const { inputFieldsValue, inputFields, startDate, endDate,setPatientInputFields, } =
-      useContext(Context);
- const [patientOverViewData, setPatientOverViewData] = useState([]);
-      const [patientOverViewModal, setPatientOverViewModal] = useState(false);
-        useEffect(() => {
-          
-            dispatch(
-              audittrial({
-                clinicId: inputFields, // if you need clinic id
-                comment: `Details of patient seen on Doctor page for ${startDate} to ${endDate}`,
-              })
-            );
-          
-        }, [startDate, endDate, inputFields]);
-         const openPatientOverView = (params) => {
-          // console.log("params?.data?", params?.data);
-          setPatientOverViewData(params?.data?.id);
-      
-          setPatientInputFields(params?.data?.id);
-          setPatientOverViewModal(true);
-        };
-      
-  const [columnDefs] = useState([
-    {
-      headerName: "Patient",
-      field: "name",
-      width: 250,
-      cellRenderer: (params) => (
-        <p className="ag_grid_caps cursors head_td" onClick={() => openPatientOverView(params)}>{params.value}</p>
-      ),
-    },
-    {
-      headerName: "Services",
-      field: "services",
-      width: 180,
-    },
-{
-  headerName: "Next Appmnt",
-  field: "nextAppt",
-  width: 150,
-  cellRenderer: (params) => {
-    const value = params.value;
-    if (!value) return <p className="m-0"></p>;
-
-    const date = moment(value);
-
-
-    if (!date.isValid()) return <p className="m-0"></p>;
-
-    return (
-      <p className="m-0">
-        {date.format("MM-DD-YYYY")}
-      </p>
-    );
-  },
-},
-
-    {
-      headerName: "Amount",
-      field: "amount",
-      width: 120,
-      cellRenderer: (params) =>
-        params.value?.toLocaleString("en-US", {
-          style: "currency",
-          currency: "USD",
-        }),
-    },
-    {
-      headerName: "Cell No.",
-      field: "wirelessPhone",
-      width: 180,
-    },
-    {
-      headerName: "Home No.",
-      field: "phoneNumber",
-      width: 180,
-    },
-  ]);
-
-  const gridOptions = {
-    columnDefs: columnDefs,
-    defaultColDef: {
-      filter: true,
-      flex: 1,
-      minWidth: 150,
-      resizable: true,
-      sortable: true,
-      floatingFilter: true,
-    },
+  const helpMsg = (e) => {
+    setMsg(e);
+    setIsModalOpen(true);
   };
+  useEffect(() => {
+    if (!inputFields) return;
+
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `Details of patient seen on Doctor page for ${startDate} to ${endDate}`,
+      })
+    );
+  }, [dispatch, startDate, endDate, inputFields]);
+
+  /* ===================== GRID DATA ===================== */
   useEffect(() => {
     if (PatientSeenData?.data?.patients) {
       setRowData(PatientSeenData.data.patients);
+      setFilteredData(PatientSeenData.data.patients);
     }
   }, [PatientSeenData]);
 
-  const onSearch = (value) => {
-    if (gridRef.current) {
-      gridRef.current.api.setQuickFilter(value);
-    }
+  /* ===================== SEARCH ===================== */
+  const applySearch = useCallback((data, query) => {
+    if (!query) return data;
+
+    const q = query.toLowerCase().trim();
+
+    return data.filter((row) => row?.name?.toLowerCase().includes(q));
+  }, []);
+
+  const onSearchChange = (e) => {
+    const value = e.target.value;
+    setSearchText(value);
+
+    const filtered = applySearch(rowData, value);
+    setFilteredData(filtered);
+
+    // reset pagination so grid doesn't look empty
+    gridRef.current?.api.paginationGoToFirstPage();
   };
-  const onGridReady = (params) => {
-    // setRowData(paymentDetailsList);
+
+  /* ===================== PATIENT OVERVIEW ===================== */
+  const openPatientOverView = (params) => {
+    const patientId = params?.data?.id;
+    if (!patientId) return;
+
+    setPatientOverViewData(patientId);
+    setPatientInputFields(patientId);
+    setPatientOverViewModal(true);
   };
+
+  /* ===================== COLUMNS ===================== */
+  const columnDefs = useMemo(
+    () => [
+      {
+        headerName: "Patient",
+        field: "name",
+        width: 250,
+        cellRenderer: (params) => (
+          <p
+            className="ag_grid_caps cursors head_td"
+            onClick={() => openPatientOverView(params)}
+          >
+            {params.value}
+          </p>
+        ),
+      },
+      {
+        headerName: "Services",
+        field: "services",
+        width: 180,
+      },
+      {
+        headerName: "Next Appmnt",
+        field: "nextAppt",
+        width: 150,
+        cellRenderer: (params) => {
+          if (!params.value) return null;
+
+          const date = moment(params.value);
+          return date.isValid() ? date.format("MM-DD-YYYY") : null;
+        },
+      },
+      {
+        headerName: "Amount",
+        field: "amount",
+        width: 120,
+        cellRenderer: (params) =>
+          params.value?.toLocaleString("en-US", {
+            style: "currency",
+            currency: "USD",
+          }),
+      },
+      {
+        headerName: "Cell No.",
+        field: "wirelessPhone",
+        width: 180,
+      },
+      {
+        headerName: "Home No.",
+        field: "phoneNumber",
+        width: 180,
+      },
+    ],
+    []
+  );
+
+  const gridOptions = useMemo(
+    () => ({
+      defaultColDef: {
+        filter: true,
+        flex: 1,
+        minWidth: 150,
+        resizable: true,
+        sortable: true,
+        floatingFilter: true,
+      },
+    }),
+    []
+  );
+
+  /* ===================== EXPORT ===================== */
   const onBtnExport = useCallback(() => {
     dispatch(
       audittrial({
@@ -128,48 +205,73 @@ const PatientSeen = () => {
         comment: `Patient Seen Excel exported : ${startDate} to ${endDate}`,
       })
     );
-    const params = {
-      fileName: `${inputFieldsValue} Patient seen.csv`, // Set your custom file name here
-    };
-    gridRef.current.api.exportDataAsCsv(params);
-  }, [inputFieldsValue]);
+
+    gridRef.current?.api.exportDataAsCsv({
+      fileName: `${inputFieldsValue} Patient seen.csv`,
+    });
+  }, [dispatch, inputFields, startDate, endDate, inputFieldsValue]);
 
   return (
     <>
-      <strong>Patients Seen</strong>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+        }}
+      >
+        <strong>Patients Seen</strong>
 
-      <div className="d-flex justify-content-between mt-4">
         <Dropdown
-          placement="rightTop"
+          placement="topRight"
           arrow
           trigger={["click"]}
-          menu={{
-            items: [
-              { label: "Campaigns", key: "0" },
-              { label: "Tasks", key: "1" },
-            ],
-          }}
-        >
-          <Button size="small">Filter</Button>
-        </Dropdown>
-{/* <div className="d-flex justify-content-end mt-2 mr-3">
-          {rowData && rowData.length > 0 && (
-            <Button
-              onClick={onBtnExport}
-              className="d-flex exportBtn align-items-center "
-            >
-              Export
-              <FaFileDownload className="mx-1" />
-            </Button>
+          overlay={() => (
+            <Menu
+              items={[
+                { label: <span>Set Goal</span>, key: "0" },
+                { label: <span>Add to Home Page</span>, key: "1" },
+                { label: <span>Show Detail Panel</span>, key: "3" },
+                {
+                  label: (
+                    <div onClick={() => helpMsg(patientsSeenHelpText)}>
+                      Help
+                    </div>
+                  ),
+                  key: "4",
+                },
+              ]}
+            />
           )}
-        </div> */}
-        <Search
-          placeholder="Search patient, service, phone..."
-          onSearch={onSearch}
-          onChange={(e) => onSearch(e.target.value)}
-          style={{ width: 220 }}
-          className="patient-search"
-        />
+        >
+          <BsThreeDots className="text_color cursors" />
+        </Dropdown>
+      </div>
+      <div className="d-flex justify-content-end  mt-2 gap-3">
+        {rowData && rowData.length > 0 && (
+          <Button
+            onClick={onBtnExport}
+            className="d-flex exportBtn align-items-center "
+          >
+            Export
+            <FaFileDownload className="mx-1" />
+          </Button>
+        )}
+      </div>
+      <div className="d-flex justify-content-end mt-4">
+        <div className="search_wrapper">
+          <Input
+            placeholder="Search patient name"
+            value={searchText}
+            allowClear
+            onChange={onSearchChange}
+            style={{
+              borderRadius: "999px",
+              padding: "6px 16px",
+              height: "36px",
+            }}
+          />
+        </div>
       </div>
 
       <div
@@ -178,24 +280,28 @@ const PatientSeen = () => {
       >
         <AgGridReact
           ref={gridRef}
-          rowData={rowData}
+          rowData={filteredData}
           columnDefs={columnDefs}
-          animateRows={true}
-          rowSelection="multiple"
-          onGridReady={onGridReady}
-          enableBrowserTooltips={true}
-          pagination={true}
-          paginationPageSize={50}
-          debounceVerticalScrollbar={true}
           gridOptions={gridOptions}
-          // paginationAutoPageSize={true}
+          animateRows
+          rowSelection="multiple"
+          pagination
+          paginationPageSize={50}
+          debounceVerticalScrollbar
+          enableBrowserTooltips
         />
       </div>
-         <SelectedPatientOverview
+
+      <SelectedPatientOverview
         patientOverViewModal={patientOverViewModal}
         setPatientOverViewModal={setPatientOverViewModal}
         patientOverViewData={patientOverViewData}
         isOpd={false}
+      />
+      <Help
+        isModalOpen={isModalOpen}
+        setIsModalOpen={setIsModalOpen}
+        msg={msg}
       />
     </>
   );

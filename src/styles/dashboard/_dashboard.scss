@@ -819,3 +819,13 @@ h4.treatment-heading {
   box-shadow: none;
   border-bottom: 2px solid #1677ff;
 }
+.exportBtn {
+  // background-color: #ff596f;
+  background: #007bff !important;
+  color: #fff;
+  border: none;
+  &:focus {
+    outline: none;
+    // background: #ff596f;
+  }
+}
