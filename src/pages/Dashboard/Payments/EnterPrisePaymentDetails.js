@@ -134,16 +134,18 @@ const EnterPrisePaymentDetails = () => {
     },
   };
   const paymentSource = location.state?.paymentSource || null;
-
+  // console.log("paymentSource", paymentSource);
   useEffect(() => {
     if (paymentDetailsList && paymentSource) {
       const filtered = paymentDetailsList.filter(
-        (x) => x.paymentSource === paymentSource
+        (x) =>
+          x.paymentSource &&
+          x.paymentSource.toLowerCase().trim() ===
+            paymentSource.toLowerCase().trim()
       );
 
       setRowData(filtered);
     } else {
-      // If paymentSource is empty, show all
       setRowData(paymentDetailsList || []);
     }
   }, [paymentDetailsList, paymentSource]);
@@ -151,7 +153,7 @@ const EnterPrisePaymentDetails = () => {
   const onGridReady = (params) => {
     // setRowData(paymentDetailsList);
   };
-
+  // console.log("paymentDetailsList", paymentDetailsList);
   const onBtnExport = useCallback(() => {
     dispatch(
       audittrial({

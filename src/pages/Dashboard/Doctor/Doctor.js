@@ -101,12 +101,12 @@ const Dashboard = () => {
             <tr className="clinic-row">
               <td
                 colSpan={maxMonths.length + 3}
-                className="clinic-name"
+                className=""
                 style={{
                   backgroundColor: "#002F6C",
                   color: "white",
-                  fontWeight: "bold",
-                  fontSize: "16px",
+                  // fontWeight: "bold",
+                  // fontSize: "16px",
                 }}
               >
                 {clinic.clinicName}
@@ -157,10 +157,10 @@ const Dashboard = () => {
                     <td
                       colSpan={maxMonths.length + 3}
                       style={{
-                        backgroundColor: "#f3f3f3",
-                        color: "#4C5C68",
-                        fontWeight: "600",
-                        fontSize: "14px",
+                        backgroundColor: "#0c4e99",
+                        color: "white",
+                        // fontWeight: "600",
+                        // fontSize: "14px",
                       }}
                     >
                       {provider.provName}
@@ -264,7 +264,7 @@ const Dashboard = () => {
         <tr className="header-row">
           <td
             colSpan={months.length + 3}
-            style={{ backgroundColor: "#0c4e99", color: "white" }}
+            style={{ backgroundColor: "#002F6C", color: "white" }}
           >
             {metric.title1.charAt(0).toUpperCase() + metric.title1.slice(1)}
           </td>
@@ -276,7 +276,7 @@ const Dashboard = () => {
             <tr>
               <td
                 colSpan={months.length + 3}
-                style={{ backgroundColor: "#002F6C", color: "white" }}
+                style={{ backgroundColor: "#0c4e99", color: "white" }}
               >
                 {clinic.clinicName}
               </td>
