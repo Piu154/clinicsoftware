@@ -17,16 +17,17 @@ import { BsThreeDots } from "react-icons/bs";
 import { FaFileDownload } from "react-icons/fa";
 import Help from "../../../components/common/HelpMessage";
 import { Button } from "react-bootstrap";
+import Grid from "../../../components/common/ModalGrid";
 
 const PatientSeen = () => {
   const dispatch = useDispatch();
   const gridRef = useRef();
-
   const [searchText, setSearchText] = useState("");
   const [rowData, setRowData] = useState([]);
   const [filteredData, setFilteredData] = useState([]);
 
   const { PatientSeenData } = useSelector((state) => state.PatientSeenSlices);
+  // console.log("PatientSeenData", PatientSeenData);
 
   const {
     inputFieldsValue,
@@ -46,27 +47,22 @@ const PatientSeen = () => {
   const patientsSeenHelpText = (
     <>
       <h5>Patients Seen – Help Guide</h5>
-
       <div style={{ marginTop: "4px" }}>
         <strong>Purpose:</strong> To track and understand patient traffic within
         a specified timeframe.
       </div>
-
       <div style={{ marginTop: "8px" }}>
         <strong>Calculation:</strong>
       </div>
-
       <div style={{ marginTop: "4px" }}>
         The KPI is calculated by simply counting each unique patient that has
         been seen by the dental office during the selected time range. Each
         patient is counted only once, regardless of the number of visits they
         make.
       </div>
-
       <div style={{ marginTop: "8px" }}>
         <strong>For example:</strong>
       </div>
-
       <div style={{ marginTop: "4px" }}>
         If in the month of January, Patient A visits 3 times, and Patients B, C,
         and D visit 1 time each, the Number of Patients Seen is 4. Each patient
@@ -74,13 +70,14 @@ const PatientSeen = () => {
       </div>
     </>
   );
+
   const helpMsg = (e) => {
     setMsg(e);
     setIsModalOpen(true);
   };
+
   useEffect(() => {
     if (!inputFields) return;
-
     dispatch(
       audittrial({
         clinicId: inputFields,
@@ -100,28 +97,27 @@ const PatientSeen = () => {
   /* ===================== SEARCH ===================== */
   const applySearch = useCallback((data, query) => {
     if (!query) return data;
-
     const q = query.toLowerCase().trim();
-
     return data.filter((row) => row?.name?.toLowerCase().includes(q));
   }, []);
 
   const onSearchChange = (e) => {
     const value = e.target.value;
     setSearchText(value);
-
     const filtered = applySearch(rowData, value);
     setFilteredData(filtered);
-
-    // reset pagination so grid doesn't look empty
-    gridRef.current?.api.paginationGoToFirstPage();
+    setTimeout(() => {
+      gridRef.current?.api?.paginationGoToFirstPage();
+      if (gridRef.current?.api) {
+        updatePinnedTotals(gridRef.current.api);
+      }
+    });
   };
 
   /* ===================== PATIENT OVERVIEW ===================== */
   const openPatientOverView = (params) => {
     const patientId = params?.data?.id;
     if (!patientId) return;
-
     setPatientOverViewData(patientId);
     setPatientInputFields(patientId);
     setPatientOverViewModal(true);
@@ -154,7 +150,6 @@ const PatientSeen = () => {
         width: 150,
         cellRenderer: (params) => {
           if (!params.value) return null;
-
           const date = moment(params.value);
           return date.isValid() ? date.format("MM-DD-YYYY") : null;
         },
@@ -183,19 +178,50 @@ const PatientSeen = () => {
     []
   );
 
-  const gridOptions = useMemo(
-    () => ({
-      defaultColDef: {
-        filter: true,
-        flex: 1,
-        minWidth: 150,
-        resizable: true,
-        sortable: true,
-        floatingFilter: true,
-      },
-    }),
-    []
+  /* ===================== PINNED TOTALS ===================== */
+  const updatePinnedTotals = useCallback(
+    (api) => {
+      if (!api || !PatientSeenData?.data) return;
+
+      const { totalAmount = 0, averageAmount = 0 } = PatientSeenData.data;
+
+      api.setPinnedBottomRowData([
+        {
+          name: "TOTAL",
+          amount: totalAmount,
+        },
+        {
+          name: "AVERAGE",
+          amount: Number(averageAmount.toFixed(2)),
+        },
+      ]);
+    },
+    [PatientSeenData]
   );
+
+  useEffect(() => {
+    if (gridRef.current?.api && PatientSeenData?.data) {
+      updatePinnedTotals(gridRef.current.api);
+    }
+  }, [PatientSeenData, updatePinnedTotals]);
+
+  /* ===================== GRID OPTIONS ===================== */
+  const gridOptions = {
+    groupTotalRow: "bottom",
+    getRowStyle: (params) => {
+      if (params.node.rowPinned) {
+        return {
+          fontWeight: 600,
+          background: "rgb(209, 209, 209)",
+          color: "black",
+        };
+      }
+    },
+  };
+
+  const onGridReady = (params) => {
+    updatePinnedTotals(params.api);
+  };
 
   /* ===================== EXPORT ===================== */
   const onBtnExport = useCallback(() => {
@@ -205,7 +231,6 @@ const PatientSeen = () => {
         comment: `Patient Seen Excel exported : ${startDate} to ${endDate}`,
       })
     );
-
     gridRef.current?.api.exportDataAsCsv({
       fileName: `${inputFieldsValue} Patient seen.csv`,
     });
@@ -221,7 +246,6 @@ const PatientSeen = () => {
         }}
       >
         <strong>Patients Seen</strong>
-
         <Dropdown
           placement="topRight"
           arrow
@@ -247,17 +271,18 @@ const PatientSeen = () => {
           <BsThreeDots className="text_color cursors" />
         </Dropdown>
       </div>
-      <div className="d-flex justify-content-end  mt-2 gap-3">
+
+      <div className="d-flex justify-content-end mt-2 gap-3">
         {rowData && rowData.length > 0 && (
           <Button
             onClick={onBtnExport}
-            className="d-flex exportBtn align-items-center "
+            className="d-flex exportBtn align-items-center"
           >
-            Export
-            <FaFileDownload className="mx-1" />
+            Export <FaFileDownload className="mx-1" />
           </Button>
         )}
       </div>
+
       <div className="d-flex justify-content-end mt-4">
         <div className="search_wrapper">
           <Input
@@ -274,23 +299,23 @@ const PatientSeen = () => {
         </div>
       </div>
 
-      <div
-        className="ag-theme-alpine mt-1"
-        style={{ height: "40vh", width: "100%", color: "#1b2a55" }}
-      >
-        <AgGridReact
-          ref={gridRef}
-          rowData={filteredData}
-          columnDefs={columnDefs}
-          gridOptions={gridOptions}
-          animateRows
-          rowSelection="multiple"
-          pagination
-          paginationPageSize={50}
-          debounceVerticalScrollbar
-          enableBrowserTooltips
-        />
-      </div>
+      {/* ✅ REMOVED OUTER DIV - Let Grid component handle styling */}
+      <Grid
+        ref={gridRef}
+        rowData={filteredData}
+        columnDefs={columnDefs}
+        gridOptions={gridOptions}
+        animateRows
+        rowSelection="multiple"
+        pagination
+        paginationPageSize={50}
+        debounceVerticalScrollbar
+        enableBrowserTooltips
+        onGridReady={onGridReady}
+        onSortChanged={(params) => updatePinnedTotals(params.api)}
+        onFilterChanged={(params) => updatePinnedTotals(params.api)}
+        onRowDataUpdated={(params) => updatePinnedTotals(params.api)}
+      />
 
       <SelectedPatientOverview
         patientOverViewModal={patientOverViewModal}
@@ -298,6 +323,7 @@ const PatientSeen = () => {
         patientOverViewData={patientOverViewData}
         isOpd={false}
       />
+
       <Help
         isModalOpen={isModalOpen}
         setIsModalOpen={setIsModalOpen}

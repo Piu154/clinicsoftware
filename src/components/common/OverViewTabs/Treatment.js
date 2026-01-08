@@ -263,8 +263,8 @@ const Treatment = ({
                                     color: "#0d6efd",
                                   }}
                                 >
-                                  Total: $
-                                  {getTotalAmount(plan).toLocaleString()}
+                                  ($
+                                  {getTotalAmount(plan).toLocaleString()})
                                 </div>
                               </div>
                             </div>

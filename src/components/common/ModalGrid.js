@@ -13,6 +13,12 @@ const Grid = ({
   gridRef,
   defaultColDef,
   gridOptions,
+
+  // ✅ ADD THESE
+  onSortChanged,
+  onFilterChanged,
+  onRowDataUpdated,
+
   createbtn,
   rowHeight,
   onSelectionChanged,
@@ -20,8 +26,6 @@ const Grid = ({
   suppressRowClickSelection,
   context,
   suppressScrollOnNewData,
-  // domLayout,
-  // getRowHeight,
 }) => {
   return (
     <div>
@@ -50,6 +54,10 @@ const Grid = ({
             animateRows={true}
             rowSelection="multiple"
             onGridReady={onGridReady}
+            /* ✅ FORWARD EVENTS */
+            onSortChanged={onSortChanged}
+            onFilterChanged={onFilterChanged}
+            onRowDataUpdated={onRowDataUpdated}
             enableBrowserTooltips={true}
             pagination={true}
             paginationPageSize={50}
@@ -58,13 +66,9 @@ const Grid = ({
             onSelectionChanged={onSelectionChanged}
             suppressRowTransform={true}
             suppressRowClickSelection={true}
-            // domLayout={domLayout} // ✅ pass down prop
-            // getRowHeight={getRowHeight}
-            {...gridOptions}
             context={context}
             suppressScrollOnNewData={true}
-
-            // paginationAutoPageSize={true}
+            {...gridOptions}
           />
         </div>
       )}
