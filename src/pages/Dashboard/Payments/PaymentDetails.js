@@ -134,13 +134,12 @@ const PaymentDetails = () => {
     },
   };
   const paymentSource = location.state?.paymentSource || null;
-
   useEffect(() => {
     if (paymentDetailsList && paymentSource) {
       const filtered = paymentDetailsList.filter(
-        (x) => x.paymentSource === paymentSource
+        (x) => x.paymentSource?.toLowerCase() === paymentSource?.toLowerCase()
       );
-
+      // console.log("filtered", filtered);
       setRowData(filtered);
     } else {
       // If paymentSource is empty, show all
