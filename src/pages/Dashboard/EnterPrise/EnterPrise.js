@@ -332,33 +332,40 @@ const Dashboard = () => {
             </td>
           </tr>
 
-          {/* Metric rows (sorted if Total/Average/Month clicked) */}
           {metricRows.map((metric, i) => {
             const total = clinic.month.reduce(
               (sum, m) => sum + (m?.[metric.key] || 0),
               0
             );
+
             const avg = clinic.month.length
               ? (total / clinic.month.length).toFixed(2)
               : 0;
-            const isOpenClaimsAge = metric.key === "openClaimsAvgAge";
+
+            const isPlainNumber =
+              metric.key === "openClaimsAvgAge" ||
+              metric.key === "newPatientAdded";
+
             return (
               <tr key={i}>
                 <td>{metric.label}</td>
+
                 {clinic.month.map((data, idx) => (
                   <td key={idx} className="text-right">
-                    {isOpenClaimsAge
+                    {isPlainNumber
                       ? (data?.[metric.key] || 0).toFixed(2)
                       : formatNumber(data?.[metric.key] || 0)}
                   </td>
                 ))}
+
                 <td className="text-right">
-                  {isOpenClaimsAge
+                  {isPlainNumber
                     ? total.toFixed(2)
                     : formatNumber(total.toFixed(2))}
                 </td>
+
                 <td className="text-right">
-                  {isOpenClaimsAge ? avg : formatNumber(avg)}
+                  {isPlainNumber ? avg : formatNumber(avg)}
                 </td>
               </tr>
             );
