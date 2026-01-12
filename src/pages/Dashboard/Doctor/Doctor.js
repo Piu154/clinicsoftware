@@ -16,6 +16,7 @@ const Dashboard = () => {
   const { doctorDashboardData, isLoadingDocotrDashboard } = useSelector(
     (state) => state.doctorDashboardtSlices
   );
+  // console.log("doctorDashboardData", doctorDashboardData);
   const dispatch = useDispatch();
   const changeGroupByName = (type) => {
     setGroupBy(type);
@@ -46,7 +47,6 @@ const Dashboard = () => {
     }, rowData[0]);
 
     const headers = clinicWithMaxMonths.months?.map((month, index) => {
-      // console.log('monthName', month.monthName);
       return month.monthName || "";
     });
 
@@ -105,8 +105,6 @@ const Dashboard = () => {
                 style={{
                   backgroundColor: "#002F6C",
                   color: "white",
-                  // fontWeight: "bold",
-                  // fontSize: "16px",
                 }}
               >
                 {clinic.clinicName}
@@ -117,7 +115,7 @@ const Dashboard = () => {
           {clinic.months.length > 0 &&
             clinic.months[0].details?.map((provider, providerIndex) => {
               let totalCollections = 0;
-              let totalUnearned = 0;
+              let totalProduction = 0;
               let totalAvgCollections = 0;
               let monthCount = maxMonths.length;
 
@@ -135,20 +133,27 @@ const Dashboard = () => {
                   ? matchedProvider.collections
                   : 0;
 
+                const production = matchedProvider
+                  ? matchedProvider.grossAmount
+                  : 0;
+
                 const avgCollection = matchedProvider
                   ? matchedProvider.avgCollections
                   : 0;
 
                 totalCollections += collection;
+                totalProduction += production;
                 totalAvgCollections += avgCollection;
 
                 return {
                   collection,
+                  production,
                   avgCollection,
                 };
               });
 
               const avgCollections = (totalCollections / monthCount).toFixed(2);
+              const avgProduction = (totalProduction / monthCount).toFixed(2);
 
               return (
                 <React.Fragment key={providerIndex}>
@@ -159,30 +164,13 @@ const Dashboard = () => {
                       style={{
                         backgroundColor: "#0c4e99",
                         color: "white",
-                        // fontWeight: "600",
-                        // fontSize: "14px",
                       }}
                     >
                       {provider.provName}
                     </td>
                   </tr>
 
-                  {/* KPI Details */}
-                  <tr>
-                    <td>Collections</td>
-                    {monthlyValues?.map((data, i) => (
-                      <td key={i} className="text-right">
-                        {formatNumber(data.collection)}
-                      </td>
-                    ))}
-                    <td className="text-right">
-                      {formatNumber(totalCollections)}
-                    </td>
-                    <td className="text-right">
-                      {formatNumber(avgCollections)}
-                    </td>
-                  </tr>
-
+                  {/* Production KPI */}
                   <tr>
                     <td>Avg Collections</td>
                     {monthlyValues?.map((data, i) => (
@@ -199,6 +187,37 @@ const Dashboard = () => {
                       )}
                     </td>
                   </tr>
+
+                  {/* Collections KPI */}
+                  <tr>
+                    <td>Collections</td>
+                    {monthlyValues?.map((data, i) => (
+                      <td key={i} className="text-right">
+                        {formatNumber(data.collection)}
+                      </td>
+                    ))}
+                    <td className="text-right">
+                      {formatNumber(totalCollections)}
+                    </td>
+                    <td className="text-right">
+                      {formatNumber(avgCollections)}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Production</td>
+                    {monthlyValues?.map((data, i) => (
+                      <td key={i} className="text-right">
+                        {formatNumber(data.production)}
+                      </td>
+                    ))}
+                    <td className="text-right">
+                      {formatNumber(totalProduction)}
+                    </td>
+                    <td className="text-right">
+                      {formatNumber(avgProduction)}
+                    </td>
+                  </tr>
+                  {/* Avg Collections KPI */}
                 </React.Fragment>
               );
             })}
@@ -207,12 +226,12 @@ const Dashboard = () => {
     });
   };
 
-  // console.log('rowData', rowData);
   const months = [
     ...new Set(
       rowData?.flatMap((clinic) => clinic.months?.map((m) => m.monthName))
     ),
   ];
+
   const transformData = (rowData) => {
     const mapDetails = (key) => {
       return rowData?.map((clinic) => {
@@ -233,27 +252,26 @@ const Dashboard = () => {
 
     const demoData = [
       {
+        title1: "Avg Collections",
+        title: "avgCollections",
+        data: mapDetails("avgCollections"),
+      },
+      {
         title1: "Collections",
         title: "collections",
         data: mapDetails("collections"),
       },
-      // {
-      //   title1: 'Unearned Collections',
-      //   title: 'unearnedCollections',
-      //   data: mapDetails('unearnedCollections'),
-      // },
+
       {
-        title1: "Avg Collections",
-        title: "avgCollections",
-        data: mapDetails("avgCollections"),
+        title1: "Production",
+        title: "grossAmount",
+        data: mapDetails("grossAmount"),
       },
     ];
 
     return demoData;
   };
 
-  // const formattedData = transformData(rowData);
-  // console.log('formattedData', formattedData);
   //*********************************************************************************** KPI Table body
   const renderTableKPI = () => {
     const formattedData = transformData(rowData);
@@ -283,7 +301,7 @@ const Dashboard = () => {
             </tr>
 
             {clinic?.childData?.map((provider, providerIndex) => {
-              let totalCollections = 0;
+              let totalValue = 0;
               let monthCount = months.length;
 
               // Calculate total and average for the provider
@@ -293,11 +311,11 @@ const Dashboard = () => {
                     d.provName === provider.provName && d.monthName === month
                 );
                 if (providerMonthData) {
-                  totalCollections += providerMonthData[metric.title] || 0;
+                  totalValue += providerMonthData[metric.title] || 0;
                 }
               });
 
-              const avgCollections = (totalCollections / monthCount).toFixed(2);
+              const avgValue = (totalValue / monthCount).toFixed(2);
 
               return (
                 <React.Fragment key={providerIndex}>
@@ -322,13 +340,9 @@ const Dashboard = () => {
                       );
                     })}
 
-                    <td className="text-right">
-                      {formatNumber(totalCollections)}
-                    </td>
+                    <td className="text-right">{formatNumber(totalValue)}</td>
 
-                    <td className="text-right">
-                      {formatNumber(avgCollections)}
-                    </td>
+                    <td className="text-right">{formatNumber(avgValue)}</td>
                   </tr>
                 </React.Fragment>
               );
@@ -338,6 +352,7 @@ const Dashboard = () => {
       </React.Fragment>
     ));
   };
+
   const handleExport = () => {
     dispatch(
       audittrial({
@@ -443,11 +458,8 @@ const Dashboard = () => {
                   </tbody>
                 </table>
               </div>
-            ) : // Option 1: Render table for 'Practice'
-
-            groupBy === "KPI" ? (
+            ) : groupBy === "KPI" ? (
               <div className="table-container">
-                {" "}
                 <table className="table table-bordered mt-3" ref={tableRef}>
                   <thead>{renderTableHeader()}</thead>
                   <tbody>
@@ -460,22 +472,10 @@ const Dashboard = () => {
                     ) : (
                       renderTableKPI()
                     )}
-                    {/* <tr className='header-row'>
-                  <td
-                    colSpan={months.length + 3}
-                    style={{ backgroundColor: '#0c4e99', color: 'white' }}
-                  >
-                    Collections
-                  </td>
-                </tr>
-                {generateMetricRow('collections')}
-                */}
                   </tbody>
-                </table>{" "}
+                </table>
               </div>
-            ) : // Option 2: Render table for 'OtherCondition'
-
-            groupBy === "Provider" ? (
+            ) : groupBy === "Provider" ? (
               <div className="table-container">
                 <table className="table table-bordered mt-3" ref={tableRef}>
                   <thead>{renderTableHeader()}</thead>
@@ -492,9 +492,7 @@ const Dashboard = () => {
                   </tbody>
                 </table>
               </div>
-            ) : // Option 3: Render table for 'ThirdOption'
-
-            null}
+            ) : null}
           </div>
         )}
       </Card>
