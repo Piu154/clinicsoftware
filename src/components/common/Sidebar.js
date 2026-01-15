@@ -1053,6 +1053,7 @@ const Sidebar = ({ toggle, setToggle }) => {
       ],
     },
   ];
+  // Fixed allMenuItems to exclude grouping labels without links
   const allMenuItems = useMemo(() => {
     const items = [];
 
@@ -1072,7 +1073,8 @@ const Sidebar = ({ toggle, setToggle }) => {
     // 2. Add Masters dropdown items
     mastersDropDown?.forEach((menu) => {
       menu.items?.forEach((item) => {
-        if (item.role) {
+        if (item.role && item.link) {
+          // Only add if it has a link
           items.push({
             display: item.display,
             link: item.link,
@@ -1086,50 +1088,50 @@ const Sidebar = ({ toggle, setToggle }) => {
     // 3. Add PracticeIQ dropdown items with sub-items
     practiceIQDropDown?.forEach((menu) => {
       menu.items?.forEach((item) => {
-        if (item.role) {
+        if (item.role && item.link) {
+          // Only add if it has a link
           items.push({
             display: item.display,
             link: item.link,
             type: "dropdown",
             parent: "PracticeIQ",
           });
-          item.subItems?.forEach((subItem) => {
+        }
+        item.subItems?.forEach((subItem) => {
+          if (subItem.link) {
+            // Only add if it has a link
             items.push({
               display: subItem.display,
               link: subItem.link,
               type: "sub-item",
               parent: `PracticeIQ - ${item.display}`,
             });
-          });
-        }
+          }
+        });
       });
     });
 
-    // 4. Add Reports dropdown items - FIXED for nested structure
+    // 4. Add Reports dropdown items - FIXED to exclude grouping labels
     reportsDropDown?.forEach((menu) => {
       menu.items?.forEach((item) => {
         if (item.role) {
           // Check if this item has nested items (like Enterprise)
           if (item.items) {
-            items.push({
-              display: item.display,
-              link: item.link,
-              type: "dropdown",
-              parent: "Reports",
-            });
-            // Add nested items
+            // DON'T add the grouping label itself (Enterprise)
+            // Only add its nested children
             item.items.forEach((subItem) => {
-              if (subItem.role) {
+              if (subItem.role && subItem.link) {
+                // Only add if has link
                 items.push({
                   display: subItem.display,
                   link: subItem.link,
                   type: "sub-item",
-                  parent: `Reports - ${item.display}`, // This identifies nested items
+                  parent: `Reports - ${item.display}`,
                 });
               }
             });
-          } else {
-            // Direct Reports item (like Payments)
+          } else if (item.link) {
+            // Direct Reports item with a link (like Payments)
             items.push({
               display: item.display,
               link: item.link,
@@ -1144,7 +1146,8 @@ const Sidebar = ({ toggle, setToggle }) => {
     // 5. Add RevenueIQ dropdown items
     revenueIQDropDown?.forEach((menu) => {
       menu.items?.forEach((item) => {
-        if (item.role && !item.hidden) {
+        if (item.role && !item.hidden && item.link) {
+          // Only add if has link
           items.push({
             display: item.display,
             link: item.link,
@@ -1158,7 +1161,8 @@ const Sidebar = ({ toggle, setToggle }) => {
     // 6. Add Enterprise dropdown items
     enterPriseDropDowm?.forEach((menu) => {
       menu.items?.forEach((item) => {
-        if (item.role) {
+        if (item.role && item.link) {
+          // Only add if has link
           items.push({
             display: item.display,
             link: item.link,
@@ -1172,7 +1176,8 @@ const Sidebar = ({ toggle, setToggle }) => {
     // 7. Add Settings dropdown items
     settingsDropDown?.forEach((menu) => {
       menu.items?.forEach((item) => {
-        if (item.role) {
+        if (item.role && item.link) {
+          // Only add if has link
           items.push({
             display: item.display,
             link: item.link,
@@ -1186,7 +1191,8 @@ const Sidebar = ({ toggle, setToggle }) => {
     // 8. Add Others dropdown items
     dropDown?.forEach((menu) => {
       menu.items?.forEach((item) => {
-        if (item.role && !item.hidden) {
+        if (item.role && !item.hidden && item.link) {
+          // Only add if has link
           items.push({
             display: item.display,
             link: item.link,
@@ -1208,6 +1214,7 @@ const Sidebar = ({ toggle, setToggle }) => {
     settingsDropDown,
     dropDown,
   ]);
+
   const groupedSearchResults = useMemo(() => {
     if (!searchQuery.trim()) return {};
 
@@ -1248,27 +1255,23 @@ const Sidebar = ({ toggle, setToggle }) => {
       .filter((item) => item.display.toLowerCase().includes(query))
       .slice(0, 15); // Limit to 15 results for performance
   }, [searchQuery, allMenuItems]);
-
   const handleSearchResultClick = (result) => {
     setSearchQuery("");
     setShowSearchResults(false);
 
     // Handle parent dropdown and nested categories expansion
     if (result.parent.includes("Reports -")) {
-      // For nested items under Reports (like "Reports - Enterprise")
       setShowDropdowns({
         ...showDropdowns,
         Reports: true,
-        "Reports-Enterprise": true, // Expand the nested Enterprise section
+        "Reports-Enterprise": true,
       });
     } else if (result.parent === "Reports") {
-      // For direct Reports items (like Payments)
       setShowDropdowns({
         ...showDropdowns,
         Reports: true,
       });
     } else if (result.parent.includes("PracticeIQ -")) {
-      // For nested items under PracticeIQ
       setPracticeIQDropdown({
         ...showPracticeIQDropdown,
         active: true,
@@ -1312,7 +1315,7 @@ const Sidebar = ({ toggle, setToggle }) => {
       });
     }
 
-    // Navigate to the selected item
+    // Navigate only if valid link exists
     if (result.path) {
       navigation(result.path);
     } else if (result.link) {

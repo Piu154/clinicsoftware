@@ -156,6 +156,7 @@ const Doctor = () => {
     ptAcceptData,
     isLoadingptAcceptData,
   } = useSelector((state) => state.doctorSlice);
+  // console.log("grossData", grossData);
   const {
     NpTxAcceptData,
     isLoadingNpTxAccept,
@@ -178,7 +179,7 @@ const Doctor = () => {
   const { dshboardProvider } = useSelector((state) => state.dashboardProvider);
   const { setIsModalOpen, setMsg, isModalOpen, msg } = useContext(Context);
   const onSearch = (value) => console.log(value);
- 
+
   // console.log("ptAcceptData?.ptAcceptance", ptAcceptData?.ptAcceptance);
   function handleChange(value) {
     console.log(`selected ${value}`);
@@ -345,8 +346,8 @@ const Doctor = () => {
       </ul>
     </>
   );
-const totalAmount = Number(RestorationData?.[0]?.totalAmount ?? 0);
-const totalAmountFixed = Number(totalAmount.toFixed(2));
+  const totalAmount = Number(RestorationData?.[0]?.totalAmount ?? 0);
+  const totalAmountFixed = Number(totalAmount.toFixed(2));
 
   const restorationCrownRatioHelpText = (
     <>
@@ -1501,6 +1502,23 @@ const totalAmountFixed = Number(totalAmount.toFixed(2));
                     </div>
                   </Col>
                 </Row>
+                <Row className="border-bottom py-2">
+                  <Col xs={6} style={{ textAlign: "right" }}>
+                    Patients Seen
+                  </Col>
+
+                  <Col xs={6} style={{ textAlign: "left" }}>
+                    <div>
+                      {isLoadingcollectionData ? (
+                        <Loader paramsHeight={7} imgSize={"60px"} />
+                      ) : (
+                        <h6 xs={6} style={{ textAlign: "left" }}>
+                          {grossData?.[0]?.patientsSeen || 0}{" "}
+                        </h6>
+                      )}
+                    </div>
+                  </Col>
+                </Row>
               </div>
             </Col>
             <Col
@@ -1648,8 +1666,6 @@ const totalAmountFixed = Number(totalAmount.toFixed(2));
                 {/*card heading  */}
                 <div className="d-flex px-2 justify-content-between ">
                   <h6 className="font_bold">Restoration/Crown Ratio</h6>
-                  
-                 
                 </div>
                 {/*end card heading  */}
 
@@ -1688,30 +1704,32 @@ const totalAmountFixed = Number(totalAmount.toFixed(2));
                       <BsThreeDots className="text_color hover_dots text-white" />
                     </Dropdown>
                   </div>
-                 <div className="d-flex justify-content-around align-items-center">
-  {isLoadingRestoration ? (
-    <Loader paramsHeight={7} imgSize={"60px"} />
-  ) : (
-    <>
-      <h5  onClick={() => setRestoration(true)}  className=" cursors amt_data">{Number(RestorationData?.[0]?.ratio ?? 0)}%</h5>
+                  <div className="d-flex justify-content-around align-items-center">
+                    {isLoadingRestoration ? (
+                      <Loader paramsHeight={7} imgSize={"60px"} />
+                    ) : (
+                      <>
+                        <h5
+                          onClick={() => setRestoration(true)}
+                          className=" cursors amt_data"
+                        >
+                          {Number(RestorationData?.[0]?.ratio ?? 0)}%
+                        </h5>
 
-      <Progress
-        type="dashboard"
-        percent={Number(RestorationData?.[0]?.ratio ?? 0)}
-        width={80}
-        gapDegree={180}
-        strokeColor="rgb(69, 210, 185)"
-      />
-    </>
-  )}
-</div>
-
+                        <Progress
+                          type="dashboard"
+                          percent={Number(RestorationData?.[0]?.ratio ?? 0)}
+                          width={80}
+                          gapDegree={180}
+                          strokeColor="rgb(69, 210, 185)"
+                        />
+                      </>
+                    )}
+                  </div>
                 </div>
                 {/* end rounded progress  */}
-                     <div className="d-flex px-2 justify-content-between ">
-                
+                <div className="d-flex px-2 justify-content-between ">
                   <h6 className="font_bold">Same Day Treatment</h6>
-                
                 </div>
                 {/*end card heading  */}
 
@@ -1750,25 +1768,23 @@ const totalAmountFixed = Number(totalAmount.toFixed(2));
                       <BsThreeDots className="text_color hover_dots text-white" />
                     </Dropdown>
                   </div>
-                 <div className="d-flex justify-content-around align-items-center">
- {isLoadingRestoration ? (
-  <Loader paramsHeight={7} imgSize={"60px"} />
-) : (
-  <>
-    <h5 className="m-0">{totalAmountFixed}%</h5>
+                  <div className="d-flex justify-content-around align-items-center">
+                    {isLoadingRestoration ? (
+                      <Loader paramsHeight={7} imgSize={"60px"} />
+                    ) : (
+                      <>
+                        <h5 className="m-0">{totalAmountFixed}%</h5>
 
-    <Progress
-      type="dashboard"
-      percent={totalAmountFixed}
-      width={80}
-      gapDegree={180}
-      strokeColor="rgb(69, 210, 185)"
-    />
-  </>
-)}
-
-</div>
-
+                        <Progress
+                          type="dashboard"
+                          percent={totalAmountFixed}
+                          width={80}
+                          gapDegree={180}
+                          strokeColor="rgb(69, 210, 185)"
+                        />
+                      </>
+                    )}
+                  </div>
                 </div>
                 {/* <Row className="border-bottom py-2">
                   <Col xs={6} style={{ textAlign: "right" }}>
@@ -3387,10 +3403,7 @@ const totalAmountFixed = Number(totalAmount.toFixed(2));
         setUnCollectionOpen={setUnCollectionOpen}
         UnCollectionOpen={UnCollectionOpen}
       />
-      <Restoration
-      restoration={restoration}
-      setRestoration={setRestoration}
-      />
+      <Restoration restoration={restoration} setRestoration={setRestoration} />
       <NpTxAcceptanceModaldoctor
         setShowNpTxAccept={setShowNpTxAccept}
         showNpTxAccept={showNpTxAccept}
