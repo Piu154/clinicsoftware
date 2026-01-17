@@ -49,7 +49,7 @@ import Restoration from "./DoctorBasic/restoration";
 const defaultCheckedList = ["Apple", "Orange"];
 
 const Doctor = () => {
-  const [activeTabHours, setActiveTabHours] = useState("Hourly");
+  const [activeTabHours, setActiveTabHours] = useState("Per Patient");
   const [isPopoverVisible, setPopoverVisible] = useState(false);
   const [showTxAccept, setShowTxAccept] = useState(false);
   const [showPtAccept, setShowPtAccept] = useState(false);
@@ -2330,7 +2330,16 @@ const Doctor = () => {
                         >
                           Same Day Treatment
                         </Col>
-                        <Col xs={3}>XX</Col>
+                        <Col xs={3}>
+                          {" "}
+                          {isLoadingRestoration ? (
+                            <Loader paramsHeight={7} imgSize={"60px"} />
+                          ) : (
+                            <>
+                              <h6 className="m-0">{totalAmountFixed}%</h6>
+                            </>
+                          )}
+                        </Col>
                         <Col xs={3} className="text-start pe-4">
                           <div className="d-flex justify-content-end icon-container">
                             <Dropdown
