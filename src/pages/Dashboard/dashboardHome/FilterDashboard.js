@@ -32,6 +32,7 @@ import { fetchCustomDashboardData } from "../../../redux/CustomDashboardSlice/Cu
 import { fetchAdminReport } from "../../../redux/AdminReportSlice/AdminReportSlice";
 import {
   fetchGross,
+  fetchperpatientHours,
   fetchtptAcceptData,
   fetchtreatmentAcceptanceData,
   // fetchGrossGraphData,
@@ -132,50 +133,50 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
         // );
         dispatch(fetchpracticeIQSchedule({ inputFields, startDate, endDate }));
         promises.push(
-          dispatch(fetchPtAccept({ startDate, endDate, inputFields }))
+          dispatch(fetchPtAccept({ startDate, endDate, inputFields })),
         );
 
         promises.push(
-          dispatch(fetchRevenueLostData({ inputFields, startDate, endDate }))
+          dispatch(fetchRevenueLostData({ inputFields, startDate, endDate })),
         );
 
         promises.push(
-          dispatch(fetchHygPtsSeen({ inputFields, startDate, endDate }))
+          dispatch(fetchHygPtsSeen({ inputFields, startDate, endDate })),
         );
         promises.push(
-          dispatch(fetchTxAccept({ startDate, endDate, inputFields }))
+          dispatch(fetchTxAccept({ startDate, endDate, inputFields })),
         );
         promises.push(
-          dispatch(fechsameDayTreatment({ startDate, endDate, inputFields }))
+          dispatch(fechsameDayTreatment({ startDate, endDate, inputFields })),
         );
         promises.push(
-          dispatch(fetchNPSeen({ startDate, endDate, inputFields }))
+          dispatch(fetchNPSeen({ startDate, endDate, inputFields })),
         );
       } else if (path === "/dashboard/Finance") {
         promises.push(
-          dispatch(fetchFinancialBasic({ startDate, endDate, inputFields }))
+          dispatch(fetchFinancialBasic({ startDate, endDate, inputFields })),
         );
       } else if (path === "/dashboard/appointments") {
         promises.push(
-          dispatch(fetchAppointment({ inputFields, startDate, endDate }))
+          dispatch(fetchAppointment({ inputFields, startDate, endDate })),
         );
       } else if (path === "/dashboard/marketing") {
         promises.push(
-          dispatch(fetchMarketing({ inputFields, startDate, endDate }))
+          dispatch(fetchMarketing({ inputFields, startDate, endDate })),
         );
       } else if (path === "/dashboard/payments") {
         promises.push(
-          dispatch(fetchPayments({ inputFields, startDate, endDate }))
+          dispatch(fetchPayments({ inputFields, startDate, endDate })),
         );
       } else if (path === "/dashboard/Enterprise-Payment-Report") {
         promises.push(
           dispatch(
-            fetchenterPrisePaymentRepor({ startDate, endDate, groupByClinic })
-          )
+            fetchenterPrisePaymentRepor({ startDate, endDate, groupByClinic }),
+          ),
         );
       } else if (path === "/dashboard/patients") {
         promises.push(
-          dispatch(fetchPatients({ inputFields, startDate, endDate }))
+          dispatch(fetchPatients({ inputFields, startDate, endDate })),
         );
       } else if (path === "/dashboard/Exceptions") {
         promises.push(dispatch(fetchException({ startDate, endDate })));
@@ -183,17 +184,17 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
         promises.push(dispatch(fetchAvailability({ inputFields })));
       } else if (path === "/dashboard/insurance") {
         promises.push(
-          dispatch(fetchInsurancePatient({ inputFields, startDate, endDate }))
+          dispatch(fetchInsurancePatient({ inputFields, startDate, endDate })),
         );
         promises.push(
-          dispatch(fetchInsuranceBasic({ inputFields, startDate, endDate }))
+          dispatch(fetchInsuranceBasic({ inputFields, startDate, endDate })),
         );
         promises.push(dispatch(fetchInsuranceList(inputFields)));
       } else if (path === "/dashboard/admin-report") {
         promises.push(dispatch(fetchAdminReport({ startDate, endDate })));
       } else if (path === "/dashboard/Sales-Report") {
         promises.push(
-          dispatch(fetchTccCollectionReportData({ startDate, endDate }))
+          dispatch(fetchTccCollectionReportData({ startDate, endDate })),
         );
       } else if (path === "/dashboard/Booking-Report") {
         promises.push(
@@ -205,66 +206,71 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
               userId,
               groupByDate,
               groupByClinic,
-            })
-          )
+            }),
+          ),
         );
       } else if (path === "/dashboard/doctor") {
         promises.push(
-          dispatch(fetchGross({ inputFields, startDate, endDate }))
+          dispatch(fetchGross({ inputFields, startDate, endDate })),
         );
         promises.push(
-          dispatch(fetchPatientSeen({ inputFields, startDate, endDate }))
+          dispatch(fetchperpatientHours({ inputFields, startDate, endDate })),
         );
         promises.push(
-          dispatch(fetchRestoration({ inputFields, startDate, endDate }))
+          dispatch(fetchPatientSeen({ inputFields, startDate, endDate })),
         );
         promises.push(
-          dispatch(fetchcollections({ inputFields, startDate, endDate }))
+          dispatch(fetchRestoration({ inputFields, startDate, endDate })),
         );
         promises.push(
-          dispatch(
-            fetchtreatmentAcceptanceData({ inputFields, startDate, endDate })
-          )
-        );
-        promises.push(
-          dispatch(fetchNpTxAccept({ inputFields, startDate, endDate }))
-        );
-        promises.push(
-          dispatch(fetchNpPtAcceptance({ inputFields, startDate, endDate }))
-        );
-        promises.push(
-          dispatch(fetchtptAcceptData({ inputFields, startDate, endDate }))
-        );
-        promises.push(
-          dispatch(fetchsameDayTreatment({ inputFields, startDate, endDate }))
-        );
-        promises.push(
-          dispatch(fetchRecallTxAccept({ inputFields, startDate, endDate }))
-        );
-        promises.push(
-          dispatch(fetchrecallPtAcceptance({ inputFields, startDate, endDate }))
-        );
-        promises.push(
-          dispatch(fetchEmergencyTxAccept({ inputFields, startDate, endDate }))
+          dispatch(fetchcollections({ inputFields, startDate, endDate })),
         );
         promises.push(
           dispatch(
-            fetchEmergencyPtAcceptancee({ inputFields, startDate, endDate })
-          )
+            fetchtreatmentAcceptanceData({ inputFields, startDate, endDate }),
+          ),
+        );
+        promises.push(
+          dispatch(fetchNpTxAccept({ inputFields, startDate, endDate })),
+        );
+        promises.push(
+          dispatch(fetchNpPtAcceptance({ inputFields, startDate, endDate })),
+        );
+        promises.push(
+          dispatch(fetchtptAcceptData({ inputFields, startDate, endDate })),
+        );
+        promises.push(
+          dispatch(fetchsameDayTreatment({ inputFields, startDate, endDate })),
+        );
+        promises.push(
+          dispatch(fetchRecallTxAccept({ inputFields, startDate, endDate })),
+        );
+        promises.push(
+          dispatch(
+            fetchrecallPtAcceptance({ inputFields, startDate, endDate }),
+          ),
+        );
+        promises.push(
+          dispatch(fetchEmergencyTxAccept({ inputFields, startDate, endDate })),
+        );
+        promises.push(
+          dispatch(
+            fetchEmergencyPtAcceptancee({ inputFields, startDate, endDate }),
+          ),
         );
         // promises.push(
         //   dispatch(fetchCollectionGraph({ inputFields, startDate, endDate }))
         // );
         promises.push(
           dispatch(
-            fetchUnallocatedColection({ inputFields, startDate, endDate })
-          )
+            fetchUnallocatedColection({ inputFields, startDate, endDate }),
+          ),
         );
       } else if (path === "/dashboard/Enterprise-Dashboard") {
         promises.push(dispatch(fetchEnterPriseReport({ startDate, endDate })));
       } else if (path === "/dashboard/Collection-Report") {
         promises.push(
-          dispatch(fetchcollectionReportData({ startDate, endDate }))
+          dispatch(fetchcollectionReportData({ startDate, endDate })),
         );
       } else if (path === "/dashboard/Tag-Performance") {
         promises.push(dispatch(fetchtagDetails({ startDate, endDate })));
@@ -277,8 +283,8 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
               startDate,
               endDate,
               id: inputFields,
-            })
-          )
+            }),
+          ),
         );
       }
 
@@ -315,7 +321,7 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
       ) {
         toast.warning(
           "You can only select a date range within one year from the current date.",
-          { position: "top-right" }
+          { position: "top-right" },
         );
         return;
       }
@@ -351,64 +357,66 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
 
       if (path === "/dashboard/PracticeIQ") {
         promises.push(
-          dispatch(fetchPracticeIQBasic({ startDate, endDate, inputFields }))
+          dispatch(fetchPracticeIQBasic({ startDate, endDate, inputFields })),
         );
         promises.push(
-          dispatch(fetchcollectionReportData({ startDate, endDate }))
+          dispatch(fetchcollectionReportData({ startDate, endDate })),
         );
         promises.push(
-          dispatch(fetchpracticeIQSchedule({ inputFields, startDate, endDate }))
+          dispatch(
+            fetchpracticeIQSchedule({ inputFields, startDate, endDate }),
+          ),
         );
 
         promises.push(
-          dispatch(fetchRevenueLostData({ inputFields, startDate, endDate }))
+          dispatch(fetchRevenueLostData({ inputFields, startDate, endDate })),
         );
         promises.push(
-          dispatch(fetchHygPtsSeen({ inputFields, startDate, endDate }))
+          dispatch(fetchHygPtsSeen({ inputFields, startDate, endDate })),
         );
         promises.push(
-          dispatch(fetchPtAccept({ startDate, endDate, inputFields }))
+          dispatch(fetchPtAccept({ startDate, endDate, inputFields })),
         );
         promises.push(
-          dispatch(fetchTxAccept({ startDate, endDate, inputFields }))
+          dispatch(fetchTxAccept({ startDate, endDate, inputFields })),
         );
         promises.push(
-          dispatch(fechsameDayTreatment({ startDate, endDate, inputFields }))
+          dispatch(fechsameDayTreatment({ startDate, endDate, inputFields })),
         );
         promises.push(
-          dispatch(fetchNPSeen({ startDate, endDate, inputFields }))
+          dispatch(fetchNPSeen({ startDate, endDate, inputFields })),
         );
       }
       if (path === "/dashboard/Finance") {
         promises.push(
-          dispatch(fetchFinancialBasic({ startDate, endDate, inputFields }))
+          dispatch(fetchFinancialBasic({ startDate, endDate, inputFields })),
         );
       }
       if (path === "/dashboard/appointments") {
         promises.push(
-          dispatch(fetchAppointment({ inputFields, startDate, endDate }))
+          dispatch(fetchAppointment({ inputFields, startDate, endDate })),
         );
       }
       if (path === "/dashboard/marketing") {
         promises.push(
-          dispatch(fetchMarketing({ inputFields, startDate, endDate }))
+          dispatch(fetchMarketing({ inputFields, startDate, endDate })),
         );
       }
       if (path === "/dashboard/payments") {
         promises.push(
-          dispatch(fetchPayments({ inputFields, startDate, endDate }))
+          dispatch(fetchPayments({ inputFields, startDate, endDate })),
         );
       }
       if (path === "/dashboard/Enterprise-Payment-Report") {
         promises.push(
           dispatch(
-            fetchenterPrisePaymentRepor({ startDate, endDate, groupByClinic })
-          )
+            fetchenterPrisePaymentRepor({ startDate, endDate, groupByClinic }),
+          ),
         );
       }
       if (path === "/dashboard/patients") {
         promises.push(
-          dispatch(fetchPatients({ inputFields, startDate, endDate }))
+          dispatch(fetchPatients({ inputFields, startDate, endDate })),
         );
       }
       if (path === "/dashboard/Exceptions") {
@@ -423,8 +431,8 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
               endDate,
               id: userSelected,
               inputFields: selectedClinic,
-            })
-          )
+            }),
+          ),
         );
       }
       if (path === "/dashboard/admin-report") {
@@ -432,7 +440,7 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
       }
       if (path === "/dashboard/Sales-Report") {
         promises.push(
-          dispatch(fetchTccCollectionReportData({ startDate, endDate }))
+          dispatch(fetchTccCollectionReportData({ startDate, endDate })),
         );
       }
       if (path === "/dashboard/Booking-Report") {
@@ -445,8 +453,8 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
               userId,
               groupByDate,
               groupByClinic,
-            })
-          )
+            }),
+          ),
         );
       }
 
@@ -457,15 +465,15 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
               startDate,
               endDate,
               id: inputFields,
-            })
-          )
+            }),
+          ),
         );
       }
       if (path === "/dashboard/Production-Leaderboard") {
         promises.push(
           dispatch(
-            fetchProducionLeaderBoard({ inputFields, startDate, endDate })
-          )
+            fetchProducionLeaderBoard({ inputFields, startDate, endDate }),
+          ),
         );
       }
 
@@ -474,66 +482,71 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
       // }
       if (path === "/dashboard/insurance") {
         promises.push(
-          dispatch(fetchInsurancePatient({ inputFields, startDate, endDate }))
+          dispatch(fetchInsurancePatient({ inputFields, startDate, endDate })),
         );
         promises.push(
-          dispatch(fetchInsuranceBasic({ inputFields, startDate, endDate }))
+          dispatch(fetchInsuranceBasic({ inputFields, startDate, endDate })),
         );
         promises.push(dispatch(fetchInsuranceList(inputFields)));
       }
       if (path === "/dashboard/doctor") {
         promises.push(
-          dispatch(fetchGross({ inputFields, startDate, endDate }))
+          dispatch(fetchGross({ inputFields, startDate, endDate })),
         );
         promises.push(
-          dispatch(fetchPatientSeen({ inputFields, startDate, endDate }))
+          dispatch(fetchperpatientHours({ inputFields, startDate, endDate })),
         );
         promises.push(
-          dispatch(fetchRestoration({ inputFields, startDate, endDate }))
+          dispatch(fetchPatientSeen({ inputFields, startDate, endDate })),
+        );
+        promises.push(
+          dispatch(fetchRestoration({ inputFields, startDate, endDate })),
         );
         // promises.push(
         //   dispatch(fetchGrossGraphData({ inputFields, startDate, endDate }))
         // );
         promises.push(
-          dispatch(fetchcollections({ inputFields, startDate, endDate }))
+          dispatch(fetchcollections({ inputFields, startDate, endDate })),
         );
         promises.push(
           dispatch(
-            fetchtreatmentAcceptanceData({ inputFields, startDate, endDate })
-          )
+            fetchtreatmentAcceptanceData({ inputFields, startDate, endDate }),
+          ),
         );
         promises.push(
-          dispatch(fetchNpTxAccept({ inputFields, startDate, endDate }))
+          dispatch(fetchNpTxAccept({ inputFields, startDate, endDate })),
         );
         promises.push(
-          dispatch(fetchNpPtAcceptance({ inputFields, startDate, endDate }))
+          dispatch(fetchNpPtAcceptance({ inputFields, startDate, endDate })),
         );
 
         promises.push(
-          dispatch(fetchtptAcceptData({ inputFields, startDate, endDate }))
+          dispatch(fetchtptAcceptData({ inputFields, startDate, endDate })),
         );
         promises.push(
-          dispatch(fetchsameDayTreatment({ inputFields, startDate, endDate }))
+          dispatch(fetchsameDayTreatment({ inputFields, startDate, endDate })),
         );
         promises.push(
-          dispatch(fetchRecallTxAccept({ inputFields, startDate, endDate }))
-        );
-        promises.push(
-          dispatch(fetchrecallPtAcceptance({ inputFields, startDate, endDate }))
-        );
-        promises.push(
-          dispatch(fetchEmergencyTxAccept({ inputFields, startDate, endDate }))
+          dispatch(fetchRecallTxAccept({ inputFields, startDate, endDate })),
         );
         promises.push(
           dispatch(
-            fetchEmergencyPtAcceptancee({ inputFields, startDate, endDate })
-          )
+            fetchrecallPtAcceptance({ inputFields, startDate, endDate }),
+          ),
+        );
+        promises.push(
+          dispatch(fetchEmergencyTxAccept({ inputFields, startDate, endDate })),
+        );
+        promises.push(
+          dispatch(
+            fetchEmergencyPtAcceptancee({ inputFields, startDate, endDate }),
+          ),
         );
 
         promises.push(
           dispatch(
-            fetchUnallocatedColection({ inputFields, startDate, endDate })
-          )
+            fetchUnallocatedColection({ inputFields, startDate, endDate }),
+          ),
         );
       }
       if (path === "/dashboard/Enterprise-Dashboard") {
@@ -541,7 +554,7 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
       }
       if (path === "/dashboard/Collection-Report") {
         promises.push(
-          dispatch(fetchcollectionReportData({ startDate, endDate }))
+          dispatch(fetchcollectionReportData({ startDate, endDate })),
         );
       }
       if (path === "/dashboard/Tag-Performance") {
@@ -563,8 +576,8 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
               clinicID: inputFields,
               startDate: startDate,
               endDate: endDate,
-            })
-          )
+            }),
+          ),
         );
       } else {
       }

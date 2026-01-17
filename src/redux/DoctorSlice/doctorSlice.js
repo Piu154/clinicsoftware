@@ -30,21 +30,42 @@ const initialState = {
   isLoadingptAcceptData: false,
   statusptAcceptData: "Success",
   isErrorptAcceptData: null,
+  //////////
+  perpatientHoursData: [],
+  isLoadingperpatientHours: false,
+  statusperpatientHours: "Success",
+  isErrorperpatientHours: null,
 };
-/////////////////////// https://api.dentalbookingonline.com/api/Doctor/GetAllPtAcceptBasic/{clinicId}/{startDate}/{endDate}
-export const fetchtptAcceptData = createAsyncThunk(
-  "ptAcceptData/ptAcceptDataList",
+////////////////////https://api.dentalbookingonline.com/api/Doctor/{clinicId}/GetAvgProductionDetails/{start}/{end}
+
+export const fetchperpatientHours = createAsyncThunk(
+  "perpatientHours/perpatientHoursList",
   async (params, { rejectWithValue }) => {
     try {
       const { data } = await axiosInstance.get(
-        `api/Doctor/GetAllPtAcceptBasic/${params.inputFields}/${params.startDate}/${params.endDate}`
+        `api/Doctor/${params.inputFields}/GetAvgProductionDetails/${params.startDate}/${params.endDate}`,
       );
 
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
+);
+/////////////////////// https://api.dentalbookingonline.com/api/Doctor/GetAllPtAcceptBasic/{clinicId}/{startDate}/{endDate}
+export const fetchtptAcceptData = createAsyncThunk(
+  "ptAcceptData/ptAcceptDataList",
+  async (params, { rejectWithValue }) => {
+    try {
+      const { data } = await axiosInstance.get(
+        `api/Doctor/GetAllPtAcceptBasic/${params.inputFields}/${params.startDate}/${params.endDate}`,
+      );
+
+      return data;
+    } catch (error) {
+      return rejectWithValue("Data Not Found");
+    }
+  },
 );
 
 ///////////////////////////https://api.dentalbookingonline.com/api/Doctor/GetAllTreatmentAcceptanceBasic/{clinicId}/{startDate}/{endtDate}
@@ -53,14 +74,14 @@ export const fetchtreatmentAcceptanceData = createAsyncThunk(
   async (params, { rejectWithValue }) => {
     try {
       const { data } = await axiosInstance.get(
-        `api/Doctor/GetAllTreatmentAcceptanceBasic/${params.inputFields}/${params.startDate}/${params.endDate}`
+        `api/Doctor/GetAllTreatmentAcceptanceBasic/${params.inputFields}/${params.startDate}/${params.endDate}`,
       );
 
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 
 export const fetchGross = createAsyncThunk(
@@ -68,14 +89,14 @@ export const fetchGross = createAsyncThunk(
   async (params, { rejectWithValue }) => {
     try {
       const { data } = await axiosInstance.get(
-        `api/Doctor/providers/${params.inputFields}/grossdetails/${params.startDate}/${params.endDate}`
+        `api/Doctor/providers/${params.inputFields}/grossdetails/${params.startDate}/${params.endDate}`,
       );
 
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 
 export const fetchDoctorDashBoard = createAsyncThunk(
@@ -83,28 +104,28 @@ export const fetchDoctorDashBoard = createAsyncThunk(
   async (params, { rejectWithValue }) => {
     try {
       const { data } = await axiosInstance.get(
-        `/api/Doctor/providers/${params.inputFields}/amountdetails/${params.startDate}/${params.endDate}/true`
+        `/api/Doctor/providers/${params.inputFields}/amountdetails/${params.startDate}/${params.endDate}/true`,
       );
 
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 export const fetchDoctorgross = createAsyncThunk(
   "grossss/grossLists",
   async (params, { rejectWithValue }) => {
     try {
       const { data } = await axiosInstance.get(
-        `/api/Doctor/providers/${params.inputFields}/amountdetails/${params.startDate}/${params.endDate}/true`
+        `/api/Doctor/providers/${params.inputFields}/amountdetails/${params.startDate}/${params.endDate}/true`,
       );
 
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 
 export const fetchGrossGraphData = createAsyncThunk(
@@ -112,14 +133,14 @@ export const fetchGrossGraphData = createAsyncThunk(
   async (params, { rejectWithValue }) => {
     try {
       const { data } = await axiosInstance.get(
-        `/api/Doctor/providers/${params.inputFields}/grossgraph/${params.startDate}/${params.endDate}`
+        `/api/Doctor/providers/${params.inputFields}/grossgraph/${params.startDate}/${params.endDate}`,
       );
 
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 
 const grossSlice = createSlice({
@@ -268,6 +289,31 @@ const grossSlice = createSlice({
       state.isLoadingptAcceptData = false;
       state.statusptAcceptData = "error";
       state.isErrorptAcceptData = null;
+    },
+    /////////////////////
+    ////////////////////
+    [fetchperpatientHours.fulfilled]: (state, { payload }) => {
+      if (payload.status.isSuccess === true) {
+        state.perpatientHoursData = payload?.data;
+      } else {
+        state.perpatientHoursData = [];
+      }
+      state.isLoadingperpatientHours = false;
+      state.statusperpatientHours = "Success";
+      state.isErrorperpatientHours = null;
+    },
+    [fetchperpatientHours.pending]: (state, { payload }) => {
+      state.perpatientHoursData = [];
+
+      state.isLoadingperpatientHours = true;
+      state.statusperpatientHours = null;
+      state.isErrorperpatientHours = null;
+    },
+    [fetchperpatientHours.rejected]: (state, { payload }) => {
+      state.perpatientHoursData = [];
+      state.isLoadingperpatientHours = false;
+      state.statusperpatientHours = "error";
+      state.isErrorperpatientHours = null;
     },
   },
 });

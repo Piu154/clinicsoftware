@@ -49,6 +49,7 @@ import Restoration from "./DoctorBasic/restoration";
 const defaultCheckedList = ["Apple", "Orange"];
 
 const Doctor = () => {
+  const [activeTabHours, setActiveTabHours] = useState("Hourly");
   const [isPopoverVisible, setPopoverVisible] = useState(false);
   const [showTxAccept, setShowTxAccept] = useState(false);
   const [showPtAccept, setShowPtAccept] = useState(false);
@@ -155,8 +156,10 @@ const Doctor = () => {
     isLoadingtreatmentAcceptanceData,
     ptAcceptData,
     isLoadingptAcceptData,
+    perpatientHoursData,
+    isLoadingperpatientHours,
   } = useSelector((state) => state.doctorSlice);
-  // console.log("grossData", grossData);
+  // console.log("perpatientHoursData", perpatientHoursData);
   const {
     NpTxAcceptData,
     isLoadingNpTxAccept,
@@ -179,7 +182,42 @@ const Doctor = () => {
   const { dshboardProvider } = useSelector((state) => state.dashboardProvider);
   const { setIsModalOpen, setMsg, isModalOpen, msg } = useContext(Context);
   const onSearch = (value) => console.log(value);
+  const data = {
+    Hourly: {
+      title: "Avg Production/Hour (Adj)",
+      mainMetric: { label: "Avg Hourly" },
+      scheduleUtilization: 68.9,
+      metrics: [
+        { label: "Available Hrs", value: 0 },
+        { label: "Open Hrs", value: 0 },
+        { label: "Patients Hrs", value: 0 },
+        { label: "Productive Hrs", value: 0 },
+        { label: "Avg Hourly Normalized", value: 0 },
+      ],
+    },
+    Daily: {
+      title: "Avg Production/Day (Adj)",
+      mainMetric: { label: "Avg Daily" },
+      scheduleUtilization: 68.9,
+      metrics: [
+        { label: "Available Hrs", value: 0 },
+        { label: "Open Hrs", value: 0 },
+        { label: "Patients Hrs", value: 0 },
+        { label: "Productive Hrs", value: 0 },
+        { label: "Days Worked", value: 0 },
+        { label: "Avg Pts/day", value: 0 },
+      ],
+    },
+    "Per Patient": {
+      title: "Avg Production/Pat (Adj)",
+      mainMetric: { label: "Prod/Pats" },
+      secondaryMetric: { label: "NP Prod/NPs" },
+      tertiaryMetric: { label: "Procedures / Patient" },
+      scheduleUtilization: null,
+    },
+  };
 
+  const currentData = data[activeTabHours];
   // console.log("ptAcceptData?.ptAcceptance", ptAcceptData?.ptAcceptance);
   function handleChange(value) {
     console.log(`selected ${value}`);
@@ -191,7 +229,7 @@ const Doctor = () => {
   const children = [];
   for (let i = 10; i < 36; i++) {
     children.push(
-      <Option key={i.toString(36) + i}>{i.toString(36) + i}</Option>
+      <Option key={i.toString(36) + i}>{i.toString(36) + i}</Option>,
     );
   }
   const helpMsg = (e) => {
@@ -1085,7 +1123,7 @@ const Doctor = () => {
                           {
                             style: "currency",
                             currency: "USD",
-                          }
+                          },
                         )}{" "}
                       </h4>
                     )}
@@ -1114,7 +1152,7 @@ const Doctor = () => {
                                 <div
                                   onClick={() =>
                                     helpMsg(
-                                      adjustedProductionPerProviderHelpText
+                                      adjustedProductionPerProviderHelpText,
                                     )
                                   }
                                 >
@@ -1143,7 +1181,7 @@ const Doctor = () => {
                           {
                             style: "currency",
                             currency: "USD",
-                          }
+                          },
                         )}{" "}
                       </h4>
                     )}
@@ -1177,7 +1215,7 @@ const Doctor = () => {
                                 <div
                                   onClick={() =>
                                     helpMsg(
-                                      providerCollectionsAllocatedHelpText
+                                      providerCollectionsAllocatedHelpText,
                                     )
                                   }
                                 >
@@ -1429,7 +1467,7 @@ const Doctor = () => {
                             {
                               style: "currency",
                               currency: "USD",
-                            }
+                            },
                           )}{" "}
                         </h6>
                       )}
@@ -1495,7 +1533,7 @@ const Doctor = () => {
                             {
                               style: "currency",
                               currency: "USD",
-                            }
+                            },
                           )}{" "}
                         </h6>
                       )}
@@ -1528,131 +1566,261 @@ const Doctor = () => {
                 marginBottom: "16px",
               }}
             >
-              <div className="big_cards_card  mt-3  p-3 bg-white shadow-sm">
-                {/*card heading  */}
-                <div className="d-flex px-2 justify-content-between ">
-                  <h6 className="font_bold">Avg Production/Hour(Adj)</h6>
-                  <Dropdown
-                    placement="topRight"
-                    arrow
-                    trigger={["click"]}
-                    overlay={() => (
-                      <Menu
-                        items={[
-                          { label: <span>Set Goal</span>, key: "0" },
-                          { label: <span>Add to Home Page</span>, key: "1" },
-                          { label: <span>Show Detail Panel</span>, key: "3" },
-                          {
-                            label: (
-                              <Popover
-                                placement="bottomLeft"
-                                content={
-                                  <p>
-                                    Total data for the time range being viewed
-                                  </p>
-                                }
-                                trigger="click"
-                                style={{ zIndex: "9999999" }}
-                              >
-                                <span>Help</span>
-                              </Popover>
-                            ),
-                            key: "4",
-                          },
-                        ]}
-                      />
-                    )}
-                  >
-                    <BsThreeDots />
-                  </Dropdown>
-                </div>
-                {/*end card heading  */}
-                <div className="d-flex mt-2 align-items-center">
-                  <div
-                    className=" px-4   py-2 shadow mr-2 bg-white"
-                    style={{ borderRadius: "16px", cursor: "pointer" }}
-                  >
-                    Hyg
-                  </div>
-                  <div
-                    className="  px-4   py-2  mr-2 bg-white"
-                    style={{ borderRadius: "16px", cursor: "pointer" }}
-                  >
-                    Detail
+              <div
+                className="big_cards_card mt-3 p-3 bg-white shadow-sm"
+                style={{ borderRadius: "8px" }}
+              >
+                {/* Card Heading */}
+                <div className="d-flex px-2 justify-content-between align-items-center mb-3">
+                  <h6 className="font_bold m-0">{currentData.title}</h6>
+                  <div className="dropdown">
+                    <BsThreeDots
+                      className="text_color"
+                      style={{ cursor: "pointer", fontSize: "20px" }}
+                      data-bs-toggle="dropdown"
+                    />
+                    <ul className="dropdown-menu">
+                      <li>
+                        <a className="dropdown-item" href="#">
+                          Set Goal
+                        </a>
+                      </li>
+                      <li>
+                        <a className="dropdown-item" href="#">
+                          Add to Home Page
+                        </a>
+                      </li>
+                      <li>
+                        <a className="dropdown-item" href="#">
+                          Show Detail Panel
+                        </a>
+                      </li>
+                      <li>
+                        <a className="dropdown-item" href="#">
+                          Help
+                        </a>
+                      </li>
+                    </ul>
                   </div>
                 </div>
-                {/* rounded progress  */}
-                <div className="border-bottom py-1 progress_card">
-                  <div className="d-flex align-items-center justify-content-between px-2 ">
-                    <div></div>
 
-                    <Dropdown
-                      className="mt-4"
-                      placement="topRight"
-                      arrow
-                      trigger={["click"]}
-                      overlay={() => (
-                        <Menu
-                          items={[
-                            { label: <span>Set Goal</span>, key: "0" },
-                            { label: <span>Add to Home Page</span>, key: "1" },
-                            { label: <span>Show Detail Panel</span>, key: "3" },
-                            {
-                              label: (
-                                <Popover
-                                  placement="bottomLeft"
-                                  content={
-                                    <p>
-                                      Total data for the time range being viewed
-                                    </p>
-                                  }
-                                  trigger="click"
-                                  style={{ zIndex: "9999999" }}
-                                >
-                                  <span>Help</span>
-                                </Popover>
-                              ),
-                              key: "4",
-                            },
-                          ]}
-                        />
-                      )}
+                {/* Tab Navigation */}
+                <div
+                  className="d-flex mt-2 align-items-center mb-3"
+                  style={{ gap: "8px" }}
+                >
+                  {["Hourly", "Daily", "Per Patient"].map((tab) => (
+                    <div
+                      key={tab}
+                      className={`px-4 py-2 ${activeTabHours === tab ? "shadow" : ""} bg-white`}
+                      style={{
+                        borderRadius: "16px",
+                        cursor: "pointer",
+                        backgroundColor:
+                          activeTabHours === tab ? "#f8f9fa" : "white",
+                        fontWeight: activeTabHours === tab ? "600" : "400",
+                        fontSize: "12px",
+                      }}
+                      onClick={() => setActiveTabHours(tab)}
                     >
-                      <BsThreeDots className="text_color hover_dots text-white" />
-                    </Dropdown>
-                  </div>
-                  <div className="d-flex justify-content-around align-items-center">
-                    <span className="text_color">XX.x%</span>
-                    <Progress
-                      type="dashboard"
-                      percent={75}
-                      width={80}
-                      gapDegree={180}
-                      strokeColor="rgb(69, 210, 185)"
+                      {tab}
+                    </div>
+                  ))}
+                </div>
+
+                {/* Main Metric Section */}
+                {/* Main Metric Section */}
+                <div className="mb-3">
+                  <p className="text-muted mb-1" style={{ fontSize: "14px" }}>
+                    {currentData.mainMetric.label}
+                  </p>
+                  <h3
+                    className="mb-2"
+                    style={{ fontSize: "12px", fontWeight: "bold" }}
+                  >
+                    {isLoadingperpatientHours ? (
+                      <Loader paramsHeight={7} imgSize={"60px"} />
+                    ) : (
+                      <>
+                        <h6
+                          className=" cursors amt_data"
+                          style={{
+                            marginBottom: "30px",
+                          }}
+                        >
+                          {activeTabHours === "Per Patient"
+                            ? perpatientHoursData?.prodPerPatient
+                              ? perpatientHoursData?.prodPerPatient.toFixed(2)
+                              : "0.00"
+                            : "0.00"}{" "}
+                        </h6>
+                      </>
+                    )}
+                  </h3>
+                  <div
+                    className="w-100 bg-light rounded"
+                    style={{ height: "8px" }}
+                  >
+                    <div
+                      className="rounded"
+                      style={{
+                        width: "85%",
+                        height: "100%",
+                        background:
+                          "linear-gradient(90deg, #5eead4 0%, #45d2b9 100%)",
+                      }}
                     />
                   </div>
                 </div>
-                {/* end rounded progress  */}
 
-                <Row className="border-bottom py-2">
-                  <Col xs={6} style={{ textAlign: "right" }}>
-                    Hyg Pts Seen
-                  </Col>
-                  <Col xs={6}>XXX</Col>
-                </Row>
-                <Row className="border-bottom py-2">
-                  <Col xs={6} style={{ textAlign: "right" }}>
-                    Hyg Not Re-appntd.
-                  </Col>
-                  <Col xs={6}>XX</Col>
-                </Row>
-                <Row className="border-bottom py-2">
-                  <Col xs={6} style={{ textAlign: "right" }}>
-                    Hyg Pts Re-appntd
-                  </Col>
-                  <Col xs={6}>XX</Col>
-                </Row>
-                <div style={{ height: "64px" }} />
+                {/* Secondary Metric (Per Patient only) */}
+                {currentData.secondaryMetric && (
+                  <div className="mb-3">
+                    <p className="text-muted mb-1" style={{ fontSize: "12px" }}>
+                      {currentData.secondaryMetric.label}
+                    </p>
+                    <h3
+                      className="mb-2"
+                      style={{ fontSize: "14px", fontWeight: "bold" }}
+                    >
+                      {currentData.secondaryMetric.value}
+                    </h3>
+                    <div
+                      className="w-100 bg-light rounded"
+                      style={{ height: "8px" }}
+                    >
+                      <div
+                        className="rounded"
+                        style={{
+                          width: "45%",
+                          height: "100%",
+                          background:
+                            "linear-gradient(90deg, #5eead4 0%, #45d2b9 100%)",
+                        }}
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {/* Tertiary Metric (Per Patient only) */}
+                {currentData.tertiaryMetric && (
+                  <div className="mb-3">
+                    <p className="text-muted mb-1" style={{ fontSize: "12px" }}>
+                      {currentData.tertiaryMetric.label}
+                    </p>
+                    <h3
+                      className="mb-2"
+                      style={{ fontSize: "14px", fontWeight: "bold" }}
+                    >
+                      {isLoadingperpatientHours ? (
+                        <Loader paramsHeight={7} imgSize={"60px"} />
+                      ) : (
+                        <>
+                          <h6
+                            className=" cursors amt_data"
+                            style={{
+                              marginBottom: "30px",
+                            }}
+                            // onClick={() => setShowTxAccept(true)}
+                          >
+                            {perpatientHoursData?.procPerPatient
+                              ? perpatientHoursData?.procPerPatient.toFixed(2)
+                              : "0.00"}{" "}
+                          </h6>
+                        </>
+                      )}
+                    </h3>
+                    <div
+                      className="w-100 bg-light rounded"
+                      style={{ height: "8px" }}
+                    >
+                      <div
+                        className="rounded"
+                        style={{
+                          width: "60%",
+                          height: "100%",
+                          background:
+                            "linear-gradient(90deg, #5eead4 0%, #45d2b9 100%)",
+                        }}
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {/* Schedule Utilization Section (Hourly & Daily only) */}
+                {currentData.scheduleUtilization && (
+                  <>
+                    <div className="border-top pt-3 pb-3">
+                      <p
+                        className="text-muted mb-3"
+                        style={{ fontSize: "12px" }}
+                      >
+                        Schedule Utilization
+                      </p>
+                      <div className="d-flex justify-content-around align-items-center">
+                        <h3
+                          className="mb-0"
+                          style={{ fontSize: "22px", fontWeight: "bold" }}
+                        >
+                          {currentData.scheduleUtilization}%
+                        </h3>
+                        <div
+                          style={{
+                            position: "relative",
+                            width: "80px",
+                            height: "80px",
+                          }}
+                        >
+                          <svg
+                            width="80"
+                            height="80"
+                            style={{ transform: "rotate(-90deg)" }}
+                          >
+                            <circle
+                              cx="40"
+                              cy="40"
+                              r="32"
+                              fill="none"
+                              stroke="#e5e7eb"
+                              strokeWidth="8"
+                            />
+                            <circle
+                              cx="40"
+                              cy="40"
+                              r="32"
+                              fill="none"
+                              stroke="#5eead4"
+                              strokeWidth="8"
+                              strokeDasharray={`${2 * Math.PI * 32}`}
+                              strokeDashoffset={`${2 * Math.PI * 32 * (1 - currentData.scheduleUtilization / 100)}`}
+                              strokeLinecap="round"
+                            />
+                          </svg>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Metrics List */}
+                    <div className="border-top">
+                      {currentData.metrics.map((metric, index) => (
+                        <div
+                          key={index}
+                          className="row align-items-center py-2 border-bottom"
+                          style={{ fontSize: "14px" }}
+                        >
+                          {/* Label column */}
+                          <div className="col-7 text-muted text-end">
+                            {metric.label}
+                          </div>
+
+                          {/* Value column */}
+                          <h6 className="col-5  ps-3">{metric.value}</h6>
+                        </div>
+                      ))}
+                    </div>
+                    <div style={{ height: "64px" }} />
+                  </>
+                )}
               </div>
             </Col>
             <Col
@@ -1991,7 +2159,7 @@ const Doctor = () => {
                                 >
                                   {treatmentAcceptanceData?.txAcceptance
                                     ? treatmentAcceptanceData.txAcceptance.toFixed(
-                                        2
+                                        2,
                                       )
                                     : "0.00"}{" "}
                                   %
@@ -2002,8 +2170,8 @@ const Doctor = () => {
                                     treatmentAcceptanceData?.txAcceptance
                                       ? Number(
                                           treatmentAcceptanceData.txAcceptance.toFixed(
-                                            2
-                                          )
+                                            2,
+                                          ),
                                         )
                                       : 0
                                   }
@@ -2092,7 +2260,7 @@ const Doctor = () => {
                                   percent={
                                     ptAcceptData?.ptAcceptance
                                       ? Number(
-                                          ptAcceptData.ptAcceptance.toFixed(2)
+                                          ptAcceptData.ptAcceptance.toFixed(2),
                                         )
                                       : 0
                                   }
@@ -2292,8 +2460,8 @@ const Doctor = () => {
                                     NpTxAcceptData?.txAcceptance
                                       ? Number(
                                           NpTxAcceptData?.txAcceptance.toFixed(
-                                            2
-                                          )
+                                            2,
+                                          ),
                                         )
                                       : 0
                                   }
@@ -2383,8 +2551,8 @@ const Doctor = () => {
                                     PtAcceptanceData?.ptAcceptance
                                       ? Number(
                                           PtAcceptanceData?.ptAcceptance.toFixed(
-                                            2
-                                          )
+                                            2,
+                                          ),
                                         )
                                       : 0
                                   }
@@ -2438,7 +2606,7 @@ const Doctor = () => {
                             ) : (
                               <h6 style={{ textAlign: "left" }}>
                                 {(PtAcceptanceData?.ptsAccepted ?? 0).toFixed(
-                                  2
+                                  2,
                                 )}
                               </h6>
                             )}
@@ -2610,7 +2778,7 @@ const Doctor = () => {
                                         <div
                                           onClick={() =>
                                             helpMsg(
-                                              txPlanAcceptedRecallHelpText
+                                              txPlanAcceptedRecallHelpText,
                                             )
                                           }
                                         >
@@ -2650,7 +2818,7 @@ const Doctor = () => {
                                 >
                                   {RecallTxAcceptData?.txAcceptance
                                     ? RecallTxAcceptData?.txAcceptance.toFixed(
-                                        2
+                                        2,
                                       )
                                     : "0.00"}{" "}
                                   %
@@ -2661,8 +2829,8 @@ const Doctor = () => {
                                     RecallTxAcceptData?.txAcceptance
                                       ? Number(
                                           RecallTxAcceptData?.txAcceptance.toFixed(
-                                            2
-                                          )
+                                            2,
+                                          ),
                                         )
                                       : 0
                                   }
@@ -2745,7 +2913,7 @@ const Doctor = () => {
                                 >
                                   {recallPtAcceptanceData?.ptAcceptance
                                     ? recallPtAcceptanceData?.ptAcceptance.toFixed(
-                                        2
+                                        2,
                                       )
                                     : "0.00"}{" "}
                                   %
@@ -2756,8 +2924,8 @@ const Doctor = () => {
                                     recallPtAcceptanceData?.ptAcceptance
                                       ? Number(
                                           recallPtAcceptanceData?.ptAcceptance.toFixed(
-                                            2
-                                          )
+                                            2,
+                                          ),
                                         )
                                       : 0
                                   }
@@ -2986,7 +3154,7 @@ const Doctor = () => {
                                         <div
                                           onClick={() =>
                                             helpMsg(
-                                              txPlanAcceptedEmergencyHelpText
+                                              txPlanAcceptedEmergencyHelpText,
                                             )
                                           }
                                         >
@@ -3026,7 +3194,7 @@ const Doctor = () => {
                                 >
                                   {EmergencyTxAcceptData?.txAcceptance
                                     ? EmergencyTxAcceptData?.txAcceptance.toFixed(
-                                        2
+                                        2,
                                       )
                                     : "0.00"}{" "}
                                   %
@@ -3037,8 +3205,8 @@ const Doctor = () => {
                                     RecallTxAcceptData?.txAcceptance
                                       ? Number(
                                           RecallTxAcceptData?.txAcceptance.toFixed(
-                                            2
-                                          )
+                                            2,
+                                          ),
                                         )
                                       : 0
                                   }
@@ -3122,7 +3290,7 @@ const Doctor = () => {
                                 >
                                   {EmergencyPtAcceptanceData?.ptAcceptance
                                     ? EmergencyPtAcceptanceData?.ptAcceptance.toFixed(
-                                        2
+                                        2,
                                       )
                                     : "0.00"}{" "}
                                   %
@@ -3133,8 +3301,8 @@ const Doctor = () => {
                                     EmergencyPtAcceptanceData?.ptAcceptance
                                       ? Number(
                                           EmergencyPtAcceptanceData?.ptAcceptance.toFixed(
-                                            2
-                                          )
+                                            2,
+                                          ),
                                         )
                                       : 0
                                   }
@@ -3278,7 +3446,7 @@ const Doctor = () => {
                           ) : (
                             <h6 style={{ textAlign: "left" }}>
                               {(EmergencyPtAcceptanceData?.diag ?? 0).toFixed(
-                                2
+                                2,
                               )}
                               %
                             </h6>

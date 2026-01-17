@@ -18,7 +18,7 @@ import { checkAndUpdateBuildVersion } from "./utils/checkBuildVersion";
 const APP_VERSION = "2025-06-05-v8";
 const App = lazy(() => import("./App"));
 setTimeout(() => {
-  checkAndUpdateBuildVersion("app_build_version", "226-11-11-v31", [
+  checkAndUpdateBuildVersion("app_build_version", "226-12-11-v31", [
     "isLogin",
     "lastRoute",
   ]);
@@ -36,7 +36,7 @@ root.render(
         </Suspense>
       </PersistGate>
     </AppCentralisedDataStore>
-  </Provider>
+  </Provider>,
 );
 
 reportWebVitals();
