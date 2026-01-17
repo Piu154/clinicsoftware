@@ -4,7 +4,6 @@ import store from "../store/store";
 import { submitException } from "../redux/exceptionFESlice/ErrorBoundarySlice";
 import ErrorFound from "../pages/notfound/ErrorFound";
 
-
 let isErrorAlreadyHandled = false;
 
 function handleGlobalError(error) {
@@ -34,27 +33,31 @@ function handleGlobalError(error) {
 }
 
 export const setupGlobalErrorHandlers = () => {
-  // 🔴 Synchronous JS errors (missing files, syntax, runtime)
   window.addEventListener("error", (event) => {
-    const error =
-      event.error ||
-      new Error(
-        `Resource/Script error: ${event.message} (${event.filename}:${event.lineno})`
-      );
+    let error = event.error;
 
-    handleGlobalError(error);
+    if (
+      event.message?.includes("Unexpected token '<'") ||
+      event.message?.includes("Unexpected token <")
+    ) {
+      error = new Error(
+        "Deployment Error: JavaScript file returned HTML (possible missing or corrupted bundle)",
+      );
+    }
+
+    handleGlobalError(
+      error ||
+        new Error(
+          `Resource error: ${event.message} (${event.filename}:${event.lineno})`,
+        ),
+    );
   });
 
-  // 🔴 Async errors (Webpack chunk / lazy import failure)
   window.addEventListener("unhandledrejection", (event) => {
     const reason = event.reason;
-
     const message =
-      reason?.message ||
-      reason ||
-      "Unhandled Promise Rejection occurred";
+      reason?.message || reason || "Unhandled Promise Rejection occurred";
 
-    // Detect deployment-related failures
     if (
       String(message).includes("Loading chunk") ||
       String(message).includes("ChunkLoadError") ||
@@ -62,12 +65,12 @@ export const setupGlobalErrorHandlers = () => {
     ) {
       handleGlobalError(
         new Error(
-          "Deployment Error: Frontend bundle or chunk missing (possible incomplete FileZilla upload)"
-        )
+          "Deployment Error: Frontend bundle or chunk missing (possible incomplete FileZilla upload)",
+        ),
       );
     } else {
       handleGlobalError(
-        reason instanceof Error ? reason : new Error(String(reason))
+        reason instanceof Error ? reason : new Error(String(reason)),
       );
     }
   });
