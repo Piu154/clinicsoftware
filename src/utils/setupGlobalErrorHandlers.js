@@ -10,16 +10,31 @@ function handleGlobalError(error) {
   if (isErrorAlreadyHandled) return;
   isErrorAlreadyHandled = true;
 
-  const err = error instanceof Error ? error : new Error(String(error));
+function normalizeError(error) {
+  if (error instanceof Error) return error;
+
+  if (typeof error === "object" && error !== null) {
+    const message =
+      error.message ||
+      error.error ||
+      error.reason ||
+      JSON.stringify(error);
+    return new Error(message);
+  }
+
+  return new Error(String(error));
+}
+const err = normalizeError(error);
 
   // ---- Build exception payload ----
-  const payload = `
-    Error: ${err.message}
-    Stack: ${err.stack || "N/A"}
-    Page: ${window.location.pathname}
-    UserAgent: ${navigator.userAgent}
-    Time: ${new Date().toISOString()}
-  `;
+const payload = {
+  message: err.message,
+  stack: err.stack || "N/A",
+  page: window.location.pathname,
+  userAgent: navigator.userAgent,
+  time: new Date().toISOString(),
+};
+
 
   // ---- Send to backend ----
   store.dispatch(submitException(payload));
