@@ -51,17 +51,17 @@ const BigCards = ({ addTagData }) => {
     isLoadingAppmt,
   } = useSelector((state) => state.practiceIQList);
   const { arClaimDataDashboard, isLoadingarClaimDataDashboard } = useSelector(
-    (state) => state.financialArSlices
+    (state) => state.financialArSlices,
   );
-  // console.log("arClaimDataDashboard", arClaimDataDashboard);
+  // console.log("practiceIQBasic", practiceIQBasic);
   const { TxAccept, isLoadingTxAccept } = useSelector(
-    (state) => state.practiceIQData
+    (state) => state.practiceIQData,
   );
   const { HygPtsSeenData, isLoadingHygPtsSeen } = useSelector(
-    (state) => state.hygPtsSeenSlices
+    (state) => state.hygPtsSeenSlices,
   );
   const { PtAccept, isLoadingPtAccept } = useSelector(
-    (state) => state.practiceIQData
+    (state) => state.practiceIQData,
   );
   const [activeTab, setActiveTab] = useState("total");
 
@@ -85,7 +85,7 @@ const BigCards = ({ addTagData }) => {
   } = useSelector((state) => state.practiceIQData);
   const { setIsModalOpen, setMsg, inputFields } = useContext(Context);
   const { NPSeenList, isLoadingNPSeen } = useSelector(
-    (state) => state.practiceIQData
+    (state) => state.practiceIQData,
   );
   const [recallPtaShow, setrecallPtsShow] = useState(false);
   const [hygPtsShow, sethygPtsShow] = useState(false);
@@ -114,15 +114,15 @@ const BigCards = ({ addTagData }) => {
   const safeInsuranceData = Array.isArray(insuranceData)
     ? insuranceData
     : Array.isArray(insuranceData?.data)
-    ? insuranceData.data
-    : [];
+      ? insuranceData.data
+      : [];
 
   const totalSum = safeInsuranceData.reduce((sum, item) => {
     const value =
       parseFloat(
         typeof item.total === "string"
           ? item.total.replace(/,/g, "")
-          : item.total
+          : item.total,
       ) || 0;
     return sum + value;
   }, 0);
@@ -185,6 +185,61 @@ const BigCards = ({ addTagData }) => {
   const percent0to30 = items?.total_BalTotal
     ? (items.total_Bal_0_30 / items.total_BalTotal) * 100
     : 0;
+  const projectionHelpText = (
+    <>
+      <h5>Projection – Help Guide</h5>
+
+      <div style={{ marginTop: "4px" }}>
+        <strong>Description:</strong> An estimated total production value for
+        the full month, calculated using the average production per worked day
+        so far.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Overview:</strong>
+        <br />
+        This data helps you understand whether your clinic is on track to meet
+        its monthly production goals. By projecting current performance across
+        the full month, it provides early insight into trends and expected
+        outcomes.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Calculation:</strong>
+        <br />
+        To calculate Month Production Projection, the system collects production
+        data for the selected date range and considers only Worked Days (days
+        when the clinic generated production).
+      </div>
+
+      <ul style={{ marginLeft: "16px", marginTop: "4px" }}>
+        <li>
+          <strong>Total Production so far:</strong> $12,000
+        </li>
+        <li>
+          <strong>Worked Days:</strong> 10
+        </li>
+        <li>
+          <strong>Average Production per Day:</strong>
+          <br />
+          <span
+            style={{ display: "block", marginTop: "4px", fontStyle: "italic" }}
+          >
+            $12,000 ÷ 10 = $1,200
+          </span>
+        </li>
+        <li>
+          <strong>Month Production Projection:</strong>
+          <br />
+          <span
+            style={{ display: "block", marginTop: "4px", fontStyle: "italic" }}
+          >
+            $1,200 × 30 = $36,000
+          </span>
+        </li>
+      </ul>
+    </>
+  );
 
   const accountsReceivableHelpText = (
     <>
@@ -1157,7 +1212,7 @@ const BigCards = ({ addTagData }) => {
                           {
                             style: "currency",
                             currency: "USD",
-                          }
+                          },
                         )}
                       </>
                     )}
@@ -1445,7 +1500,20 @@ const BigCards = ({ addTagData }) => {
                 Projection
               </Col>
               <Col xs={4} className="text-center ">
-                $xxxxx
+                {isLoadingPracticeIQBasic ? (
+                  <Loader paramsHeight={7} imgSize={"60px"} />
+                ) : (
+                  <>
+                    {" "}
+                    {(practiceIQBasic?.projectionAmount || 0)?.toLocaleString(
+                      "en-US",
+                      {
+                        style: "currency",
+                        currency: "USD",
+                      },
+                    )}
+                  </>
+                )}
               </Col>
               <Col xs={3} className="text-start pe-4">
                 <div className="d-flex justify-content-end icon-container">
@@ -1471,7 +1539,11 @@ const BigCards = ({ addTagData }) => {
                           { label: <span>Add to Home Page</span>, key: "1" },
                           { label: <span>Show Detail Panel</span>, key: "3" },
                           {
-                            label: <div>Help</div>,
+                            label: (
+                              <div onClick={() => helpMsg(projectionHelpText)}>
+                                Help{" "}
+                              </div>
+                            ),
                             key: "4",
                           },
                         ]}
@@ -1501,7 +1573,7 @@ const BigCards = ({ addTagData }) => {
                       {
                         style: "currency",
                         currency: "USD",
-                      }
+                      },
                     )}
                   </span>
                 )}
@@ -2464,7 +2536,7 @@ const BigCards = ({ addTagData }) => {
                           <div
                             onClick={() =>
                               helpMsg(
-                                "Total Hyg Retention for the time range being viewed."
+                                "Total Hyg Retention for the time range being viewed.",
                               )
                             }
                           >
@@ -2537,7 +2609,7 @@ const BigCards = ({ addTagData }) => {
                       ) : (
                         <>
                           {(recallData?.data?.currentRecallPer || 0)?.toFixed(
-                            2
+                            2,
                           )}
                           <span>%</span>
                         </>
@@ -3191,7 +3263,7 @@ const BigCards = ({ addTagData }) => {
                   ) : (
                     <>
                       {(accountsReceivablesData?.total_BalTotal || 0).toFixed(
-                        2
+                        2,
                       )}
                     </>
                   )}
@@ -3231,7 +3303,7 @@ const BigCards = ({ addTagData }) => {
                             <div
                               onClick={() =>
                                 helpMsg(
-                                  "Total AR(Current) for the time range being viewed."
+                                  "Total AR(Current) for the time range being viewed.",
                                 )
                               }
                             >
@@ -3393,7 +3465,7 @@ const BigCards = ({ addTagData }) => {
                   ) : (
                     <>
                       {formatCurrency(
-                        accountsReceivablesData?.total_BalTotal || 0
+                        accountsReceivablesData?.total_BalTotal || 0,
                       )}
                     </>
                   )}
@@ -3535,7 +3607,7 @@ const BigCards = ({ addTagData }) => {
                       $
                       {accountsReceivablesData?.total_InsPayEst
                         ? parseFloat(
-                            accountsReceivablesData?.total_InsPayEst
+                            accountsReceivablesData?.total_InsPayEst,
                           ).toFixed(2)
                         : "0.00"}
                     </>
@@ -3605,7 +3677,7 @@ const BigCards = ({ addTagData }) => {
                   ) : (
                     <>
                       {formatCurrency(
-                        accountsReceivablesData?.total_PatientOwes || 0
+                        accountsReceivablesData?.total_PatientOwes || 0,
                       )}
                     </>
                   )}
@@ -3802,7 +3874,7 @@ const BigCards = ({ addTagData }) => {
                                   <div
                                     onClick={() =>
                                       helpMsg(
-                                        "Total Rescheduled for the time range being viewed"
+                                        "Total Rescheduled for the time range being viewed",
                                       )
                                     }
                                   >
@@ -3958,7 +4030,7 @@ const BigCards = ({ addTagData }) => {
                                   <div
                                     onClick={() =>
                                       helpMsg(
-                                        "Total Rescheduled for the time range being viewed"
+                                        "Total Rescheduled for the time range being viewed",
                                       )
                                     }
                                   >
@@ -4098,7 +4170,7 @@ const BigCards = ({ addTagData }) => {
                               {Math.max(
                                 (revenueLostData?.data?.totalAmount || 0) -
                                   (revenueLostData?.data?.totalReamount || 0),
-                                0
+                                0,
                               ).toLocaleString()}
                             </>
                           )}

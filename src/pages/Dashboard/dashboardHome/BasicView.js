@@ -44,7 +44,7 @@ const BasicView = ({ addTagData }) => {
     setMsg(e);
     setIsModalOpen(true);
   };
-  // console.log("practiceIQBasiconSchedule", practiceIQBasiconSchedule);
+
   const newPtAdded = practiceIQBasic?.newPtsAddedPer || 0;
   // console.log("practiceIQBasiconSchedule", practiceIQBasiconSchedule);
   const appmtsDollarsAddedHelpText = (
@@ -252,10 +252,10 @@ const BasicView = ({ addTagData }) => {
     </>
   );
   const scheduledItems = practiceIQBasiconSchedule?.filter(
-    (item) => item.source === "On Schedule"
+    (item) => item.source === "On Schedule",
   );
   const appointmentItems = practiceIQBasiconSchedule?.filter(
-    (item) => item.source === "Appmts Added"
+    (item) => item.source === "Appmts Added",
   );
 
   return (
@@ -615,7 +615,7 @@ const BasicView = ({ addTagData }) => {
                               <div
                                 onClick={() =>
                                   helpMsg(
-                                    "Total Broken Appmts for the time range being viewed"
+                                    "Total Broken Appmts for the time range being viewed",
                                   )
                                 }
                               >

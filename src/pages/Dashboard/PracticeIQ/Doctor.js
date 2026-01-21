@@ -49,7 +49,7 @@ import Restoration from "./DoctorBasic/restoration";
 const defaultCheckedList = ["Apple", "Orange"];
 
 const Doctor = () => {
-  const [activeTabHours, setActiveTabHours] = useState("Per Patient");
+  const [activeTabHours, setActiveTabHours] = useState("Hourly");
   const [isPopoverVisible, setPopoverVisible] = useState(false);
   const [showTxAccept, setShowTxAccept] = useState(false);
   const [showPtAccept, setShowPtAccept] = useState(false);
@@ -159,6 +159,9 @@ const Doctor = () => {
     perpatientHoursData,
     isLoadingperpatientHours,
   } = useSelector((state) => state.doctorSlice);
+  const { practiceIQBasic, isLoadingPracticeIQBasic } = useSelector(
+    (state) => state.practiceIQList,
+  );
   // console.log("perpatientHoursData", perpatientHoursData);
   const {
     NpTxAcceptData,
@@ -216,6 +219,49 @@ const Doctor = () => {
       scheduleUtilization: null,
     },
   };
+  const tabApiData = (() => {
+    if (!perpatientHoursData) return {};
+
+    switch (activeTabHours) {
+      case "Hourly":
+        return {
+          mainValue: perpatientHoursData.hourly?.avgHourly,
+          scheduleUtilization: perpatientHoursData.hourly?.scheduleUtilization,
+          metrics: {
+            "Available Hrs": perpatientHoursData.hourly?.availableHrs,
+            "Open Hrs": perpatientHoursData.hourly?.openHrs,
+            "Patients Hrs": perpatientHoursData.hourly?.patientsHrs,
+            "Productive Hrs": perpatientHoursData.hourly?.productiveHrs,
+            "Avg Hourly Normalized":
+              perpatientHoursData.hourly?.avgHourlyNormalized,
+          },
+        };
+
+      case "Daily":
+        return {
+          mainValue: perpatientHoursData.daily?.avgDaily,
+          scheduleUtilization: perpatientHoursData.daily?.scheduleUtilization,
+          metrics: {
+            "Available Hrs": perpatientHoursData.daily?.availableHrs,
+            "Open Hrs": perpatientHoursData.daily?.openHrs,
+            "Patients Hrs": perpatientHoursData.daily?.patientsHrs,
+            "Productive Hrs": perpatientHoursData.daily?.productiveHrs,
+            "Days Worked": perpatientHoursData.daily?.daysWorked,
+            "Avg Pts/day": perpatientHoursData.daily?.avgPatientsPerDay,
+          },
+        };
+
+      case "Per Patient":
+        return {
+          mainValue: perpatientHoursData.perPatient?.prodPerPatient,
+          secondaryValue: perpatientHoursData.perPatient?.npProdPerNPPatient,
+          tertiaryValue: perpatientHoursData.perPatient?.proceduresPerPatient,
+        };
+
+      default:
+        return {};
+    }
+  })();
 
   const currentData = data[activeTabHours];
   // console.log("ptAcceptData?.ptAcceptance", ptAcceptData?.ptAcceptance);
@@ -337,6 +383,61 @@ const Doctor = () => {
   const onCheckboxChange = (selection) => {
     setSelectedProvider(selection);
   };
+  const projectionHelpText = (
+    <>
+      <h5>Projection – Help Guide</h5>
+
+      <div style={{ marginTop: "4px" }}>
+        <strong>Description:</strong> An estimated total production value for
+        the full month, calculated using the average production per worked day
+        so far.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Overview:</strong>
+        <br />
+        This data helps you understand whether your clinic is on track to meet
+        its monthly production goals. By projecting current performance across
+        the full month, it provides early insight into trends and expected
+        outcomes.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Calculation:</strong>
+        <br />
+        To calculate Month Production Projection, the system collects production
+        data for the selected date range and considers only Worked Days (days
+        when the clinic generated production).
+      </div>
+
+      <ul style={{ marginLeft: "16px", marginTop: "4px" }}>
+        <li>
+          <strong>Total Production so far:</strong> $12,000
+        </li>
+        <li>
+          <strong>Worked Days:</strong> 10
+        </li>
+        <li>
+          <strong>Average Production per Day:</strong>
+          <br />
+          <span
+            style={{ display: "block", marginTop: "4px", fontStyle: "italic" }}
+          >
+            $12,000 ÷ 10 = $1,200
+          </span>
+        </li>
+        <li>
+          <strong>Month Production Projection:</strong>
+          <br />
+          <span
+            style={{ display: "block", marginTop: "4px", fontStyle: "italic" }}
+          >
+            $1,200 × 30 = $36,000
+          </span>
+        </li>
+      </ul>
+    </>
+  );
   const sameDayTreatmentHelpTextRestoration = (
     <>
       <h5>Same Day Treatment – Help Guide</h5>
@@ -1051,6 +1152,94 @@ const Doctor = () => {
       </p>
     </div>
   );
+  const productionPerPatientAdjHelpText = (
+    <>
+      <h5>Production / Patient (adj) – Help Guide</h5>
+
+      <div style={{ marginTop: "4px" }}>
+        <strong>Total Adjusted Production:</strong> The total revenue generated
+        from dental services after adjustments such as discounts, write-offs, or
+        insurance reductions.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Number of Patients Seen:</strong> The total count of unique
+        patients that have visited the dental office within the given time
+        frame.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Simple Math Calculation</strong>
+      </div>
+
+      <div style={{ marginTop: "4px" }}>
+        <strong>Adjusted Production / Patient =</strong> Production per patient
+      </div>
+
+      <ul style={{ marginLeft: "16px", marginTop: "4px" }}>
+        <li>
+          <strong>Example:</strong>
+          <br />
+          <span
+            style={{ display: "block", marginTop: "4px", fontStyle: "italic" }}
+          >
+            $24000 / 2,000 = $12000
+          </span>
+        </li>
+        <li>
+          <span
+            style={{ display: "block", marginTop: "4px", fontStyle: "italic" }}
+          >
+            This means the average adjusted production per patient is $12000.
+          </span>
+        </li>
+      </ul>
+    </>
+  );
+  const proceduresPerPatientHelpText = (
+    <>
+      <h5>Procedures / Patient – Help Guide</h5>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Calculation</strong>
+        <br />
+        The calculation of the Procedures / Patient KPI is straightforward. It
+        involves two simple steps:
+      </div>
+
+      <ul style={{ marginLeft: "16px", marginTop: "4px" }}>
+        <li>
+          <strong>Step 1:</strong> Sum the total number of procedures performed
+          within the specified time range.
+        </li>
+        <li>
+          <strong>Step 2:</strong> Count the total number of patients treated
+          within the same time range.
+        </li>
+      </ul>
+
+      <div style={{ marginTop: "8px" }}>
+        Once you have these two numbers, you simply divide the total number of
+        procedures by the total number of patients:
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Formula:</strong>
+        <br />
+        Procedures / Patient = Total Number of Procedures / Total Number of
+        Patients
+      </div>
+
+      <div
+        style={{
+          marginTop: "8px",
+          fontStyle: "italic",
+        }}
+      >
+        This formula provides the average number of procedures per patient.
+      </div>
+    </>
+  );
 
   return (
     <>
@@ -1453,15 +1642,15 @@ const Doctor = () => {
                 </div>
 
                 <Row className="border-bottom py-2">
-                  <Col xs={6} style={{ textAlign: "right" }}>
+                  <Col xs={5} className="px-4 ">
                     Adjusted
                   </Col>
-                  <Col xs={6} style={{ textAlign: "left" }}>
+                  <Col xs={4} style={{ textAlign: "left" }}>
                     <div>
                       {isLoadinggrossData ? (
                         <Loader paramsHeight={7} imgSize={"60px"} />
                       ) : (
-                        <h6 xs={6} style={{ textAlign: "left" }}>
+                        <h6 style={{ textAlign: "left" }}>
                           {(grossData?.[0]?.adjusted || 0)?.toLocaleString(
                             "en-US",
                             {
@@ -1473,17 +1662,64 @@ const Doctor = () => {
                       )}
                     </div>
                   </Col>
+                  <Col xs={3} className="text-start pe-4">
+                    <div className="d-flex justify-content-end icon-container">
+                      <Dropdown
+                        placement="topRight"
+                        arrow
+                        trigger={["click"]}
+                        overlay={() => (
+                          <Menu
+                            items={[
+                              {
+                                label: (
+                                  <div
+                                    onClick={() =>
+                                      navigate("/dashboard/Goal-Settings")
+                                    }
+                                  >
+                                    Set Goal
+                                  </div>
+                                ),
+                                key: "0",
+                              },
+                              {
+                                label: <span>Add to Home Page</span>,
+                                key: "1",
+                              },
+                              {
+                                label: <span>Show Detail Panel</span>,
+                                key: "3",
+                              },
+                              {
+                                label: (
+                                  <div
+                                  // onClick={() => helpMsg(projectionHelpText)}
+                                  >
+                                    Help{" "}
+                                  </div>
+                                ),
+                                key: "4",
+                              },
+                            ]}
+                          />
+                        )}
+                      >
+                        <BsThreeDots className="cursor-pointer three-dots-icon" />
+                      </Dropdown>
+                    </div>
+                  </Col>
                 </Row>
                 <Row className="border-bottom py-2">
-                  <Col xs={6} style={{ textAlign: "right" }}>
+                  <Col xs={5} className="px-4 ">
                     Collection
                   </Col>
-                  <Col xs={6} style={{ textAlign: "left" }}>
+                  <Col xs={4} style={{ textAlign: "left" }}>
                     <div>
                       {isLoadingcollectionData ? (
                         <Loader paramsHeight={7} imgSize={"60px"} />
                       ) : (
-                        <h6 xs={6} style={{ textAlign: "left" }}>
+                        <h6 style={{ textAlign: "left" }}>
                           {(
                             unColectionData?.[0]?.collections || 0
                           )?.toLocaleString("en-US", {
@@ -1494,18 +1730,65 @@ const Doctor = () => {
                       )}
                     </div>
                   </Col>
+                  <Col xs={3} className="text-start pe-4">
+                    <div className="d-flex justify-content-end icon-container">
+                      <Dropdown
+                        placement="topRight"
+                        arrow
+                        trigger={["click"]}
+                        overlay={() => (
+                          <Menu
+                            items={[
+                              {
+                                label: (
+                                  <div
+                                    onClick={() =>
+                                      navigate("/dashboard/Goal-Settings")
+                                    }
+                                  >
+                                    Set Goal
+                                  </div>
+                                ),
+                                key: "0",
+                              },
+                              {
+                                label: <span>Add to Home Page</span>,
+                                key: "1",
+                              },
+                              {
+                                label: <span>Show Detail Panel</span>,
+                                key: "3",
+                              },
+                              {
+                                label: (
+                                  <div
+                                  // onClick={() => helpMsg(projectionHelpText)}
+                                  >
+                                    Help{" "}
+                                  </div>
+                                ),
+                                key: "4",
+                              },
+                            ]}
+                          />
+                        )}
+                      >
+                        <BsThreeDots className="cursor-pointer three-dots-icon" />
+                      </Dropdown>
+                    </div>
+                  </Col>
                 </Row>
                 <Row className="border-bottom py-2">
-                  <Col xs={6} style={{ textAlign: "right" }}>
+                  <Col xs={5} className="px-4 ">
                     Adjustments
                   </Col>
 
-                  <Col xs={6} style={{ textAlign: "left" }}>
+                  <Col xs={4} style={{ textAlign: "left" }}>
                     <div>
                       {isLoadingcollectionData ? (
                         <Loader paramsHeight={7} imgSize={"60px"} />
                       ) : (
-                        <h6 xs={6} style={{ textAlign: "left" }}>
+                        <h6 style={{ textAlign: "left" }}>
                           {(
                             grossData?.[0]?.totalAdjustment || 0
                           )?.toLocaleString("en-US", {
@@ -1516,18 +1799,135 @@ const Doctor = () => {
                       )}
                     </div>
                   </Col>
+                  <Col xs={3} className="text-start pe-4">
+                    <div className="d-flex justify-content-end icon-container">
+                      <Dropdown
+                        placement="topRight"
+                        arrow
+                        trigger={["click"]}
+                        overlay={() => (
+                          <Menu
+                            items={[
+                              {
+                                label: (
+                                  <div
+                                    onClick={() =>
+                                      navigate("/dashboard/Goal-Settings")
+                                    }
+                                  >
+                                    Set Goal
+                                  </div>
+                                ),
+                                key: "0",
+                              },
+                              {
+                                label: <span>Add to Home Page</span>,
+                                key: "1",
+                              },
+                              {
+                                label: <span>Show Detail Panel</span>,
+                                key: "3",
+                              },
+                              {
+                                label: (
+                                  <div
+                                  // onClick={() => helpMsg(projectionHelpText)}
+                                  >
+                                    Help{" "}
+                                  </div>
+                                ),
+                                key: "4",
+                              },
+                            ]}
+                          />
+                        )}
+                      >
+                        <BsThreeDots className="cursor-pointer three-dots-icon" />
+                      </Dropdown>
+                    </div>
+                  </Col>
                 </Row>
                 <Row className="border-bottom py-2">
-                  <Col xs={6} style={{ textAlign: "right" }}>
-                    Average Production/NP
+                  <Col xs={5} className="px-4 ">
+                    Projection
                   </Col>
 
-                  <Col xs={6} style={{ textAlign: "left" }}>
+                  <Col xs={4} style={{ textAlign: "left" }}>
                     <div>
                       {isLoadingcollectionData ? (
                         <Loader paramsHeight={7} imgSize={"60px"} />
                       ) : (
-                        <h6 xs={6} style={{ textAlign: "left" }}>
+                        <h6 style={{ textAlign: "left" }}>
+                          {" "}
+                          {(
+                            practiceIQBasic?.projectionAmount || 0
+                          )?.toLocaleString("en-US", {
+                            style: "currency",
+                            currency: "USD",
+                          })}
+                        </h6>
+                      )}
+                    </div>
+                  </Col>
+                  <Col xs={3} className="text-start pe-4">
+                    <div className="d-flex justify-content-end icon-container">
+                      <Dropdown
+                        placement="topRight"
+                        arrow
+                        trigger={["click"]}
+                        overlay={() => (
+                          <Menu
+                            items={[
+                              {
+                                label: (
+                                  <div
+                                    onClick={() =>
+                                      navigate("/dashboard/Goal-Settings")
+                                    }
+                                  >
+                                    Set Goal
+                                  </div>
+                                ),
+                                key: "0",
+                              },
+                              {
+                                label: <span>Add to Home Page</span>,
+                                key: "1",
+                              },
+                              {
+                                label: <span>Show Detail Panel</span>,
+                                key: "3",
+                              },
+                              {
+                                label: (
+                                  <div
+                                    onClick={() => helpMsg(projectionHelpText)}
+                                  >
+                                    Help{" "}
+                                  </div>
+                                ),
+                                key: "4",
+                              },
+                            ]}
+                          />
+                        )}
+                      >
+                        <BsThreeDots className="cursor-pointer three-dots-icon" />
+                      </Dropdown>
+                    </div>
+                  </Col>
+                </Row>
+                <Row className="border-bottom py-2">
+                  <Col xs={5} className="px-4 ">
+                    Average Production/NP
+                  </Col>
+
+                  <Col xs={4} style={{ textAlign: "left" }}>
+                    <div>
+                      {isLoadingcollectionData ? (
+                        <Loader paramsHeight={7} imgSize={"60px"} />
+                      ) : (
+                        <h6 style={{ textAlign: "left" }}>
                           {(colectionData?.[0]?.avgProd || 0)?.toLocaleString(
                             "en-US",
                             {
@@ -1539,33 +1939,121 @@ const Doctor = () => {
                       )}
                     </div>
                   </Col>
+                  <Col xs={3} className="text-start pe-4">
+                    <div className="d-flex justify-content-end icon-container">
+                      <Dropdown
+                        placement="topRight"
+                        arrow
+                        trigger={["click"]}
+                        overlay={() => (
+                          <Menu
+                            items={[
+                              {
+                                label: (
+                                  <div
+                                    onClick={() =>
+                                      navigate("/dashboard/Goal-Settings")
+                                    }
+                                  >
+                                    Set Goal
+                                  </div>
+                                ),
+                                key: "0",
+                              },
+                              {
+                                label: <span>Add to Home Page</span>,
+                                key: "1",
+                              },
+                              {
+                                label: <span>Show Detail Panel</span>,
+                                key: "3",
+                              },
+                              {
+                                label: (
+                                  <div
+                                  // onClick={() => helpMsg(projectionHelpText)}
+                                  >
+                                    Help{" "}
+                                  </div>
+                                ),
+                                key: "4",
+                              },
+                            ]}
+                          />
+                        )}
+                      >
+                        <BsThreeDots className="cursor-pointer three-dots-icon" />
+                      </Dropdown>
+                    </div>
+                  </Col>
                 </Row>
                 <Row className="border-bottom py-2">
-                  <Col xs={6} style={{ textAlign: "right" }}>
+                  <Col xs={5} className="px-4 ">
                     Patients Seen
                   </Col>
 
-                  <Col xs={6} style={{ textAlign: "left" }}>
+                  <Col xs={4} style={{ textAlign: "left" }}>
                     <div>
                       {isLoadingcollectionData ? (
                         <Loader paramsHeight={7} imgSize={"60px"} />
                       ) : (
-                        <h6 xs={6} style={{ textAlign: "left" }}>
+                        <h6 style={{ textAlign: "left" }}>
                           {grossData?.[0]?.patientsSeen || 0}{" "}
                         </h6>
                       )}
                     </div>
                   </Col>
+                  <Col xs={3} className="text-start pe-4">
+                    <div className="d-flex justify-content-end icon-container">
+                      <Dropdown
+                        placement="topRight"
+                        arrow
+                        trigger={["click"]}
+                        overlay={() => (
+                          <Menu
+                            items={[
+                              {
+                                label: (
+                                  <div
+                                    onClick={() =>
+                                      navigate("/dashboard/Goal-Settings")
+                                    }
+                                  >
+                                    Set Goal
+                                  </div>
+                                ),
+                                key: "0",
+                              },
+                              {
+                                label: <span>Add to Home Page</span>,
+                                key: "1",
+                              },
+                              {
+                                label: <span>Show Detail Panel</span>,
+                                key: "3",
+                              },
+                              {
+                                label: (
+                                  <div
+                                  // onClick={() => helpMsg(projectionHelpText)}
+                                  >
+                                    Help{" "}
+                                  </div>
+                                ),
+                                key: "4",
+                              },
+                            ]}
+                          />
+                        )}
+                      >
+                        <BsThreeDots className="cursor-pointer three-dots-icon" />
+                      </Dropdown>
+                    </div>
+                  </Col>
                 </Row>
               </div>
             </Col>
-            <Col
-              lg={4}
-              md={6}
-              style={{
-                marginBottom: "16px",
-              }}
-            >
+            <Col lg={4} md={6} style={{ marginBottom: "16px" }}>
               <div
                 className="big_cards_card mt-3 p-3 bg-white shadow-sm"
                 style={{ borderRadius: "8px" }}
@@ -1573,35 +2061,6 @@ const Doctor = () => {
                 {/* Card Heading */}
                 <div className="d-flex px-2 justify-content-between align-items-center mb-3">
                   <h6 className="font_bold m-0">{currentData.title}</h6>
-                  <div className="dropdown">
-                    <BsThreeDots
-                      className="text_color"
-                      style={{ cursor: "pointer", fontSize: "20px" }}
-                      data-bs-toggle="dropdown"
-                    />
-                    <ul className="dropdown-menu">
-                      <li>
-                        <a className="dropdown-item" href="#">
-                          Set Goal
-                        </a>
-                      </li>
-                      <li>
-                        <a className="dropdown-item" href="#">
-                          Add to Home Page
-                        </a>
-                      </li>
-                      <li>
-                        <a className="dropdown-item" href="#">
-                          Show Detail Panel
-                        </a>
-                      </li>
-                      <li>
-                        <a className="dropdown-item" href="#">
-                          Help
-                        </a>
-                      </li>
-                    </ul>
-                  </div>
                 </div>
 
                 {/* Tab Navigation */}
@@ -1628,52 +2087,66 @@ const Doctor = () => {
                   ))}
                 </div>
 
-                {/* Main Metric Section */}
-                {/* Main Metric Section */}
-                <div className="mb-3">
-                  <p className="text-muted mb-1" style={{ fontSize: "14px" }}>
-                    {currentData.mainMetric.label}
-                  </p>
-                  <h3
-                    className="mb-2"
-                    style={{ fontSize: "12px", fontWeight: "bold" }}
-                  >
-                    {isLoadingperpatientHours ? (
-                      <Loader paramsHeight={7} imgSize={"60px"} />
-                    ) : (
-                      <>
+                {/* Main Metric */}
+                <div className="mb-3 d-flex justify-content-between align-items-start">
+                  <div>
+                    <p className="text-muted mb-1" style={{ fontSize: "14px" }}>
+                      {currentData.mainMetric.label}
+                    </p>
+
+                    <h3
+                      className="mb-2"
+                      style={{ fontSize: "12px", fontWeight: "bold" }}
+                    >
+                      {isLoadingperpatientHours ? (
+                        <Loader paramsHeight={7} imgSize={"60px"} />
+                      ) : (
                         <h6
-                          className=" cursors amt_data"
-                          style={{
-                            marginBottom: "30px",
-                          }}
+                          className="cursors amt_data"
+                          style={{ marginBottom: "30px" }}
                         >
-                          {activeTabHours === "Per Patient"
-                            ? perpatientHoursData?.prodPerPatient
-                              ? perpatientHoursData?.prodPerPatient.toFixed(2)
-                              : "0.00"
-                            : "0.00"}{" "}
+                          {tabApiData.mainValue
+                            ? tabApiData.mainValue.toFixed(2)
+                            : "0.00"}
                         </h6>
-                      </>
-                    )}
-                  </h3>
-                  <div
-                    className="w-100 bg-light rounded"
-                    style={{ height: "8px" }}
-                  >
-                    <div
-                      className="rounded"
-                      style={{
-                        width: "85%",
-                        height: "100%",
-                        background:
-                          "linear-gradient(90deg, #5eead4 0%, #45d2b9 100%)",
-                      }}
-                    />
+                      )}
+                    </h3>
+                  </div>
+
+                  {/* Dropdown */}
+                  <div className="icon-container">
+                    <Dropdown
+                      placement="topRight"
+                      arrow
+                      trigger={["click"]}
+                      overlay={() => (
+                        <Menu
+                          items={[
+                            { label: <span>Set Goal</span>, key: "0" },
+                            { label: <span>Add to Home Page</span>, key: "1" },
+                            { label: <span>Show Detail Panel</span>, key: "3" },
+                            {
+                              label: (
+                                <div
+                                  onClick={() =>
+                                    helpMsg(productionPerPatientAdjHelpText)
+                                  }
+                                >
+                                  Help{" "}
+                                </div>
+                              ),
+                              key: "4",
+                            },
+                          ]}
+                        />
+                      )}
+                    >
+                      <BsThreeDots className="text_color cursors" />
+                    </Dropdown>
                   </div>
                 </div>
 
-                {/* Secondary Metric (Per Patient only) */}
+                {/* Secondary Metric (Per Patient) */}
                 {currentData.secondaryMetric && (
                   <div className="mb-3">
                     <p className="text-muted mb-1" style={{ fontSize: "12px" }}>
@@ -1683,7 +2156,9 @@ const Doctor = () => {
                       className="mb-2"
                       style={{ fontSize: "14px", fontWeight: "bold" }}
                     >
-                      {currentData.secondaryMetric.value}
+                      {tabApiData.secondaryValue
+                        ? tabApiData.secondaryValue.toFixed(2)
+                        : "0.00"}
                     </h3>
                     <div
                       className="w-100 bg-light rounded"
@@ -1702,53 +2177,91 @@ const Doctor = () => {
                   </div>
                 )}
 
-                {/* Tertiary Metric (Per Patient only) */}
+                {/* Tertiary Metric (Per Patient) */}
                 {currentData.tertiaryMetric && (
-                  <div className="mb-3">
-                    <p className="text-muted mb-1" style={{ fontSize: "12px" }}>
-                      {currentData.tertiaryMetric.label}
-                    </p>
-                    <h3
-                      className="mb-2"
-                      style={{ fontSize: "14px", fontWeight: "bold" }}
-                    >
-                      {isLoadingperpatientHours ? (
-                        <Loader paramsHeight={7} imgSize={"60px"} />
-                      ) : (
-                        <>
+                  <div className="mb-3 d-flex justify-content-between align-items-start">
+                    <div style={{ flex: 1 }}>
+                      <p
+                        className="text-muted mb-1"
+                        style={{ fontSize: "12px" }}
+                      >
+                        {currentData.tertiaryMetric.label}
+                      </p>
+
+                      <h3
+                        className="mb-2"
+                        style={{ fontSize: "14px", fontWeight: "bold" }}
+                      >
+                        {isLoadingperpatientHours ? (
+                          <Loader paramsHeight={7} imgSize={"60px"} />
+                        ) : (
                           <h6
-                            className=" cursors amt_data"
-                            style={{
-                              marginBottom: "30px",
-                            }}
-                            // onClick={() => setShowTxAccept(true)}
+                            className="cursors amt_data"
+                            style={{ marginBottom: "30px" }}
                           >
-                            {perpatientHoursData?.procPerPatient
-                              ? perpatientHoursData?.procPerPatient.toFixed(2)
-                              : "0.00"}{" "}
+                            {tabApiData.tertiaryValue
+                              ? tabApiData.tertiaryValue.toFixed(2)
+                              : "0.00"}
                           </h6>
-                        </>
-                      )}
-                    </h3>
-                    <div
-                      className="w-100 bg-light rounded"
-                      style={{ height: "8px" }}
-                    >
+                        )}
+                      </h3>
+
                       <div
-                        className="rounded"
-                        style={{
-                          width: "60%",
-                          height: "100%",
-                          background:
-                            "linear-gradient(90deg, #5eead4 0%, #45d2b9 100%)",
-                        }}
-                      />
+                        className="w-100 bg-light rounded"
+                        style={{ height: "8px" }}
+                      >
+                        <div
+                          className="rounded"
+                          style={{
+                            width: "60%",
+                            height: "100%",
+                            background:
+                              "linear-gradient(90deg, #5eead4 0%, #45d2b9 100%)",
+                          }}
+                        />
+                      </div>
+                    </div>
+                    <div className="icon-container">
+                      <Dropdown
+                        placement="topRight"
+                        arrow
+                        trigger={["click"]}
+                        overlay={() => (
+                          <Menu
+                            items={[
+                              { label: <span>Set Goal</span>, key: "0" },
+                              {
+                                label: <span>Add to Home Page</span>,
+                                key: "1",
+                              },
+                              {
+                                label: <span>Show Detail Panel</span>,
+                                key: "3",
+                              },
+                              {
+                                label: (
+                                  <div
+                                    onClick={() =>
+                                      helpMsg(proceduresPerPatientHelpText)
+                                    }
+                                  >
+                                    Help{" "}
+                                  </div>
+                                ),
+                                key: "4",
+                              },
+                            ]}
+                          />
+                        )}
+                      >
+                        <BsThreeDots className="text_color cursors" />
+                      </Dropdown>
                     </div>
                   </div>
                 )}
 
-                {/* Schedule Utilization Section (Hourly & Daily only) */}
-                {currentData.scheduleUtilization && (
+                {/* Schedule Utilization (Hourly / Daily) */}
+                {tabApiData.scheduleUtilization && (
                   <>
                     <div className="border-top pt-3 pb-3">
                       <p
@@ -1762,7 +2275,7 @@ const Doctor = () => {
                           className="mb-0"
                           style={{ fontSize: "22px", fontWeight: "bold" }}
                         >
-                          {currentData.scheduleUtilization}%
+                          {tabApiData.scheduleUtilization}%
                         </h3>
                         <div
                           style={{
@@ -1792,7 +2305,7 @@ const Doctor = () => {
                               stroke="#5eead4"
                               strokeWidth="8"
                               strokeDasharray={`${2 * Math.PI * 32}`}
-                              strokeDashoffset={`${2 * Math.PI * 32 * (1 - currentData.scheduleUtilization / 100)}`}
+                              strokeDashoffset={`${2 * Math.PI * 32 * (1 - tabApiData.scheduleUtilization / 100)}`}
                               strokeLinecap="round"
                             />
                           </svg>
@@ -1808,21 +2321,22 @@ const Doctor = () => {
                           className="row align-items-center py-2 border-bottom"
                           style={{ fontSize: "14px" }}
                         >
-                          {/* Label column */}
                           <div className="col-7 text-muted text-end">
                             {metric.label}
                           </div>
-
-                          {/* Value column */}
-                          <h6 className="col-5  ps-3">{metric.value}</h6>
+                          <h6 className="col-5 ps-3">
+                            {tabApiData.metrics?.[metric.label] ?? 0}
+                          </h6>
                         </div>
                       ))}
                     </div>
+
                     <div style={{ height: "64px" }} />
                   </>
                 )}
               </div>
             </Col>
+
             <Col
               lg={4}
               md={6}

@@ -1,134 +1,150 @@
-import React, { useEffect } from 'react';
-import { defaultLogOut } from '../../services';
-import { Button } from 'react-bootstrap';
-import { useDispatch } from 'react-redux';
-import { submitException } from '../../redux/exceptionFESlice/ErrorBoundarySlice';
+import React, { useEffect } from "react";
+import { defaultLogOut } from "../../services";
+import { Button } from "react-bootstrap";
+import { useDispatch } from "react-redux";
+import { submitException } from "../../redux/exceptionFESlice/ErrorBoundarySlice";
 
-import imgOne from '../../assets/img/oops.png';
-import imgTow from '../../assets/img/404page.png';
-import imgThree from '../../assets/img/logo/logo-1.png';
+import imgOne from "../../assets/img/oops.png";
+import imgTow from "../../assets/img/404page.png";
+import imgThree from "../../assets/img/logo/logo-1.png";
+
+/**
+ * Normalize error safely (VERY IMPORTANT)
+ */
+const buildExceptionPayload = (error) => {
+  if (error instanceof Error) {
+    return {
+      message: error.message,
+      stack: error.stack,
+      name: error.name,
+    };
+  }
+
+  if (typeof error === "string") {
+    return { message: error };
+  }
+
+  return {
+    message: JSON.stringify(error),
+  };
+};
 
 const ErrorFound = ({ error }) => {
   const dispatch = useDispatch();
+
   useEffect(() => {
+    if (!error) return;
+
     const url = window.location.host;
     const currentPage = window.location.pathname;
     const userAgent = navigator.userAgent;
     const timestamp = new Date().toISOString();
 
-    if (error && url !== 'localhost:3000') {
-      // Extract line number and file name from stack trace (if available)
-      const stackLines = error.stack ? error.stack.split('\n') : [];
-      const errorLocation =
-        stackLines.length > 1 ? stackLines[1].trim() : 'N/A';
+    const stackLines =
+      error instanceof Error && error.stack ? error.stack.split("\n") : [];
 
-      dispatch(
-        submitException(
-          `Error: ${error.message} 
-          Stack: ${error.stack} 
-          Page: ${currentPage} 
-          Location: ${errorLocation} 
-          UserAgent: ${userAgent} 
-          Time: ${timestamp}`
-        )
-      );
+    const errorLocation = stackLines.length > 1 ? stackLines[1].trim() : "N/A";
+
+    const normalizedError = buildExceptionPayload(error);
+
+    const exceptionObject = {
+      ...normalizedError,
+      page: currentPage,
+      location: errorLocation,
+      userAgent,
+      time: timestamp,
+    };
+
+    const exceptionParam = encodeURIComponent(JSON.stringify(exceptionObject));
+
+    const isLocalhost =
+      url === "localhost:3000" ||
+      url === "localhost" ||
+      url.startsWith("127.0.0.1");
+
+    if (!isLocalhost) {
+      dispatch(submitException(exceptionParam));
     }
-  }, [error]);
+  }, [error, dispatch]);
 
   const resetErrorBoundary = () => {
     defaultLogOut();
     window.location.reload();
   };
+
   return (
     <div
-      className='404-container'
+      className="404-container"
       style={{
-        width: '100vw',
-        height: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        margin: 'auto',
-        overflow: 'hidden',
-        position: 'relative',
+        width: "100vw",
+        height: "100vh",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        margin: "auto",
+        overflow: "hidden",
+        position: "relative",
       }}
     >
       <div
         style={{
-          width: '600px',
-          position: 'relative',
-          textAlign: 'center',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          height: '600px',
-          margin: 'auto',
+          width: "600px",
+          position: "relative",
+          textAlign: "center",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          height: "600px",
+          margin: "auto",
         }}
       >
-        <div style={{ position: 'absolute', top: '8%', left: '27%' }}>
-          {/* <img src='../assets/img/oops.png' alt='OOPS' width='150px' /> */}
-          <img src={imgOne} alt='OOPS' width='150px' />
+        <div style={{ position: "absolute", top: "8%", left: "27%" }}>
+          <img src={imgOne} alt="OOPS" width="150px" />
         </div>
-        {/* <img src="../assets/img/404page.png" alt="404" width="100%" /> */}
-        <img src={imgTow} alt='404' width='100%' />
-        <h2 style={{ fontSize: '27px', fontWeight: '600', color: '000000' }}>
+
+        <img src={imgTow} alt="404" width="100%" />
+
+        <h2 style={{ fontSize: "27px", fontWeight: "600", color: "#000000" }}>
           Something went wrong.
         </h2>
-        <p style={{ fontSize: '18px', color: '00000e' }}>
-          {/* Sorry , we can't find the page you are looking for. */}
-        </p>
-        {/* <button
-          onClick={resetErrorBoundary}
-          type='button'
-          style={{
-            // width: '150px',
-            padding: '5px 18px',
-            borderRadius: '8px',
-            backgroundColor: '#007DFE',
-            fontSize: '18px',
-            fontWeight: 300,
-            color: 'white',
-            border: 'none',
-          }}
-        >
-          Refresh
-        </button> */}
+
         <Button
-          type='submit'
-          style={{ width: '300px' }}
+          type="button"
+          style={{ width: "300px" }}
           onClick={resetErrorBoundary}
-          className={`ne_btn ne_btn_primary `}
+          className="ne_btn ne_btn_primary"
         >
           Refresh
         </Button>
       </div>
 
       <div
-        className='bottom-bubble'
+        className="bottom-bubble"
         style={{
-          position: 'absolute',
-          width: '300px',
+          position: "absolute",
+          width: "300px",
           zIndex: -1,
-          height: '300px',
-          borderRadius: '50%',
-          background: 'linear-gradient(to right, #007DFE , #D6E6FF)',
-          bottom: '-15%',
-          right: '-5%',
+          height: "300px",
+          borderRadius: "50%",
+          background: "linear-gradient(to right, #007DFE , #D6E6FF)",
+          bottom: "-15%",
+          right: "-5%",
         }}
-      ></div>
+      />
+
       <div
-        className='top-bubble'
+        className="top-bubble"
         style={{
-          position: 'absolute',
+          position: "absolute",
           zIndex: -1,
-          width: '250px',
-          height: '250px',
-          borderRadius: '50%',
-          background: 'linear-gradient(to right, #007DFE , #D6E6FF)',
-          top: '20%',
-          left: '-4%',
+          width: "250px",
+          height: "250px",
+          borderRadius: "50%",
+          background: "linear-gradient(to right, #007DFE , #D6E6FF)",
+          top: "20%",
+          left: "-4%",
         }}
-      ></div>
+      />
     </div>
   );
 };

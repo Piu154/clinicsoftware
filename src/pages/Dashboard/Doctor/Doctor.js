@@ -14,7 +14,7 @@ const Dashboard = () => {
   const [rowData, setRowData] = useState([]);
   const [groupBy, setGroupBy] = useState("Practice");
   const { doctorDashboardData, isLoadingDocotrDashboard } = useSelector(
-    (state) => state.doctorDashboardtSlices
+    (state) => state.doctorDashboardtSlices,
   );
   // console.log("doctorDashboardData", doctorDashboardData);
   const dispatch = useDispatch();
@@ -121,11 +121,11 @@ const Dashboard = () => {
 
               const monthlyValues = maxMonths?.map((month, i) => {
                 const matchedMonth = clinic.months.find(
-                  (m) => m.monthName === month
+                  (m) => m.monthName === month,
                 );
                 const matchedProvider = matchedMonth
                   ? matchedMonth.details.find(
-                      (d) => d.provName === provider.provName
+                      (d) => d.provName === provider.provName,
                     )
                   : null;
 
@@ -183,7 +183,7 @@ const Dashboard = () => {
                     </td>
                     <td className="text-right">
                       {formatNumber(
-                        (totalAvgCollections / monthCount).toFixed(2)
+                        (totalAvgCollections / monthCount).toFixed(2),
                       )}
                     </td>
                   </tr>
@@ -228,7 +228,7 @@ const Dashboard = () => {
 
   const months = [
     ...new Set(
-      rowData?.flatMap((clinic) => clinic.months?.map((m) => m.monthName))
+      rowData?.flatMap((clinic) => clinic.months?.map((m) => m.monthName)),
     ),
   ];
 
@@ -240,7 +240,7 @@ const Dashboard = () => {
             provName: detail.provName,
             monthName: month.monthName,
             [key]: detail[key],
-          }))
+          })),
         );
 
         return {
@@ -308,7 +308,7 @@ const Dashboard = () => {
               months.forEach((month) => {
                 const providerMonthData = clinic.childData.find(
                   (d) =>
-                    d.provName === provider.provName && d.monthName === month
+                    d.provName === provider.provName && d.monthName === month,
                 );
                 if (providerMonthData) {
                   totalValue += providerMonthData[metric.title] || 0;
@@ -328,7 +328,7 @@ const Dashboard = () => {
                       const providerMonthData = clinic.childData.find(
                         (d) =>
                           d.provName === provider.provName &&
-                          d.monthName === month
+                          d.monthName === month,
                       );
                       const value = providerMonthData
                         ? providerMonthData[metric.title]
@@ -358,7 +358,7 @@ const Dashboard = () => {
       audittrial({
         clinicId: inputFields,
         comment: `Doctor Excel exported : ${startDate} to ${endDate}`,
-      })
+      }),
     );
   };
 
