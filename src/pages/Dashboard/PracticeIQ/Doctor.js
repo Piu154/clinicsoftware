@@ -232,8 +232,7 @@ const Doctor = () => {
             "Open Hrs": perpatientHoursData.hourly?.openHrs,
             "Patients Hrs": perpatientHoursData.hourly?.patientsHrs,
             "Productive Hrs": perpatientHoursData.hourly?.productiveHrs,
-            "Avg Hourly Normalized":
-              perpatientHoursData.hourly?.avgHourlyNormalized,
+            "Avg Hourly Normalized": `$${perpatientHoursData.hourly?.avgHourlyNormalized?.toFixed(2)}`,
           },
         };
 
