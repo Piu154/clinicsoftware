@@ -31,28 +31,28 @@ export const fetchTreatmentCoOrdinator = createAsyncThunk(
   async (params, { rejectWithValue }) => {
     try {
       const { data } = await axiosInstance.get(
-        `api/patient/get-patplansbydate/${params.id}/${params.startDate}/${params.endDate}`
+        `api/patient/get-patplansbydate/${params.id}/${params.startDate}/${params.endDate}`,
       );
 
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 export const TCC = createAsyncThunk(
   "treatmentcoOrdinatorTCC/treatmentcoOrdinatortListTCC",
   async (params, { rejectWithValue }) => {
     try {
       const { data } = await axiosInstance.get(
-        `api/TreatmentCoordinator/get-patplansbydate/${params.id}/${params.startDate}/${params.endDate}`
+        `api/TreatmentCoordinator/get-patplansbydate/${params.id}/${params.startDate}/${params.endDate}`,
       );
 
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 
 export const getPatientTreatmentCoordinators = createAsyncThunk(
@@ -60,26 +60,26 @@ export const getPatientTreatmentCoordinators = createAsyncThunk(
   async (params, { rejectWithValue }) => {
     try {
       const { data } = await axiosInstance.get(
-        `api/patient/get-treatmentordinators/${params}`
+        `api/patient/get-treatmentordinators/${params}`,
       );
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 export const getPatientTCC = createAsyncThunk(
   "treatmentcoOrdinatorTCC/PatientTreatmentCoordinatorsTCC",
   async (params, { rejectWithValue }) => {
     try {
       const { data } = await axiosInstance.get(
-        `api/TreatmentCoordinator/get-treatmentordinators/${params}`
+        `api/TreatmentCoordinator/get-treatmentordinators/${params}`,
       );
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 
 export const submitTreatmentCoordinators = createAsyncThunk(
@@ -88,13 +88,13 @@ export const submitTreatmentCoordinators = createAsyncThunk(
     try {
       const { data } = await axiosInstance.post(
         `api/patient/upserttreatmentordinators`,
-        params
+        params,
       );
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 export const submitTCC = createAsyncThunk(
   "treatmentcoOrdinatorTCC/upserttreatmentordinatorsTCC",
@@ -102,13 +102,13 @@ export const submitTCC = createAsyncThunk(
     try {
       const { data } = await axiosInstance.post(
         `api/TreatmentCoordinator/upserttreatmentordinators`,
-        params
+        params,
       );
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 
 // export const submitUpsertemp = createAsyncThunk(
@@ -179,7 +179,7 @@ const TreatMentCoOrdinatorSlice = createSlice({
     //////////////////////////////////////
 
     [getPatientTreatmentCoordinators.fulfilled]: (state, { payload }) => {
-      if (payload.status.isSuccess === true) {
+      if (payload?.status?.isSuccess && Array.isArray(payload?.data)) {
         state.patientTreatmentCoordinators = payload.data;
       } else {
         state.patientTreatmentCoordinators = [];

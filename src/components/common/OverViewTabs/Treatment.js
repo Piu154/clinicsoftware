@@ -19,13 +19,13 @@ import TreatmentHelpModal from "../../../pages/Dashboard/RevenueIQ/TreatmentHelp
 const Treatment = ({
   patientOverViewData,
   modifyId,
-  patientTreatmentCoordinators,
+  // patientTreatmentCoordinators,
   isOpd,
 }) => {
   const dispatch = useDispatch();
 
   const { practiceIQTxTratementPlan, isLoadingTratementPlan } = useSelector(
-    (state) => state.practiceIQList
+    (state) => state.practiceIQList,
   );
   const { inputFields, patientInputFields, startDate, endDate } =
     useContext(Context);
@@ -36,7 +36,10 @@ const Treatment = ({
     COMPLETED: true,
   });
   const [treatmentCo, setTreatmentCo] = useState("");
-
+  const { patientTreatmentCoordinators } = useSelector(
+    (state) => state.TreatMentCoOrdinatorSlices,
+  );
+  // console.log("patientTreatmentCoordinators", patientTreatmentCoordinators);
   // State to track which accordion is open (by plan index)
   const [openAccordionIndex, setOpenAccordionIndex] = useState(null);
 
@@ -89,7 +92,7 @@ const Treatment = ({
             patientOverViewData: patientInputFields,
             isopd: isOpd,
             clinicid: inputFields,
-          })
+          }),
         );
         toast.success("Treatment Coordinator changed successfully!", {
           position: "top-right",
@@ -105,7 +108,7 @@ const Treatment = ({
 
   useEffect(() => {
     const emp = patientTreatmentCoordinators?.find(
-      (item) => item.default === true
+      (item) => item.default === true,
     );
     if (emp) {
       setTreatmentCo(emp.id);
@@ -124,7 +127,7 @@ const Treatment = ({
         patientOverViewData: patientInputFields,
         isopd: isOpd,
         clinicid: inputFields,
-      })
+      }),
     );
   }, [dispatch, patientInputFields, inputFields, isOpd]);
 
@@ -216,7 +219,7 @@ const Treatment = ({
                         (selectedFilters.COMPLETED &&
                           service.procstatus === "C")
                       );
-                    }
+                    },
                   );
 
                   const isOpen = openAccordionIndex === planIndex;
@@ -250,7 +253,7 @@ const Treatment = ({
                                     .map(
                                       (name) =>
                                         name.charAt(0).toUpperCase() +
-                                        name.slice(1).toLowerCase()
+                                        name.slice(1).toLowerCase(),
                                     )
                                     .join(" ")}
                                 </h6>
@@ -347,7 +350,7 @@ const Treatment = ({
                                     </Col>
                                     <Col xs={2} className="text_color">
                                       {moment(service.procDate).format(
-                                        "MM-DD-YYYY"
+                                        "MM-DD-YYYY",
                                       )}
                                     </Col>
                                     <Col xs={2} className="text_color">
@@ -360,7 +363,7 @@ const Treatment = ({
                                       {service.descript || "N/A"}
                                     </Col>
                                   </Row>
-                                )
+                                ),
                               )}
                             </>
                           )}

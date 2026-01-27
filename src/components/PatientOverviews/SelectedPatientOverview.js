@@ -25,17 +25,17 @@ const Overview = lazy(() => import("../common/OverViewTabs/Overview"));
 const Accounts = lazy(() => import("../common/OverViewTabs/Accounts"));
 const Treatment = lazy(() => import("../common/OverViewTabs/Treatment"));
 const Details = lazy(() => import("../common/OverViewTabs/Details"));
-const PaymentCollection = lazy(() =>
-  import("../common/OverViewTabs/PaymentCollection")
+const PaymentCollection = lazy(
+  () => import("../common/OverViewTabs/PaymentCollection"),
 );
-const Communications = lazy(() =>
-  import("../common/OverViewTabs/Communications")
+const Communications = lazy(
+  () => import("../common/OverViewTabs/Communications"),
 );
 const DocHistory = lazy(() => import("../common/OverViewTabs/DocHistory"));
 const MainOverview = lazy(() => import("../common/OverViewTabs/MainOverview"));
 const ScheduleAppmtModal = lazy(() => import("./ScheduleAppmtModal"));
-const SentSMS = lazy(() =>
-  import("../../pages/Dashboard/patients/PatientDetails/SentSMS")
+const SentSMS = lazy(
+  () => import("../../pages/Dashboard/patients/PatientDetails/SentSMS"),
 );
 const AuditTrail = lazy(() => import("../common/OverViewTabs/AuditTrail"));
 const SelectedPatientOverview = ({
@@ -60,12 +60,12 @@ const SelectedPatientOverview = ({
 
   const tabsContainerRef = useRef(null);
   const { practiceIQTxPatientOverview, isLoadingPatientOverview } = useSelector(
-    (state) => state.practiceIQList
+    (state) => state.practiceIQList,
   );
   const { patientTreatmentCoordinators } = useSelector(
-    (state) => state.TreatMentCoOrdinatorSlices
+    (state) => state.TreatMentCoOrdinatorSlices,
   );
-
+  // console.log("patientTreatmentCoordinators", patientTreatmentCoordinators);
   const tabKeys = [
     "Tab1", // Overview
     "Tab2", // Account
@@ -99,7 +99,7 @@ const SelectedPatientOverview = ({
 
   const scrollActiveTabIntoView = () => {
     const activeTabEl = tabsContainerRef.current?.querySelector(
-      ".ant-tabs-tab-active"
+      ".ant-tabs-tab-active",
     );
     if (activeTabEl) {
       activeTabEl.scrollIntoView({
@@ -133,7 +133,7 @@ const SelectedPatientOverview = ({
           patientOverViewData: patientInputFields,
           isOpd: isOpd,
           clinicid: inputFields,
-        })
+        }),
       );
     }
   }, [
@@ -157,7 +157,7 @@ const SelectedPatientOverview = ({
     const navWrap =
       tabsContainerRef.current?.querySelector(".ant-tabs-nav-wrap");
     const activeTabEl = tabsContainerRef.current?.querySelector(
-      ".ant-tabs-tab-active"
+      ".ant-tabs-tab-active",
     );
     if (navWrap && activeTabEl) {
       const navRect = navWrap.getBoundingClientRect();
