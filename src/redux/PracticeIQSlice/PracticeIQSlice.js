@@ -46,16 +46,16 @@ const initialState = {
 export const fetchPracticeIQBasic = createAsyncThunk(
   "practiceIQBasic/practiceIQBasicList",
   async (params, { rejectWithValue }) => {
-    // console.log('params', params)
+    // console.log("params", params);
     try {
       const { data } = await axiosInstance.get(
-        `/api/Practice/get-dashboard?ClinicId=${params.inputFields}&startdate=${params.startDate}&enddate=${params.endDate}`
+        `/api/Practice/get-dashboard?ClinicId=${params.inputFields}&startdate=${params.startDate}&enddate=${params.endDate}`,
       );
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 
 export const fetchPracticePatientOverview = createAsyncThunk(
@@ -64,7 +64,7 @@ export const fetchPracticePatientOverview = createAsyncThunk(
     // console.log('params', params)
     try {
       const { data } = await axiosInstance.get(
-        `/api/Patient/get-patientview?Id=${params.patientOverViewData}&isopd=${params.isOpd}&clinicid=${params.clinicid}`
+        `/api/Patient/get-patientview?Id=${params.patientOverViewData}&isopd=${params.isOpd}&clinicid=${params.clinicid}`,
         // `/api/Patient/get-patientview?Id=${params.patientOverViewData}&startdate=${params.startDate}&enddate=${params.endDate}`
       );
       // console.log("data",data);
@@ -72,7 +72,7 @@ export const fetchPracticePatientOverview = createAsyncThunk(
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 
 export const fetchPracticePatientServices = createAsyncThunk(
@@ -83,13 +83,13 @@ export const fetchPracticePatientServices = createAsyncThunk(
       const { data } = await axiosInstance.get(
         //  https://api.dentalbookingonline.com/api/Patient/get-patientservices/{Patnum}?isopd=true&clinicid=66
 
-        `/api/Patient/get-patientservices/${params.patientOverViewData}?isopd=${params.isopd}&clinicid=${params.clinicid}`
+        `/api/Patient/get-patientservices/${params.patientOverViewData}?isopd=${params.isopd}&clinicid=${params.clinicid}`,
       );
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 
 export const fetchPracticePatientOverviewCollection = createAsyncThunk(
@@ -98,13 +98,13 @@ export const fetchPracticePatientOverviewCollection = createAsyncThunk(
     try {
       const { data } = await axiosInstance.get(
         // https://api.dentalbookingonline.com/api/Patient/get-patientcollection?Id=409381&isopd=false&clinicid=66&startdate=2025-06-25&enddate=2025-06-30
-        `/api/Patient/get-patientcollection?Id=${params.patientOverViewData}&isopd=${params.isopd}&clinicid=${params.clinicid}&startdate=${params.startDate}&enddate=${params.endDate}`
+        `/api/Patient/get-patientcollection?Id=${params.patientOverViewData}&isopd=${params.isopd}&clinicid=${params.clinicid}&startdate=${params.startDate}&enddate=${params.endDate}`,
       );
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 
 //https://api.dentalbookingonline.com/api/Patient/get-patientplans/{Id}
@@ -116,13 +116,13 @@ export const fetchTreatmentPlan = createAsyncThunk(
     try {
       const { data } = await axiosInstance.get(
         // // https://api.dentalbookingonline.com/api/Patient/get-patientplans/{Patnum}?isopd=true&clinicid=66
-        `/api/Patient/get-patientplans/${params.patientOverViewData}?isopd=${params.isopd}&clinicid=${params.clinicid}`
+        `/api/Patient/get-patientplans/${params.patientOverViewData}?isopd=${params.isopd}&clinicid=${params.clinicid}`,
       );
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 
 //https://api.dentalbookingonline.com/api/practice/get-dashboardbasic/66?startDate=2025-04-02&endDate=2025-05-05
@@ -132,14 +132,14 @@ export const fetchpracticeIQSchedule = createAsyncThunk(
     // console.log("params------------------------------------------", params);
     try {
       const { data } = await axiosInstance.get(
-        `/api/practice/get-dashboardbasic/${params.inputFields}?startDate=${params.startDate}&endDate=${params.endDate}`
+        `/api/practice/get-dashboardbasic/${params.inputFields}?startDate=${params.startDate}&endDate=${params.endDate}`,
       );
       // console.log("data-------------->", data);
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 //https://api.dentalbookingonline.com/api/Practice/GetProductionData{ClinicId}?Date=2025-07-01
 export const fetchAppmt = createAsyncThunk(
@@ -148,14 +148,14 @@ export const fetchAppmt = createAsyncThunk(
     // console.log("params------------------------------------------", params);
     try {
       const { data } = await axiosInstance.get(
-        `/api/Practice/GetProductionData/${params.inputFields}?Date=${params.currentDate}`
+        `/api/Practice/GetProductionData/${params.inputFields}?Date=${params.currentDate}`,
       );
       // console.log("data-------------->", data);
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 //https://api.dentalbookingonline.com/api/Patient/get-audittrailbypatient/{Id}
 export const fetchAudittrailData = createAsyncThunk(
@@ -164,14 +164,14 @@ export const fetchAudittrailData = createAsyncThunk(
     // console.log("params------------------------------------------", params);
     try {
       const { data } = await axiosInstance.get(
-        `/api/Patient/get-audittrailbypatient/${params.patientOverViewData}`
+        `/api/Patient/get-audittrailbypatient/${params.patientOverViewData}`,
       );
       // console.log("data-------------->", data);
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 
 const productionSlice = createSlice({
@@ -254,7 +254,7 @@ const productionSlice = createSlice({
     },
     [fetchPracticePatientOverviewCollection.fulfilled]: (
       state,
-      { payload }
+      { payload },
     ) => {
       // console.log("payload", payload);
 

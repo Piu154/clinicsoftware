@@ -211,6 +211,9 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
         );
       } else if (path === "/dashboard/doctor") {
         promises.push(
+          dispatch(fetchPracticeIQBasic({ startDate, endDate, inputFields })),
+        );
+        promises.push(
           dispatch(fetchGross({ inputFields, startDate, endDate })),
         );
         promises.push(
@@ -490,6 +493,9 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
         promises.push(dispatch(fetchInsuranceList(inputFields)));
       }
       if (path === "/dashboard/doctor") {
+        promises.push(
+          dispatch(fetchPracticeIQBasic({ startDate, endDate, inputFields })),
+        );
         promises.push(
           dispatch(fetchGross({ inputFields, startDate, endDate })),
         );

@@ -162,7 +162,7 @@ const Doctor = () => {
   const { practiceIQBasic, isLoadingPracticeIQBasic } = useSelector(
     (state) => state.practiceIQList,
   );
-  // console.log("perpatientHoursData", perpatientHoursData);
+  // console.log("practiceIQBasic", practiceIQBasic);
   const {
     NpTxAcceptData,
     isLoadingNpTxAccept,
