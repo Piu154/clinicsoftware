@@ -2793,11 +2793,11 @@ const BigCards = ({ addTagData }) => {
                         },
                         { label: <span>Add to Home Page</span>, key: "1" },
                         {
-                          label: (
-                            <div onClick={() => setcurrentRecallPtsShow(true)}>
-                              Show Detail Panel
-                            </div>
-                          ),
+                          // label: (
+                          //   <div onClick={() => setcurrentRecallPtsShow(true)}>
+                          //     Show Detail Panel
+                          //   </div>
+                          // ),
                           key: "3",
                         },
                         {
@@ -2823,7 +2823,7 @@ const BigCards = ({ addTagData }) => {
                     {" "}
                     <strong
                       className=" mb-1 cursors"
-                      onClick={() => setcurrentRecallPtsShow(true)}
+                      // onClick={() => setcurrentRecallPtsShow(true)}
                     >
                       {isLoadingHygNotReappntdData ? (
                         <Loader paramsHeight={10} />
@@ -2844,7 +2844,9 @@ const BigCards = ({ addTagData }) => {
                 Hyg Pts Seen
               </Col>
               <Col xs={3} className="text-center cursors">
-                <span onClick={() => sethygPtsShow(true)}>
+                <span
+                // onClick={() => sethygPtsShow(true)}
+                >
                   {isLoadingHygNotReappntdData ? (
                     <Loader paramsHeight={4} imgSize="40px" />
                   ) : (
