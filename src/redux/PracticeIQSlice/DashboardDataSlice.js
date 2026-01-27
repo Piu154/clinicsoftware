@@ -113,7 +113,27 @@ const initialState = {
   isLoadingpatientcraeditdata: false,
   statuspatientcraeditdata: "",
   isErrorpatientcraeditdata: null,
+  /////////////////
+  HygNotReappntdData: [],
+  isLoadingHygNotReappntdData: false,
+  statusHygNotReappntdData: "",
+  isErrorHygNotReappntdData: null,
 };
+//////////https://api.dentalbookingonline.com/api/Practice/GetHygienePatientsBasic/{Clinicid}/{start}/{end}
+export const fetchHygNotReappntd = createAsyncThunk(
+  "HygNotReappntd/HygNotReappntdList",
+  async (params, { rejectWithValue }) => {
+    // console.log('PatientAddedparams', currentDate)
+    try {
+      const { data } = await axiosInstance.get(
+        `/api/Practice/GetHygienePatientsBasic/${params.inputFields}/${params.startDate}/${params.endDate}`,
+      );
+      return data;
+    } catch (error) {
+      return rejectWithValue("Data Not Found");
+    }
+  },
+);
 //https://api.dentalbookingonline.com/api/Financial/GetPatientCreditsData/66
 export const fetchpatientcraeditdata = createAsyncThunk(
   "patientcraeditdata/patientcraeditdataList",
@@ -121,13 +141,13 @@ export const fetchpatientcraeditdata = createAsyncThunk(
     // console.log('PatientAddedparams', currentDate)
     try {
       const { data } = await axiosInstance.get(
-        `/api/Financial/GetPatientCreditsData/${params.inputFields}`
+        `/api/Financial/GetPatientCreditsData/${params.inputFields}`,
       );
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 //https://api.dentalbookingonline.com/api/Financial/GetPatientArData/66
 export const fetchPatientArData = createAsyncThunk(
@@ -136,13 +156,13 @@ export const fetchPatientArData = createAsyncThunk(
     // console.log('PatientAddedparams', currentDate)
     try {
       const { data } = await axiosInstance.get(
-        `/api/Financial/GetPatientArData/${params.inputFields}`
+        `/api/Financial/GetPatientArData/${params.inputFields}`,
       );
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 //////////////////
 export const fetchPatientAdded = createAsyncThunk(
@@ -151,13 +171,13 @@ export const fetchPatientAdded = createAsyncThunk(
     // console.log('PatientAddedparams', currentDate)
     try {
       const { data } = await axiosInstance.get(
-        `/api/Practice/get-NewPatientsAdded?ClinicId=${params.inputFields}&startdate=${params.startDate}&enddate=${params.endDate}`
+        `/api/Practice/get-NewPatientsAdded?ClinicId=${params.inputFields}&startdate=${params.startDate}&enddate=${params.endDate}`,
       );
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 
 export const fetchNPSeen = createAsyncThunk(
@@ -166,13 +186,13 @@ export const fetchNPSeen = createAsyncThunk(
     // console.log('NPSeenparams', params)
     try {
       const { data } = await axiosInstance.get(
-        `/api/Practice/get-NPSEEN?ClinicId=${params.inputFields}&startdate=${params.startDate}&enddate=${params.endDate}`
+        `/api/Practice/get-NPSEEN?ClinicId=${params.inputFields}&startdate=${params.startDate}&enddate=${params.endDate}`,
       );
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 
 export const fetchAppmtAdded = createAsyncThunk(
@@ -181,13 +201,13 @@ export const fetchAppmtAdded = createAsyncThunk(
     // console.log('AppmtAddedparams', currentDate)
     try {
       const { data } = await axiosInstance.get(
-        `/api/Practice/get-APPMTADDED?ClinicId=${params.inputFields}&startdate=${params.startDate}&enddate=${params.endDate}`
+        `/api/Practice/get-APPMTADDED?ClinicId=${params.inputFields}&startdate=${params.startDate}&enddate=${params.endDate}`,
       );
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 
 export const fetchTxAccept = createAsyncThunk(
@@ -196,13 +216,13 @@ export const fetchTxAccept = createAsyncThunk(
     // console.log('AppmtAddedparams', currentDate)
     try {
       const { data } = await axiosInstance.get(
-        `/api/Practice/get-TreatmentAcceptancebasic?ClinicId=${params.inputFields}&startdate=${params.startDate}&enddate=${params.endDate}`
+        `/api/Practice/get-TreatmentAcceptancebasic?ClinicId=${params.inputFields}&startdate=${params.startDate}&enddate=${params.endDate}`,
       );
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 
 export const fetchPtAccept = createAsyncThunk(
@@ -211,13 +231,13 @@ export const fetchPtAccept = createAsyncThunk(
     // console.log('AppmtAddedparams', currentDate)
     try {
       const { data } = await axiosInstance.get(
-        `/api/Practice/get-ptacceptbasic?ClinicId=${params.inputFields}&startdate=${params.startDate}&enddate=${params.endDate}`
+        `/api/Practice/get-ptacceptbasic?ClinicId=${params.inputFields}&startdate=${params.startDate}&enddate=${params.endDate}`,
       );
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 
 export const fetchAppmtBroken = createAsyncThunk(
@@ -226,13 +246,13 @@ export const fetchAppmtBroken = createAsyncThunk(
     // console.log('AppmtBrokenparams', currentDate)
     try {
       const { data } = await axiosInstance.get(
-        `/api/Practice/get-BrokenAPPMTADDED?ClinicId=${params.inputFields}&startdate=${params.startDate}&enddate=${params.endDate}`
+        `/api/Practice/get-BrokenAPPMTADDED?ClinicId=${params.inputFields}&startdate=${params.startDate}&enddate=${params.endDate}`,
       );
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 
 //https://api.dentalbookingonline.com/api/Practice/get-samedaytreatment/{Clinicid}?startDate=2025-05-22&endDate=2025-05-23
@@ -242,14 +262,14 @@ export const fechsameDayTreatment = createAsyncThunk(
   async (params, { rejectWithValue }) => {
     try {
       const { data } = await axiosInstance.get(
-        `/api/Practice/get-samedaytreatment/${params.inputFields}?startDate=${params.startDate}&endDate=${params.endDate}`
+        `/api/Practice/get-samedaytreatment/${params.inputFields}?startDate=${params.startDate}&endDate=${params.endDate}`,
       );
       // console.log("data", data);
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 
 //https://api.dentalbookingonline.com/api/Practice/GetRecallBasic/66
@@ -259,14 +279,14 @@ export const fechRecall = createAsyncThunk(
   async (params, { rejectWithValue }) => {
     try {
       const { data } = await axiosInstance.get(
-        `/api/Practice/GetRecallBasic/${params.inputFields}`
+        `/api/Practice/GetRecallBasic/${params.inputFields}`,
       );
 
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 /////////////////////////////////////////////////////////
 //https://api.dentalbookingonline.com/api/Practice/GetRecallOverduePts/66
@@ -275,14 +295,14 @@ export const fetchRecallOverduePts = createAsyncThunk(
   async (params, { rejectWithValue }) => {
     try {
       const { data } = await axiosInstance.get(
-        `/api/Practice/GetRecallOverduePts/${params.inputFields}`
+        `/api/Practice/GetRecallOverduePts/${params.inputFields}`,
       );
 
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 /////////////////////////////////////////////////////
 //https://api.dentalbookingonline.com/api/Practice/GetCurrentRecallPts/66
@@ -291,14 +311,14 @@ export const fetchCurrentRecallPtsModalData = createAsyncThunk(
   async (params, { rejectWithValue }) => {
     try {
       const { data } = await axiosInstance.get(
-        `/api/Practice/GetCurrentRecallPts/${params.inputFields}`
+        `/api/Practice/GetCurrentRecallPts/${params.inputFields}`,
       );
 
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 /////////////////////////////////////////
 //https://api.dentalbookingonline.com/api/Practice/GetArReport/66
@@ -308,14 +328,14 @@ export const fetchARData = createAsyncThunk(
   async (params, { rejectWithValue }) => {
     try {
       const { data } = await axiosInstance.get(
-        `/api/Practice/GetArReport/${params.inputFields}`
+        `/api/Practice/GetArReport/${params.inputFields}`,
       );
 
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 /////////////////////////
 //   https://api.dentalbookingonline.com/api/Financial/GetArReportData/66
@@ -325,14 +345,14 @@ export const fetchARDataFinanciall = createAsyncThunk(
     try {
       // console.log("-----------")
       const { data } = await axiosInstance.get(
-        `/api/Financial/GetArReport/${params.inputFields}`
+        `/api/Financial/GetArReport/${params.inputFields}`,
       );
 
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 //////////////////
 // export const fetchARDataFinancial = createAsyncThunk(
@@ -357,14 +377,14 @@ export const fetchNotOnRecallData = createAsyncThunk(
   async (params, { rejectWithValue }) => {
     try {
       const { data } = await axiosInstance.get(
-        `/api/Practice/GetNoRecallPts/${params.inputFields}`
+        `/api/Practice/GetNoRecallPts/${params.inputFields}`,
       );
 
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 
 export const fetchARReportData = createAsyncThunk(
@@ -372,14 +392,14 @@ export const fetchARReportData = createAsyncThunk(
   async (params, { rejectWithValue }) => {
     try {
       const { data } = await axiosInstance.get(
-        `/api/Practice/GetArReportData/${params.inputFields}`
+        `/api/Practice/GetArReportData/${params.inputFields}`,
       );
 
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 //////////////////////https://api.dentalbookingonline.com/api/Financial/GetArReportData/66
 export const fetchARReportDataFinancial = createAsyncThunk(
@@ -387,14 +407,14 @@ export const fetchARReportDataFinancial = createAsyncThunk(
   async (params, { rejectWithValue }) => {
     try {
       const { data } = await axiosInstance.get(
-        `/api/Financial/GetArReportData/${params.inputFields}`
+        `/api/Financial/GetArReportData/${params.inputFields}`,
       );
 
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 //https://api.dentalbookingonline.com/api/Report/GetInsuranceArReportData/61/{slab}
 export const fetchARReportDataforEnterPrise = createAsyncThunk(
@@ -402,14 +422,14 @@ export const fetchARReportDataforEnterPrise = createAsyncThunk(
   async (params, { rejectWithValue }) => {
     try {
       const { data } = await axiosInstance.get(
-        `/api/Report/GetInsuranceArReportData/${params.clinicId}/${params.slab}`
+        `/api/Report/GetInsuranceArReportData/${params.clinicId}/${params.slab}`,
       );
 
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 //https://api.dentalbookingonline.com/api/Practice/GetFailedAppointmentData/66?startDate=2025-07-01&endDate=2025-07-09
 
@@ -418,14 +438,14 @@ export const fetchRevenueLostData = createAsyncThunk(
   async (params, { rejectWithValue }) => {
     try {
       const { data } = await axiosInstance.get(
-        `/api/Practice/GetFailedAppointmentData/${params.inputFields}?startDate=${params.startDate}&endDate=${params.endDate}`
+        `/api/Practice/GetFailedAppointmentData/${params.inputFields}?startDate=${params.startDate}&endDate=${params.endDate}`,
       );
 
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 //https://api.dentalbookingonline.com/api/Practice/GetInsuranceArReportData/66
 
@@ -434,14 +454,14 @@ export const fetchInsurenceArReportData = createAsyncThunk(
   async (params, { rejectWithValue }) => {
     try {
       const { data } = await axiosInstance.get(
-        `/api/Practice/GetInsuranceArReportData/${params.inputFields}`
+        `/api/Practice/GetInsuranceArReportData/${params.inputFields}`,
       );
 
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 ////https://api.dentalbookingonline.com/api/Financial/GetInsuranceArReportData/66
 export const fetchInsurenceArReportDataFinancial = createAsyncThunk(
@@ -449,14 +469,14 @@ export const fetchInsurenceArReportDataFinancial = createAsyncThunk(
   async (params, { rejectWithValue }) => {
     try {
       const { data } = await axiosInstance.get(
-        `/api/Financial/GetInsuranceArReportData/${params.inputFields}`
+        `/api/Financial/GetInsuranceArReportData/${params.inputFields}`,
       );
 
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 const practiceIQDashboardSlice = createSlice({
   name: "practiceIQDataList",
@@ -980,6 +1000,30 @@ const practiceIQDashboardSlice = createSlice({
       state.ArReportDataFinancila = false;
       state.ArReportDataFinancila = payload;
       state.ArReportDataFinancila = "bad req";
+    },
+    ////////////////////
+    [fetchHygNotReappntd.fulfilled]: (state, { payload }) => {
+      if (payload.isSuccess === false) {
+        state.HygNotReappntdData = [];
+      } else {
+        state.HygNotReappntdData = payload;
+      }
+      // state.AppmtBroken = payload;
+      state.isLoadingHygNotReappntdData = false;
+      state.statusHygNotReappntdData = "Success";
+      state.isErrorHygNotReappntdData = null;
+    },
+    [fetchHygNotReappntd.pending]: (state, { payload }) => {
+      state.HygNotReappntdData = [];
+      state.isLoadingHygNotReappntdData = true;
+      state.statusHygNotReappntdData = "";
+      state.isErrorHygNotReappntdData = null;
+    },
+    [fetchHygNotReappntd.rejected]: (state, { payload }) => {
+      state.HygNotReappntdData = [];
+      state.isLoadingHygNotReappntdData = false;
+      state.isErrorHygNotReappntdData = payload;
+      state.statusHygNotReappntdData = "bad req";
     },
   },
 });

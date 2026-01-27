@@ -60,11 +60,14 @@ const BigCards = ({ addTagData }) => {
   const { HygPtsSeenData, isLoadingHygPtsSeen } = useSelector(
     (state) => state.hygPtsSeenSlices,
   );
-  const { PtAccept, isLoadingPtAccept } = useSelector(
-    (state) => state.practiceIQData,
-  );
+  const {
+    PtAccept,
+    isLoadingPtAccept,
+    HygNotReappntdData,
+    isLoadingHygNotReappntdData,
+  } = useSelector((state) => state.practiceIQData);
   const [activeTab, setActiveTab] = useState("total");
-
+  console.log("HygNotReappntdData", HygNotReappntdData);
   const {
     sameDayPlanData,
     isLoadingSameDayPlan,
@@ -2763,18 +2766,90 @@ const BigCards = ({ addTagData }) => {
                 </span>
               </div>
             </div>
-
+            <div className="border-bottom py-1 progress_card">
+              <div className="d-flex align-items-center justify-content-between py-2 ">
+                <p className="progress_heading  text_color text-center">
+                  Hyg Pre-appmt
+                </p>
+                <Dropdown
+                  className="mt-4"
+                  placement="topRight"
+                  arrow
+                  trigger={["click"]}
+                  overlay={() => (
+                    <Menu
+                      items={[
+                        {
+                          label: (
+                            <div
+                              onClick={() =>
+                                navigate("/dashboard/Goal-Settings")
+                              }
+                            >
+                              Set Goal
+                            </div>
+                          ),
+                          key: "0",
+                        },
+                        { label: <span>Add to Home Page</span>, key: "1" },
+                        {
+                          label: (
+                            <div onClick={() => setcurrentRecallPtsShow(true)}>
+                              Show Detail Panel
+                            </div>
+                          ),
+                          key: "3",
+                        },
+                        {
+                          label: (
+                            <div
+                            // onClick={() => helpMsg(currentRecallPtsHelpText)}
+                            >
+                              Help{" "}
+                            </div>
+                          ),
+                          key: "4",
+                        },
+                      ]}
+                    />
+                  )}
+                >
+                  <BsThreeDots className="text_color hover_dots text-white" />
+                </Dropdown>
+              </div>
+              <div className="d-flex justify-content-around align-items-center">
+                <span className="d-flex justify-content-center text_color">
+                  <h4 className="amt_data">
+                    {" "}
+                    <strong
+                      className=" mb-1 cursors"
+                      onClick={() => setcurrentRecallPtsShow(true)}
+                    >
+                      {isLoadingHygNotReappntdData ? (
+                        <Loader paramsHeight={10} />
+                      ) : (
+                        <>
+                          {HygNotReappntdData?.data?.[0]
+                            ?.completion_Percentage ?? 0}
+                          %
+                        </>
+                      )}
+                    </strong>
+                  </h4>
+                </span>
+              </div>
+            </div>
             <Row className="border-bottom  py-2 d-flex align-items-center hover-row">
               <Col xs={6} className="px-3">
                 Hyg Pts Seen
               </Col>
               <Col xs={3} className="text-center cursors">
                 <span onClick={() => sethygPtsShow(true)}>
-                  {isLoadingHygPtsSeen ? (
+                  {isLoadingHygNotReappntdData ? (
                     <Loader paramsHeight={4} imgSize="40px" />
                   ) : (
                     <>
-                      <>{HygPtsSeenData?.data?.[0]?.count || 0}</>
+                      <>{HygNotReappntdData?.data?.[0]?.hyg_Pts_Seen ?? 0}</>
                     </>
                   )}
                 </span>
@@ -2813,7 +2888,62 @@ const BigCards = ({ addTagData }) => {
                           {
                             label: (
                               <div
-                                onClick={() => helpMsg(hygPatientsSeenHelpText)}
+                              // onClick={() => helpMsg(hygPatientsSeenHelpText)}
+                              >
+                                Help{" "}
+                              </div>
+                            ),
+                            key: "4",
+                          },
+                        ]}
+                      />
+                    )}
+                  >
+                    <BsThreeDots className="cursor-pointer three-dots-icon" />
+                  </Dropdown>
+                </div>
+              </Col>
+            </Row>
+            <Row className="border-bottom  py-2 d-flex align-items-center hover-row">
+              <Col xs={6} className="px-3 ">
+                Hyg PTs Re Appmt
+              </Col>
+              <Col xs={3} className="text-center ">
+                {isLoadingHygNotReappntdData ? (
+                  <Loader paramsHeight={4} imgSize="40px" />
+                ) : (
+                  <>{HygNotReappntdData?.data?.[0]?.hyg_Pts_Completed ?? 0}</>
+                )}
+              </Col>
+              <Col xs={3} className="text-start pe-4">
+                <div className="d-flex justify-content-end icon-container">
+                  <Dropdown
+                    placement="topRight"
+                    arrow
+                    trigger={["click"]}
+                    overlay={() => (
+                      <Menu
+                        items={[
+                          {
+                            label: (
+                              <div
+                                onClick={() =>
+                                  navigate("/dashboard/Goal-Settings")
+                                }
+                              >
+                                Set Goal
+                              </div>
+                            ),
+                            key: "0",
+                          },
+                          { label: <span>Add to Home Page</span>, key: "1" },
+                          { label: <span>Show Detail Panel</span>, key: "3" },
+                          {
+                            label: (
+                              <div
+                              // onClick={() =>
+                              //   helpMsg(sameDayTreatmentHelpText)
+                              // }
                               >
                                 Help{" "}
                               </div>
@@ -3013,57 +3143,7 @@ const BigCards = ({ addTagData }) => {
                 </div>
               </Col>
             </Row>
-            <Row className="border-bottom  py-2 d-flex align-items-center hover-row">
-              <Col xs={6} className="px-3 ">
-                Hyg Not Re-appntd.
-              </Col>
-              <Col xs={3} className="text-center ">
-                XX
-              </Col>
-              <Col xs={3} className="text-start pe-4">
-                <div className="d-flex justify-content-end icon-container">
-                  <Dropdown
-                    placement="topRight"
-                    arrow
-                    trigger={["click"]}
-                    overlay={() => (
-                      <Menu
-                        items={[
-                          {
-                            label: (
-                              <div
-                                onClick={() =>
-                                  navigate("/dashboard/Goal-Settings")
-                                }
-                              >
-                                Set Goal
-                              </div>
-                            ),
-                            key: "0",
-                          },
-                          { label: <span>Add to Home Page</span>, key: "1" },
-                          { label: <span>Show Detail Panel</span>, key: "3" },
-                          {
-                            label: (
-                              <div
-                              // onClick={() =>
-                              //   helpMsg(sameDayTreatmentHelpText)
-                              // }
-                              >
-                                Help{" "}
-                              </div>
-                            ),
-                            key: "4",
-                          },
-                        ]}
-                      />
-                    )}
-                  >
-                    <BsThreeDots className="cursor-pointer three-dots-icon" />
-                  </Dropdown>
-                </div>
-              </Col>
-            </Row>
+
             <Row className="  py-2 d-flex align-items-center hover-row big_cards_cardd">
               {/* <Col xs={6} className="px-3 ">
                 Hyg Pts Re-appntd.

@@ -15,6 +15,7 @@ import {
 import {
   fechRecall,
   fechsameDayTreatment,
+  fetchHygNotReappntd,
   fetchNPSeen,
   fetchPtAccept,
   fetchRevenueLostData,
@@ -62,15 +63,15 @@ const DashboardHome = () => {
     dispatch(
       fetchAddTagPracticeIQ({
         clinicId: inputFields,
-      })
+      }),
     );
   }, []);
   const { addTagDataPracticeIq, isLoadingAddTagPracticeIq } = useSelector(
-    (state) => state.addTagSlices
+    (state) => state.addTagSlices,
   );
 
   const appointmentItems = practiceIQBasiconSchedule?.filter(
-    (item) => item.source === "Appmts Added"
+    (item) => item.source === "Appmts Added",
   );
   const hanleDateChange = (value) => {
     setSelectedValue(value);
@@ -367,7 +368,7 @@ const DashboardHome = () => {
             moment.tz(startDate, "America/Menominee"),
             moment.tz(endDate, "America/Menominee"),
           ]
-        : [null, null]
+        : [null, null],
     );
 
     setStartDate(startDate);
@@ -381,6 +382,7 @@ const DashboardHome = () => {
     dispatch(fechsameDayTreatment({ startDate, endDate, inputFields }));
     dispatch(fetchHygPtsSeen({ inputFields, startDate, endDate }));
     dispatch(fetchRevenueLostData({ inputFields, startDate, endDate }));
+    dispatch(fetchHygNotReappntd({ inputFields, startDate, endDate }));
   };
 
   // useEffect(() => {
