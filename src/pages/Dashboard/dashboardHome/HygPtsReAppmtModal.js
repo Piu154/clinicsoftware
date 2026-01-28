@@ -39,7 +39,7 @@ const HygPtsReAppmtModal = ({
   const { AppmtAdded, isLoadingAppmtAdded } = useSelector(
     (state) => state.practiceIQData,
   );
-  console.log("HygPtsReAppmtData----------->", HygPtsReAppmtData);
+  // console.log("HygPtsReAppmtData----------->", HygPtsReAppmtData);
 
   useEffect(() => {
     const selectedPatient =
@@ -70,7 +70,7 @@ const HygPtsReAppmtModal = ({
   const [columnDefs] = useState([
     {
       headerName: "Patient",
-      field: "patient",
+      field: "name",
       floatingFilter: true,
       width: 270,
       minWidth: 300,
@@ -87,7 +87,7 @@ const HygPtsReAppmtModal = ({
     },
     {
       headerName: "Last Seen",
-      field: "lastVisit",
+      field: "lastSeen",
       width: 100,
       minWidth: 100,
       cellRenderer: function (params) {
@@ -99,7 +99,7 @@ const HygPtsReAppmtModal = ({
     },
     {
       headerName: "Services",
-      field: "procedures",
+      field: "procCodes",
       width: 400,
       minWidth: 400,
       cellRenderer: function (params) {
@@ -111,27 +111,27 @@ const HygPtsReAppmtModal = ({
         );
       },
     },
-    {
-      headerName: "Overdue",
-      field: "overdue",
-      width: 80,
-      minWidth: 80,
-      cellRenderer: function (params) {
-        return <p className="">{params.value}</p>;
-      },
-    },
-    {
-      headerName: "Recall Date",
-      field: "dateDue",
-      width: 80,
-      minWidth: 80,
-      cellRenderer: function (params) {
-        const date = params.value;
-        return (
-          <p className="">{date ? moment(date).format("MM-DD-YYYY") : ""}</p>
-        );
-      },
-    },
+    // {
+    //   headerName: "Overdue",
+    //   field: "overdue",
+    //   width: 80,
+    //   minWidth: 80,
+    //   cellRenderer: function (params) {
+    //     return <p className="">{params.value}</p>;
+    //   },
+    // },
+    // {
+    //   headerName: "Recall Date",
+    //   field: "dateDue",
+    //   width: 80,
+    //   minWidth: 80,
+    //   cellRenderer: function (params) {
+    //     const date = params.value;
+    //     return (
+    //       <p className="">{date ? moment(date).format("MM-DD-YYYY") : ""}</p>
+    //     );
+    //   },
+    // },
   ]);
   const defaultColDef = {
     filter: true,
@@ -142,11 +142,15 @@ const HygPtsReAppmtModal = ({
     height: 100,
     minWidth: 100,
   };
-
+  useEffect(() => {
+    if (HygPtsReAppmtData?.data) {
+      setRowData(HygPtsReAppmtData.data);
+    }
+  }, [HygPtsReAppmtData]);
   const onGridReady = (params) => {
     gridRef.current.api = params.api;
     gridRef.current.columnApi = params.columnApi;
-    setRowData(HygPtsReAppmtData?.data?.recallpatients);
+    // setRowData(HygPtsReAppmtData?.data?.recallpatients);
   };
 
   const onBtnExport = useCallback(() => {
@@ -154,7 +158,7 @@ const HygPtsReAppmtModal = ({
       dispatch(
         audittrial({
           clinicId: inputFields,
-          comment: `Hyg Pts Re Appmt Excel exported: ${startDate} to ${endDate}`,
+          comment: ` Hyg Pts Re-Appntd Excel exported: ${startDate} to ${endDate}`,
         }),
       );
       gridRef.current.api.exportDataAsCsv({ fileName: "ReCallPts.csv" });
@@ -178,7 +182,7 @@ const HygPtsReAppmtModal = ({
       >
         <Modal.Header closeButton>
           <Modal.Title>
-            Hyg Pts Re Appmt {""}: {inputFieldsValue}
+            Hyg Pts Re-Appntd {""}: {inputFieldsValue}
           </Modal.Title>
         </Modal.Header>
 
@@ -209,7 +213,7 @@ const HygPtsReAppmtModal = ({
         patientOverViewModal={patientOverViewModal}
         setPatientOverViewModal={setPatientOverViewModal}
         patientOverViewData={patientOverViewData}
-        isOpdRecall={isOpdRecall}
+        isOpd={false}
       />
     </>
   );

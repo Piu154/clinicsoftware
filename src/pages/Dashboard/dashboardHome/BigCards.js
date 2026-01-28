@@ -624,43 +624,7 @@ const BigCards = ({ addTagData }) => {
       </p>
     </div>
   );
-  const hygPatientsSeenHelpText = (
-    <>
-      <h5>Hyg Patients Seen – Help Guide</h5>
 
-      <strong>Description:</strong>
-      <div style={{ marginTop: "8px" }}>
-        The "Hyg Patients Seen" tracks the number of unique patients who have
-        any hygiene procedure within a given time frame.
-      </div>
-
-      <div style={{ marginTop: "8px" }}>
-        <strong>Calculation:</strong>
-      </div>
-      <div style={{ marginTop: "8px" }}>
-        <ul style={{ marginLeft: "16px" }}>
-          <li>Identify all hygiene procedures performed in the period.</li>
-          <li>List all patients who underwent these procedures.</li>
-          <li>
-            Remove duplicate entries of any patient to ensure each patient is
-            counted only once.
-          </li>
-          <li>
-            Sum the unique patient entries to get the total number of unique
-            patients seen by the hygienist(s).
-          </li>
-        </ul>
-      </div>
-
-      <div style={{ marginTop: "8px" }}>
-        <strong>Example:</strong>
-      </div>
-      <div style={{ marginLeft: "16px" }}>
-        If 10 patients visited the hygienist and 2 of them visited twice, you
-        would count only 10 unique patients, not 12.
-      </div>
-    </>
-  );
   const notOnRecallHelpText = (
     <>
       <h5>Not on Recall % – Help Guide</h5>
@@ -1123,6 +1087,108 @@ const BigCards = ({ addTagData }) => {
         <strong>Description:</strong> Total Days of Open Claims / Number of Open
         Claims
       </div>
+    </>
+  );
+  const hygPatientsSeenHelpText = (
+    <>
+      <h5>Hyg Patients Seen – Help Guide</h5>
+
+      <strong>Description:</strong>
+      <div style={{ marginTop: "8px" }}>
+        Unique Patients Seen in Hygienist(s)
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Unique Counts:</strong>
+      </div>
+      <div style={{ marginTop: "8px" }}>
+        Each patient is counted once, regardless of the number of procedures
+        they undergo.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Calculation:</strong>
+      </div>
+      <div style={{ marginTop: "8px" }}>
+        Identify all hygiene procedures performed in the period.
+        <br />
+        List all patients who underwent these procedures.
+        <br />
+        Remove duplicate entries of any patient to ensure each patient is
+        counted only once.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Example:</strong>
+      </div>
+      <div style={{ marginLeft: "16px" }}>
+        If 10 patients visited the hygienist and 2 of them visited twice,
+        <br />
+        you would count only 10 unique patients, not 12.
+      </div>
+    </>
+  );
+  const hygPreAppointmentHelpText = (
+    <>
+      <h5>Hyg Pre-Apptd – Help Guide</h5>
+
+      <strong>Description:</strong>
+      <div style={{ marginTop: "8px" }}>Hyg Pre-Appointment</div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Calculation:</strong>
+      </div>
+      <div style={{ marginTop: "8px" }}>
+        Step 1: Identify the total number of unique patients seen for any
+        hygiene procedure within the time range.
+        <br />
+        Step 2: Among these patients, count those who have booked another
+        appointment of any kind after their initial hygiene procedure.
+      </div>
+
+      <p style={{ marginTop: "8px" }}>
+        <strong>
+          Final Calculation: The count from Step 2 represents the value for Hyg
+          Pre-Appointment Any.
+        </strong>
+      </p>
+    </>
+  );
+  const hygPreAppointmentAnyPercentHelpText = (
+    <>
+      <h5>Hyg Pre-Apptd Any % – Help Guide</h5>
+
+      <strong>Description:</strong>
+      <div style={{ marginTop: "8px" }}>Hyg Pre-Appointment Any %</div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Calculation Overview:</strong>
+      </div>
+      <div style={{ marginTop: "8px" }}>
+        The calculation for this KPI is simple arithmetic. Here's how it's done:
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Numerator:</strong>
+      </div>
+      <div style={{ marginTop: "8px" }}>
+        The number of patients who had any hygiene procedure and scheduled
+        another appointment within the time range.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Denominator:</strong>
+      </div>
+      <div style={{ marginTop: "8px" }}>
+        The total number of patients who had any hygiene procedure within the
+        time range.
+      </div>
+
+      <p style={{ marginTop: "8px" }}>
+        <strong>
+          Divide the numerator by the denominator and then multiply by 100.
+        </strong>
+      </p>
     </>
   );
 
@@ -2842,7 +2908,9 @@ const BigCards = ({ addTagData }) => {
                         {
                           label: (
                             <div
-                            // onClick={() => helpMsg(currentRecallPtsHelpText)}
+                              onClick={() =>
+                                helpMsg(hygPreAppointmentAnyPercentHelpText)
+                              }
                             >
                               Help{" "}
                             </div>
@@ -2927,7 +2995,7 @@ const BigCards = ({ addTagData }) => {
                           {
                             label: (
                               <div
-                              // onClick={() => helpMsg(hygPatientsSeenHelpText)}
+                                onClick={() => helpMsg(hygPatientsSeenHelpText)}
                               >
                                 Help{" "}
                               </div>
@@ -2945,7 +3013,7 @@ const BigCards = ({ addTagData }) => {
             </Row>
             <Row className="border-bottom  py-2 d-flex align-items-center hover-row">
               <Col xs={6} className="px-3 ">
-                Hyg Pts Re Appmt
+                Hyg Pts Re-Appntd
               </Col>
               <Col
                 xs={3}
@@ -2984,9 +3052,9 @@ const BigCards = ({ addTagData }) => {
                           {
                             label: (
                               <div
-                              // onClick={() =>
-                              //   helpMsg(sameDayTreatmentHelpText)
-                              // }
+                                onClick={() =>
+                                  helpMsg(hygPreAppointmentHelpText)
+                                }
                               >
                                 Help{" "}
                               </div>
