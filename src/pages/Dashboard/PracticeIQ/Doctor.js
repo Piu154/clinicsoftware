@@ -1392,6 +1392,245 @@ const Doctor = () => {
       </div>
     </>
   );
+  const openTimeHoursHelpText = (
+    <>
+      <h5>Open Time (hrs) – Help Guide</h5>
+
+      <strong>Description:</strong>
+      <div style={{ marginTop: "8px" }}>Open Time (hrs)</div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Units:</strong>
+      </div>
+      <div style={{ marginTop: "8px" }}>Hours</div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>KPI Calculation:</strong>
+      </div>
+      <div style={{ marginTop: "8px" }}>
+        The calculation for Open Time (hours) can be performed by summing up the
+        total hours for which the selected providers are available within a
+        given time frame.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Simple Math Example:</strong>
+      </div>
+      <div style={{ marginLeft: "16px" }}>
+        Monday: 6 hours
+        <br />
+        Tuesday: 4 hours
+        <br />
+        Wednesday: 5 hours
+        <br />
+        Thursday: 3 hours
+        <br />
+        Friday: 6 hours
+      </div>
+
+      <p style={{ marginTop: "8px" }}>
+        <strong>6 + 4 + 5 + 3 + 6 = 24 hours</strong>
+      </p>
+
+      <div style={{ marginLeft: "16px" }}>
+        Thus, the Open Time (hours) for the week is 24 hours.
+      </div>
+    </>
+  );
+  const patientHrsProviderHelpText = (
+    <>
+      <h5>Patient Hrs Provider – Help Guide</h5>
+
+      <strong>Description:</strong>
+      <div style={{ marginTop: "8px" }}>Patient Hrs Provider</div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Calculation:</strong>
+      </div>
+      <div style={{ marginTop: "8px" }}>
+        To calculate the number of hours patients were seen by a provider,
+        follow these steps:
+      </div>
+
+      <div style={{ marginLeft: "16px", marginTop: "8px" }}>
+        Identify all appointments for the selected provider within the specified
+        time period.
+        <br />
+        For each appointment, check if the provider has logged a procedure in
+        the patient&apos;s ledger.
+        <br />
+        Add the duration of each qualifying appointment to get the total hours.
+        <br />
+        For multiple providers, repeat the steps above for each provider and
+        then sum their individual total hours.
+      </div>
+    </>
+  );
+  const productiveHoursProviderHelpText = (
+    <>
+      <h5>Productive Hours Provider – Help Guide</h5>
+
+      <strong>Description:</strong>
+      <div style={{ marginTop: "8px" }}>Productive Hours Provider</div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Calculation Explanation:</strong>
+      </div>
+
+      <div style={{ marginLeft: "16px", marginTop: "8px" }}>
+        Step 1: Review the schedule over the specified time period (e.g., a day,
+        week, month).
+        <br />
+        Step 2: Calculate the number of hours the provider has an appointment
+        scheduled. Each hour with an active appointment counts as one productive
+        hour.
+        <br />
+        Step 3: Use the "Schedule Utilization Ignore Codes" setting to exclude
+        non-productive procedures from being counted in the total.
+        <br />
+        Step 4: Sum the productive hours for all appointments (open and
+        completed). Ensure all completed appointments are accurately marked to
+        avoid an inflated productive hour count.
+      </div>
+    </>
+  );
+  const avgHrlyNormalisedHelpText = (
+    <>
+      <h5>Avg Hrly Normalised – Help Guide</h5>
+
+      <strong>Description:</strong>
+      <div style={{ marginTop: "8px" }}>Avg Hrly Normalised</div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Calculation Overview:</strong>
+      </div>
+
+      <div style={{ marginLeft: "16px", marginTop: "8px" }}>
+        Step 1: Calculate the Average Hourly Production.
+        <br />
+        Step 2: Determine the Schedule Utilization.
+        <br />
+        Step 3: Multiply the Average Hourly Production by the Schedule
+        Utilization rate to get the normalized value.
+      </div>
+
+      <p style={{ marginTop: "8px" }}>
+        <strong>
+          Formula: Average Hourly Production Normalised = Average Hourly
+          Production × Schedule Utilization
+        </strong>
+      </p>
+    </>
+  );
+  const daysWorkedHelpText = (
+    <>
+      <h5>Days Worked – Help Guide</h5>
+
+      <strong>Description:</strong>
+      <div style={{ marginTop: "8px" }}>Days Worked</div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Calculation Explanation:</strong>
+      </div>
+
+      <div style={{ marginLeft: "16px", marginTop: "8px" }}>
+        Review the provider's schedule for the given time range.
+        <br />
+        Count each day where the provider had more than 1 completed appointment.
+        <br />
+        Ensure that the total production for those counted days is greater than
+        $0.
+        <br />
+        The sum of these qualifying days within the time range is the KPI value
+        for "Days Worked."
+      </div>
+    </>
+  );
+  const avgPatientsSeenPerDayHelpText = (
+    <>
+      <h5>Avg Patients Seen / Day – Help Guide</h5>
+
+      <strong>Description:</strong>
+      <div style={{ marginTop: "8px" }}>Avg Patients Seen / Day</div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Calculation:</strong>
+      </div>
+
+      <div style={{ marginLeft: "16px", marginTop: "8px" }}>
+        <strong>Numerator:</strong> The total count of unique patients seen
+        within the specified time range.
+        <br />
+        <strong>Denominator:</strong> The total number of days worked in the
+        given time range.
+      </div>
+
+      <p style={{ marginTop: "8px" }}>
+        <strong>
+          Calculation in Simple Math:
+          <br />
+          Average Patients Seen per Day = (Total Count of Unique Patients Seen)
+          / (Total Number of Days Worked)
+        </strong>
+      </p>
+    </>
+  );
+  const productionNpPerNpAdjHelpText = (
+    <>
+      <h5>Production NP / NP (adj) – Help Guide</h5>
+
+      <strong>Description:</strong>
+      <div style={{ marginTop: "8px" }}>Production NP / NP (adj)</div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Understanding the Metrics:</strong>
+      </div>
+
+      <div style={{ marginLeft: "16px", marginTop: "8px" }}>
+        <strong>Adjusted Production:</strong> The total value of services
+        provided to new patients after adjustments.
+        <br />
+        <strong>New Patients:</strong> The number of patients who visit the
+        practice for the first time within the specified time frame.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Calculation Explanation:</strong>
+      </div>
+
+      <div style={{ marginLeft: "16px", marginTop: "8px" }}>
+        To calculate this KPI, you simply divide the total adjusted production
+        from new patients by the number of new patients. It can be represented
+        as:
+        <br />
+        <strong>
+          Production NP / NP (adj) = Adjusted Production on New Patients /
+          Number of New Patients
+        </strong>
+      </div>
+
+      <div style={{ marginLeft: "16px", marginTop: "8px" }}>
+        <strong>Example:</strong>
+        <br />
+        If the adjusted production from new patients in a month is $10,000 and
+        the number of new patients seen in that month is 50, then:
+        <br />
+        Production NP / NP (adj) = $10,000 / 50 = $200 per new patient
+      </div>
+    </>
+  );
+  const helpTexts = {
+    "Available Hrs": availableHoursProviderHelpText,
+    "Open Hrs": openTimeHoursHelpText,
+    "Patients Hrs": patientHrsProviderHelpText,
+    "Productive Hrs": productiveHoursProviderHelpText,
+    "Avg Hourly Normalized": avgHrlyNormalisedHelpText,
+    "Days Worked": daysWorkedHelpText,
+    "Avg Pts/day": avgPatientsSeenPerDayHelpText,
+    "Prod/Pats": productionPerPatientAdjHelpText,
+    "NP Prod/NPs": productionNpPerNpAdjHelpText,
+    "Procedures / Patient": null, // Add when you have a help text
+  };
 
   return (
     <>
@@ -2303,9 +2542,52 @@ const Doctor = () => {
                 {/* Secondary Metric (Per Patient) */}
                 {currentData.secondaryMetric && (
                   <div className="mb-3">
-                    <p className="text-muted mb-1" style={{ fontSize: "12px" }}>
-                      {currentData.secondaryMetric.label}
-                    </p>
+                    {/* Row for label and dropdown */}
+                    <div className="d-flex justify-content-between align-items-center mb-1">
+                      <p
+                        className="text-muted mb-0"
+                        style={{ fontSize: "12px" }}
+                      >
+                        {currentData.secondaryMetric.label}
+                      </p>
+
+                      <Dropdown
+                        placement="topRight"
+                        arrow
+                        trigger={["click"]}
+                        overlay={() => (
+                          <Menu
+                            items={[
+                              { label: <span>Set Goal</span>, key: "0" },
+                              {
+                                label: <span>Add to Home Page</span>,
+                                key: "1",
+                              },
+                              {
+                                label: <span>Show Detail Panel</span>,
+                                key: "3",
+                              },
+                              {
+                                label: (
+                                  <div
+                                    onClick={() =>
+                                      helpMsg(productionNpPerNpAdjHelpText)
+                                    }
+                                  >
+                                    Help
+                                  </div>
+                                ),
+                                key: "4",
+                              },
+                            ]}
+                          />
+                        )}
+                      >
+                        <BsThreeDots className="text_color cursors" />
+                      </Dropdown>
+                    </div>
+
+                    {/* Metric value */}
                     <h3
                       className="mb-2"
                       style={{ fontSize: "14px", fontWeight: "bold" }}
@@ -2314,6 +2596,8 @@ const Doctor = () => {
                         ? tabApiData.secondaryValue.toFixed(2)
                         : "0.00"}
                     </h3>
+
+                    {/* Progress bar */}
                     <div
                       className="w-100 bg-light rounded"
                       style={{ height: "8px" }}
@@ -2516,7 +2800,8 @@ const Doctor = () => {
                     {/* Metrics List */}
                     <div className="border-top">
                       {currentData.metrics.map((metric, index) => {
-                        const isAvailableHrs = metric.label === "Available Hrs";
+                        const helpText = helpTexts[metric.label];
+                        const isHelpAvailable = !!helpText;
 
                         return (
                           <div
@@ -2546,28 +2831,25 @@ const Doctor = () => {
                                       { label: "Set Goal", key: "0" },
                                       { label: "Add to Home Page", key: "1" },
                                       { label: "Show Detail Panel", key: "3" },
-
-                                      // ✅ Help always visible, clickable only for Available Hrs
                                       {
                                         label: (
                                           <span
                                             style={{
-                                              cursor: isAvailableHrs
+                                              cursor: isHelpAvailable
                                                 ? "pointer"
                                                 : "not-allowed",
-                                              opacity: isAvailableHrs ? 1 : 0.5,
+                                              opacity: isHelpAvailable
+                                                ? 1
+                                                : 0.5,
                                             }}
                                           >
                                             Help
                                           </span>
                                         ),
                                         key: "4",
-                                        disabled: !isAvailableHrs,
-                                        onClick: isAvailableHrs
-                                          ? () =>
-                                              helpMsg(
-                                                availableHoursProviderHelpText,
-                                              )
+                                        disabled: !isHelpAvailable,
+                                        onClick: isHelpAvailable
+                                          ? () => helpMsg(helpText)
                                           : undefined,
                                       },
                                     ]}
