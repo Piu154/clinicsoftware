@@ -118,7 +118,47 @@ const initialState = {
   isLoadingHygNotReappntdData: false,
   statusHygNotReappntdData: "",
   isErrorHygNotReappntdData: null,
+  ///////////////////
+  HygPtsSeenModalData: [],
+  isLoadingHygPtsSeenModalData: false,
+  statusHygPtsSeenModalData: "",
+  isErrorHygPtsSeenModalData: null,
+  ///////////////////
+  HygPtsReAppmtData: [],
+  isLoadingHygPtsReAppmtData: false,
+  statusHygPtsReAppmtData: "",
+  isErrorHygPtsReAppmtData: null,
 };
+///////https://api.dentalbookingonline.com/api/Practice/GetHygPtsReAppmt/{Clinicid}/{start}/{end}
+export const fetchHygPtsReAppmt = createAsyncThunk(
+  "HygPtsReAppmt/HygPtsReAppmtList",
+  async (params, { rejectWithValue }) => {
+    // console.log('PatientAddedparams', currentDate)
+    try {
+      const { data } = await axiosInstance.get(
+        `/api/Practice/GetHygPtsReAppmt/${params.inputFields}/${params.startDate}/${params.endDate}`,
+      );
+      return data;
+    } catch (error) {
+      return rejectWithValue("Data Not Found");
+    }
+  },
+);
+/////////https://api.dentalbookingonline.com/api/Practice/GetHygPtsSeen/{Clinicid}/{start}/{end}
+export const fetchHygPtsSeenModal = createAsyncThunk(
+  "fetchHygPtsSeen/HygPtsSeenList",
+  async (params, { rejectWithValue }) => {
+    // console.log("params", params);
+    try {
+      const { data } = await axiosInstance.get(
+        `/api/Practice/GetHygPtsSeen/${params.inputFields}/${params.startDate}/${params.endDate}`,
+      );
+      return data;
+    } catch (error) {
+      return rejectWithValue("Data Not Found");
+    }
+  },
+);
 //////////https://api.dentalbookingonline.com/api/Practice/GetHygienePatientsBasic/{Clinicid}/{start}/{end}
 export const fetchHygNotReappntd = createAsyncThunk(
   "HygNotReappntd/HygNotReappntdList",
@@ -1024,6 +1064,54 @@ const practiceIQDashboardSlice = createSlice({
       state.isLoadingHygNotReappntdData = false;
       state.isErrorHygNotReappntdData = payload;
       state.statusHygNotReappntdData = "bad req";
+    },
+    /////////////////
+    [fetchHygPtsSeenModal.fulfilled]: (state, { payload }) => {
+      if (payload.isSuccess === false) {
+        state.HygPtsSeenModalData = [];
+      } else {
+        state.HygPtsSeenModalData = payload;
+      }
+      // state.AppmtBroken = payload;
+      state.isLoadingHygPtsSeenModalData = false;
+      state.statusHygPtsSeenModalData = "Success";
+      state.isErrorHygPtsSeenModalData = null;
+    },
+    [fetchHygPtsSeenModal.pending]: (state, { payload }) => {
+      state.HygPtsSeenModalData = [];
+      state.isLoadingHygPtsSeenModalData = true;
+      state.statusHygPtsSeenModalData = "";
+      state.isErrorHygPtsSeenModalData = null;
+    },
+    [fetchHygPtsSeenModal.rejected]: (state, { payload }) => {
+      state.HygPtsSeenModalData = [];
+      state.isLoadingHygPtsSeenModalData = false;
+      state.isErrorHygPtsSeenModalData = payload;
+      state.statusHygPtsSeenModalData = "bad req";
+    },
+    /////////////////
+    [fetchHygPtsReAppmt.fulfilled]: (state, { payload }) => {
+      if (payload.isSuccess === false) {
+        state.HygPtsReAppmtData = [];
+      } else {
+        state.HygPtsReAppmtData = payload;
+      }
+      // state.AppmtBroken = payload;
+      state.isLoadingHygPtsReAppmtData = false;
+      state.statusHygPtsReAppmtData = "Success";
+      state.isErrorHygPtsReAppmtData = null;
+    },
+    [fetchHygPtsReAppmt.pending]: (state, { payload }) => {
+      state.HygPtsReAppmtData = [];
+      state.isLoadingHygPtsReAppmtData = true;
+      state.statusHygPtsReAppmtData = "";
+      state.isErrorHygPtsReAppmtData = null;
+    },
+    [fetchHygPtsReAppmt.rejected]: (state, { payload }) => {
+      state.HygPtsReAppmtData = [];
+      state.isLoadingHygPtsReAppmtData = false;
+      state.isErrorHygPtsReAppmtData = payload;
+      state.statusHygPtsReAppmtData = "bad req";
     },
   },
 });

@@ -15,6 +15,8 @@ import {
   fechRecall,
   fetchARData,
   fetchARReportData,
+  fetchHygPtsReAppmt,
+  fetchHygPtsSeenModal,
   fetchInsurenceArReportData,
   fetchNotOnRecallData,
   fetchRecallOverduePts,
@@ -35,6 +37,8 @@ import {
   fetchARClaimDataDashboard,
 } from "../../../redux/FinancialArSlice";
 import ClaimsdataModalDashboard from "../PracticeIQ/ClaimsdataModalDashboard";
+import HygptsModalShow from "./HygPtsModalShow";
+import HygPtsReAppmtModal from "./HygPtsReAppmtModal";
 const BigCards = ({ addTagData }) => {
   // console.log("addTagData", addTagData);
   const navigate = useNavigate();
@@ -61,13 +65,18 @@ const BigCards = ({ addTagData }) => {
     (state) => state.hygPtsSeenSlices,
   );
   const {
+    HygPtsReAppmtData,
+    isLoadingHygPtsReAppmtData,
+    HygPtsSeenModalData,
+    isLoadingHygPtsSeenModalData,
     PtAccept,
     isLoadingPtAccept,
     HygNotReappntdData,
     isLoadingHygNotReappntdData,
   } = useSelector((state) => state.practiceIQData);
   const [activeTab, setActiveTab] = useState("total");
-  console.log("HygNotReappntdData", HygNotReappntdData);
+  // console.log("HygPtsReAppmtData", HygPtsReAppmtData);
+
   const {
     sameDayPlanData,
     isLoadingSameDayPlan,
@@ -80,18 +89,22 @@ const BigCards = ({ addTagData }) => {
     revenueLostData,
     isLoadingRevenueLost,
     recallOverduePtsData,
-    startDate,
+
     isLoadingrecallOverduePtsDatas,
     ARReportdata,
     InsurenceArReportData,
     isLoadingInsurenceArReportData,
   } = useSelector((state) => state.practiceIQData);
-  const { setIsModalOpen, setMsg, inputFields } = useContext(Context);
+  const { setIsModalOpen, setMsg, inputFields, endDate, startDate } =
+    useContext(Context);
   const { NPSeenList, isLoadingNPSeen } = useSelector(
     (state) => state.practiceIQData,
   );
+
   const [recallPtaShow, setrecallPtsShow] = useState(false);
   const [hygPtsShow, sethygPtsShow] = useState(false);
+  const [HygPtsSeenShow, setHygPtsSeenShow] = useState(false);
+  const [HygPtsReAppmtShow, setHygPtsReAppmtShow] = useState(false);
   const [recallOverduePtsShow, setRecallOverduePtsShow] = useState(false);
   const [currentRecallPtsShow, setcurrentRecallPtsShow] = useState(false);
   const [ARurrentShow, setARurrentShow] = useState(false);
@@ -1112,9 +1125,35 @@ const BigCards = ({ addTagData }) => {
       </div>
     </>
   );
+
   useEffect(() => {
     dispatch(fetchInsurenceArReportData({ inputFields }));
   }, [inputFields]);
+  const handleHygPtsSeenClick = () => {
+    setHygPtsSeenShow(true);
+
+    // Dispatch the API call
+    dispatch(
+      fetchHygPtsSeenModal({
+        inputFields: inputFields,
+        startDate: startDate,
+        endDate: endDate,
+      }),
+    );
+  };
+
+  const handleHygPtsReAppmtClick = () => {
+    setHygPtsReAppmtShow(true);
+
+    // Dispatch the API call
+    dispatch(
+      fetchHygPtsReAppmt({
+        inputFields: inputFields,
+        startDate: startDate,
+        endDate: endDate,
+      }),
+    );
+  };
   return (
     <div className="big_cards mt-2">
       <Row className="justify-content-center mt-3">
@@ -2822,7 +2861,7 @@ const BigCards = ({ addTagData }) => {
                   <h4 className="amt_data">
                     {" "}
                     <strong
-                      className=" mb-1 cursors"
+                      className=" mb-1 "
                       // onClick={() => setcurrentRecallPtsShow(true)}
                     >
                       {isLoadingHygNotReappntdData ? (
@@ -2844,9 +2883,7 @@ const BigCards = ({ addTagData }) => {
                 Hyg Pts Seen
               </Col>
               <Col xs={3} className="text-center cursors">
-                <span
-                // onClick={() => sethygPtsShow(true)}
-                >
+                <span onClick={handleHygPtsSeenClick}>
                   {isLoadingHygNotReappntdData ? (
                     <Loader paramsHeight={4} imgSize="40px" />
                   ) : (
@@ -2908,9 +2945,13 @@ const BigCards = ({ addTagData }) => {
             </Row>
             <Row className="border-bottom  py-2 d-flex align-items-center hover-row">
               <Col xs={6} className="px-3 ">
-                Hyg PTs Re Appmt
+                Hyg Pts Re Appmt
               </Col>
-              <Col xs={3} className="text-center ">
+              <Col
+                xs={3}
+                className="text-center cursors"
+                onClick={handleHygPtsReAppmtClick}
+              >
                 {isLoadingHygNotReappntdData ? (
                   <Loader paramsHeight={4} imgSize="40px" />
                 ) : (
@@ -4652,6 +4693,11 @@ const BigCards = ({ addTagData }) => {
         recallPtaShow={recallPtaShow}
         setrecallPtsShow={setrecallPtsShow}
       />
+      <HygptsModalShow
+        HygPtsSeenShow={HygPtsSeenShow}
+        setHygPtsSeenShow={setHygPtsSeenShow}
+        HygPtsSeenModalData={HygPtsSeenModalData}
+      />
       <NotOnRecallPts
         notOnRecalldata={notOnRecalldata}
         isLoadingnotOnRecall={isLoadingnotOnRecall}
@@ -4669,6 +4715,11 @@ const BigCards = ({ addTagData }) => {
         HygPtsSeenData={HygPtsSeenData}
         hygPtsShow={hygPtsShow}
         sethygPtsShow={sethygPtsShow}
+      />
+      <HygPtsReAppmtModal
+        HygPtsReAppmtData={HygPtsReAppmtData}
+        HygPtsReAppmtShow={HygPtsReAppmtShow}
+        setHygPtsReAppmtShow={setHygPtsReAppmtShow}
       />
       <CollectionModal
         showCollectionModal={showCollectionModal}
