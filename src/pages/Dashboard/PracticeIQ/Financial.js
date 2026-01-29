@@ -89,6 +89,9 @@ const Financial = () => {
   const [patientOverViewData, setPatientOverViewData] = useState([]);
   const [patientOverViewModal, setPatientOverViewModal] = useState(false);
   const [searchText, setSearchText] = useState("");
+  const { FinancialBasic, isLoadingFinancialBasic } = useSelector(
+    (state) => state.PracticeFinancial,
+  );
   const items = accountsReceivablesDataFinancial;
   useEffect(() => {
     dispatch(fetchInsurenceArReportDataFinancial({ inputFields }));
@@ -148,18 +151,25 @@ const Financial = () => {
   const safeInsuranceData = Array.isArray(insuranceData)
     ? insuranceData
     : Array.isArray(insuranceData?.data)
-    ? insuranceData.data
-    : [];
-
+      ? insuranceData.data
+      : [];
+  // console.log("FinancialBasic", FinancialBasic);
   const totalSum = safeInsuranceData.reduce((sum, item) => {
     const value =
       parseFloat(
         typeof item.total === "string"
           ? item.total.replace(/,/g, "")
-          : item.total
+          : item.total,
       ) || 0;
     return sum + value;
   }, 0);
+  const MAX_CREDITS = 100000;
+  const adjCredits = FinancialBasic?.adjCredits ?? 0;
+
+  const progressPercent = Math.min(
+    100,
+    Math.round((adjCredits / MAX_CREDITS) * 100),
+  );
 
   const roundedTotal = parseFloat(totalSum.toFixed(2));
   // Helper function to format large numbers (e.g., 5.83M)
@@ -784,9 +794,7 @@ const Financial = () => {
 
   const [rowData, setRowData] = useState([]);
   const { isModalOpen, setIsModalOpen, msg, setMsg } = useContext(Context);
-  const { FinancialBasic, isLoadingFinancialBasic } = useSelector(
-    (state) => state.PracticeFinancial
-  );
+
   // console.log("FinancialBasic", FinancialBasic);
   const helpMsg = (e) => {
     setMsg(e);
@@ -906,7 +914,7 @@ const Financial = () => {
     if (searchQuery && searchQuery.trim() !== "") {
       const searchLower = searchQuery.toLowerCase().trim();
       filtered = filtered.filter(
-        (row) => row.patName && row.patName.toLowerCase().includes(searchLower)
+        (row) => row.patName && row.patName.toLowerCase().includes(searchLower),
       );
     }
 
@@ -1031,7 +1039,7 @@ const Financial = () => {
       audittrial({
         clinicId: inputFields,
         comment: `Financial Report Excel exported: ${startDate} to ${endDate}`,
-      })
+      }),
     );
     const params = {
       fileName: "AR Detail.csv",
@@ -1153,7 +1161,7 @@ const Financial = () => {
                             {
                               style: "currency",
                               currency: "USD",
-                            }
+                            },
                           )
                         )}
                       </h4>
@@ -1212,7 +1220,7 @@ const Financial = () => {
                             {
                               style: "currency",
                               currency: "USD",
-                            }
+                            },
                           )
                         )}
                       </h4>
@@ -1406,7 +1414,7 @@ const Financial = () => {
                                   <div
                                     onClick={() =>
                                       helpMsg(
-                                        "Total Adjustments for the time range being viewed"
+                                        "Total Adjustments for the time range being viewed",
                                       )
                                     }
                                   >
@@ -1422,24 +1430,21 @@ const Financial = () => {
                         <BsThreeDots className="text_color hover_dots text-white" />
                       </Dropdown>
                     </div>
-                    <div className="d-flex justify-content-around align-items-center">
-                      <h4 className="amt_data">
+                    <div className="d-flex flex-column align-items-center">
+                      <h4 className="amt_data mb-2">
                         {isLoadingFinancialBasic ? (
                           <Loader paramsHeight={7} />
                         ) : (
-                          <>
-                            {" "}
-                            {FinancialBasic?.totalAdj?.toLocaleString("en-US", {
-                              style: "currency",
-                              currency: "USD",
-                            })}
-                          </>
+                          FinancialBasic?.adjCredits?.toLocaleString("en-US", {
+                            style: "currency",
+                            currency: "USD",
+                          })
                         )}
                       </h4>
+
                       <Progress
-                        type="dashboard"
-                        percent={75}
-                        width={80}
+                        percent={progressPercent}
+                        width={60}
                         gapDegree={180}
                         strokeColor="rgb(69, 210, 185)"
                       />
@@ -1669,7 +1674,7 @@ const Financial = () => {
                           {
                             style: "currency",
                             currency: "USD",
-                          }
+                          },
                         )
                       )}
                     </Col>
@@ -1742,7 +1747,7 @@ const Financial = () => {
                           {
                             style: "currency",
                             currency: "USD",
-                          }
+                          },
                         )
                       )}
                     </Col>
@@ -1815,7 +1820,7 @@ const Financial = () => {
                           {
                             style: "currency",
                             currency: "USD",
-                          }
+                          },
                         )
                       )}
                     </Col>
@@ -2062,7 +2067,7 @@ const Financial = () => {
                                   <div
                                     onClick={() =>
                                       helpMsg(
-                                        "Total AR(Current) for the time range being viewed."
+                                        "Total AR(Current) for the time range being viewed.",
                                       )
                                     }
                                   >
@@ -2233,9 +2238,9 @@ const Financial = () => {
                             {formatCurrency(
                               accountsReceivablesDataFinancial
                                 ? Number(
-                                    accountsReceivablesDataFinancial?.total_BalTotal
+                                    accountsReceivablesDataFinancial?.total_BalTotal,
                                   ).toFixed(2)
-                                : "0.00"
+                                : "0.00",
                             )}
                           </>
                         )}
@@ -2462,9 +2467,9 @@ const Financial = () => {
                             {formatCurrency(
                               accountsReceivablesDataFinancial
                                 ? Number(
-                                    accountsReceivablesDataFinancial?.total_PatientOwes
+                                    accountsReceivablesDataFinancial?.total_PatientOwes,
                                   ).toFixed(2)
-                                : "0.00"
+                                : "0.00",
                             )}
                           </>
                         )}
@@ -2769,7 +2774,7 @@ const Financial = () => {
                           <>
                             {accountsReceivablesDataFinancial
                               ? Number(
-                                  accountsReceivablesDataFinancial?.total_PatientOwes
+                                  accountsReceivablesDataFinancial?.total_PatientOwes,
                                 ).toFixed(2)
                               : "0.00"}
                           </>
@@ -2964,7 +2969,7 @@ const Financial = () => {
                       >
                         $
                         {Math.abs(
-                          calculateCreditTotals().current
+                          calculateCreditTotals().current,
                         ).toLocaleString()}
                       </div>
                     </div>
@@ -2992,7 +2997,7 @@ const Financial = () => {
                       >
                         $
                         {Math.abs(
-                          calculateCreditTotals().over30
+                          calculateCreditTotals().over30,
                         ).toLocaleString()}
                       </div>
                     </div>
@@ -3020,7 +3025,7 @@ const Financial = () => {
                       >
                         $
                         {Math.abs(
-                          calculateCreditTotals().over60
+                          calculateCreditTotals().over60,
                         ).toLocaleString()}
                       </div>
                     </div>
@@ -3048,7 +3053,7 @@ const Financial = () => {
                       >
                         $
                         {formatLargeNumber(
-                          Math.abs(calculateCreditTotals().over90)
+                          Math.abs(calculateCreditTotals().over90),
                         )}
                       </div>
                     </div>
