@@ -162,7 +162,28 @@ const Doctor = () => {
   const { practiceIQBasic, isLoadingPracticeIQBasic } = useSelector(
     (state) => state.practiceIQList,
   );
-  // console.log("practiceIQBasic", practiceIQBasic);
+  //practiceIQData
+  const { ProcedureSummariesData, isLoadingProcedureSummariesData } =
+    useSelector((state) => state.practiceIQData);
+  const PROCEDURE_CATEGORIES = [
+    "Diagnostic",
+    "Preventive",
+    "Perio",
+    "Adjunctive",
+    "Uncategorized",
+    "Resto Basic",
+    "Resto Major",
+    "Endo",
+    "Implant",
+    "Surgery",
+    "Ortho",
+    "Prostho Fixed",
+    "Removable",
+    "Prostho Removable",
+  ];
+
+  const [productionView, setProductionView] = useState("Hyg");
+  // console.log("ProcedureSummariesData", ProcedureSummariesData);
   const {
     NpTxAcceptData,
     isLoadingNpTxAccept,
@@ -802,6 +823,34 @@ const Doctor = () => {
       </ul>
     </>
   );
+  const diagnosticProductionHelpText = (
+    <>
+      <h5>Diagnostic Production – Help Guide</h5>
+
+      <div style={{ marginTop: "4px" }}>
+        <strong>Description:</strong> Revenue generated from diagnostic exams
+        and imaging services such as routine checkups, X-rays, and diagnostic
+        tests.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        This metric reflects production from diagnostic services performed to
+        evaluate a patient’s oral health and identify treatment needs. These
+        services typically represent the first step in a patient’s care journey.
+      </div>
+
+      <ul style={{ marginLeft: "16px", marginTop: "4px" }}>
+        <li>
+          <strong>Included Services:</strong> Exams, radiographs (X-rays), and
+          diagnostic testing.
+        </li>
+        <li>
+          <strong>Service Codes:</strong> Codes are configurable in the{" "}
+          <em>Service Code Settings</em>.
+        </li>
+      </ul>
+    </>
+  );
 
   const recallPtAcceptHelpText = (
     <>
@@ -1033,6 +1082,102 @@ const Doctor = () => {
       </ul>
     </>
   );
+  const productionByCategoryHelpText = (
+    <>
+      <h5>Production by Category – Help Guide</h5>
+
+      <div style={{ marginTop: "4px" }}>
+        <strong>Description:</strong> Breakdown of total production revenue by
+        procedure category based on configured service codes.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Overview:</strong>
+        <br />
+        Production by Category shows how revenue is distributed across different
+        types of dental procedures. Each category groups related service codes,
+        allowing providers to understand where clinical and financial focus is
+        concentrated.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Categories Explained:</strong>
+      </div>
+
+      <ul style={{ marginLeft: "16px", marginTop: "6px" }}>
+        <li>
+          <strong>Diagnostic Production:</strong> Revenue from exams and imaging
+          services such as checkups, X-rays, and diagnostic tests. Codes are
+          configurable in Service Code Settings.
+        </li>
+        <li>
+          <strong>Preventive Production:</strong> Revenue from hygiene and
+          preventive care including cleanings, fluoride treatments, polishing,
+          and oral hygiene instructions.
+        </li>
+        <li>
+          <strong>Periodontics Production (Perio):</strong> Revenue from
+          gum-related treatments such as scaling, root planing, and periodontal
+          therapy.
+        </li>
+        <li>
+          <strong>Adjunctive Production:</strong> Revenue from supporting
+          services and add-ons such as sedation, nitrous oxide, cosmetic
+          procedures, and retail product sales.
+        </li>
+        <li>
+          <strong>Uncategorized Production:</strong> Revenue from service codes
+          that are not assigned to any production category. Often includes
+          custom or newly added codes.
+        </li>
+        <li>
+          <strong>Restorative Basic Production:</strong> Revenue from fillings
+          and other simple restorative procedures.
+        </li>
+        <li>
+          <strong>Restorative Major Production:</strong> Revenue from crowns,
+          onlays, veneers, and other indirect restorative procedures.
+        </li>
+        <li>
+          <strong>Endodontics Production:</strong> Revenue from root canal
+          treatments and related endodontic procedures.
+        </li>
+        <li>
+          <strong>Implant Services Production:</strong> Revenue from implant
+          placement and implant-supported restorative procedures.
+        </li>
+        <li>
+          <strong>Oral Surgery Production:</strong> Revenue from surgical dental
+          procedures such as extractions and other oral surgeries.
+        </li>
+        <li>
+          <strong>Orthodontic Production:</strong> Revenue from braces,
+          aligners, and orthodontic treatments.
+        </li>
+        <li>
+          <strong>Prosth Fixed Production:</strong> Revenue from fixed
+          prosthetics such as bridges, pontics, and retainers.
+        </li>
+        <li>
+          <strong>Prosth Removable Production:</strong> Revenue from removable
+          prosthetics such as dentures, excluding implant-supported prosthetics.
+        </li>
+        <li>
+          <strong>Maxillofacial Prosth Production:</strong> Revenue from
+          specialized maxillofacial prosthetic procedures.
+        </li>
+      </ul>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Calculation:</strong>
+        <br />
+        Production for each category is calculated by summing the total fees of
+        completed and scheduled procedures whose service codes belong to that
+        category, within the selected date range.
+      </div>
+    </>
+  );
+
   const ptAcceptHelpText = (
     <>
       <h5>PtAccept % – Help Guide</h5>
@@ -1975,9 +2120,9 @@ const Doctor = () => {
                 marginBottom: "16px",
               }}
             >
-              <div className="big_cards_card  mt-3  p-3 bg-white shadow-sm">
-                {/*card heading  */}
-                <div className="d-flex px-2 justify-content-between ">
+              <div className="big_cards_card mt-3 p-3 bg-white shadow-sm">
+                {/* Card heading */}
+                <div className="d-flex px-2 justify-content-between">
                   <h6 className="font_bold">Production</h6>
                   <Dropdown
                     placement="topRight"
@@ -1990,7 +2135,15 @@ const Doctor = () => {
                           { label: <span>Add to Home Page</span>, key: "1" },
                           { label: <span>Show Detail Panel</span>, key: "3" },
                           {
-                            label: <div>Help </div>,
+                            label: (
+                              <div
+                                onClick={() =>
+                                  helpMsg(productionByCategoryHelpText)
+                                }
+                              >
+                                Help{" "}
+                              </div>
+                            ),
                             key: "4",
                           },
                         ]}
@@ -2000,448 +2153,520 @@ const Doctor = () => {
                     <BsThreeDots className="text_color cursors" />
                   </Dropdown>
                 </div>
-                {/*end card heading  */}
+                {/* End card heading */}
+
+                {/* Toggle Buttons */}
                 <div className="d-flex mt-2 align-items-center">
                   <div
-                    className=" px-4   py-2 shadow mr-2 bg-white"
-                    style={{ borderRadius: "16px", cursor: "pointer" }}
+                    className={`allDoctor py-2 mr-1 ${
+                      productionView === "Hyg"
+                        ? "active-tab-pill shadow"
+                        : "bg-white"
+                    }`}
+                    style={{
+                      borderRadius: "16px",
+                      cursor: "pointer",
+                      paddingRight: "1rem",
+                    }}
+                    onClick={() => setProductionView("Hyg")}
                   >
                     Hyg
                   </div>
                   <div
-                    className="  px-4   py-2  mr-2 bg-white"
-                    style={{ borderRadius: "16px", cursor: "pointer" }}
+                    className={`allDoctor py-2 mr-1 ${
+                      productionView === "Detail"
+                        ? "active-tab-pill shadow"
+                        : "bg-white"
+                    }`}
+                    style={{
+                      borderRadius: "16px",
+                      cursor: "pointer",
+                      paddingRight: "1rem",
+                    }}
+                    onClick={() => setProductionView("Detail")}
                   >
                     Detail
                   </div>
                 </div>
-                <div className="d-flex justify-content-between align-items-center px-3 py-2 border-bottom">
-                  <h5 className="m-0">
-                    {(grossData?.[0]?.totalSum || 0)?.toLocaleString("en-US", {
-                      style: "currency",
-                      currency: "USD",
-                    })}
-                  </h5>
 
-                  <Progress
-                    type="dashboard"
-                    percent={75}
-                    width={80}
-                    gapDegree={180}
-                    strokeColor="rgb(69, 210, 185)"
-                  />
-                </div>
-
-                <Row className="border-bottom py-2">
-                  <Col xs={5} className="px-4 ">
-                    Adjusted
-                  </Col>
-                  <Col xs={4} style={{ textAlign: "left" }}>
-                    <div>
-                      {isLoadinggrossData ? (
-                        <Loader paramsHeight={7} imgSize={"60px"} />
-                      ) : (
-                        <h6 style={{ textAlign: "left" }}>
-                          {(grossData?.[0]?.adjusted || 0)?.toLocaleString(
-                            "en-US",
-                            {
-                              style: "currency",
-                              currency: "USD",
-                            },
-                          )}{" "}
-                        </h6>
-                      )}
-                    </div>
-                  </Col>
-                  <Col xs={3} className="text-start pe-4">
-                    <div className="d-flex justify-content-end icon-container">
-                      <Dropdown
-                        placement="topRight"
-                        arrow
-                        trigger={["click"]}
-                        overlay={() => (
-                          <Menu
-                            items={[
-                              {
-                                label: (
-                                  <div
-                                    onClick={() =>
-                                      navigate("/dashboard/Goal-Settings")
-                                    }
-                                  >
-                                    Set Goal
-                                  </div>
-                                ),
-                                key: "0",
-                              },
-                              {
-                                label: <span>Add to Home Page</span>,
-                                key: "1",
-                              },
-                              {
-                                label: <span>Show Detail Panel</span>,
-                                key: "3",
-                              },
-                              {
-                                label: (
-                                  <div
-                                  // onClick={() => helpMsg(projectionHelpText)}
-                                  >
-                                    Help{" "}
-                                  </div>
-                                ),
-                                key: "4",
-                              },
-                            ]}
-                          />
-                        )}
-                      >
-                        <BsThreeDots className="cursor-pointer three-dots-icon" />
-                      </Dropdown>
-                    </div>
-                  </Col>
-                </Row>
-                <Row className="border-bottom py-2">
-                  <Col xs={5} className="px-4 ">
-                    Collection
-                  </Col>
-                  <Col xs={4} style={{ textAlign: "left" }}>
-                    <div>
-                      {isLoadingcollectionData ? (
-                        <Loader paramsHeight={7} imgSize={"60px"} />
-                      ) : (
-                        <h6 style={{ textAlign: "left" }}>
-                          {(
-                            unColectionData?.[0]?.collections || 0
-                          )?.toLocaleString("en-US", {
+                {/* Hyg View - Show when productionView === "Hyg" */}
+                {productionView === "Hyg" && (
+                  <>
+                    <div className="d-flex justify-content-between align-items-center px-3 py-2 border-bottom">
+                      <h5 className="m-0">
+                        {(grossData?.[0]?.totalSum || 0)?.toLocaleString(
+                          "en-US",
+                          {
                             style: "currency",
                             currency: "USD",
-                          })}{" "}
-                        </h6>
-                      )}
-                    </div>
-                  </Col>
-                  <Col xs={3} className="text-start pe-4">
-                    <div className="d-flex justify-content-end icon-container">
-                      <Dropdown
-                        placement="topRight"
-                        arrow
-                        trigger={["click"]}
-                        overlay={() => (
-                          <Menu
-                            items={[
-                              {
-                                label: (
-                                  <div
-                                    onClick={() =>
-                                      navigate("/dashboard/Goal-Settings")
-                                    }
-                                  >
-                                    Set Goal
-                                  </div>
-                                ),
-                                key: "0",
-                              },
-                              {
-                                label: <span>Add to Home Page</span>,
-                                key: "1",
-                              },
-                              {
-                                label: <span>Show Detail Panel</span>,
-                                key: "3",
-                              },
-                              {
-                                label: (
-                                  <div
-                                  // onClick={() => helpMsg(projectionHelpText)}
-                                  >
-                                    Help{" "}
-                                  </div>
-                                ),
-                                key: "4",
-                              },
-                            ]}
-                          />
+                          },
                         )}
-                      >
-                        <BsThreeDots className="cursor-pointer three-dots-icon" />
-                      </Dropdown>
-                    </div>
-                  </Col>
-                </Row>
-                <Row className="border-bottom py-2">
-                  <Col xs={5} className="px-4 ">
-                    Adjustments
-                  </Col>
+                      </h5>
 
-                  <Col xs={4} style={{ textAlign: "left" }}>
-                    <div>
-                      {isLoadingcollectionData ? (
-                        <Loader paramsHeight={7} imgSize={"60px"} />
-                      ) : (
-                        <h6 style={{ textAlign: "left" }}>
-                          {(
-                            grossData?.[0]?.totalAdjustment || 0
-                          )?.toLocaleString("en-US", {
-                            style: "currency",
-                            currency: "USD",
-                          })}{" "}
-                        </h6>
-                      )}
+                      <Progress
+                        type="dashboard"
+                        percent={75}
+                        width={80}
+                        gapDegree={180}
+                        strokeColor="rgb(69, 210, 185)"
+                      />
                     </div>
-                  </Col>
-                  <Col xs={3} className="text-start pe-4">
-                    <div className="d-flex justify-content-end icon-container">
-                      <Dropdown
-                        placement="topRight"
-                        arrow
-                        trigger={["click"]}
-                        overlay={() => (
-                          <Menu
-                            items={[
-                              {
-                                label: (
-                                  <div
-                                    onClick={() =>
-                                      navigate("/dashboard/Goal-Settings")
-                                    }
-                                  >
-                                    Set Goal
-                                  </div>
-                                ),
-                                key: "0",
-                              },
-                              {
-                                label: <span>Add to Home Page</span>,
-                                key: "1",
-                              },
-                              {
-                                label: <span>Show Detail Panel</span>,
-                                key: "3",
-                              },
-                              {
-                                label: (
-                                  <div
-                                  // onClick={() => helpMsg(projectionHelpText)}
-                                  >
-                                    Help{" "}
-                                  </div>
-                                ),
-                                key: "4",
-                              },
-                            ]}
-                          />
-                        )}
-                      >
-                        <BsThreeDots className="cursor-pointer three-dots-icon" />
-                      </Dropdown>
-                    </div>
-                  </Col>
-                </Row>
-                <Row className="border-bottom py-2">
-                  <Col xs={5} className="px-4 ">
-                    Projection
-                  </Col>
 
-                  <Col xs={4} style={{ textAlign: "left" }}>
-                    <div>
-                      {isLoadingcollectionData ? (
-                        <Loader paramsHeight={7} imgSize={"60px"} />
-                      ) : (
-                        <h6 style={{ textAlign: "left" }}>
-                          {" "}
-                          {(
-                            practiceIQBasic?.projectionAmount || 0
-                          )?.toLocaleString("en-US", {
-                            style: "currency",
-                            currency: "USD",
-                          })}
-                        </h6>
-                      )}
-                    </div>
-                  </Col>
-                  <Col xs={3} className="text-start pe-4">
-                    <div className="d-flex justify-content-end icon-container">
-                      <Dropdown
-                        placement="topRight"
-                        arrow
-                        trigger={["click"]}
-                        overlay={() => (
-                          <Menu
-                            items={[
-                              {
-                                label: (
-                                  <div
-                                    onClick={() =>
-                                      navigate("/dashboard/Goal-Settings")
-                                    }
-                                  >
-                                    Set Goal
-                                  </div>
-                                ),
-                                key: "0",
-                              },
-                              {
-                                label: <span>Add to Home Page</span>,
-                                key: "1",
-                              },
-                              {
-                                label: <span>Show Detail Panel</span>,
-                                key: "3",
-                              },
-                              {
-                                label: (
-                                  <div
-                                    onClick={() => helpMsg(projectionHelpText)}
-                                  >
-                                    Help{" "}
-                                  </div>
-                                ),
-                                key: "4",
-                              },
-                            ]}
-                          />
-                        )}
-                      >
-                        <BsThreeDots className="cursor-pointer three-dots-icon" />
-                      </Dropdown>
-                    </div>
-                  </Col>
-                </Row>
-                <Row className="border-bottom py-2">
-                  <Col xs={5} className="px-4 ">
-                    Average Production/NP
-                  </Col>
+                    <Row className="border-bottom py-2">
+                      <Col xs={5} className="px-4">
+                        Adjusted
+                      </Col>
+                      <Col xs={4} style={{ textAlign: "left" }}>
+                        <div>
+                          {isLoadinggrossData ? (
+                            <Loader paramsHeight={7} imgSize={"60px"} />
+                          ) : (
+                            <h6 style={{ textAlign: "left" }}>
+                              {(grossData?.[0]?.adjusted || 0)?.toLocaleString(
+                                "en-US",
+                                {
+                                  style: "currency",
+                                  currency: "USD",
+                                },
+                              )}
+                            </h6>
+                          )}
+                        </div>
+                      </Col>
+                      <Col xs={3} className="text-start pe-4">
+                        <div className="d-flex justify-content-end icon-container">
+                          <Dropdown
+                            placement="topRight"
+                            arrow
+                            trigger={["click"]}
+                            overlay={() => (
+                              <Menu
+                                items={[
+                                  {
+                                    label: (
+                                      <div
+                                        onClick={() =>
+                                          navigate("/dashboard/Goal-Settings")
+                                        }
+                                      >
+                                        Set Goal
+                                      </div>
+                                    ),
+                                    key: "0",
+                                  },
+                                  {
+                                    label: <span>Add to Home Page</span>,
+                                    key: "1",
+                                  },
+                                  {
+                                    label: <span>Show Detail Panel</span>,
+                                    key: "3",
+                                  },
+                                  {
+                                    label: (
+                                      <div
+                                      // onClick={() =>
+                                      //   helpMsg(productionByCategoryHelpText)
+                                      // }
+                                      >
+                                        Help{" "}
+                                      </div>
+                                    ),
+                                    key: "4",
+                                  },
+                                ]}
+                              />
+                            )}
+                          >
+                            <BsThreeDots className="cursor-pointer three-dots-icon" />
+                          </Dropdown>
+                        </div>
+                      </Col>
+                    </Row>
 
-                  <Col xs={4} style={{ textAlign: "left" }}>
-                    <div>
-                      {isLoadingcollectionData ? (
-                        <Loader paramsHeight={7} imgSize={"60px"} />
-                      ) : (
-                        <h6 style={{ textAlign: "left" }}>
-                          {(colectionData?.[0]?.avgProd || 0)?.toLocaleString(
-                            "en-US",
-                            {
-                              style: "currency",
-                              currency: "USD",
-                            },
-                          )}{" "}
-                        </h6>
-                      )}
-                    </div>
-                  </Col>
-                  <Col xs={3} className="text-start pe-4">
-                    <div className="d-flex justify-content-end icon-container">
-                      <Dropdown
-                        placement="topRight"
-                        arrow
-                        trigger={["click"]}
-                        overlay={() => (
-                          <Menu
-                            items={[
-                              {
-                                label: (
-                                  <div
-                                    onClick={() =>
-                                      navigate("/dashboard/Goal-Settings")
-                                    }
-                                  >
-                                    Set Goal
-                                  </div>
-                                ),
-                                key: "0",
-                              },
-                              {
-                                label: <span>Add to Home Page</span>,
-                                key: "1",
-                              },
-                              {
-                                label: <span>Show Detail Panel</span>,
-                                key: "3",
-                              },
-                              {
-                                label: (
-                                  <div
-                                  // onClick={() => helpMsg(projectionHelpText)}
-                                  >
-                                    Help{" "}
-                                  </div>
-                                ),
-                                key: "4",
-                              },
-                            ]}
-                          />
-                        )}
-                      >
-                        <BsThreeDots className="cursor-pointer three-dots-icon" />
-                      </Dropdown>
-                    </div>
-                  </Col>
-                </Row>
-                <Row className="border-bottom py-2">
-                  <Col xs={5} className="px-4 ">
-                    Patients Seen
-                  </Col>
+                    <Row className="border-bottom py-2">
+                      <Col xs={5} className="px-4">
+                        Collection
+                      </Col>
+                      <Col xs={4} style={{ textAlign: "left" }}>
+                        <div>
+                          {isLoadingcollectionData ? (
+                            <Loader paramsHeight={7} imgSize={"60px"} />
+                          ) : (
+                            <h6 style={{ textAlign: "left" }}>
+                              {(
+                                unColectionData?.[0]?.collections || 0
+                              )?.toLocaleString("en-US", {
+                                style: "currency",
+                                currency: "USD",
+                              })}
+                            </h6>
+                          )}
+                        </div>
+                      </Col>
+                      <Col xs={3} className="text-start pe-4">
+                        <div className="d-flex justify-content-end icon-container">
+                          <Dropdown
+                            placement="topRight"
+                            arrow
+                            trigger={["click"]}
+                            overlay={() => (
+                              <Menu
+                                items={[
+                                  {
+                                    label: (
+                                      <div
+                                        onClick={() =>
+                                          navigate("/dashboard/Goal-Settings")
+                                        }
+                                      >
+                                        Set Goal
+                                      </div>
+                                    ),
+                                    key: "0",
+                                  },
+                                  {
+                                    label: <span>Add to Home Page</span>,
+                                    key: "1",
+                                  },
+                                  {
+                                    label: <span>Show Detail Panel</span>,
+                                    key: "3",
+                                  },
+                                  {
+                                    label: <div>Help</div>,
+                                    key: "4",
+                                  },
+                                ]}
+                              />
+                            )}
+                          >
+                            <BsThreeDots className="cursor-pointer three-dots-icon" />
+                          </Dropdown>
+                        </div>
+                      </Col>
+                    </Row>
 
-                  <Col xs={4} style={{ textAlign: "left" }}>
-                    <div>
-                      {isLoadingcollectionData ? (
-                        <Loader paramsHeight={7} imgSize={"60px"} />
-                      ) : (
-                        <h6 style={{ textAlign: "left" }}>
-                          {grossData?.[0]?.patientsSeen || 0}{" "}
-                        </h6>
-                      )}
-                    </div>
-                  </Col>
-                  <Col xs={3} className="text-start pe-4">
-                    <div className="d-flex justify-content-end icon-container">
-                      <Dropdown
-                        placement="topRight"
-                        arrow
-                        trigger={["click"]}
-                        overlay={() => (
-                          <Menu
-                            items={[
-                              {
-                                label: (
-                                  <div
-                                    onClick={() =>
-                                      navigate("/dashboard/Goal-Settings")
-                                    }
-                                  >
-                                    Set Goal
-                                  </div>
-                                ),
-                                key: "0",
-                              },
-                              {
-                                label: <span>Add to Home Page</span>,
-                                key: "1",
-                              },
-                              {
-                                label: <span>Show Detail Panel</span>,
-                                key: "3",
-                              },
-                              {
-                                label: (
-                                  <div
-                                  // onClick={() => helpMsg(projectionHelpText)}
-                                  >
-                                    Help{" "}
-                                  </div>
-                                ),
-                                key: "4",
-                              },
-                            ]}
-                          />
-                        )}
-                      >
-                        <BsThreeDots className="cursor-pointer three-dots-icon" />
-                      </Dropdown>
-                    </div>
-                  </Col>
-                </Row>
+                    <Row className="border-bottom py-2">
+                      <Col xs={5} className="px-4">
+                        Adjustments
+                      </Col>
+                      <Col xs={4} style={{ textAlign: "left" }}>
+                        <div>
+                          {isLoadingcollectionData ? (
+                            <Loader paramsHeight={7} imgSize={"60px"} />
+                          ) : (
+                            <h6 style={{ textAlign: "left" }}>
+                              {(
+                                grossData?.[0]?.totalAdjustment || 0
+                              )?.toLocaleString("en-US", {
+                                style: "currency",
+                                currency: "USD",
+                              })}
+                            </h6>
+                          )}
+                        </div>
+                      </Col>
+                      <Col xs={3} className="text-start pe-4">
+                        <div className="d-flex justify-content-end icon-container">
+                          <Dropdown
+                            placement="topRight"
+                            arrow
+                            trigger={["click"]}
+                            overlay={() => (
+                              <Menu
+                                items={[
+                                  {
+                                    label: (
+                                      <div
+                                        onClick={() =>
+                                          navigate("/dashboard/Goal-Settings")
+                                        }
+                                      >
+                                        Set Goal
+                                      </div>
+                                    ),
+                                    key: "0",
+                                  },
+                                  {
+                                    label: <span>Add to Home Page</span>,
+                                    key: "1",
+                                  },
+                                  {
+                                    label: <span>Show Detail Panel</span>,
+                                    key: "3",
+                                  },
+                                  {
+                                    label: <div>Help</div>,
+                                    key: "4",
+                                  },
+                                ]}
+                              />
+                            )}
+                          >
+                            <BsThreeDots className="cursor-pointer three-dots-icon" />
+                          </Dropdown>
+                        </div>
+                      </Col>
+                    </Row>
+
+                    <Row className="border-bottom py-2">
+                      <Col xs={5} className="px-4">
+                        Projection
+                      </Col>
+                      <Col xs={4} style={{ textAlign: "left" }}>
+                        <div>
+                          {isLoadingcollectionData ? (
+                            <Loader paramsHeight={7} imgSize={"60px"} />
+                          ) : (
+                            <h6 style={{ textAlign: "left" }}>
+                              {(
+                                practiceIQBasic?.projectionAmount || 0
+                              )?.toLocaleString("en-US", {
+                                style: "currency",
+                                currency: "USD",
+                              })}
+                            </h6>
+                          )}
+                        </div>
+                      </Col>
+                      <Col xs={3} className="text-start pe-4">
+                        <div className="d-flex justify-content-end icon-container">
+                          <Dropdown
+                            placement="topRight"
+                            arrow
+                            trigger={["click"]}
+                            overlay={() => (
+                              <Menu
+                                items={[
+                                  {
+                                    label: (
+                                      <div
+                                        onClick={() =>
+                                          navigate("/dashboard/Goal-Settings")
+                                        }
+                                      >
+                                        Set Goal
+                                      </div>
+                                    ),
+                                    key: "0",
+                                  },
+                                  {
+                                    label: <span>Add to Home Page</span>,
+                                    key: "1",
+                                  },
+                                  {
+                                    label: <span>Show Detail Panel</span>,
+                                    key: "3",
+                                  },
+                                  {
+                                    label: (
+                                      <div
+                                        onClick={() =>
+                                          helpMsg(projectionHelpText)
+                                        }
+                                      >
+                                        Help
+                                      </div>
+                                    ),
+                                    key: "4",
+                                  },
+                                ]}
+                              />
+                            )}
+                          >
+                            <BsThreeDots className="cursor-pointer three-dots-icon" />
+                          </Dropdown>
+                        </div>
+                      </Col>
+                    </Row>
+
+                    <Row className="border-bottom py-2">
+                      <Col xs={5} className="px-4">
+                        Average Production/NP
+                      </Col>
+                      <Col xs={4} style={{ textAlign: "left" }}>
+                        <div>
+                          {isLoadingcollectionData ? (
+                            <Loader paramsHeight={7} imgSize={"60px"} />
+                          ) : (
+                            <h6 style={{ textAlign: "left" }}>
+                              {(
+                                colectionData?.[0]?.avgProd || 0
+                              )?.toLocaleString("en-US", {
+                                style: "currency",
+                                currency: "USD",
+                              })}
+                            </h6>
+                          )}
+                        </div>
+                      </Col>
+                      <Col xs={3} className="text-start pe-4">
+                        <div className="d-flex justify-content-end icon-container">
+                          <Dropdown
+                            placement="topRight"
+                            arrow
+                            trigger={["click"]}
+                            overlay={() => (
+                              <Menu
+                                items={[
+                                  {
+                                    label: (
+                                      <div
+                                        onClick={() =>
+                                          navigate("/dashboard/Goal-Settings")
+                                        }
+                                      >
+                                        Set Goal
+                                      </div>
+                                    ),
+                                    key: "0",
+                                  },
+                                  {
+                                    label: <span>Add to Home Page</span>,
+                                    key: "1",
+                                  },
+                                  {
+                                    label: <span>Show Detail Panel</span>,
+                                    key: "3",
+                                  },
+                                  {
+                                    label: <div>Help</div>,
+                                    key: "4",
+                                  },
+                                ]}
+                              />
+                            )}
+                          >
+                            <BsThreeDots className="cursor-pointer three-dots-icon" />
+                          </Dropdown>
+                        </div>
+                      </Col>
+                    </Row>
+
+                    <Row className="border-bottom py-2">
+                      <Col xs={5} className="px-4">
+                        Patients Seen
+                      </Col>
+                      <Col xs={4} style={{ textAlign: "left" }}>
+                        <div>
+                          {isLoadingcollectionData ? (
+                            <Loader paramsHeight={7} imgSize={"60px"} />
+                          ) : (
+                            <h6 style={{ textAlign: "left" }}>
+                              {grossData?.[0]?.patientsSeen || 0}
+                            </h6>
+                          )}
+                        </div>
+                      </Col>
+                      <Col xs={3} className="text-start pe-4">
+                        <div className="d-flex justify-content-end icon-container">
+                          <Dropdown
+                            placement="topRight"
+                            arrow
+                            trigger={["click"]}
+                            overlay={() => (
+                              <Menu
+                                items={[
+                                  {
+                                    label: (
+                                      <div
+                                        onClick={() =>
+                                          navigate("/dashboard/Goal-Settings")
+                                        }
+                                      >
+                                        Set Goal
+                                      </div>
+                                    ),
+                                    key: "0",
+                                  },
+                                  {
+                                    label: <span>Add to Home Page</span>,
+                                    key: "1",
+                                  },
+                                  {
+                                    label: <span>Show Detail Panel</span>,
+                                    key: "3",
+                                  },
+                                  {
+                                    label: <div>Help</div>,
+                                    key: "4",
+                                  },
+                                ]}
+                              />
+                            )}
+                          >
+                            <BsThreeDots className="cursor-pointer three-dots-icon" />
+                          </Dropdown>
+                        </div>
+                      </Col>
+                    </Row>
+                  </>
+                )}
+
+                {productionView === "Detail" && (
+                  <div className="py-1">
+                    {isLoadingProcedureSummariesData ? (
+                      <div className="text-center py-4">
+                        <Loader paramsHeight={10} imgSize={"60px"} />
+                      </div>
+                    ) : (
+                      <>
+                        {/* Static categories with dynamic data */}
+                        {[
+                          "Diagnostic",
+                          "Preventive",
+                          "Perio",
+                          "Adjunctive",
+                          "Uncategorized",
+                          "Resto Basic",
+                          "Resto Major",
+                          "Endo",
+                          "Implant",
+                          "Surgery",
+                          "Ortho",
+                          "Prostho Fixed",
+                          "Removable",
+                          "Prostho Removable",
+                        ].map((categoryName, index) => {
+                          // Find matching data from API
+                          const categoryData =
+                            ProcedureSummariesData?.data?.find(
+                              (item) => item.categoryName === categoryName,
+                            );
+                          const totalFee = categoryData?.totalFee || 0;
+
+                          return (
+                            <Row
+                              key={index}
+                              className="border-bottom py-2 align-items-center hover-row"
+                            >
+                              <Col
+                                xs={9}
+                                className="px-4 text-muted"
+                                style={{ fontSize: "13px" }}
+                              >
+                                {categoryName}
+                              </Col>
+                              <Col xs={3} className="pe-4 text-end">
+                                <h6 className="m-0">
+                                  {totalFee > 0
+                                    ? totalFee.toLocaleString("en-US", {
+                                        style: "currency",
+                                        currency: "USD",
+                                        minimumFractionDigits: 0,
+                                        maximumFractionDigits: 0,
+                                      })
+                                    : "$"}
+                                </h6>
+                              </Col>
+                            </Row>
+                          );
+                        })}
+                      </>
+                    )}
+                  </div>
+                )}
               </div>
             </Col>
             <Col lg={4} md={6} style={{ marginBottom: "16px" }}>

@@ -17,6 +17,7 @@ import {
   fechRecall,
   fetchRevenueLostData,
   fetchHygNotReappntd,
+  fetcProcedureSummaries,
 } from "../../../redux/PracticeIQSlice/DashboardDataSlice";
 import { fetchFinancialBasic } from "../../../redux/PracticeIQSlice/FinancialSlice";
 import { fetchAppointment } from "../../../redux/AppointmentSlice/AppointmentSlice";
@@ -214,6 +215,9 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
           ),
         );
       } else if (path === "/dashboard/doctor") {
+        promises.push(
+          dispatch(fetcProcedureSummaries({ startDate, endDate, inputFields })),
+        );
         promises.push(
           dispatch(fetchPracticeIQBasic({ startDate, endDate, inputFields })),
         );
@@ -501,6 +505,9 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
         promises.push(dispatch(fetchInsuranceList(inputFields)));
       }
       if (path === "/dashboard/doctor") {
+        promises.push(
+          dispatch(fetcProcedureSummaries({ startDate, endDate, inputFields })),
+        );
         promises.push(
           dispatch(fetchPracticeIQBasic({ startDate, endDate, inputFields })),
         );

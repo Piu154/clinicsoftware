@@ -128,7 +128,27 @@ const initialState = {
   isLoadingHygPtsReAppmtData: false,
   statusHygPtsReAppmtData: "",
   isErrorHygPtsReAppmtData: null,
+  //////////
+  ProcedureSummariesData: [],
+  isLoadingProcedureSummariesData: false,
+  statusProcedureSummariesData: "",
+  isErrorProcedureSummariesData: null,
 };
+//////https://api.dentalbookingonline.com/api/Doctor/GetProcedureSummaryByCategories/66/2026-01-01/2026-01-31
+export const fetcProcedureSummaries = createAsyncThunk(
+  "ProcedureSummaries/ProcedureSummariesList",
+  async (params, { rejectWithValue }) => {
+    // console.log('PatientAddedparams', currentDate)
+    try {
+      const { data } = await axiosInstance.get(
+        `/api/Doctor/GetProcedureSummaryByCategories/${params.inputFields}/${params.startDate}/${params.endDate}`,
+      );
+      return data;
+    } catch (error) {
+      return rejectWithValue("Data Not Found");
+    }
+  },
+);
 ///////https://api.dentalbookingonline.com/api/Practice/GetHygPtsReAppmt/{Clinicid}/{start}/{end}
 export const fetchHygPtsReAppmt = createAsyncThunk(
   "HygPtsReAppmt/HygPtsReAppmtList",
@@ -1112,6 +1132,29 @@ const practiceIQDashboardSlice = createSlice({
       state.isLoadingHygPtsReAppmtData = false;
       state.isErrorHygPtsReAppmtData = payload;
       state.statusHygPtsReAppmtData = "bad req";
+    },
+    /////
+    [fetcProcedureSummaries.fulfilled]: (state, { payload }) => {
+      // console.log("ProcedureSummariesData payload", payload);
+
+      if (payload?.status?.isSuccess === false) {
+        state.ProcedureSummariesData = [];
+      } else {
+        state.ProcedureSummariesData = payload;
+      }
+
+      state.isLoadingProcedureSummariesData = false;
+      state.isErrorProcedureSummariesData = null;
+    },
+
+    [fetcProcedureSummaries.pending]: (state) => {
+      state.isLoadingProcedureSummariesData = true;
+    },
+
+    [fetcProcedureSummaries.rejected]: (state, action) => {
+      // console.error("ProcedureSummaries rejected:", action.payload);
+      state.isLoadingProcedureSummariesData = false;
+      state.isErrorProcedureSummariesData = action.payload;
     },
   },
 });
