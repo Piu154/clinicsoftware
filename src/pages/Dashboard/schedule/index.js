@@ -113,14 +113,14 @@ const Schedule = () => {
     isLoadingAppoitmentSchedular,
   } = useSelector((state) => state.schedular);
   const { operatoriesSchedular, providersSchedular } = useSelector(
-    (state) => state.operatoriesList
+    (state) => state.operatoriesList,
   );
   const { clinics } = useSelector((state) => state.clinics);
   const { monthsData, isLoadingMonthsData } = useSelector(
-    (state) => state.monthsDataSlices
+    (state) => state.monthsDataSlices,
   );
   const { closeDayData, isLoadingCloseDayData } = useSelector(
-    (state) => state.blockDaySlices
+    (state) => state.blockDaySlices,
   );
   // console.log("schedularData", schedularData);
   // State variables
@@ -151,7 +151,7 @@ const Schedule = () => {
   const [currentDate, setCurrentDate] = useState(
     location.state
       ? moment(location.state).tz("America/Menominee").format("YYYY-MM-DD")
-      : moment().tz("America/Menominee").format("YYYY-MM-DD HH:mm:ss")
+      : moment().tz("America/Menominee").format("YYYY-MM-DD HH:mm:ss"),
   );
   const [view, setView] = useState("day");
   const [isApptBookOpen, setIsApptBookOpen] = useState(false);
@@ -170,7 +170,7 @@ const Schedule = () => {
   const [showMonthView, setShowMonthView] = useState();
   const getMonthView = () => {
     const matchSendFormUrl = authData.includes(
-      "/dashboard/scheduler/Monthview"
+      "/dashboard/scheduler/Monthview",
     );
 
     setShowMonthView(matchSendFormUrl);
@@ -179,54 +179,7 @@ const Schedule = () => {
   useEffect(() => {
     getMonthView();
   }, []);
-  // const updateLocalAppointmentStatus = useCallback(
-  //   (appointmentId, newConfirmStatus) => {
-  //     console.log(
-  //       "🔄 Updating appointment:",
-  //       appointmentId,
-  //       "Status:",
-  //       newConfirmStatus
-  //     );
 
-  //     // Update events (calendar display)
-  //     setEvents((prevEvents) =>
-  //       prevEvents.map((event) =>
-  //         event.id === appointmentId
-  //           ? {
-  //               ...event,
-  //               confirmStatus:
-  //                 newConfirmStatus === 21 ? "Confirmed" : "Unconfirm",
-  //               confirmed: newConfirmStatus,
-  //             }
-  //           : event
-  //       )
-  //     );
-
-  //     // Update originalEvents (for filters)
-  //     setOriginalEvents((prevEvents) =>
-  //       prevEvents.map((event) =>
-  //         event.id === appointmentId
-  //           ? {
-  //               ...event,
-  //               confirmStatus:
-  //                 newConfirmStatus === 21 ? "Confirmed" : "Unconfirm",
-  //               confirmed: newConfirmStatus,
-  //             }
-  //           : event
-  //       )
-  //     );
-
-  //     // Update Redux store
-  //     dispatch(
-  //       updateAppointmentConfirmStatus({
-  //         id: appointmentId,
-  //         confirmStatus: newConfirmStatus,
-  //       })
-  //     );
-  //   },
-  //   [dispatch]
-  // );
-  // Debounced data fetching function
   const debouncedFetchSchedulerData = useCallback(
     (() => {
       let timeoutId;
@@ -242,7 +195,7 @@ const Schedule = () => {
               fetchSchedularData({
                 inputFields,
                 currentDate: moment(currentDate).format("YYYY-MM-DD"),
-              })
+              }),
             );
 
             // Small delay between calls
@@ -252,7 +205,7 @@ const Schedule = () => {
               fetchAppoitmnetchedular({
                 inputFields,
                 currentDate: moment(currentDate).format("YYYY-MM-DD"),
-              })
+              }),
             );
 
             await new Promise((resolve) => setTimeout(resolve, 150));
@@ -261,7 +214,7 @@ const Schedule = () => {
               getCloseDayData({
                 clinicid: inputFields,
                 startDate: moment(currentDate).format("YYYY-MM-DD"),
-              })
+              }),
             );
 
             if (closeDayResult?.payload?.status?.isSuccess) {
@@ -278,7 +231,7 @@ const Schedule = () => {
         }, 300); // 300ms debounce
       };
     })(),
-    [dispatch, isSchedulerLoading]
+    [dispatch, isSchedulerLoading],
   );
 
   // Debounced initial data fetch
@@ -306,7 +259,7 @@ const Schedule = () => {
         }, 200);
       };
     })(),
-    [dispatch, isDataLoading]
+    [dispatch, isDataLoading],
   );
 
   // Handle Yes for block/unblock day
@@ -374,7 +327,7 @@ const Schedule = () => {
               currentDate: startOfMonth,
               IsFilter: false,
               values,
-            })
+            }),
           );
         }, 250);
 
@@ -473,7 +426,7 @@ const Schedule = () => {
           ...new Map(
             schedularData
               ?.filter((el) => el.status && el.status.trim() !== "")
-              ?.map((el) => [el.status, { id: el.status, name: el.status }])
+              ?.map((el) => [el.status, { id: el.status, name: el.status }]),
           ).values(),
         ]
     : [];
@@ -481,7 +434,7 @@ const Schedule = () => {
   const providerOptions = Array.isArray(providersSchedular)
     ? providersSchedular
         .filter(
-          (el) => el.dentalProviderId !== 0 && el.providerName.trim() !== ""
+          (el) => el.dentalProviderId !== 0 && el.providerName.trim() !== "",
         )
         ?.map((el) => ({
           id: el.dentalProviderId,
@@ -497,7 +450,7 @@ const Schedule = () => {
             ?.map((el) => [
               el.procCodes.trim(),
               { id: el.procCodes, name: el.procCodes },
-            ])
+            ]),
         ).values(),
       ]
     : [];
@@ -631,270 +584,296 @@ const Schedule = () => {
     }
   };
 
-  function Event({
-    event,
-    view,
-    onStatusChange,
-    openPatientOverView,
-    setAlternateModalVisible,
-  }) {
-    const [isConfirmed, setIsConfirmed] = useState(() => {
-      const status = String(event?.confirmStatus)?.toLowerCase().trim();
+  const Event = React.memo(
+    ({
+      event,
+      view,
+      onStatusChange,
+      openPatientOverView,
+      setAlternateModalVisible,
+    }) => {
+      const [isConfirmed, setIsConfirmed] = useState(() => {
+        const status = String(event?.confirmStatus)?.toLowerCase().trim();
+        return (
+          status === "confirm" ||
+          status === "confirmed" ||
+          event?.confirmed === 21
+        );
+      });
+
+      useEffect(() => {
+        const status = String(event?.confirmStatus)?.toLowerCase().trim();
+        const confirmed =
+          status === "confirm" ||
+          status === "confirmed" ||
+          event?.confirmed === 21;
+        setIsConfirmed(confirmed);
+      }, [event?.confirmStatus, event?.confirmed]);
+
+      const [isLoading, setIsLoading] = useState(false);
+      const [hover, setHover] = useState(false);
+
+      const formatNumber = (num) =>
+        num != null
+          ? num.toLocaleString("en-US", { style: "currency", currency: "USD" })
+          : "$0.00";
+
+      if (view === "month") {
+        return (
+          <div className="event-container">
+            <p
+              style={{ color: "#fff", fontSize: "0.7rem", marginBottom: "0px" }}
+            >
+              #Appts: {event?.appointments}
+            </p>
+            <p
+              style={{ color: "#fff", fontSize: "0.7rem", marginBottom: "0px" }}
+            >
+              #Pt Showed: {event?.patients}
+            </p>
+            <p
+              style={{ color: "#fff", fontSize: "0.7rem", marginBottom: "0px" }}
+            >
+              #New Pt: {event?.newPatients}
+            </p>
+            <p
+              style={{
+                color: "#fff",
+                fontSize: "0.7rem",
+                marginBottom: "0px",
+                whiteSpace: "pre-line",
+              }}
+            >
+              #New Pt Showed: {event?.newPtShowed}
+            </p>
+            <p
+              style={{ color: "#fff", fontSize: "0.7rem", marginBottom: "0px" }}
+            >
+              Proc Fee: {formatNumber(event.totalProcFee)}
+            </p>
+            <p
+              style={{ color: "#fff", fontSize: "0.7rem", marginBottom: "0px" }}
+            >
+              Collection: {formatNumber(event.collection)}
+            </p>
+          </div>
+        );
+      }
+
+      const handleTogglee = async (newStatus) => {
+        if (isLoading) return;
+
+        const now = Date.now();
+        if (now - (window.lastToggleTime || 0) < 500) return;
+        window.lastToggleTime = now;
+
+        const previousStatus = isConfirmed;
+        setIsLoading(true);
+
+        const confirmStatusValue = newStatus ? 21 : 19;
+
+        try {
+          const res = await axiosInstance.post(
+            `/api/Scheduler/post-confirmstatus/${event.id}/${confirmStatusValue}`,
+          );
+
+          if (res?.data?.status?.isSuccess === true) {
+            const { id, confirmstatus } = res.data.data;
+
+            // ✅ Update local state first
+            setIsConfirmed(newStatus);
+
+            // ✅ Then update parent state in next tick to avoid DOM conflicts
+            setTimeout(() => {
+              if (onStatusChange && typeof onStatusChange === "function") {
+                try {
+                  onStatusChange(id, confirmstatus);
+                } catch (callbackError) {
+                  console.error(
+                    "Error in onStatusChange callback:",
+                    callbackError,
+                  );
+                }
+              }
+            }, 0);
+
+            toast.success(
+              `Status ${newStatus ? "confirmed" : "unconfirmed"} successfully`,
+              { position: "top-right" },
+            );
+          } else {
+            setIsConfirmed(previousStatus);
+            toast.error("Failed to update status", { position: "top-right" });
+          }
+        } catch (err) {
+          console.error("❌ Error updating confirm status:", err);
+          setIsConfirmed(previousStatus);
+          toast.error("Error updating status", { position: "top-right" });
+        } finally {
+          setIsLoading(false);
+        }
+      };
+
+      const procCodeArray =
+        typeof event.procCode === "string"
+          ? event.procCode.split(",")
+          : Array.isArray(event.procCode)
+            ? event.procCode
+            : [];
+
+      const truncatedProcCode =
+        procCodeArray.length > 3
+          ? procCodeArray.slice(0, 3).join(", ") + "..."
+          : procCodeArray.join(", ");
+
+      const fullProcCode = procCodeArray.join(", ");
+
       return (
-        status === "confirm" ||
-        status === "confirmed" ||
-        event?.confirmed === 21
-      );
-    });
-
-    useEffect(() => {
-      const status = String(event?.confirmStatus)?.toLowerCase().trim();
-      const confirmed =
-        status === "confirm" ||
-        status === "confirmed" ||
-        event?.confirmed === 21;
-      setIsConfirmed(confirmed);
-    }, [event?.confirmStatus, event?.confirmed]);
-
-    const [isLoading, setIsLoading] = useState(false);
-    const [hover, setHover] = useState(false);
-
-    const formatNumber = (num) =>
-      num != null
-        ? num.toLocaleString("en-US", { style: "currency", currency: "USD" })
-        : "$0.00";
-
-    if (view === "month") {
-      return (
-        <div className="event-container">
-          <p style={{ color: "#fff", fontSize: "0.7rem", marginBottom: "0px" }}>
-            #Appts: {event?.appointments}
-          </p>
-          <p style={{ color: "#fff", fontSize: "0.7rem", marginBottom: "0px" }}>
-            #Pt Showed: {event?.patients}
-          </p>
-          <p style={{ color: "#fff", fontSize: "0.7rem", marginBottom: "0px" }}>
-            #New Pt: {event?.newPatients}
-          </p>
+        <div
+          className="event-container"
+          onMouseEnter={() => setHover(true)}
+          onMouseLeave={() => setHover(false)}
+          style={{
+            position: "relative",
+            overflow: "visible",
+            padding: "4px",
+            borderRadius: "4px",
+          }}
+        >
           <p
-            style={{
-              color: "#fff",
-              fontSize: "0.7rem",
-              marginBottom: "0px",
-              whiteSpace: "pre-line",
+            className="title event-title cursors"
+            style={{ color: "#000", fontSize: "0.8rem", marginBottom: "2px" }}
+            onClick={(e) => {
+              e.stopPropagation();
+              if (event?.procCode === 0) {
+                setAlternateModalVisible(event);
+              } else {
+                openPatientOverView(event);
+              }
             }}
           >
-            #New Pt Showed: {event?.newPtShowed}
+            {event.title}
           </p>
-          <p style={{ color: "#fff", fontSize: "0.7rem", marginBottom: "0px" }}>
-            Proc Fee: {formatNumber(event.totalProcFee)}
+
+          {hover && event?.providerId !== 0 && event?.confirmStatus != " " && (
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "3px",
+                margin: "1px 0",
+                backgroundColor: "#f1f5f9",
+                borderRadius: "10px",
+                padding: "1px",
+                width: "fit-content",
+                position: "relative",
+                zIndex: 1,
+              }}
+            >
+              <span
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleTogglee(true);
+                }}
+                style={{
+                  backgroundColor: isConfirmed ? "#22c55e" : "transparent",
+                  color: isConfirmed ? "#fff" : "#64748b",
+                  fontWeight: "600",
+                  fontSize: "0.45rem",
+                  cursor: isLoading ? "not-allowed" : "pointer",
+                  padding: "0.5px 4px",
+                  borderRadius: "8px",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "2px",
+                  minWidth: "50px",
+                  justifyContent: "center",
+                  transition: "all 0.2s ease",
+                  pointerEvents: isLoading ? "none" : "auto",
+                }}
+              >
+                {isLoading && isConfirmed
+                  ? "Confirming..."
+                  : isConfirmed
+                    ? "Confirmed"
+                    : "Confirm"}
+              </span>
+
+              <span
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleTogglee(false);
+                }}
+                style={{
+                  backgroundColor: !isConfirmed ? "#ef4444" : "transparent",
+                  color: !isConfirmed ? "#fff" : "#64748b",
+                  fontWeight: "600",
+                  fontSize: "0.45rem",
+                  cursor: isLoading ? "not-allowed" : "pointer",
+                  padding: "0.5px 4px",
+                  borderRadius: "8px",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "2px",
+                  minWidth: "55px",
+                  justifyContent: "center",
+                  transition: "all 0.2s ease",
+                  pointerEvents: isLoading ? "none" : "auto",
+                }}
+              >
+                {isLoading && !isConfirmed
+                  ? "Unconfirming..."
+                  : !isConfirmed
+                    ? "Unconfirmed"
+                    : "Unconfirm"}
+              </span>
+            </div>
+          )}
+
+          <p
+            className="mt-2 note event-note"
+            style={{
+              color: "#000",
+              fontSize: "0.6rem",
+              marginTop: "4px",
+              position: "relative",
+              zIndex: 2,
+            }}
+          >
+            {event.note || ""}
           </p>
-          <p style={{ color: "#fff", fontSize: "0.7rem", marginBottom: "0px" }}>
-            Collection: {formatNumber(event.collection)}
+
+          <p
+            className="procCode truncated-procCode"
+            style={{ color: "#6b747c", fontSize: "0.6rem" }}
+          >
+            {truncatedProcCode}
+          </p>
+          <p
+            className="procCode full-procCode"
+            style={{ color: "#6b747c", fontSize: "0.6rem" }}
+          >
+            {fullProcCode}
+          </p>
+          <p
+            className="totalProcFee event-totalProcFee"
+            style={{ color: "#000", fontSize: "0.6rem" }}
+          >
+            {formatNumber(event.totalProcFee)}
           </p>
         </div>
       );
-    }
-
-    // ✅ FIXED: Better error handling and safer code execution
-    const handleTogglee = async (newStatus) => {
-      if (isLoading) return;
-
-      const previousStatus = isConfirmed;
-      setIsConfirmed(newStatus); // Optimistic update
-      setIsLoading(true);
-
-      const confirmStatusValue = newStatus ? 21 : 19;
-
-      try {
-        const res = await axiosInstance.post(
-          `/api/Scheduler/post-confirmstatus/${event.id}/${confirmStatusValue}`
-        );
-
-        // console.log("✅ API Response:", res);
-
-        // ✅ FIXED: Better response checking
-        if (res?.data?.status?.isSuccess === true) {
-          const { id, confirmstatus } = res.data.data;
-
-          // ✅ FIXED: Wrap callback in try-catch to prevent callback errors from triggering outer catch
-          try {
-            if (onStatusChange && typeof onStatusChange === "function") {
-              onStatusChange(id, confirmstatus);
-            }
-          } catch (callbackError) {
-            console.error("Error in onStatusChange callback:", callbackError);
-            // Don't revert status if only callback fails
-          }
-
-          toast.success(
-            `Status ${newStatus ? "confirmed" : "unconfirmed"} successfully`,
-            { position: "top-right" }
-          );
-        } else {
-          // API returned but was unsuccessful
-          console.warn("API returned unsuccessful status:", res?.data);
-          setIsConfirmed(previousStatus);
-          toast.error("Failed to update status", { position: "top-right" });
-        }
-      } catch (err) {
-        // This catches actual API/network errors
-        console.error("❌ Error updating confirm status:", err);
-        console.error("Error details:", {
-          message: err?.message,
-          response: err?.response?.data,
-          status: err?.response?.status,
-        });
-
-        setIsConfirmed(previousStatus);
-        toast.error("Error updating status", { position: "top-right" });
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    const procCodeArray =
-      typeof event.procCode === "string"
-        ? event.procCode.split(",")
-        : Array.isArray(event.procCode)
-        ? event.procCode
-        : [];
-
-    const truncatedProcCode =
-      procCodeArray.length > 3
-        ? procCodeArray.slice(0, 3).join(", ") + "..."
-        : procCodeArray.join(", ");
-
-    const fullProcCode = procCodeArray.join(", ");
-
-    return (
-      <div
-        className="event-container"
-        onMouseEnter={() => setHover(true)}
-        onMouseLeave={() => setHover(false)}
-        style={{
-          position: "relative",
-          overflow: "visible",
-          padding: "4px",
-          borderRadius: "4px",
-        }}
-      >
-        <p
-          className="title event-title cursors"
-          style={{ color: "#000", fontSize: "0.8rem", marginBottom: "2px" }}
-          onClick={(e) => {
-            e.stopPropagation();
-            if (event?.procCode === 0) {
-              setAlternateModalVisible(event);
-            } else {
-              openPatientOverView(event);
-            }
-          }}
-        >
-          {event.title}
-        </p>
-
-        {hover && event?.providerId !== 0 && event?.confirmStatus != " " && (
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "3px",
-              margin: "1px 0",
-              backgroundColor: "#f1f5f9",
-              borderRadius: "10px",
-              padding: "1px",
-              width: "fit-content",
-              position: "relative",
-              zIndex: 1,
-            }}
-          >
-            <span
-              onClick={() => handleTogglee(true)}
-              style={{
-                backgroundColor: isConfirmed ? "#22c55e" : "transparent",
-                color: isConfirmed ? "#fff" : "#64748b",
-                fontWeight: "600",
-                fontSize: "0.45rem",
-                cursor: isLoading ? "not-allowed" : "pointer",
-                padding: "0.5px 4px",
-                borderRadius: "8px",
-                display: "flex",
-                alignItems: "center",
-                gap: "2px",
-                minWidth: "50px",
-                justifyContent: "center",
-                transition: "all 0.2s ease",
-              }}
-            >
-              {isLoading && isConfirmed
-                ? "Confirming..."
-                : isConfirmed
-                ? "Confirmed"
-                : "Confirm"}
-            </span>
-
-            <span
-              onClick={() => handleTogglee(false)}
-              style={{
-                backgroundColor: !isConfirmed ? "#ef4444" : "transparent",
-                color: !isConfirmed ? "#fff" : "#64748b",
-                fontWeight: "600",
-                fontSize: "0.45rem",
-                cursor: isLoading ? "not-allowed" : "pointer",
-                padding: "0.5px 4px",
-                borderRadius: "8px",
-                display: "flex",
-                alignItems: "center",
-                gap: "2px",
-                minWidth: "55px",
-                justifyContent: "center",
-                transition: "all 0.2s ease",
-              }}
-            >
-              {isLoading && !isConfirmed
-                ? "Unconfirming..."
-                : !isConfirmed
-                ? "Unconfirmed"
-                : "Unconfirm"}
-            </span>
-          </div>
-        )}
-
-        <p
-          className="mt-2 note event-note"
-          style={{
-            color: "#000",
-            fontSize: "0.6rem",
-            marginTop: "4px",
-            position: "relative",
-            zIndex: 2,
-          }}
-        >
-          {event.note || ""}
-        </p>
-
-        <p
-          className="procCode truncated-procCode"
-          style={{ color: "#6b747c", fontSize: "0.6rem" }}
-        >
-          {truncatedProcCode}
-        </p>
-        <p
-          className="procCode full-procCode"
-          style={{ color: "#6b747c", fontSize: "0.6rem" }}
-        >
-          {fullProcCode}
-        </p>
-        <p
-          className="totalProcFee event-totalProcFee"
-          style={{ color: "#000", fontSize: "0.6rem" }}
-        >
-          {formatNumber(event.totalProcFee)}
-        </p>
-      </div>
-    );
-  }
+    },
+    // ✅ Comparison function to prevent unnecessary re-renders
+    (prevProps, nextProps) => {
+      return (
+        prevProps.event.id === nextProps.event.id &&
+        prevProps.event.confirmStatus === nextProps.event.confirmStatus &&
+        prevProps.event.confirmed === nextProps.event.confirmed &&
+        prevProps.view === nextProps.view
+      );
+    },
+  );
 
   const updateLocalAppointmentStatus = useCallback(
     (appointmentId, newConfirmStatus) => {
@@ -915,8 +894,8 @@ const Schedule = () => {
                   newConfirmStatus === 21 ? "Confirmed" : "Unconfirm",
                 confirmed: newConfirmStatus, // ✅ Important: Update this for eventStyleGetter
               }
-            : event
-        )
+            : event,
+        ),
       );
 
       // Update originalEvents (for filters)
@@ -929,8 +908,8 @@ const Schedule = () => {
                   newConfirmStatus === 21 ? "Confirmed" : "Unconfirm",
                 confirmed: newConfirmStatus, // ✅ Important: Update this for eventStyleGetter
               }
-            : event
-        )
+            : event,
+        ),
       );
 
       // Update Redux store
@@ -938,10 +917,10 @@ const Schedule = () => {
         updateAppointmentConfirmStatus({
           id: appointmentId,
           confirmStatus: newConfirmStatus,
-        })
+        }),
       );
     },
-    [dispatch]
+    [dispatch],
   );
 
   const openPatientOverView = (event) => {
@@ -973,7 +952,7 @@ const Schedule = () => {
     }
 
     const nowl = new Date(
-      moment(currentDate).format("YYYY-MM-DDTHH:mm:ss.SSS")
+      moment(currentDate).format("YYYY-MM-DDTHH:mm:ss.SSS"),
     );
     nowl.setHours(hours);
     nowl.setMinutes(minutes);
@@ -996,11 +975,11 @@ const Schedule = () => {
 
     const appointmentStartTime = getDateTimeForSelectedTime(
       selectedFromTime,
-      currentDate
+      currentDate,
     );
     const appointmentEndTime = getDateTimeForSelectedTime(
       selectedToTime,
-      currentDate
+      currentDate,
     );
 
     const isChairsSelected = selectedChairsItems.length > 0;
@@ -1043,7 +1022,7 @@ const Schedule = () => {
           currentDate: startOfMonth,
           IsFilter: true,
           values: filterValues,
-        })
+        }),
       );
     } else {
       const filterEvents = originalEvents.filter((appointment) => {
@@ -1051,14 +1030,14 @@ const Schedule = () => {
           ? selectedChairsItems.some((chair) =>
               Array.isArray(appointment.resourceId)
                 ? appointment.resourceId.includes(chair)
-                : appointment.resourceId === chair
+                : appointment.resourceId === chair,
             )
           : true;
 
         const serviceCondition = isServicesSelected
           ? appointment.procCode
             ? selectedServiceItems.some((service) =>
-                appointment.procCode.includes(service)
+                appointment.procCode.includes(service),
               )
             : true
           : true;
@@ -1067,7 +1046,7 @@ const Schedule = () => {
           ? selectedProviderItems.some((provider) =>
               Array.isArray(appointment.providerId)
                 ? appointment.providerId.includes(provider)
-                : appointment.providerId === provider
+                : appointment.providerId === provider,
             )
           : true;
 
@@ -1114,7 +1093,7 @@ const Schedule = () => {
           currentDate: startOfMonth,
           IsFilter: false,
           values,
-        })
+        }),
       );
     } else {
       setEvents(originalEvents);
@@ -1204,18 +1183,18 @@ const Schedule = () => {
   const handleToggle = (id) => {
     setToggledOperatories((prevToggled) => {
       const existingOp = prevToggled.find(
-        (item) => item.dentalOperatoryId === id
+        (item) => item.dentalOperatoryId === id,
       );
 
       if (existingOp) {
         return prevToggled.map((item) =>
           item.dentalOperatoryId === id
             ? { ...item, active: !item.active }
-            : item
+            : item,
         );
       } else {
         const originalOp = operatoriesSchedular.find(
-          (op) => op.dentalOperatoryId === id
+          (op) => op.dentalOperatoryId === id,
         );
         return [...prevToggled, { ...originalOp, active: !originalOp.active }];
       }
@@ -1229,19 +1208,19 @@ const Schedule = () => {
       let updatedList = [
         ...prev.map((op) => {
           const toggledOp = toggledOperatories.find(
-            (toggled) => toggled.dentalOperatoryId === op.dentalOperatoryId
+            (toggled) => toggled.dentalOperatoryId === op.dentalOperatoryId,
           );
           return toggledOp ? { ...op, active: toggledOp.active } : op;
         }),
         ...toggledOperatories.filter(
-          (op) => !existingIds.has(op.dentalOperatoryId) && op.active
+          (op) => !existingIds.has(op.dentalOperatoryId) && op.active,
         ),
       ].filter((op) => op.active);
 
       updatedList.sort(
         (a, b) =>
           originalOrder.indexOf(a.dentalOperatoryId) -
-          originalOrder.indexOf(b.dentalOperatoryId)
+          originalOrder.indexOf(b.dentalOperatoryId),
       );
 
       return updatedList;
@@ -1258,7 +1237,7 @@ const Schedule = () => {
     if (Array.isArray(updateOperatories)) {
       const updatedResourceMap = updateOperatories?.map((item) => {
         const matchingFee = appoitmentSchedularData?.find(
-          (data) => data?.operatoryId == item?.dentalOperatoryId
+          (data) => data?.operatoryId == item?.dentalOperatoryId,
         );
 
         return {
@@ -1388,7 +1367,7 @@ const Schedule = () => {
                                 toggledOperatories.find(
                                   (op) =>
                                     op.dentalOperatoryId ===
-                                    val.dentalOperatoryId
+                                    val.dentalOperatoryId,
                                 )?.active ?? val.active
                               }
                               onChange={() =>
@@ -1511,9 +1490,9 @@ const Schedule = () => {
                   components={{
                     event: (props) => (
                       <Event
+                        key={`event-${props.event.id}`}
                         {...props}
                         view={view}
-                        // ✅ CHANGE THIS LINE - Use local update instead of refetch
                         onStatusChange={updateLocalAppointmentStatus}
                         openPatientOverView={openPatientOverView}
                         setAlternateModalVisible={setAlternateModalVisible}
