@@ -624,6 +624,28 @@ const BigCards = ({ addTagData }) => {
       </p>
     </div>
   );
+  const goingInactiveHelpText = (
+    <div style={{ lineHeight: "1.6", fontSize: "14px" }}>
+      <h5>Going Inactive – Help Guide</h5>
+
+      <h6 style={{ marginTop: "16px" }}>Description</h6>
+      <p>
+        The InActive Patients (18 M) KPI is calculated by performing the
+        following steps:
+      </p>
+
+      <h6 style={{ marginTop: "16px" }}>Calculation Explanation</h6>
+
+      <ul style={{ paddingLeft: "20px", marginBottom: "16px" }}>
+        <li>List all patient visits over the last 18 months.</li>
+        <li>Idenify Inactive Patients.</li>
+        <li>
+          Count the number of unique Inactive patients identified in the
+          previous step.
+        </li>
+      </ul>
+    </div>
+  );
 
   const notOnRecallHelpText = (
     <>
@@ -1902,22 +1924,72 @@ const BigCards = ({ addTagData }) => {
             </div>
             {/* end progress  */}
             <Row className="border-bottom py-2">
-              <Col xs={6} style={{ textAlign: "right" }}>
+              <Col xs={5} style={{ textAlign: "right" }}>
                 Retention %
               </Col>
-              <Col xs={6}>XX%</Col>
+              <Col xs={4}>XX%</Col>
             </Row>
             <Row className="border-bottom py-2">
-              <Col xs={6} style={{ textAlign: "right" }}>
+              <Col xs={5} style={{ textAlign: "right" }}>
                 Going Inactive
               </Col>
-              <Col xs={6}>XX</Col>
+              <Col xs={4}>
+                {" "}
+                {isLoadingRecall ? (
+                  <Loader paramsHeight={2} imgSize={"30px"} />
+                ) : (
+                  <>
+                    <span>{recallData?.data?.goingInactivePts || 0}</span>
+                  </>
+                )}
+              </Col>
+              <Col xs={3} className="text-start pe-4">
+                <div className="d-flex justify-content-end icon-container">
+                  <Dropdown
+                    placement="topRight"
+                    arrow
+                    trigger={["click"]}
+                    overlay={() => (
+                      <Menu
+                        items={[
+                          {
+                            label: (
+                              <div
+                                onClick={() =>
+                                  navigate("/dashboard/Goal-Settings")
+                                }
+                              >
+                                Set Goal
+                              </div>
+                            ),
+                            key: "0",
+                          },
+                          { label: <span>Add to Home Page</span>, key: "1" },
+                          { label: <span>Show Detail Panel</span>, key: "3" },
+                          {
+                            label: (
+                              <div
+                                onClick={() => helpMsg(goingInactiveHelpText)}
+                              >
+                                Help
+                              </div>
+                            ),
+                            key: "4",
+                          },
+                        ]}
+                      />
+                    )}
+                  >
+                    <BsThreeDots className="cursor-pointer " />
+                  </Dropdown>
+                </div>
+              </Col>
             </Row>
             <Row className="border-bottom py-2">
-              <Col xs={6} style={{ textAlign: "right" }}>
+              <Col xs={5} style={{ textAlign: "right" }}>
                 Pt Growth 12M{" "}
               </Col>
-              <Col xs={6}>XXX</Col>
+              <Col xs={4}>XXX</Col>
             </Row>
             <div style={{ height: "331px" }} />
           </div>
