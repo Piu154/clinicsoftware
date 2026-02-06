@@ -10,21 +10,26 @@ import { Button, Container, Form } from "react-bootstrap";
 import { useDispatch, useSelector } from "react-redux";
 import moment from "moment";
 import { FaFileDownload } from "react-icons/fa";
-import { fetchBookingReport } from "../../../redux/BookingReportSlice.js/BookingReportSlice";
+import { fetchBookingReport, fetchBookingReportDetails } from "../../../redux/BookingReportSlice.js/BookingReportSlice";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
 import { Select, Switch, Tooltip } from "antd";
 import Skeleton from "react-loading-skeleton";
 import FilterDashboard from "../dashboardHome/FilterDashboard";
 import { fetchUsers } from "../../../redux/getUsers/getUsersSlice";
 import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
+import BookingReportModal from "./BookingReportModal";
 
 const BookingReport = () => {
   const gridRef = useRef();
   const dispatch = useDispatch();
   const [rowData, setRowData] = useState([]);
-  const { bookingReportData, isLoadingbookingReportData } = useSelector(
+  const { bookingReportData, isLoadingbookingReportData,bookingReportDetailsData,isLoadingbookingReportDetails } = useSelector(
     (state) => state.bookigReportSlices
   );
+  const [showBookingReportModal, setShowBookingReportModal] = useState(false);
+
+  // console.log("bookingReportDetailsData",bookingReportDetailsData);
+  // console.log("bookingReportData",bookingReportData);
   const {
     clinicId,
     setClinicId,
@@ -46,13 +51,7 @@ const BookingReport = () => {
   const { clinics } = useSelector((state) => state.clinics);
   // const { users } = useSelector((state) => state.usersList);
   const [originalRowData, setOriginalRowData] = useState([]);
-  // const [isNewPatientActive, setIsNewPatientActive] = useState(false);
-  // const [groupByDate, setGroupByDate] = useState(false);
-  // const [columnDefs, setColumnDefs] = useState([]);
-  // const [groupByClinic, setGroupByClinic] = useState(false);
-  // console.log('clinicId', clinicId);
-  // const generateColumnDefs = () => {
-  // console.log("user", user);
+
   const isMobile = window.innerWidth <= 768;
   const columnDefs = [
     {
@@ -95,7 +94,7 @@ const BookingReport = () => {
       minWidth: isMobile ? 110 : 140,
 
       cellRenderer: (params) => (
-        <p className="ag_grid_caps ag-header-cell-text">{params.value}</p>
+        <p className="ag_grid_caps ag-header-cell-text cursors">{params.value}</p>
       ),
       aggFunc: "sum",
     },
@@ -105,7 +104,7 @@ const BookingReport = () => {
       width: isMobile ? 160 : 190,
       minWidth: isMobile ? 110 : 140,
       cellRenderer: (params) => (
-        <p className="ag_grid_caps ag-header-cell-text">{params.value}</p>
+        <p className="ag_grid_caps ag-header-cell-text cursors">{params.value}</p>
       ),
       aggFunc: "sum",
     },
@@ -115,7 +114,7 @@ const BookingReport = () => {
       width: isMobile ? 170 : 190,
       minWidth: isMobile ? 170 : 170,
       cellRenderer: (params) => (
-        <p className="ag_grid_caps ag-header-cell-text">{params.value || 0}</p>
+        <p className="ag_grid_caps ag-header-cell-text cursors">{params.value || 0}</p>
       ),
       aggFunc: "sum",
     },
@@ -125,7 +124,7 @@ const BookingReport = () => {
       width: isMobile ? 180 : 190,
       minWidth: isMobile ? 180 : 170,
       cellRenderer: (params) => (
-        <p className="ag_grid_caps ag-header-cell-text">{params.value || 0}</p>
+        <p className="ag_grid_caps ag-header-cell-text cursors">{params.value || 0}</p>
       ),
       aggFunc: "sum",
     },
@@ -204,8 +203,13 @@ const BookingReport = () => {
   };
 
   // useEffect(() => {
-  //   dispatch(fetchUsers());
-  // }, [dispatch]);
+  //   dispatch(fetchBookingReportDetails({  startDate,
+  //       endDate,
+  //        clinicId,
+  //       user: value,
+  //       sourace:source
+  //       }));
+  // }, [dispatch,startDate,endDate,clinicId,source,value]);
   useEffect(() => {
     if (gridRef.current && rowData.length > 0) {
       totalRow(gridRef.current.api, rowData);
@@ -279,14 +283,25 @@ const BookingReport = () => {
       })
     );
   };
-  // useEffect(() => {
-  //   setUserId(null);
-  // }, [groupByClinic]);
-  // useEffect(() => {
-  //   if (groupByClinic) {
-  //     setClinicId(0);
-  //   }
-  // }, [groupByClinic]);
+const handleCellClick = (params) => {
+  const headerName = params.colDef.headerName;
+  const row = params.data;
+
+
+
+  dispatch(
+    fetchBookingReportDetails({
+      startDate,
+      endDate,
+      clinicId,
+      userId: row?.userId,
+      source: headerName,
+    })
+  );
+
+  setShowBookingReportModal(true); 
+};
+
 
   const options = [
     { value: 0, label: "All Clinics" },
@@ -320,7 +335,7 @@ const BookingReport = () => {
   //   gridRef.setGridOption("rowData", rowData);
 
   // }, [rowData]);
-
+// console.log("rowData",rowData);
   return (
     <>
       <Container fluid className="mt-3">
@@ -480,9 +495,13 @@ const BookingReport = () => {
             paginationPageSize={50}
             animateRows={true}
             gridOptions={gridOptions}
+            onCellClicked={handleCellClick} 
           />
         </div>
       )}
+      <BookingReportModal bookingReportDetailsData={bookingReportDetailsData} isLoadingbookingReportDetails={isLoadingbookingReportDetails}
+      showBookingReportModal={showBookingReportModal} setShowBookingReportModal={setShowBookingReportModal}
+      />
     </>
   );
 };

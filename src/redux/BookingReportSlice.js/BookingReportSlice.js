@@ -12,8 +12,31 @@ const initialState = {
   isLoadingtotalBookingReportData: false,
   isErrortotalBookingReportData: null,
   totalBookingReportDatastatus: "",
+  ///////////////
+   bookingReportDetailsData: [],
+  isLoadingbookingReportDetails: false,
+  isErrorbookingReportDetails: null,
+  statusbookingReportDetails: "",
 };
+///https://api.dentalbookingonline.com/api/Report/{clinicid}/GetbookingreportsDetails/{start}/{end}/{user}/{source} 
+export const fetchBookingReportDetails = createAsyncThunk(
+  "ookingReportDetails/ookingReportDetailsList",
+  async (params, { rejectWithValue }) => {
+    // console.log('params-------- :>> ', params);
+    try {
+      const { data } = await axiosInstance.get(
+   
+        `api/Report/${params.clinicId}/GetbookingreportsDetails/${params.startDate}/${params.endDate}/${params.userId}/${params.source}`
+      );
 
+      return data;
+    } catch (error) {
+      return rejectWithValue("Data Not Found");
+    }
+  }
+);
+
+////////////////////
 export const fetchBookingReport = createAsyncThunk(
   "bookingReport/bookingeportList",
   async (params, { rejectWithValue }) => {
@@ -94,6 +117,29 @@ const bookingReportSlice = createSlice({
       state.isErrortotalBookingReportData = payload;
       state.totalBookingReportDatastatus = "Rejected";
       state.totalBookingReportData = [];
+    },
+    ////////////////////////////////////
+      [fetchBookingReportDetails.fulfilled]: (state, { payload }) => {
+      if (payload.status.isSuccess === true) {
+        state.bookingReportDetailsData = payload.data;
+      } else {
+        state.bookingReportDetailsData = [];
+      }
+      state.isLoadingbookingReportDetails = false;
+      state.statusbookingReportDetails = "Success";
+      state.isErrorbookingReportDetails = null;
+    },
+    [fetchBookingReportDetails.pending]: (state, { payload }) => {
+      state.isLoadingbookingReportDetails = true;
+      state.statusbookingReportDetails = "";
+      state.isErrorbookingReportDetails = null;
+      state.bookingReportDetailsData = [];
+    },
+    [fetchBookingReportDetails.rejected]: (state, { payload }) => {
+      state.isLoadingbookingReportDetails = false;
+      state.isErrorbookingReportDetails = payload;
+      state.statusbookingReportDetails = "Rejected";
+      state.bookingReportDetailsData = [];
     },
   },
 });
