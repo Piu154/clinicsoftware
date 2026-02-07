@@ -40,7 +40,7 @@ const AdminReport = () => {
   } = useContext(Context);
   const gridRef = useRef();
   const { adminReportData, isLoadingAdminReport } = useSelector(
-    (state) => state.AdminReport
+    (state) => state.AdminReport,
   );
   // console.log('fiadminReportDatarst', adminReportData)
   const handleClinicSelected = (params) => {
@@ -88,7 +88,8 @@ const AdminReport = () => {
             placement="bottomRight"
             content={
               <p>
-                Appointments booked during selected date range by the clinic{" "}
+                Appointments booked during selected date range by the
+                clinic{" "}
               </p>
             }
             trigger="click"
@@ -339,7 +340,7 @@ const AdminReport = () => {
       audittrial({
         clinicId: inputFields,
         comment: `Admin Report Excel exported: ${startDate} to ${endDate}`,
-      })
+      }),
     );
     const params = {
       fileName: "AdminReport.csv",
@@ -368,27 +369,41 @@ const AdminReport = () => {
     <>
       <div className="my-2">
         <FilterDashboard />
-        <div className="d-flex justify-content-between align-items-center mt-2">
-          <span className="text-secondary url_show mb-0">
+        <div className="d-flex align-items-center justify-content-between mt-2">
+          <div>
             {adminReportData?.[0]?.lastSyncOn && (
-              <>
+              <span className="text-secondary url_show">
                 Last Data Update:{" "}
                 {moment(adminReportData?.[0]?.lastSyncOn).format(
-                  "MM-DD-YYYY h:mm A"
+                  "MM-DD-YYYY h:mm A",
                 )}
-              </>
+              </span>
             )}
-          </span>
-          {rowData && rowData.length > 0 && (
-            <Button
-              onClick={onBtnExport}
-              className="d-flex exportBtn align-items-center"
+          </div>
+
+          <div className="text-center">
+            <span style={{ fontWeight: "bold" }}>Note :</span>{" "}
+            <span
+              style={{ color: "#6C757D", fontWeight: "bold" }}
+              className="responsive-note-text"
             >
-              Export
-              <FaFileDownload className="mx-1" />
-            </Button>
-          )}
+              Report shows data booked only from DentalBooking System
+            </span>
+          </div>
+
+          <div>
+            {rowData && rowData.length > 0 && (
+              <Button
+                onClick={onBtnExport}
+                className="d-flex exportBtn align-items-center"
+              >
+                Export
+                <FaFileDownload className="mx-1" />
+              </Button>
+            )}
+          </div>
         </div>
+
         <Grid
           columnDefs={columnDefs}
           rowData={rowData}

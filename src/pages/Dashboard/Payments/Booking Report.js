@@ -10,7 +10,10 @@ import { Button, Container, Form } from "react-bootstrap";
 import { useDispatch, useSelector } from "react-redux";
 import moment from "moment";
 import { FaFileDownload } from "react-icons/fa";
-import { fetchBookingReport, fetchBookingReportDetails } from "../../../redux/BookingReportSlice.js/BookingReportSlice";
+import {
+  fetchBookingReport,
+  fetchBookingReportDetails,
+} from "../../../redux/BookingReportSlice.js/BookingReportSlice";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
 import { Select, Switch, Tooltip } from "antd";
 import Skeleton from "react-loading-skeleton";
@@ -23,13 +26,16 @@ const BookingReport = () => {
   const gridRef = useRef();
   const dispatch = useDispatch();
   const [rowData, setRowData] = useState([]);
-  const { bookingReportData, isLoadingbookingReportData,bookingReportDetailsData,isLoadingbookingReportDetails } = useSelector(
-    (state) => state.bookigReportSlices
-  );
+  const {
+    bookingReportData,
+    isLoadingbookingReportData,
+    bookingReportDetailsData,
+    isLoadingbookingReportDetails,
+  } = useSelector((state) => state.bookigReportSlices);
   const [showBookingReportModal, setShowBookingReportModal] = useState(false);
+  const [selectedHeader, setSelectedHeader] = useState("");
+  const [selectedUserName, setSelectedUserName] = useState("");
 
-  // console.log("bookingReportDetailsData",bookingReportDetailsData);
-  // console.log("bookingReportData",bookingReportData);
   const {
     clinicId,
     setClinicId,
@@ -94,7 +100,9 @@ const BookingReport = () => {
       minWidth: isMobile ? 110 : 140,
 
       cellRenderer: (params) => (
-        <p className="ag_grid_caps ag-header-cell-text cursors">{params.value}</p>
+        <p className="ag_grid_caps ag-header-cell-text cursors head_td">
+          {params.value}
+        </p>
       ),
       aggFunc: "sum",
     },
@@ -104,7 +112,9 @@ const BookingReport = () => {
       width: isMobile ? 160 : 190,
       minWidth: isMobile ? 110 : 140,
       cellRenderer: (params) => (
-        <p className="ag_grid_caps ag-header-cell-text cursors">{params.value}</p>
+        <p className="ag_grid_caps ag-header-cell-text cursors head_td">
+          {params.value}
+        </p>
       ),
       aggFunc: "sum",
     },
@@ -114,7 +124,9 @@ const BookingReport = () => {
       width: isMobile ? 170 : 190,
       minWidth: isMobile ? 170 : 170,
       cellRenderer: (params) => (
-        <p className="ag_grid_caps ag-header-cell-text cursors">{params.value || 0}</p>
+        <p className="ag_grid_caps ag-header-cell-text cursors head_td">
+          {params.value || 0}
+        </p>
       ),
       aggFunc: "sum",
     },
@@ -124,7 +136,9 @@ const BookingReport = () => {
       width: isMobile ? 180 : 190,
       minWidth: isMobile ? 180 : 170,
       cellRenderer: (params) => (
-        <p className="ag_grid_caps ag-header-cell-text cursors">{params.value || 0}</p>
+        <p className="ag_grid_caps ag-header-cell-text cursors head_td">
+          {params.value || 0}
+        </p>
       ),
       aggFunc: "sum",
     },
@@ -165,7 +179,7 @@ const BookingReport = () => {
       audittrial({
         clinicId: inputFields,
         comment: `Booking Report Excel exported : ${startDate} to ${endDate}`,
-      })
+      }),
     );
     const params = {
       fileName: "bookingReport.csv",
@@ -184,7 +198,7 @@ const BookingReport = () => {
         userId,
         groupByDate,
         groupByClinic,
-      })
+      }),
     );
   };
 
@@ -198,18 +212,10 @@ const BookingReport = () => {
         userId: value,
         groupByDate,
         groupByClinic,
-      })
+      }),
     );
   };
 
-  // useEffect(() => {
-  //   dispatch(fetchBookingReportDetails({  startDate,
-  //       endDate,
-  //        clinicId,
-  //       user: value,
-  //       sourace:source
-  //       }));
-  // }, [dispatch,startDate,endDate,clinicId,source,value]);
   useEffect(() => {
     if (gridRef.current && rowData.length > 0) {
       totalRow(gridRef.current.api, rowData);
@@ -219,20 +225,10 @@ const BookingReport = () => {
   useEffect(() => {
     setRowData(bookingReportData);
     setOriginalRowData(bookingReportData);
-    // let data = [];
-    // if (clinicId > 0 && groupByClinic) {
-    //   const newDataRow = bookingReportData?.filter(
-    //     (el) => el.clinicid == clinicId
-    //   );
 
-    //   // console.log('newDataRow', newDataRow);
-    //   setRowData(newDataRow);
-    //   data = newDataRow;
-    // console.log('newDataRow', newDataRow);
-    // }
     if (isNewPatientActive) {
       const filteredData = bookingReportData.filter(
-        (item) => item.newPtShowed > 0
+        (item) => item.newPtShowed > 0,
       );
       setRowData(filteredData);
     }
@@ -264,7 +260,7 @@ const BookingReport = () => {
         userId,
         groupByDate: checked,
         groupByClinic,
-      })
+      }),
     );
   };
   const handleGroupByClinicToggle = (checked) => {
@@ -280,28 +276,30 @@ const BookingReport = () => {
         userId,
         groupByDate,
         groupByClinic: checked,
-      })
+      }),
     );
   };
-const handleCellClick = (params) => {
-  const headerName = params.colDef.headerName;
-  const row = params.data;
+  const handleCellClick = (params) => {
+    if (params.node?.rowPinned) return;
 
+    const headerName = params.colDef.headerName;
+    const row = params.data;
 
+    setSelectedHeader(headerName);
+    setSelectedUserName(row?.userName);
 
-  dispatch(
-    fetchBookingReportDetails({
-      startDate,
-      endDate,
-      clinicId,
-      userId: row?.userId,
-      source: headerName,
-    })
-  );
+    dispatch(
+      fetchBookingReportDetails({
+        startDate,
+        endDate,
+        clinicId,
+        userId: row?.userId,
+        source: headerName,
+      }),
+    );
 
-  setShowBookingReportModal(true); 
-};
-
+    setShowBookingReportModal(true);
+  };
 
   const options = [
     { value: 0, label: "All Clinics" },
@@ -326,16 +324,12 @@ const handleCellClick = (params) => {
           fontWeight: 500,
           background: "rgb(209 209 209)",
           color: "#000",
+          cursor: "default",
         };
       }
     },
   };
-  //  useEffect(() => {
 
-  //   gridRef.setGridOption("rowData", rowData);
-
-  // }, [rowData]);
-// console.log("rowData",rowData);
   return (
     <>
       <Container fluid className="mt-3">
@@ -472,7 +466,7 @@ const handleCellClick = (params) => {
       <h5 className="text-secondary text-center">
         {bookingReportData?.[0]?.lastSyncOn &&
           `Last Data Update: ${moment(bookingReportData[0].lastSyncOn).format(
-            "MM-DD-YYYY h:mm A"
+            "MM-DD-YYYY h:mm A",
           )}`}
       </h5>
 
@@ -495,12 +489,17 @@ const handleCellClick = (params) => {
             paginationPageSize={50}
             animateRows={true}
             gridOptions={gridOptions}
-            onCellClicked={handleCellClick} 
+            onCellClicked={handleCellClick}
           />
         </div>
       )}
-      <BookingReportModal bookingReportDetailsData={bookingReportDetailsData} isLoadingbookingReportDetails={isLoadingbookingReportDetails}
-      showBookingReportModal={showBookingReportModal} setShowBookingReportModal={setShowBookingReportModal}
+      <BookingReportModal
+        bookingReportDetailsData={bookingReportDetailsData}
+        isLoadingbookingReportDetails={isLoadingbookingReportDetails}
+        showBookingReportModal={showBookingReportModal}
+        setShowBookingReportModal={setShowBookingReportModal}
+        headerName={selectedHeader}
+        userName={selectedUserName}
       />
     </>
   );
