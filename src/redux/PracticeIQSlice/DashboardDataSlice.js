@@ -133,7 +133,29 @@ const initialState = {
   isLoadingProcedureSummariesData: false,
   statusProcedureSummariesData: "",
   isErrorProcedureSummariesData: null,
+  //////////
+  PatientRetentionBasicData: [],
+  isLoadingPatientRetentionBasicData: false,
+  statusPatientRetentionBasicData: "",
+  isErrorPatientRetentionBasicData: null,
 };
+
+////https://api.dentalbookingonline.com/api/Practice/GetPatientRetentionBasic/66/2026-02-09/2026-02-09
+export const fetcPatientRetentionBasic = createAsyncThunk(
+  "PatientRetentionBasic/PatientRetentionBasicList",
+  async (params, { rejectWithValue }) => {
+    // console.log('PatientAddedparams', currentDate)
+    try {
+      const { data } = await axiosInstance.get(
+        `/api/Practice/GetPatientRetentionBasic/${params.inputFields}/${params.startDate}/${params.endDate}`,
+      );
+      return data;
+    } catch (error) {
+      return rejectWithValue("Data Not Found");
+    }
+  },
+);
+
 //////https://api.dentalbookingonline.com/api/Doctor/GetProcedureSummaryByCategories/66/2026-01-01/2026-01-31
 export const fetcProcedureSummaries = createAsyncThunk(
   "ProcedureSummaries/ProcedureSummariesList",
@@ -1155,6 +1177,31 @@ const practiceIQDashboardSlice = createSlice({
       // console.error("ProcedureSummaries rejected:", action.payload);
       state.isLoadingProcedureSummariesData = false;
       state.isErrorProcedureSummariesData = action.payload;
+    },
+
+    ///////////////////
+    [fetcPatientRetentionBasic.fulfilled]: (state, { payload }) => {
+      if (payload.isSuccess === false) {
+        state.PatientRetentionBasicData = [];
+      } else {
+        state.PatientRetentionBasicData = payload;
+      }
+      // state.PatientAdded = payload;
+      state.isLoadingPatientRetentionBasicData = false;
+      state.statusPatientRetentionBasicData = "Success";
+      state.isErrorPatientRetentionBasicData = null;
+    },
+    [fetcPatientRetentionBasic.pending]: (state, { payload }) => {
+      state.PatientRetentionBasicData = [];
+      state.isLoadingPatientRetentionBasicData = true;
+      state.statusPatientRetentionBasicData = "";
+      state.isErrorPatientRetentionBasicData = null;
+    },
+    [fetcPatientRetentionBasic.rejected]: (state, { payload }) => {
+      state.PatientRetentionBasicData = [];
+      state.isLoadingPatientRetentionBasicData = false;
+      state.isErrorPatientRetentionBasicData = payload;
+      state.statusPatientRetentionBasicData = "bad req";
     },
   },
 });

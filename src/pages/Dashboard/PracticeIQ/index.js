@@ -20,6 +20,7 @@ import {
   fetchPtAccept,
   fetchRevenueLostData,
   fetchTxAccept,
+  fetcPatientRetentionBasic,
 } from "../../../redux/PracticeIQSlice/DashboardDataSlice";
 import { fetchHygPtsSeen } from "../../../redux/hygPtsSlice/HygPtsSlice";
 import {
@@ -383,6 +384,7 @@ const DashboardHome = () => {
     dispatch(fetchHygPtsSeen({ inputFields, startDate, endDate }));
     dispatch(fetchRevenueLostData({ inputFields, startDate, endDate }));
     dispatch(fetchHygNotReappntd({ inputFields, startDate, endDate }));
+    dispatch(fetcPatientRetentionBasic({ startDate, endDate, inputFields }));
   };
 
   // useEffect(() => {

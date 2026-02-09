@@ -73,9 +73,11 @@ const BigCards = ({ addTagData }) => {
     isLoadingPtAccept,
     HygNotReappntdData,
     isLoadingHygNotReappntdData,
+    PatientRetentionBasicData,
+    isLoadingPatientRetentionBasicData,
   } = useSelector((state) => state.practiceIQData);
   const [activeTab, setActiveTab] = useState("total");
-  // console.log("HygPtsReAppmtData", HygPtsReAppmtData);
+  // console.log("PatientRetentionBasicData", PatientRetentionBasicData);
 
   const {
     sameDayPlanData,
@@ -1213,6 +1215,44 @@ const BigCards = ({ addTagData }) => {
       </p>
     </>
   );
+  const npPreAppointmentHelpText = (
+    <>
+      <h5>NP Pre Appointment % – Help Guide</h5>
+
+      <p>
+        This KPI measures the percentage of new patients who scheduled another
+        visit within the selected time range.
+      </p>
+
+      <h6 style={{ marginTop: "16px" }}>KPI Calculation Explanation</h6>
+      <p>The calculation is based on the following components:</p>
+
+      <ul style={{ paddingLeft: "20px" }}>
+        <li>
+          <strong>Numerator:</strong> Number of new patients who scheduled
+          another visit during the time range.
+        </li>
+        <li>
+          <strong>Denominator:</strong> Total number of new patients during the
+          time range.
+        </li>
+      </ul>
+
+      <h6 style={{ marginTop: "16px" }}>Calculation</h6>
+      <p>
+        The percentage is calculated by dividing the number of new patients who
+        scheduled another visit by the total number of new patients, and then
+        multiplying the result by 100 to get a percentage.
+      </p>
+
+      <p>
+        <strong>Formula:</strong>
+        <br />
+        (Number of new patients who scheduled another visit / Total number of
+        new patients) × 100
+      </p>
+    </>
+  );
 
   useEffect(() => {
     dispatch(fetchInsurenceArReportData({ inputFields }));
@@ -1242,6 +1282,8 @@ const BigCards = ({ addTagData }) => {
       }),
     );
   };
+  const retentionData = PatientRetentionBasicData?.data?.[0];
+
   return (
     <div className="big_cards mt-2">
       <Row className="justify-content-center mt-3">
@@ -1631,7 +1673,7 @@ const BigCards = ({ addTagData }) => {
               </Col>
               <Col xs={4} className="text-center ">
                 {isLoadingPracticeIQBasic ? (
-                  <Loader paramsHeight={7} imgSize={"60px"} />
+                  <Loader paramsHeight={4} imgSize={"60px"} />
                 ) : (
                   <>
                     {" "}
@@ -1925,9 +1967,117 @@ const BigCards = ({ addTagData }) => {
             {/* end progress  */}
             <Row className="border-bottom py-2">
               <Col xs={5} style={{ textAlign: "right" }}>
+                NP Pre-Appmnt
+              </Col>
+              <Col xs={4}>
+                {" "}
+                {isLoadingPatientRetentionBasicData ? (
+                  <Loader paramsHeight={2} imgSize={"30px"} />
+                ) : (
+                  <>
+                    <span>{retentionData?.followUpPercentage || 0}</span>
+                  </>
+                )}
+              </Col>
+              <Col xs={3} className="text-start pe-4">
+                <div className="d-flex justify-content-end icon-container">
+                  <Dropdown
+                    placement="topRight"
+                    arrow
+                    trigger={["click"]}
+                    overlay={() => (
+                      <Menu
+                        items={[
+                          {
+                            label: (
+                              <div
+                                onClick={() =>
+                                  navigate("/dashboard/Goal-Settings")
+                                }
+                              >
+                                Set Goal
+                              </div>
+                            ),
+                            key: "0",
+                          },
+                          { label: <span>Add to Home Page</span>, key: "1" },
+                          { label: <span>Show Detail Panel</span>, key: "3" },
+                          {
+                            label: (
+                              <div
+                                onClick={() =>
+                                  helpMsg(npPreAppointmentHelpText)
+                                }
+                              >
+                                Help
+                              </div>
+                            ),
+                            key: "4",
+                          },
+                        ]}
+                      />
+                    )}
+                  >
+                    <BsThreeDots className="cursor-pointer " />
+                  </Dropdown>
+                </div>
+              </Col>
+            </Row>
+            <Row className="border-bottom py-2">
+              <Col xs={5} style={{ textAlign: "right" }}>
                 Retention %
               </Col>
-              <Col xs={4}>XX%</Col>
+              <Col xs={4}>
+                {" "}
+                {isLoadingPatientRetentionBasicData ? (
+                  <Loader paramsHeight={2} imgSize={"30px"} />
+                ) : (
+                  <>
+                    <span>{retentionData?.RetentionPer || 0}</span>
+                  </>
+                )}
+              </Col>
+              <Col xs={3} className="text-start pe-4">
+                <div className="d-flex justify-content-end icon-container">
+                  <Dropdown
+                    placement="topRight"
+                    arrow
+                    trigger={["click"]}
+                    overlay={() => (
+                      <Menu
+                        items={[
+                          {
+                            label: (
+                              <div
+                                onClick={() =>
+                                  navigate("/dashboard/Goal-Settings")
+                                }
+                              >
+                                Set Goal
+                              </div>
+                            ),
+                            key: "0",
+                          },
+                          { label: <span>Add to Home Page</span>, key: "1" },
+                          { label: <span>Show Detail Panel</span>, key: "3" },
+                          {
+                            label: (
+                              <div
+                              // onClick={() => helpMsg(goingInactiveHelpText)}
+                              >
+                                Help
+                              </div>
+                            ),
+                            key: "4",
+                          },
+                        ]}
+                      />
+                    )}
+                  >
+                    <BsThreeDots className="cursor-pointer " />
+                  </Dropdown>
+                </div>
+              </Col>
             </Row>
             <Row className="border-bottom py-2">
               <Col xs={5} style={{ textAlign: "right" }}>
@@ -1987,9 +2137,171 @@ const BigCards = ({ addTagData }) => {
             </Row>
             <Row className="border-bottom py-2">
               <Col xs={5} style={{ textAlign: "right" }}>
-                Pt Growth 12M{" "}
+                Active Scheduled %
               </Col>
-              <Col xs={4}>XXX</Col>
+              <Col xs={4}>
+                {" "}
+                {isLoadingPatientRetentionBasicData ? (
+                  <Loader paramsHeight={2} imgSize={"30px"} />
+                ) : (
+                  <>
+                    <span>{retentionData?.activeScheduledPer || 0}</span>
+                  </>
+                )}
+              </Col>
+              <Col xs={3} className="text-start pe-4">
+                <div className="d-flex justify-content-end icon-container">
+                  <Dropdown
+                    placement="topRight"
+                    arrow
+                    trigger={["click"]}
+                    overlay={() => (
+                      <Menu
+                        items={[
+                          {
+                            label: (
+                              <div
+                                onClick={() =>
+                                  navigate("/dashboard/Goal-Settings")
+                                }
+                              >
+                                Set Goal
+                              </div>
+                            ),
+                            key: "0",
+                          },
+                          { label: <span>Add to Home Page</span>, key: "1" },
+                          { label: <span>Show Detail Panel</span>, key: "3" },
+                          {
+                            label: (
+                              <div
+                              // onClick={() => helpMsg(goingInactiveHelpText)}
+                              >
+                                Help
+                              </div>
+                            ),
+                            key: "4",
+                          },
+                        ]}
+                      />
+                    )}
+                  >
+                    <BsThreeDots className="cursor-pointer " />
+                  </Dropdown>
+                </div>
+              </Col>
+            </Row>
+            <Row className="border-bottom py-2">
+              <Col xs={5} style={{ textAlign: "right" }}>
+                Reactivated
+              </Col>
+              <Col xs={4}>
+                {" "}
+                {isLoadingPatientRetentionBasicData ? (
+                  <Loader paramsHeight={2} imgSize={"30px"} />
+                ) : (
+                  <>
+                    <span>{retentionData?.reactivated || 0}</span>
+                  </>
+                )}
+              </Col>
+              <Col xs={3} className="text-start pe-4">
+                <div className="d-flex justify-content-end icon-container">
+                  <Dropdown
+                    placement="topRight"
+                    arrow
+                    trigger={["click"]}
+                    overlay={() => (
+                      <Menu
+                        items={[
+                          {
+                            label: (
+                              <div
+                                onClick={() =>
+                                  navigate("/dashboard/Goal-Settings")
+                                }
+                              >
+                                Set Goal
+                              </div>
+                            ),
+                            key: "0",
+                          },
+                          { label: <span>Add to Home Page</span>, key: "1" },
+                          { label: <span>Show Detail Panel</span>, key: "3" },
+                          {
+                            label: (
+                              <div
+                              // onClick={() => helpMsg(goingInactiveHelpText)}
+                              >
+                                Help
+                              </div>
+                            ),
+                            key: "4",
+                          },
+                        ]}
+                      />
+                    )}
+                  >
+                    <BsThreeDots className="cursor-pointer " />
+                  </Dropdown>
+                </div>
+              </Col>
+            </Row>
+            <Row className="border-bottom py-2">
+              <Col xs={5} style={{ textAlign: "right" }}>
+                Pt Growth{" "}
+              </Col>
+              <Col xs={4}>
+                {" "}
+                {isLoadingPatientRetentionBasicData ? (
+                  <Loader paramsHeight={2} imgSize={"30px"} />
+                ) : (
+                  <>
+                    <span>{retentionData?.ptGrowth || 0}</span>
+                  </>
+                )}
+              </Col>
+              <Col xs={3} className="text-start pe-4">
+                <div className="d-flex justify-content-end icon-container">
+                  <Dropdown
+                    placement="topRight"
+                    arrow
+                    trigger={["click"]}
+                    overlay={() => (
+                      <Menu
+                        items={[
+                          {
+                            label: (
+                              <div
+                                onClick={() =>
+                                  navigate("/dashboard/Goal-Settings")
+                                }
+                              >
+                                Set Goal
+                              </div>
+                            ),
+                            key: "0",
+                          },
+                          { label: <span>Add to Home Page</span>, key: "1" },
+                          { label: <span>Show Detail Panel</span>, key: "3" },
+                          {
+                            label: (
+                              <div
+                              // onClick={() => helpMsg(goingInactiveHelpText)}
+                              >
+                                Help
+                              </div>
+                            ),
+                            key: "4",
+                          },
+                        ]}
+                      />
+                    )}
+                  >
+                    <BsThreeDots className="cursor-pointer " />
+                  </Dropdown>
+                </div>
+              </Col>
             </Row>
             <div style={{ height: "331px" }} />
           </div>
