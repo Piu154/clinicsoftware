@@ -1975,7 +1975,7 @@ const BigCards = ({ addTagData }) => {
                   <Loader paramsHeight={2} imgSize={"30px"} />
                 ) : (
                   <>
-                    <span>{retentionData?.followUpPercentage || 0}</span>
+                    <span>{retentionData?.followUpPercentage || 0}%</span>
                   </>
                 )}
               </Col>
@@ -2033,7 +2033,7 @@ const BigCards = ({ addTagData }) => {
                   <Loader paramsHeight={2} imgSize={"30px"} />
                 ) : (
                   <>
-                    <span>{retentionData?.RetentionPer || 0}</span>
+                    <span>{retentionData?.RetentionPer || 0}%</span>
                   </>
                 )}
               </Col>
@@ -2145,7 +2145,7 @@ const BigCards = ({ addTagData }) => {
                   <Loader paramsHeight={2} imgSize={"30px"} />
                 ) : (
                   <>
-                    <span>{retentionData?.activeScheduledPer || 0}</span>
+                    <span>{retentionData?.activeScheduledPer || 0}%</span>
                   </>
                 )}
               </Col>
