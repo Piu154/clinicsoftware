@@ -680,10 +680,8 @@ const Schedule = () => {
           if (res?.data?.status?.isSuccess === true) {
             const { id, confirmstatus } = res.data.data;
 
-            // ✅ Update local state first
             setIsConfirmed(newStatus);
 
-            // ✅ Then update parent state in next tick to avoid DOM conflicts
             setTimeout(() => {
               if (onStatusChange && typeof onStatusChange === "function") {
                 try {
@@ -864,7 +862,7 @@ const Schedule = () => {
         </div>
       );
     },
-    // ✅ Comparison function to prevent unnecessary re-renders
+
     (prevProps, nextProps) => {
       return (
         prevProps.event.id === nextProps.event.id &&
@@ -877,14 +875,6 @@ const Schedule = () => {
 
   const updateLocalAppointmentStatus = useCallback(
     (appointmentId, newConfirmStatus) => {
-      // console.log(
-      //   "🔄 Updating appointment:",
-      //   appointmentId,
-      //   "Status:",
-      //   newConfirmStatus
-      // );
-
-      // Update events (calendar display)
       setEvents((prevEvents) =>
         prevEvents.map((event) =>
           event.id === appointmentId
@@ -892,7 +882,7 @@ const Schedule = () => {
                 ...event,
                 confirmStatus:
                   newConfirmStatus === 21 ? "Confirmed" : "Unconfirm",
-                confirmed: newConfirmStatus, // ✅ Important: Update this for eventStyleGetter
+                confirmed: newConfirmStatus,
               }
             : event,
         ),
@@ -906,7 +896,7 @@ const Schedule = () => {
                 ...event,
                 confirmStatus:
                   newConfirmStatus === 21 ? "Confirmed" : "Unconfirm",
-                confirmed: newConfirmStatus, // ✅ Important: Update this for eventStyleGetter
+                confirmed: newConfirmStatus,
               }
             : event,
         ),

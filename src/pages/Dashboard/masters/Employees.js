@@ -32,8 +32,9 @@ const Employees = () => {
   const gridRef = useRef();
   const dispatch = useDispatch();
   const { getEmployee, getEmployeeRole, isLoadingGetEmployee } = useSelector(
-    (state) => state.getEmployeeSlices
+    (state) => state.getEmployeeSlices,
   );
+  // console.log("getEmployee--------------", getEmployee);
   const { inputFields } = useContext(Context);
 
   const [localRowData, setLocalRowData] = useState([]);
@@ -53,7 +54,6 @@ const Employees = () => {
   const [createEmployee, setCreateEmployee] = useState(false);
   const [assignProvider, setAssignProvider] = useState(false);
 
-  // ✅ Permissions
   const permissions = useMemo(() => {
     if (!authData || !Array.isArray(authData)) {
       return { accessEdit: false };
@@ -63,7 +63,6 @@ const Employees = () => {
     };
   }, [authData]);
 
-  // ✅ Process employees with permission flag
   const processedRowData = useMemo(() => {
     if (!Array.isArray(getEmployee)) return [];
     return getEmployee.map((emp) => ({
@@ -72,18 +71,16 @@ const Employees = () => {
     }));
   }, [getEmployee, permissions]);
 
-  // ✅ Permission checks for buttons
   useEffect(() => {
     setEditEmployee(authData?.includes("/dashboard/Employees/Edit") || false);
     setAssignProvider(
-      authData?.includes("/dashboard/Employees/Assign Provider-Role") || false
+      authData?.includes("/dashboard/Employees/Assign Provider-Role") || false,
     );
     setCreateEmployee(
-      authData?.includes("/dashboard/Employees/Create") || false
+      authData?.includes("/dashboard/Employees/Create") || false,
     );
   }, [authData]);
 
-  // ✅ Fetch data
   useEffect(() => {
     dispatch(fetchGetEmployee(inputFields));
     dispatch(fetchGetEmployeeRole());
@@ -93,26 +90,23 @@ const Employees = () => {
     setLocalRowData(processedRowData);
   }, [processedRowData]);
 
-  // ✅ Status edit modal
   const handleEditStatus = (employee) => {
     setSelectedEmployee(employee);
     setEditModal(true);
   };
 
-  // ✅ Role change
-  const handleRoleChange = (empId, newRoleId) => {
-    const emp = getEmployee.find((e) => e.id === empId);
+  const handleRoleChange = (emp, newRoleId) => {
     if (!emp) return;
 
     const values = {
       Id: emp.id,
       EmployeeName: emp.providerName,
-      RoleId: newRoleId,
+      RoleId: Number(newRoleId),
       ClinicId: inputFields,
       Active: emp.status,
     };
 
-    setRoles((prev) => ({ ...prev, [empId]: newRoleId }));
+    setRoles((prev) => ({ ...prev, [emp.id]: Number(newRoleId) }));
 
     dispatch(fetchchangeEmployeeRole(values))
       .unwrap()
@@ -121,12 +115,11 @@ const Employees = () => {
         dispatch(fetchGetEmployee(inputFields));
       })
       .catch(() => {
-        setRoles((prev) => ({ ...prev, [empId]: emp.roleId }));
+        setRoles((prev) => ({ ...prev, [emp.id]: emp.roleId }));
         toast.error("Failed to change role", { position: "top-right" });
       });
   };
 
-  // ✅ Submit status update
   const handleEditStatusSubmit = (values, { setSubmitting }) => {
     const dispatchValues = {
       Id: selectedEmployee.id,
@@ -152,7 +145,6 @@ const Employees = () => {
       .finally(() => setSubmitting(false));
   };
 
-  // ✅ Actions column
   const ActionsRenderer = useCallback((params) => {
     if (!params?.data?.canEdit) {
       return <div style={{ minHeight: "32px", marginLeft: 20 }}></div>;
@@ -193,7 +185,7 @@ const Employees = () => {
           cellRenderer: (params) => (
             <Form.Select
               value={roles[params.data.id] || params.data.roleId}
-              onChange={(e) => handleRoleChange(params.data.id, e.target.value)}
+              onChange={(e) => handleRoleChange(params.data, e.target.value)}
               className="custom-select"
               style={{ width: "230px", backgroundColor: "#fff" }}
             >
@@ -220,23 +212,8 @@ const Employees = () => {
             </span>
           ),
         },
-
-        // editEmployee && {
-        //   headerName: "Edit",
-        //   filter: false,
-        //   sortable: false,
-        //   cellRenderer: (params) => (
-        //     <Tooltip placement="top" title="Edit Status">
-        //       <BiEditAlt
-        //         className="mx-2 edit_btn ag_edit_status_icon"
-        //         onClick={() => handleEditStatus(params.data)}
-        //         style={{ fontSize: "1.6rem", cursor: "pointer" }}
-        //       />
-        //     </Tooltip>
-        //   ),
-        // },
-      ].filter(Boolean), // ✅ removes false/null entries
-    [isMobile, roles, assignProvider, editEmployee, getEmployeeRole]
+      ].filter(Boolean),
+    [isMobile, roles, assignProvider, editEmployee, getEmployeeRole],
   );
 
   const columnDefs = useMemo(() => {
@@ -266,7 +243,7 @@ const Employees = () => {
       resizable: true,
       minWidth: 100,
     }),
-    []
+    [],
   );
 
   return (
@@ -299,7 +276,6 @@ const Employees = () => {
         />
       </div>
 
-      {/* ✅ Edit Modal */}
       <Modal show={editModal} onHide={() => setEditModal(false)}>
         <Modal.Header closeButton>
           <Modal.Title>Edit Status</Modal.Title>
@@ -340,7 +316,7 @@ const Employees = () => {
                             const newStatus = e.target.value === "true";
                             setFieldValue("active", newStatus);
                           }}
-                          value={String(values.active)} // ✅ Fix boolean select
+                          value={String(values.active)}
                           isInvalid={touched.active && !!errors.active}
                         >
                           <option value="true">Active</option>
