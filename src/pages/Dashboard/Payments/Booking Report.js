@@ -35,7 +35,7 @@ const BookingReport = () => {
   const [showBookingReportModal, setShowBookingReportModal] = useState(false);
   const [selectedHeader, setSelectedHeader] = useState("");
   const [selectedUserName, setSelectedUserName] = useState("");
-
+  // console.log("bookingReportData", bookingReportData);
   const {
     clinicId,
     setClinicId,
@@ -280,11 +280,12 @@ const BookingReport = () => {
     );
   };
   const handleCellClick = (params) => {
-    if (params.node?.rowPinned) return;
+    // if (params.node?.rowPinned) return;
+    // if (params.node?.group) return;
 
     const headerName = params.colDef.headerName;
     const row = params.data;
-
+    // console.log("row", row);
     setSelectedHeader(headerName);
     setSelectedUserName(row?.userName);
 
@@ -293,8 +294,11 @@ const BookingReport = () => {
         startDate,
         endDate,
         clinicId,
-        userId: row?.userId,
+        userId: row?.userid || row?.userId,
         source: headerName,
+        RowClinicId: groupByClinic ? 0 : row?.clinicid || 0,
+        date: groupByDate ? null : moment(row?.date).format("YYYY-MM-DD"),
+        groupByDate,
       }),
     );
 

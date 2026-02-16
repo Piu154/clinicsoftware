@@ -13,27 +13,40 @@ const initialState = {
   isErrortotalBookingReportData: null,
   totalBookingReportDatastatus: "",
   ///////////////
-   bookingReportDetailsData: [],
+  bookingReportDetailsData: [],
   isLoadingbookingReportDetails: false,
   isErrorbookingReportDetails: null,
   statusbookingReportDetails: "",
 };
-///https://api.dentalbookingonline.com/api/Report/{clinicid}/GetbookingreportsDetails/{start}/{end}/{user}/{source} 
+///https://api.dentalbookingonline.com/api/Report/66/GetbookingreportsDetails/2026-02-10/2026-02-16/e870f5d7-a3cd-4246-9a96-4fde73bdc1d4/Appts%20Booked/null/0
 export const fetchBookingReportDetails = createAsyncThunk(
-  "ookingReportDetails/ookingReportDetailsList",
+  "bookingReportDetails/bookingReportDetailsList",
   async (params, { rejectWithValue }) => {
-    // console.log('params-------- :>> ', params);
+    // console.log("params", params);
     try {
-      const { data } = await axiosInstance.get(
-   
-        `api/Report/${params.clinicId}/GetbookingreportsDetails/${params.startDate}/${params.endDate}/${params.userId}/${params.source}`
-      );
+      const {
+        clinicId,
+        startDate,
+        endDate,
+        userId,
+        source,
+        RowClinicId,
+        date,
+        groupByDate,
+      } = params;
 
+      let url = `api/Report/${clinicId}/GetbookingreportsDetails/${startDate}/${endDate}/${userId}/${source}/${RowClinicId}`;
+
+      if (!groupByDate) {
+        url += `/${date}`;
+      }
+
+      const { data } = await axiosInstance.get(url);
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 
 ////////////////////
@@ -44,14 +57,14 @@ export const fetchBookingReport = createAsyncThunk(
     try {
       const { data } = await axiosInstance.get(
         //https://api.dentalbookingonline.com/api/Dashboard/bookingreports/0/2024-09-02/2024-09-27
-        `api/Report/bookingreports/${params.id}/${params.userId}/${params.startDate}/${params.endDate}/${params.groupByDate}/${params.groupByClinic}`
+        `api/Report/bookingreports/${params.id}/${params.userId}/${params.startDate}/${params.endDate}/${params.groupByDate}/${params.groupByClinic}`,
       );
 
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 
 export const fetchTotalBookiReportData = createAsyncThunk(
@@ -60,14 +73,14 @@ export const fetchTotalBookiReportData = createAsyncThunk(
     try {
       const { data } = await axiosInstance.get(
         // baseurl/api/Dashboard/totalbookingreports/{start}/{end
-        `api/Dashboard/totalbookingreports/${params.startDate}/${params.endDate}`
+        `api/Dashboard/totalbookingreports/${params.startDate}/${params.endDate}`,
       );
 
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 
 const bookingReportSlice = createSlice({
@@ -119,7 +132,7 @@ const bookingReportSlice = createSlice({
       state.totalBookingReportData = [];
     },
     ////////////////////////////////////
-      [fetchBookingReportDetails.fulfilled]: (state, { payload }) => {
+    [fetchBookingReportDetails.fulfilled]: (state, { payload }) => {
       if (payload.status.isSuccess === true) {
         state.bookingReportDetailsData = payload.data;
       } else {
