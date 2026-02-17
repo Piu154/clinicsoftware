@@ -24,11 +24,11 @@ const Overview = lazy(() => import("../common/OverViewTabs/Overview"));
 const Accounts = lazy(() => import("../common/OverViewTabs/Accounts"));
 const Treatment = lazy(() => import("../common/OverViewTabs/Treatment"));
 const Details = lazy(() => import("../common/OverViewTabs/Details"));
-const PaymentCollection = lazy(() =>
-  import("../common/OverViewTabs/PaymentCollection")
+const PaymentCollection = lazy(
+  () => import("../common/OverViewTabs/PaymentCollection"),
 );
-const Communications = lazy(() =>
-  import("../common/OverViewTabs/Communications")
+const Communications = lazy(
+  () => import("../common/OverViewTabs/Communications"),
 );
 const DocHistory = lazy(() => import("../common/OverViewTabs/DocHistory"));
 const MainOverview = lazy(() => import("../common/OverViewTabs/MainOverview"));
@@ -57,9 +57,11 @@ const SearchPatientOverview = ({
   } = useContext(Context);
   const tabsContainerRef = useRef(null);
   const { practiceIQTxPatientOverview, isLoadingPatientOverview } = useSelector(
-    (state) => state.practiceIQList
+    (state) => state.practiceIQList,
   );
-  // console.log("isOpd", isOpd);
+  const { patientTreatmentCoordinators } = useSelector(
+    (state) => state.TreatMentCoOrdinatorSlices,
+  );
   const tabKeys = [
     "Tab1", // Overview
     "Tab2", // Account
@@ -93,7 +95,7 @@ const SearchPatientOverview = ({
 
   const scrollActiveTabIntoView = () => {
     const activeTabEl = tabsContainerRef.current?.querySelector(
-      ".ant-tabs-tab-active"
+      ".ant-tabs-tab-active",
     );
     if (activeTabEl) {
       activeTabEl.scrollIntoView({
@@ -134,7 +136,7 @@ const SearchPatientOverview = ({
           clinicid: inputFields,
           patientOverViewData: patientInputFields,
           isOpd: isOpd,
-        })
+        }),
       );
     }
   }, [
@@ -161,7 +163,7 @@ const SearchPatientOverview = ({
     const navWrap =
       tabsContainerRef.current?.querySelector(".ant-tabs-nav-wrap");
     const activeTabEl = tabsContainerRef.current?.querySelector(
-      ".ant-tabs-tab-active"
+      ".ant-tabs-tab-active",
     );
     if (navWrap && activeTabEl) {
       const navRect = navWrap.getBoundingClientRect();
@@ -250,6 +252,9 @@ const SearchPatientOverview = ({
                   <Suspense fallback={<Loader />}>
                     <PaymentCollection
                       patientOverViewData={patientInputFields}
+                      patientTreatmentCoordinators={
+                        patientTreatmentCoordinators
+                      }
                       isopd={isOpd || false}
                     />
                   </Suspense>

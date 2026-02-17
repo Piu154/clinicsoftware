@@ -24,17 +24,14 @@ const PaymentCollection = ({
   const gridRef = useRef();
   const [rowData, setRowData] = useState([]);
   const { practiceIQTxPatientOverview } = useSelector(
-    (state) => state.practiceIQList
+    (state) => state.practiceIQList,
   );
   const {
     practiceIQTxPatientOverviewCollection,
     isLoadingPatientOverviewCollection,
   } = useSelector((state) => state.practiceIQList);
   // console.log("isopd", isopd);
-  // console.log(
-  //   "practiceIQTxPatientOverviewCollection",
-  //   practiceIQTxPatientOverviewCollection
-  // );
+  // console.log("patientTreatmentCoordinators", patientTreatmentCoordinators);
   const [treatmentCo, setTreatmentCo] = useState("");
   const isMobile = window.innerWidth <= 768;
   const { inputFields, startDate, endDate, patientInputFields } =
@@ -48,7 +45,7 @@ const PaymentCollection = ({
         clinicid: inputFields,
         startDate,
         endDate,
-      })
+      }),
     );
   }, [inputFields, startDate, endDate, patientInputFields]);
   const handleTccChange = (newval, patientData) => {
@@ -73,7 +70,7 @@ const PaymentCollection = ({
             clinicid: inputFields,
             startDate,
             endDate,
-          })
+          }),
         );
         toast.success("Treatment Coordinator changed successfully!", {
           position: "top-right",
@@ -206,7 +203,7 @@ const PaymentCollection = ({
       audittrial({
         clinicId: inputFields,
         comment: `Payment Collection Excel Exported : ${startDate} to ${endDate}`,
-      })
+      }),
     );
     const params = {
       fileName: `${practiceIQTxPatientOverview.name} Collection.csv`, // Set your custom file name here

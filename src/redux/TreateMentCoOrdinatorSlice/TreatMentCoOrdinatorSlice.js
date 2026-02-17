@@ -56,7 +56,7 @@ export const TCC = createAsyncThunk(
 );
 
 export const getPatientTreatmentCoordinators = createAsyncThunk(
-  "treatmentcoOrdinator/PatientTreatmentCoordinators",
+  "treatmentcoOrdinatorr/PatientTreatmentCoordinatorss",
   async (params, { rejectWithValue }) => {
     try {
       const { data } = await axiosInstance.get(
@@ -176,16 +176,18 @@ const TreatMentCoOrdinatorSlice = createSlice({
       state.statusTCCData = "Rejected";
       state.TCCData = [];
     },
-    //////////////////////////////////////
-
     [getPatientTreatmentCoordinators.fulfilled]: (state, { payload }) => {
-      if (payload?.status?.isSuccess && Array.isArray(payload?.data)) {
+      // console.log("payload", payload);
+
+      if (Array.isArray(payload?.data)) {
         state.patientTreatmentCoordinators = payload.data;
       } else {
         state.patientTreatmentCoordinators = [];
       }
+
       state.isLoadingPatientTreatmentCoordinators = false;
     },
+
     [getPatientTreatmentCoordinators.pending]: (state, { payload }) => {
       state.isLoadingPatientTreatmentCoordinators = true;
       state.patientTreatmentCoordinators = [];
