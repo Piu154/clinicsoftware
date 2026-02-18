@@ -387,7 +387,7 @@ const AdminReport = () => {
               style={{ color: "#6C757D", fontWeight: "bold" }}
               className="responsive-note-text"
             >
-              Report shows data booked only from DentalBooking System
+              Report shows data booked from Dental Booking System and OPD.
             </span>
           </div>
 
