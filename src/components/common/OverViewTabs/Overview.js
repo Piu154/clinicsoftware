@@ -7,7 +7,7 @@ import { Context } from "../AppCentralisedDataStore";
 
 const Overview = ({ isOpd }) => {
   const { practiceIQTxPatientOverview } = useSelector(
-    (state) => state.practiceIQList
+    (state) => state.practiceIQList,
   );
   const dispatch = useDispatch();
   const { inputFields, patientInputFields } = useContext(Context);
@@ -32,7 +32,7 @@ const Overview = ({ isOpd }) => {
               {practiceIQTxPatientOverview?.firstVisit === null
                 ? "..."
                 : moment(practiceIQTxPatientOverview?.firstVisit).format(
-                    "MM-DD-YYYY"
+                    "MM-DD-YYYY",
                   )}
             </h6>
           </div>
@@ -44,7 +44,7 @@ const Overview = ({ isOpd }) => {
               {practiceIQTxPatientOverview?.lastVisit === null
                 ? "..."
                 : moment(practiceIQTxPatientOverview?.lastVisit).format(
-                    "MM-DD-YYYY"
+                    "MM-DD-YYYY",
                   )}
             </h6>
           </div>
@@ -56,7 +56,7 @@ const Overview = ({ isOpd }) => {
               {practiceIQTxPatientOverview?.nextRegular === null
                 ? "..."
                 : moment(practiceIQTxPatientOverview?.nextRegular).format(
-                    "MM-DD-YYYY"
+                    "MM-DD-YYYY",
                   )}
             </h6>
           </div>
@@ -69,8 +69,30 @@ const Overview = ({ isOpd }) => {
         </Col>
         <Col lg={4} md={4} sm={4} className="mb-4">
           <div className="head_bar">
-            <h6 className="text_color">Next Recall Due</h6>
-            <h6 className="text_color">...</h6>
+            <h6
+              className={`text_color ${
+                practiceIQTxPatientOverview?.recallStatus?.trim() ===
+                "Recall Overdue"
+                  ? "text-danger"
+                  : ""
+              }`}
+            >
+              Next Recall Due
+            </h6>
+            <h6
+              className={`text_color ${
+                practiceIQTxPatientOverview?.recallStatus?.trim() ===
+                "Recall Overdue"
+                  ? "text-danger"
+                  : ""
+              }`}
+            >
+              {practiceIQTxPatientOverview?.recallDate
+                ? moment(practiceIQTxPatientOverview.recallDate).format(
+                    "MM-DD-YYYY",
+                  )
+                : "..."}
+            </h6>
           </div>
         </Col>
         <Col lg={4} md={4} sm={4} className="mb-4">
