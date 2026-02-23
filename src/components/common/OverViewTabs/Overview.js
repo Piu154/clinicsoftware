@@ -77,7 +77,7 @@ const Overview = ({ isOpd }) => {
                   : ""
               }`}
             >
-              Next Recall Due
+              Recall Overdue
             </h6>
             <h6
               className={`text_color ${
