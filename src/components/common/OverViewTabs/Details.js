@@ -11,7 +11,7 @@ const Details = ({ clinicId, patientOverViewData }) => {
   const [showAdd, setShowAdd] = useState(false);
   const [showEdit, setShowEdit] = useState(false);
   const { practiceIQTxPatientOverview } = useSelector(
-    (state) => state.practiceIQList
+    (state) => state.practiceIQList,
   );
   const [chartNumberToEdit, setChartNumberToEdit] = useState("");
 
@@ -83,7 +83,7 @@ const Details = ({ clinicId, patientOverViewData }) => {
   const getFullState = (stateValue) => {
     if (stateValue) {
       const matchingState = stateAbbreviation.find(
-        (state) => state.abbreviation === stateValue
+        (state) => state.abbreviation === stateValue,
       );
       return matchingState ? matchingState.name : stateValue;
     }
@@ -94,7 +94,7 @@ const Details = ({ clinicId, patientOverViewData }) => {
       fetchAddTag({
         clinicId,
         Inactive: false,
-      })
+      }),
     );
   }, []);
 
@@ -197,41 +197,41 @@ const Details = ({ clinicId, patientOverViewData }) => {
 
     const queryParams = [
       `firstname=${encodeURIComponent(
-        practiceIQTxPatientOverview.firstName || ""
+        practiceIQTxPatientOverview.firstName || "",
       )}`,
       `lastname=${encodeURIComponent(
-        practiceIQTxPatientOverview.lastName || ""
+        practiceIQTxPatientOverview.lastName || "",
       )}`,
       `email=${encodeURIComponent(practiceIQTxPatientOverview.email || "")}`,
       `phone=${encodeURIComponent(
-        practiceIQTxPatientOverview.phoneNumber || ""
+        practiceIQTxPatientOverview.phoneNumber || "",
       )}`,
       `dob=${encodeURIComponent(
-        practiceIQTxPatientOverview.dateOfBirth || ""
+        practiceIQTxPatientOverview.dateOfBirth || "",
       )}`,
       `ssn=${encodeURIComponent(practiceIQTxPatientOverview.ssn || "")}`,
       `loanAmount=${encodeURIComponent(
-        practiceIQTxPatientOverview.loanAmount || ""
+        practiceIQTxPatientOverview.loanAmount || "",
       )}`,
       `extraIncome=${encodeURIComponent(
-        practiceIQTxPatientOverview.extraIncome || ""
+        practiceIQTxPatientOverview.extraIncome || "",
       )}`,
       `patientName=${encodeURIComponent(
-        practiceIQTxPatientOverview.patientName || ""
+        practiceIQTxPatientOverview.patientName || "",
       )}`,
       `housing=${encodeURIComponent(
-        practiceIQTxPatientOverview.housing || ""
+        practiceIQTxPatientOverview.housing || "",
       )}`,
       `relationship=${encodeURIComponent(
-        practiceIQTxPatientOverview.relationship || ""
+        practiceIQTxPatientOverview.relationship || "",
       )}`,
       `address=${encodeURIComponent(
-        practiceIQTxPatientOverview.address || ""
+        practiceIQTxPatientOverview.address || "",
       )}`,
       `city=${encodeURIComponent(practiceIQTxPatientOverview.city || "")}`,
       `state=${encodeURIComponent(practiceIQTxPatientOverview.state || "")}`,
       `zipcode=${encodeURIComponent(
-        practiceIQTxPatientOverview.zipcode || ""
+        practiceIQTxPatientOverview.zipcode || "",
       )}`,
     ];
 
@@ -281,7 +281,19 @@ const Details = ({ clinicId, patientOverViewData }) => {
     setShowEdit(true); // show modal
     setChartNumberToEdit(chartNumber); // store the chart number to pass to the modal
   };
-
+  const maskSubscriberId = (id) => {
+    if (!id) return "";
+    const str = id.toString();
+    if (str.length <= 5) return "*".repeat(str.length);
+    return "*".repeat(5) + str.slice(5);
+  };
+  const cleanGroupName = (name) => {
+    if (!name) return "";
+    return name
+      .replace(/^"+|"+$/g, "")
+      .replace(/\\"/g, "")
+      .replace(/"/g, "");
+  };
   return (
     <div>
       {/* FIRST DETAIL ROW */}
@@ -291,7 +303,7 @@ const Details = ({ clinicId, patientOverViewData }) => {
             label: "Date Entered",
             value: practiceIQTxPatientOverview?.dateEntered
               ? moment(practiceIQTxPatientOverview?.dateEntered).format(
-                  "MM-DD-YYYY"
+                  "MM-DD-YYYY",
                 )
               : "....",
           },
@@ -299,7 +311,7 @@ const Details = ({ clinicId, patientOverViewData }) => {
             label: "Date Of Birth",
             value: practiceIQTxPatientOverview?.birthdate
               ? moment(practiceIQTxPatientOverview?.birthdate).format(
-                  "MM-DD-YYYY"
+                  "MM-DD-YYYY",
                 )
               : "....",
           },
@@ -456,12 +468,21 @@ const Details = ({ clinicId, patientOverViewData }) => {
       <Row className="patient_basic_details p-2">
         {[
           { label: "Referral", value: "...." },
-          { label: "Insurance", value: "...." },
+          { label: "Insurance", value: practiceIQTxPatientOverview?.insurance },
           { label: "Benefits", value: "...." },
           { label: "Deductible", value: "...." },
-          { label: "Group Name", value: "...." },
-          { label: "Group Number", value: "...." },
-          { label: "Member ID", value: "...." },
+          {
+            label: "Group Name",
+            value: cleanGroupName(practiceIQTxPatientOverview?.groupName),
+          },
+          {
+            label: "Group Number",
+            value: practiceIQTxPatientOverview?.groupNum,
+          },
+          {
+            label: "Member ID",
+            value: maskSubscriberId(practiceIQTxPatientOverview?.subscriberID),
+          },
           {
             label: "Tag Added",
             value:

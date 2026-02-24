@@ -27,10 +27,10 @@ const ClinicFormsModalSchedule = ({
   const [sendLoading, setSendLoading] = useState(false);
   const { inputFields } = useContext(Context);
   const { clinicForms, isLoadingClinicForms } = useSelector(
-    (state) => state.appointments
+    (state) => state.appointments,
   );
 
-  //   console.log("paramsData", paramsData);
+  // console.log("paramsData", paramsData);
   useEffect(() => {
     // eslint-disable-next-line no-lone-blocks
     {
@@ -38,8 +38,8 @@ const ClinicFormsModalSchedule = ({
         dispatch(
           fetchClinicForms({
             inputFields: inputFields,
-            patientId: paramsData?.patientId || paramsData?.id,
-          })
+            patientId: paramsData?.patientId || paramsData?.id || paramsData[0],
+          }),
         );
     }
   }, [
@@ -84,7 +84,7 @@ const ClinicFormsModalSchedule = ({
     try {
       const response = await axiosInstance.post(
         "/api/Appointment/send-forms",
-        finalValues
+        finalValues,
       );
 
       if (response.data?.status?.isSuccess) {
@@ -97,7 +97,7 @@ const ClinicFormsModalSchedule = ({
             patientOverViewData,
             isopd,
             clinicid: clinicId,
-          })
+          }),
         );
       } else {
         toast.error(`Failed to Send Form`, { position: "top-right" });
@@ -146,7 +146,7 @@ const ClinicFormsModalSchedule = ({
       const response = await axiosInstance.post(
         `/api/appointment/send-formbyep/${formId}/patients/${
           paramsData.patientId || paramsData?.id
-        }/${param}?clinicId=${inputFields}`
+        }/${param}?clinicId=${inputFields}`,
       );
 
       if (response.data?.status?.isSuccess === true) {
@@ -210,7 +210,7 @@ const ClinicFormsModalSchedule = ({
                     lg={4}
                     md={4}
                     sm={4}
-                    className="d-flex justify-content-between align-items-center"
+                    className="d-flex  align-items-center"
                   >
                     <Button
                       className=""
@@ -231,7 +231,7 @@ const ClinicFormsModalSchedule = ({
                         />
                       </Tooltip>
                     )}
-                    {paramsData.phoneNumber && (
+                    {/* {paramsData.phoneNumber && (
                       <Tooltip placement="top" title="SMS">
                         <MdOutlineSms
                           onClick={() => sendFormOn("sms", x?.id)}
@@ -243,7 +243,7 @@ const ClinicFormsModalSchedule = ({
                           }}
                         />
                       </Tooltip>
-                    )}
+                    )} */}
                   </Col>
                 </Row>
               ))

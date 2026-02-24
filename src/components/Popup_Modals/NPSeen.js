@@ -14,17 +14,34 @@ import NPSeenTag from "./NPSeenTag";
 import { toast } from "react-toastify";
 import axiosInstance from "../../helper/axiosInstance/axiosInstance";
 import { audittrial } from "../../redux/AudittrailSlice/AudittrailSlice";
+import { SiGoogleforms } from "react-icons/si";
+import ClinicFormsModalSchedule from "../../pages/Dashboard/AppointmentList/ClinicFormsModalSchedular";
+import NpSeenClinicFormsModalSchedule from "../../pages/Dashboard/AppointmentList/NpSeenClinicFormsModalSchedule";
 
-const NPSeen = ({ showModal, setShowModal, addTagData, clinicId }) => {
+const NPSeen = ({
+  showModal,
+  setShowModal,
+  addTagData,
+  clinicId,
+  isopd = false,
+}) => {
   const [globalTags, setGlobalTags] = useState([]);
   const [tags, setTags] = useState([]);
-
+  const { practiceIQTxPatientOverview, isLoadingPatientOverview } = useSelector(
+    (state) => state.practiceIQList,
+  );
+  const [paramsData, setParamsdata] = useState([]);
   const dispatch = useDispatch();
   const gridRef = useRef();
   const [rowData, setRowData] = useState([]);
   const [patientOverViewData, setPatientOverViewData] = useState([]);
   const [patientOverViewModal, setPatientOverViewModal] = useState(false);
-
+  const filterIcons = {
+    Forms: <SiGoogleforms />,
+  };
+  const [selectedFilters, setSelectedFilters] = useState({
+    Forms: true,
+  });
   const [isLoading, setIsLoading] = useState(false);
   const {
     inputFieldsValue,
@@ -39,10 +56,10 @@ const NPSeen = ({ showModal, setShowModal, addTagData, clinicId }) => {
     }
   }, [startDate, endDate, inputFields, showModal]);
   const { NPSeenList, isLoadingNPSeen } = useSelector(
-    (state) => state.practiceIQData
+    (state) => state.practiceIQData,
   );
   // console.log("NPSeenList", NPSeenList);
-
+  const [showFormsModal, setShowFormsModal] = useState(false);
   const openPatientOverView = (params) => {
     const patientId = params?.data?.patientId;
     // console.log('patientId :>> ', patientId);
@@ -102,13 +119,16 @@ const NPSeen = ({ showModal, setShowModal, addTagData, clinicId }) => {
     try {
       const response = await axiosInstance.post(
         `/api/Patient/postassigntag/${clinicId}/tag/${tags[0]?.id}/${tags[0]?.name}`,
-        patId
+        patId,
       );
 
       if (response?.data?.status?.isSuccess) {
         toast.success("Tag Added Successfully for all patient", {
           position: "top-right",
         });
+        if (gridRef?.current?.api) {
+          gridRef.current.api.deselectAll();
+        }
         setTags([]);
 
         // Refresh tags from addTagData after successful assignment
@@ -130,12 +150,7 @@ const NPSeen = ({ showModal, setShowModal, addTagData, clinicId }) => {
       setIsLoading(false);
     }
   };
-  // useEffect(() => {
-  //   if (NPSeenList) {
-  //     const validRows = NPSeenList.filter((row) => row.id !== 0);
-  //     setRowData(validRows);
-  //   }
-  // }, [NPSeenList]);
+
   const [columnDefs] = useState([
     {
       headerName: "",
@@ -238,14 +253,28 @@ const NPSeen = ({ showModal, setShowModal, addTagData, clinicId }) => {
       audittrial({
         clinicId: inputFields,
         comment: `NP Seen Excel exported :  ${startDate} to ${endDate}`,
-      })
+      }),
     );
     const params = {
       fileName: `${inputFieldsValue} NP Seen.csv`, // Set your custom file name here
     };
     gridRef.current.api.exportDataAsCsv(params);
   }, [inputFieldsValue]);
+  // When opening modal from grid
+  const openModal = () => {
+    const selectedRows = gridRef.current?.api?.getSelectedRows?.() || [];
 
+    if (selectedRows.length === 0) {
+      toast.error("Please select at least one patient", {
+        position: "top-right",
+      });
+      return;
+    }
+
+    const patientIds = selectedRows.map((row) => row.patientId);
+    setParamsdata(patientIds);
+    setShowFormsModal(true);
+  };
   return (
     <>
       <Modal
@@ -259,7 +288,12 @@ const NPSeen = ({ showModal, setShowModal, addTagData, clinicId }) => {
           <Modal.Title> NP Seen</Modal.Title>
         </Modal.Header>
         <div className="d-flex justify-content-end mt-2 mr-3">
-          <div className="d-flex align-items-start gap-4">
+          <div
+            className="d-flex align-items-start"
+            style={{
+              gap: "0.6rem",
+            }}
+          >
             <NPSeenTag
               selectedTags={tags}
               setSelectedTags={setTags}
@@ -269,7 +303,38 @@ const NPSeen = ({ showModal, setShowModal, addTagData, clinicId }) => {
               gridRef={gridRef}
               setRowData={setRowData}
               NPSeenList={NPSeenList}
+              // gridRef={gridRef}
             />
+            {Object.keys(filterIcons)?.map((filter) => (
+              <span
+                key={filter}
+                onClick={() => openModal()}
+                className={`log_filters_btn d-inline-flex align-items-center ${
+                  selectedFilters[filter] ? "bg-primary" : "bg-secondary"
+                } mx-2 px-3  mobile-filter-btn`}
+                style={{
+                  cursor: "pointer",
+                  borderRadius: "6px",
+                  color: "white",
+                  // fontWeight: "bold",
+                  paddingTop: "0.55rem",
+                  paddingBottom: "0.55rem",
+                }}
+              >
+                <span className="d-flex align-items-center">
+                  <span
+                    className="ml-1 filter-label-text"
+                    style={{
+                      fontSize: "16px",
+                    }}
+                  >
+                    {filter.split("_").join(" ")}
+                  </span>
+                  {filterIcons[filter]}
+                </span>
+              </span>
+            ))}
+
             <button
               type="button"
               className="btn btn-primary"
@@ -317,6 +382,15 @@ const NPSeen = ({ showModal, setShowModal, addTagData, clinicId }) => {
         setPatientOverViewModal={setPatientOverViewModal}
         patientOverViewData={patientOverViewData}
         isOpd={false}
+      />
+      <NpSeenClinicFormsModalSchedule
+        setShowFormsModal={setShowFormsModal}
+        showFormsModal={showFormsModal}
+        paramsData={paramsData}
+        patientOverViewData={patientOverViewData}
+        isopd={isopd}
+        clinicId={clinicId}
+        gridRef={gridRef}
       />
     </>
   );
