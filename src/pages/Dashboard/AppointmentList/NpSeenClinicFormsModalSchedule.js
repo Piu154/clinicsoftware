@@ -98,7 +98,7 @@ const NpSeenClinicFormsModalSchedule = ({
 
     try {
       const response = await axiosInstance.post(
-        `/api/practice/postsendforms/${inputFields}`,
+        `/api/Patient/postsendforms/${inputFields}`,
         payload,
       );
       if (response.data?.status?.isSuccess) {
