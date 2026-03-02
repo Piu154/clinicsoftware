@@ -305,6 +305,19 @@ const NPSeen = ({
               NPSeenList={NPSeenList}
               // gridRef={gridRef}
             />
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={handleAssignData}
+              disabled={isLoading}
+              style={{ height: "40px", marginTop: "1px", marginRight: "-9px" }}
+            >
+              {isLoading ? (
+                <span className="spinner-border spinner-border-sm"></span>
+              ) : (
+                "Assign Tag"
+              )}
+            </button>
             {Object.keys(filterIcons)?.map((filter) => (
               <span
                 key={filter}
@@ -334,20 +347,6 @@ const NPSeen = ({
                 </span>
               </span>
             ))}
-
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={handleAssignData}
-              disabled={isLoading}
-              style={{ height: "40px", marginTop: "1px", marginRight: "14px" }}
-            >
-              {isLoading ? (
-                <span className="spinner-border spinner-border-sm"></span>
-              ) : (
-                "Assign Tag"
-              )}
-            </button>
           </div>
           <div>
             {rowData && rowData.length > 0 && (

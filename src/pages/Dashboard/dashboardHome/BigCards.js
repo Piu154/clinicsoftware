@@ -167,7 +167,7 @@ const BigCards = ({ addTagData }) => {
 
   // console.log("revenueLostData", revenueLostData);
   const npSeenPercent = NPSeenList?.[0]?.npSeenPer || 0;
-  // console.log("NPSeenList?.[0]?.npSeenPer", NPSeenList?.[0]?.npSeenPer);
+  // console.log("NPSeenList", NPSeenList);
 
   const helpMsg = (e) => {
     setMsg(e);
