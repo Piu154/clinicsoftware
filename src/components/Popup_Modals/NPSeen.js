@@ -260,7 +260,6 @@ const NPSeen = ({
     };
     gridRef.current.api.exportDataAsCsv(params);
   }, [inputFieldsValue]);
-  // When opening modal from grid
   const openModal = () => {
     const selectedRows = gridRef.current?.api?.getSelectedRows?.() || [];
 
@@ -271,7 +270,35 @@ const NPSeen = ({
       return;
     }
 
-    const patientIds = selectedRows.map((row) => row.patientId);
+    // Separate patients with and without email
+    const patientsWithEmail = selectedRows.filter(
+      (row) => row.email && row.email.trim() !== "",
+    );
+    const patientsWithoutEmail = selectedRows.filter(
+      (row) => !row.email || row.email.trim() === "",
+    );
+
+    // Warn about patients without email
+    if (patientsWithoutEmail.length > 0) {
+      const names = patientsWithoutEmail.map((row) => row.patient).join(", ");
+      toast.error(
+        `The following patients have no email and will be excluded: ${names}`,
+        {
+          position: "top-right",
+          autoClose: 3000,
+        },
+      );
+    }
+
+    // Only proceed if there are patients with email
+    if (patientsWithEmail.length === 0) {
+      toast.error("No selected patients have an email address.", {
+        position: "top-right",
+      });
+      return;
+    }
+
+    const patientIds = patientsWithEmail.map((row) => row.patientId);
     setParamsdata(patientIds);
     setShowFormsModal(true);
   };

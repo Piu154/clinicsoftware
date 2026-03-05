@@ -8,172 +8,185 @@ import { useSelector } from "react-redux";
 import TreatmentCoordinator from "./PracticeIQ/RoleBased/TreatmentCoordinator";
 import { Loader } from "../../UI/Loader/Loader";
 import lazyWithRetry from "../../lazyWithRetry";
-const TraetmentCoordinator = lazyWithRetry(() =>
-  import(
-    /* webpackPrefetch: true */ "./TreatementCoOrdinator/TraetmentCoordinator"
-  )
+const TraetmentCoordinator = lazyWithRetry(
+  () =>
+    import(
+      /* webpackPrefetch: true */ "./TreatementCoOrdinator/TraetmentCoordinator"
+    ),
 );
-const ProductionLeaderBoard = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "./Payments/Production Leaderboard")
+const ProductionLeaderBoard = lazyWithRetry(
+  () => import(/* webpackPrefetch: true */ "./Payments/Production Leaderboard"),
 );
 
-const Logout = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "../../components/Auth/Logout")
+const Logout = lazyWithRetry(
+  () => import(/* webpackPrefetch: true */ "../../components/Auth/Logout"),
 );
-const BookingReport = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "./Payments/Booking Report")
+const BookingReport = lazyWithRetry(
+  () => import(/* webpackPrefetch: true */ "./Payments/Booking Report"),
 );
-const Availability = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "./availability")
+const Availability = lazyWithRetry(
+  () => import(/* webpackPrefetch: true */ "./availability"),
 );
-const Organizations = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "./Organizations")
+const Organizations = lazyWithRetry(
+  () => import(/* webpackPrefetch: true */ "./Organizations"),
 );
-const Clinics = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "./Clinics")
+const Clinics = lazyWithRetry(
+  () => import(/* webpackPrefetch: true */ "./Clinics"),
 );
 const DataSync = lazyWithRetry(() => import("./dataSync/DataSync"));
 const GoalSettings = lazyWithRetry(() => import("./goalSettings/GoalSettings"));
-const Appointment = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "./AppointmentList")
+const Appointment = lazyWithRetry(
+  () => import(/* webpackPrefetch: true */ "./AppointmentList"),
 );
-const Schedule = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "./schedule")
+const Schedule = lazyWithRetry(
+  () => import(/* webpackPrefetch: true */ "./schedule"),
 );
-const Patients = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "./patients")
+const Patients = lazyWithRetry(
+  () => import(/* webpackPrefetch: true */ "./patients"),
 );
-const Users = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "./users")
+const Users = lazyWithRetry(
+  () => import(/* webpackPrefetch: true */ "./users"),
 );
-const Roles = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "./roles")
+const Roles = lazyWithRetry(
+  () => import(/* webpackPrefetch: true */ "./roles"),
 );
-const SMSTemplate = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "./SmsTemplate")
+const SMSTemplate = lazyWithRetry(
+  () => import(/* webpackPrefetch: true */ "./SmsTemplate"),
 );
-const Tags = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "../../pages/tags/MasterTags")
+const EmailTemplate = lazyWithRetry(
+  () => import("./EmailTemplate/EmailTemplate"),
 );
-const Employees = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "./masters/Employees")
+const Tags = lazyWithRetry(
+  () => import(/* webpackPrefetch: true */ "../../pages/tags/MasterTags"),
 );
-const Payments = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "./Payments")
+const Employees = lazyWithRetry(
+  () => import(/* webpackPrefetch: true */ "./masters/Employees"),
 );
-const AdminReport = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "./Payments/AdminReport")
+const Payments = lazyWithRetry(
+  () => import(/* webpackPrefetch: true */ "./Payments"),
+);
+const AdminReport = lazyWithRetry(
+  () => import(/* webpackPrefetch: true */ "./Payments/AdminReport"),
 );
 const PlReport = lazyWithRetry(() => import("./Payments/MonthlyPlReport"));
-const EmployeeAdminReport = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "./Payments/EmployeeProdVal")
+const EmployeeAdminReport = lazyWithRetry(
+  () => import(/* webpackPrefetch: true */ "./Payments/EmployeeProdVal"),
 );
-const PatientDetails = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "./patients/PatientDetails")
+const PatientDetails = lazyWithRetry(
+  () => import(/* webpackPrefetch: true */ "./patients/PatientDetails"),
 );
-const ServiceCodeSetting = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "./setting/ServiceCodeSetting")
+const ServiceCodeSetting = lazyWithRetry(
+  () => import(/* webpackPrefetch: true */ "./setting/ServiceCodeSetting"),
 );
-const KPISetting = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "./setting/KPISetting")
+const KPISetting = lazyWithRetry(
+  () => import(/* webpackPrefetch: true */ "./setting/KPISetting"),
 );
-const GHLContact = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "./setting/GHL/GHLContact")
+const GHLContact = lazyWithRetry(
+  () => import(/* webpackPrefetch: true */ "./setting/GHL/GHLContact"),
 );
-const ProviderHours = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "./setting/ProviderHours")
+const ProviderHours = lazyWithRetry(
+  () => import(/* webpackPrefetch: true */ "./setting/ProviderHours"),
 );
-const ProviderHoursWorked = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "./setting/ProviderHoursWorked")
+const ProviderHoursWorked = lazyWithRetry(
+  () => import(/* webpackPrefetch: true */ "./setting/ProviderHoursWorked"),
 );
 
 ///RevenueIQ Tabs
-const RevenueIQ = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "./RevenueIQ/Summary")
+const RevenueIQ = lazyWithRetry(
+  () => import(/* webpackPrefetch: true */ "./RevenueIQ/Summary"),
 );
-const CancelledAppointment = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "./RevenueIQ/CancelledAppointment")
+const CancelledAppointment = lazyWithRetry(
+  () => import(/* webpackPrefetch: true */ "./RevenueIQ/CancelledAppointment"),
 );
-const PatientFinder = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "./RevenueIQ/PatientFinder")
+const PatientFinder = lazyWithRetry(
+  () => import(/* webpackPrefetch: true */ "./RevenueIQ/PatientFinder"),
 );
-const Performance = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "./RevenueIQ/Performance")
+const Performance = lazyWithRetry(
+  () => import(/* webpackPrefetch: true */ "./RevenueIQ/Performance"),
 );
-const Preappointments = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "./RevenueIQ/Preappointments")
+const Preappointments = lazyWithRetry(
+  () => import(/* webpackPrefetch: true */ "./RevenueIQ/Preappointments"),
 );
-const Reactivation = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "./RevenueIQ/Reactivation")
+const Reactivation = lazyWithRetry(
+  () => import(/* webpackPrefetch: true */ "./RevenueIQ/Reactivation"),
 );
-const Recall = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "./RevenueIQ/Recall")
+const Recall = lazyWithRetry(
+  () => import(/* webpackPrefetch: true */ "./RevenueIQ/Recall"),
 );
-const Treatment = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "./RevenueIQ/Treatmentt")
+const Treatment = lazyWithRetry(
+  () => import(/* webpackPrefetch: true */ "./RevenueIQ/Treatmentt"),
 );
-const AutoTaskSettings = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "./RevenueIQ/AutoTaskSettings")
+const AutoTaskSettings = lazyWithRetry(
+  () => import(/* webpackPrefetch: true */ "./RevenueIQ/AutoTaskSettings"),
 );
-const FollowUpCampaigns = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "./RevenueIQ/Campaign/FollowUpCampaigns")
+const FollowUpCampaigns = lazyWithRetry(
+  () =>
+    import(
+      /* webpackPrefetch: true */ "./RevenueIQ/Campaign/FollowUpCampaigns"
+    ),
 );
-const CampaignEdit = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "./RevenueIQ/Campaign/CampaignEditPage")
+const CampaignEdit = lazyWithRetry(
+  () =>
+    import(/* webpackPrefetch: true */ "./RevenueIQ/Campaign/CampaignEditPage"),
 );
-const Claims = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "../Dashboard/others/Claims/Claim")
+const Claims = lazyWithRetry(
+  () => import(/* webpackPrefetch: true */ "../Dashboard/others/Claims/Claim"),
 );
-const ClaimsDetails = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "../Dashboard/others/Claims/ClaimsDetails")
+const ClaimsDetails = lazyWithRetry(
+  () =>
+    import(
+      /* webpackPrefetch: true */ "../Dashboard/others/Claims/ClaimsDetails"
+    ),
 );
 ///PracticeIQ Tabs
-const DashboardHome = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "./PracticeIQ/index")
+const DashboardHome = lazyWithRetry(
+  () => import(/* webpackPrefetch: true */ "./PracticeIQ/index"),
 );
-const Financial = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "./PracticeIQ/Financial")
+const Financial = lazyWithRetry(
+  () => import(/* webpackPrefetch: true */ "./PracticeIQ/Financial"),
 );
-const Doctor = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "./PracticeIQ/Doctor")
+const Doctor = lazyWithRetry(
+  () => import(/* webpackPrefetch: true */ "./PracticeIQ/Doctor"),
 );
-const Hygienists = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "./PracticeIQ/Hygienists")
+const Hygienists = lazyWithRetry(
+  () => import(/* webpackPrefetch: true */ "./PracticeIQ/Hygienists"),
 );
-const Enterprise = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "./EnterPrise/EnterPrise")
+const Enterprise = lazyWithRetry(
+  () => import(/* webpackPrefetch: true */ "./EnterPrise/EnterPrise"),
 );
-const EnterpriseAr = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "./EnterPrise/EnterpriseAr")
+const EnterpriseAr = lazyWithRetry(
+  () => import(/* webpackPrefetch: true */ "./EnterPrise/EnterpriseAr"),
 );
-const CollectionReport = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "./EnterPrise/CollectionReport")
+const CollectionReport = lazyWithRetry(
+  () => import(/* webpackPrefetch: true */ "./EnterPrise/CollectionReport"),
 );
-const EnterprisePaymentReport = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "./EnterPrise/EnterprisePaymentReport")
+const EnterprisePaymentReport = lazyWithRetry(
+  () =>
+    import(/* webpackPrefetch: true */ "./EnterPrise/EnterprisePaymentReport"),
 );
-const TagPerformence = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "./EnterPrise/TagPerformence")
+const TagPerformence = lazyWithRetry(
+  () => import(/* webpackPrefetch: true */ "./EnterPrise/TagPerformence"),
 );
-const Doctors = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "./Doctor/Doctor")
+const Doctors = lazyWithRetry(
+  () => import(/* webpackPrefetch: true */ "./Doctor/Doctor"),
 );
-const Home = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "./PracticeIQ/YourDashBoard/index")
+const Home = lazyWithRetry(
+  () => import(/* webpackPrefetch: true */ "./PracticeIQ/YourDashBoard/index"),
 );
-const RoleBased = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "./PracticeIQ/RoleBased")
+const RoleBased = lazyWithRetry(
+  () => import(/* webpackPrefetch: true */ "./PracticeIQ/RoleBased"),
 );
-const Advanced = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "./PracticeIQ/Advanced")
+const Advanced = lazyWithRetry(
+  () => import(/* webpackPrefetch: true */ "./PracticeIQ/Advanced"),
 );
-const DashboardLib = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "./PracticeIQ/DashboardLib")
+const DashboardLib = lazyWithRetry(
+  () => import(/* webpackPrefetch: true */ "./PracticeIQ/DashboardLib"),
 );
-const CustomDashboard = lazyWithRetry(() =>
-  import(
-    /* webpackPrefetch: true */ "./PracticeIQ/CustomDashBoards/CustomDashboard"
-  )
+const CustomDashboard = lazyWithRetry(
+  () =>
+    import(
+      /* webpackPrefetch: true */ "./PracticeIQ/CustomDashBoards/CustomDashboard"
+    ),
 );
 
 // Sub-Tabs
@@ -192,23 +205,26 @@ const Reputation = lazyWithRetry(() => import("./others/reputation"));
 const MarketingIQ = lazyWithRetry(() => import("./others/marketing/index"));
 const PhoneIQ = lazyWithRetry(() => import("./others/phoneIQ"));
 const Role = lazyWithRetry(() => import("./roles/RoleAccess"));
-const Exception = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "./Exception/Exception")
+const Exception = lazyWithRetry(
+  () => import(/* webpackPrefetch: true */ "./Exception/Exception"),
 );
-const PaymentDetails = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "./Payments/PaymentDetails")
+const PaymentDetails = lazyWithRetry(
+  () => import(/* webpackPrefetch: true */ "./Payments/PaymentDetails"),
 );
 //EnterPrisePaymentDetails
-const EnterPrisePaymentDetails = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "./Payments/EnterPrisePaymentDetails")
+const EnterPrisePaymentDetails = lazyWithRetry(
+  () =>
+    import(/* webpackPrefetch: true */ "./Payments/EnterPrisePaymentDetails"),
 );
-const EnterPrisePaymentReportByPaymentSource = lazyWithRetry(() =>
-  import(
-    /* webpackPrefetch: true */ "./Payments/EnterPrisePaymentReportByPaymentSource"
-  )
+const EnterPrisePaymentReportByPaymentSource = lazyWithRetry(
+  () =>
+    import(
+      /* webpackPrefetch: true */ "./Payments/EnterPrisePaymentReportByPaymentSource"
+    ),
 );
-const CollectionReportDetails = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "./Payments/CollectionReportDetails")
+const CollectionReportDetails = lazyWithRetry(
+  () =>
+    import(/* webpackPrefetch: true */ "./Payments/CollectionReportDetails"),
 );
 const UserAudit = lazyWithRetry(() => import("./users/UserAudit"));
 const MarketingRoi = lazyWithRetry(() => import("./others/marketingRoi"));
@@ -720,6 +736,21 @@ const PagesRoutes = () => {
               }
             >
               <SMSTemplate />
+            </Suspense>
+          }
+        />
+        <Route
+          exact
+          path="/EMAIL-Templates"
+          element={
+            <Suspense
+              fallback={
+                <div>
+                  <Loader />
+                </div>
+              }
+            >
+              <EmailTemplate />
             </Suspense>
           }
         />

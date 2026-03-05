@@ -30,7 +30,7 @@ const NpSeenClinicFormsModalSchedule = ({
   const { clinicForms, isLoadingClinicForms } = useSelector(
     (state) => state.appointments,
   );
-
+  // console.log("paramsData", paramsData);
   useEffect(() => {
     if (showFormsModal && paramsData?.length > 0) {
       dispatch(
@@ -131,9 +131,9 @@ const NpSeenClinicFormsModalSchedule = ({
       aria-labelledby="contained-modal-title-vcenter"
     >
       <Modal.Header closeButton>
-        <Modal.Title>
+        {/* <Modal.Title>
           Select Forms For Patient: {paramsData && paramsData.name}
-        </Modal.Title>
+        </Modal.Title> */}
       </Modal.Header>
       {isLoadingClinicForms ? (
         <div className="p-2" style={{ height: "20vh", width: "100%" }}>

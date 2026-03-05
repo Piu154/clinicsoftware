@@ -52,7 +52,7 @@ const Sidebar = ({ toggle, setToggle }) => {
   const [searchQuery, setSearchQuery] = useState("");
   const [showSearchResults, setShowSearchResults] = useState(false);
   const { CustomDashBoard, isLoadingCustomDashBoard } = useSelector(
-    (state) => state.CustomDashboardSlice
+    (state) => state.CustomDashboardSlice,
   );
   const [expandedSearchGroups, setExpandedSearchGroups] = useState({});
   const [showDropdowns, setShowDropdowns] = useState({
@@ -303,7 +303,7 @@ const Sidebar = ({ toggle, setToggle }) => {
 
   const handleClick = async (subItem) => {
     const matchedCustomBoard = await CustomDashBoard.data.find(
-      (x) => x.id === subItem.id
+      (x) => x.id === subItem.id,
     );
     // In order to avoid the rerendering of same dashboard and api call
     if (
@@ -316,7 +316,7 @@ const Sidebar = ({ toggle, setToggle }) => {
       navigation(
         `/dashboard/${matchedCustomBoard.name
           .replace(/\s+/g, "-")
-          .toLowerCase()}`
+          .toLowerCase()}`,
       );
     }
   };
@@ -333,14 +333,14 @@ const Sidebar = ({ toggle, setToggle }) => {
           clinicID: inputFields,
           startDate: startDate,
           endDate: endDate,
-        })
+        }),
       );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [inputFields, selectedCustomDashboard.id]);
 
   const handleDelete = async (subItem) => {
     const matchedCustomBoard = await CustomDashBoard.data.find(
-      (x) => x.id === subItem.id
+      (x) => x.id === subItem.id,
     );
     // console.log('matchedCustomBoard', matchedCustomBoard)
     setDelCustomBoard(matchedCustomBoard);
@@ -511,6 +511,15 @@ const Sidebar = ({ toggle, setToggle }) => {
           link: "roles",
           // path: "/dashboard/role",
           role: pageVisibility.role,
+          targe: "_self",
+          disable: false,
+        },
+        {
+          display: "EMAIL-Templates",
+          // icon: <MdOutlineSms />,
+          link: "EMAIL-Templates",
+          // path: `/dashboard/Sms_Template`,
+          role: true,
           targe: "_self",
           disable: false,
         },
@@ -1556,7 +1565,7 @@ const Sidebar = ({ toggle, setToggle }) => {
                           </ul>
                         )}
                       </div>
-                    )
+                    ),
                   )}
                 </div>
               )}
@@ -1896,7 +1905,7 @@ const Sidebar = ({ toggle, setToggle }) => {
                                         <div
                                           onClick={() =>
                                             toggleDropdown(
-                                              `${item.display}-${dItems.display}`
+                                              `${item.display}-${dItems.display}`,
                                             )
                                           }
                                           className="d-flex align-items-center "
@@ -1953,11 +1962,11 @@ const Sidebar = ({ toggle, setToggle }) => {
                                                   >
                                                     {subItem.display.replace(
                                                       "-",
-                                                      " "
+                                                      " ",
                                                     )}
                                                   </Link>
                                                 </li>
-                                              )
+                                              ),
                                             )}
                                           </ul>
                                         )}
