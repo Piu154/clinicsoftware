@@ -411,7 +411,17 @@ const EmailTemplate = () => {
       field: "templateBody",
       minWidth: 400,
       cellRenderer: function (params) {
-        return <p className="cursors">{params.value}</p>;
+        return (
+          <p
+            className="cursors"
+            style={{
+              whiteSpace: "pre-wrap",
+              lineHeight: "1.5",
+            }}
+          >
+            {params.value}
+          </p>
+        );
       },
     },
     {
