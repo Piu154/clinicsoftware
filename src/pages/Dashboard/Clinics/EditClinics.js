@@ -24,13 +24,22 @@ const selectOptions = [
   { id: true, text: "Active" },
   { id: false, text: "Inactive" },
 ];
+
+// Confirmation messages for each field
+const INACTIVE_CONFIRMATION_MESSAGES = {
+  active: "Are you sure you want to mark this as Inactive?",
+  dataSync:
+    "Are you sure you want to set this to Inactive? This may impact background running processes or data synchronization.",
+  dataSyncPostOpdUpgrade:
+    "Are you sure you want to set this to Inactive? This may impact background running processes or data synchronization.",
+};
+
 const EditClinics = ({ modifyId, showEdit, setShowEdit, orgId }) => {
   const dispatch = useDispatch();
   const [confirmModal, setConfirmModal] = useState(false);
   const [sync, setSync] = useState("");
   const [id, setId] = useState(null);
   const { organizations } = useSelector((state) => state.organizations);
-  // const{clinics}useSelector(())
   const { isLoadingEditClinic } = useSelector((state) => state.AddOrEditClinic);
   const { allClinics, clinics } = useSelector((state) => state.clinicsSlices);
   const [treatmentCo, setTreatmentCo] = useState("");
@@ -40,28 +49,38 @@ const EditClinics = ({ modifyId, showEdit, setShowEdit, orgId }) => {
   const tabsContainerRef = useRef(null);
   const { authData } = useSelector((state) => state.OtpSlices);
   const [showSyncProvider, setShowSyncProvider] = useState();
+
+  // State for the inactive confirmation modal
+  const [inactiveConfirm, setInactiveConfirm] = useState({
+    show: false,
+    fieldName: "",
+    message: "",
+    previousValue: null,
+    setFieldValue: null,
+  });
+
   const getSyncProvder = () => {
     const matchSendFormUrl = authData.includes(
-      "/dashboard/clinics/Sync Providers"
+      "/dashboard/clinics/Sync Providers",
     );
-
     setShowSyncProvider(matchSendFormUrl);
   };
 
   useEffect(() => {
     getSyncProvder();
   }, []);
+
   const tabKeys = [
-    "Tab1", // Overview
-    "Tab2", // Account
-    "Tab3", // Treatment
-    "Tab4", // Details
-    "Tab5", // Collection
-    "Tab6", // Communications
-    "Tab7", // Doc History
-    "Tab8", // Sent SMS
+    "Tab1",
+    "Tab2",
+    "Tab3",
+    "Tab4",
+    "Tab5",
+    "Tab6",
+    "Tab7",
+    "Tab8",
   ];
-  // console.log("modifyId", modifyId);
+
   useEffect(() => {
     const handleResize = () => {
       setIsMobile(window.innerWidth < 768);
@@ -69,12 +88,13 @@ const EditClinics = ({ modifyId, showEdit, setShowEdit, orgId }) => {
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
+
   useEffect(() => {
     if (!isMobile) return;
     const navWrap =
       tabsContainerRef.current?.querySelector(".ant-tabs-nav-wrap");
     const activeTabEl = tabsContainerRef.current?.querySelector(
-      ".ant-tabs-tab-active"
+      ".ant-tabs-tab-active",
     );
     if (navWrap && activeTabEl) {
       const navRect = navWrap.getBoundingClientRect();
@@ -85,10 +105,12 @@ const EditClinics = ({ modifyId, showEdit, setShowEdit, orgId }) => {
       }
     }
   }, [activeTab]);
+
   const currentTabIndex = tabKeys.indexOf(activeTab);
+
   const scrollActiveTabIntoView = () => {
     const activeTabEl = tabsContainerRef.current?.querySelector(
-      ".ant-tabs-tab-active"
+      ".ant-tabs-tab-active",
     );
     if (activeTabEl) {
       activeTabEl.scrollIntoView({
@@ -104,8 +126,53 @@ const EditClinics = ({ modifyId, showEdit, setShowEdit, orgId }) => {
       setTimeout(scrollActiveTabIntoView, 100);
     }
   }, [activeTab]);
+
+  /**
+   * Opens the confirmation modal. Immediately applies the Inactive value so the
+   * dropdown reflects the selection, and reverts via setFieldValue on Cancel.
+   */
+  const showInactiveConfirmation = (
+    fieldName,
+    previousValue,
+    setFieldValue,
+  ) => {
+    setFieldValue(fieldName, false);
+    setInactiveConfirm({
+      show: true,
+      fieldName,
+      message: INACTIVE_CONFIRMATION_MESSAGES[fieldName],
+      previousValue,
+      setFieldValue,
+    });
+  };
+
+  // Confirmed → value already applied, just close
+  const handleInactiveConfirm = () => {
+    setInactiveConfirm({
+      show: false,
+      fieldName: "",
+      message: "",
+      previousValue: null,
+      setFieldValue: null,
+    });
+  };
+
+  // Cancelled → revert field back to its previous value
+  const handleInactiveCancel = () => {
+    const { fieldName, previousValue, setFieldValue } = inactiveConfirm;
+    if (setFieldValue && fieldName) {
+      setFieldValue(fieldName, previousValue);
+    }
+    setInactiveConfirm({
+      show: false,
+      fieldName: "",
+      message: "",
+      previousValue: null,
+      setFieldValue: null,
+    });
+  };
+
   const EditClinicSubmit = async (values, { resetForm }) => {
-    // console.log("values", values);
     const finalValues = {
       id: values.id,
       ClinicName: values.clinicName,
@@ -126,14 +193,14 @@ const EditClinics = ({ modifyId, showEdit, setShowEdit, orgId }) => {
         values.dataSync === "true"
           ? true
           : values.dataSync === "false"
-          ? false
-          : values.dataSync, // Ensure boolean conversion
+            ? false
+            : values.dataSync,
       dataSyncPostOpdUpgrade:
         values.dataSyncPostOpdUpgrade === "true"
           ? true
           : values.dataSyncPostOpdUpgrade === "false"
-          ? false
-          : values.dataSyncPostOpdUpgrade,
+            ? false
+            : values.dataSyncPostOpdUpgrade,
       TaxId: values.taxId,
       OPDApikey: values.opdApikey,
       latitude: Number(values.latitude),
@@ -147,18 +214,14 @@ const EditClinics = ({ modifyId, showEdit, setShowEdit, orgId }) => {
         values.treatmentCoOrdinator.length > 0
           ? values.treatmentCoOrdinator[0].id
           : "",
-      // ModifiedBy: nameBy,
-      // casdsad: treatmentCo,
     };
-    // console.log("finalValues", finalValues);
+
     await dispatch(fetchEditClinic(finalValues))
       .unwrap()
       .then((res) => {
-        // console.log('res', res)
         if (res.data === "Edit Clinic Succesfully") {
           resetForm();
           dispatch(fetchClinics(true));
-
           toast.success("Clinic updated successfully", {
             position: "top-right",
           });
@@ -183,41 +246,12 @@ const EditClinics = ({ modifyId, showEdit, setShowEdit, orgId }) => {
     setConfirmModal(true);
   };
 
-  // console.log('modifyId.treatmentCoOrdinator:', modifyId?.treatmentCoOrdinator);
-  <Col lg={6} className="mt-3">
-    <Form.Group>
-      <Form.Label className="newww">Treatment Co-ordinator</Form.Label>
-
-      <Form.Select
-        value={treatmentCo}
-        onChange={(e) => {
-          const newTccId = e.target.value;
-          handleTccChange(newTccId);
-        }}
-      >
-        <option value={""}>No Co-ordinator available</option>
-        {modifyId?.treatmentCoOrdinator?.length > 0 &&
-          modifyId.treatmentCoOrdinator?.map((coordinator) => (
-            <option key={coordinator.id} value={coordinator.id}>
-              {coordinator.employeeName}
-            </option>
-          ))}
-      </Form.Select>
-    </Form.Group>
-  </Col>;
-
   const handleTccChange = (newTccId) => {
-    // console.log('newTccId', newTccId);
     setTreatmentCo(newTccId);
     if (newTccId == "") {
-      // toast.success('Treatment Co-ordinator available selected', {
-      //   position: 'top-right',
-      // });
-
       const currentDefault = modifyId?.treatmentCoOrdinator?.find(
-        (el) => el.default === true
+        (el) => el.default === true,
       );
-
       if (currentDefault) {
         const values = {
           Id: currentDefault.id,
@@ -227,8 +261,6 @@ const EditClinics = ({ modifyId, showEdit, setShowEdit, orgId }) => {
           default: false,
           active: currentDefault.active,
         };
-
-        // console.log('values111 :>> ', values);
         dispatch(fetchchangeEmployeeRole(values))
           .unwrap()
           .then(() => {
@@ -236,7 +268,6 @@ const EditClinics = ({ modifyId, showEdit, setShowEdit, orgId }) => {
               position: "top-right",
             });
             dispatch(fetchClinicsByOrg(orgId));
-            // setShowEdit(false);
             setTreatmentCo(newTccId);
           })
           .catch((error) => {
@@ -245,10 +276,8 @@ const EditClinics = ({ modifyId, showEdit, setShowEdit, orgId }) => {
       }
     } else {
       const datax = modifyId?.treatmentCoOrdinator?.find(
-        (el) => el.id == newTccId
+        (el) => el.id == newTccId,
       );
-      // console.log('datax :>> ', datax);
-
       if (datax) {
         const values = {
           Id: datax.id,
@@ -258,7 +287,6 @@ const EditClinics = ({ modifyId, showEdit, setShowEdit, orgId }) => {
           default: true,
           active: datax.active,
         };
-
         dispatch(fetchchangeEmployeeRole(values))
           .unwrap()
           .then(() => {
@@ -267,7 +295,6 @@ const EditClinics = ({ modifyId, showEdit, setShowEdit, orgId }) => {
             });
             dispatch(fetchClinicsByOrg(orgId));
             setTreatmentCo(newTccId);
-            // setShowEdit(false);
           })
           .catch((error) => {
             console.log(error);
@@ -275,17 +302,18 @@ const EditClinics = ({ modifyId, showEdit, setShowEdit, orgId }) => {
       }
     }
   };
+
   useEffect(() => {
     const datax = modifyId?.treatmentCoOrdinator?.find(
-      (el) => el.default === true
+      (el) => el.default === true,
     );
-
     if (datax) {
       setTreatmentCo(datax.id);
     } else {
       setTreatmentCo("");
     }
   }, [modifyId]);
+
   const goToPrevTab = () => {
     if (currentTabIndex > 0) {
       const newIndex = currentTabIndex - 1;
@@ -302,7 +330,6 @@ const EditClinics = ({ modifyId, showEdit, setShowEdit, orgId }) => {
     }
   };
 
-  // console.log("selectOptions", selectOptions);
   return (
     <>
       <Modal
@@ -329,10 +356,10 @@ const EditClinics = ({ modifyId, showEdit, setShowEdit, orgId }) => {
               handleChange,
               handleBlur,
               handleSubmit,
+              setFieldValue,
             }) => (
               <Form onSubmit={handleSubmit} className="px-3">
                 <Row>
-                  {/* BASIC DETAILS */}
                   <div className="tab-scroll-container" ref={tabsContainerRef}>
                     <Tabs
                       activeKey={activeTab}
@@ -535,11 +562,9 @@ const EditClinics = ({ modifyId, showEdit, setShowEdit, orgId }) => {
                               <Form.Label className="mt-2">
                                 Redirection URL
                               </Form.Label>
-
                               <Form.Control
                                 name="redirectionUrlOnAppointment"
                                 type="text"
-                                // pattern="((ftp|http|https):\/\/)?"
                                 placeholder="example.com"
                                 onChange={handleChange}
                                 onBlur={handleBlur}
@@ -562,19 +587,9 @@ const EditClinics = ({ modifyId, showEdit, setShowEdit, orgId }) => {
                                   </small>
                                 )}
                             </Form.Group>
-                            {/* <TextInput
-                      name="redirectionUrlOnAppointment"
-                      type="url"
-                      placeholder="Redirection URL"
-                      display="Redirection URL"
-                      onChange={handleChange}
-                      onBlur={handleBlur}
-                      value={values.redirectionUrlOnAppointment}
-                      error={errors.redirectionUrlOnAppointment}
-                      touched={touched.redirectionUrlOnAppointment}
-                      required
-                    /> */}
                           </Col>
+
+                          {/* ── Active ── */}
                           <Col lg={6}>
                             <Form.Label>
                               Active <span className="text-danger">*</span>
@@ -585,12 +600,23 @@ const EditClinics = ({ modifyId, showEdit, setShowEdit, orgId }) => {
                               type="number"
                               placeholder="Active"
                               display="Active"
-                              onChange={handleChange}
                               onBlur={handleBlur}
                               value={values.active}
                               error={errors.active}
                               isInvalid={touched.active && !!errors.active}
                               isValid={touched.active && !errors.active}
+                              onChange={(e) => {
+                                const newValue = e.target.value;
+                                if (newValue === "false") {
+                                  showInactiveConfirmation(
+                                    "active",
+                                    values.active,
+                                    setFieldValue,
+                                  );
+                                } else {
+                                  handleChange(e);
+                                }
+                              }}
                             >
                               {selectOptions?.map((items, index) => (
                                 <option
@@ -604,60 +630,50 @@ const EditClinics = ({ modifyId, showEdit, setShowEdit, orgId }) => {
                             </Form.Select>
                           </Col>
 
+                          {/* ── Data Sync Active ── */}
                           <Col lg={6} className="mt-3">
                             <Form.Label>Data Sync Active </Form.Label>
                             <Form.Select
                               aria-label="Default select example"
                               name="dataSync"
                               type="number"
-                              onChange={(e) => {
-                                const value = e.target.value === "true";
-                                handleChange(e); // Formik handler
-                                if (value) {
-                                  handleChange({
-                                    target: {
-                                      name: "dataSyncPostOpdUpgrade",
-                                      value: false,
-                                    },
-                                  }); // Set other field to Inactive
-                                }
-                              }}
                               onBlur={handleBlur}
                               value={String(values.dataSync)}
                               error={errors.active}
                               isInvalid={touched.dataSync && !!errors.dataSync}
                               isValid={touched.dataSync && !errors.dataSync}
-                              // disabled={values.dataSyncPostOpdUpgrade}
+                              onChange={(e) => {
+                                const newValue = e.target.value;
+                                if (newValue === "false") {
+                                  showInactiveConfirmation(
+                                    "dataSync",
+                                    values.dataSync,
+                                    setFieldValue,
+                                  );
+                                } else {
+                                  handleChange(e);
+                                  setFieldValue(
+                                    "dataSyncPostOpdUpgrade",
+                                    false,
+                                  );
+                                }
+                              }}
                             >
                               {selectOptions.map((item, index) => (
-                                <option
-                                  key={index}
-                                  value={item.id}
-                                  // disabled={
-                                  //   item.id === true &&
-                                  //   values.dataSyncPostOpdUpgrade
-                                  // }
-                                >
+                                <option key={index} value={item.id}>
                                   {item.text}
                                 </option>
                               ))}
                             </Form.Select>
                           </Col>
+
+                          {/* ── Data Sync Post OPD Upgrade ── */}
                           <Col lg={6} className="mt-3">
                             <Form.Label>Data Sync Post OPD Upgrade </Form.Label>
                             <Form.Select
                               aria-label="Default select example"
                               name="dataSyncPostOpdUpgrade"
                               type="number"
-                              onChange={(e) => {
-                                const value = e.target.value === "true"; // Convert string to boolean
-                                handleChange(e); // Formik handler
-                                if (value) {
-                                  handleChange({
-                                    target: { name: "dataSync", value: false },
-                                  }); // Set other field to Inactive
-                                }
-                              }}
                               onBlur={handleBlur}
                               value={String(values.dataSyncPostOpdUpgrade)}
                               error={errors.active}
@@ -669,6 +685,19 @@ const EditClinics = ({ modifyId, showEdit, setShowEdit, orgId }) => {
                                 touched.dataSyncPostOpdUpgrade &&
                                 !errors.dataSyncPostOpdUpgrade
                               }
+                              onChange={(e) => {
+                                const newValue = e.target.value;
+                                if (newValue === "false") {
+                                  showInactiveConfirmation(
+                                    "dataSyncPostOpdUpgrade",
+                                    values.dataSyncPostOpdUpgrade,
+                                    setFieldValue,
+                                  );
+                                } else {
+                                  handleChange(e);
+                                  setFieldValue("dataSync", false);
+                                }
+                              }}
                             >
                               {selectOptions.map((item, index) => (
                                 <option key={index} value={item.id}>
@@ -677,28 +706,12 @@ const EditClinics = ({ modifyId, showEdit, setShowEdit, orgId }) => {
                               ))}
                             </Form.Select>
                           </Col>
+
                           <Col lg={6} className="mt-3">
                             <Form.Group>
                               <Form.Label className="newww">
-                                {" "}
                                 Treatment Co-ordinator
                               </Form.Label>
-                              {/* <Form.Control
-                              type='text'
-                              value={
-                                modifyId?.treatmentCoOrdinator &&
-                                modifyId.treatmentCoOrdinator.length > 0
-                                  ? modifyId.treatmentCoOrdinator
-                                      ?.map(
-                                        (coordinator) =>
-                                          coordinator.employeeName
-                                      )
-                                      .join(', ')
-                                  : 'No Co-ordinator available'
-                              }
-                              readOnly
-                            /> */}
-
                               <Form.Select
                                 value={treatmentCo}
                                 onChange={(e) => {
@@ -719,7 +732,7 @@ const EditClinics = ({ modifyId, showEdit, setShowEdit, orgId }) => {
                                         >
                                           {coordinator.employeeName}
                                         </option>
-                                      )
+                                      ),
                                     )
                                   : null}
                               </Form.Select>
@@ -872,8 +885,7 @@ const EditClinics = ({ modifyId, showEdit, setShowEdit, orgId }) => {
                           clinicId={modifyId}
                         />
                       </Tabs.TabPane>
-                      {/* FORMS */}
-                      {/* FORMS */}
+
                       <Tabs.TabPane
                         tab="Documents"
                         key="Tab 4"
@@ -886,21 +898,18 @@ const EditClinics = ({ modifyId, showEdit, setShowEdit, orgId }) => {
                           }}
                         />
                       </Tabs.TabPane>
+
                       <Tabs.TabPane
                         tab="Tag Details"
                         key="Tab 5"
                         className="pb-2"
                       >
-                        <Tags
-                          clinicId={modifyId?.id}
-                          // newTagOpen={tagOpen}
-                          // setNewTagOpen={setNewTagtOpen}
-                        />
+                        <Tags clinicId={modifyId?.id} />
                       </Tabs.TabPane>
-                      {/* FORMS */}
                     </Tabs>
                   </div>
                 </Row>
+
                 {activeTab !== "Tab 5" && (
                   <Row className="justify-content-center my-4">
                     <Col lg={6}>
@@ -932,6 +941,31 @@ const EditClinics = ({ modifyId, showEdit, setShowEdit, orgId }) => {
             )}
           </Formik>
         </Modal.Body>
+      </Modal>
+
+      {/* ── Inactive Confirmation Modal ── */}
+      <Modal
+        show={inactiveConfirm.show}
+        onHide={handleInactiveCancel}
+        centered
+        size="md"
+      >
+        <Modal.Header closeButton>
+          <Modal.Title style={{ fontSize: "1rem" }}>
+            Confirm Inactivate
+          </Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          <p className="mb-0">{inactiveConfirm.message}</p>
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="danger" onClick={handleInactiveConfirm}>
+            Yes, Inactivate
+          </Button>
+          <Button variant="outline-secondary" onClick={handleInactiveCancel}>
+            Cancel
+          </Button>
+        </Modal.Footer>
       </Modal>
 
       <ConfirmationModal
