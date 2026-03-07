@@ -10,9 +10,10 @@ import { useDispatch, useSelector } from "react-redux";
 import Skeleton from "react-loading-skeleton";
 import { BiEditAlt } from "react-icons/bi";
 import { Tooltip, Select } from "antd";
-import moment from "moment";
 import { FaFileDownload } from "react-icons/fa";
 import { Button, Modal, Form } from "react-bootstrap";
+import { toast, ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
 import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 import {
@@ -23,29 +24,32 @@ import { fetchAllClinics } from "../../../redux/clinicsSlice/ClinicsSlice";
 
 const { Option } = Select;
 
-// ─────────────────────────────────────────────
-// Add / Edit Email Template Modal
-// ─────────────────────────────────────────────
-const EmailTemplateModal = ({ show, onHide, getAllClinics, editData }) => {
+// ─────────────────────────────────────────────────────────────────────────────
+// EmailTemplateModal — Add / Edit modal
+// ─────────────────────────────────────────────────────────────────────────────
+const EmailTemplateModal = ({ show, onHide, getAllClinics, editData, existingTemplates = [] }) => {
   const dispatch = useDispatch();
   const isEditMode = !!editData;
 
   const [templateName, setTemplateName] = useState("");
+  const [templateSubject, setTemplateSubject] = useState("");
   const [templateBody, setTemplateBody] = useState("");
-  const [selectedClinics, setSelectedClinics] = useState([]); // plain number[]
+  const [selectedClinics, setSelectedClinics] = useState([]);
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
 
-  // Pre-fill when editing, reset when adding
+  // Pre-fill on edit, reset on add
   useEffect(() => {
     if (show) {
       if (isEditMode) {
         setTemplateName(editData.templateName || "");
+        setTemplateSubject(editData.subject || "");
         setTemplateBody(editData.templateBody || "");
         setSelectedClinics(editData.clinicIds || []);
       } else {
         setTemplateName("");
+        setTemplateSubject("");
         setTemplateBody("");
         setSelectedClinics([]);
       }
@@ -72,10 +76,22 @@ const EmailTemplateModal = ({ show, onHide, getAllClinics, editData }) => {
     if (errors.clinics) setErrors((p) => ({ ...p, clinics: "" }));
   };
 
+  // ── Check for duplicate template name ──
+  // Ignores the current record's own name when editing
+  const isDuplicateName = (name) => {
+    const trimmed = name.trim().toLowerCase();
+    return existingTemplates.some((t) => {
+      if (isEditMode && t.id === editData.id) return false;
+      return t.templateName.trim().toLowerCase() === trimmed;
+    });
+  };
+
   const validate = () => {
     const newErrors = {};
     if (!templateName.trim())
       newErrors.templateName = "Template name is required.";
+    if (!templateSubject.trim())
+      newErrors.templateSubject = "Subject is required.";
     if (!templateBody.trim())
       newErrors.templateBody = "Template message is required.";
     if (selectedClinics.length === 0)
@@ -89,26 +105,81 @@ const EmailTemplateModal = ({ show, onHide, getAllClinics, editData }) => {
       setErrors(validationErrors);
       return;
     }
+
+    // ── Duplicate name check (Add mode only) — show toast top-right ──
+    if (!isEditMode && isDuplicateName(templateName)) {
+      toast.error(
+        `"${templateName.trim()}" already exists. Please use a different template name.`,
+        {
+          position: "top-right",
+          autoClose: 4000,
+          hideProgressBar: false,
+          closeOnClick: true,
+          pauseOnHover: true,
+          draggable: true,
+          style: {
+            borderRadius: "10px",
+            fontSize: "0.875rem",
+            border: "1px solid #f5c2c7",
+          },
+        }
+      );
+      return;
+    }
+
     setErrors({});
     setIsSubmitting(true);
 
     const payload = {
       id: isEditMode ? editData.id : 0,
       templateName: templateName.trim(),
+      subject: templateSubject.trim(),
       templateBody: templateBody.trim(),
-      clinicIds: selectedClinics, // number[]
+      clinicIds: selectedClinics,
+      isActive: true,
     };
 
     try {
       await dispatch(fetchEditEmailTemplate(payload)).unwrap();
       setSubmitSuccess(true);
       dispatch(fetchEmail());
+
+      // ── Success toast ──
+      toast.success(
+        isEditMode ? "Template updated successfully!" : "Template added successfully!",
+        {
+          position: "top-right",
+          autoClose: 3000,
+          hideProgressBar: false,
+          closeOnClick: true,
+          pauseOnHover: true,
+          draggable: true,
+          style: {
+            borderRadius: "10px",
+            fontSize: "0.875rem",
+            border: "1px solid #badbcc",
+          },
+        }
+      );
+
       setTimeout(() => {
         setSubmitSuccess(false);
         handleClose();
       }, 1200);
     } catch {
-      setErrors({ api: "Failed to save template. Please try again." });
+      toast.error("Failed to save template. Please try again.", {
+        position: "top-right",
+        autoClose: 4000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        style: {
+          borderRadius: "10px",
+          fontSize: "0.875rem",
+          border: "1px solid #f5c2c7",
+        },
+      });
     } finally {
       setIsSubmitting(false);
     }
@@ -116,6 +187,7 @@ const EmailTemplateModal = ({ show, onHide, getAllClinics, editData }) => {
 
   const handleClose = () => {
     setTemplateName("");
+    setTemplateSubject("");
     setTemplateBody("");
     setSelectedClinics([]);
     setErrors({});
@@ -123,14 +195,10 @@ const EmailTemplateModal = ({ show, onHide, getAllClinics, editData }) => {
     onHide();
   };
 
+  const labelStyle = { fontWeight: 500, fontSize: "0.9rem", color: "#344054" };
+
   return (
-    <Modal
-      show={show}
-      onHide={handleClose}
-      centered
-      size="lg"
-      backdrop="static"
-    >
+    <Modal show={show} onHide={handleClose} centered size="lg" backdrop="static">
       <Modal.Header
         closeButton
         style={{
@@ -146,56 +214,82 @@ const EmailTemplateModal = ({ show, onHide, getAllClinics, editData }) => {
       </Modal.Header>
 
       <Modal.Body style={{ padding: "1.5rem" }}>
-        {submitSuccess && (
-          <div
-            className="alert alert-success d-flex align-items-center gap-2 py-2"
-            style={{ borderRadius: "8px", fontSize: "0.9rem" }}
-          >
-            <span>✅</span>{" "}
-            {isEditMode
-              ? "Template updated successfully!"
-              : "Template added successfully!"}
-          </div>
-        )}
-        {errors.api && (
-          <div
-            className="alert alert-danger d-flex align-items-center gap-2 py-2"
-            style={{ borderRadius: "8px", fontSize: "0.9rem" }}
-          >
-            <span>❌</span> {errors.api}
-          </div>
-        )}
-
         <Form noValidate>
-          {/* Template Name */}
+          {/* ── Template Name ── */}
           <Form.Group className="mb-3">
-            <Form.Label
-              style={{ fontWeight: 500, fontSize: "0.9rem", color: "#344054" }}
-            >
+            <Form.Label style={labelStyle}>
               Template Name <span style={{ color: "#dc3545" }}>*</span>
+              {isEditMode && (
+                <span
+                  style={{
+                    marginLeft: "8px",
+                    fontSize: "0.75rem",
+                    color: "#6c757d",
+                    fontWeight: 400,
+                  }}
+                >
+                  🔒 Read-only
+                </span>
+              )}
             </Form.Label>
             <Form.Control
               type="text"
               placeholder="e.g. Appointment Reminder"
               value={templateName}
               onChange={(e) => {
+                if (isEditMode) return; // prevent any change in edit mode
                 setTemplateName(e.target.value);
                 if (errors.templateName)
                   setErrors((p) => ({ ...p, templateName: "" }));
               }}
               isInvalid={!!errors.templateName}
-              style={{ borderRadius: "8px", fontSize: "0.9rem" }}
+              readOnly={isEditMode}
+              style={{
+                borderRadius: "8px",
+                fontSize: "0.9rem",
+                ...(isEditMode && {
+                  backgroundColor: "#f8f9fa",
+                  cursor: "not-allowed",
+                  color: "#6c757d",
+                  border: "1px solid #dee2e6",
+                }),
+              }}
             />
+            {isEditMode && (
+              <Form.Text className="text-muted" style={{ fontSize: "0.78rem" }}>
+                Template name cannot be changed after creation.
+              </Form.Text>
+            )}
             <Form.Control.Feedback type="invalid">
               {errors.templateName}
             </Form.Control.Feedback>
           </Form.Group>
 
-          {/* Template Message */}
+          {/* ── Subject ── */}
           <Form.Group className="mb-3">
-            <Form.Label
-              style={{ fontWeight: 500, fontSize: "0.9rem", color: "#344054" }}
-            >
+            <Form.Label style={labelStyle}>
+              Subject <span style={{ color: "#dc3545" }}>*</span>
+            </Form.Label>
+            <Form.Control
+              type="text"
+              placeholder="e.g. Your Appointment Confirmation"
+              value={templateSubject}
+              onChange={(e) => {
+                setTemplateSubject(e.target.value);
+                if (errors.templateSubject)
+                  setErrors((p) => ({ ...p, templateSubject: "" }));
+              }}
+              isInvalid={!!errors.templateSubject}
+              style={{ borderRadius: "8px", fontSize: "0.9rem" }}
+            />
+            <Form.Control.Feedback type="invalid">
+              {errors.templateSubject}
+            </Form.Control.Feedback>
+          </Form.Group>
+
+          {/* ── Template Message ── */}
+          <Form.Group className="mb-3">
+            <Form.Label style={labelStyle}>
               Template Message <span style={{ color: "#dc3545" }}>*</span>
             </Form.Label>
             <Form.Control
@@ -209,11 +303,7 @@ const EmailTemplateModal = ({ show, onHide, getAllClinics, editData }) => {
                   setErrors((p) => ({ ...p, templateBody: "" }));
               }}
               isInvalid={!!errors.templateBody}
-              style={{
-                borderRadius: "8px",
-                fontSize: "0.9rem",
-                resize: "vertical",
-              }}
+              style={{ borderRadius: "8px", fontSize: "0.9rem", resize: "vertical" }}
             />
             <Form.Control.Feedback type="invalid">
               {errors.templateBody}
@@ -223,27 +313,23 @@ const EmailTemplateModal = ({ show, onHide, getAllClinics, editData }) => {
             </Form.Text>
           </Form.Group>
 
-          {/* Locations */}
+          {/* ── Locations ── */}
           <Form.Group className="mb-2">
-            <Form.Label
-              style={{ fontWeight: 500, fontSize: "0.9rem", color: "#344054" }}
-            >
+            <Form.Label style={labelStyle}>
               Locations <span style={{ color: "#dc3545" }}>*</span>
             </Form.Label>
             <Select
               mode="multiple"
               allowClear
-              style={{
-                width: "100%",
-                border: errors.clinics ? "1px solid #dc3545" : undefined,
-                borderRadius: "8px",
-              }}
+              style={{ width: "100%", fontSize: "0.9rem" }}
+              className={errors.clinics ? "is-invalid-select" : ""}
               placeholder="Select locations..."
               value={selectedClinics}
               onChange={handleClinicChange}
               optionFilterProp="label"
               maxTagCount="responsive"
               getPopupContainer={(trigger) => trigger.parentNode}
+              dropdownStyle={{ borderRadius: "8px" }}
             >
               <Option value="all">
                 <span style={{ fontWeight: 600 }}>
@@ -257,14 +343,27 @@ const EmailTemplateModal = ({ show, onHide, getAllClinics, editData }) => {
               ))}
             </Select>
 
+            <style>{`
+              .ant-select .ant-select-selector {
+                border-radius: 8px !important;
+                min-height: 38px !important;
+                padding: 2px 11px !important;
+                border: 1px solid #dee2e6 !important;
+                font-size: 0.9rem !important;
+                box-shadow: none !important;
+              }
+              .ant-select-focused .ant-select-selector,
+              .ant-select:hover .ant-select-selector {
+                border-color: #86b7fe !important;
+                box-shadow: 0 0 0 0.25rem rgba(13,110,253,.25) !important;
+              }
+              .is-invalid-select .ant-select-selector {
+                border-color: #dc3545 !important;
+              }
+            `}</style>
+
             {errors.clinics && (
-              <div
-                style={{
-                  color: "#dc3545",
-                  fontSize: "0.875rem",
-                  marginTop: "4px",
-                }}
-              >
+              <div style={{ color: "#dc3545", fontSize: "0.875rem", marginTop: "4px" }}>
                 {errors.clinics}
               </div>
             )}
@@ -280,11 +379,7 @@ const EmailTemplateModal = ({ show, onHide, getAllClinics, editData }) => {
       </Modal.Body>
 
       <Modal.Footer
-        style={{
-          borderTop: "1px solid #e9ecef",
-          padding: "0.75rem 1.5rem",
-          gap: "0.5rem",
-        }}
+        style={{ borderTop: "1px solid #e9ecef", padding: "0.75rem 1.5rem", gap: "0.5rem" }}
       >
         <Button
           variant="outline-secondary"
@@ -309,11 +404,7 @@ const EmailTemplateModal = ({ show, onHide, getAllClinics, editData }) => {
         >
           {isSubmitting ? (
             <>
-              <span
-                className="spinner-border spinner-border-sm me-2"
-                role="status"
-                aria-hidden="true"
-              />
+              <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true" />
               Saving...
             </>
           ) : isEditMode ? (
@@ -327,9 +418,10 @@ const EmailTemplateModal = ({ show, onHide, getAllClinics, editData }) => {
   );
 };
 
-// ─────────────────────────────────────────────
-// Email Template (main component)
-// ─────────────────────────────────────────────
+
+// ─────────────────────────────────────────────────────────────────────────────
+// EmailTemplate — Main page component
+// ─────────────────────────────────────────────────────────────────────────────
 const EmailTemplate = () => {
   const dispatch = useDispatch();
   const gridRef = useRef();
@@ -340,8 +432,7 @@ const EmailTemplate = () => {
   const [editData, setEditData] = useState(null);
   const [accessSmsEdit, setAccessSmsEdit] = useState(false);
 
-  const { inputFieldsValue, inputFields, startDate, endDate } =
-    useContext(Context);
+  const { inputFieldsValue, inputFields, startDate, endDate } = useContext(Context);
   const { authData } = useSelector((state) => state.OtpSlices);
 
   const getPaymentDetailsView = () => {
@@ -353,10 +444,7 @@ const EmailTemplate = () => {
     dispatch(fetchAllClinics(true));
   }, []);
 
-  // email = { data: [...], status: {...} }
-  const { email, isLoadingemail } = useSelector(
-    (state) => state.emailFormatSlices,
-  );
+  const { email, isLoadingemail } = useSelector((state) => state.emailFormatSlices);
 
   useEffect(() => {
     dispatch(fetchEmail());
@@ -364,17 +452,14 @@ const EmailTemplate = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Build a lookup map: { 54: "Clinic Name", 61: "Other Clinic", ... }
   const clinicMap = (getAllClinics || []).reduce((acc, clinic) => {
     acc[clinic.id] = clinic.clinicName;
     return acc;
   }, {});
 
-  // Whenever email.data changes, map rows and resolve clinic names
   useEffect(() => {
     const rows = (email?.data || []).map((row) => ({
       ...row,
-      // Resolve clinic names from clinicIds array → "Clinic A, Clinic B"
       clinicNames: (row.clinicIds || [])
         .map((id) => clinicMap[id] || `ID:${id}`)
         .join(", "),
@@ -407,6 +492,14 @@ const EmailTemplate = () => {
       },
     },
     {
+      headerName: "Subject",
+      field: "subject",
+      minWidth: 220,
+      cellRenderer: function (params) {
+        return <p className="ag_grid_caps cursors head_td">{params.value}</p>;
+      },
+    },
+    {
       headerName: "Template Message",
       field: "templateBody",
       minWidth: 400,
@@ -416,14 +509,11 @@ const EmailTemplate = () => {
     },
     {
       headerName: "Locations",
-      field: "clinicNames", // resolved clinic name string
+      field: "clinicNames",
       minWidth: 280,
       cellRenderer: function (params) {
         return (
-          <p
-            className="cursors"
-            style={{ whiteSpace: "normal", lineHeight: "1.4" }}
-          >
+          <p className="cursors" style={{ whiteSpace: "normal", lineHeight: "1.4" }}>
             {params.value || "—"}
           </p>
         );
@@ -481,7 +571,19 @@ const EmailTemplate = () => {
 
   return (
     <>
-      <div className="d-flex  gap_class">
+      {/* ── Global ToastContainer — renders all toasts at top-right corner ── */}
+      <ToastContainer
+        position="top-right"
+        autoClose={4000}
+        hideProgressBar={false}
+        newestOnTop
+        closeOnClick
+        pauseOnHover
+        draggable
+        limit={3}
+      />
+
+      <div className="d-flex gap_class">
         <Button onClick={handleAddClick}>Add</Button>
         <h5 className="m-0" style={{ color: "#6C757D" }}>
           EMAIL Templates
@@ -490,10 +592,7 @@ const EmailTemplate = () => {
 
       <div className="d-flex justify-content-end">
         {rowData && rowData.length > 0 && (
-          <Button
-            onClick={onBtnExport}
-            className="d-flex exportBtn align-items-center"
-          >
+          <Button onClick={onBtnExport} className="d-flex exportBtn align-items-center">
             Export
             <FaFileDownload className="mx-1" />
           </Button>
@@ -511,10 +610,7 @@ const EmailTemplate = () => {
           />
         </div>
       ) : (
-        <div
-          className="ag-theme-alpine mt-3"
-          style={{ height: "100vh", width: "100%" }}
-        >
+        <div className="ag-theme-alpine mt-3" style={{ height: "100vh", width: "100%" }}>
           <AgGridReact
             ref={gridRef}
             rowData={rowData}
@@ -535,6 +631,7 @@ const EmailTemplate = () => {
         onHide={handleModalClose}
         getAllClinics={getAllClinics}
         editData={editData}
+        existingTemplates={email?.data || []}
       />
     </>
   );
