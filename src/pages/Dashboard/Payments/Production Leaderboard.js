@@ -29,7 +29,7 @@ const ProductionLeaderBoard = () => {
     setClinicId,
   } = useContext(Context);
   const { productionLeaderData, isLoadingProductionDataData } = useSelector(
-    (state) => state.productionLeaderBoardSlices
+    (state) => state.productionLeaderBoardSlices,
   );
   const { clinics } = useSelector((state) => state.clinics);
   // console.log('clinics :>> ', clinics);
@@ -48,14 +48,11 @@ const ProductionLeaderBoard = () => {
           inputFields,
           startDate: start.format("YYYY-MM-DD"),
           endDate: end.format("YYYY-MM-DD"),
-        })
+        }),
       );
     }
   }, [dispatch, inputFields, setDefaultDate]);
 
-  // useEffect(() => {
-  //   dispatch(fetchProducionLeaderBoard({ inputFields, startDate, endDate }));
-  // }, [inputFields, startDate, endDate]);
   const isMobile = window.innerWidth <= 768;
   const columnDefs = [
     {
@@ -152,7 +149,7 @@ const ProductionLeaderBoard = () => {
       audittrial({
         clinicId: inputFields,
         comment: `Production Leaderboard Excel exported: ${startDate} to ${endDate}`,
-      })
+      }),
     );
     const params = {
       fileName: "ProductionLeaderbordReport.csv",
@@ -167,20 +164,14 @@ const ProductionLeaderBoard = () => {
       setRowData(productionLeaderData);
     } else {
       setRowData(
-        productionLeaderData?.filter((item) => item.clinicid === value) || []
+        productionLeaderData?.filter((item) => item.clinicid === value) || [],
       );
     }
   };
   useEffect(() => {
     setClinicId(0);
   }, []);
-  // useEffect(() => {
-  //   if (clinicId === 0) {
-  //     setRowData(productionLeaderData);
-  //   } else {
-  //     setRowData(productionLeaderData?.filter((item) => item.clinicid === clinicId) || []);
-  //   }
-  // }, [productionLeaderData, clinicId]);
+
   const gridOptions = {
     groupTotalRow: "bottom",
     getRowStyle: (params) => {

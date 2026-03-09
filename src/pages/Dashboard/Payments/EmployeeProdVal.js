@@ -8,40 +8,83 @@ import React, {
 import FilterDashboard from "../dashboardHome/FilterDashboard";
 import Grid from "../../../components/common/ModalGrid";
 import { useDispatch, useSelector } from "react-redux";
-import { AiOutlineAudit } from "react-icons/ai";
-import { Button } from "react-bootstrap";
+import { Button, Form } from "react-bootstrap";
 import { FaFileDownload } from "react-icons/fa";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
 import { fetchTccCollectionReportData } from "../../../redux/employeeprodvalueSlice/EmployeeProdValueSlice";
-import { Tooltip } from "antd";
-import DetailedView from "../dashboardHome/DetailedView";
+import { Tooltip, Select } from "antd";
 import DetailedSaleseport from "./DetailedSaleseport";
-import { fetchClinics } from "../../../redux/clinicsSlice/ClinicsSlice";
 import DetailedCollectionReport from "./DetailedCollectionReport";
+import { fetchClinics } from "../../../redux/clinicsSlice/ClinicsSlice";
 import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
+
 const EmployeeProdVal = () => {
   const gridRef = useRef();
   const dispatch = useDispatch();
+
   const { inputFields, setInputFields, startDate, endDate } =
     useContext(Context);
+
   const [rowData, setRowData] = useState([]);
+  const [clinicId, setClinicId] = useState(0);
+
   const { tccCollectionReportsData, isTccReportDataLoading } = useSelector(
-    (state) => state.EmployeeProdValueSlices
+    (state) => state.EmployeeProdValueSlices,
   );
+  // console.log("tccCollectionReportsData", tccCollectionReportsData);
+  const { clinics } = useSelector((state) => state.clinics);
+
   const [showModal, setShowModal] = useState(false);
   const [showCollectionReport, setshowCollectionReport] = useState(false);
   const [selectedRowData, setSelectedRowData] = useState(null);
-  const [clinicId, setClinicId] = useState([]);
+
   const isMobile = window.innerWidth <= 768;
+
+  useEffect(() => {
+    dispatch(fetchClinics());
+  }, [dispatch]);
+
+  const options = [
+    { value: 0, label: "All Clinics" },
+    ...clinics?.map((el) => ({
+      value: el?.id,
+      label: el?.clinicName,
+    })),
+  ];
+
+  const handleClinicChange = (value) => {
+    setClinicId(value);
+
+    const allData = tccCollectionReportsData?.data || [];
+
+    if (value === 0) {
+      setRowData(allData);
+    } else {
+      const filteredData = allData.filter(
+        (item) => Number(item.clinicId) === Number(value),
+      );
+
+      setRowData(filteredData);
+    }
+  };
+  useEffect(() => {
+    if (Array.isArray(tccCollectionReportsData?.data)) {
+      setRowData(tccCollectionReportsData.data);
+    } else {
+      setRowData([]);
+    }
+  }, [tccCollectionReportsData]);
+  useEffect(() => {
+    setClinicId(0);
+  }, []);
+
   const handleModalShow = (params) => {
     setInputFields(params?.data?.clinicId);
     setSelectedRowData(params.data);
     setShowModal(true);
   };
-  // console.log("tccCollectionReportsData", tccCollectionReportsData);
-  const handleCollectrionReport = (params) => {
-    // console.log('params------>', params);
 
+  const handleCollectrionReport = (params) => {
     setInputFields(params?.data?.clinicId);
     setSelectedRowData(params?.data);
     setshowCollectionReport(true);
@@ -54,38 +97,31 @@ const EmployeeProdVal = () => {
       floatingFilter: true,
       width: isMobile ? 190 : 300,
       minWidth: isMobile ? 190 : 230,
-
-      cellRenderer: function (params) {
-        return (
-          <p className="ag_grid_caps cursors  ag_grid_content_small">
-            {params.value}
-          </p>
-        );
-      },
+      cellRenderer: (params) => (
+        <p className="ag_grid_caps cursors ag_grid_content_small">
+          {params.value}
+        </p>
+      ),
     },
     {
       headerName: "Clinic Name",
       field: "clinicName",
       width: isMobile ? 260 : 400,
       minWidth: isMobile ? 260 : 400,
-
-      cellRenderer: function (params) {
-        return (
-          <p className="ag_grid_caps cursors  ag_grid_content_small">
-            {params.value}
-          </p>
-        );
-      },
+      cellRenderer: (params) => (
+        <p className="ag_grid_caps cursors ag_grid_content_small">
+          {params.value}
+        </p>
+      ),
     },
     {
       headerName: "Production Value",
       field: "totalAmt",
       width: isMobile ? 160 : 200,
       minWidth: isMobile ? 160 : 150,
-
       filter: false,
       floatingFilter: true,
-      cellRenderer: function (params) {
+      cellRenderer: (params) => {
         const isPinnedRow = params?.node?.rowPinned;
         const isClickable = !isPinnedRow && params?.data?.totalAmt > 0;
 
@@ -99,9 +135,7 @@ const EmployeeProdVal = () => {
                 isClickable ? "cursors head_td" : ""
               } ag_grid_content_small`}
               onClick={() => {
-                if (isClickable) {
-                  handleModalShow(params);
-                }
+                if (isClickable) handleModalShow(params);
               }}
             >
               {params.value?.toLocaleString("en-US", {
@@ -113,7 +147,6 @@ const EmployeeProdVal = () => {
         );
       },
     },
-
     {
       headerName: "Collection Value",
       field: "totalcollections",
@@ -121,8 +154,7 @@ const EmployeeProdVal = () => {
       floatingFilter: true,
       width: isMobile ? 140 : 200,
       minWidth: isMobile ? 140 : 170,
-
-      cellRenderer: function (params) {
+      cellRenderer: (params) => {
         const isPinnedRow = params?.node?.rowPinned;
         const isClickable = !isPinnedRow && params?.data?.totalcollections > 0;
 
@@ -136,9 +168,7 @@ const EmployeeProdVal = () => {
                 isClickable ? "cursors head_td" : ""
               } ag_grid_content_small`}
               onClick={() => {
-                if (isClickable) {
-                  handleCollectrionReport(params);
-                }
+                if (isClickable) handleCollectrionReport(params);
               }}
             >
               {params.value?.toLocaleString("en-US", {
@@ -163,30 +193,34 @@ const EmployeeProdVal = () => {
     enableAutoSizeColumns: true,
     suppressSizeToFit: true,
   };
+
   const totalRow = (api, data) => {
     let result = [{}];
     const calcTotalCols = ["totalAmt", "totalcollections"];
+
     calcTotalCols.forEach((column) => {
       result[0][column] = 0;
     });
-    // console.log('result', result);
+
     result[0]["providerName"] = "TOTAL";
     result[0]["clinicName"] = "";
 
     calcTotalCols.forEach((column) => {
-      rowData.forEach((line) => {
+      data.forEach((line) => {
         result[0][column] += line[column] || 0;
       });
     });
+
     api.setPinnedBottomRowData(result);
   };
-  useEffect(() => {
-    if (Array.isArray(tccCollectionReportsData?.data)) {
-      setRowData(tccCollectionReportsData.data);
-    } else {
-      setRowData([]); // fallback
-    }
-  }, [tccCollectionReportsData]);
+
+  // useEffect(() => {
+  //   if (Array.isArray(tccCollectionReportsData?.data)) {
+  //     setRowData(tccCollectionReportsData.data);
+  //   } else {
+  //     setRowData([]);
+  //   }
+  // }, [tccCollectionReportsData]);
 
   useEffect(() => {
     if (gridRef.current && Array.isArray(rowData) && rowData.length > 0) {
@@ -196,7 +230,6 @@ const EmployeeProdVal = () => {
 
   const onGridReady = (params) => {
     totalRow(params?.api, rowData);
-    // setRowData(tccCollectionReportsData);
   };
 
   const onBtnExport = useCallback(() => {
@@ -204,20 +237,22 @@ const EmployeeProdVal = () => {
       audittrial({
         clinicId: inputFields,
         comment: `Production Leaderbord Excel exported : ${startDate} to ${endDate}`,
-      })
+      }),
     );
+
     const params = {
       fileName: "ProductionLeaderbordReport.csv",
     };
+
     gridRef.current.api.exportDataAsCsv(params);
-  }, []);
+  }, [dispatch, inputFields, startDate, endDate]);
+
   const gridOptions = {
     groupTotalRow: "bottom",
     getRowStyle: (params) => {
       if (params.node.rowPinned) {
         return {
           fontWeight: 500,
-
           background: "rgb(209 209 209)",
           color: "black",
         };
@@ -228,17 +263,35 @@ const EmployeeProdVal = () => {
   return (
     <div className="my-2">
       <FilterDashboard />
-      <div className="d-flex justify-content-between align-items-center mt-2">
-        <span className="text-secondary url_show mb-0"></span>
-        {rowData && rowData.length > 0 && (
-          <Button
-            onClick={onBtnExport}
-            className="d-flex exportBtn align-items-center"
-          >
-            Export
-            <FaFileDownload className="mx-1" />
-          </Button>
-        )}
+      <div className="d-flex justify-content-end align-items-center mt-2">
+        <div className="d-flex align-items-center gap-3">
+          <Form.Group className="d-flex align-items-center filter-item mb-0">
+            <Form.Label
+              style={{ marginRight: "10px", marginBottom: "0px" }}
+              className="form_select"
+            >
+              Select Clinic
+            </Form.Label>
+
+            <Select
+              value={clinicId}
+              style={{ width: "220px" }}
+              onChange={handleClinicChange}
+              options={options}
+              className="custom_dropdown"
+            />
+          </Form.Group>
+
+          {rowData && rowData.length > 0 && (
+            <Button
+              onClick={onBtnExport}
+              className="d-flex exportBtn align-items-center"
+            >
+              Export
+              <FaFileDownload className="mx-1" />
+            </Button>
+          )}
+        </div>
       </div>
       <Grid
         onGridReady={onGridReady}
@@ -250,12 +303,14 @@ const EmployeeProdVal = () => {
         setRowData={setRowData}
         gridOptions={gridOptions}
       />
+
       <DetailedSaleseport
         setShowModal={setShowModal}
         showModal={showModal}
         setSelectedRowData={setSelectedRowData}
         selectedRowData={selectedRowData}
       />
+
       <DetailedCollectionReport
         setShowModal={setshowCollectionReport}
         showModal={showCollectionReport}
