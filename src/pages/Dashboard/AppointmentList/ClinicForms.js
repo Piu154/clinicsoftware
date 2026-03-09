@@ -73,7 +73,7 @@ const ClinicFormsModal = ({
       try {
         setFormsError("");
         const response = await axiosInstance.post(
-          "/api/Appointment/send-forms",
+          "/api/Notification/send-forms",
           finalValues,
         );
 
@@ -132,7 +132,7 @@ const ClinicFormsModal = ({
     // console.log('param', param, formId)
     try {
       const response = await axiosInstance.post(
-        `/api/appointment/send-formbyep/${formId}/patients/${
+        `/api/Notification/send-formbyep/${formId}/patients/${
           paramsData.patientId || paramsData?.id
         }/${param}?clinicId=${inputFields}`,
       );

@@ -53,6 +53,7 @@ const NpSeenClinicFormsModalSchedule = ({
   };
 
   const copyToClipboard = (link) => {
+    console.log("link", link);
     if (!link) {
       // If the link is falsy (e.g., undefined, null, empty string), show an error message
       toast.error("No link available to copy", {
@@ -98,9 +99,10 @@ const NpSeenClinicFormsModalSchedule = ({
 
     try {
       const response = await axiosInstance.post(
-        `/api/Patient/postsendforms/${inputFields}`,
+        `/api/Notification/postsendforms/${inputFields}`,
         payload,
       );
+      // console.log("response", response);
       if (response.data?.status?.isSuccess) {
         toast.success("Forms sent successfully", { position: "top-right" });
         setShowFormsModal(false);
@@ -109,7 +111,9 @@ const NpSeenClinicFormsModalSchedule = ({
           gridRef.current.api.deselectAll();
         }
       } else {
-        toast.error("Failed to send forms", { position: "top-right" });
+        toast.error(response.data?.status?.errorMessage, {
+          position: "top-right",
+        });
       }
     } catch (error) {
       console.error(error);

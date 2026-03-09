@@ -83,7 +83,7 @@ const ClinicFormsModalSchedule = ({
 
     try {
       const response = await axiosInstance.post(
-        "/api/Appointment/send-forms",
+        "/api/Notification/send-forms",
         finalValues,
       );
 
@@ -100,7 +100,9 @@ const ClinicFormsModalSchedule = ({
           }),
         );
       } else {
-        toast.error(response.data.status.errorMessage, { position: "top-right" });
+        toast.error(response.data.status.errorMessage, {
+          position: "top-right",
+        });
       }
     } catch (error) {
       toast.error(`An Error Occurred`, {
@@ -144,7 +146,7 @@ const ClinicFormsModalSchedule = ({
 
     try {
       const response = await axiosInstance.post(
-        `/api/appointment/send-formbyep/${formId}/patients/${
+        `/api/Notification/send-formbyep/${formId}/patients/${
           paramsData.patientId || paramsData?.id
         }/${param}?clinicId=${inputFields}`,
       );
@@ -154,7 +156,7 @@ const ClinicFormsModalSchedule = ({
           position: "top-right",
         });
       } else {
-        toast.error(response.data.status.errorMessage , {
+        toast.error(response.data.status.errorMessage, {
           position: "top-right",
         });
       }
