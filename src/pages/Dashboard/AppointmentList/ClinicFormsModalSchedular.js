@@ -100,7 +100,7 @@ const ClinicFormsModalSchedule = ({
           }),
         );
       } else {
-        toast.error(`Failed to Send Form`, { position: "top-right" });
+        toast.error(response.data.status.errorMessage, { position: "top-right" });
       }
     } catch (error) {
       toast.error(`An Error Occurred`, {
@@ -154,7 +154,7 @@ const ClinicFormsModalSchedule = ({
           position: "top-right",
         });
       } else {
-        toast.error(`Failed to Send Form on ${param}`, {
+        toast.error(response.data.status.errorMessage , {
           position: "top-right",
         });
       }
