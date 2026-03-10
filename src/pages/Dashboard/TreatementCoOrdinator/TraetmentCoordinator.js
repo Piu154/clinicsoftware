@@ -19,14 +19,17 @@ import {
   getPatientTreatmentCoordinators,
   submitTCC,
   submitTreatmentCoordinators,
+  TCC,
 } from "../../../redux/TreateMentCoOrdinatorSlice/TreatMentCoOrdinatorSlice";
 import { object } from "yup";
 import { toast } from "react-toastify";
 import { Loader } from "../../../UI/Loader/Loader";
 import SearchPatientOverview from "../../../components/PatientOverviews/SearchPatientOverview";
 import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
+import { Switch, Tooltip } from "antd";
 
 const TraetmentCoordinator = () => {
+  const [showCollection, setShowCollection] = useState(false);
   const [loading, setLoading] = useState(false);
   const gridRef = useRef();
   const dispatch = useDispatch();
@@ -46,7 +49,7 @@ const TraetmentCoordinator = () => {
   } = useSelector((state) => state.TreatMentCoOrdinatorSlices);
   const { inputFields, startDate, endDate, setPatientInputFields } =
     useContext(Context);
-
+  console.log("TCCData", TCCData);
   useEffect(() => {
     dispatch(getPatientTCC(inputFields));
   }, [inputFields]);
@@ -56,12 +59,21 @@ const TraetmentCoordinator = () => {
   }, [TCCData]);
   const getTCCAssign = () => {
     const matchSendFormUrl = authData.includes(
-      "/dashboard/Treatment-Coordinator/Assign Treatment-Coordinator"
+      "/dashboard/Treatment-Coordinator/Assign Treatment-Coordinator",
     );
 
     setTccChnage(matchSendFormUrl);
   };
-
+  useEffect(() => {
+    dispatch(
+      TCC({
+        startDate,
+        endDate,
+        id: inputFields,
+        showCollection,
+      }),
+    );
+  }, [startDate, endDate, inputFields, showCollection]);
   useEffect(() => {
     getTCCAssign();
   }, []);
@@ -156,6 +168,7 @@ const TraetmentCoordinator = () => {
       field: "planName",
       floatingFilter: false,
       filter: false,
+      hide: showCollection,
       width: isMobile ? 250 : 600,
       minWidth: isMobile ? 250 : 460,
 
@@ -199,16 +212,19 @@ const TraetmentCoordinator = () => {
     },
     {
       headerName: "Collections",
-      field: "collections",
+      field: showCollection ? "amount" : "collections",
       floatingFilter: false,
       filter: false,
+
       width: isMobile ? 200 : 600,
       minWidth: isMobile ? 200 : 460,
 
       cellRenderer: function (params) {
+        const value = params.value || 0;
+
         return (
-          <p className="ag_grid_caps  head_td ">
-            {params.value.toLocaleString("en-US", {
+          <p className="ag_grid_caps head_td">
+            {Number(value).toLocaleString("en-US", {
               style: "currency",
               currency: "USD",
             })}
@@ -216,32 +232,6 @@ const TraetmentCoordinator = () => {
         );
       },
     },
-    // {
-    //   headerName: 'Action',
-    //   field: 'treatmentCoordinator',
-    //   floatingFilter: false,
-    //   filter: false,
-    //   width: 300,
-    //   minWidth: 250,
-    //   cellRenderer: function (params) {
-    //     return (
-    //       <p className='ag_grid_caps  cursors head_td '>
-    //         {submitTreatmentCoordinatorsLoading ? (
-    //           <Button className='d-flex px-5 exportBtn align-items-center'>
-    //             Loading...
-    //           </Button>
-    //         ) : (
-    //           <Button
-    //             onClick={() => submitBtn(params.data)}
-    //             className='d-flex px-5 exportBtn align-items-center'
-    //           >
-    //             Save
-    //           </Button>
-    //         )}
-    //       </p>
-    //     );
-    //   },
-    // },
   ];
 
   const defaultColDef = {
@@ -264,7 +254,7 @@ const TraetmentCoordinator = () => {
       audittrial({
         clinicId: inputFields,
         comment: `Treatment Co-ordinator Excel exported : ${startDate} to ${endDate}`,
-      })
+      }),
     );
     const params = {
       fileName: "TreatmentCoordinator.csv",
@@ -302,19 +292,38 @@ const TraetmentCoordinator = () => {
           </div>
         </div>
       ) : null}
-      <FilterDashboard />
+      <FilterDashboard showCollection={showCollection} />
       <div className="d-flex justify-content-between align-items-center mt-2">
         <span className="text-secondary url_show mb-0"></span>
-        {rowData && rowData.length > 0 && (
-          <Button
-            onClick={onBtnExport}
-            className="d-flex exportBtn align-items-center"
-          >
-            Export
-            <FaFileDownload className="mx-1" />
-          </Button>
-        )}
+
+        <div className="d-flex align-items-center gap-3">
+          <div className="d-flex align-items-center gap-1">
+            <span className="fw-semibold">
+              {showCollection ? "Collections" : "Treatment Coordinator"}
+            </span>
+
+            <Tooltip placement="rightBottom">
+              <Switch
+                size="small"
+                checked={showCollection}
+                onChange={(checked) => setShowCollection(checked)}
+                className="switch-btn"
+              />
+            </Tooltip>
+          </div>
+
+          {rowData && rowData.length > 0 && (
+            <Button
+              onClick={onBtnExport}
+              className="d-flex exportBtn align-items-center"
+            >
+              Export
+              <FaFileDownload className="mx-1" />
+            </Button>
+          )}
+        </div>
       </div>
+      s
       <Grid
         onGridReady={onGridReady}
         columnDefs={columnDefs}

@@ -515,9 +515,9 @@ const Sidebar = ({ toggle, setToggle }) => {
           disable: false,
         },
         {
-          display: "EMAIL-Templates",
+          display: "Email-Templates",
           // icon: <MdOutlineSms />,
-          link: "EMAIL-Templates",
+          link: "Email-Templates",
           // path: `/dashboard/Sms_Template`,
           role: true,
           targe: "_self",

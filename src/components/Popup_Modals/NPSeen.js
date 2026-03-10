@@ -25,6 +25,7 @@ const NPSeen = ({
   clinicId,
   isopd = false,
 }) => {
+  const [selectedCount, setSelectedCount] = useState(0);
   const [globalTags, setGlobalTags] = useState([]);
   const [tags, setTags] = useState([]);
   const { practiceIQTxPatientOverview, isLoadingPatientOverview } = useSelector(
@@ -67,6 +68,10 @@ const NPSeen = ({
     setPatientOverViewModal(true);
     setPatientInputFields(patientId);
     // console.log("patientOverViewData", patientOverViewData);
+  };
+  const onSelectionChanged = () => {
+    const selectedRows = gridRef.current?.api?.getSelectedRows?.() || [];
+    setSelectedCount(selectedRows.length);
   };
   const filterValidTags = (tagData, clinicId) => {
     if (!Array.isArray(tagData)) return [];
@@ -315,66 +320,67 @@ const NPSeen = ({
           <Modal.Title> NP Seen</Modal.Title>
         </Modal.Header>
         <div className="d-flex justify-content-end mt-2 mr-3">
-          <div
-            className="d-flex align-items-start"
-            style={{
-              gap: "0.6rem",
-            }}
-          >
-            <NPSeenTag
-              selectedTags={tags}
-              setSelectedTags={setTags}
-              clinicId={clinicId}
-              mergeTag={globalTags}
-              customStyle={{ marginTop: "0px" }}
-              gridRef={gridRef}
-              setRowData={setRowData}
-              NPSeenList={NPSeenList}
-              // gridRef={gridRef}
-            />
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={handleAssignData}
-              disabled={isLoading}
-              style={{ height: "40px", marginTop: "1px", marginRight: "-9px" }}
-            >
-              {isLoading ? (
-                <span className="spinner-border spinner-border-sm"></span>
-              ) : (
-                "Assign Tag"
-              )}
-            </button>
-            {Object.keys(filterIcons)?.map((filter) => (
-              <span
-                key={filter}
-                onClick={() => openModal()}
-                className={`log_filters_btn d-inline-flex align-items-center ${
-                  selectedFilters[filter] ? "bg-primary" : "bg-secondary"
-                } mx-2 px-3  mobile-filter-btn`}
+          {selectedCount > 0 && (
+            <div className="d-flex align-items-start" style={{ gap: "0.6rem" }}>
+              <NPSeenTag
+                selectedTags={tags}
+                setSelectedTags={setTags}
+                clinicId={clinicId}
+                mergeTag={globalTags}
+                customStyle={{ marginTop: "0px" }}
+                gridRef={gridRef}
+                setRowData={setRowData}
+                NPSeenList={NPSeenList}
+                // gridRef={gridRef}
+              />
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={handleAssignData}
+                disabled={isLoading}
                 style={{
-                  cursor: "pointer",
-                  borderRadius: "6px",
-                  color: "white",
-                  // fontWeight: "bold",
-                  paddingTop: "0.55rem",
-                  paddingBottom: "0.55rem",
+                  height: "40px",
+                  marginTop: "1px",
+                  marginRight: "-9px",
                 }}
               >
-                <span className="d-flex align-items-center">
-                  <span
-                    className="ml-1 filter-label-text"
-                    style={{
-                      fontSize: "16px",
-                    }}
-                  >
-                    {filter.split("_").join(" ")}
+                {isLoading ? (
+                  <span className="spinner-border spinner-border-sm"></span>
+                ) : (
+                  "Assign Tag"
+                )}
+              </button>
+              {Object.keys(filterIcons)?.map((filter) => (
+                <span
+                  key={filter}
+                  onClick={() => openModal()}
+                  className={`log_filters_btn d-inline-flex align-items-center ${
+                    selectedFilters[filter] ? "bg-primary" : "bg-secondary"
+                  } mx-2 px-3  mobile-filter-btn`}
+                  style={{
+                    cursor: "pointer",
+                    borderRadius: "6px",
+                    color: "white",
+                    // fontWeight: "bold",
+                    paddingTop: "0.55rem",
+                    paddingBottom: "0.55rem",
+                  }}
+                >
+                  <span className="d-flex align-items-center">
+                    <span
+                      className="ml-1 filter-label-text"
+                      style={{
+                        fontSize: "16px",
+                      }}
+                    >
+                      {filter.split("_").join(" ")}
+                    </span>
+                    {filterIcons[filter]}
                   </span>
-                  {filterIcons[filter]}
                 </span>
-              </span>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
           <div>
             {rowData && rowData.length > 0 && (
               <Button
@@ -397,6 +403,7 @@ const NPSeen = ({
             isLoading={isLoadingNPSeen}
             setRowData={setRowData}
             rowSelection="multiple"
+            onSelectionChanged={onSelectionChanged}
             getRowId={(params) => params.data.patientId}
             rowMultiSelectWithClick={true}
             suppressRowTransform={true}

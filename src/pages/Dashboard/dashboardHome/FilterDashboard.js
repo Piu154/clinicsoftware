@@ -80,7 +80,12 @@ import { fetchPatientSeen } from "../../../redux/PatientSeenSlice/PatientSennSli
 const { RangePicker } = DatePicker;
 // ];
 const dateFormat = "MM-DD-YYYY";
-const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
+const FilterDashboard = ({
+  onFilterChange,
+  isDisabled,
+  selectedClinic,
+  showCollection,
+}) => {
   const dispatch = useDispatch();
 
   const {
@@ -299,6 +304,7 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
               startDate,
               endDate,
               id: inputFields,
+              showCollection,
             }),
           ),
         );
@@ -490,6 +496,7 @@ const FilterDashboard = ({ onFilterChange, isDisabled, selectedClinic }) => {
               startDate,
               endDate,
               id: inputFields,
+              showCollection,
             }),
           ),
         );

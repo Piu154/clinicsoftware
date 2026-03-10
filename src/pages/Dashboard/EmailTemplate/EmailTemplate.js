@@ -11,7 +11,7 @@ import Skeleton from "react-loading-skeleton";
 import { BiEditAlt } from "react-icons/bi";
 import { Tooltip, Select } from "antd";
 import { FaFileDownload } from "react-icons/fa";
-import { Button, Modal, Form } from "react-bootstrap";
+import { Button, Modal, Form, Col } from "react-bootstrap";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
@@ -24,13 +24,17 @@ import { fetchAllClinics } from "../../../redux/clinicsSlice/ClinicsSlice";
 
 const { Option } = Select;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// EmailTemplateModal — Add / Edit modal
-// ─────────────────────────────────────────────────────────────────────────────
-const EmailTemplateModal = ({ show, onHide, getAllClinics, editData, existingTemplates = [] }) => {
+const EmailTemplateModal = ({
+  show,
+  onHide,
+  getAllClinics,
+  editData,
+  existingTemplates = [],
+}) => {
   const dispatch = useDispatch();
   const isEditMode = !!editData;
-
+  const [selectedVariables, setSelectedVariables] = useState([]);
+  const [variableDropdown, setVariableDropdown] = useState(null);
   const [templateName, setTemplateName] = useState("");
   const [templateSubject, setTemplateSubject] = useState("");
   const [templateBody, setTemplateBody] = useState("");
@@ -39,10 +43,13 @@ const EmailTemplateModal = ({ show, onHide, getAllClinics, editData, existingTem
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
 
-  // Pre-fill on edit, reset on add
   useEffect(() => {
     if (show) {
       if (isEditMode) {
+        const matches = editData.templateBody.match(/\[(.*?)\]/g) || [];
+        const cleaned = matches.map((m) => m.replace(/\[|\]/g, ""));
+        setSelectedVariables(cleaned);
+
         setTemplateName(editData.templateName || "");
         setTemplateSubject(editData.subject || "");
         setTemplateBody(editData.templateBody || "");
@@ -52,7 +59,10 @@ const EmailTemplateModal = ({ show, onHide, getAllClinics, editData, existingTem
         setTemplateSubject("");
         setTemplateBody("");
         setSelectedClinics([]);
+        setSelectedVariables([]);
+        setVariableDropdown(null);
       }
+
       setErrors({});
       setSubmitSuccess(false);
     }
@@ -122,7 +132,7 @@ const EmailTemplateModal = ({ show, onHide, getAllClinics, editData, existingTem
             fontSize: "0.875rem",
             border: "1px solid #f5c2c7",
           },
-        }
+        },
       );
       return;
     }
@@ -134,11 +144,10 @@ const EmailTemplateModal = ({ show, onHide, getAllClinics, editData, existingTem
       id: isEditMode ? editData.id : 0,
       templateName: templateName.trim(),
       subject: templateSubject.trim(),
-      templateBody: templateBody.trim(),
+      templateBody: normalizeTemplateKeys(templateBody.trim()),
       clinicIds: selectedClinics,
       isActive: true,
     };
-
     try {
       await dispatch(fetchEditEmailTemplate(payload)).unwrap();
       setSubmitSuccess(true);
@@ -146,7 +155,9 @@ const EmailTemplateModal = ({ show, onHide, getAllClinics, editData, existingTem
 
       // ── Success toast ──
       toast.success(
-        isEditMode ? "Template updated successfully!" : "Template added successfully!",
+        isEditMode
+          ? "Template updated successfully!"
+          : "Template added successfully!",
         {
           position: "top-right",
           autoClose: 3000,
@@ -159,7 +170,7 @@ const EmailTemplateModal = ({ show, onHide, getAllClinics, editData, existingTem
             fontSize: "0.875rem",
             border: "1px solid #badbcc",
           },
-        }
+        },
       );
 
       setTimeout(() => {
@@ -194,11 +205,52 @@ const EmailTemplateModal = ({ show, onHide, getAllClinics, editData, existingTem
     setSubmitSuccess(false);
     onHide();
   };
-
+  const textareaRef = useRef(null);
+  const templateVariables = [
+    "PATIENT_FIRST_NAME",
+    "CLINIC_LOCATION",
+    "FORM_LINK",
+    "PATIENT_FULL_NAME",
+    "CURRENT_DATE",
+  ];
   const labelStyle = { fontWeight: 500, fontSize: "0.9rem", color: "#344054" };
+  const normalizeTemplateKeys = (text) => {
+    return text.replace(/\[(.*?)\]/g, (match, key) => `[${key.toUpperCase()}]`);
+  };
+  const insertVariable = (variable) => {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
 
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+
+    const text = templateBody;
+
+    const newText =
+      text.substring(0, start) + `[${variable}]` + text.substring(end);
+
+    setTemplateBody(newText);
+
+    // mark variable as selected
+    setSelectedVariables((prev) => [...new Set([...prev, variable])]);
+
+    // clear dropdown value
+    setVariableDropdown(null);
+
+    setTimeout(() => {
+      textarea.focus();
+      textarea.selectionStart = textarea.selectionEnd =
+        start + variable.length + 2;
+    }, 0);
+  };
   return (
-    <Modal show={show} onHide={handleClose} centered size="lg" backdrop="static">
+    <Modal
+      show={show}
+      onHide={handleClose}
+      centered
+      size="lg"
+      backdrop="static"
+    >
       <Modal.Header
         closeButton
         style={{
@@ -209,7 +261,7 @@ const EmailTemplateModal = ({ show, onHide, getAllClinics, editData, existingTem
         }}
       >
         <Modal.Title style={{ fontWeight: 600, fontSize: "1.1rem" }}>
-          {isEditMode ? "✏️ Edit Email Template" : "✉️ Add Email Template"}
+          {isEditMode ? " Edit Email Template" : " Add Email Template"}
         </Modal.Title>
       </Modal.Header>
 
@@ -227,9 +279,7 @@ const EmailTemplateModal = ({ show, onHide, getAllClinics, editData, existingTem
                     color: "#6c757d",
                     fontWeight: 400,
                   }}
-                >
-                  🔒 Read-only
-                </span>
+                ></span>
               )}
             </Form.Label>
             <Form.Control
@@ -287,14 +337,37 @@ const EmailTemplateModal = ({ show, onHide, getAllClinics, editData, existingTem
             </Form.Control.Feedback>
           </Form.Group>
 
-          {/* ── Template Message ── */}
           <Form.Group className="mb-3">
-            <Form.Label style={labelStyle}>
-              Template Message <span style={{ color: "#dc3545" }}>*</span>
-            </Form.Label>
+            <div className="d-flex justify-content-between align-items-center mb-1">
+              <Form.Label style={labelStyle}>
+                Template Message <span style={{ color: "#dc3545" }}>*</span>
+              </Form.Label>
+
+              <Select
+                placeholder="Insert Variable"
+                style={{ width: 220 }}
+                value={variableDropdown}
+                onChange={(value) => insertVariable(value)}
+              >
+                {templateVariables.map((v) => (
+                  <Select.Option
+                    key={v}
+                    value={v}
+                    disabled={selectedVariables.includes(v)}
+                  >
+                    {v}
+                    {selectedVariables.includes(v) && (
+                      <span style={{ color: "#6c757d", marginLeft: 6 }}></span>
+                    )}
+                  </Select.Option>
+                ))}
+              </Select>
+            </div>
+
             <Form.Control
               as="textarea"
               rows={5}
+              ref={textareaRef}
               placeholder="Dear Patient, ..."
               value={templateBody}
               onChange={(e) => {
@@ -303,37 +376,45 @@ const EmailTemplateModal = ({ show, onHide, getAllClinics, editData, existingTem
                   setErrors((p) => ({ ...p, templateBody: "" }));
               }}
               isInvalid={!!errors.templateBody}
-              style={{ borderRadius: "8px", fontSize: "0.9rem", resize: "vertical" }}
+              style={{
+                borderRadius: "8px",
+                fontSize: "0.9rem",
+                resize: "vertical",
+              }}
             />
+
             <Form.Control.Feedback type="invalid">
               {errors.templateBody}
             </Form.Control.Feedback>
+
             <Form.Text className="text-muted" style={{ fontSize: "0.78rem" }}>
               {templateBody.length} characters
             </Form.Text>
           </Form.Group>
-
-          {/* ── Locations ── */}
-          <Form.Group className="mb-2">
+          <Col lg={12} id="userLocation">
             <Form.Label style={labelStyle}>
               Locations <span style={{ color: "#dc3545" }}>*</span>
             </Form.Label>
+
             <Select
               mode="multiple"
               allowClear
-              style={{ width: "100%", fontSize: "0.9rem" }}
-              className={errors.clinics ? "is-invalid-select" : ""}
+              style={{ width: "100%" }}
+              className={
+                errors.clinics
+                  ? "is-invalid-select scrollable-select"
+                  : "scrollable-select"
+              }
               placeholder="Select locations..."
               value={selectedClinics}
               onChange={handleClinicChange}
               optionFilterProp="label"
-              maxTagCount="responsive"
               getPopupContainer={(trigger) => trigger.parentNode}
               dropdownStyle={{ borderRadius: "8px" }}
             >
               <Option value="all">
                 <span style={{ fontWeight: 600 }}>
-                  {isAllSelected ? "✅ Deselect All" : "Select All"}
+                  {isAllSelected ? " Deselect All" : "Select All"}
                 </span>
               </Option>
               {clinicOptions.map((opt) => (
@@ -342,28 +423,30 @@ const EmailTemplateModal = ({ show, onHide, getAllClinics, editData, existingTem
                 </Option>
               ))}
             </Select>
-
             <style>{`
-              .ant-select .ant-select-selector {
-                border-radius: 8px !important;
-                min-height: 38px !important;
-                padding: 2px 11px !important;
-                border: 1px solid #dee2e6 !important;
-                font-size: 0.9rem !important;
-                box-shadow: none !important;
-              }
-              .ant-select-focused .ant-select-selector,
-              .ant-select:hover .ant-select-selector {
-                border-color: #86b7fe !important;
-                box-shadow: 0 0 0 0.25rem rgba(13,110,253,.25) !important;
-              }
-              .is-invalid-select .ant-select-selector {
-                border-color: #dc3545 !important;
-              }
-            `}</style>
+.scrollable-select .ant-select-selector {
+  max-height: 80px;
+  overflow-y: auto;
+  align-items: flex-start !important;
+}
+
+.scrollable-select .ant-select-selection-overflow {
+  flex-wrap: wrap !important;
+}
+
+.scrollable-select .ant-select-selection-item {
+  margin-bottom: 2px;
+}
+`}</style>
 
             {errors.clinics && (
-              <div style={{ color: "#dc3545", fontSize: "0.875rem", marginTop: "4px" }}>
+              <div
+                style={{
+                  color: "#dc3545",
+                  fontSize: "0.875rem",
+                  marginTop: "4px",
+                }}
+              >
                 {errors.clinics}
               </div>
             )}
@@ -374,12 +457,16 @@ const EmailTemplateModal = ({ show, onHide, getAllClinics, editData, existingTem
                   : `${selectedClinics.length} location(s) selected`}
               </Form.Text>
             )}
-          </Form.Group>
+          </Col>
         </Form>
       </Modal.Body>
 
       <Modal.Footer
-        style={{ borderTop: "1px solid #e9ecef", padding: "0.75rem 1.5rem", gap: "0.5rem" }}
+        style={{
+          borderTop: "1px solid #e9ecef",
+          padding: "0.75rem 1.5rem",
+          gap: "0.5rem",
+        }}
       >
         <Button
           variant="outline-secondary"
@@ -404,7 +491,11 @@ const EmailTemplateModal = ({ show, onHide, getAllClinics, editData, existingTem
         >
           {isSubmitting ? (
             <>
-              <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true" />
+              <span
+                className="spinner-border spinner-border-sm me-2"
+                role="status"
+                aria-hidden="true"
+              />
               Saving...
             </>
           ) : isEditMode ? (
@@ -418,21 +509,19 @@ const EmailTemplateModal = ({ show, onHide, getAllClinics, editData, existingTem
   );
 };
 
-
-// ─────────────────────────────────────────────────────────────────────────────
-// EmailTemplate — Main page component
-// ─────────────────────────────────────────────────────────────────────────────
 const EmailTemplate = () => {
+  const [selectedClinic, setSelectedClinic] = useState(0);
   const dispatch = useDispatch();
   const gridRef = useRef();
   const { getAllClinics } = useSelector((state) => state.clinics);
-
+  // console.log("getAllClinics", getAllClinics);
   const [rowData, setRowData] = useState([]);
   const [showModal, setShowModal] = useState(false);
   const [editData, setEditData] = useState(null);
   const [accessSmsEdit, setAccessSmsEdit] = useState(false);
 
-  const { inputFieldsValue, inputFields, startDate, endDate } = useContext(Context);
+  const { inputFieldsValue, inputFields, startDate, endDate } =
+    useContext(Context);
   const { authData } = useSelector((state) => state.OtpSlices);
 
   const getPaymentDetailsView = () => {
@@ -444,28 +533,47 @@ const EmailTemplate = () => {
     dispatch(fetchAllClinics(true));
   }, []);
 
-  const { email, isLoadingemail } = useSelector((state) => state.emailFormatSlices);
-
+  const { email, isLoadingemail } = useSelector(
+    (state) => state.emailFormatSlices,
+  );
+  // console.log("email", email);
   useEffect(() => {
     dispatch(fetchEmail());
     getPaymentDetailsView();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
+  const clinicOptions = [
+    { value: 0, label: "All Clinics" },
+    ...(getAllClinics || []).map((clinic) => ({
+      value: clinic.id,
+      label: clinic.clinicName,
+    })),
+  ];
   const clinicMap = (getAllClinics || []).reduce((acc, clinic) => {
     acc[clinic.id] = clinic.clinicName;
     return acc;
   }, {});
 
   useEffect(() => {
-    const rows = (email?.data || []).map((row) => ({
+    const allTemplates = email?.data || [];
+
+    let filtered = allTemplates;
+
+    if (selectedClinic !== 0) {
+      filtered = allTemplates.filter((row) =>
+        row.clinicIds?.includes(selectedClinic),
+      );
+    }
+
+    const rows = filtered.map((row) => ({
       ...row,
       clinicNames: (row.clinicIds || [])
         .map((id) => clinicMap[id] || `ID:${id}`)
         .join(", "),
     }));
+
     setRowData(rows);
-  }, [email, getAllClinics]);
+  }, [email, getAllClinics, selectedClinic]);
 
   const handleAddClick = () => {
     setEditData(null);
@@ -481,7 +589,35 @@ const EmailTemplate = () => {
     setShowModal(false);
     setEditData(null);
   };
+  const handleClinicFilter = (value) => {
+    setSelectedClinic(value);
 
+    const allTemplates = email?.data || [];
+
+    if (value === 0) {
+      setRowData(
+        allTemplates.map((row) => ({
+          ...row,
+          clinicNames: (row.clinicIds || [])
+            .map((id) => clinicMap[id] || `ID:${id}`)
+            .join(", "),
+        })),
+      );
+    } else {
+      const filtered = allTemplates.filter((row) =>
+        row.clinicIds?.includes(value),
+      );
+
+      setRowData(
+        filtered.map((row) => ({
+          ...row,
+          clinicNames: (row.clinicIds || [])
+            .map((id) => clinicMap[id] || `ID:${id}`)
+            .join(", "),
+        })),
+      );
+    }
+  };
   const [columnDefs] = useState([
     {
       headerName: "Template Name",
@@ -494,7 +630,8 @@ const EmailTemplate = () => {
     {
       headerName: "Subject",
       field: "subject",
-      minWidth: 220,
+      width: 250,
+      minWidth: 250,
       cellRenderer: function (params) {
         return <p className="ag_grid_caps cursors head_td">{params.value}</p>;
       },
@@ -502,7 +639,8 @@ const EmailTemplate = () => {
     {
       headerName: "Template Message",
       field: "templateBody",
-      minWidth: 400,
+      width: 500,
+      minWidth: 550,
       cellRenderer: function (params) {
         return (
           <p
@@ -520,10 +658,14 @@ const EmailTemplate = () => {
     {
       headerName: "Locations",
       field: "clinicNames",
-      minWidth: 280,
+      width: 380,
+      minWidth: 380,
       cellRenderer: function (params) {
         return (
-          <p className="cursors" style={{ whiteSpace: "normal", lineHeight: "1.4" }}>
+          <p
+            className="cursors"
+            style={{ whiteSpace: "normal", lineHeight: "1.4" }}
+          >
             {params.value || "—"}
           </p>
         );
@@ -572,10 +714,10 @@ const EmailTemplate = () => {
     dispatch(
       audittrial({
         clinicId: inputFields,
-        comment: `EMAIL Templates Excel exported : ${startDate} to ${endDate}`,
+        comment: `Email Templates Excel exported : ${startDate} to ${endDate}`,
       }),
     );
-    const params = { fileName: `${inputFieldsValue} EMAIL Templates.csv` };
+    const params = { fileName: `${inputFieldsValue} Email Templates.csv` };
     gridRef.current.api.exportDataAsCsv(params);
   }, [inputFieldsValue]);
 
@@ -596,13 +738,25 @@ const EmailTemplate = () => {
       <div className="d-flex gap_class">
         <Button onClick={handleAddClick}>Add</Button>
         <h5 className="m-0" style={{ color: "#6C757D" }}>
-          EMAIL Templates
+          Email Templates
         </h5>
       </div>
+      <div className="d-flex justify-content-end align-items-center gap-3 mb-2">
+        <span className="form_select">Select Clinic</span>
 
-      <div className="d-flex justify-content-end">
+        <Select
+          value={selectedClinic}
+          style={{ width: 260 }}
+          onChange={handleClinicFilter}
+          options={clinicOptions}
+          className="custom_dropdown"
+        />
+
         {rowData && rowData.length > 0 && (
-          <Button onClick={onBtnExport} className="d-flex exportBtn align-items-center">
+          <Button
+            onClick={onBtnExport}
+            className="d-flex exportBtn align-items-center"
+          >
             Export
             <FaFileDownload className="mx-1" />
           </Button>
@@ -620,7 +774,10 @@ const EmailTemplate = () => {
           />
         </div>
       ) : (
-        <div className="ag-theme-alpine mt-3" style={{ height: "100vh", width: "100%" }}>
+        <div
+          className="ag-theme-alpine mt-3"
+          style={{ height: "100vh", width: "100%" }}
+        >
           <AgGridReact
             ref={gridRef}
             rowData={rowData}

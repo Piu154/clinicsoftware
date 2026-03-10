@@ -45,7 +45,7 @@ export const TCC = createAsyncThunk(
   async (params, { rejectWithValue }) => {
     try {
       const { data } = await axiosInstance.get(
-        `api/TreatmentCoordinator/get-patplansbydate/${params.id}/${params.startDate}/${params.endDate}`,
+        `api/TreatmentCoordinator/get-patplansbydate/${params.id}/${params.startDate}/${params.endDate}/${params.showCollection}`,
       );
 
       return data;

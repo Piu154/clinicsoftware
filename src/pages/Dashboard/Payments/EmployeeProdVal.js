@@ -41,16 +41,18 @@ const EmployeeProdVal = () => {
   const isMobile = window.innerWidth <= 768;
 
   useEffect(() => {
-    dispatch(fetchClinics());
+    dispatch(fetchClinics(true));
   }, [dispatch]);
 
-  const options = [
-    { value: 0, label: "All Clinics" },
-    ...clinics?.map((el) => ({
-      value: el?.id,
-      label: el?.clinicName,
-    })),
-  ];
+  const options = React.useMemo(() => {
+    return [
+      { value: 0, label: "All Clinics" },
+      ...(clinics || []).map((el) => ({
+        value: el?.id,
+        label: el?.clinicName,
+      })),
+    ];
+  }, [clinics]);
 
   const handleClinicChange = (value) => {
     setClinicId(value);
@@ -69,14 +71,18 @@ const EmployeeProdVal = () => {
   };
   useEffect(() => {
     if (Array.isArray(tccCollectionReportsData?.data)) {
-      setRowData(tccCollectionReportsData.data);
+      if (clinicId === 0) {
+        setRowData(tccCollectionReportsData.data);
+      } else {
+        const filtered = tccCollectionReportsData.data.filter(
+          (item) => Number(item.clinicId) === Number(clinicId),
+        );
+        setRowData(filtered);
+      }
     } else {
       setRowData([]);
     }
-  }, [tccCollectionReportsData]);
-  useEffect(() => {
-    setClinicId(0);
-  }, []);
+  }, [tccCollectionReportsData, clinicId]);
 
   const handleModalShow = (params) => {
     setInputFields(params?.data?.clinicId);
