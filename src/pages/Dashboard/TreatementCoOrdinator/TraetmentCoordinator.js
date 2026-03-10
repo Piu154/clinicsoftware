@@ -323,7 +323,7 @@ const TraetmentCoordinator = () => {
           )}
         </div>
       </div>
-      s
+      
       <Grid
         onGridReady={onGridReady}
         columnDefs={columnDefs}
