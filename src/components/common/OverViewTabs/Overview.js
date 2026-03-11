@@ -77,7 +77,7 @@ const Overview = ({ isOpd }) => {
                   : ""
               }`}
             >
-              Recall Overdue
+              {practiceIQTxPatientOverview?.recallStatus || "..."}
             </h6>
             <h6
               className={`text_color ${

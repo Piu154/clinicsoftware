@@ -12,6 +12,7 @@ import Skeleton from "react-loading-skeleton";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
 import { MdOutlineEmail, MdOutlineSms } from "react-icons/md";
 import { fetchFormsHistory } from "../../../redux/FormsSlice/FormsSlice";
+import { fetchNPSeen } from "../../../redux/PracticeIQSlice/DashboardDataSlice";
 
 const NpSeenClinicFormsModalSchedule = ({
   showFormsModal,
@@ -26,10 +27,11 @@ const NpSeenClinicFormsModalSchedule = ({
   const [checkedForms, setCheckedForms] = useState([]);
   const [formsError, setFormsError] = useState(null);
   const [sendLoading, setSendLoading] = useState(false);
-  const { inputFields } = useContext(Context);
+  const { inputFields, startDate, endDate } = useContext(Context);
   const { clinicForms, isLoadingClinicForms } = useSelector(
     (state) => state.appointments,
   );
+
   // console.log("paramsData", paramsData);
   useEffect(() => {
     if (showFormsModal && paramsData?.length > 0) {
@@ -46,6 +48,7 @@ const NpSeenClinicFormsModalSchedule = ({
     setSendLoading(false);
     setShowFormsModal(false);
     setFormsError("");
+    dispatch(fetchNPSeen({ startDate, endDate, inputFields }));
   };
 
   const onChange = (checkedValues) => {
@@ -105,7 +108,8 @@ const NpSeenClinicFormsModalSchedule = ({
       // console.log("response", response);
       if (response.data?.status?.isSuccess) {
         toast.success("Forms sent successfully", { position: "top-right" });
-        setShowFormsModal(false);
+        handleClose();
+        // setShowFormsModal(false);
 
         if (gridRef?.current?.api) {
           gridRef.current.api.deselectAll();
