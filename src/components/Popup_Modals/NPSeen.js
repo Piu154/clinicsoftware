@@ -223,8 +223,26 @@ const NPSeen = ({
     {
       headerName: "Provider ",
       field: "provAbbr",
-      width: 750,
-      minWidth: 750,
+      width: 450,
+      minWidth: 450,
+      cellRenderer: function (params) {
+        return <p className="ag_grid_caps cursors ">{params.value}</p>;
+      },
+    },
+    {
+      headerName: "Forms Send",
+      field: "formsSent",
+      width: 200,
+      minWidth: 200,
+      cellRenderer: function (params) {
+        return <p className="ag_grid_caps cursors ">{params.value}</p>;
+      },
+    },
+    {
+      headerName: "Forms Filled ",
+      field: "formsFilled",
+      width: 200,
+      minWidth: 200,
       cellRenderer: function (params) {
         return <p className="ag_grid_caps cursors ">{params.value}</p>;
       },

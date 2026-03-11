@@ -49,7 +49,7 @@ const TraetmentCoordinator = () => {
   } = useSelector((state) => state.TreatMentCoOrdinatorSlices);
   const { inputFields, startDate, endDate, setPatientInputFields } =
     useContext(Context);
-  console.log("TCCData", TCCData);
+  // console.log("TCCData", TCCData);
   useEffect(() => {
     dispatch(getPatientTCC(inputFields));
   }, [inputFields]);
@@ -299,7 +299,7 @@ const TraetmentCoordinator = () => {
         <div className="d-flex align-items-center gap-3">
           <div className="d-flex align-items-center gap-1">
             <span className="fw-semibold">
-              {showCollection ? "Collections" : "Treatment Coordinator"}
+              {showCollection ? "Collections" : "Collections"}
             </span>
 
             <Tooltip placement="rightBottom">
@@ -323,7 +323,7 @@ const TraetmentCoordinator = () => {
           )}
         </div>
       </div>
-      
+
       <Grid
         onGridReady={onGridReady}
         columnDefs={columnDefs}
