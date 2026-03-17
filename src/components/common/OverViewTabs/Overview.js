@@ -64,7 +64,13 @@ const Overview = ({ isOpd }) => {
         <Col lg={4} md={4} sm={4} className="mb-4">
           <div className="head_bar">
             <h6 className="text_color">Next Preventive</h6>
-            <h6 className="text_color">...</h6>
+            <h6 className="text_color">
+              {practiceIQTxPatientOverview?.nextPreventative != null
+                ? moment(practiceIQTxPatientOverview?.nextPreventative).format(
+                    "MM-DD-YYYY",
+                  )
+                : "..."}
+            </h6>
           </div>
         </Col>
         <Col lg={4} md={4} sm={4} className="mb-4">
