@@ -8,6 +8,7 @@ import { useSelector } from "react-redux";
 import TreatmentCoordinator from "./PracticeIQ/RoleBased/TreatmentCoordinator";
 import { Loader } from "../../UI/Loader/Loader";
 import lazyWithRetry from "../../lazyWithRetry";
+import AddEditEmailTemplate from "./EmailTemplate/AddEditEmailTemplate";
 const TraetmentCoordinator = lazyWithRetry(
   () =>
     import(
@@ -1371,6 +1372,21 @@ const PagesRoutes = () => {
               }
             >
               <Hygienists />
+            </Suspense>
+          }
+        />
+        <Route
+          exact
+          path="/Email-Templates/AddEditEmailTemplate"
+          element={
+            <Suspense
+              fallback={
+                <div>
+                  <Loader />
+                </div>
+              }
+            >
+              <AddEditEmailTemplate />
             </Suspense>
           }
         />
