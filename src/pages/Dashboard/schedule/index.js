@@ -44,6 +44,7 @@ import { Col, Container, Modal, ModalBody, Row } from "react-bootstrap";
 import { toast } from "react-toastify";
 import BlockoutModal from "../../../components/PatientOverviews/BlockoutModal";
 import axiosInstance from "../../../helper/axiosInstance/axiosInstance";
+import AppointmentNoteModal from "./AppointmentNoteModal";
 
 moment.locale("America/Menominee");
 const localizer = momentLocalizer(moment);
@@ -51,12 +52,10 @@ const localizer = momentLocalizer(moment);
 const eventStyleGetter = (event, view) => {
   const backgroundColor = event.hexColor;
 
-  // ✅ UPDATED: Determine border color based on confirmation status
   let borderColor;
   if (event?.providerId == 0) {
-    borderColor = "#94a3b8"; // gray for provider 0
+    borderColor = "#94a3b8";
   } else {
-    // ✅ Check for both string values and numeric codes
     const confirmStatus = String(event?.confirmStatus)?.toLowerCase().trim();
 
     if (
@@ -64,13 +63,13 @@ const eventStyleGetter = (event, view) => {
       confirmStatus === "confirm" ||
       event?.confirmed === 21
     ) {
-      borderColor = "#22c55e"; // 🟢 Green for confirmed (status 21)
+      borderColor = "#22c55e";
     } else if (
       confirmStatus === "unconfirm" ||
       confirmStatus === "unconfirmed" ||
       event?.confirmed === 19
     ) {
-      borderColor = "#eab308"; // 🟡 Yellow for unconfirmed (status 19)
+      borderColor = "#eab308";
     } else {
       borderColor = backgroundColor; // default color
     }
@@ -101,6 +100,7 @@ const eventStyleGetter = (event, view) => {
 };
 
 const Schedule = () => {
+  const [noteModal, setNoteModal] = useState({ visible: false, event: null });
   const [selectAll, setSelectAll] = useState(true);
   const dispatch = useDispatch();
   const location = useLocation();
@@ -834,13 +834,15 @@ const Schedule = () => {
               color: "#000",
               fontSize: "0.6rem",
               marginTop: "4px",
-              position: "relative",
-              zIndex: 2,
+              cursor: "pointer",
+            }}
+            onClick={(e) => {
+              e.stopPropagation();
+              setNoteModal({ visible: true, event: event }); // pass setNoteModal via props
             }}
           >
-            {event.note || ""}
+            {event.note}
           </p>
-
           <p
             className="procCode truncated-procCode"
             style={{ color: "#6b747c", fontSize: "0.6rem" }}
@@ -1512,7 +1514,13 @@ const Schedule = () => {
           isOpd={false}
         />
       )}
-
+      <AppointmentNoteModal
+        visible={noteModal.visible}
+        event={noteModal.event}
+        currentDate={currentDate}
+        onClose={() => setNoteModal({ visible: false, event: null })}
+        onOpenPatient={(event) => openPatientOverView(event)}
+      />
       {alternateModal && (
         <BlockoutModal
           setAlternateModalVisible={setAlternateModalVisible}

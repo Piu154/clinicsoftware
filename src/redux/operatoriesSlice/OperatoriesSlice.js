@@ -40,21 +40,45 @@ const initialState = {
   // operatoriesDefaultFalse: false,
   providersDefaultTrue: false,
   // providersDefaultFalse: false,
+  /////////////////
+  PostApptNote: [],
+  isLoadingPostApptNote: false,
+  statusPostApptNote: "",
+  isErrorPostApptNote: null,
 };
-
+// http Post -  Baseurl/api/Scheduler/PostApptNote/{Id}   -- id = Appointment Id
+// Body :
+// {
+// "Note":"Note on appointment."
+// }
+export const sendPostApptNote = createAsyncThunk(
+  "PostApptNote/PostApptNoteList",
+  async (id, { rejectWithValue }) => {
+    // console.log('id', id)
+    try {
+      const { data } = await axiosInstance.get(
+        `api/Scheduler/PostApptNote/${id}`,
+      );
+      return data;
+    } catch (error) {
+      return rejectWithValue("Data Not Found");
+    }
+  },
+);
+////////////////////
 export const fetchOperatories = createAsyncThunk(
   "operatories/operatoriesList",
   async (id, { rejectWithValue }) => {
     // console.log('id', id)
     try {
       const { data } = await axiosInstance.get(
-        `api/Clinic/get-operatories?id=${id}`
+        `api/Clinic/get-operatories?id=${id}`,
       );
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 export const fetchOperatoriesforClinic = createAsyncThunk(
   "operatoriesClinic/operatoriesListClinic",
@@ -62,13 +86,13 @@ export const fetchOperatoriesforClinic = createAsyncThunk(
     // console.log('id', id)
     try {
       const { data } = await axiosInstance.get(
-        `api/Appointment/get-operatories?id=${id}`
+        `api/Appointment/get-operatories?id=${id}`,
       );
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 export const fetchOperatoriesSchedular = createAsyncThunk(
   "operatoriesSchedular/operatoriesListSchedular",
@@ -76,13 +100,13 @@ export const fetchOperatoriesSchedular = createAsyncThunk(
     // console.log('id', id)
     try {
       const { data } = await axiosInstance.get(
-        `api/Scheduler/get-operatories?id=${id}`
+        `api/Scheduler/get-operatories?id=${id}`,
       );
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 export const fetchProviders = createAsyncThunk(
   "providers/providersList",
@@ -90,13 +114,13 @@ export const fetchProviders = createAsyncThunk(
     // console.log('id', id);
     try {
       const { data } = await axiosInstance.get(
-        `api/Clinic/get-providers?id=${id}`
+        `api/Clinic/get-providers?id=${id}`,
       );
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 export const fetchProvidersClinic = createAsyncThunk(
   "providersClinic/providersListClinic",
@@ -104,13 +128,13 @@ export const fetchProvidersClinic = createAsyncThunk(
     // console.log('id', id);
     try {
       const { data } = await axiosInstance.get(
-        `api/Appointment/get-providers?id=${id}`
+        `api/Appointment/get-providers?id=${id}`,
       );
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 export const fetchProvidersSchedular = createAsyncThunk(
   "providersSchedular/providersListSchedular",
@@ -118,13 +142,13 @@ export const fetchProvidersSchedular = createAsyncThunk(
     // console.log('id', id);
     try {
       const { data } = await axiosInstance.get(
-        `api/Scheduler/get-providers?id=${id}`
+        `api/Scheduler/get-providers?id=${id}`,
       );
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 export const fetchDefaultOperatorTrue = createAsyncThunk(
   "providers/DefaultOperatorTrue",
@@ -132,26 +156,26 @@ export const fetchDefaultOperatorTrue = createAsyncThunk(
     // console.log("items", items)
     try {
       const { data } = await axiosInstance.post(
-        `api/Clinic/update-operatories?operatoryId=${items.dentalOperatoryId}&ClinicId=${items.clinicId}&Default=true`
+        `api/Clinic/update-operatories?operatoryId=${items.dentalOperatoryId}&ClinicId=${items.clinicId}&Default=true`,
       );
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 export const fetchDefaultOperatorFalse = createAsyncThunk(
   "providers/DefaultOperatorFalse",
   async (items, { rejectWithValue }) => {
     try {
       const { data } = await axiosInstance.post(
-        `api/Clinic/update-operatories?operatoryId=${items.dentalOperatoryId}&ClinicId=${items.clinicId}&Default=false`
+        `api/Clinic/update-operatories?operatoryId=${items.dentalOperatoryId}&ClinicId=${items.clinicId}&Default=false`,
       );
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 
 export const fetchDefaultProviderTrue = createAsyncThunk(
@@ -160,26 +184,26 @@ export const fetchDefaultProviderTrue = createAsyncThunk(
     // console.log("items", items)
     try {
       const { data } = await axiosInstance.post(
-        `api/Clinic/update-providers?providerId=${items.dentalProviderId}&ClinicId=${items.clinicId}&Default=true`
+        `api/Clinic/update-providers?providerId=${items.dentalProviderId}&ClinicId=${items.clinicId}&Default=true`,
       );
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 export const fetchDefaultProviderFalse = createAsyncThunk(
   "providers/DefaultProviderFalse",
   async (items, { rejectWithValue }) => {
     try {
       const { data } = await axiosInstance.post(
-        `api/Clinic/update-providers?providerId=${items.dentalProviderId}&ClinicId=${items.clinicId}&Default=false`
+        `api/Clinic/update-providers?providerId=${items.dentalProviderId}&ClinicId=${items.clinicId}&Default=false`,
       );
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 
 const operatoriesSlice = createSlice({
@@ -366,6 +390,29 @@ const operatoriesSlice = createSlice({
     },
     [fetchDefaultProviderFalse.rejected]: (state, { payload }) => {
       state.providersDefaultFalse = false;
+    },
+    ///////////////////////////
+    [sendPostApptNote.fulfilled]: (state, { payload }) => {
+      if (payload.isSuccess === false) {
+        state.PostApptNote = [];
+      } else {
+        state.PostApptNote = payload;
+      }
+      state.isLoadingPostApptNote = false;
+      state.statusPostApptNote = "Success";
+      state.isErrorPostApptNote = null;
+    },
+    [sendPostApptNote.pending]: (state, { payload }) => {
+      state.PostApptNote = [];
+      state.isLoadingPostApptNote = true;
+      state.statusPostApptNote = "";
+      state.isErrorPostApptNote = null;
+    },
+    [sendPostApptNote.rejected]: (state, { payload }) => {
+      state.PostApptNote = [];
+      state.isLoadingPostApptNote = false;
+      state.isErrorPostApptNote = payload;
+      state.statusPostApptNote = "failed";
     },
   },
 });
