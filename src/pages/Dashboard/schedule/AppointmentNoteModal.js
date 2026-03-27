@@ -47,7 +47,7 @@ const AppointmentNoteModal = ({
   const formattedDate = event?.start
     ? `${moment(event.start).format("MM/DD/YYYY, hh:mm A")} – ${moment(event.end).format("hh:mm A")}`
     : "—";
-
+// console.log("event?.totalProcFee",event?.totalProcFee)
   const formattedProcFee =
     event?.totalProcFee != null
       ? new Intl.NumberFormat("en-US", {
@@ -56,7 +56,7 @@ const AppointmentNoteModal = ({
           minimumFractionDigits: 2,
           maximumFractionDigits: 2,
         }).format(event.totalProcFee)
-      : null;
+      : `$0.00`;
 
   const handleSave = async () => {
     if (isSaving) return;
@@ -214,7 +214,7 @@ const styles = {
     width: 42,
     height: 42,
     borderRadius: "50%",
-    backgroundColor: "#1B4385",
+    backgroundColor: "rgb(19 104 245)",
     color: "#fff",
     display: "flex",
     alignItems: "center",
@@ -245,7 +245,7 @@ const styles = {
     border: "none",
     padding: 0,
     cursor: "pointer",
-    color: "#1B4385",
+    color: "rgb(35 94 190)",
     fontWeight: 700,
     fontSize: "1rem",
     textAlign: "left",
@@ -314,7 +314,7 @@ const styles = {
     padding: "8px 20px",
     borderRadius: 8,
     border: "none",
-    background: "#1B4385",
+    background: "rgb(19 104 245)",
     color: "#fff",
     fontWeight: 600,
     fontSize: "0.85rem",
