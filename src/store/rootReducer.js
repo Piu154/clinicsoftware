@@ -74,6 +74,7 @@ import marketingSlice from "../redux/MarketingSlice/MarketingSlice";
 import enterPrisePaymentReporSlice from "../redux/EnterprisePaymentReport/EnterprisePaymentReportSlice";
 import PatientSeenSlice from "../redux/PatientSeenSlice/PatientSennSlice";
 import emailFormatSlice from "../redux/emailSlice/emailSlice";
+import treatMentRevenIQSlice from "../redux/TreatMentRevenIqSlice/TreatMentRevenIqSlice";
 const rootReducer = combineReducers({
   insuranceCareerList: insuranceCareerListSlice,
   insurancePlanList: insurancePlanSlice,
@@ -151,6 +152,7 @@ const rootReducer = combineReducers({
   enterPrisePaymentReporSlices: enterPrisePaymentReporSlice,
   PatientSeenSlices: PatientSeenSlice,
   emailFormatSlices: emailFormatSlice,
+  treatMentRevenIQSlices: treatMentRevenIQSlice,
 });
 
 export default rootReducer;

@@ -9,6 +9,7 @@ import TreatmentCoordinator from "./PracticeIQ/RoleBased/TreatmentCoordinator";
 import { Loader } from "../../UI/Loader/Loader";
 import lazyWithRetry from "../../lazyWithRetry";
 import AddEditEmailTemplate from "./EmailTemplate/AddEditEmailTemplate";
+import TreatmentIQ from "./RevenueIQ/TreatMentIQ";
 const TraetmentCoordinator = lazyWithRetry(
   () =>
     import(
@@ -1202,6 +1203,21 @@ const PagesRoutes = () => {
               }
             >
               <PatientFinder />
+            </Suspense>
+          }
+        />
+        <Route
+          exact
+          path="/TreatmentIQ"
+          element={
+            <Suspense
+              fallback={
+                <div>
+                  <Loader />
+                </div>
+              }
+            >
+              <TreatmentIQ />
             </Suspense>
           }
         />
