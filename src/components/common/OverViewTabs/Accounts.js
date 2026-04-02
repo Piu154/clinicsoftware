@@ -11,6 +11,7 @@ import AppointmentHelpModal from "../../../pages/Dashboard/RevenueIQ/AppitmentsH
 import { fetchPracticePatientServices } from "../../../redux/PracticeIQSlice/PracticeIQSlice";
 import { Context } from "../AppCentralisedDataStore";
 import AccountNoteModal from "../../../pages/Dashboard/schedule/AccountNoteModal";
+import { FiEdit2 } from "react-icons/fi";
 const Accounts = ({ isOpd }) => {
   const { inputFields, patientInputFields } = useContext(Context);
   const dispatch = useDispatch();
@@ -83,7 +84,17 @@ const Accounts = ({ isOpd }) => {
         ),
     ) || [];
 
-  // console.log("filteredAppointments", filteredAppointments);
+  const openNoteModal = (items) => {
+    setNoteModalEvent({
+      id: items?.id,
+      title: items?.patientName,
+      note: items?.notes,
+      start: items?.procDate,
+      end: items?.procDate,
+      totalProcFee: items?.totalProcedurefee,
+    });
+    setNoteModalDate(items?.procDate);
+  };
 
   return (
     <>
@@ -409,40 +420,108 @@ const Accounts = ({ isOpd }) => {
                         <h6 className="text_color mobile-text-sm">Notes</h6>
                       </Col>
                       <Col lg={8} md={8} sm={8} className="mb-2">
-                        <h6
-                          className="text_color"
-                          onClick={() => {
-                            setNoteModalEvent({
-                              id: items?.id, // adjust key to match your data shape
-                              title: items?.patientName, // adjust to your field
-                              note: items?.notes,
-                              start: items?.procDate,
-                              end: items?.procDate,
-                              totalProcFee: items?.totalProcedurefee,
-                            });
-                            setNoteModalDate(items?.procDate);
-                          }}
-                          style={{
-                            cursor: "pointer",
-                            color: items?.notes ? "#3b82f6" : "#94a3b8",
-                            fontStyle: items?.notes ? "normal" : "italic",
-                            borderRadius: 4,
-                            padding: "2px 6px",
-                            margin: "-2px -6px",
-                            transition: "background 0.15s",
-                          }}
-                          onMouseEnter={(e) =>
-                            (e.currentTarget.style.background = "#f0f7ff")
-                          }
-                          onMouseLeave={(e) =>
-                            (e.currentTarget.style.background = "transparent")
-                          }
-                          title="Click to edit note"
-                        >
+                        <h6 className="text_color d-flex align-items-center gap-2">
                           {items?.notes ? (
-                            items.notes
+                            <>
+                              <span className="mobile-text-sm">
+                                {items.notes}
+                              </span>
+
+                              {/* Custom styled tooltip wrapper */}
+                              <span
+                                style={{
+                                  position: "relative",
+                                  display: "inline-flex",
+                                  flexShrink: 0,
+                                }}
+                                onMouseEnter={(e) => {
+                                  const tip =
+                                    e.currentTarget.querySelector(
+                                      ".custom-tooltip",
+                                    );
+                                  if (tip) tip.style.opacity = "1";
+                                  if (tip) tip.style.visibility = "visible";
+                                }}
+                                onMouseLeave={(e) => {
+                                  const tip =
+                                    e.currentTarget.querySelector(
+                                      ".custom-tooltip",
+                                    );
+                                  if (tip) tip.style.opacity = "0";
+                                  if (tip) tip.style.visibility = "hidden";
+                                }}
+                              >
+                                {/* Tooltip bubble */}
+                                <span
+                                  className="custom-tooltip"
+                                  style={{
+                                    position: "absolute",
+                                    bottom: "calc(100% + 6px)",
+                                    left: "50%",
+                                    transform: "translateX(-50%)",
+                                    backgroundColor: "#1e293b",
+                                    color: "#fff",
+                                    fontSize: "11px",
+                                    fontWeight: 500,
+                                    padding: "4px 10px",
+                                    borderRadius: "6px",
+                                    whiteSpace: "nowrap",
+                                    pointerEvents: "none",
+                                    opacity: 0,
+                                    visibility: "hidden",
+                                    transition:
+                                      "opacity 0.18s ease, visibility 0.18s ease",
+                                    boxShadow: "0 4px 12px rgba(0,0,0,0.18)",
+                                    letterSpacing: "0.2px",
+                                    zIndex: 9999,
+                                  }}
+                                >
+                                  Edit Note
+                                  {/* Arrow */}
+                                  <span
+                                    style={{
+                                      position: "absolute",
+                                      top: "100%",
+                                      left: "50%",
+                                      transform: "translateX(-50%)",
+                                      borderWidth: "5px",
+                                      borderStyle: "solid",
+                                      borderColor:
+                                        "#1e293b transparent transparent transparent",
+                                    }}
+                                  />
+                                </span>
+
+                                {/* Icon button */}
+                                <span
+                                  onClick={() => openNoteModal(items)}
+                                  style={{
+                                    cursor: "pointer",
+                                    display: "inline-flex",
+                                    alignItems: "center",
+                                    justifyContent: "center",
+                                    width: "22px",
+                                    height: "22px",
+                                    borderRadius: "4px",
+                                    transition: "background 0.15s",
+                                    background: "transparent",
+                                  }}
+                                  onMouseEnter={(e) =>
+                                    (e.currentTarget.style.background =
+                                      "#dbeafe")
+                                  }
+                                  onMouseLeave={(e) =>
+                                    (e.currentTarget.style.background =
+                                      "transparent")
+                                  }
+                                >
+                                  <FiEdit2 size={13} color="#3b82f6" />
+                                </span>
+                              </span>
+                            </>
                           ) : (
                             <button
+                              onClick={() => openNoteModal(items)}
                               style={{
                                 background: "#eff6ff",
                                 color: "#3b82f6",
