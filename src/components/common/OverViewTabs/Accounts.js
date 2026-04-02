@@ -10,11 +10,12 @@ import ServiceHistoryModal from "../../../pages/Dashboard/RevenueIQ/ServiceHisto
 import AppointmentHelpModal from "../../../pages/Dashboard/RevenueIQ/AppitmentsHelpModal";
 import { fetchPracticePatientServices } from "../../../redux/PracticeIQSlice/PracticeIQSlice";
 import { Context } from "../AppCentralisedDataStore";
+import AccountNoteModal from "../../../pages/Dashboard/schedule/AccountNoteModal";
 const Accounts = ({ isOpd }) => {
   const { inputFields, patientInputFields } = useContext(Context);
   const dispatch = useDispatch();
   const { practiceIQTxPatientServices, isLoadingPatientServices } = useSelector(
-    (state) => state.practiceIQList
+    (state) => state.practiceIQList,
   );
   // console.log("practiceIQTxPatientServices", practiceIQTxPatientServices);
   const [activeFilter, setActiveFilter] = useState("");
@@ -23,13 +24,16 @@ const Accounts = ({ isOpd }) => {
   const [showHelpModalAppt, setShowHelpModalAppt] = useState(false);
   const [excludedFilters, setExcludedFilters] = useState(new Set());
   const [excludeAppointment, setExcludeAppointment] = useState(new Set());
+  // In Accounts.jsx — add these two new state variables at the top of the component:
+  const [noteModalEvent, setNoteModalEvent] = useState(null);
+  const [noteModalDate, setNoteModalDate] = useState(null);
   useEffect(() => {
     dispatch(
       fetchPracticePatientServices({
         patientOverViewData: patientInputFields,
         isopd: isOpd,
         clinicid: inputFields,
-      })
+      }),
     );
   }, [patientInputFields, isOpd, inputFields]);
   const handleFilter = (filter) => {
@@ -63,8 +67,8 @@ const Accounts = ({ isOpd }) => {
             COMPLETED: "Complete",
             OPEN: "Scheduled",
             CANCELLED: "Broken",
-          }).find(([key, value]) => value === item?.status)?.[0]
-        )
+          }).find(([key, value]) => value === item?.status)?.[0],
+        ),
     ) || [];
 
   const filterServiceHistory =
@@ -75,8 +79,8 @@ const Accounts = ({ isOpd }) => {
             SERVICES: "Services",
             $$: "Collection",
             Adjs: "Adj",
-          }).find(([key, value]) => value === item?.source)?.[0]
-        )
+          }).find(([key, value]) => value === item?.source)?.[0],
+        ),
     ) || [];
 
   // console.log("filteredAppointments", filteredAppointments);
@@ -331,7 +335,7 @@ const Accounts = ({ isOpd }) => {
                       style={{
                         borderRadius: "6px",
                         backgroundColor: moment(items?.procDate).isBefore(
-                          moment()
+                          moment(),
                         )
                           ? "#e9ecef"
                           : "aliceblue",
@@ -346,8 +350,8 @@ const Accounts = ({ isOpd }) => {
                           items?.status === "Broken"
                             ? "text-danger fw-semibold"
                             : items?.status === "Scheduled"
-                            ? " fw-bold text-dark text-dark"
-                            : "text_color fw-semibold"
+                              ? " fw-bold text-dark text-dark"
+                              : "text_color fw-semibold"
                         } mobile-text-sm`}
                       >
                         {moment(items?.procDate).format("MM/DD/YYYY h:mm A")}
@@ -378,7 +382,7 @@ const Accounts = ({ isOpd }) => {
                           style={{ wordWrap: "break-word" }}
                         >
                           {[...new Set(items?.procedureCode?.split(","))].join(
-                            ",  "
+                            ",  ",
                           )}
                         </h6>
                       </Col>
@@ -405,7 +409,55 @@ const Accounts = ({ isOpd }) => {
                         <h6 className="text_color mobile-text-sm">Notes</h6>
                       </Col>
                       <Col lg={8} md={8} sm={8} className="mb-2">
-                        <h6 className="text_color">{items?.notes}</h6>
+                        <h6
+                          className="text_color"
+                          onClick={() => {
+                            setNoteModalEvent({
+                              id: items?.id, // adjust key to match your data shape
+                              title: items?.patientName, // adjust to your field
+                              note: items?.notes,
+                              start: items?.procDate,
+                              end: items?.procDate,
+                              totalProcFee: items?.totalProcedurefee,
+                            });
+                            setNoteModalDate(items?.procDate);
+                          }}
+                          style={{
+                            cursor: "pointer",
+                            color: items?.notes ? "#3b82f6" : "#94a3b8",
+                            fontStyle: items?.notes ? "normal" : "italic",
+                            borderRadius: 4,
+                            padding: "2px 6px",
+                            margin: "-2px -6px",
+                            transition: "background 0.15s",
+                          }}
+                          onMouseEnter={(e) =>
+                            (e.currentTarget.style.background = "#f0f7ff")
+                          }
+                          onMouseLeave={(e) =>
+                            (e.currentTarget.style.background = "transparent")
+                          }
+                          title="Click to edit note"
+                        >
+                          {items?.notes ? (
+                            items.notes
+                          ) : (
+                            <button
+                              style={{
+                                background: "#eff6ff",
+                                color: "#3b82f6",
+                                border: "1px dashed #93c5fd",
+                                borderRadius: "4px",
+                                padding: "2px 10px",
+                                fontSize: "11px",
+                                fontWeight: 600,
+                                cursor: "pointer",
+                              }}
+                            >
+                              + Add Note
+                            </button>
+                          )}
+                        </h6>
                       </Col>
                     </Row>
                   </Col>
@@ -422,6 +474,16 @@ const Accounts = ({ isOpd }) => {
       <AppointmentHelpModal
         show={showHelpModalAppt}
         onClose={() => setShowHelpModalAppt(false)}
+      />
+      <AccountNoteModal
+        visible={!!noteModalEvent}
+        onClose={() => setNoteModalEvent(null)}
+        event={noteModalEvent}
+        currentDate={noteModalDate}
+        onOpenPatient={(evt) => {
+          // hook up to your patient overview open logic if needed
+          setNoteModalEvent(null);
+        }}
       />
     </>
   );

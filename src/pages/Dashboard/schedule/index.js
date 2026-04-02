@@ -838,10 +838,28 @@ const Schedule = () => {
             }}
             onClick={(e) => {
               e.stopPropagation();
-              setNoteModal({ visible: true, event: event }); // pass setNoteModal via props
+              setNoteModal({ visible: true, event: event });
             }}
           >
-            {event.note}
+            {event.note ? (
+              event.note
+            ) : (
+              <button
+                style={{
+                  background: "#eff6ff",
+                  color: "#3b82f6",
+                  border: "1px dashed #93c5fd",
+                  borderRadius: "4px",
+                  padding: "1px 6px",
+                  fontSize: "0.55rem",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                  pointerEvents: "none", // let the parent <p> handle the click
+                }}
+              >
+                + Add Note
+              </button>
+            )}
           </p>
           <p
             className="procCode truncated-procCode"

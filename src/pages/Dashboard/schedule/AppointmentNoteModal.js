@@ -6,16 +6,6 @@ import { useDispatch } from "react-redux";
 import { fetchSchedularData } from "../../../redux/schedularSlice/schedularSlice";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
 
-/**
- * AppointmentNoteModal
- *
- * Props:
- *  - visible       : boolean – controls open/close
- *  - onClose       : () => void
- *  - event         : appointment event object { id, title, start, end, note, totalProcFee, ... }
- *  - onOpenPatient : (event) => void – opens SelectedPatientOverview
- *  - currentDate   : string – current scheduler date (YYYY-MM-DD HH:mm:ss)
- */
 const AppointmentNoteModal = ({
   visible,
   onClose,
@@ -47,7 +37,7 @@ const AppointmentNoteModal = ({
   const formattedDate = event?.start
     ? `${moment(event.start).format("MM/DD/YYYY, hh:mm A")} – ${moment(event.end).format("hh:mm A")}`
     : "—";
-// console.log("event?.totalProcFee",event?.totalProcFee)
+  // console.log("event?.totalProcFee",event?.totalProcFee)
   const formattedProcFee =
     event?.totalProcFee != null
       ? new Intl.NumberFormat("en-US", {
@@ -63,7 +53,7 @@ const AppointmentNoteModal = ({
     setIsSaving(true);
     try {
       const res = await axiosInstance.post(
-        `/api/Scheduler/PostApptNote/${event.id}`,
+        `/api/Appointment/PostApptNote/${event.id}`,
         { Note: note },
       );
       if (res?.data?.status?.isSuccess) {
