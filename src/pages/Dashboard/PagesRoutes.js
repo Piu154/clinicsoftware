@@ -1223,6 +1223,21 @@ const PagesRoutes = () => {
         />
         <Route
           exact
+          path="/Recall"
+          element={
+            <Suspense
+              fallback={
+                <div>
+                  <Loader />
+                </div>
+              }
+            >
+              <Recall />
+            </Suspense>
+          }
+        />
+        <Route
+          exact
           path="/performance"
           element={
             <Suspense

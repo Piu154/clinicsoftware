@@ -10,7 +10,7 @@ import SearchPatientOverview from "../../../components/PatientOverviews/SearchPa
 const STATUS_OPTIONS = [
   { label: "Active", value: 0 },
   { label: "Inactive", value: 2 },
-  { label: "Not a patient", value: 1 },
+  { label: "NonPatient", value: 1 },
 ];
 
 function PatientStatusDropdown({ selected, onChange }) {
@@ -29,6 +29,7 @@ function PatientStatusDropdown({ selected, onChange }) {
   const filtered = STATUS_OPTIONS.filter((o) =>
     o.label.toLowerCase().includes(search.toLowerCase()),
   );
+  // console.log("selected", selected);
   const toggleOption = (val) =>
     selected.includes(val)
       ? onChange(selected.filter((v) => v !== val))
@@ -45,7 +46,7 @@ function PatientStatusDropdown({ selected, onChange }) {
         : STATUS_OPTIONS.filter((o) => selected.includes(o.value))
             .map((o) => o.label)
             .join(", ");
-
+  // console.log("toggleOption", toggleOption);
   return (
     <div className="ps-dropdown-wrapper" ref={ref}>
       <div className="ps-pill-row">
@@ -356,14 +357,14 @@ const TreatmentIQSearch = () => {
       dispatch(resetTreatMentIQData());
     };
   }, []);
-
+  // console.log("patStatus", patStatus);
   const handleSearch = () => {
     if (!clinicId) return;
     setSearched(true);
     dispatch(
       treatMentRevenIQ({
         ClinicId: clinicId,
-        patStatus: patStatus.length > 0 ? patStatus[0] : 0,
+        patStatus: Array.isArray(patStatus) ? patStatus : [patStatus],
         tpStatus,
         startDate: dateEnabled ? startDate : "",
         endDate: dateEnabled ? endDate : "",
@@ -520,9 +521,6 @@ const TreatmentIQSearch = () => {
           </button>
         </div>
         <div className="search-card-body">
-          {isErrorTreatMentIQData && searched && (
-            <div className="error-banner">⚠ {isErrorTreatMentIQData}</div>
-          )}
           <div className="section-label">Treatment</div>
           <div className="filter-row">
             <div className="filter-block">

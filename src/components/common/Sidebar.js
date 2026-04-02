@@ -792,10 +792,10 @@ const Sidebar = ({ toggle, setToggle }) => {
         {
           display: "recall",
           targe: "_self",
-          // link: "recall",
+          link: "recall",
           role: true,
-          disable: true,
-          hidden: hidden,
+          // disable: true,
+          // hidden: hidden,
         },
         {
           display: "reactivation",

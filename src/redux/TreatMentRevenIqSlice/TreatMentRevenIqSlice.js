@@ -6,8 +6,39 @@ const initialState = {
   isLoadingTreatMentIQData: false,
   isErrorTreatMentIQData: null,
   statusTreatMentIQData: "",
+  ////////////
+  RecallIQData: [],
+  isLoadingRecallIQData: false,
+  isErrorRecallIQData: null,
+  statusRecallIQData: "",
 };
+//https://api.dentalbookingonline.com/api/Revenue/SearchRecallData/66
+export const RecallIQ = createAsyncThunk(
+  "RecallIQ/RecallIQListsearch", // ← unique, won't clash with any other slice
+  async (params, { rejectWithValue }) => {
+    try {
+      const { ClinicId, patStatus, tpStatus, startDate, endDate, NotOnRecall } =
+        params;
+      const { data } = await axiosInstance.post(
+        `api/Revenue/SearchRecallData/${ClinicId}`,
+        {
+          patStatus,
+          tpStatus,
+          startDate: startDate || "",
+          endDate: endDate || "",
+          NotOnRecall,
+        },
+      );
+      return data;
+    } catch (error) {
+      return rejectWithValue(
+        error?.response?.data?.message || "Data Not Found",
+      );
+    }
+  },
+);
 
+/////////////////////////
 // ── Thunk name prefix must be UNIQUE across all slices ───────────────────────
 export const treatMentRevenIQ = createAsyncThunk(
   "treatMentRevenIQSlices/search", // ← unique, won't clash with any other slice
@@ -33,10 +64,9 @@ export const treatMentRevenIQ = createAsyncThunk(
 );
 
 const treatMentRevenIQSlice = createSlice({
-  name: "treatMentRevenIQSlices", // ← MUST match rootReducer key exactly
+  name: "treatMentRevenIQSlices",
   initialState,
   reducers: {
-    // ★ FIX: reset isLoadingTreatMentIQData too so stale `true` never persists
     resetTreatMentIQData: (state) => {
       state.treatMentIQData = [];
       state.isLoadingTreatMentIQData = false; // ← this was missing before
@@ -68,6 +98,32 @@ const treatMentRevenIQSlice = createSlice({
         state.isErrorTreatMentIQData = payload || "Request failed";
         state.statusTreatMentIQData = "Rejected";
         state.treatMentIQData = [];
+      });
+  },
+  extraReducers: (builder) => {
+    builder
+      .addCase(RecallIQ.pending, (state) => {
+        state.isLoadingRecallIQData = true;
+        state.statusRecallIQData = "";
+        state.isErrorRecallIQData = null;
+        state.RecallIQData = [];
+      })
+      .addCase(RecallIQ.fulfilled, (state, { payload }) => {
+        state.isLoadingRecallIQData = false;
+        state.statusRecallIQData = "Success";
+        state.isErrorRecallIQData = null;
+        state.RecallIQData =
+          payload?.status?.isSuccess === true
+            ? Array.isArray(payload.data)
+              ? payload.data
+              : []
+            : [];
+      })
+      .addCase(RecallIQ.rejected, (state, { payload }) => {
+        state.isLoadingRecallIQData = false;
+        state.isErrorRecallIQData = payload || "Request failed";
+        state.statusRecallIQData = "Rejected";
+        state.RecallIQData = [];
       });
   },
 });
