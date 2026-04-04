@@ -32,14 +32,14 @@ export const fetchSchedular = createAsyncThunk(
     // console.log('newParams', newParams);
     try {
       const { data } = await axiosInstance.get(
-        `api/Appointment/get-scheduler?ClinicId=${newParams.inputFields}&currentDate=${newParams.currentDate}`
+        `api/Appointment/get-scheduler?ClinicId=${newParams.inputFields}&currentDate=${newParams.currentDate}`,
       );
       // console.log('data :>> ', data);
       return data;
     } catch (error) {
       return rejectWithValue("data Not Found");
     }
-  }
+  },
 );
 export const fetchSchedularData = createAsyncThunk(
   "schedularsData/scheduleDataList",
@@ -47,14 +47,14 @@ export const fetchSchedularData = createAsyncThunk(
     // console.log('newParams', newParams);
     try {
       const { data } = await axiosInstance.get(
-        `api/Scheduler/get-scheduler?ClinicId=${newParams.inputFields}&currentDate=${newParams.currentDate}`
+        `api/Scheduler/get-scheduler?ClinicId=${newParams.inputFields}&currentDate=${newParams.currentDate}`,
       );
       // console.log('data :>> ', data);
       return data;
     } catch (error) {
       return rejectWithValue("data Not Found");
     }
-  }
+  },
 );
 export const fetchBookAppmtSchedular = createAsyncThunk(
   "BookAppmtSchedular/BookAppmtSchedularList",
@@ -62,14 +62,14 @@ export const fetchBookAppmtSchedular = createAsyncThunk(
     try {
       const data = await axiosInstance.post(
         "/api/Front/book-appointmentscheduler",
-        values
+        values,
       );
       // console.log('data2 :>> ', data);
       return data;
     } catch (error) {
       return rejectWithValue(error);
     }
-  }
+  },
 );
 
 export const fetchAppoitmnetchedular = createAsyncThunk(
@@ -79,14 +79,14 @@ export const fetchAppoitmnetchedular = createAsyncThunk(
     try {
       const { data } = await axiosInstance.get(
         // https://api.dentalbookingonline.com/api/Appointment/get-ApptSchedulerByOp?ClinicId=66&currentDate=2024-11-12
-        `api/Scheduler/get-ApptSchedulerByOp?ClinicId=${newParams.inputFields}&currentDate=${newParams.currentDate}`
+        `api/Scheduler/get-ApptSchedulerByOp?ClinicId=${newParams.inputFields}&currentDate=${newParams.currentDate}`,
       );
       // console.log('data :>> ', data);
       return data;
     } catch (error) {
       return rejectWithValue("data Not Found");
     }
-  }
+  },
 );
 
 //https://api.dentalbookingonline.com/api/Appointment/get-scheduler?ClinicId=66&currentDate=2025-07-24
@@ -96,14 +96,14 @@ export const blockappmnt = createAsyncThunk(
     // console.log("values", values);
     try {
       const data = await axiosInstance.post(
-        `/api/Appointment/Post/${values.clinicId}/Schedule/${values.patientId}`
+        `/api/Scheduler/Post/${values.clinicId}/Schedule/${values.patientId}`,
       );
       // console.log('data2 :>> ', data);
       return data;
     } catch (error) {
       return rejectWithValue(error);
     }
-  }
+  },
 );
 
 const schedularSlice = createSlice({
@@ -115,7 +115,7 @@ const schedularSlice = createSlice({
 
       // Find and update the appointment in schedularData array
       const appointmentIndex = state.schedularData.findIndex(
-        (apt) => apt.id === id
+        (apt) => apt.id === id,
       );
 
       if (appointmentIndex !== -1) {

@@ -848,7 +848,7 @@ const Schedule = () => {
                 style={{
                   background: "#eff6ff",
                   color: "#3b82f6",
-                  border: "1px dashed #93c5fd",
+                  border: "1px  #93c5fd",
                   borderRadius: "4px",
                   padding: "1px 6px",
                   fontSize: "0.55rem",

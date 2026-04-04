@@ -457,7 +457,7 @@ const Accounts = ({ isOpd }) => {
                                   style={{
                                     position: "absolute",
                                     bottom: "calc(100% + 6px)",
-                                    left: "50%",
+                                    // left: "50%",
                                     transform: "translateX(-50%)",
                                     backgroundColor: "#1e293b",
                                     color: "#fff",
@@ -474,6 +474,7 @@ const Accounts = ({ isOpd }) => {
                                     boxShadow: "0 4px 12px rgba(0,0,0,0.18)",
                                     letterSpacing: "0.2px",
                                     zIndex: 9999,
+                                    right: "-35px",
                                   }}
                                 >
                                   Edit Note
