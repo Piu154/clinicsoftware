@@ -6,6 +6,7 @@ import {
 } from "../../../redux/TreatMentRevenIqSlice/TreatMentRevenIqSlice";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
 import SearchPatientOverview from "../../../components/PatientOverviews/SearchPatientOverview";
+
 // ─── Patient Status Multi-Select Dropdown ────────────────────────────────────
 const STATUS_OPTIONS = [
   { label: "Active", value: 0 },
@@ -29,15 +30,17 @@ function PatientStatusDropdown({ selected, onChange }) {
   const filtered = STATUS_OPTIONS.filter((o) =>
     o.label.toLowerCase().includes(search.toLowerCase()),
   );
-  // console.log("selected", selected);
+
   const toggleOption = (val) =>
     selected.includes(val)
       ? onChange(selected.filter((v) => v !== val))
       : onChange([...selected, val]);
+
   const toggleAll = () =>
     selected.length === STATUS_OPTIONS.length
       ? onChange([])
       : onChange(STATUS_OPTIONS.map((o) => o.value));
+
   const displayLabel =
     selected.length === 0
       ? "Select Status"
@@ -46,7 +49,7 @@ function PatientStatusDropdown({ selected, onChange }) {
         : STATUS_OPTIONS.filter((o) => selected.includes(o.value))
             .map((o) => o.label)
             .join(", ");
-  // console.log("toggleOption", toggleOption);
+
   return (
     <div className="ps-dropdown-wrapper" ref={ref}>
       <div className="ps-pill-row">
@@ -212,18 +215,114 @@ function DateRangeFilter({
   );
 }
 
+// ─── Pagination Component ─────────────────────────────────────────────────────
+const PAGE_SIZE = 10;
+
+function Pagination({ total, currentPage, onPageChange }) {
+  const totalPages = Math.ceil(total / PAGE_SIZE);
+  if (totalPages <= 1) return null;
+
+  // Build page number list with ellipsis
+  const getPages = () => {
+    const pages = [];
+    if (totalPages <= 7) {
+      for (let i = 1; i <= totalPages; i++) pages.push(i);
+    } else {
+      pages.push(1);
+      if (currentPage > 4) pages.push("...");
+      const start = Math.max(2, currentPage - 2);
+      const end = Math.min(totalPages - 1, currentPage + 2);
+      for (let i = start; i <= end; i++) pages.push(i);
+      if (currentPage < totalPages - 3) pages.push("...");
+      pages.push(totalPages);
+    }
+    return pages;
+  };
+
+  return (
+    <div className="pagination-bar">
+      <span className="pagination-info">
+        Showing {Math.min((currentPage - 1) * PAGE_SIZE + 1, total)}–
+        {Math.min(currentPage * PAGE_SIZE, total)} of {total}
+      </span>
+      <div className="pagination-controls">
+        <button
+          className="page-btn"
+          onClick={() => onPageChange(1)}
+          disabled={currentPage === 1}
+          title="First"
+        >
+          «
+        </button>
+        <button
+          className="page-btn"
+          onClick={() => onPageChange(currentPage - 1)}
+          disabled={currentPage === 1}
+          title="Previous"
+        >
+          ‹
+        </button>
+        {getPages().map((p, i) =>
+          p === "..." ? (
+            <span key={`ellipsis-${i}`} className="page-ellipsis">
+              …
+            </span>
+          ) : (
+            <button
+              key={p}
+              className={`page-btn ${p === currentPage ? "active" : ""}`}
+              onClick={() => onPageChange(p)}
+            >
+              {p}
+            </button>
+          ),
+        )}
+        <button
+          className="page-btn"
+          onClick={() => onPageChange(currentPage + 1)}
+          disabled={currentPage === totalPages}
+          title="Next"
+        >
+          ›
+        </button>
+        <button
+          className="page-btn"
+          onClick={() => onPageChange(totalPages)}
+          disabled={currentPage === totalPages}
+          title="Last"
+        >
+          »
+        </button>
+      </div>
+    </div>
+  );
+}
+
 // ─── Results Table ────────────────────────────────────────────────────────────
 function ResultsTable({ data, loading, onRowAction }) {
   const [filter, setFilter] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+
+  // ✅ FIXED: console.log moved OUTSIDE the filter callback
+  console.log("ResultsTable data ✅", data);
+
   const filtered = data.filter((r) => {
     const q = filter.toLowerCase();
-    // console.log("data", data);
     const name = (r.patientName || "").toLowerCase();
     const svc = (r.procCodes || "").toLowerCase();
     const date = (r.date || "").toLowerCase();
-
     return name.includes(q) || svc.includes(q) || date.includes(q);
   });
+
+  // Reset to page 1 whenever filter changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [filter]);
+
+  // Paginate filtered results
+  const startIdx = (currentPage - 1) * PAGE_SIZE;
+  const pageRows = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+
   return (
     <div className="results-section">
       <div className="results-actions-bar">
@@ -236,6 +335,9 @@ function ResultsTable({ data, loading, onRowAction }) {
             placeholder="Filter results…"
           />
         </div>
+        <span className="results-count">
+          {filtered.length} record{filtered.length !== 1 ? "s" : ""}
+        </span>
       </div>
       <div className="table-wrapper">
         <table className="results-table">
@@ -248,8 +350,6 @@ function ResultsTable({ data, loading, onRowAction }) {
               <th>DATE</th>
               <th>SERVICE: TOOTH / SURFACE</th>
               <th style={{ textAlign: "right" }}>AMOUNT</th>
-              {/* <th>LAST TASK CONTACT</th>
-              <th>OUTCOME</th> */}
               <th></th>
             </tr>
           </thead>
@@ -261,14 +361,14 @@ function ResultsTable({ data, loading, onRowAction }) {
                   <span>Searching patients…</span>
                 </td>
               </tr>
-            ) : filtered.length === 0 ? (
+            ) : pageRows.length === 0 ? (
               <tr>
                 <td colSpan={8} className="state-cell">
                   No results found.
                 </td>
               </tr>
             ) : (
-              filtered.map((row, idx) => {
+              pageRows.map((row, idx) => {
                 const name = row.patientName || row.name || "—";
                 const date = row.date || row.treatDate || "";
                 const services = row.procCodes || row.services || "—";
@@ -280,7 +380,7 @@ function ResultsTable({ data, loading, onRowAction }) {
                   .slice(0, 2)
                   .toUpperCase();
                 return (
-                  <tr key={row.id ?? idx} className="result-row">
+                  <tr key={row.id ?? startIdx + idx} className="result-row">
                     <td>
                       <input type="checkbox" />
                     </td>
@@ -289,7 +389,7 @@ function ResultsTable({ data, loading, onRowAction }) {
                         <div className="patient-avatar">{initials}</div>
                         <span
                           className="patient-name"
-                          style={{ cursor: "pointer", color: "#2563eb" }}
+                          style={{ cursor: "pointer", color: "#007bff" }}
                           onClick={() => onRowAction(row)}
                         >
                           {name}
@@ -298,14 +398,11 @@ function ResultsTable({ data, loading, onRowAction }) {
                     </td>
                     <td className="date-cell">{date}</td>
                     <td className="services-cell" style={{ maxWidth: 180 }}>
-                      {" "}
                       {services}
                     </td>
                     <td className="amount-cell">
                       {Number(amount).toLocaleString()}
                     </td>
-                    <td></td>
-                    <td></td>
                     <td>
                       <button
                         className="undo-btn"
@@ -321,13 +418,18 @@ function ResultsTable({ data, loading, onRowAction }) {
           </tbody>
         </table>
       </div>
+
+      {!loading && (
+        <Pagination
+          total={filtered.length}
+          currentPage={currentPage}
+          onPageChange={setCurrentPage}
+        />
+      )}
     </div>
   );
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
-// Main Component
-// ═══════════════════════════════════════════════════════════════════════════════
 const TreatmentIQSearch = () => {
   const dispatch = useDispatch();
   const {
@@ -336,20 +438,21 @@ const TreatmentIQSearch = () => {
     setStartDate,
     endDate,
     setEndDate,
-    setPatientInputFields, // ✅ ADD THIS
+    setPatientInputFields,
   } = useContext(Context);
+
   const [searchPatientOverviewModal, setSearchPatientOverviewModal] =
     useState(false);
+
   const sliceState = useSelector((state) => state.treatMentRevenIQSlices);
   const treatMentIQData = sliceState?.treatMentIQData ?? [];
   const isLoadingTreatMentIQData =
     sliceState?.isLoadingTreatMentIQData ?? false;
   const isErrorTreatMentIQData = sliceState?.isErrorTreatMentIQData ?? null;
-  //   console.log("treatMentIQData", treatMentIQData);
+
   const [patStatus, setPatStatus] = useState([0]);
   const [tpStatus, setTpStatus] = useState(9);
   const [dateEnabled, setDateEnabled] = useState(true);
-  const [selectedPatient, setSelectedPatient] = useState(null);
   const [searched, setSearched] = useState(false);
 
   useEffect(() => {
@@ -357,7 +460,7 @@ const TreatmentIQSearch = () => {
       dispatch(resetTreatMentIQData());
     };
   }, []);
-  // console.log("patStatus", patStatus);
+
   const handleSearch = () => {
     if (!clinicId) return;
     setSearched(true);
@@ -374,7 +477,6 @@ const TreatmentIQSearch = () => {
 
   const rows = Array.isArray(treatMentIQData) ? treatMentIQData : [];
   const totalFound = rows.length;
-  // ★ Explicit boolean cast — undefined/null both become false
   const isLoading = isLoadingTreatMentIQData === true;
 
   return (
@@ -449,7 +551,6 @@ const TreatmentIQSearch = () => {
         .date-input { border:none; outline:none; font-size:13px; color:#374151; background:transparent; cursor:pointer; }
         .date-input:disabled { color:#9ca3af; cursor:default; }
         .date-to { color:#9ca3af; font-size:12px; }
-        .date-clock-btn { border:none; background:none; cursor:pointer; font-size:14px; padding:0; margin-left:4px; }
 
         /* TP Status */
         .tp-group { display:flex; flex-direction:column; gap:7px; border:1.5px solid #e5e7eb; border-radius:8px; padding:12px 16px; background:#fafbff; }
@@ -468,7 +569,7 @@ const TreatmentIQSearch = () => {
           padding:9px 32px; font-size:14px; font-weight:600; cursor:pointer;
           transition:background 0.15s, transform 0.1s;
         }
-        .search-btn:hover:not(:disabled) { background:#007bff; }
+        .search-btn:hover:not(:disabled) { background:#0056cc; }
         .search-btn:active:not(:disabled) { transform:scale(0.98); }
         .search-btn:disabled { background:#9ca3af; cursor:not-allowed; }
 
@@ -478,14 +579,7 @@ const TreatmentIQSearch = () => {
         /* Results */
         .results-section { background:#fff; border-radius:10px; box-shadow:0 2px 12px rgba(0,0,0,0.08); overflow:hidden; }
         .results-actions-bar { display:flex; justify-content:space-between; align-items:center; padding:12px 16px; border-bottom:1px solid #eef0f5; flex-wrap:wrap; gap:10px; }
-        .results-action-btns { display:flex; gap:8px; flex-wrap:wrap; }
-        .action-btn { border:none; border-radius:20px; padding:6px 14px; font-size:12px; font-weight:600; cursor:pointer; transition:opacity 0.15s; }
-        .action-btn:hover { opacity:0.85; }
-        .create-tasks { background:#1a3a6b; color:#fff; }
-        .export-btn { background:#16a34a; color:#fff; }
-        .create-campaign { background:#7c3aed; color:#fff; }
-        .apply-tags { background:#0891b2; color:#fff; }
-        .remove-tags { background:#dc2626; color:#fff; }
+        .results-count { font-size:12px; color:#6b7280; font-weight:500; }
         .results-search-row { display:flex; align-items:center; gap:8px; }
         .results-search-label { font-size:13px; color:#6b7280; }
         .results-search-input { border:1.5px solid #e5e7eb; border-radius:6px; padding:5px 10px; font-size:13px; outline:none; transition:border-color 0.15s; width:160px; }
@@ -510,6 +604,26 @@ const TreatmentIQSearch = () => {
         .state-cell { text-align:center; padding:40px 0; color:#9ca3af; font-size:14px; }
         .spinner { display:inline-block; width:18px; height:18px; border:2px solid #e5e7eb; border-top-color:#2563eb; border-radius:50%; animation:spin 0.7s linear infinite; vertical-align:middle; margin-right:8px; }
         @keyframes spin { to { transform:rotate(360deg); } }
+
+        /* Pagination */
+        .pagination-bar {
+          display: flex; align-items: center; justify-content: space-between;
+          padding: 12px 16px; border-top: 1px solid #eef0f5;
+          flex-wrap: wrap; gap: 10px;
+        }
+        .pagination-info { font-size: 12px; color: #6b7280; }
+        .pagination-controls { display: flex; align-items: center; gap: 4px; }
+        .page-btn {
+          min-width: 30px; height: 30px; padding: 0 6px;
+          border: 1.5px solid #e5e7eb; border-radius: 6px;
+          background: #fff; color: #374151; font-size: 13px;
+          cursor: pointer; transition: all 0.15s; display: flex;
+          align-items: center; justify-content: center;
+        }
+        .page-btn:hover:not(:disabled) { border-color: #007bff; color: #007bff; background: #eff6ff; }
+        .page-btn.active { background: #007bff; color: #fff; border-color: #007bff; font-weight: 700; }
+        .page-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+        .page-ellipsis { color: #9ca3af; font-size: 13px; padding: 0 4px; }
       `}</style>
 
       {/* SEARCH CARD */}
@@ -556,12 +670,21 @@ const TreatmentIQSearch = () => {
             ) : (
               <span />
             )}
-            <button className="search-btn" onClick={handleSearch}>
+            <button
+              className="search-btn"
+              onClick={handleSearch}
+              disabled={isLoading}
+            >
               {isLoading ? "Searching…" : "Search"}
             </button>
           </div>
         </div>
       </div>
+
+      {/* ERROR BANNER */}
+      {isErrorTreatMentIQData && (
+        <div className="error-banner">⚠ {isErrorTreatMentIQData}</div>
+      )}
 
       {/* RESULTS TABLE */}
       {searched && (
@@ -569,11 +692,12 @@ const TreatmentIQSearch = () => {
           data={rows}
           loading={isLoading}
           onRowAction={(row) => {
-            setPatientInputFields(row.id); // 👈 SAME AS patNum logic
+            setPatientInputFields(row.id);
             setSearchPatientOverviewModal(true);
           }}
         />
       )}
+
       <SearchPatientOverview
         searchPatientOverviewModal={searchPatientOverviewModal}
         setSearchPatientOverviewModal={setSearchPatientOverviewModal}

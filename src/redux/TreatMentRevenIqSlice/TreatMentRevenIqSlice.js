@@ -12,9 +12,9 @@ const initialState = {
   isErrorRecallIQData: null,
   statusRecallIQData: "",
 };
-//https://api.dentalbookingonline.com/api/Revenue/SearchRecallData/66
+
 export const RecallIQ = createAsyncThunk(
-  "RecallIQ/RecallIQListsearch", // ← unique, won't clash with any other slice
+  "RecallIQ/RecallIQListsearch",
   async (params, { rejectWithValue }) => {
     try {
       const { ClinicId, patStatus, tpStatus, startDate, endDate, NotOnRecall } =
@@ -38,10 +38,8 @@ export const RecallIQ = createAsyncThunk(
   },
 );
 
-/////////////////////////
-// ── Thunk name prefix must be UNIQUE across all slices ───────────────────────
 export const treatMentRevenIQ = createAsyncThunk(
-  "treatMentRevenIQSlices/search", // ← unique, won't clash with any other slice
+  "treatMentRevenIQSlices/search",
   async (params, { rejectWithValue }) => {
     try {
       const { ClinicId, patStatus, tpStatus, startDate, endDate } = params;
@@ -69,12 +67,14 @@ const treatMentRevenIQSlice = createSlice({
   reducers: {
     resetTreatMentIQData: (state) => {
       state.treatMentIQData = [];
-      state.isLoadingTreatMentIQData = false; // ← this was missing before
+      state.isLoadingTreatMentIQData = false;
       state.isErrorTreatMentIQData = null;
       state.statusTreatMentIQData = "";
     },
   },
+  // ✅ FIXED: Single extraReducers block handling BOTH thunks
   extraReducers: (builder) => {
+    // ── treatMentRevenIQ ──────────────────────────────────────────
     builder
       .addCase(treatMentRevenIQ.pending, (state) => {
         state.isLoadingTreatMentIQData = true;
@@ -83,6 +83,7 @@ const treatMentRevenIQSlice = createSlice({
         state.treatMentIQData = [];
       })
       .addCase(treatMentRevenIQ.fulfilled, (state, { payload }) => {
+        console.log("treatMentRevenIQ payload ✅", payload);
         state.isLoadingTreatMentIQData = false;
         state.statusTreatMentIQData = "Success";
         state.isErrorTreatMentIQData = null;
@@ -98,10 +99,9 @@ const treatMentRevenIQSlice = createSlice({
         state.isErrorTreatMentIQData = payload || "Request failed";
         state.statusTreatMentIQData = "Rejected";
         state.treatMentIQData = [];
-      });
-  },
-  extraReducers: (builder) => {
-    builder
+      })
+
+      // ── RecallIQ ──────────────────────────────────────────────────
       .addCase(RecallIQ.pending, (state) => {
         state.isLoadingRecallIQData = true;
         state.statusRecallIQData = "";
@@ -109,6 +109,7 @@ const treatMentRevenIQSlice = createSlice({
         state.RecallIQData = [];
       })
       .addCase(RecallIQ.fulfilled, (state, { payload }) => {
+        console.log("RecallIQ payload ✅", payload);
         state.isLoadingRecallIQData = false;
         state.statusRecallIQData = "Success";
         state.isErrorRecallIQData = null;
@@ -130,6 +131,3 @@ const treatMentRevenIQSlice = createSlice({
 
 export const { resetTreatMentIQData } = treatMentRevenIQSlice.actions;
 export default treatMentRevenIQSlice.reducer;
-
-// ── rootReducer already has (confirmed from your store): ─────────────────────
-// treatMentRevenIQSlices: treatMentRevenIQSlice  ✓
