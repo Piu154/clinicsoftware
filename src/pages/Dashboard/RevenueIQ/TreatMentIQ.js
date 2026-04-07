@@ -1,4 +1,10 @@
-import React, { useState, useRef, useEffect, useContext } from "react";
+import React, {
+  useState,
+  useRef,
+  useEffect,
+  useContext,
+  useCallback,
+} from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
   treatMentRevenIQ,
@@ -6,7 +12,10 @@ import {
 } from "../../../redux/TreatMentRevenIqSlice/TreatMentRevenIqSlice";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
 import SearchPatientOverview from "../../../components/PatientOverviews/SearchPatientOverview";
-
+import { Button } from "react-bootstrap";
+import { FaFileDownload } from "react-icons/fa";
+import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
+import * as XLSX from "xlsx";
 // ─── Patient Status Multi-Select Dropdown ────────────────────────────────────
 const STATUS_OPTIONS = [
   { label: "Active", value: 0 },
@@ -302,10 +311,8 @@ function Pagination({ total, currentPage, onPageChange }) {
 function ResultsTable({ data, loading, onRowAction }) {
   const [filter, setFilter] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
-
-  // ✅ FIXED: console.log moved OUTSIDE the filter callback
-  console.log("ResultsTable data ✅", data);
-
+  const gridRef = useRef();
+  const { inputFields, startDate, endDate } = useContext(Context);
   const filtered = data.filter((r) => {
     const q = filter.toLowerCase();
     const name = (r.patientName || "").toLowerCase();
@@ -313,7 +320,7 @@ function ResultsTable({ data, loading, onRowAction }) {
     const date = (r.date || "").toLowerCase();
     return name.includes(q) || svc.includes(q) || date.includes(q);
   });
-
+  const dispatch = useDispatch();
   // Reset to page 1 whenever filter changes
   useEffect(() => {
     setCurrentPage(1);
@@ -322,7 +329,27 @@ function ResultsTable({ data, loading, onRowAction }) {
   // Paginate filtered results
   const startIdx = (currentPage - 1) * PAGE_SIZE;
   const pageRows = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+  const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `TreatmentIQ Excel exported: ${startDate} to ${endDate}`,
+      }),
+    );
 
+    const exportRows = filtered.map((row) => ({
+      Name: row.patientName || row.name || "—",
+      Date: row.date || row.treatDate || "",
+      "Service: Tooth / Surface": row.procCodes || row.services || "—",
+      Amount: row.amount ?? row.total ?? 0,
+    }));
+
+    const worksheet = XLSX.utils.json_to_sheet(exportRows);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "TreatmentIQ");
+
+    XLSX.writeFile(workbook, "TreatmentIQReport.csv", { bookType: "csv" }); // ← changed
+  }, [filtered, inputFields, startDate, endDate, dispatch]);
   return (
     <div className="results-section">
       <div className="results-actions-bar">
@@ -336,7 +363,13 @@ function ResultsTable({ data, loading, onRowAction }) {
           />
         </div>
         <span className="results-count">
-          {filtered.length} record{filtered.length !== 1 ? "s" : ""}
+          <Button
+            onClick={onBtnExport}
+            className="d-flex exportBtn align-items-center"
+          >
+            Export
+            <FaFileDownload className="mx-1" />
+          </Button>
         </span>
       </div>
       <div className="table-wrapper">

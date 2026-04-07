@@ -1,4 +1,10 @@
-import React, { useState, useRef, useEffect, useContext } from "react";
+import React, {
+  useState,
+  useRef,
+  useEffect,
+  useContext,
+  useCallback,
+} from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
   RecallIQ,
@@ -6,7 +12,12 @@ import {
 } from "../../../redux/TreatMentRevenIqSlice/TreatMentRevenIqSlice";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
 import SearchPatientOverview from "../../../components/PatientOverviews/SearchPatientOverview";
-
+// import { useCallback, useContext } from "react";
+import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
+import { Button } from "react-bootstrap";
+import { FaFileDownload } from "react-icons/fa";
+import * as XLSX from "xlsx";
+import NPSeenTag from "../../../components/Popup_Modals/NPSeenTag";
 // ─── Patient Status Multi-Select Dropdown ────────────────────────────────────
 const STATUS_OPTIONS = [
   { label: "Active", value: 0 },
@@ -273,11 +284,96 @@ function Pagination({ total, currentPage, onPageChange }) {
   );
 }
 
-// ─── Results Table ────────────────────────────────────────────────────────────
-function ResultsTable({ data, loading, onRowAction }) {
+function ResultsTable({ data, loading, onRowAction, clinicId, addTagData }) {
   const [filter, setFilter] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
+  const [selectedRows, setSelectedRows] = useState([]); // ← add
+  const [tags, setTags] = useState([]); // ← add
+  const [isLoading, setIsLoading] = useState(false); // ← add
+  const dispatch = useDispatch();
+  const { inputFields, startDate, endDate } = useContext(Context);
 
+  // ── Tag helpers (mirrors NPSeen logic) ───────────────────────────────────
+  const filterValidTags = (tagData, clinicId) => {
+    if (!Array.isArray(tagData)) return [];
+    const seenTagNames = new Set();
+    const uniqueTags = [];
+    for (const tag of tagData) {
+      const isValidTag =
+        tag.isActive && (tag.clinicId === clinicId || tag.clinicId === 0);
+      if (isValidTag && !seenTagNames.has(tag.tagName)) {
+        seenTagNames.add(tag.tagName);
+        uniqueTags.push(tag);
+      }
+    }
+    return uniqueTags;
+  };
+
+  const globalTags = filterValidTags(addTagData, clinicId);
+
+  const handleAssignData = async () => {
+    if (tags.length === 0) {
+      toast.error("Please select at least one tag.", { position: "top-right" });
+      return;
+    }
+    if (selectedRows.length === 0) {
+      toast.error("Please select at least one patient.", {
+        position: "top-right",
+      });
+      return;
+    }
+
+    const patId = [...new Set(selectedRows.map((row) => row.id))];
+    setIsLoading(true);
+    try {
+      const response = await axiosInstance.post(
+        `/api/Patient/postassigntag/${clinicId}/tag/${tags[0]?.id}/${tags[0]?.name}`,
+        patId,
+      );
+      if (response?.data?.status?.isSuccess) {
+        toast.success("Tag Added Successfully for all patient", {
+          position: "top-right",
+        });
+        setSelectedRows([]);
+        setTags([]);
+      } else {
+        toast.error("Failed to Add Tag", { position: "top-right" });
+      }
+    } catch (error) {
+      console.error("API Error:", error);
+      toast.error("Something went wrong. Please try again.", {
+        position: "top-right",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // ── row checkbox toggle ───────────────────────────────────────────────────
+  const toggleRow = (row) =>
+    setSelectedRows((prev) =>
+      prev.find((r) => r.id === row.id)
+        ? prev.filter((r) => r.id !== row.id)
+        : [...prev, row],
+    );
+
+  const toggleAll = (pageRows) => {
+    const allSelected = pageRows.every((r) =>
+      selectedRows.find((s) => s.id === r.id),
+    );
+    if (allSelected) {
+      setSelectedRows((prev) =>
+        prev.filter((r) => !pageRows.find((p) => p.id === r.id)),
+      );
+    } else {
+      setSelectedRows((prev) => {
+        const newOnes = pageRows.filter(
+          (r) => !prev.find((s) => s.id === r.id),
+        );
+        return [...prev, ...newOnes];
+      });
+    }
+  };
   const filtered = data.filter((r) => {
     const q = filter.toLowerCase();
     const name = (r.name || "").toLowerCase();
@@ -285,14 +381,34 @@ function ResultsTable({ data, loading, onRowAction }) {
     const lastVisit = (r.lastVisit || "").toLowerCase();
     return name.includes(q) || dateDue.includes(q) || lastVisit.includes(q);
   });
+  // ── export ────────────────────────────────────────────────────────────────
+  const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `RecallIQ CSV exported: ${startDate} to ${endDate}`,
+      }),
+    );
+    const exportRows = filtered.map((row) => ({
+      Name: row.name || "—",
+      "Due Date": formatDate(row.dateDue),
+      "Last Visit": formatDate(row.lastVisit),
+    }));
+    const worksheet = XLSX.utils.json_to_sheet(exportRows);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "RecallIQ");
+    XLSX.writeFile(workbook, "RecallIQReport.csv", { bookType: "csv" });
+  }, [filtered, inputFields, startDate, endDate, dispatch]);
 
-  // Reset to page 1 when filter changes
   useEffect(() => {
     setCurrentPage(1);
   }, [filter]);
 
   const startIdx = (currentPage - 1) * PAGE_SIZE;
   const pageRows = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+  const allPageSelected =
+    pageRows.length > 0 &&
+    pageRows.every((r) => selectedRows.find((s) => s.id === r.id));
 
   return (
     <div className="results-section">
@@ -306,16 +422,55 @@ function ResultsTable({ data, loading, onRowAction }) {
             placeholder="Filter results…"
           />
         </div>
-        <span className="results-count">
-          {filtered.length} record{filtered.length !== 1 ? "s" : ""}
-        </span>
+
+        {/* ── Tag assign UI — mirrors NPSeen, only visible when rows selected ── */}
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          {selectedRows.length > 0 && (
+            <>
+              <NPSeenTag
+                selectedTags={tags}
+                setSelectedTags={setTags}
+                clinicId={clinicId}
+                mergeTag={globalTags}
+                customStyle={{ marginTop: "0px" }}
+              />
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={handleAssignData}
+                disabled={isLoading}
+                style={{ height: "40px" }}
+              >
+                {isLoading ? (
+                  <span className="spinner-border spinner-border-sm" />
+                ) : (
+                  "Assign Tag"
+                )}
+              </button>
+            </>
+          )}
+          <span className="results-count">
+            {filtered.length} record{filtered.length !== 1 ? "s" : ""}
+          </span>
+          <Button
+            onClick={onBtnExport}
+            className="d-flex exportBtn align-items-center"
+          >
+            Export <FaFileDownload className="mx-1" />
+          </Button>
+        </div>
       </div>
+
       <div className="table-wrapper">
         <table className="results-table">
           <thead>
             <tr>
               <th style={{ width: 36 }}>
-                <input type="checkbox" />
+                <input
+                  type="checkbox"
+                  checked={allPageSelected}
+                  onChange={() => toggleAll(pageRows)}
+                />
               </th>
               <th>NAME</th>
               <th>DUE DATE</th>
@@ -340,6 +495,7 @@ function ResultsTable({ data, loading, onRowAction }) {
             ) : (
               pageRows.map((row, idx) => {
                 const name = row.name || "—";
+                const isChecked = !!selectedRows.find((s) => s.id === row.id);
                 const initials = name
                   .split(" ")
                   .map((n) => n[0])
@@ -349,7 +505,11 @@ function ResultsTable({ data, loading, onRowAction }) {
                 return (
                   <tr key={row.id ?? startIdx + idx} className="result-row">
                     <td>
-                      <input type="checkbox" />
+                      <input
+                        type="checkbox"
+                        checked={isChecked}
+                        onChange={() => toggleRow(row)}
+                      />
                     </td>
                     <td>
                       <div className="patient-name-cell">
@@ -380,7 +540,7 @@ function ResultsTable({ data, loading, onRowAction }) {
           </tbody>
         </table>
       </div>
-      {/* ✅ Pagination */}
+
       {!loading && (
         <Pagination
           total={filtered.length}
@@ -397,6 +557,7 @@ function ResultsTable({ data, loading, onRowAction }) {
 // ═══════════════════════════════════════════════════════════════════════════════
 const Recall = () => {
   const dispatch = useDispatch();
+
   const {
     inputFields: clinicId,
     startDate,
@@ -405,7 +566,7 @@ const Recall = () => {
     setEndDate,
     setPatientInputFields,
   } = useContext(Context);
-
+  const { addTagData } = useSelector((state) => state.addTagSlices);
   const [searchPatientOverviewModal, setSearchPatientOverviewModal] =
     useState(false);
 
@@ -679,10 +840,11 @@ const Recall = () => {
         </div>
       </div>
 
-      {/* ── RESULTS TABLE ───────────────────────────────────────────────── */}
       {searched && (
         <ResultsTable
           data={rows}
+          clinicId={clinicId}
+          addTagData={addTagData}
           loading={isLoading}
           onRowAction={(row) => {
             setPatientInputFields(row.id);

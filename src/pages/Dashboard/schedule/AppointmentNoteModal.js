@@ -32,6 +32,27 @@ const AppointmentNoteModal = ({
     }
   }, [visible]);
 
+  // ── ADD THIS BLOCK ──
+  useEffect(() => {
+    const handleEsc = (e) => {
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        if (!isSaving) {
+          onClose();
+        }
+      }
+    };
+
+    if (visible) {
+      document.addEventListener("keydown", handleEsc, true); // capture phase
+    }
+
+    return () => {
+      document.removeEventListener("keydown", handleEsc, true);
+    };
+  }, [visible, onClose, isSaving]);
+
   if (!visible || !event) return null;
 
   const formattedDate = event?.start

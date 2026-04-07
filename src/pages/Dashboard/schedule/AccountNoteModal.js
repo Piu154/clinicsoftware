@@ -29,7 +29,25 @@ const AccountNoteModal = ({
       setTimeout(() => textareaRef.current?.focus(), 80);
     }
   }, [visible]);
+  useEffect(() => {
+    const handleEsc = (e) => {
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        if (!isSaving) {
+          onClose();
+        }
+      }
+    };
 
+    if (visible) {
+      document.addEventListener("keydown", handleEsc, true);
+    }
+
+    return () => {
+      document.removeEventListener("keydown", handleEsc, true);
+    };
+  }, [visible, onClose, isSaving]);
   if (!visible || !event) return null;
 
   const formattedDate = event?.start
@@ -90,39 +108,7 @@ const AccountNoteModal = ({
       <div style={styles.card}>
         {/* Header */}
         <div style={styles.header}>
-          {/* <div style={styles.avatar}>
-            {(event.title ?? "?")[0].toUpperCase()}
-          </div> */}
-
-          <div style={styles.headerInfo}>
-            {/* {formattedProcFee && (
-              <span style={styles.procFeeBadge}>{formattedProcFee}</span>
-            )} */}
-
-            {/* <button
-              style={styles.nameBtn}
-              onClick={handleOpenPatient}
-              title="Open patient overview"
-            >
-              {event.title ?? "Unknown Patient"}
-              <svg
-                style={{ marginLeft: 5, verticalAlign: "middle" }}
-                width="13"
-                height="13"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                <polyline points="15 3 21 3 21 9" />
-                <line x1="10" y1="14" x2="21" y2="3" />
-              </svg>
-            </button> */}
-            {/* <span style={styles.dateText}>{formattedDate}</span> */}
-          </div>
+          <div style={styles.headerInfo}></div>
 
           <button style={styles.closeBtn} onClick={onClose} aria-label="Close">
             ×
@@ -162,7 +148,7 @@ const AccountNoteModal = ({
             onClick={handleSave}
             disabled={isSaving}
           >
-            {isSaving ? "Saving…" : "Save Note"}
+            {isSaving ? "Saving…" : "Save Notef"}
           </button>
         </div>
       </div>
