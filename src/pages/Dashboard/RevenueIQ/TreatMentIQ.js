@@ -9,6 +9,7 @@ import { useDispatch, useSelector } from "react-redux";
 import {
   treatMentRevenIQ,
   resetTreatMentIQData,
+  fetchProcCode,
 } from "../../../redux/TreatMentRevenIqSlice/TreatMentRevenIqSlice";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
 import SearchPatientOverview from "../../../components/PatientOverviews/SearchPatientOverview";
@@ -16,6 +17,12 @@ import { Button } from "react-bootstrap";
 import { FaFileDownload } from "react-icons/fa";
 import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 import * as XLSX from "xlsx";
+import { fetchAddTag } from "../../../redux/tagSlice/AddTagSlice";
+import NPSeenTag from "../../../components/Popup_Modals/NPSeenTag";
+
+import { toast } from "react-toastify";
+import axiosInstance from "../../../helper/axiosInstance/axiosInstance";
+
 // ─── Patient Status Multi-Select Dropdown ────────────────────────────────────
 const STATUS_OPTIONS = [
   { label: "Active", value: 0 },
@@ -152,6 +159,260 @@ function PatientStatusDropdown({ selected, onChange }) {
   );
 }
 
+// ─── Proc Codes Multi-Select Dropdown ────────────────────────────────────────
+function ProcCodesDropdown({ options, selected, onChange }) {
+  const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const ref = useRef();
+  const listRef = useRef();
+
+  useEffect(() => {
+    const handler = (e) => {
+      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, []);
+
+  useEffect(() => {
+    if (open && listRef.current) listRef.current.scrollTop = 0;
+  }, [open]);
+
+  const filtered = options.filter((o) => {
+    const q = search.toLowerCase();
+    return (
+      (o.procCode || "").toLowerCase().includes(q) ||
+      (o.descript || "").toLowerCase().includes(q)
+    );
+  });
+
+  const toggleOption = (code) =>
+    selected.includes(code)
+      ? onChange(selected.filter((v) => v !== code))
+      : onChange([...selected, code]);
+
+  const toggleAll = () =>
+    selected.length === options.length
+      ? onChange([])
+      : onChange(options.map((o) => o.procCode));
+
+  const displayLabel =
+    selected.length === 0
+      ? "All Proc Codes"
+      : selected.length <= 2
+        ? selected.join(", ")
+        : `${selected.slice(0, 2).join(", ")} +${selected.length - 2}`;
+
+  return (
+    <div className="ps-dropdown-wrapper" ref={ref}>
+      <div className="ps-pill-row">
+        <div
+          className={`ps-pill ${open ? "active" : ""}`}
+          onClick={() => setOpen((v) => !v)}
+          style={{ minWidth: 180 }}
+        >
+          <span className="ps-pill-label">{displayLabel}</span>
+          <svg
+            className={`ps-chevron ${open ? "up" : ""}`}
+            viewBox="0 0 10 6"
+            width="10"
+            height="6"
+          >
+            <path
+              d="M0 0L5 6L10 0"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+            />
+          </svg>
+        </div>
+        {selected.length > 0 && (
+          <button
+            className="ps-clear-btn"
+            title="Clear selection"
+            onClick={(e) => {
+              e.stopPropagation();
+              onChange([]);
+            }}
+          >
+            ✕
+          </button>
+        )}
+      </div>
+
+      {open && (
+        <div className="ps-dropdown-panel">
+          {/* Search */}
+          <div className="ps-search-row">
+            <svg
+              viewBox="0 0 16 16"
+              width="14"
+              height="14"
+              style={{ flexShrink: 0 }}
+            >
+              <circle
+                cx="6"
+                cy="6"
+                r="4.5"
+                fill="none"
+                stroke="#aaa"
+                strokeWidth="1.5"
+              />
+              <line
+                x1="9.5"
+                y1="9.5"
+                x2="14"
+                y2="14"
+                stroke="#aaa"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+              />
+            </svg>
+            <input
+              className="ps-search-input"
+              placeholder="Search code or description…"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              autoFocus
+            />
+            {search && (
+              <button className="ps-search-clear" onClick={() => setSearch("")}>
+                ✕
+              </button>
+            )}
+          </div>
+
+          {/* Select all — only when not searching */}
+          {!search && (
+            <div className="ps-option" onClick={toggleAll}>
+              <input
+                type="checkbox"
+                readOnly
+                className="ps-checkbox"
+                checked={selected.length === options.length}
+                ref={(el) => {
+                  if (el)
+                    el.indeterminate =
+                      selected.length > 0 && selected.length < options.length;
+                }}
+              />
+              <span style={{ fontWeight: 500 }}>
+                {selected.length === options.length
+                  ? "Deselect all"
+                  : "Select all"}
+              </span>
+              <span
+                style={{
+                  marginLeft: "auto",
+                  fontSize: 11,
+                  color: "#9ca3af",
+                }}
+              >
+                {options.length} codes
+              </span>
+            </div>
+          )}
+
+          {/* Options list */}
+          <div ref={listRef} style={{ maxHeight: 240, overflowY: "auto" }}>
+            {filtered.length === 0 ? (
+              <div
+                style={{
+                  padding: "12px 14px",
+                  fontSize: 12,
+                  color: "#9ca3af",
+                  textAlign: "center",
+                }}
+              >
+                No codes match "{search}"
+              </div>
+            ) : (
+              filtered.map((opt) => (
+                <div
+                  key={opt.procCode}
+                  className={`ps-option ${selected.includes(opt.procCode) ? "selected" : ""}`}
+                  onClick={() => toggleOption(opt.procCode)}
+                >
+                  <input
+                    type="checkbox"
+                    readOnly
+                    checked={selected.includes(opt.procCode)}
+                    className="ps-checkbox"
+                  />
+                  <span
+                    style={{
+                      fontWeight: 600,
+                      flexShrink: 0,
+                      minWidth: 60,
+                      fontSize: 12,
+                    }}
+                  >
+                    {opt.procCode}
+                  </span>
+                  <span
+                    style={{
+                      fontSize: 11,
+                      color: selected.includes(opt.procCode)
+                        ? "#1d4ed8"
+                        : "#6b7280",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {/* {opt.descript} */}
+                  </span>
+                </div>
+              ))
+            )}
+          </div>
+
+          {/* Footer */}
+          <div
+            style={{
+              padding: "7px 12px",
+              borderTop: "1px solid #f3f4f6",
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              fontSize: 11,
+              color: "#6b7280",
+            }}
+          >
+            <span>
+              {selected.length > 0 ? (
+                <>
+                  <strong style={{ color: "#1d4ed8" }}>
+                    {selected.length}
+                  </strong>{" "}
+                  selected
+                </>
+              ) : (
+                `${filtered.length} of ${options.length} codes`
+              )}
+            </span>
+            {selected.length > 0 && (
+              <button
+                onClick={() => onChange([])}
+                style={{
+                  border: "none",
+                  background: "none",
+                  color: "#ef4444",
+                  fontSize: 11,
+                  cursor: "pointer",
+                  padding: 0,
+                }}
+              >
+                Clear all
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ─── TP Status Radio Group ────────────────────────────────────────────────────
 function TpStatusGroup({ value, onChange }) {
   const options = [
@@ -231,7 +492,6 @@ function Pagination({ total, currentPage, onPageChange }) {
   const totalPages = Math.ceil(total / PAGE_SIZE);
   if (totalPages <= 1) return null;
 
-  // Build page number list with ellipsis
   const getPages = () => {
     const pages = [];
     if (totalPages <= 7) {
@@ -308,11 +568,21 @@ function Pagination({ total, currentPage, onPageChange }) {
 }
 
 // ─── Results Table ────────────────────────────────────────────────────────────
-function ResultsTable({ data, loading, onRowAction }) {
+function ResultsTable({
+  data,
+  loading,
+  isLoading,
+  onRowAction,
+  addTagData,
+  clinicId,
+}) {
+  const [isLoadingLocal, setIsLoadingLocal] = useState(false);
   const [filter, setFilter] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const gridRef = useRef();
   const { inputFields, startDate, endDate } = useContext(Context);
+  const [selectedRows, setSelectedRows] = useState([]); // ← add
+  const [tags, setTags] = useState([]); // ← add
   const filtered = data.filter((r) => {
     const q = filter.toLowerCase();
     const name = (r.patientName || "").toLowerCase();
@@ -321,14 +591,99 @@ function ResultsTable({ data, loading, onRowAction }) {
     return name.includes(q) || svc.includes(q) || date.includes(q);
   });
   const dispatch = useDispatch();
-  // Reset to page 1 whenever filter changes
+  const filterValidTags = (tagData, clinicId) => {
+    if (!Array.isArray(tagData)) return [];
+    const seenTagNames = new Set();
+    const uniqueTags = [];
+    for (const tag of tagData) {
+      const isValidTag =
+        tag.isActive && (tag.clinicId === clinicId || tag.clinicId === 0);
+      if (isValidTag && !seenTagNames.has(tag.tagName)) {
+        seenTagNames.add(tag.tagName);
+        uniqueTags.push(tag);
+      }
+    }
+    return uniqueTags;
+  };
+
+  const globalTags = filterValidTags(addTagData, clinicId);
+
+  const handleAssignData = async () => {
+    if (tags.length === 0) {
+      toast.error("Please select at least one tag.", {
+        position: "top-right",
+      });
+      return;
+    }
+
+    if (selectedRows.length === 0) {
+      toast.error("Please select at least one patient.", {
+        position: "top-right",
+      });
+      return;
+    }
+
+    const patId = [...new Set(selectedRows.map((row) => row.id))];
+
+    setIsLoadingLocal(true);
+
+    try {
+      const response = await axiosInstance.post(
+        `/api/Patient/postassigntag/${clinicId}/tag/${tags[0]?.id}/${tags[0]?.name}`,
+        patId,
+      );
+
+      if (response?.data?.status?.isSuccess) {
+        toast.success("Tag Added Successfully for all patients", {
+          position: "top-right",
+        });
+
+        setSelectedRows([]);
+        setTags([]);
+      } else {
+        toast.error("Failed to Add Tag", { position: "top-right" });
+      }
+    } catch (error) {
+      console.error(error);
+      toast.error("Something went wrong", { position: "top-right" });
+    } finally {
+      setIsLoadingLocal(false);
+    }
+  };
+
+  // ── row checkbox toggle ───────────────────────────────────────────────────
+  const toggleRow = (row) =>
+    setSelectedRows((prev) =>
+      prev.find((r) => r.id === row.id)
+        ? prev.filter((r) => r.id !== row.id)
+        : [...prev, row],
+    );
+
+  const toggleAll = (pageRows) => {
+    const allSelected = pageRows.every((r) =>
+      selectedRows.find((s) => s.id === r.id),
+    );
+    if (allSelected) {
+      setSelectedRows((prev) =>
+        prev.filter((r) => !pageRows.find((p) => p.id === r.id)),
+      );
+    } else {
+      setSelectedRows((prev) => {
+        const newOnes = pageRows.filter(
+          (r) => !prev.find((s) => s.id === r.id),
+        );
+        return [...prev, ...newOnes];
+      });
+    }
+  };
+
   useEffect(() => {
     setCurrentPage(1);
   }, [filter]);
 
-  // Paginate filtered results
   const startIdx = (currentPage - 1) * PAGE_SIZE;
   const pageRows = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+
   const onBtnExport = useCallback(() => {
     dispatch(
       audittrial({
@@ -347,9 +702,9 @@ function ResultsTable({ data, loading, onRowAction }) {
     const worksheet = XLSX.utils.json_to_sheet(exportRows);
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, "TreatmentIQ");
-
-    XLSX.writeFile(workbook, "TreatmentIQReport.csv", { bookType: "csv" }); // ← changed
+    XLSX.writeFile(workbook, "TreatmentIQReport.csv", { bookType: "csv" });
   }, [filtered, inputFields, startDate, endDate, dispatch]);
+
   return (
     <div className="results-section">
       <div className="results-actions-bar">
@@ -362,14 +717,48 @@ function ResultsTable({ data, loading, onRowAction }) {
             placeholder="Filter results…"
           />
         </div>
+
         <span className="results-count">
-          <Button
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            {selectedRows.length > 0 && (
+              <>
+                <NPSeenTag
+                  selectedTags={tags}
+                  setSelectedTags={setTags}
+                  clinicId={clinicId}
+                  mergeTag={globalTags}
+                  customStyle={{ marginTop: "0px" }}
+                />
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={handleAssignData}
+                  disabled={isLoading}
+                  style={{ height: "40px" }}
+                >
+                  {isLoading ? (
+                    <span className="spinner-border spinner-border-sm" />
+                  ) : (
+                    "Assign Tag"
+                  )}
+                </button>
+              </>
+            )}
+
+            <Button
+              onClick={onBtnExport}
+              className="d-flex exportBtn align-items-center"
+            >
+              Export <FaFileDownload className="mx-1" />
+            </Button>
+          </div>
+          {/* <Button
             onClick={onBtnExport}
             className="d-flex exportBtn align-items-center"
           >
             Export
             <FaFileDownload className="mx-1" />
-          </Button>
+          </Button> */}
         </span>
       </div>
       <div className="table-wrapper">
@@ -415,7 +804,11 @@ function ResultsTable({ data, loading, onRowAction }) {
                 return (
                   <tr key={row.id ?? startIdx + idx} className="result-row">
                     <td>
-                      <input type="checkbox" />
+                      <input
+                        type="checkbox"
+                        checked={selectedRows.some((r) => r.id === row.id)}
+                        onChange={() => toggleRow(row)}
+                      />
                     </td>
                     <td style={{ maxWidth: 130 }}>
                       <div className="patient-name-cell">
@@ -463,6 +856,7 @@ function ResultsTable({ data, loading, onRowAction }) {
   );
 }
 
+// ─── Main Component ───────────────────────────────────────────────────────────
 const TreatmentIQSearch = () => {
   const dispatch = useDispatch();
   const {
@@ -473,12 +867,13 @@ const TreatmentIQSearch = () => {
     setEndDate,
     setPatientInputFields,
   } = useContext(Context);
-
+  const { addTagData } = useSelector((state) => state.addTagSlices);
   const [searchPatientOverviewModal, setSearchPatientOverviewModal] =
     useState(false);
 
   const sliceState = useSelector((state) => state.treatMentRevenIQSlices);
   const treatMentIQData = sliceState?.treatMentIQData ?? [];
+  const ProcCodeData = sliceState?.ProcCodeData ?? [];
   const isLoadingTreatMentIQData =
     sliceState?.isLoadingTreatMentIQData ?? false;
   const isErrorTreatMentIQData = sliceState?.isErrorTreatMentIQData ?? null;
@@ -487,6 +882,7 @@ const TreatmentIQSearch = () => {
   const [tpStatus, setTpStatus] = useState(9);
   const [dateEnabled, setDateEnabled] = useState(true);
   const [searched, setSearched] = useState(false);
+  const [selectedProcCodes, setSelectedProcCodes] = useState([]);
 
   useEffect(() => {
     return () => {
@@ -494,6 +890,19 @@ const TreatmentIQSearch = () => {
     };
   }, []);
 
+  useEffect(() => {
+    dispatch(fetchProcCode(clinicId));
+  }, [clinicId]);
+  useEffect(() => {
+    if (clinicId) {
+      dispatch(
+        fetchAddTag({
+          clinicId,
+          Inactive: false,
+        }),
+      );
+    }
+  }, [clinicId, dispatch]);
   const handleSearch = () => {
     if (!clinicId) return;
     setSearched(true);
@@ -504,10 +913,10 @@ const TreatmentIQSearch = () => {
         tpStatus,
         startDate: dateEnabled ? startDate : "",
         endDate: dateEnabled ? endDate : "",
+        services: selectedProcCodes.length > 0 ? selectedProcCodes : [],
       }),
     );
   };
-
   const rows = Array.isArray(treatMentIQData) ? treatMentIQData : [];
   const totalFound = rows.length;
   const isLoading = isLoadingTreatMentIQData === true;
@@ -544,7 +953,7 @@ const TreatmentIQSearch = () => {
         .filter-block { display: flex; flex-direction: column; gap: 6px; }
         .filter-block-label { font-size: 12px; font-weight: 600; color: #374151; }
 
-        /* Patient Status */
+        /* Patient Status / Proc Codes shared dropdown styles */
         .ps-dropdown-wrapper { position: relative; }
         .ps-pill-row { display: flex; align-items: center; gap: 6px; }
         .ps-pill {
@@ -688,6 +1097,14 @@ const TreatmentIQSearch = () => {
                 onEndChange={setEndDate}
               />
             </div>
+            <div className="filter-block">
+              <span className="filter-block-label">Proc Codes</span>
+              <ProcCodesDropdown
+                options={ProcCodeData}
+                selected={selectedProcCodes}
+                onChange={setSelectedProcCodes}
+              />
+            </div>
           </div>
           <div className="filter-block">
             <span className="filter-block-label" style={{ marginBottom: 6 }}>
@@ -722,12 +1139,15 @@ const TreatmentIQSearch = () => {
       {/* RESULTS TABLE */}
       {searched && (
         <ResultsTable
+          addTagData={addTagData}
           data={rows}
           loading={isLoading}
+          isLoading={isLoadingTreatMentIQData} // ADD THIS
           onRowAction={(row) => {
             setPatientInputFields(row.id);
             setSearchPatientOverviewModal(true);
           }}
+          clinicId={clinicId}
         />
       )}
 

@@ -1,33 +1,39 @@
 const path = require("path");
 const HtmlWebpackPlugin = require("html-webpack-plugin");
-const { CleanWebpackPlugin } = require("clean-webpack-plugin");
-const webpack = require("webpack");
+
+const isDev = process.env.NODE_ENV !== "production";
+const version = process.env.BUILD_VERSION || "v1";
 
 module.exports = {
-  cache: false,
-  mode: "development",
+  mode: isDev ? "development" : "production",
   target: "web",
-  entry: { main: ["./src/index.js"] },
+
+  entry: {
+    main: "./src/index.js",
+  },
+
   output: {
-    path: path.resolve(__dirname, "dist"),
-    filename: `bundle.[contenthash].js`,
-    chunkFilename: `chunk.[contenthash].js`,
-    publicPath: "/",
+    path: path.resolve(__dirname, `dist/builds/${version}`),
+
+    filename: isDev ? "bundle.[name].js" : "bundle.[contenthash].js",
+
+    chunkFilename: isDev ? "chunk.[name].js" : "chunk.[contenthash].js",
+
+    publicPath: isDev ? "/" : `/builds/${version}/`,
+
     clean: true,
   },
 
   devServer: {
     static: {
-      directory: path.resolve(__dirname, "src"),
+      directory: path.resolve(__dirname, "public"),
     },
-    historyApiFallback: {
-      disableDotRule: true,
-      rewrites: [{ from: /.*/, to: "/index.html" }],
-    },
+    historyApiFallback: true,
     port: 3000,
     open: true,
     hot: true,
   },
+
   module: {
     rules: [
       {
@@ -49,10 +55,6 @@ module.exports = {
         use: ["style-loader", "css-loader"],
       },
       {
-        test: /\.svg$/,
-        type: "asset/resource",
-      },
-      {
         test: /\.(png|jpg|jpeg|gif|svg)$/,
         type: "asset/resource",
       },
@@ -62,9 +64,11 @@ module.exports = {
       },
     ],
   },
+
   resolve: {
     extensions: [".js", ".jsx"],
   },
+
   optimization: {
     splitChunks: {
       chunks: "all",
@@ -72,13 +76,11 @@ module.exports = {
       minSize: 0,
     },
   },
+
   plugins: [
-    new webpack.HotModuleReplacementPlugin(),
-    // new CleanWebpackPlugin(),
     new HtmlWebpackPlugin({
       template: "./public/index.html",
       inject: true,
-      preload: ["vendors", "main"],
     }),
   ],
 };

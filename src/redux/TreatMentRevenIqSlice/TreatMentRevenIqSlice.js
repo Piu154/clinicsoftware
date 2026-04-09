@@ -11,7 +11,30 @@ const initialState = {
   isLoadingRecallIQData: false,
   isErrorRecallIQData: null,
   statusRecallIQData: "",
+  ///////////
+  ProcCodeData: [],
+  isLoadingProcCodeData: false,
+  isErrorProcCodeData: null,
+  statusProcCodeData: "",
 };
+/////////////////  https://api.dentalbookingonline.com/api/Revenue/GetServiceCodes/{clinicId}
+export const fetchProcCode = createAsyncThunk(
+  "ProcCode/ProcCodeList",
+  async (params, { rejectWithValue }) => {
+    console.log("params", params);
+    try {
+      const { data } = await axiosInstance.get(
+        `api/Revenue/GetServiceCodes/${params}`,
+      );
+      return data;
+    } catch (error) {
+      return rejectWithValue(
+        error?.response?.data?.message || "Data Not Found",
+      );
+    }
+  },
+);
+////////////////////////////
 
 export const RecallIQ = createAsyncThunk(
   "RecallIQ/RecallIQListsearch",
@@ -42,7 +65,8 @@ export const treatMentRevenIQ = createAsyncThunk(
   "treatMentRevenIQSlices/search",
   async (params, { rejectWithValue }) => {
     try {
-      const { ClinicId, patStatus, tpStatus, startDate, endDate } = params;
+      const { ClinicId, patStatus, tpStatus, startDate, endDate, services } =
+        params;
       const { data } = await axiosInstance.post(
         `api/Revenue/SearchTreatmentData/${ClinicId}`,
         {
@@ -50,6 +74,7 @@ export const treatMentRevenIQ = createAsyncThunk(
           tpStatus,
           startDate: startDate || "",
           endDate: endDate || "",
+          services,
         },
       );
       return data;
@@ -83,7 +108,7 @@ const treatMentRevenIQSlice = createSlice({
         state.treatMentIQData = [];
       })
       .addCase(treatMentRevenIQ.fulfilled, (state, { payload }) => {
-        console.log("treatMentRevenIQ payload ✅", payload);
+        // console.log("treatMentRevenIQ payload ✅", payload);
         state.isLoadingTreatMentIQData = false;
         state.statusTreatMentIQData = "Success";
         state.isErrorTreatMentIQData = null;
@@ -109,7 +134,7 @@ const treatMentRevenIQSlice = createSlice({
         state.RecallIQData = [];
       })
       .addCase(RecallIQ.fulfilled, (state, { payload }) => {
-        console.log("RecallIQ payload ✅", payload);
+        // console.log("RecallIQ payload ✅", payload);
         state.isLoadingRecallIQData = false;
         state.statusRecallIQData = "Success";
         state.isErrorRecallIQData = null;
@@ -125,6 +150,28 @@ const treatMentRevenIQSlice = createSlice({
         state.isErrorRecallIQData = payload || "Request failed";
         state.statusRecallIQData = "Rejected";
         state.RecallIQData = [];
+      })
+      /////////////////////
+      .addCase(fetchProcCode.pending, (state) => {
+        state.isLoadingProcCodeData = true;
+        state.statusProcCodeData = "";
+        state.isErrorProcCodeData = null;
+        state.ProcCodeData = [];
+      })
+      .addCase(fetchProcCode.fulfilled, (state, { payload }) => {
+        // console.log("fetchProcCode payload ✅", payload);
+
+        state.isLoadingProcCodeData = false;
+        state.statusProcCodeData = "Success";
+        state.isErrorProcCodeData = null;
+
+        state.ProcCodeData = Array.isArray(payload) ? payload : [];
+      })
+      .addCase(fetchProcCode.rejected, (state, { payload }) => {
+        state.isLoadingProcCodeData = false;
+        state.isErrorProcCodeData = payload || "Request failed";
+        state.statusProcCodeData = "Rejected";
+        state.ProcCodeData = [];
       });
   },
 });

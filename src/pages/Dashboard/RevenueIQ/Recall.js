@@ -18,6 +18,9 @@ import { Button } from "react-bootstrap";
 import { FaFileDownload } from "react-icons/fa";
 import * as XLSX from "xlsx";
 import NPSeenTag from "../../../components/Popup_Modals/NPSeenTag";
+import { toast } from "react-toastify";
+import { fetchAddTag } from "../../../redux/tagSlice/AddTagSlice";
+import axiosInstance from "../../../helper/axiosInstance/axiosInstance";
 // ─── Patient Status Multi-Select Dropdown ────────────────────────────────────
 const STATUS_OPTIONS = [
   { label: "Active", value: 0 },
@@ -567,6 +570,7 @@ const Recall = () => {
     setPatientInputFields,
   } = useContext(Context);
   const { addTagData } = useSelector((state) => state.addTagSlices);
+  // console.log("addTagData", addTagData);
   const [searchPatientOverviewModal, setSearchPatientOverviewModal] =
     useState(false);
 
@@ -587,7 +591,14 @@ const Recall = () => {
       dispatch(resetTreatMentIQData());
     };
   }, []);
-
+  useEffect(() => {
+    dispatch(
+      fetchAddTag({
+        clinicId,
+        Inactive: false,
+      }),
+    );
+  }, []);
   const handleSearch = () => {
     if (!clinicId) return;
     setSearched(true);

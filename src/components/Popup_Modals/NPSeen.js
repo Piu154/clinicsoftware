@@ -155,7 +155,7 @@ const NPSeen = ({
       setIsLoading(false);
     }
   };
-
+  // console.log("globalTags", globalTags);
   const [columnDefs] = useState([
     {
       headerName: "",

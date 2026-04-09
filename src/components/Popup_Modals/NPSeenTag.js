@@ -14,10 +14,11 @@ const NPSeenTag = ({
   setIsReordering,
   NPSeenList,
 }) => {
+  // console.log("mergeTag", mergeTag);
   const dispatch = useDispatch();
   const { addTagData } = useSelector((state) => state.addTagSlices);
   const { practiceIQTxPatientOverview } = useSelector(
-    (state) => state.practiceIQList
+    (state) => state.practiceIQList,
   );
   // console.log("practiceIQTxPatientOverview", practiceIQTxPatientOverview);
   // console.log("NPSeenList", NPSeenList);
