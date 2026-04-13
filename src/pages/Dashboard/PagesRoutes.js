@@ -10,6 +10,7 @@ import { Loader } from "../../UI/Loader/Loader";
 import lazyWithRetry from "../../lazyWithRetry";
 import AddEditEmailTemplate from "./EmailTemplate/AddEditEmailTemplate";
 import TreatmentIQ from "./RevenueIQ/TreatMentIQ";
+import TestSMS from "./setting/GHL/TestSMS";
 const TraetmentCoordinator = lazyWithRetry(
   () =>
     import(
@@ -519,6 +520,21 @@ const PagesRoutes = () => {
               }
             >
               <ServiceCodeSetting />
+            </Suspense>
+          }
+        />
+        <Route
+          exact
+          path="/Test-sms"
+          element={
+            <Suspense
+              fallback={
+                <div>
+                  <Loader />
+                </div>
+              }
+            >
+              <TestSMS />
             </Suspense>
           }
         />

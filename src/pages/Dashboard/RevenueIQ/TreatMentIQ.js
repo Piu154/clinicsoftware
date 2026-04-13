@@ -766,7 +766,16 @@ function ResultsTable({
           <thead>
             <tr>
               <th style={{ width: 36 }}>
-                <input type="checkbox" />
+                <input
+                  type="checkbox"
+                  checked={
+                    pageRows.length > 0 &&
+                    pageRows.every((r) =>
+                      selectedRows.some((s) => s.id === r.id),
+                    )
+                  }
+                  onChange={() => toggleAll(pageRows)}
+                />
               </th>
               <th>NAME</th>
               <th>DATE</th>
@@ -827,7 +836,7 @@ function ResultsTable({
                       {services}
                     </td>
                     <td className="amount-cell">
-                      {Number(amount).toLocaleString()}
+                      ${Number(amount).toLocaleString()}
                     </td>
                     <td>
                       <button

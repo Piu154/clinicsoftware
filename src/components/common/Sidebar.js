@@ -1048,6 +1048,13 @@ const Sidebar = ({ toggle, setToggle }) => {
           disable: false,
         },
         {
+          display: "Test sms",
+          link: "Test-sms",
+          target: "_self",
+          role: true,
+          // disable: false,
+        },
+        {
           display: "KPI-settings",
           link: "KPI-settings",
           target: "_self",
