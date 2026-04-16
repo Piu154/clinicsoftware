@@ -16,7 +16,45 @@ const initialState = {
   isLoadingProcCodeData: false,
   isErrorProcCodeData: null,
   statusProcCodeData: "",
+  /////////////////////
+  CancelledIQData: [],
+  isLoadingCancelledIQData: false,
+  isErrorCancelledIQData: null,
+  statusCancelledIQData: "",
 };
+
+/////https://api.dentalbookingonline.com/api/Revenue/SearchCancelledApptData/66
+export const CancelledIQ = createAsyncThunk(
+  "CancelledIQ/CancelledIQListsearch",
+  async (params, { rejectWithValue }) => {
+    try {
+      const {
+        ClinicId,
+        patStatus,
+        startDate,
+        endDate,
+        notReappointed,
+        cancelledAppointmentStatus,
+      } = params; // ← destructure the correct fields
+
+      const { data } = await axiosInstance.post(
+        `api/Revenue/SearchCancelledApptData/${ClinicId}`,
+        {
+          patStatus,
+          startDate: startDate || "",
+          endDate: endDate || "",
+          notReappointed,
+          cancelledAppointmentStatus,
+        },
+      );
+      return data;
+    } catch (error) {
+      return rejectWithValue(
+        error?.response?.data?.message || "Data Not Found",
+      );
+    }
+  },
+);
 /////////////////  https://api.dentalbookingonline.com/api/Revenue/GetServiceCodes/{clinicId}
 export const fetchProcCode = createAsyncThunk(
   "ProcCode/ProcCodeList",
@@ -172,6 +210,31 @@ const treatMentRevenIQSlice = createSlice({
         state.isErrorProcCodeData = payload || "Request failed";
         state.statusProcCodeData = "Rejected";
         state.ProcCodeData = [];
+      })
+      ///////////////////////////////
+      .addCase(CancelledIQ.pending, (state) => {
+        state.isLoadingCancelledIQData = true;
+        state.statusCancelledIQData = "";
+        state.isErrorCancelledIQData = null;
+        state.CancelledIQData = [];
+      })
+      .addCase(CancelledIQ.fulfilled, (state, { payload }) => {
+        console.log("CancelledIQ payload ✅", payload);
+        state.isLoadingCancelledIQData = false;
+        state.statusCancelledIQData = "Success";
+        state.isErrorCancelledIQData = null;
+        state.CancelledIQData =
+          payload?.status?.isSuccess === true
+            ? Array.isArray(payload.data)
+              ? payload.data
+              : []
+            : [];
+      })
+      .addCase(CancelledIQ.rejected, (state, { payload }) => {
+        state.isLoadingCancelledIQData = false;
+        state.isErrorCancelledIQData = payload || "Request failed";
+        state.statusCancelledIQData = "Rejected";
+        state.CancelledIQData = [];
       });
   },
 });

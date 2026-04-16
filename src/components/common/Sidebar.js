@@ -808,10 +808,10 @@ const Sidebar = ({ toggle, setToggle }) => {
         {
           display: "cancelled-Appointments",
           targe: "_self",
-          // link: "cancelled-Appointments",
+          link: "cancelled-Appointments",
           role: true,
-          disable: true,
-          hidden: hidden,
+          // disable: true,
+          // hidden: hidden,
         },
         {
           display: "preappointments",

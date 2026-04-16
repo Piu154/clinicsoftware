@@ -102,13 +102,14 @@ const TestSMS = () => {
     setSelectedPatient(fullPatient || null);
   };
 
-  // ── Send SMS ──────────────────────────────────────────────────────────────
   const handleSendSMS = async () => {
     if (!selectedPatient || !smsMessage.trim()) return;
+
     setSmsSending(true);
     setSmsStatus(null);
+
     try {
-      await dispatch(
+      const res = await dispatch(
         TestSMSList({
           clinicid: inputFields,
           PatientId: selectedPatient.id,
@@ -116,21 +117,51 @@ const TestSMS = () => {
           message: smsMessage,
         }),
       ).unwrap();
+
+      console.log("res", res);
+
+      // ❗ Handle API-level failure
+      if (!res?.status?.isSuccess) {
+        let errorMessage = res?.status?.errorMessage || "Failed to send SMS";
+
+        // 👇 Extract inner message (like DND case)
+        try {
+          const parsed = JSON.parse(errorMessage.split("response : ")[1]);
+          if (parsed?.message) {
+            errorMessage = parsed.message;
+          }
+        } catch (e) {
+          // ignore parsing error, use original message
+        }
+
+        toast.error(errorMessage, {
+          position: "top-right",
+        });
+
+        return;
+      }
+
       toast.success("SMS sent successfully!", {
-        position: "top-right",
-      }); //SMS sent successfully!
-      setSmsMessage("");
-    } catch {
-      toast.error("Failed to send SMS. Please try again.", {
         position: "top-right",
       });
 
-      //
+      setSmsMessage("");
+    } catch (error) {
+      console.log("API Error:", error);
+
+      const errorMessage =
+        error?.response?.data?.message ||
+        error?.message ||
+        "Failed to send SMS. Please try again.";
+
+      toast.error(errorMessage, {
+        position: "top-right",
+      });
+      setSmsMessage("");
     } finally {
       setSmsSending(false);
     }
   };
-
   const getPlaceholderText = () =>
     inputFields
       ? "Search Patient by Name or Phone"
