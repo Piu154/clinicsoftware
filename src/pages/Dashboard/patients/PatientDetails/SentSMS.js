@@ -35,8 +35,8 @@ const SentSMS = ({ state }) => {
     {
       headerName: "Location",
       field: "clinicName",
-      width: 210,
-      maxWidth: 270,
+      width: 400,
+      maxWidth: 400,
       cellRenderer: function (params) {
         return <p className="cursors">{params.value}</p>;
       },
@@ -45,8 +45,8 @@ const SentSMS = ({ state }) => {
     {
       headerName: "Message",
       field: "message",
-      width: 850,
-      maxWidth: 910,
+      width: 550,
+      maxWidth: 550,
       cellRenderer: function (params) {
         return <p className="ag_grid_caps cursors head_td">{params.value}</p>;
       },
@@ -58,7 +58,9 @@ const SentSMS = ({ state }) => {
       maxWidth: 190,
       cellRenderer: function (params) {
         return (
-          <p className="cursors">{moment(params.value).format("MM-DD-YYYY")}</p>
+          <p className="cursors">
+            {moment(params.value).format("MM-DD-YYYY hh:mm A")}
+          </p>
         );
       },
     },
