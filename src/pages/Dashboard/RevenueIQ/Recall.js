@@ -21,6 +21,7 @@ import NPSeenTag from "../../../components/Popup_Modals/NPSeenTag";
 import { toast } from "react-toastify";
 import { fetchAddTag } from "../../../redux/tagSlice/AddTagSlice";
 import axiosInstance from "../../../helper/axiosInstance/axiosInstance";
+import { DateShortcutDropdown } from "./DateShortcutDropdown";
 // ─── Patient Status Multi-Select Dropdown ────────────────────────────────────
 const STATUS_OPTIONS = [
   { label: "Active", value: 0 },
@@ -161,6 +162,7 @@ function DateRangeInput({
   onStartChange,
   onEndChange,
   showClock,
+  onShortcutSelect,
 }) {
   return (
     <div className="date-range-box">
@@ -177,19 +179,7 @@ function DateRangeInput({
         onChange={(e) => onEndChange(e.target.value)}
         className="date-input"
       />
-      {showClock && (
-        <button className="clock-btn" title="Quick date select">
-          <svg viewBox="0 0 16 16" width="14" height="14" fill="none">
-            <circle cx="8" cy="8" r="6.5" stroke="#6b7280" strokeWidth="1.4" />
-            <path
-              d="M8 4.5v3.8l2.5 1.5"
-              stroke="#6b7280"
-              strokeWidth="1.4"
-              strokeLinecap="round"
-            />
-          </svg>
-        </button>
-      )}
+      {onShortcutSelect && <DateShortcutDropdown onSelect={onShortcutSelect} />}
     </div>
   );
 }
@@ -555,9 +545,6 @@ function ResultsTable({ data, loading, onRowAction, clinicId, addTagData }) {
   );
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
-// Main Component
-// ═══════════════════════════════════════════════════════════════════════════════
 const Recall = () => {
   const dispatch = useDispatch();
 
@@ -599,20 +586,32 @@ const Recall = () => {
       }),
     );
   }, []);
-  const handleSearch = () => {
-    if (!clinicId) return;
-    setSearched(true);
-    const payload = {
-      ClinicId: clinicId,
-      patStatus: patStatus,
-      tpStatus: 0,
-      startDate: recallStartDate,
-      endDate: recallEndDate,
-      NotOnRecall: notOnRecall ? true : false,
-      ...(notOnRecall && { lastVisitStartDate, lastVisitEndDate }),
-    };
-    dispatch(RecallIQ(payload));
-  };
+  const handleSearch = useCallback(
+    (overrideStart, overrideEnd) => {
+      if (!clinicId) return;
+      setSearched(true);
+      const payload = {
+        ClinicId: clinicId,
+        patStatus: patStatus,
+        tpStatus: 0,
+        startDate: overrideStart ?? recallStartDate,
+        endDate: overrideEnd ?? recallEndDate,
+        NotOnRecall: notOnRecall ? true : false,
+        ...(notOnRecall && { lastVisitStartDate, lastVisitEndDate }),
+      };
+      dispatch(RecallIQ(payload));
+    },
+    [
+      clinicId,
+      patStatus,
+      recallStartDate,
+      recallEndDate,
+      notOnRecall,
+      lastVisitStartDate,
+      lastVisitEndDate,
+      dispatch,
+    ],
+  );
 
   const rows = Array.isArray(RecallIQData) ? RecallIQData : [];
   const totalFound = rows.length;
@@ -671,7 +670,7 @@ const Recall = () => {
         .ps-chevron.up { transform: rotate(180deg); }
         .ps-clear-btn { border: none; background: none; color: #9ca3af; cursor: pointer; font-size: 12px; }
         .ps-dropdown-panel {
-          position: absolute; top: calc(100% + 4px); left: 0; z-index: 999;
+          position: absolute; top: calc(132% + 4px); left: 0; z-index: 999;
           background: #fff; border: 1.5px solid #e2e8f0; border-radius: 8px;
           box-shadow: 0 8px 24px rgba(0,0,0,0.12); min-width: 210px;
           animation: dropIn 0.15s ease;
@@ -813,6 +812,11 @@ const Recall = () => {
                 endDate={recallEndDate}
                 onStartChange={setRecallStartDate}
                 onEndChange={setRecallEndDate}
+                onShortcutSelect={(start, end) => {
+                  setRecallStartDate(start);
+                  setRecallEndDate(end);
+                  handleSearch(start, end);
+                }}
               />
             </div>
 
@@ -842,7 +846,7 @@ const Recall = () => {
             )}
             <button
               className="search-btn"
-              onClick={handleSearch}
+              onClick={() => handleSearch()}
               disabled={isLoading}
             >
               {isLoading ? "Searching…" : "Search"}

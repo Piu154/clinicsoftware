@@ -22,6 +22,7 @@ import NPSeenTag from "../../../components/Popup_Modals/NPSeenTag";
 
 import { toast } from "react-toastify";
 import axiosInstance from "../../../helper/axiosInstance/axiosInstance";
+import { DateShortcutDropdown } from "./DateShortcutDropdown";
 
 // ─── Patient Status Multi-Select Dropdown ────────────────────────────────────
 const STATUS_OPTIONS = [
@@ -457,6 +458,7 @@ function DateRangeFilter({
   onToggle,
   onStartChange,
   onEndChange,
+  onShortcutSelect,
 }) {
   return (
     <div className={`date-range-wrapper ${!enabled ? "disabled" : ""}`}>
@@ -481,6 +483,7 @@ function DateRangeFilter({
         className="date-input"
         disabled={!enabled}
       />
+      {onShortcutSelect && <DateShortcutDropdown onSelect={onShortcutSelect} />}
     </div>
   );
 }
@@ -912,20 +915,32 @@ const TreatmentIQSearch = () => {
       );
     }
   }, [clinicId, dispatch]);
-  const handleSearch = () => {
-    if (!clinicId) return;
-    setSearched(true);
-    dispatch(
-      treatMentRevenIQ({
-        ClinicId: clinicId,
-        patStatus: Array.isArray(patStatus) ? patStatus : [patStatus],
-        tpStatus,
-        startDate: dateEnabled ? startDate : "",
-        endDate: dateEnabled ? endDate : "",
-        services: selectedProcCodes.length > 0 ? selectedProcCodes : [],
-      }),
-    );
-  };
+  const handleSearch = useCallback(
+    (overrideStart, overrideEnd) => {
+      if (!clinicId) return;
+      setSearched(true);
+      dispatch(
+        treatMentRevenIQ({
+          ClinicId: clinicId,
+          patStatus: Array.isArray(patStatus) ? patStatus : [patStatus],
+          tpStatus,
+          startDate: dateEnabled ? (overrideStart ?? startDate) : "",
+          endDate: dateEnabled ? (overrideEnd ?? endDate) : "",
+          services: selectedProcCodes.length > 0 ? selectedProcCodes : [],
+        }),
+      );
+    },
+    [
+      clinicId,
+      patStatus,
+      tpStatus,
+      dateEnabled,
+      startDate,
+      endDate,
+      selectedProcCodes,
+      dispatch,
+    ],
+  );
   const rows = Array.isArray(treatMentIQData) ? treatMentIQData : [];
   const totalFound = rows.length;
   const isLoading = isLoadingTreatMentIQData === true;
@@ -1104,6 +1119,12 @@ const TreatmentIQSearch = () => {
                 onToggle={setDateEnabled}
                 onStartChange={setStartDate}
                 onEndChange={setEndDate}
+                onShortcutSelect={(start, end) => {
+                  setDateEnabled(true);
+                  setStartDate(start);
+                  setEndDate(end);
+                  handleSearch(start, end); // ← fires API immediately with new dates
+                }}
               />
             </div>
             <div className="filter-block">
@@ -1131,7 +1152,7 @@ const TreatmentIQSearch = () => {
             )}
             <button
               className="search-btn"
-              onClick={handleSearch}
+              onClick={() => handleSearch()}
               disabled={isLoading}
             >
               {isLoading ? "Searching…" : "Search"}
