@@ -18,14 +18,14 @@ const TestSMS = () => {
     setPatientInputFieldsValue,
     setIsOpdRecall,
     setPatientInputFields,
-    patientInputFieldsValue,
+    // patientInputFieldsValue,
     inputFields,
   } = useContext(Context);
-
+  const [localPatientId, setLocalPatientId] = useState("");
   const { PatientsID, PatientsIDIsLoading } = useSelector(
     (state) => state.patientsList,
   );
-
+  const [localSearchValue, setLocalSearchValue] = useState("");
   const dispatch = useDispatch();
   const [optionsPatients, setOptionsPatients] = useState([]);
   const [selectedPatient, setSelectedPatient] = useState(null);
@@ -65,19 +65,17 @@ const TestSMS = () => {
     }, 800),
     [inputFields],
   );
-
   const handleSearch = (value) => {
     const text = value?.trim() || "";
-    if (text.length < 3) setPatientInputFields(0);
     debouncedHandleSearchPatient(text);
   };
 
   const onChangePatient = (e) => {
-    setPatientInputFieldsValue(e);
+    setLocalSearchValue(e);
     setIsOpdRecall(true);
     if (!e) {
-      setPatientInputFields("");
-      setPatientInputFieldsValue("");
+      setLocalPatientId(""); // ← local only
+      setLocalSearchValue("");
       setSelectedPatient(null);
       setSmsStatus(null);
     }
@@ -85,23 +83,19 @@ const TestSMS = () => {
 
   const handlePaste = (e) => {
     const pastedText = e.clipboardData.getData("Text").trim();
+    setLocalSearchValue(pastedText);
     setPatientInputFieldsValue(pastedText);
     debouncedHandleSearchPatient(pastedText);
     e.preventDefault();
   };
-
-  // ── When a patient is selected from the dropdown ──────────────────────────
   const handleSelectPatient = (value, option) => {
-    setPatientInputFieldsValue(option.label);
-    setPatientInputFields(value);
+    setLocalSearchValue(option.label); // local only
+    setLocalPatientId(value); // local only
     setOptionsPatients([]);
     setSmsStatus(null);
-
-    // Find full patient data from PatientsID
     const fullPatient = PatientsID?.find((p) => p.id === value);
     setSelectedPatient(fullPatient || null);
   };
-
   const handleSendSMS = async () => {
     if (!selectedPatient || !smsMessage.trim()) return;
 
@@ -112,7 +106,7 @@ const TestSMS = () => {
       const res = await dispatch(
         TestSMSList({
           clinicid: inputFields,
-          PatientId: selectedPatient.id,
+          PatientId: localPatientId,
           contactId: selectedPatient.ghlContactId,
           message: smsMessage,
         }),
@@ -190,7 +184,7 @@ const TestSMS = () => {
             dropdownClassName="FromClassDropdown"
             ref={inputRef}
             style={{ width: "114%" }}
-            options={patientInputFieldsValue?.length < 3 ? [] : optionsPatients}
+            options={localSearchValue?.length < 3 ? [] : optionsPatients}
             allowClear
             className="FromClass"
             backfill
@@ -208,7 +202,7 @@ const TestSMS = () => {
               )
             }
             autoFocus
-            value={patientInputFieldsValue}
+            value={localSearchValue}
             filterOption={(inputValue, option) => {
               const sv = inputValue.trim().toUpperCase();
               return (

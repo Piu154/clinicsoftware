@@ -517,7 +517,7 @@ function ResultsTable({ data, loading, onRowAction, clinicId, addTagData }) {
                     </td>
                     <td className="date-cell">{formatDate(row.dateDue)}</td>
                     <td className="date-cell">{formatDate(row.lastVisit)}</td>
-                    <td>
+                    {/* <td>
                       <button
                         className="undo-btn"
                         onClick={() => onRowAction(row)}
@@ -525,7 +525,7 @@ function ResultsTable({ data, loading, onRowAction, clinicId, addTagData }) {
                       >
                         ↩
                       </button>
-                    </td>
+                    </td> */}
                   </tr>
                 );
               })

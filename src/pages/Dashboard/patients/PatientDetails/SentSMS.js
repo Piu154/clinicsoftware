@@ -158,7 +158,7 @@ const SentSMS = ({ state }) => {
 
   return (
     <div>
-      {/* ── Send SMS Button ── */}
+      {/* ── Sent SMS Button ── */}
       <div
         style={{
           display: "flex",
@@ -176,10 +176,10 @@ const SentSMS = ({ state }) => {
         </Button>
       </div>
 
-      {/* ── Send SMS Modal ── */}
+      {/* ── Sent SMS Modal ── */}
       <Modal show={showSmsModal} onHide={handleCloseModal} centered size="md">
         <Modal.Header closeButton>
-          <Modal.Title style={{ fontSize: 16 }}>Send SMS</Modal.Title>
+          <Modal.Title style={{ fontSize: 16 }}>Sent SMS</Modal.Title>
         </Modal.Header>
         <Modal.Body>
           <Form.Label
@@ -207,7 +207,7 @@ const SentSMS = ({ state }) => {
             onClick={handleSendSMS}
             disabled={smsSending || !smsMessage.trim()}
           >
-            {smsSending ? "Sending…" : "Send SMS"}
+            {smsSending ? "Sending…" : "Sent SMS"}
           </Button>
         </Modal.Footer>
       </Modal>

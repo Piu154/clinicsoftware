@@ -12,6 +12,12 @@ import SearchPatientOverview from "../../../components/PatientOverviews/SearchPa
 import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 import { fetchAddTag } from "../../../redux/tagSlice/AddTagSlice";
 import * as XLSX from "xlsx";
+import axiosInstance from "../../../helper/axiosInstance/axiosInstance";
+import NPSeenTag from "../../../components/Popup_Modals/NPSeenTag";
+import { Button } from "react-bootstrap";
+import { FaFileDownload } from "react-icons/fa";
+import { toast } from "react-toastify";
+import { DateShortcutDropdown } from "./DateShortcutDropdown";
 
 // ─── Patient Status Single-Select Dropdown ────────────────────────────────────
 const PATIENT_STATUS_OPTIONS = [
@@ -269,7 +275,50 @@ function formatDate(iso) {
     year: "numeric",
   });
 }
-
+function DateRangeFilter({
+  startDate,
+  endDate,
+  enabled,
+  onToggle,
+  onStartChange,
+  onEndChange,
+  onShortcutSelect,
+}) {
+  return (
+    <div className="date-range-filter-wrapper">
+      <input
+        type="checkbox"
+        id="dateRangeToggle"
+        checked={enabled}
+        onChange={(e) => onToggle(e.target.checked)}
+        className="date-range-checkbox"
+      />
+      <label htmlFor="dateRangeToggle" className="date-range-toggle-label">
+        Date Range
+      </label>
+      <div className={`date-range-inputs ${!enabled ? "disabled" : ""}`}>
+        <input
+          type="date"
+          value={startDate}
+          onChange={(e) => onStartChange(e.target.value)}
+          className="date-input-styled"
+          disabled={!enabled}
+        />
+        <span className="date-separator">→</span>
+        <input
+          type="date"
+          value={endDate}
+          onChange={(e) => onEndChange(e.target.value)}
+          className="date-input-styled"
+          disabled={!enabled}
+        />
+        {onShortcutSelect && (
+          <DateShortcutDropdown onSelect={onShortcutSelect} />
+        )}
+      </div>
+    </div>
+  );
+}
 // ─── Pagination ───────────────────────────────────────────────────────────────
 const PAGE_SIZE = 10;
 
@@ -360,17 +409,98 @@ function ResultsTable({
   clinicId,
   addTagData,
   onExport,
+  isLoading,
 }) {
+  const [isLoadingLocal, setIsLoadingLocal] = useState(false);
   const [filter, setFilter] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedRows, setSelectedRows] = useState([]);
-
+  const { inputFields, startDate, endDate } = useContext(Context);
+  const [tags, setTags] = useState([]);
   const toggleRow = (row) =>
     setSelectedRows((prev) =>
       prev.find((r) => r.id === row.id)
         ? prev.filter((r) => r.id !== row.id)
         : [...prev, row],
     );
+  const dispatch = useDispatch();
+  const filtered = data.filter((r) => {
+    const q = filter.toLowerCase();
+    return (
+      (r.name || "").toLowerCase().includes(q) ||
+      (r.date || "").toLowerCase().includes(q) ||
+      (r.status || "").toLowerCase().includes(q)
+    );
+  });
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [filter]);
+  const startIdx = (currentPage - 1) * PAGE_SIZE;
+  const pageRows = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+
+  const allPageSelected =
+    pageRows.length > 0 &&
+    pageRows.every((r) => selectedRows.find((s) => s.id === r.id));
+  const filterValidTags = (tagData, clinicId) => {
+    if (!Array.isArray(tagData)) return [];
+    const seenTagNames = new Set();
+    const uniqueTags = [];
+    for (const tag of tagData) {
+      const isValidTag =
+        tag.isActive && (tag.clinicId === clinicId || tag.clinicId === 0);
+      if (isValidTag && !seenTagNames.has(tag.tagName)) {
+        seenTagNames.add(tag.tagName);
+        uniqueTags.push(tag);
+      }
+    }
+    return uniqueTags;
+  };
+
+  const globalTags = filterValidTags(addTagData, clinicId);
+
+  const handleAssignData = async () => {
+    if (tags.length === 0) {
+      toast.error("Please select at least one tag.", {
+        position: "top-right",
+      });
+      return;
+    }
+
+    if (selectedRows.length === 0) {
+      toast.error("Please select at least one patient.", {
+        position: "top-right",
+      });
+      return;
+    }
+
+    const patId = [...new Set(selectedRows.map((row) => row.patientId))];
+    // console.log("selectedRows", selectedRows);
+    setIsLoadingLocal(true);
+
+    try {
+      const response = await axiosInstance.post(
+        `/api/Patient/postassigntag/${clinicId}/tag/${tags[0]?.id}/${tags[0]?.name}`,
+        patId,
+      );
+
+      if (response?.data?.status?.isSuccess) {
+        toast.success("Tag Added Successfully for all patients", {
+          position: "top-right",
+        });
+
+        setSelectedRows([]);
+        setTags([]);
+      } else {
+        toast.error("Failed to Add Tag", { position: "top-right" });
+      }
+    } catch (error) {
+      console.error(error);
+      toast.error("Something went wrong", { position: "top-right" });
+    } finally {
+      setIsLoadingLocal(false);
+    }
+  };
 
   const toggleAll = (pageRows) => {
     const allSelected = pageRows.every((r) =>
@@ -389,25 +519,30 @@ function ResultsTable({
       });
     }
   };
-
-  const filtered = data.filter((r) => {
-    const q = filter.toLowerCase();
-    return (
-      (r.name || "").toLowerCase().includes(q) ||
-      (r.date || "").toLowerCase().includes(q) ||
-      (r.status || "").toLowerCase().includes(q)
-    );
-  });
-
   useEffect(() => {
     setCurrentPage(1);
   }, [filter]);
 
-  const startIdx = (currentPage - 1) * PAGE_SIZE;
-  const pageRows = filtered.slice(startIdx, startIdx + PAGE_SIZE);
-  const allPageSelected =
-    pageRows.length > 0 &&
-    pageRows.every((r) => selectedRows.find((s) => s.id === r.id));
+  const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `TreatmentIQ Excel exported: ${startDate} to ${endDate}`,
+      }),
+    );
+
+    const exportRows = filtered.map((row) => ({
+      Name: row.patientName || row.name || "—",
+      Date: row.date || row.treatDate || "",
+      "Service: Tooth / Surface": row.procCodes || row.services || "—",
+      Amount: row.amount ?? row.total ?? 0,
+    }));
+
+    const worksheet = XLSX.utils.json_to_sheet(exportRows);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "TreatmentIQ");
+    XLSX.writeFile(workbook, "TreatmentIQReport.csv", { bookType: "csv" });
+  }, [filtered, inputFields, startDate, endDate, dispatch]);
 
   return (
     <div className="results-section">
@@ -422,6 +557,41 @@ function ResultsTable({
             placeholder="Filter results…"
           />
         </div>
+        <span className="results-count">
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            {selectedRows.length > 0 && (
+              <>
+                <NPSeenTag
+                  selectedTags={tags}
+                  setSelectedTags={setTags}
+                  clinicId={clinicId}
+                  mergeTag={globalTags}
+                  customStyle={{ marginTop: "0px" }}
+                />
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={handleAssignData}
+                  disabled={isLoading}
+                  style={{ height: "40px" }}
+                >
+                  {isLoading ? (
+                    <span className="spinner-border spinner-border-sm" />
+                  ) : (
+                    "Assign Tag"
+                  )}
+                </button>
+              </>
+            )}
+
+            <Button
+              onClick={onBtnExport}
+              className="d-flex exportBtn align-items-center"
+            >
+              Export <FaFileDownload className="mx-1" />
+            </Button>
+          </div>
+        </span>
       </div>
 
       <div className="table-wrapper">
@@ -438,6 +608,7 @@ function ResultsTable({
               <th>NAME</th>
               <th>DATE</th>
               <th>SERVICE: TOOTH / SURFACE</th>
+              <th>STATUS</th>
               <th>AMOUNT</th>
 
               <th></th>
@@ -489,21 +660,14 @@ function ResultsTable({
                     </td>
                     <td className="date-cell">{formatDate(row.startTime)}</td>
                     <td className="service-cell">{row.procCodes || "—"}</td>
+                    <td className="service-cell">
+                      {row.appointmentStatus || "—"}
+                    </td>
                     <td className="amount-cell">
                       {row.totalProcFee !== undefined &&
                       row.totalProcFee !== null
-                        ? row.totalProcFee
+                        ? `$${row.totalProcFee.toFixed(2)}`
                         : "—"}
-                    </td>
-
-                    <td>
-                      <button
-                        className="undo-btn"
-                        onClick={() => onRowAction(row)}
-                        title="View patient"
-                      >
-                        ↩
-                      </button>
                     </td>
                   </tr>
                 );
@@ -536,9 +700,10 @@ const CancelledAppointment = () => {
     setStartDate,
     endDate,
     setEndDate,
+    inputFields,
     setPatientInputFields,
   } = useContext(Context);
-
+  const [dateEnabled, setDateEnabled] = useState(true);
   const { addTagData } = useSelector((state) => state.addTagSlices);
   const [searchPatientOverviewModal, setSearchPatientOverviewModal] =
     useState(false);
@@ -554,7 +719,7 @@ const CancelledAppointment = () => {
     "Cancelled",
     "Failed",
   ]);
-  const [notReappointed, setNotReappointed] = useState(false);
+  const [notReappointed, setNotReappointed] = useState(true);
   const [apptStartDate, setApptStartDate] = useState(startDate || "");
   const [apptEndDate, setApptEndDate] = useState(endDate || "");
   const [searched, setSearched] = useState(false);
@@ -563,20 +728,21 @@ const CancelledAppointment = () => {
     dispatch(fetchAddTag({ clinicId, Inactive: false }));
   }, []);
 
-  const handleSearch = () => {
-    console.log("----------------");
-    // if (!clinicId) return;
+  const handleSearch = (overrideStart, overrideEnd) => {
     setSearched(true);
+    const resolvedStart =
+      overrideStart !== undefined ? overrideStart : apptStartDate;
+    const resolvedEnd = overrideEnd !== undefined ? overrideEnd : apptEndDate;
+
     const payload = {
       ClinicId: clinicId,
       patStatus:
         patStatus !== null && patStatus !== undefined ? [patStatus] : [0, 1, 2],
-      startDate: apptStartDate || "",
-      endDate: apptEndDate || "",
+      startDate: resolvedStart || "",
+      endDate: resolvedEnd || "",
       notReappointed,
       cancelledAppointmentStatus,
     };
-    // console.log("payload", payload);
     dispatch(CancelledIQ(payload));
   };
 
@@ -820,6 +986,93 @@ const CancelledAppointment = () => {
           font-size:12.5px; color:#374151; background:#fff; cursor:pointer;
           user-select:none;
         }
+ /* Date Range Filter — single row */
+.date-range-filter-wrapper {
+  display: flex;
+  flex-direction: row;        /* ← was column, now row */
+  align-items: center;
+  gap: 8px;
+}
+
+.date-range-toggle-label {
+  font-size: 12px;
+  color: #64748b;
+  cursor: pointer;
+  user-select: none;
+  margin: 0;
+  white-space: nowrap;        /* ← prevents label wrapping */
+}
+
+.date-range-checkbox {
+  accent-color: #007bff;
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.date-range-inputs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #fff;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 5px 10px;
+  transition: border-color 0.15s, opacity 0.15s;
+}
+
+.date-range-inputs:focus-within { border-color: #007bff; }
+
+.date-range-inputs.disabled {
+  opacity: 0.45;
+  pointer-events: none;
+  background: #f8fafc;
+}
+
+.date-input-styled {
+  border: none;
+  outline: none;
+  font-size: 13px;
+  color: #374151;
+  background: transparent;
+  cursor: pointer;
+  width: 120px;
+  min-width: 0;
+}
+
+.date-input-styled:disabled { cursor: not-allowed; color: #94a3b8; }
+
+.date-separator {
+  color: #94a3b8;
+  font-size: 13px;
+  flex-shrink: 0;
+  padding: 0 2px;
+}
+.date-input-styled {
+  border: none;
+  outline: none;
+  font-size: 13px;
+  color: #374151;
+  background: transparent;
+  cursor: pointer;
+  /* Normalize browser date picker width */
+  width: 120px;
+  min-width: 0;
+}
+
+.date-input-styled:disabled {
+  cursor: not-allowed;
+  color: #94a3b8;
+}
+
+.date-separator {
+  color: #94a3b8;
+  font-size: 13px;
+  flex-shrink: 0;
+  padding: 0 2px;
+}
         .filters-pill svg { opacity:0.6; }
         .filters-remove { border:none; background:none; cursor:pointer; color:#9ca3af; font-size:12px; padding:0; }
       `}</style>
@@ -893,24 +1146,33 @@ const CancelledAppointment = () => {
                   />
                   <label htmlFor="notReappointed">Not Reappointed</label>
                 </div>
-                {notReappointed && (
-                  <DateRangeInput
-                    startDate={apptStartDate}
-                    endDate={apptEndDate}
-                    onStartChange={setApptStartDate}
-                    onEndChange={setApptEndDate}
-                    showClock
-                  />
-                )}
-                {!notReappointed && (
-                  <DateRangeInput
-                    startDate={apptStartDate}
-                    endDate={apptEndDate}
-                    onStartChange={setApptStartDate}
-                    onEndChange={setApptEndDate}
-                    showClock
-                  />
-                )}
+                <div className="filter-block">
+                  {notReappointed && (
+                    <DateRangeFilter
+                      startDate={apptStartDate}
+                      endDate={apptEndDate}
+                      onStartChange={setApptStartDate}
+                      enabled={dateEnabled}
+                      onToggle={setDateEnabled}
+                      onEndChange={setApptEndDate}
+                      onShortcutSelect={(start, end) => {
+                        setDateEnabled(true);
+                        setApptStartDate(start);
+                        setApptEndDate(end);
+                        handleSearch(start, end); // ← fires API immediately with new dates
+                      }}
+                    />
+                  )}
+                  {!notReappointed && (
+                    <DateRangeInput
+                      startDate={apptStartDate}
+                      endDate={apptEndDate}
+                      onStartChange={setApptStartDate}
+                      onEndChange={setApptEndDate}
+                      showClock
+                    />
+                  )}
+                </div>
               </div>
             </div>
           </div>
@@ -925,7 +1187,7 @@ const CancelledAppointment = () => {
             )}
             <button
               className="search-btn"
-              onClick={handleSearch}
+              onClick={() => handleSearch()}
               disabled={isLoading}
             >
               {isLoading ? "Searching…" : "Search"}
@@ -940,6 +1202,7 @@ const CancelledAppointment = () => {
           clinicId={clinicId}
           addTagData={addTagData}
           loading={isLoading}
+          isLoading={isLoadingCancelledIQData}
           onExport={handleExport}
           onRowAction={(row) => {
             setPatientInputFields(row.patientId);

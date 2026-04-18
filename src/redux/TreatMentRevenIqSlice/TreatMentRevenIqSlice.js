@@ -59,7 +59,7 @@ export const CancelledIQ = createAsyncThunk(
 export const fetchProcCode = createAsyncThunk(
   "ProcCode/ProcCodeList",
   async (params, { rejectWithValue }) => {
-    console.log("params", params);
+    // console.log("params", params);
     try {
       const { data } = await axiosInstance.get(
         `api/Revenue/GetServiceCodes/${params}`,
@@ -219,7 +219,7 @@ const treatMentRevenIQSlice = createSlice({
         state.CancelledIQData = [];
       })
       .addCase(CancelledIQ.fulfilled, (state, { payload }) => {
-        console.log("CancelledIQ payload ✅", payload);
+        // console.log("CancelledIQ payload ✅", payload);
         state.isLoadingCancelledIQData = false;
         state.statusCancelledIQData = "Success";
         state.isErrorCancelledIQData = null;

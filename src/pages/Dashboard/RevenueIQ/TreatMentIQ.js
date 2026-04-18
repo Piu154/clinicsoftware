@@ -627,7 +627,7 @@ function ResultsTable({
     }
 
     const patId = [...new Set(selectedRows.map((row) => row.id))];
-
+    // console.log("selectedRows", selectedRows);
     setIsLoadingLocal(true);
 
     try {
@@ -755,13 +755,6 @@ function ResultsTable({
               Export <FaFileDownload className="mx-1" />
             </Button>
           </div>
-          {/* <Button
-            onClick={onBtnExport}
-            className="d-flex exportBtn align-items-center"
-          >
-            Export
-            <FaFileDownload className="mx-1" />
-          </Button> */}
         </span>
       </div>
       <div className="table-wrapper">
@@ -841,14 +834,14 @@ function ResultsTable({
                     <td className="amount-cell">
                       ${Number(amount).toLocaleString()}
                     </td>
-                    <td>
+                    {/* <td>
                       <button
                         className="undo-btn"
                         onClick={() => onRowAction(row)}
                       >
                         ↩
                       </button>
-                    </td>
+                    </td> */}
                   </tr>
                 );
               })
