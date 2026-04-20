@@ -781,13 +781,13 @@ const Sidebar = ({ toggle, setToggle }) => {
           disable: true,
           hidden: hidden,
         },
-        {
-          display: "treatment",
+       {
+          display: "Treatment",
           targe: "_self",
-          // link: "treatment",
+          link: "TreatmentIQ",
           role: true,
-          disable: true,
-          hidden: hidden,
+          // disable: false,
+          // hidden: hidden,
         },
         {
           display: "recall",
@@ -829,14 +829,7 @@ const Sidebar = ({ toggle, setToggle }) => {
           disable: false,
           hidden: hidden,
         },
-        {
-          display: "Treatment",
-          targe: "_self",
-          link: "TreatmentIQ",
-          role: true,
-          // disable: false,
-          // hidden: hidden,
-        },
+      
         {
           display: "automatic-Tasks",
           targe: "_self",
