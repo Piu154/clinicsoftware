@@ -800,10 +800,10 @@ const Sidebar = ({ toggle, setToggle }) => {
         {
           display: "reactivation",
           targe: "_self",
-          // link: "reactivation",
+          link: "reactivation",
           role: true,
-          disable: true,
-          hidden: hidden,
+          // disable: true,
+          // hidden: hidden,
         },
         {
           display: "cancelled-Appointments",

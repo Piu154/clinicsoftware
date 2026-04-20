@@ -21,7 +21,39 @@ const initialState = {
   isLoadingCancelledIQData: false,
   isErrorCancelledIQData: null,
   statusCancelledIQData: "",
+    ////////////
+  ReactivationData: [],
+  isLoadingReactivationData: false,
+  isErrorReactivationData: null,
+  statusReactivationData: "",
 };
+////////////////////////////
+
+export const ReactivationIQ = createAsyncThunk(
+  "ReactivationIQ/ReactivationIQListsearch",
+  async (params, { rejectWithValue }) => {
+    try {
+      const { ClinicId, patStatus, tpStatus, startDate, endDate, NotOnRecall } =
+        params;
+      const { data } = await axiosInstance.post(
+        `api/Revenue/SearchReactivationData/${ClinicId}`,
+        {
+          patStatus,
+        
+          startDate: startDate || "",
+          endDate: endDate || "",
+     
+        },
+      );
+      return data;
+    } catch (error) {
+      return rejectWithValue(
+        error?.response?.data?.message || "Data Not Found",
+      );
+    }
+  },
+);
+
 
 /////https://api.dentalbookingonline.com/api/Revenue/SearchCancelledApptData/66
 export const CancelledIQ = createAsyncThunk(
@@ -235,7 +267,32 @@ const treatMentRevenIQSlice = createSlice({
         state.isErrorCancelledIQData = payload || "Request failed";
         state.statusCancelledIQData = "Rejected";
         state.CancelledIQData = [];
-      });
+      })
+       // ── RecallIQ ──────────────────────────────────────────────────
+      .addCase(ReactivationIQ.pending, (state) => {
+        state.isLoadingReactivationData = true;
+        state.statusReactivationData = "";
+        state.isErrorReactivationData = null;
+        state.ReactivationData = [];
+      })
+      .addCase(ReactivationIQ.fulfilled, (state, { payload }) => {
+        // console.log("RecallIQ payload ✅", payload);
+        state.isLoadingReactivationData = false;
+        state.statusReactivationData = "Success";
+        state.isErrorReactivationData = null;
+        state.ReactivationData =
+          payload?.status?.isSuccess === true
+            ? Array.isArray(payload.data)
+              ? payload.data
+              : []
+            : [];
+      })
+      .addCase(ReactivationIQ.rejected, (state, { payload }) => {
+        state.isLoadingReactivationData = false;
+        state.isErrorReactivationData = payload || "Request failed";
+        state.statusReactivationData = "Rejected";
+        state.ReactivationData = [];
+      })
   },
 });
 
