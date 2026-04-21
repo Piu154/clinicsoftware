@@ -93,6 +93,7 @@ const BrokenAppmtModal = ({
   const [rowData, setRowData] = useState([]);
   const [patientOverViewData, setPatientOverViewData] = useState([]);
   const [patientOverViewModal, setPatientOverViewModal] = useState(false);
+  const [hasSelection, setHasSelection] = useState(false);
   // console.log("clinicId", clinicId);
   const {
     startDate,
@@ -104,7 +105,7 @@ const BrokenAppmtModal = ({
     setPatientInputFields,
   } = useContext(Context);
   const { AppmtBroken, isLoadingAppmtBroken } = useSelector(
-    (state) => state.practiceIQData
+    (state) => state.practiceIQData,
   );
 
   const [isLoading, setIsLoading] = useState(false);
@@ -140,7 +141,7 @@ const BrokenAppmtModal = ({
   const getFullState = (stateValue) => {
     if (stateValue) {
       const matchingState = stateAbbreviation.find(
-        (state) => state.abbreviation === stateValue
+        (state) => state.abbreviation === stateValue,
       );
       return matchingState ? matchingState.name : stateValue;
     }
@@ -324,6 +325,7 @@ const BrokenAppmtModal = ({
     if (!api) return;
 
     const selectedNodes = api.getSelectedNodes();
+    setHasSelection(selectedNodes.length > 0);
     api.refreshCells({ force: true });
   }, []);
 
@@ -342,7 +344,7 @@ const BrokenAppmtModal = ({
       audittrial({
         clinicId: inputFields,
         comment: `Broken Appointment Excel exported : ${startDate} to ${endDate}`,
-      })
+      }),
     );
     const params = {
       fileName: `${
@@ -390,7 +392,7 @@ const BrokenAppmtModal = ({
       const response = await axiosInstance.post(
         `/api/Patient/postassigntag/${clinicId}/tag/${tags[0]?.id}/${tags[0]?.name}
 `,
-        patId
+        patId,
       );
 
       if (response?.data?.status?.isSuccess) {
@@ -446,13 +448,14 @@ const BrokenAppmtModal = ({
               customStyle={{ marginTop: "0px" }}
               gridRef={gridRef}
               setRowData={setRowData}
+              disabled={!hasSelection}
             />
 
             <button
               type="button"
               className="btn btn-primary"
               onClick={handleAssignData}
-              disabled={isLoading}
+              disabled={isLoading || !hasSelection}
               style={{ height: "40px", marginTop: "1px", marginRight: "14px" }}
             >
               {isLoading ? (

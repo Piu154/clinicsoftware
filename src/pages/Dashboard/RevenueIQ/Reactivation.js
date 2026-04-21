@@ -8,7 +8,6 @@ import React, {
 import { useDispatch, useSelector } from "react-redux";
 import {
   ReactivationIQ,
-
   resetTreatMentIQData,
 } from "../../../redux/TreatMentRevenIqSlice/TreatMentRevenIqSlice";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
@@ -23,6 +22,7 @@ import { toast } from "react-toastify";
 import { fetchAddTag } from "../../../redux/tagSlice/AddTagSlice";
 import axiosInstance from "../../../helper/axiosInstance/axiosInstance";
 import { DateShortcutDropdown } from "./DateShortcutDropdown";
+import moment from "moment";
 // ─── Patient Status Multi-Select Dropdown ────────────────────────────────────
 const STATUS_OPTIONS = [
   { label: "Active", value: 0 },
@@ -156,35 +156,101 @@ function PatientStatusDropdown({ selected, onChange }) {
   );
 }
 
-// ─── Date Range Input ─────────────────────────────────────────────────────────
 function DateRangeInput({
   startDate,
   endDate,
   onStartChange,
   onEndChange,
-  showClock,
   onShortcutSelect,
 }) {
+  const toDisplay = (date) => {
+    const m = moment(date, ["MM-DD-YYYY", "YYYY-MM-DD", moment.ISO_8601], true);
+    return m.isValid() ? m.format("MM-DD-YYYY") : "";
+  };
+
+  const toInputValue = (date) => {
+    const m = moment(date, ["MM-DD-YYYY", "YYYY-MM-DD", moment.ISO_8601], true);
+    return m.isValid() ? m.format("YYYY-MM-DD") : "";
+  };
+
+  const handleStartChange = (val) => {
+    const m = moment(val, "YYYY-MM-DD", true);
+    if (m.isValid()) onStartChange(m.format("MM-DD-YYYY"));
+  };
+
+  const handleEndChange = (val) => {
+    const m = moment(val, "YYYY-MM-DD", true);
+    if (m.isValid()) onEndChange(m.format("MM-DD-YYYY"));
+  };
+
   return (
     <div className="date-range-box">
-      <input
-        type="date"
-        value={startDate}
-        onChange={(e) => onStartChange(e.target.value)}
-        className="date-input"
-      />
+      {/* ── Start Date ── */}
+      <div
+        style={{
+          position: "relative",
+          display: "inline-flex",
+          alignItems: "center",
+          minWidth: 100,
+        }}
+      >
+        <span
+          className="date-input"
+          style={{ pointerEvents: "none", minWidth: 90 }}
+        >
+          {toDisplay(startDate) || "MM-DD-YYYY"}
+        </span>
+        <input
+          type="date"
+          value={toInputValue(startDate)}
+          onChange={(e) => handleStartChange(e.target.value)}
+          style={{
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+            opacity: 0,
+            cursor: "pointer",
+          }}
+        />
+      </div>
+
       <span className="date-to">to</span>
-      <input
-        type="date"
-        value={endDate}
-        onChange={(e) => onEndChange(e.target.value)}
-        className="date-input"
-      />
+
+      {/* ── End Date ── */}
+      <div
+        style={{
+          position: "relative",
+          display: "inline-flex",
+          alignItems: "center",
+          minWidth: 100,
+        }}
+      >
+        <span
+          className="date-input"
+          style={{ pointerEvents: "none", minWidth: 90 }}
+        >
+          {toDisplay(endDate) || "MM-DD-YYYY"}
+        </span>
+        <input
+          type="date"
+          value={toInputValue(endDate)}
+          onChange={(e) => handleEndChange(e.target.value)}
+          style={{
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+            opacity: 0,
+            cursor: "pointer",
+          }}
+        />
+      </div>
+
       {onShortcutSelect && <DateShortcutDropdown onSelect={onShortcutSelect} />}
     </div>
   );
 }
-
 function formatDate(iso) {
   if (!iso) return "—";
   const d = new Date(iso);
@@ -281,13 +347,13 @@ function Pagination({ total, currentPage, onPageChange }) {
 function ResultsTable({ data, loading, onRowAction, clinicId, addTagData }) {
   const [filter, setFilter] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
-  const [selectedRows, setSelectedRows] = useState([]); // ← add
-  const [tags, setTags] = useState([]); // ← add
-  const [isLoading, setIsLoading] = useState(false); // ← add
+  const [selectedRows, setSelectedRows] = useState([]);
+  const [tags, setTags] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [hasSelection, setHasSelection] = useState(false); // ← ADD
   const dispatch = useDispatch();
   const { inputFields, startDate, endDate } = useContext(Context);
 
-  // ── Tag helpers (mirrors NPSeen logic) ───────────────────────────────────
   const filterValidTags = (tagData, clinicId) => {
     if (!Array.isArray(tagData)) return [];
     const seenTagNames = new Set();
@@ -316,7 +382,6 @@ function ResultsTable({ data, loading, onRowAction, clinicId, addTagData }) {
       });
       return;
     }
-
     const patId = [...new Set(selectedRows.map((row) => row.id))];
     setIsLoading(true);
     try {
@@ -330,6 +395,7 @@ function ResultsTable({ data, loading, onRowAction, clinicId, addTagData }) {
         });
         setSelectedRows([]);
         setTags([]);
+        setHasSelection(false); // ← RESET
       } else {
         toast.error("Failed to Add Tag", { position: "top-right" });
       }
@@ -343,39 +409,42 @@ function ResultsTable({ data, loading, onRowAction, clinicId, addTagData }) {
     }
   };
 
-  // ── row checkbox toggle ───────────────────────────────────────────────────
-  const toggleRow = (row) =>
-    setSelectedRows((prev) =>
-      prev.find((r) => r.id === row.id)
+  // ── row toggle — syncs hasSelection ──────────────────────────────────────
+  const toggleRow = (row) => {
+    setSelectedRows((prev) => {
+      const next = prev.find((r) => r.id === row.id)
         ? prev.filter((r) => r.id !== row.id)
-        : [...prev, row],
-    );
+        : [...prev, row];
+      setHasSelection(next.length > 0);
+      return next;
+    });
+  };
 
   const toggleAll = (pageRows) => {
     const allSelected = pageRows.every((r) =>
       selectedRows.find((s) => s.id === r.id),
     );
-    if (allSelected) {
-      setSelectedRows((prev) =>
-        prev.filter((r) => !pageRows.find((p) => p.id === r.id)),
-      );
-    } else {
-      setSelectedRows((prev) => {
-        const newOnes = pageRows.filter(
-          (r) => !prev.find((s) => s.id === r.id),
-        );
-        return [...prev, ...newOnes];
-      });
-    }
+    setSelectedRows((prev) => {
+      const next = allSelected
+        ? prev.filter((r) => !pageRows.find((p) => p.id === r.id))
+        : [
+            ...prev,
+            ...pageRows.filter((r) => !prev.find((s) => s.id === r.id)),
+          ];
+      setHasSelection(next.length > 0);
+      return next;
+    });
   };
+
   const filtered = data.filter((r) => {
     const q = filter.toLowerCase();
-    const name = (r.name || "").toLowerCase();
-    const dateDue = (r.dateDue || "").toLowerCase();
-    const lastVisit = (r.lastVisit || "").toLowerCase();
-    return name.includes(q) || dateDue.includes(q) || lastVisit.includes(q);
+    return (
+      (r.name || "").toLowerCase().includes(q) ||
+      (r.dateDue || "").toLowerCase().includes(q) ||
+      (r.lastVisit || "").toLowerCase().includes(q)
+    );
   });
-  // ── export ────────────────────────────────────────────────────────────────
+
   const onBtnExport = useCallback(() => {
     dispatch(
       audittrial({
@@ -391,7 +460,7 @@ function ResultsTable({ data, loading, onRowAction, clinicId, addTagData }) {
     const worksheet = XLSX.utils.json_to_sheet(exportRows);
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, "Reactivation");
-    XLSX.writeFile(workbook, "RecallIQReport.csv", { bookType: "csv" });
+    XLSX.writeFile(workbook, "ReactivationReport.csv", { bookType: "csv" });
   }, [filtered, inputFields, startDate, endDate, dispatch]);
 
   useEffect(() => {
@@ -417,33 +486,30 @@ function ResultsTable({ data, loading, onRowAction, clinicId, addTagData }) {
           />
         </div>
 
-        {/* ── Tag assign UI — mirrors NPSeen, only visible when rows selected ── */}
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          {selectedRows.length > 0 && (
-            <>
-              <NPSeenTag
-                selectedTags={tags}
-                setSelectedTags={setTags}
-                clinicId={clinicId}
-                mergeTag={globalTags}
-                customStyle={{ marginTop: "0px" }}
-              />
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={handleAssignData}
-                disabled={isLoading}
-                style={{ height: "40px" }}
-              >
-                {isLoading ? (
-                  <span className="spinner-border spinner-border-sm" />
-                ) : (
-                  "Assign Tag"
-                )}
-              </button>
-            </>
-          )}
-        
+          {/* Always visible, disabled until a row is selected */}
+          <NPSeenTag
+            selectedTags={tags}
+            setSelectedTags={setTags}
+            clinicId={clinicId}
+            mergeTag={globalTags}
+            customStyle={{ marginTop: "0px" }}
+            disabled={!hasSelection}
+          />
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={handleAssignData}
+            disabled={isLoading || !hasSelection}
+            style={{ height: "40px" }}
+          >
+            {isLoading ? (
+              <span className="spinner-border spinner-border-sm" />
+            ) : (
+              "Assign Tag"
+            )}
+          </button>
+
           <Button
             onClick={onBtnExport}
             className="d-flex exportBtn align-items-center"
@@ -465,7 +531,6 @@ function ResultsTable({ data, loading, onRowAction, clinicId, addTagData }) {
                 />
               </th>
               <th>NAME</th>
-              {/* <th>DUE DATE</th> */}
               <th>LAST VISIT</th>
               <th></th>
             </tr>
@@ -514,17 +579,7 @@ function ResultsTable({ data, loading, onRowAction, clinicId, addTagData }) {
                         </span>
                       </div>
                     </td>
-                   
                     <td className="date-cell">{formatDate(row.lastVisit)}</td>
-                    {/* <td>
-                      <button
-                        className="undo-btn"
-                        onClick={() => onRowAction(row)}
-                        title="View patient"
-                      >
-                        ↩
-                      </button>
-                    </td> */}
                   </tr>
                 );
               })
@@ -562,28 +617,30 @@ const Reactivation = () => {
 
   const sliceState = useSelector((state) => state.treatMentRevenIQSlices);
   const ReactivationData = sliceState?.ReactivationData ?? [];
-  const isLoadingReactivationData = sliceState?.isLoadingReactivationData ?? false;
+  const isLoadingReactivationData =
+    sliceState?.isLoadingReactivationData ?? false;
 
   const [patStatus, setPatStatus] = useState([0]);
   const [notOnRecall, setNotOnRecall] = useState(false);
- 
+
   const [lastVisitStartDate, setLastVisitStartDate] = useState("");
   const [lastVisitEndDate, setLastVisitEndDate] = useState("");
   const [searched, setSearched] = useState(false);
-const getDefaultDates = () => {
-  const today = new Date();
-  const endDate = new Date(today);
-  endDate.setMonth(endDate.getMonth() - 18);          // 18 months ago
-  const startDate = new Date(endDate);
-  startDate.setFullYear(startDate.getFullYear() - 1); // start = end - 1 year
+  const getDefaultDates = () => {
+    const today = new Date();
+    const endDate = new Date(today);
+    endDate.setMonth(endDate.getMonth() - 18);
+    const startDate = new Date(endDate);
+    startDate.setFullYear(startDate.getFullYear() - 1);
 
-  const fmt = (d) => d.toISOString().split("T")[0];   // "YYYY-MM-DD"
-  return { start: fmt(startDate), end: fmt(endDate) };
-};
+    // Store as MM-DD-YYYY for display; toApiDate() converts back before sending
+    const fmt = (d) => moment(d).format("MM-DD-YYYY");
+    return { start: fmt(startDate), end: fmt(endDate) };
+  };
 
-const { start: defaultStart, end: defaultEnd } = getDefaultDates();
-const [recallStartDate, setRecallStartDate] = useState(defaultStart);
-const [recallEndDate, setRecallEndDate] = useState(defaultEnd);
+  const { start: defaultStart, end: defaultEnd } = getDefaultDates();
+  const [recallStartDate, setRecallStartDate] = useState(defaultStart);
+  const [recallEndDate, setRecallEndDate] = useState(defaultEnd);
   useEffect(() => {
     return () => {
       dispatch(resetTreatMentIQData());
@@ -597,26 +654,30 @@ const [recallEndDate, setRecallEndDate] = useState(defaultEnd);
       }),
     );
   }, []);
- const handleSearch = useCallback(
-  (overrideStart, overrideEnd) => {
-    if (!clinicId) return;
-    setSearched(true);
-    const payload = {
-      ClinicId: clinicId,
-      patStatus: patStatus,        
-      startDate: overrideStart ?? recallStartDate,
-      endDate: overrideEnd ?? recallEndDate,
-    };
-    dispatch(ReactivationIQ(payload));
-  },
-  [
-    clinicId,
-    patStatus,                    
-    recallStartDate,
-    recallEndDate,
-    dispatch,
-  ],
-);
+  const handleSearch = useCallback(
+    (overrideStart, overrideEnd) => {
+      if (!clinicId) return;
+      setSearched(true);
+
+      const toApiDate = (date) => {
+        const m = moment(
+          date,
+          ["MM-DD-YYYY", "YYYY-MM-DD", moment.ISO_8601],
+          true,
+        );
+        return m.isValid() ? m.format("YYYY-MM-DD") : "";
+      };
+
+      const payload = {
+        ClinicId: clinicId,
+        patStatus: patStatus,
+        startDate: toApiDate(overrideStart ?? recallStartDate),
+        endDate: toApiDate(overrideEnd ?? recallEndDate),
+      };
+      dispatch(ReactivationIQ(payload));
+    },
+    [clinicId, patStatus, recallStartDate, recallEndDate, dispatch],
+  );
 
   const rows = Array.isArray(ReactivationData) ? ReactivationData : [];
   const totalFound = rows.length;
@@ -824,8 +885,6 @@ const [recallEndDate, setRecallEndDate] = useState(defaultEnd);
                 }}
               />
             </div>
-
-        
           </div>
 
           <div className="search-footer">

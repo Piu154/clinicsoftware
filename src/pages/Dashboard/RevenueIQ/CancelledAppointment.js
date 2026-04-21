@@ -18,6 +18,7 @@ import { Button } from "react-bootstrap";
 import { FaFileDownload } from "react-icons/fa";
 import { toast } from "react-toastify";
 import { DateShortcutDropdown } from "./DateShortcutDropdown";
+import moment from "moment";
 
 // ─── Patient Status Single-Select Dropdown ────────────────────────────────────
 const PATIENT_STATUS_OPTIONS = [
@@ -225,46 +226,6 @@ function CancelledStatusDropdown({ selected, onChange }) {
   );
 }
 
-// ─── Date Range Input ─────────────────────────────────────────────────────────
-function DateRangeInput({
-  startDate,
-  endDate,
-  onStartChange,
-  onEndChange,
-  showClock,
-}) {
-  return (
-    <div className="date-range-box">
-      <input
-        type="date"
-        value={startDate}
-        onChange={(e) => onStartChange(e.target.value)}
-        className="date-input"
-      />
-      <span className="date-to">to</span>
-      <input
-        type="date"
-        value={endDate}
-        onChange={(e) => onEndChange(e.target.value)}
-        className="date-input"
-      />
-      {showClock && (
-        <button className="clock-btn" title="Quick date select">
-          <svg viewBox="0 0 16 16" width="14" height="14" fill="none">
-            <circle cx="8" cy="8" r="6.5" stroke="#6b7280" strokeWidth="1.4" />
-            <path
-              d="M8 4.5v3.8l2.5 1.5"
-              stroke="#6b7280"
-              strokeWidth="1.4"
-              strokeLinecap="round"
-            />
-          </svg>
-        </button>
-      )}
-    </div>
-  );
-}
-
 function formatDate(iso) {
   if (!iso) return "—";
   const d = new Date(iso);
@@ -275,6 +236,7 @@ function formatDate(iso) {
     year: "numeric",
   });
 }
+
 function DateRangeFilter({
   startDate,
   endDate,
@@ -284,6 +246,26 @@ function DateRangeFilter({
   onEndChange,
   onShortcutSelect,
 }) {
+  const toDisplay = (date) => {
+    const m = moment(date, ["MM-DD-YYYY", "YYYY-MM-DD", moment.ISO_8601], true);
+    return m.isValid() ? m.format("MM-DD-YYYY") : "";
+  };
+
+  const toInputValue = (date) => {
+    const m = moment(date, ["MM-DD-YYYY", "YYYY-MM-DD", moment.ISO_8601], true);
+    return m.isValid() ? m.format("YYYY-MM-DD") : "";
+  };
+
+  const handleStartChange = (val) => {
+    const m = moment(val, "YYYY-MM-DD", true);
+    if (m.isValid()) onStartChange(m.format("MM-DD-YYYY"));
+  };
+
+  const handleEndChange = (val) => {
+    const m = moment(val, "YYYY-MM-DD", true);
+    if (m.isValid()) onEndChange(m.format("MM-DD-YYYY"));
+  };
+
   return (
     <div className="date-range-filter-wrapper">
       <input
@@ -293,25 +275,74 @@ function DateRangeFilter({
         onChange={(e) => onToggle(e.target.checked)}
         className="date-range-checkbox"
       />
-      <label htmlFor="dateRangeToggle" className="date-range-toggle-label">
-        Date Range
-      </label>
+
       <div className={`date-range-inputs ${!enabled ? "disabled" : ""}`}>
-        <input
-          type="date"
-          value={startDate}
-          onChange={(e) => onStartChange(e.target.value)}
-          className="date-input-styled"
-          disabled={!enabled}
-        />
+        {/* ── Start Date ── */}
+        <div
+          style={{
+            position: "relative",
+            display: "inline-flex",
+            alignItems: "center",
+            minWidth: 100,
+          }}
+        >
+          <span
+            className="date-input-styled"
+            style={{ pointerEvents: "none", minWidth: 90 }}
+          >
+            {toDisplay(startDate) || "MM-DD-YYYY"}
+          </span>
+          <input
+            type="date"
+            value={toInputValue(startDate)}
+            onChange={(e) => handleStartChange(e.target.value)}
+            disabled={!enabled}
+            style={{
+              position: "absolute",
+              inset: 0,
+              width: "100%",
+              height: "100%",
+              opacity: 0,
+              cursor: enabled ? "pointer" : "default",
+              pointerEvents: enabled ? "all" : "none",
+            }}
+          />
+        </div>
+
         <span className="date-separator">→</span>
-        <input
-          type="date"
-          value={endDate}
-          onChange={(e) => onEndChange(e.target.value)}
-          className="date-input-styled"
-          disabled={!enabled}
-        />
+
+        {/* ── End Date ── */}
+        <div
+          style={{
+            position: "relative",
+            display: "inline-flex",
+            alignItems: "center",
+            minWidth: 100,
+          }}
+        >
+          <span
+            className="date-input-styled"
+            style={{ pointerEvents: "none", minWidth: 90 }}
+          >
+            {toDisplay(endDate) || "MM-DD-YYYY"}
+          </span>
+          <input
+            type="date"
+            value={toInputValue(endDate)}
+            onChange={(e) => handleEndChange(e.target.value)}
+            disabled={!enabled}
+            style={{
+              position: "absolute",
+              inset: 0,
+              width: "100%",
+              height: "100%",
+              opacity: 0,
+              cursor: enabled ? "pointer" : "default",
+              pointerEvents: enabled ? "all" : "none",
+            }}
+          />
+        </div>
+
         {onShortcutSelect && (
           <DateShortcutDropdown onSelect={onShortcutSelect} />
         )}
@@ -319,7 +350,101 @@ function DateRangeFilter({
     </div>
   );
 }
-// ─── Pagination ───────────────────────────────────────────────────────────────
+
+// Also fix DateRangeInput (used when notReappointed is false)
+function DateRangeInput({
+  startDate,
+  endDate,
+  onStartChange,
+  onEndChange,
+  showClock,
+}) {
+  const toDisplay = (date) => {
+    const m = moment(date, ["MM-DD-YYYY", "YYYY-MM-DD", moment.ISO_8601], true);
+    return m.isValid() ? m.format("MM-DD-YYYY") : "";
+  };
+
+  const toInputValue = (date) => {
+    const m = moment(date, ["MM-DD-YYYY", "YYYY-MM-DD", moment.ISO_8601], true);
+    return m.isValid() ? m.format("YYYY-MM-DD") : "";
+  };
+
+  const handleStartChange = (val) => {
+    const m = moment(val, "YYYY-MM-DD", true);
+    if (m.isValid()) onStartChange(m.format("MM-DD-YYYY"));
+  };
+
+  const handleEndChange = (val) => {
+    const m = moment(val, "YYYY-MM-DD", true);
+    if (m.isValid()) onEndChange(m.format("MM-DD-YYYY"));
+  };
+
+  return (
+    <div className="date-range-box">
+      {/* ── Start Date ── */}
+      <div
+        style={{
+          position: "relative",
+          display: "inline-flex",
+          alignItems: "center",
+          minWidth: 100,
+        }}
+      >
+        <span
+          className="date-input"
+          style={{ pointerEvents: "none", minWidth: 90 }}
+        >
+          {toDisplay(startDate) || "MM-DD-YYYY"}
+        </span>
+        <input
+          type="date"
+          value={toInputValue(startDate)}
+          onChange={(e) => handleStartChange(e.target.value)}
+          style={{
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+            opacity: 0,
+            cursor: "pointer",
+          }}
+        />
+      </div>
+
+      <span className="date-to">to</span>
+
+      {/* ── End Date ── */}
+      <div
+        style={{
+          position: "relative",
+          display: "inline-flex",
+          alignItems: "center",
+          minWidth: 100,
+        }}
+      >
+        <span
+          className="date-input"
+          style={{ pointerEvents: "none", minWidth: 90 }}
+        >
+          {toDisplay(endDate) || "MM-DD-YYYY"}
+        </span>
+        <input
+          type="date"
+          value={toInputValue(endDate)}
+          onChange={(e) => handleEndChange(e.target.value)}
+          style={{
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+            opacity: 0,
+            cursor: "pointer",
+          }}
+        />
+      </div>
+    </div>
+  );
+}
 const PAGE_SIZE = 10;
 
 function Pagination({ total, currentPage, onPageChange }) {
@@ -400,8 +525,6 @@ function Pagination({ total, currentPage, onPageChange }) {
     </div>
   );
 }
-
-// ─── Results Table ────────────────────────────────────────────────────────────
 function ResultsTable({
   data,
   loading,
@@ -415,15 +538,11 @@ function ResultsTable({
   const [filter, setFilter] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedRows, setSelectedRows] = useState([]);
-  const { inputFields, startDate, endDate } = useContext(Context);
   const [tags, setTags] = useState([]);
-  const toggleRow = (row) =>
-    setSelectedRows((prev) =>
-      prev.find((r) => r.id === row.id)
-        ? prev.filter((r) => r.id !== row.id)
-        : [...prev, row],
-    );
+  const [hasSelection, setHasSelection] = useState(false); // ← ADD
+  const { inputFields, startDate, endDate } = useContext(Context);
   const dispatch = useDispatch();
+
   const filtered = data.filter((r) => {
     const q = filter.toLowerCase();
     return (
@@ -436,12 +555,13 @@ function ResultsTable({
   useEffect(() => {
     setCurrentPage(1);
   }, [filter]);
+
   const startIdx = (currentPage - 1) * PAGE_SIZE;
   const pageRows = filtered.slice(startIdx, startIdx + PAGE_SIZE);
-
   const allPageSelected =
     pageRows.length > 0 &&
     pageRows.every((r) => selectedRows.find((s) => s.id === r.id));
+
   const filterValidTags = (tagData, clinicId) => {
     if (!Array.isArray(tagData)) return [];
     const seenTagNames = new Set();
@@ -461,12 +581,9 @@ function ResultsTable({
 
   const handleAssignData = async () => {
     if (tags.length === 0) {
-      toast.error("Please select at least one tag.", {
-        position: "top-right",
-      });
+      toast.error("Please select at least one tag.", { position: "top-right" });
       return;
     }
-
     if (selectedRows.length === 0) {
       toast.error("Please select at least one patient.", {
         position: "top-right",
@@ -475,22 +592,19 @@ function ResultsTable({
     }
 
     const patId = [...new Set(selectedRows.map((row) => row.patientId))];
-    // console.log("selectedRows", selectedRows);
     setIsLoadingLocal(true);
-
     try {
       const response = await axiosInstance.post(
         `/api/Patient/postassigntag/${clinicId}/tag/${tags[0]?.id}/${tags[0]?.name}`,
         patId,
       );
-
       if (response?.data?.status?.isSuccess) {
         toast.success("Tag Added Successfully for all patients", {
           position: "top-right",
         });
-
         setSelectedRows([]);
         setTags([]);
+        setHasSelection(false); // ← RESET
       } else {
         toast.error("Failed to Add Tag", { position: "top-right" });
       }
@@ -502,51 +616,54 @@ function ResultsTable({
     }
   };
 
+  // ── row toggle — syncs hasSelection ──────────────────────────────────────
+  const toggleRow = (row) => {
+    setSelectedRows((prev) => {
+      const next = prev.find((r) => r.id === row.id)
+        ? prev.filter((r) => r.id !== row.id)
+        : [...prev, row];
+      setHasSelection(next.length > 0);
+      return next;
+    });
+  };
+
   const toggleAll = (pageRows) => {
     const allSelected = pageRows.every((r) =>
       selectedRows.find((s) => s.id === r.id),
     );
-    if (allSelected) {
-      setSelectedRows((prev) =>
-        prev.filter((r) => !pageRows.find((p) => p.id === r.id)),
-      );
-    } else {
-      setSelectedRows((prev) => {
-        const newOnes = pageRows.filter(
-          (r) => !prev.find((s) => s.id === r.id),
-        );
-        return [...prev, ...newOnes];
-      });
-    }
+    setSelectedRows((prev) => {
+      const next = allSelected
+        ? prev.filter((r) => !pageRows.find((p) => p.id === r.id))
+        : [
+            ...prev,
+            ...pageRows.filter((r) => !prev.find((s) => s.id === r.id)),
+          ];
+      setHasSelection(next.length > 0);
+      return next;
+    });
   };
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [filter]);
 
   const onBtnExport = useCallback(() => {
     dispatch(
       audittrial({
         clinicId: inputFields,
-        comment: `TreatmentIQ Excel exported: ${startDate} to ${endDate}`,
+        comment: `CancelledIQ Excel exported: ${startDate} to ${endDate}`,
       }),
     );
-
     const exportRows = filtered.map((row) => ({
       Name: row.patientName || row.name || "—",
       Date: row.date || row.treatDate || "",
       "Service: Tooth / Surface": row.procCodes || row.services || "—",
       Amount: row.amount ?? row.total ?? 0,
     }));
-
     const worksheet = XLSX.utils.json_to_sheet(exportRows);
     const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "TreatmentIQ");
-    XLSX.writeFile(workbook, "TreatmentIQReport.csv", { bookType: "csv" });
+    XLSX.utils.book_append_sheet(workbook, worksheet, "CancelledIQ");
+    XLSX.writeFile(workbook, "CancelledIQReport.csv", { bookType: "csv" });
   }, [filtered, inputFields, startDate, endDate, dispatch]);
 
   return (
     <div className="results-section">
-      {/* Action Buttons Bar */}
       <div className="results-actions-bar">
         <div className="results-search-row">
           <span className="results-search-label">Search:</span>
@@ -557,41 +674,38 @@ function ResultsTable({
             placeholder="Filter results…"
           />
         </div>
-        <span className="results-count">
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            {selectedRows.length > 0 && (
-              <>
-                <NPSeenTag
-                  selectedTags={tags}
-                  setSelectedTags={setTags}
-                  clinicId={clinicId}
-                  mergeTag={globalTags}
-                  customStyle={{ marginTop: "0px" }}
-                />
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  onClick={handleAssignData}
-                  disabled={isLoading}
-                  style={{ height: "40px" }}
-                >
-                  {isLoading ? (
-                    <span className="spinner-border spinner-border-sm" />
-                  ) : (
-                    "Assign Tag"
-                  )}
-                </button>
-              </>
-            )}
 
-            <Button
-              onClick={onBtnExport}
-              className="d-flex exportBtn align-items-center"
-            >
-              Export <FaFileDownload className="mx-1" />
-            </Button>
-          </div>
-        </span>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          {/* Always visible, disabled until a row is selected */}
+          <NPSeenTag
+            selectedTags={tags}
+            setSelectedTags={setTags}
+            clinicId={clinicId}
+            mergeTag={globalTags}
+            customStyle={{ marginTop: "0px" }}
+            disabled={!hasSelection}
+          />
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={handleAssignData}
+            disabled={isLoadingLocal || !hasSelection}
+            style={{ height: "40px" }}
+          >
+            {isLoadingLocal ? (
+              <span className="spinner-border spinner-border-sm" />
+            ) : (
+              "Assign Tag"
+            )}
+          </button>
+
+          <Button
+            onClick={onBtnExport}
+            className="d-flex exportBtn align-items-center"
+          >
+            Export <FaFileDownload className="mx-1" />
+          </Button>
+        </div>
       </div>
 
       <div className="table-wrapper">
@@ -610,7 +724,6 @@ function ResultsTable({
               <th>SERVICE: TOOTH / SURFACE</th>
               <th>STATUS</th>
               <th>AMOUNT</th>
-
               <th></th>
             </tr>
           </thead>
@@ -687,10 +800,6 @@ function ResultsTable({
     </div>
   );
 }
-
-// ═══════════════════════════════════════════════════════════════════════════════
-// Main Component
-// ═══════════════════════════════════════════════════════════════════════════════
 const CancelledAppointment = () => {
   const dispatch = useDispatch();
 
@@ -730,20 +839,36 @@ const CancelledAppointment = () => {
 
   const handleSearch = (overrideStart, overrideEnd) => {
     setSearched(true);
-    const resolvedStart =
-      overrideStart !== undefined ? overrideStart : apptStartDate;
-    const resolvedEnd = overrideEnd !== undefined ? overrideEnd : apptEndDate;
 
-    const payload = {
-      ClinicId: clinicId,
-      patStatus:
-        patStatus !== null && patStatus !== undefined ? [patStatus] : [0, 1, 2],
-      startDate: resolvedStart || "",
-      endDate: resolvedEnd || "",
-      notReappointed,
-      cancelledAppointmentStatus,
+    const toApiDate = (date) => {
+      const m = moment(
+        date,
+        ["MM-DD-YYYY", "YYYY-MM-DD", moment.ISO_8601],
+        true,
+      );
+      return m.isValid() ? m.format("YYYY-MM-DD") : "";
     };
-    dispatch(CancelledIQ(payload));
+
+    const resolvedStart = toApiDate(
+      overrideStart !== undefined ? overrideStart : apptStartDate,
+    );
+    const resolvedEnd = toApiDate(
+      overrideEnd !== undefined ? overrideEnd : apptEndDate,
+    );
+
+    dispatch(
+      CancelledIQ({
+        ClinicId: clinicId,
+        patStatus:
+          patStatus !== null && patStatus !== undefined
+            ? [patStatus]
+            : [0, 1, 2],
+        startDate: resolvedStart,
+        endDate: resolvedEnd,
+        notReappointed,
+        cancelledAppointmentStatus,
+      }),
+    );
   };
 
   const rows = Array.isArray(CancelledIQData) ? CancelledIQData : [];
@@ -1087,35 +1212,6 @@ const CancelledAppointment = () => {
         </div>
 
         <div className="search-card-body">
-          {/* Show Filters pill */}
-          {/* <div className="filters-pill-bar">
-            <div className="filters-pill">
-              <svg viewBox="0 0 14 14" width="12" height="12" fill="none">
-                <path
-                  d="M1 3h12M3 7h8M5 11h4"
-                  stroke="#374151"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                />
-              </svg>
-              Show Filters
-              <svg
-                className="ps-chevron"
-                viewBox="0 0 10 6"
-                width="10"
-                height="6"
-              >
-                <path
-                  d="M0 0L5 6L10 0"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                />
-              </svg>
-            </div>
-            <button className="filters-remove">✕</button>
-          </div> */}
-
           {/* Patient Status row */}
           <div className="filter-row" style={{ marginBottom: 16 }}>
             <div className="filter-block">

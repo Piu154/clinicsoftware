@@ -233,7 +233,7 @@ const ClinicFormsModalSchedule = ({
                         />
                       </Tooltip>
                     )}
-                    {/* {paramsData.phoneNumber && (
+                    {paramsData.phoneNumber && (
                       <Tooltip placement="top" title="SMS">
                         <MdOutlineSms
                           onClick={() => sendFormOn("sms", x?.id)}
@@ -245,7 +245,7 @@ const ClinicFormsModalSchedule = ({
                           }}
                         />
                       </Tooltip>
-                    )} */}
+                    )}
                   </Col>
                 </Row>
               ))

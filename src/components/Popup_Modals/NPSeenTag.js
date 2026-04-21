@@ -13,6 +13,7 @@ const NPSeenTag = ({
   setRowData, // Add this prop to update row data from parent
   setIsReordering,
   NPSeenList,
+  disabled,
 }) => {
   // console.log("mergeTag", mergeTag);
   const dispatch = useDispatch();
@@ -125,6 +126,7 @@ const NPSeenTag = ({
           filterOption={(input, option) =>
             option?.label?.toLowerCase().includes(input.toLowerCase())
           }
+          disabled={disabled}
         />
       </Form.Item>
     </Form>

@@ -12,12 +12,12 @@ const RecallTag = ({
   gridRef,
   setRowData, // Add this prop to update row data from parent
   setIsReordering,
-  NPSeenList,
+  disabled,
 }) => {
   const dispatch = useDispatch();
   const { addTagData } = useSelector((state) => state.addTagSlices);
   const { practiceIQTxPatientOverview } = useSelector(
-    (state) => state.practiceIQList
+    (state) => state.practiceIQList,
   );
   // console.log("practiceIQTxPatientOverview", practiceIQTxPatientOverview);
   // console.log("NPSeenList", NPSeenList);
@@ -124,6 +124,7 @@ const RecallTag = ({
           filterOption={(input, option) =>
             option?.label?.toLowerCase().includes(input.toLowerCase())
           }
+          disabled={disabled}
         />
       </Form.Item>
     </Form>

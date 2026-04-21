@@ -10,6 +10,7 @@ const BrokenApptTag = ({
   gridRef,
   setRowData,
   setIsReordering,
+  disabled,
 }) => {
   const [form] = Form.useForm();
 
@@ -108,6 +109,7 @@ const BrokenApptTag = ({
           filterOption={(input, option) =>
             option?.label?.toLowerCase().includes(input.toLowerCase())
           }
+          disabled={disabled}
         />
       </Form.Item>
     </Form>

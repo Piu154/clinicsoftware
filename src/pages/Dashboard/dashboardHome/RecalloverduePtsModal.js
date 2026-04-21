@@ -35,7 +35,8 @@ const RecallOverduePtsModal = ({
   const [patientOverViewModal, setPatientOverViewModal] = useState(false);
   const [isSheduled, setIsScheduled] = useState("");
   const [filteredData, setFilteredData] = useState([]);
-  const originalDataRef = useRef([]); // Keep reference to original data order
+  const originalDataRef = useRef([]);
+  const [hasSelection, setHasSelection] = useState(false);
   const {
     startDate,
     endDate,
@@ -52,7 +53,7 @@ const RecallOverduePtsModal = ({
     }
   }, [inputFields, recallOverduePtsShow]);
   const { recallOverduePtsData, isLoadingrecallOverduePtsData } = useSelector(
-    (state) => state.practiceIQData
+    (state) => state.practiceIQData,
   );
   // const { addTagData } = useSelector((state) => state.addTagSlices);
   const [isLoading, setIsLoading] = useState(false);
@@ -206,7 +207,7 @@ const RecallOverduePtsModal = ({
     if (!api) return;
 
     const selectedNodes = api.getSelectedNodes();
-
+    setHasSelection(selectedNodes.length > 0);
     api.refreshCells({ force: true });
   }, []);
 
@@ -226,7 +227,7 @@ const RecallOverduePtsModal = ({
         audittrial({
           clinicId: inputFields,
           comment: `Recall Overdue pts Excel exported :${startDate} to ${endDate}`,
-        })
+        }),
       );
       gridRef.current.api.exportDataAsCsv({
         fileName: "Recall Overdue Pts.csv",
@@ -271,7 +272,7 @@ const RecallOverduePtsModal = ({
     try {
       const response = await axiosInstance.post(
         `/api/Patient/postassigntag/${clinicId}/tag/${tags[0]?.id}/${tags[0]?.name}`,
-        patId
+        patId,
       );
 
       if (response?.data?.status?.isSuccess) {
@@ -285,7 +286,7 @@ const RecallOverduePtsModal = ({
           fetchAddTag({
             clinicId: clinicId,
             Inactive: true,
-          })
+          }),
         ).then((result) => {
           if (result.payload?.data) {
             const newUniqueTags = [];
@@ -367,14 +368,15 @@ const RecallOverduePtsModal = ({
               mergeTag={globalTags}
               customStyle={{ marginTop: "0px" }}
               gridRef={gridRef}
-              setRowData={setRowData} // Pass setRowData function
+              setRowData={setRowData}
+              disabled={!hasSelection}
             />
 
             <button
               type="button"
               className="btn btn-primary"
               onClick={handleAssignData}
-              disabled={isLoading}
+              disabled={isLoading || !hasSelection}
               style={{ height: "35px", marginTop: "1px", marginRight: "14px" }}
             >
               {isLoading ? (

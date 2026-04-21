@@ -22,6 +22,7 @@ import { toast } from "react-toastify";
 import { fetchAddTag } from "../../../redux/tagSlice/AddTagSlice";
 import axiosInstance from "../../../helper/axiosInstance/axiosInstance";
 import { DateShortcutDropdown } from "./DateShortcutDropdown";
+import moment from "moment";
 // ─── Patient Status Multi-Select Dropdown ────────────────────────────────────
 const STATUS_OPTIONS = [
   { label: "Active", value: 0 },
@@ -155,30 +156,110 @@ function PatientStatusDropdown({ selected, onChange }) {
   );
 }
 
-// ─── Date Range Input ─────────────────────────────────────────────────────────
-function DateRangeInput({
+function DateRangeFilter({
   startDate,
   endDate,
+  enabled,
+  onToggle,
   onStartChange,
   onEndChange,
-  showClock,
   onShortcutSelect,
 }) {
+  const toDisplay = (date) => {
+    const m = moment(date, ["MM-DD-YYYY", "YYYY-MM-DD", moment.ISO_8601], true);
+    return m.isValid() ? m.format("MM-DD-YYYY") : "";
+  };
+
+  const toInputValue = (date) => {
+    const m = moment(date, ["MM-DD-YYYY", "YYYY-MM-DD", moment.ISO_8601], true);
+    return m.isValid() ? m.format("YYYY-MM-DD") : "";
+  };
+
+  const handleStartChange = (val) => {
+    const m = moment(val, "YYYY-MM-DD", true);
+    if (m.isValid()) onStartChange(m.format("MM-DD-YYYY"));
+  };
+
+  const handleEndChange = (val) => {
+    const m = moment(val, "YYYY-MM-DD", true);
+    if (m.isValid()) onEndChange(m.format("MM-DD-YYYY"));
+  };
+
   return (
-    <div className="date-range-box">
+    <div className={`date-range-box ${!enabled ? "disabled" : ""}`}>
       <input
-        type="date"
-        value={startDate}
-        onChange={(e) => onStartChange(e.target.value)}
-        className="date-input"
+        type="checkbox"
+        checked={enabled}
+        onChange={(e) => onToggle(e.target.checked)}
+        style={{ accentColor: "#007bff", cursor: "pointer" }}
       />
+
+      {/* ── Start Date ── */}
+      <div
+        style={{
+          position: "relative",
+          display: "inline-flex",
+          alignItems: "center",
+          minWidth: 100,
+        }}
+      >
+        <span
+          className="date-input"
+          style={{ pointerEvents: "none", minWidth: 90 }}
+        >
+          {toDisplay(startDate) || "MM-DD-YYYY"}
+        </span>
+        <input
+          type="date"
+          value={toInputValue(startDate)}
+          onChange={(e) => handleStartChange(e.target.value)}
+          disabled={!enabled}
+          style={{
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+            opacity: 0,
+            cursor: enabled ? "pointer" : "default",
+            pointerEvents: enabled ? "all" : "none",
+          }}
+        />
+      </div>
+
       <span className="date-to">to</span>
-      <input
-        type="date"
-        value={endDate}
-        onChange={(e) => onEndChange(e.target.value)}
-        className="date-input"
-      />
+
+      {/* ── End Date ── */}
+      <div
+        style={{
+          position: "relative",
+          display: "inline-flex",
+          alignItems: "center",
+          minWidth: 100,
+        }}
+      >
+        <span
+          className="date-input"
+          style={{ pointerEvents: "none", minWidth: 90 }}
+        >
+          {toDisplay(endDate) || "MM-DD-YYYY"}
+        </span>
+        <input
+          type="date"
+          value={toInputValue(endDate)}
+          onChange={(e) => handleEndChange(e.target.value)}
+          disabled={!enabled}
+          style={{
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+            opacity: 0,
+            cursor: enabled ? "pointer" : "default",
+            pointerEvents: enabled ? "all" : "none",
+          }}
+        />
+      </div>
+
       {onShortcutSelect && <DateShortcutDropdown onSelect={onShortcutSelect} />}
     </div>
   );
@@ -280,13 +361,13 @@ function Pagination({ total, currentPage, onPageChange }) {
 function ResultsTable({ data, loading, onRowAction, clinicId, addTagData }) {
   const [filter, setFilter] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
-  const [selectedRows, setSelectedRows] = useState([]); // ← add
-  const [tags, setTags] = useState([]); // ← add
-  const [isLoading, setIsLoading] = useState(false); // ← add
+  const [selectedRows, setSelectedRows] = useState([]);
+  const [tags, setTags] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [hasSelection, setHasSelection] = useState(false); // ← ADD
   const dispatch = useDispatch();
   const { inputFields, startDate, endDate } = useContext(Context);
 
-  // ── Tag helpers (mirrors NPSeen logic) ───────────────────────────────────
   const filterValidTags = (tagData, clinicId) => {
     if (!Array.isArray(tagData)) return [];
     const seenTagNames = new Set();
@@ -329,6 +410,7 @@ function ResultsTable({ data, loading, onRowAction, clinicId, addTagData }) {
         });
         setSelectedRows([]);
         setTags([]);
+        setHasSelection(false); // ← RESET
       } else {
         toast.error("Failed to Add Tag", { position: "top-right" });
       }
@@ -342,31 +424,33 @@ function ResultsTable({ data, loading, onRowAction, clinicId, addTagData }) {
     }
   };
 
-  // ── row checkbox toggle ───────────────────────────────────────────────────
-  const toggleRow = (row) =>
-    setSelectedRows((prev) =>
-      prev.find((r) => r.id === row.id)
+  // ── row checkbox toggle — syncs hasSelection ──────────────────────────────
+  const toggleRow = (row) => {
+    setSelectedRows((prev) => {
+      const next = prev.find((r) => r.id === row.id)
         ? prev.filter((r) => r.id !== row.id)
-        : [...prev, row],
-    );
+        : [...prev, row];
+      setHasSelection(next.length > 0); // ← SYNC
+      return next;
+    });
+  };
 
   const toggleAll = (pageRows) => {
     const allSelected = pageRows.every((r) =>
       selectedRows.find((s) => s.id === r.id),
     );
-    if (allSelected) {
-      setSelectedRows((prev) =>
-        prev.filter((r) => !pageRows.find((p) => p.id === r.id)),
-      );
-    } else {
-      setSelectedRows((prev) => {
-        const newOnes = pageRows.filter(
-          (r) => !prev.find((s) => s.id === r.id),
-        );
-        return [...prev, ...newOnes];
-      });
-    }
+    setSelectedRows((prev) => {
+      const next = allSelected
+        ? prev.filter((r) => !pageRows.find((p) => p.id === r.id))
+        : [
+            ...prev,
+            ...pageRows.filter((r) => !prev.find((s) => s.id === r.id)),
+          ];
+      setHasSelection(next.length > 0); // ← SYNC
+      return next;
+    });
   };
+
   const filtered = data.filter((r) => {
     const q = filter.toLowerCase();
     const name = (r.name || "").toLowerCase();
@@ -374,7 +458,7 @@ function ResultsTable({ data, loading, onRowAction, clinicId, addTagData }) {
     const lastVisit = (r.lastVisit || "").toLowerCase();
     return name.includes(q) || dateDue.includes(q) || lastVisit.includes(q);
   });
-  // ── export ────────────────────────────────────────────────────────────────
+
   const onBtnExport = useCallback(() => {
     dispatch(
       audittrial({
@@ -416,35 +500,30 @@ function ResultsTable({ data, loading, onRowAction, clinicId, addTagData }) {
           />
         </div>
 
-        {/* ── Tag assign UI — mirrors NPSeen, only visible when rows selected ── */}
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          {selectedRows.length > 0 && (
-            <>
-              <NPSeenTag
-                selectedTags={tags}
-                setSelectedTags={setTags}
-                clinicId={clinicId}
-                mergeTag={globalTags}
-                customStyle={{ marginTop: "0px" }}
-              />
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={handleAssignData}
-                disabled={isLoading}
-                style={{ height: "40px" }}
-              >
-                {isLoading ? (
-                  <span className="spinner-border spinner-border-sm" />
-                ) : (
-                  "Assign Tag"
-                )}
-              </button>
-            </>
-          )}
-          <span className="results-count">
-            {filtered.length} record{filtered.length !== 1 ? "s" : ""}
-          </span>
+          {/* Always visible, disabled controls interactivity — mirrors BrokenAppmtModal */}
+          <NPSeenTag
+            selectedTags={tags}
+            setSelectedTags={setTags}
+            clinicId={clinicId}
+            mergeTag={globalTags}
+            customStyle={{ marginTop: "0px" }}
+            disabled={!hasSelection} // ← same as BrokenApptTag
+          />
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={handleAssignData}
+            disabled={isLoading || !hasSelection} // ← same as BrokenAppmtModal
+            style={{ height: "40px" }}
+          >
+            {isLoading ? (
+              <span className="spinner-border spinner-border-sm" />
+            ) : (
+              "Assign Tag"
+            )}
+          </button>
+
           <Button
             onClick={onBtnExport}
             className="d-flex exportBtn align-items-center"
@@ -517,15 +596,6 @@ function ResultsTable({ data, loading, onRowAction, clinicId, addTagData }) {
                     </td>
                     <td className="date-cell">{formatDate(row.dateDue)}</td>
                     <td className="date-cell">{formatDate(row.lastVisit)}</td>
-                    {/* <td>
-                      <button
-                        className="undo-btn"
-                        onClick={() => onRowAction(row)}
-                        title="View patient"
-                      >
-                        ↩
-                      </button>
-                    </td> */}
                   </tr>
                 );
               })
@@ -544,7 +614,6 @@ function ResultsTable({ data, loading, onRowAction, clinicId, addTagData }) {
     </div>
   );
 }
-
 const Recall = () => {
   const dispatch = useDispatch();
 
@@ -572,7 +641,7 @@ const Recall = () => {
   const [lastVisitStartDate, setLastVisitStartDate] = useState("");
   const [lastVisitEndDate, setLastVisitEndDate] = useState("");
   const [searched, setSearched] = useState(false);
-
+  const [dateEnabled, setDateEnabled] = useState(true);
   useEffect(() => {
     return () => {
       dispatch(resetTreatMentIQData());
@@ -590,14 +659,28 @@ const Recall = () => {
     (overrideStart, overrideEnd) => {
       if (!clinicId) return;
       setSearched(true);
+
+      // Convert MM-DD-YYYY → YYYY-MM-DD for the API
+      const toApiDate = (date) => {
+        const m = moment(
+          date,
+          ["MM-DD-YYYY", "YYYY-MM-DD", moment.ISO_8601],
+          true,
+        );
+        return m.isValid() ? m.format("YYYY-MM-DD") : "";
+      };
+
       const payload = {
         ClinicId: clinicId,
         patStatus: patStatus,
         tpStatus: 0,
-        startDate: overrideStart ?? recallStartDate,
-        endDate: overrideEnd ?? recallEndDate,
+        startDate: toApiDate(overrideStart ?? recallStartDate),
+        endDate: toApiDate(overrideEnd ?? recallEndDate),
         NotOnRecall: notOnRecall ? true : false,
-        ...(notOnRecall && { lastVisitStartDate, lastVisitEndDate }),
+        ...(notOnRecall && {
+          lastVisitStartDate: toApiDate(lastVisitStartDate),
+          lastVisitEndDate: toApiDate(lastVisitEndDate),
+        }),
       };
       dispatch(RecallIQ(payload));
     },
@@ -807,12 +890,15 @@ const Recall = () => {
 
             <div className="filter-block">
               <span className="filter-block-label">Recall Due</span>
-              <DateRangeInput
+              <DateRangeFilter
                 startDate={recallStartDate}
                 endDate={recallEndDate}
+                enabled={dateEnabled}
+                onToggle={setDateEnabled}
                 onStartChange={setRecallStartDate}
                 onEndChange={setRecallEndDate}
                 onShortcutSelect={(start, end) => {
+                  setDateEnabled(true);
                   setRecallStartDate(start);
                   setRecallEndDate(end);
                   handleSearch(start, end);

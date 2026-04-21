@@ -23,6 +23,7 @@ import NPSeenTag from "../../../components/Popup_Modals/NPSeenTag";
 import { toast } from "react-toastify";
 import axiosInstance from "../../../helper/axiosInstance/axiosInstance";
 import { DateShortcutDropdown } from "./DateShortcutDropdown";
+import moment from "moment";
 
 // ─── Patient Status Multi-Select Dropdown ────────────────────────────────────
 const STATUS_OPTIONS = [
@@ -199,7 +200,7 @@ function ProcCodesDropdown({ options, selected, onChange }) {
 
   const displayLabel =
     selected.length === 0
-      ? "All Proc Codes"
+      ? "Any Service"
       : selected.length <= 2
         ? selected.join(", ")
         : `${selected.slice(0, 2).join(", ")} +${selected.length - 2}`;
@@ -450,7 +451,6 @@ function TpStatusGroup({ value, onChange }) {
   );
 }
 
-// ─── Date Range Filter ────────────────────────────────────────────────────────
 function DateRangeFilter({
   startDate,
   endDate,
@@ -460,6 +460,29 @@ function DateRangeFilter({
   onEndChange,
   onShortcutSelect,
 }) {
+  const toDisplay = (date) => {
+    const m = moment(date, ["MM-DD-YYYY", "YYYY-MM-DD", moment.ISO_8601], true);
+    return m.isValid() ? m.format("MM-DD-YYYY") : "";
+  };
+
+  const toInputValue = (date) => {
+    const m = moment(date, ["MM-DD-YYYY", "YYYY-MM-DD", moment.ISO_8601], true);
+    return m.isValid() ? m.format("YYYY-MM-DD") : "";
+  };
+
+  const startPickerRef = useRef();
+  const endPickerRef = useRef();
+
+  const handleStartChange = (val) => {
+    const m = moment(val, "YYYY-MM-DD", true);
+    if (m.isValid()) onStartChange(m.format("MM-DD-YYYY"));
+  };
+
+  const handleEndChange = (val) => {
+    const m = moment(val, "YYYY-MM-DD", true);
+    if (m.isValid()) onEndChange(m.format("MM-DD-YYYY"));
+  };
+
   return (
     <div className={`date-range-wrapper ${!enabled ? "disabled" : ""}`}>
       <input
@@ -468,27 +491,79 @@ function DateRangeFilter({
         onChange={(e) => onToggle(e.target.checked)}
         className="date-range-checkbox"
       />
-      <input
-        type="date"
-        value={startDate}
-        onChange={(e) => onStartChange(e.target.value)}
-        className="date-input"
-        disabled={!enabled}
-      />
+
+      {/* ── Start Date ── */}
+      <div
+        style={{
+          position: "relative",
+          display: "inline-flex",
+          alignItems: "center",
+        }}
+      >
+        {/* Visible MM-DD-YYYY label */}
+        <span
+          className="date-input"
+          style={{ cursor: enabled ? "pointer" : "default", minWidth: 90 }}
+          onClick={() => enabled && startPickerRef.current?.showPicker?.()}
+        >
+          {toDisplay(startDate) || "MM-DD-YYYY"}
+        </span>
+        {/* Hidden native picker — only the calendar icon shows */}
+        <input
+          ref={startPickerRef}
+          type="date"
+          value={toInputValue(startDate)}
+          onChange={(e) => handleStartChange(e.target.value)}
+          disabled={!enabled}
+          style={{
+            position: "absolute",
+            right: 0,
+            width: 22,
+            opacity: 0,
+            pointerEvents: enabled ? "all" : "none",
+            cursor: "pointer",
+          }}
+        />
+      </div>
+
       <span className="date-to">to</span>
-      <input
-        type="date"
-        value={endDate}
-        onChange={(e) => onEndChange(e.target.value)}
-        className="date-input"
-        disabled={!enabled}
-      />
+
+      {/* ── End Date ── */}
+      <div
+        style={{
+          position: "relative",
+          display: "inline-flex",
+          alignItems: "center",
+        }}
+      >
+        <span
+          className="date-input"
+          style={{ cursor: enabled ? "pointer" : "default", minWidth: 90 }}
+          onClick={() => enabled && endPickerRef.current?.showPicker?.()}
+        >
+          {toDisplay(endDate) || "MM-DD-YYYY"}
+        </span>
+        <input
+          ref={endPickerRef}
+          type="date"
+          value={toInputValue(endDate)}
+          onChange={(e) => handleEndChange(e.target.value)}
+          disabled={!enabled}
+          style={{
+            position: "absolute",
+            right: 0,
+            width: 22,
+            opacity: 0,
+            pointerEvents: enabled ? "all" : "none",
+            cursor: "pointer",
+          }}
+        />
+      </div>
+
       {onShortcutSelect && <DateShortcutDropdown onSelect={onShortcutSelect} />}
     </div>
   );
 }
-
-// ─── Pagination Component ─────────────────────────────────────────────────────
 const PAGE_SIZE = 10;
 
 function Pagination({ total, currentPage, onPageChange }) {
@@ -570,7 +645,6 @@ function Pagination({ total, currentPage, onPageChange }) {
   );
 }
 
-// ─── Results Table ────────────────────────────────────────────────────────────
 function ResultsTable({
   data,
   loading,
@@ -584,8 +658,10 @@ function ResultsTable({
   const [currentPage, setCurrentPage] = useState(1);
   const gridRef = useRef();
   const { inputFields, startDate, endDate } = useContext(Context);
-  const [selectedRows, setSelectedRows] = useState([]); // ← add
-  const [tags, setTags] = useState([]); // ← add
+  const [selectedRows, setSelectedRows] = useState([]);
+  const [tags, setTags] = useState([]);
+  const [hasSelection, setHasSelection] = useState(false); // ← ADD
+
   const filtered = data.filter((r) => {
     const q = filter.toLowerCase();
     const name = (r.patientName || "").toLowerCase();
@@ -593,7 +669,9 @@ function ResultsTable({
     const date = (r.date || "").toLowerCase();
     return name.includes(q) || svc.includes(q) || date.includes(q);
   });
+
   const dispatch = useDispatch();
+
   const filterValidTags = (tagData, clinicId) => {
     if (!Array.isArray(tagData)) return [];
     const seenTagNames = new Set();
@@ -613,12 +691,9 @@ function ResultsTable({
 
   const handleAssignData = async () => {
     if (tags.length === 0) {
-      toast.error("Please select at least one tag.", {
-        position: "top-right",
-      });
+      toast.error("Please select at least one tag.", { position: "top-right" });
       return;
     }
-
     if (selectedRows.length === 0) {
       toast.error("Please select at least one patient.", {
         position: "top-right",
@@ -627,7 +702,6 @@ function ResultsTable({
     }
 
     const patId = [...new Set(selectedRows.map((row) => row.id))];
-    // console.log("selectedRows", selectedRows);
     setIsLoadingLocal(true);
 
     try {
@@ -640,9 +714,9 @@ function ResultsTable({
         toast.success("Tag Added Successfully for all patients", {
           position: "top-right",
         });
-
         setSelectedRows([]);
         setTags([]);
+        setHasSelection(false); // ← RESET
       } else {
         toast.error("Failed to Add Tag", { position: "top-right" });
       }
@@ -654,30 +728,31 @@ function ResultsTable({
     }
   };
 
-  // ── row checkbox toggle ───────────────────────────────────────────────────
-  const toggleRow = (row) =>
-    setSelectedRows((prev) =>
-      prev.find((r) => r.id === row.id)
+  // ── row checkbox toggle — also updates hasSelection ───────────────────────
+  const toggleRow = (row) => {
+    setSelectedRows((prev) => {
+      const next = prev.find((r) => r.id === row.id)
         ? prev.filter((r) => r.id !== row.id)
-        : [...prev, row],
-    );
+        : [...prev, row];
+      setHasSelection(next.length > 0); // ← SYNC
+      return next;
+    });
+  };
 
   const toggleAll = (pageRows) => {
     const allSelected = pageRows.every((r) =>
       selectedRows.find((s) => s.id === r.id),
     );
-    if (allSelected) {
-      setSelectedRows((prev) =>
-        prev.filter((r) => !pageRows.find((p) => p.id === r.id)),
-      );
-    } else {
-      setSelectedRows((prev) => {
-        const newOnes = pageRows.filter(
-          (r) => !prev.find((s) => s.id === r.id),
-        );
-        return [...prev, ...newOnes];
-      });
-    }
+    setSelectedRows((prev) => {
+      const next = allSelected
+        ? prev.filter((r) => !pageRows.find((p) => p.id === r.id))
+        : [
+            ...prev,
+            ...pageRows.filter((r) => !prev.find((s) => s.id === r.id)),
+          ];
+      setHasSelection(next.length > 0); // ← SYNC
+      return next;
+    });
   };
 
   useEffect(() => {
@@ -694,14 +769,12 @@ function ResultsTable({
         comment: `TreatmentIQ Excel exported: ${startDate} to ${endDate}`,
       }),
     );
-
     const exportRows = filtered.map((row) => ({
       Name: row.patientName || row.name || "—",
       Date: row.date || row.treatDate || "",
       "Service: Tooth / Surface": row.procCodes || row.services || "—",
       Amount: row.amount ?? row.total ?? 0,
     }));
-
     const worksheet = XLSX.utils.json_to_sheet(exportRows);
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, "TreatmentIQ");
@@ -721,42 +794,40 @@ function ResultsTable({
           />
         </div>
 
-        <span className="results-count">
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            {selectedRows.length > 0 && (
-              <>
-                <NPSeenTag
-                  selectedTags={tags}
-                  setSelectedTags={setTags}
-                  clinicId={clinicId}
-                  mergeTag={globalTags}
-                  customStyle={{ marginTop: "0px" }}
-                />
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  onClick={handleAssignData}
-                  disabled={isLoading}
-                  style={{ height: "40px" }}
-                >
-                  {isLoading ? (
-                    <span className="spinner-border spinner-border-sm" />
-                  ) : (
-                    "Assign Tag"
-                  )}
-                </button>
-              </>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          {/* Always visible, disabled prop controls interactivity — mirrors BrokenAppmtModal */}
+          <NPSeenTag
+            selectedTags={tags}
+            setSelectedTags={setTags}
+            clinicId={clinicId}
+            mergeTag={globalTags}
+            customStyle={{ marginTop: "0px" }}
+            disabled={!hasSelection} // ← same as BrokenApptTag
+          />
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={handleAssignData}
+            disabled={isLoadingLocal || !hasSelection} // ← same as BrokenAppmtModal
+            style={{ height: "40px" }}
+          >
+            {isLoadingLocal ? (
+              <span className="spinner-border spinner-border-sm" />
+            ) : (
+              "Assign Tag"
             )}
+          </button>
 
-            <Button
-              onClick={onBtnExport}
-              className="d-flex exportBtn align-items-center"
-            >
-              Export <FaFileDownload className="mx-1" />
-            </Button>
-          </div>
-        </span>
+          <Button
+            onClick={onBtnExport}
+            className="d-flex exportBtn align-items-center"
+          >
+            Export <FaFileDownload className="mx-1" />
+          </Button>
+        </div>
       </div>
+
+      {/* table, pagination — unchanged */}
       <div className="table-wrapper">
         <table className="results-table">
           <thead>
@@ -834,14 +905,6 @@ function ResultsTable({
                     <td className="amount-cell">
                       ${Number(amount).toLocaleString()}
                     </td>
-                    {/* <td>
-                      <button
-                        className="undo-btn"
-                        onClick={() => onRowAction(row)}
-                      >
-                        ↩
-                      </button>
-                    </td> */}
                   </tr>
                 );
               })
@@ -912,13 +975,23 @@ const TreatmentIQSearch = () => {
     (overrideStart, overrideEnd) => {
       if (!clinicId) return;
       setSearched(true);
+
+      const toApiDate = (date) => {
+        const m = moment(
+          date,
+          ["MM-DD-YYYY", "YYYY-MM-DD", moment.ISO_8601],
+          true,
+        );
+        return m.isValid() ? m.format("YYYY-MM-DD") : "";
+      };
+
       dispatch(
         treatMentRevenIQ({
           ClinicId: clinicId,
           patStatus: Array.isArray(patStatus) ? patStatus : [patStatus],
           tpStatus,
-          startDate: dateEnabled ? (overrideStart ?? startDate) : "",
-          endDate: dateEnabled ? (overrideEnd ?? endDate) : "",
+          startDate: dateEnabled ? toApiDate(overrideStart ?? startDate) : "",
+          endDate: dateEnabled ? toApiDate(overrideEnd ?? endDate) : "",
           services: selectedProcCodes.length > 0 ? selectedProcCodes : [],
         }),
       );
@@ -1121,7 +1194,7 @@ const TreatmentIQSearch = () => {
               />
             </div>
             <div className="filter-block">
-              <span className="filter-block-label">Proc Codes</span>
+              <span className="filter-block-label">Services</span>
               <ProcCodesDropdown
                 options={ProcCodeData}
                 selected={selectedProcCodes}

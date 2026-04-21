@@ -37,6 +37,7 @@ const NPSeen = ({
   const [rowData, setRowData] = useState([]);
   const [patientOverViewData, setPatientOverViewData] = useState([]);
   const [patientOverViewModal, setPatientOverViewModal] = useState(false);
+  const [hasSelection, setHasSelection] = useState(false);
   const filterIcons = {
     Forms: <SiGoogleforms />,
   };
@@ -71,6 +72,7 @@ const NPSeen = ({
   };
   const onSelectionChanged = () => {
     const selectedRows = gridRef.current?.api?.getSelectedRows?.() || [];
+    setHasSelection(selectedRows.length > 0);
     setSelectedCount(selectedRows.length);
   };
   const filterValidTags = (tagData, clinicId) => {
@@ -338,67 +340,67 @@ const NPSeen = ({
           <Modal.Title> NP Seen</Modal.Title>
         </Modal.Header>
         <div className="d-flex justify-content-end mt-2 mr-3">
-          {selectedCount > 0 && (
-            <div className="d-flex align-items-start" style={{ gap: "0.6rem" }}>
-              <NPSeenTag
-                selectedTags={tags}
-                setSelectedTags={setTags}
-                clinicId={clinicId}
-                mergeTag={globalTags}
-                customStyle={{ marginTop: "0px" }}
-                gridRef={gridRef}
-                setRowData={setRowData}
-                NPSeenList={NPSeenList}
-                // gridRef={gridRef}
-              />
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={handleAssignData}
-                disabled={isLoading}
+          <div className="d-flex align-items-start" style={{ gap: "0.6rem" }}>
+            <NPSeenTag
+              selectedTags={tags}
+              setSelectedTags={setTags}
+              clinicId={clinicId}
+              mergeTag={globalTags}
+              customStyle={{ marginTop: "0px" }}
+              gridRef={gridRef}
+              setRowData={setRowData}
+              NPSeenList={NPSeenList}
+              // gridRef={gridRef}
+              disabled={!hasSelection}
+            />
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={handleAssignData}
+              disabled={isLoading || !hasSelection}
+              style={{
+                height: "40px",
+                marginTop: "1px",
+                marginRight: "-9px",
+              }}
+            >
+              {isLoading ? (
+                <span className="spinner-border spinner-border-sm"></span>
+              ) : (
+                "Assign Tag"
+              )}
+            </button>
+            {Object.keys(filterIcons)?.map((filter) => (
+              <span
+                key={filter}
+                onClick={() => openModal()}
+                className={`log_filters_btn d-inline-flex align-items-center ${
+                  selectedFilters[filter] ? "bg-primary" : "bg-secondary"
+                } mx-2 px-3  mobile-filter-btn`}
                 style={{
-                  height: "40px",
-                  marginTop: "1px",
-                  marginRight: "-9px",
+                  cursor: "pointer",
+                  borderRadius: "6px",
+                  color: "white",
+                  // fontWeight: "bold",
+                  paddingTop: "0.55rem",
+                  paddingBottom: "0.55rem",
                 }}
               >
-                {isLoading ? (
-                  <span className="spinner-border spinner-border-sm"></span>
-                ) : (
-                  "Assign Tag"
-                )}
-              </button>
-              {Object.keys(filterIcons)?.map((filter) => (
-                <span
-                  key={filter}
-                  onClick={() => openModal()}
-                  className={`log_filters_btn d-inline-flex align-items-center ${
-                    selectedFilters[filter] ? "bg-primary" : "bg-secondary"
-                  } mx-2 px-3  mobile-filter-btn`}
-                  style={{
-                    cursor: "pointer",
-                    borderRadius: "6px",
-                    color: "white",
-                    // fontWeight: "bold",
-                    paddingTop: "0.55rem",
-                    paddingBottom: "0.55rem",
-                  }}
-                >
-                  <span className="d-flex align-items-center">
-                    <span
-                      className="ml-1 filter-label-text"
-                      style={{
-                        fontSize: "16px",
-                      }}
-                    >
-                      {filter.split("_").join(" ")}
-                    </span>
-                    {filterIcons[filter]}
+                <span className="d-flex align-items-center">
+                  <span
+                    className="ml-1 filter-label-text"
+                    style={{
+                      fontSize: "16px",
+                    }}
+                  >
+                    {filter.split("_").join(" ")}
                   </span>
+                  {filterIcons[filter]}
                 </span>
-              ))}
-            </div>
-          )}
+              </span>
+            ))}
+          </div>
+
           <div>
             {rowData && rowData.length > 0 && (
               <Button
