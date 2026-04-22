@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { FaFileDownload } from "react-icons/fa";
+import { FaFileDownload, FaSyncAlt } from "react-icons/fa";
 import { BiEditAlt } from "react-icons/bi";
 // AG
 import { AgGridReact } from "ag-grid-react";
 import "react-toastify/dist/ReactToastify.css";
-import { Button, Form } from "react-bootstrap";
+import { Button, Form, Modal, ToastContainer } from "react-bootstrap";
 import { Select, Tooltip } from "antd";
 // import 'antd/dist/antd.css';
 import "ag-grid-community/styles/ag-grid.css";
@@ -20,32 +20,32 @@ import FilterDashboard from "../dashboardHome/FilterDashboard";
 import SelectedPatientOverview from "../../../components/PatientOverviews/SelectedPatientOverview";
 import InsuranceCompany from "./InsuranceCompany";
 import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
+import axiosInstance from "../../../helper/axiosInstance/axiosInstance";
+import { toast } from "react-toastify";
 
 const Appointment = () => {
   const { Option } = Select;
   const dispatch = useDispatch();
   const gridRef = useRef();
-  // status filters
+
   const [statusSelect, setStatusSelect] = useState("");
 
-  // Edit Appointment
   const [showApptEdit, setShowApptEdit] = useState(false);
   const [modify, setModify] = useState(null);
-  // autocomplete
 
   const {
     inputFields,
     inputFieldsValue,
-    patientInputFields, // patient id
+    patientInputFields,
     setPatientInputFields,
     startDate,
     endDate,
   } = useContext(Context);
+
   const [rowData, setRowData] = useState([]);
   const { authData } = useSelector((state) => state.OtpSlices);
-
   const { appointments, isLoading } = useSelector(
-    (state) => state.appointments
+    (state) => state.appointments,
   );
 
   const [showFormsModal, setShowFormsModal] = useState(false);
@@ -55,36 +55,60 @@ const Appointment = () => {
   const [paramsData, setParamsdata] = useState([]);
   const [allData, setAlldata] = useState([]);
   const [accessSendForm, setAccessSendForm] = useState();
+
   const isMobile = window.innerWidth <= 768;
-  // console.log("", appointments);
+
+  const isFromNextDay = (startTime) => {
+    if (!startTime) return false;
+    const today = moment().startOf("day");
+    const apptDay = moment(startTime).startOf("day");
+    return apptDay.isAfter(today);
+  };
+
+  const handleSync = async (params) => {
+    const { id } = params.data;
+    const clinicId = inputFields;
+
+    try {
+      const res = await axiosInstance.post(
+        `/api/Appointment/SyncGhlServices/${clinicId}/${id}`,
+      );
+
+      const message = res?.data?.data || "Sync successful";
+      toast.success(message, { position: "top-right", autoClose: 4000 });
+    } catch (err) {
+      const errorMsg =
+        err?.response?.data?.status?.errorMessage ||
+        err?.message ||
+        "Sync failed";
+      toast.error(errorMsg, { position: "top-right", autoClose: 4000 });
+    }
+  };
+
   const openPatientOverView = (params) => {
     setPatientInputFields(params?.data?.patientId);
-    // setPatientOverViewData();
     setPatientOverViewModal(true);
   };
 
   const getSendForms = () => {
     const matchSendFormUrl = authData.includes(
-      "/dashboard/appointments/sendforms"
+      "/dashboard/appointments/sendforms",
     );
     setAccessSendForm(matchSendFormUrl);
   };
 
   useEffect(() => {
     getSendForms();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     if (appointments.isSuccess === false) {
       setAlldata([]);
     } else {
-      const options = appointments?.map((x) => {
-        return {
-          ...x,
-          accessSendForm: accessSendForm,
-        };
-      });
+      const options = appointments?.map((x) => ({
+        ...x,
+        accessSendForm: accessSendForm,
+      }));
       setAlldata(options);
     }
   }, [accessSendForm, appointments]);
@@ -98,33 +122,31 @@ const Appointment = () => {
   const [columnDefs] = useState([
     {
       headerName: "Actions",
-      // field: "howHeard",
       filter: false,
-      width: isMobile ? 120 : 210,
-      minWidth: isMobile ? 120 : 210,
+      width: isMobile ? 120 : 240,
+      minWidth: isMobile ? 120 : 240,
 
       cellRenderer: function (params) {
+        const showSync = isFromNextDay(params.data?.startTime);
+
         return (
           <div className="d-flex align-items-center ag_action_column">
+            {/* Edit */}
             <Tooltip placement="left" title="Edit Appointment">
               <BiEditAlt
                 className="mx-2 edit_btn action_icon"
                 onClick={() => handelEditShow(params)}
-                style={{
-                  cursor: "pointer",
-                }}
+                style={{ cursor: "pointer" }}
               />
             </Tooltip>
 
+            {/* Send Forms */}
             {params.data.accessSendForm && (
               <Tooltip placement="top" title="Forms">
                 <Button
                   onClick={() => openModal(params)}
                   className="actions_ag_grid_btn shadow rounded align-items-center d-flexo-row forms action_button"
-                  style={{
-                    cursor: "pointer",
-                    backgroundColor: "transparent",
-                  }}
+                  style={{ cursor: "pointer", backgroundColor: "transparent" }}
                 >
                   <img
                     src={require("../../../assets/img/Form/form.svg")}
@@ -136,7 +158,19 @@ const Appointment = () => {
               </Tooltip>
             )}
 
+            {/* Insurance */}
             <InsuranceCompany params={params} />
+
+            {/* ── Sync GHL — visible only for tomorrow's or future appointments ── */}
+            {showSync && (
+              <Tooltip placement="top" title="Sync GHL Services">
+                <FaSyncAlt
+                  className="mx-2 edit_btn"
+                  style={{ fontSize: "1.5rem", cursor: "pointer" }}
+                  onClick={() => handleSync(params)}
+                />
+              </Tooltip>
+            )}
           </div>
         );
       },
@@ -146,10 +180,9 @@ const Appointment = () => {
       field: "startTime",
       width: isMobile ? 150 : 100,
       minWidth: isMobile ? 150 : 200,
-
       cellRenderer: function (params) {
         return (
-          <p className="">
+          <p>
             {params.value === null
               ? "..."
               : moment(params.value).format("MM-DD-YYYY h:mm A")}
@@ -162,51 +195,39 @@ const Appointment = () => {
       field: "providerName",
       width: isMobile ? 150 : 100,
       minWidth: isMobile ? 150 : 150,
-
-      cellRenderer: function (params) {
-        return (
-          <p className="ag_grid_caps ag_provider_name_cell">{params.value}</p>
-        );
-      },
+      cellRenderer: (params) => (
+        <p className="ag_grid_caps ag_provider_name_cell">{params.value}</p>
+      ),
     },
     {
       headerName: "Name",
       field: "name",
       width: isMobile ? 100 : 130,
       minWidth: isMobile ? 100 : 180,
-
-      cellRenderer: function (params) {
-        return (
-          <p
-            className="ag_grid_caps head_td cursors"
-            onClick={() => openPatientOverView(params)}
-          >
-            {params.value}
-          </p>
-        );
-      },
+      cellRenderer: (params) => (
+        <p
+          className="ag_grid_caps head_td cursors"
+          onClick={() => openPatientOverView(params)}
+        >
+          {params.value}
+        </p>
+      ),
     },
     {
       headerName: "Phone Number",
       field: "phoneNumber",
       width: isMobile ? 150 : 100,
       minWidth: isMobile ? 150 : 150,
-
-      cellRenderer: function (params) {
-        return (
-          <p className="ag_grid_caps  ag_provider_name_cell">{params.value}</p>
-        );
-      },
+      cellRenderer: (params) => (
+        <p className="ag_grid_caps ag_provider_name_cell">{params.value}</p>
+      ),
     },
     {
       headerName: "Email",
       field: "email",
       width: isMobile ? 155 : 300,
       minWidth: isMobile ? 155 : 260,
-
-      cellRenderer: function (params) {
-        return <p className="  ">{params.value}</p>;
-      },
+      cellRenderer: (params) => <p>{params.value}</p>,
     },
     {
       headerName: "Operatory Id",
@@ -214,38 +235,33 @@ const Appointment = () => {
       width: 120,
       hide: true,
       minWidth: 170,
-      cellRenderer: function (params) {
-        return <p className="ag_grid_caps head_td">{params.value}</p>;
-      },
+      cellRenderer: (params) => (
+        <p className="ag_grid_caps head_td">{params.value}</p>
+      ),
     },
     {
       headerName: "Appointment Type",
       field: "appointmentType",
       width: isMobile ? 150 : 130,
       minWidth: isMobile ? 150 : 150,
-
-      cellRenderer: function (params) {
-        return (
-          <p className="ag_grid_caps ag_provider_name_cell">{params.value}</p>
-        );
-      },
+      cellRenderer: (params) => (
+        <p className="ag_grid_caps ag_provider_name_cell">{params.value}</p>
+      ),
     },
     {
       headerName: "Status",
       field: "status",
       width: isMobile ? 120 : 100,
       minWidth: isMobile ? 120 : 150,
-
       cellRenderer: function (params) {
         const statusClass =
           params.value === "Open"
             ? "status_open"
             : params.value === "Complete"
-            ? "status_complete"
-            : params.value === "Broken"
-            ? "status_broken"
-            : "status_scheduled";
-
+              ? "status_complete"
+              : params.value === "Broken"
+                ? "status_broken"
+                : "status_scheduled";
         return (
           <span className={`${statusClass} ag_provider_name_cell`}>
             {params.value}
@@ -258,57 +274,44 @@ const Appointment = () => {
       field: "howHeard",
       width: isMobile ? 330 : 250,
       minWidth: isMobile ? 330 : 219,
-
-      cellRenderer: function (params) {
-        return (
-          <p className="ag_grid_caps ag_provider_name_cell">{params.value}</p>
-        );
-      },
+      cellRenderer: (params) => (
+        <p className="ag_grid_caps ag_provider_name_cell">{params.value}</p>
+      ),
     },
     {
       headerName: "Booking From",
       field: "bookingFrom",
       width: isMobile ? 130 : 150,
       minWidth: isMobile ? 130 : 140,
-
-      cellRenderer: function (params) {
-        return (
-          <p className="ag_grid_caps ag_provider_name_cell">{params.value}</p>
-        );
-      },
+      cellRenderer: (params) => (
+        <p className="ag_grid_caps ag_provider_name_cell">{params.value}</p>
+      ),
     },
     {
       headerName: "End Time",
       field: "endTime",
       width: isMobile ? 160 : 200,
       minWidth: isMobile ? 160 : 199,
-
-      cellRenderer: function (params) {
-        return (
-          <p className="ag_grid_caps ag_provider_name_cell">
-            {params.value === null
-              ? "..."
-              : moment(params.value).format("MM-DD-YYYY h:mm A")}
-          </p>
-        );
-      },
+      cellRenderer: (params) => (
+        <p className="ag_grid_caps ag_provider_name_cell">
+          {params.value === null
+            ? "..."
+            : moment(params.value).format("MM-DD-YYYY h:mm A")}
+        </p>
+      ),
     },
-    // { headerName: "Created On", field: "createdOn", width: 100, minWidth: 180 },
     {
       headerName: "Created On",
       field: "createdOn",
       width: isMobile ? 210 : 220,
       minWidth: isMobile ? 210 : 219,
-
-      cellRenderer: function (params) {
-        return (
-          <p className="ag_grid_caps ag_provider_name_cell">
-            {params.value === null
-              ? "..."
-              : moment(new Date(params.value)).format("MM-DD-YYYY h:mm A")}
-          </p>
-        );
-      },
+      cellRenderer: (params) => (
+        <p className="ag_grid_caps ag_provider_name_cell">
+          {params.value === null
+            ? "..."
+            : moment(new Date(params.value)).format("MM-DD-YYYY h:mm A")}
+        </p>
+      ),
     },
   ]);
 
@@ -332,7 +335,7 @@ const Appointment = () => {
     setRowData(allData);
   }, [allData]);
 
-  const onGridReady = (params) => {
+  const onGridReady = () => {
     setRowData(allData);
   };
 
@@ -341,12 +344,9 @@ const Appointment = () => {
       audittrial({
         clinicId: inputFields,
         comment: `Appointments Excel exported :  ${startDate} to ${endDate}`,
-      })
+      }),
     );
-
-    const params = {
-      fileName: `${inputFieldsValue} Appointments.csv`, // Set your custom file name here
-    };
+    const params = { fileName: `${inputFieldsValue} Appointments.csv` };
     gridRef.current.api.exportDataAsCsv(params);
   }, [inputFieldsValue]);
 
@@ -363,6 +363,7 @@ const Appointment = () => {
     }
   }, [allData, statusSelect]);
 
+  // ── Render ────────────────────────────────────────────────────────────────
   return (
     <>
       <div>
@@ -383,12 +384,10 @@ const Appointment = () => {
         <div className="px-1 py-2 mt-2 shadow-lg bg-light rounded position-relative">
           {/* Filter + Status */}
           <div className="m-2 d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-2">
-            {/* FilterDashboard: full width on mobile, auto on desktop */}
             <div className="w-100 w-md-auto">
               <FilterDashboard />
             </div>
 
-            {/* Status input: label + select in row */}
             <Form.Group className="d-flex align-items-center gap-2 mt-2 mt-md-0">
               <Form.Label className="mb-0">Status</Form.Label>
               <Select
@@ -440,6 +439,8 @@ const Appointment = () => {
           )}
         </div>
       </div>
+
+      <ToastContainer />
 
       <EditAppointmnet
         showApptEdit={showApptEdit}
