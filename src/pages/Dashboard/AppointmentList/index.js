@@ -161,16 +161,13 @@ const Appointment = () => {
             {/* Insurance */}
             <InsuranceCompany params={params} />
 
-            {/* ── Sync GHL — visible only for tomorrow's or future appointments ── */}
-            {showSync && (
-              <Tooltip placement="top" title="Sync GHL Services">
-                <FaSyncAlt
-                  className="mx-2 edit_btn"
-                  style={{ fontSize: "1.5rem", cursor: "pointer" }}
-                  onClick={() => handleSync(params)}
-                />
-              </Tooltip>
-            )}
+            <Tooltip placement="top" title="Sync GHL Services">
+              <FaSyncAlt
+                className="mx-2 edit_btn"
+                style={{ fontSize: "1.5rem", cursor: "pointer" }}
+                onClick={() => handleSync(params)}
+              />
+            </Tooltip>
           </div>
         );
       },
