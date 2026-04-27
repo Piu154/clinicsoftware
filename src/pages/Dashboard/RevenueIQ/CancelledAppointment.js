@@ -984,7 +984,7 @@ const CancelledAppointment = () => {
         .date-range-box:focus-within { border-color:#007bff; }
         .date-input { border:none; outline:none; font-size:13px; color:#374151; background:transparent; cursor:pointer; min-width:110px; }
         .date-to { color:#94a3b8; font-size:12px; }
-        .clock-btn { border:none; background:none; cursor:pointer; padding:0; display:flex; align-items:center; opacity:0.7; transition:opacity 0.15s; }
+        .clock-btn { border:none; background:none; cursor:pointer; padding:0; display:flex; align-items:center; opacity:0.7; transition:opacity 0.15s; color: #3b82f6,  }
         .clock-btn:hover { opacity:1; }
 
         /* Footer */

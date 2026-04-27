@@ -522,6 +522,8 @@ function DateRangeFilter({
             opacity: 0,
             pointerEvents: enabled ? "all" : "none",
             cursor: "pointer",
+              border: "none",       // ← add this
+    outline: "none", 
           }}
         />
       </div>
@@ -556,6 +558,8 @@ function DateRangeFilter({
             opacity: 0,
             pointerEvents: enabled ? "all" : "none",
             cursor: "pointer",
+              border: "none",       // ← add this
+    outline: "none", 
           }}
         />
       </div>
