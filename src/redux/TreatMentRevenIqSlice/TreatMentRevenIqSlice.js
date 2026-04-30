@@ -21,12 +21,43 @@ const initialState = {
   isLoadingCancelledIQData: false,
   isErrorCancelledIQData: null,
   statusCancelledIQData: "",
-    ////////////
+  ////////////
   ReactivationData: [],
   isLoadingReactivationData: false,
   isErrorReactivationData: null,
   statusReactivationData: "",
+  ////////////
+  preappointmentsData: [],
+  isLoadingPreappointmentsData: false,
+  isErrorPreappointmentsData: null,
+  statusPreappointmentsData: "",
 };
+
+////////https://api.dentalbookingonline.com/api/Revenue/SearchPreApptsData/66
+
+export const PreappointmentsIQ = createAsyncThunk(
+  "PreappointmentsIQ/PreappointmentsIQListsearch",
+  async (params, { rejectWithValue }) => {
+    try {
+      const { ClinicId, patStatus, tpStatus, startDate, endDate, NotOnRecall } =
+        params;
+      const { data } = await axiosInstance.post(
+        `api/Revenue/SearchPreApptsData/${ClinicId}`,
+        {
+          patStatus,
+
+          startDate: startDate || "",
+          endDate: endDate || "",
+        },
+      );
+      return data;
+    } catch (error) {
+      return rejectWithValue(
+        error?.response?.data?.message || "Data Not Found",
+      );
+    }
+  },
+);
 ////////////////////////////
 
 export const ReactivationIQ = createAsyncThunk(
@@ -39,10 +70,9 @@ export const ReactivationIQ = createAsyncThunk(
         `api/Revenue/SearchReactivationData/${ClinicId}`,
         {
           patStatus,
-        
+
           startDate: startDate || "",
           endDate: endDate || "",
-     
         },
       );
       return data;
@@ -53,7 +83,6 @@ export const ReactivationIQ = createAsyncThunk(
     }
   },
 );
-
 
 /////https://api.dentalbookingonline.com/api/Revenue/SearchCancelledApptData/66
 export const CancelledIQ = createAsyncThunk(
@@ -268,7 +297,7 @@ const treatMentRevenIQSlice = createSlice({
         state.statusCancelledIQData = "Rejected";
         state.CancelledIQData = [];
       })
-       // ── RecallIQ ──────────────────────────────────────────────────
+      // ── RecallIQ ──────────────────────────────────────────────────
       .addCase(ReactivationIQ.pending, (state) => {
         state.isLoadingReactivationData = true;
         state.statusReactivationData = "";
@@ -293,6 +322,31 @@ const treatMentRevenIQSlice = createSlice({
         state.statusReactivationData = "Rejected";
         state.ReactivationData = [];
       })
+      // ── RecallIQ ──────────────────────────────────────────────────
+      .addCase(PreappointmentsIQ.pending, (state) => {
+        state.isLoadingPreappointmentsData = true;
+        state.statusPreappointmentsData = "";
+        state.isErrorPreappointmentsData = null;
+        state.preappointmentsData = [];
+      })
+      .addCase(PreappointmentsIQ.fulfilled, (state, { payload }) => {
+        // console.log("RecallIQ payload ✅", payload);
+        state.isLoadingPreappointmentsData = false;
+        state.statusPreappointmentsData = "Success";
+        state.isErrorPreappointmentsData = null;
+        state.preappointmentsData =
+          payload?.status?.isSuccess === true
+            ? Array.isArray(payload.data)
+              ? payload.data
+              : []
+            : [];
+      })
+      .addCase(PreappointmentsIQ.rejected, (state, { payload }) => {
+        state.isLoadingPreappointmentsData = false;
+        state.isErrorPreappointmentsData = payload || "Request failed";
+        state.statusPreappointmentsData = "Rejected";
+        state.preappointmentsData = [];
+      });
   },
 });
 

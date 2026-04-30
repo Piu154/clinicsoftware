@@ -781,7 +781,7 @@ const Sidebar = ({ toggle, setToggle }) => {
           disable: true,
           hidden: hidden,
         },
-       {
+        {
           display: "Treatment",
           targe: "_self",
           link: "TreatmentIQ",
@@ -816,10 +816,10 @@ const Sidebar = ({ toggle, setToggle }) => {
         {
           display: "preappointments",
           targe: "_self",
-          // link: "preappointments",
+          link: "preappointments",
           role: true,
-          disable: true,
-          hidden: hidden,
+          // disable: true,
+          // hidden: hidden,
         },
         {
           display: "patient-Finder",
@@ -829,7 +829,7 @@ const Sidebar = ({ toggle, setToggle }) => {
           disable: false,
           hidden: hidden,
         },
-      
+
         {
           display: "automatic-Tasks",
           targe: "_self",
