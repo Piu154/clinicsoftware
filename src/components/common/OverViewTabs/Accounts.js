@@ -83,7 +83,10 @@ const Accounts = ({ isOpd }) => {
           }).find(([key, value]) => value === item?.source)?.[0],
         ),
     ) || [];
-
+  // console.log("filterServiceHistory", filterServiceHistory);
+  const sortedServiceHistory = [...filterServiceHistory].sort(
+    (a, b) => new Date(b.procdate) - new Date(a.procdate),
+  );
   const openNoteModal = (items) => {
     setNoteModalEvent({
       id: items?.id,
@@ -106,7 +109,7 @@ const Accounts = ({ isOpd }) => {
             <div style={{ display: "flex", justifyContent: "space-between" }}>
               <div className="filter-header-wrapper">
                 <h4 className="responsive-title-h4 service_label">
-                  Service History 
+                  Service History
                 </h4>
               </div>
               <div className="d-flex align-items-center gap-1 mb-3 filter-buttons">
@@ -174,10 +177,10 @@ const Accounts = ({ isOpd }) => {
               </div>
             </div>
 
-            {filterServiceHistory?.length === 0 ? (
+            {sortedServiceHistory?.length === 0 ? (
               <h6 className="text_color">No Service History</h6>
             ) : (
-              filterServiceHistory?.map((items, id) => {
+              sortedServiceHistory?.map((items, id) => {
                 const sourceColorMap = {
                   Services: "#0d6efd",
                   Collection: "#198754",
@@ -352,24 +355,28 @@ const Accounts = ({ isOpd }) => {
                           : "aliceblue",
                       }}
                     >
-                   {/* Left side: Date + Status + Icon */}
-<Col
-  lg={6}
-  md={6}
-  sm={6}
-  className={`d-flex align-items-center gap-2 mobile-text-sm ${(() => {
-    const isPast = moment(items?.procDate).isBefore(moment());
-    const status = items?.status;
-    if (status === "Broken" || status === "Unschedlist") return "text-danger";
-    if (!isPast && status === "Scheduled") return "fw-bold text-dark";
-    return "text_color";
-  })()}`}
->
-  {moment(items?.procDate).format("MM/DD/YYYY h:mm A")}
-</Col>
+                      {/* Left side: Date + Status + Icon */}
+                      <Col
+                        lg={6}
+                        md={6}
+                        sm={6}
+                        className={`d-flex align-items-center gap-2 mobile-text-sm ${(() => {
+                          const isPast = moment(items?.procDate).isBefore(
+                            moment(),
+                          );
+                          const status = items?.status;
+                          if (status === "Broken" || status === "Unschedlist")
+                            return "text-danger";
+                          if (!isPast && status === "Scheduled")
+                            return "fw-bold text-dark";
+                          return "text_color";
+                        })()}`}
+                      >
+                        {moment(items?.procDate).format("MM/DD/YYYY h:mm A")}
+                      </Col>
 
-{/* Right side: Fee */}
-{/* <Col
+                      {/* Right side: Fee */}
+                      {/* <Col
   lg={6}
   md={6}
   sm={6}
@@ -388,12 +395,16 @@ const Accounts = ({ isOpd }) => {
                         md={6}
                         sm={6}
                         className={`d-flex justify-content-end mobile-text-sm ${(() => {
-    const isPast = moment(items?.procDate).isBefore(moment());
-    const status = items?.status;
-    if (status === "Broken" || status === "Unschedlist") return "text-danger";
-    if (!isPast && status === "Scheduled") return "fw-bold text-dark";
-    return "text_color";
-  })()}`}
+                          const isPast = moment(items?.procDate).isBefore(
+                            moment(),
+                          );
+                          const status = items?.status;
+                          if (status === "Broken" || status === "Unschedlist")
+                            return "text-danger";
+                          if (!isPast && status === "Scheduled")
+                            return "fw-bold text-dark";
+                          return "text_color";
+                        })()}`}
                       >
                         ${items?.totalProcedurefee ?? "0.00"}
                       </Col>
