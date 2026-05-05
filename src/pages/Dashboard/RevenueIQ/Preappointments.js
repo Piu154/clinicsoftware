@@ -164,6 +164,9 @@ function DateRangeInput({
   onEndChange,
   onShortcutSelect,
 }) {
+  const startPickerRef = useRef(); // ← internal refs
+  const endPickerRef = useRef();
+
   const toDisplay = (date) => {
     const m = moment(date, ["MM-DD-YYYY", "YYYY-MM-DD", moment.ISO_8601], true);
     return m.isValid() ? m.format("MM-DD-YYYY") : "";
@@ -184,6 +187,17 @@ function DateRangeInput({
     if (m.isValid()) onEndChange(m.format("MM-DD-YYYY"));
   };
 
+  const hiddenInputStyle = {
+    position: "absolute",
+    width: 0,
+    height: 0,
+    opacity: 0,
+    overflow: "hidden",
+    pointerEvents: "none",
+    border: "none",
+    outline: "none",
+  };
+
   return (
     <div className="date-range-box">
       {/* ── Start Date ── */}
@@ -197,21 +211,25 @@ function DateRangeInput({
       >
         <span
           className="date-input"
-          style={{ pointerEvents: "none", minWidth: 90 }}
+          style={{ cursor: "pointer", minWidth: 90 }}
+          onClick={() => startPickerRef.current?.showPicker?.()}
         >
           {toDisplay(startDate) || "MM-DD-YYYY"}
         </span>
         <input
+          ref={startPickerRef}
           type="date"
           value={toInputValue(startDate)}
           onChange={(e) => handleStartChange(e.target.value)}
           style={{
             position: "absolute",
-            inset: 0,
-            width: "100%",
-            height: "100%",
+            right: 10,
+            width: 22,
             opacity: 0,
+            // pointerEvents: enabled ? "all" : "none",
             cursor: "pointer",
+            border: "none", // ← add this
+            outline: "none",
           }}
         />
       </div>
@@ -229,21 +247,25 @@ function DateRangeInput({
       >
         <span
           className="date-input"
-          style={{ pointerEvents: "none", minWidth: 90 }}
+          style={{ cursor: "pointer", minWidth: 90 }}
+          onClick={() => endPickerRef.current?.showPicker?.()}
         >
           {toDisplay(endDate) || "MM-DD-YYYY"}
         </span>
         <input
+          ref={endPickerRef}
           type="date"
           value={toInputValue(endDate)}
           onChange={(e) => handleEndChange(e.target.value)}
           style={{
             position: "absolute",
-            inset: 0,
-            width: "100%",
-            height: "100%",
+            right: 10,
+            width: 22,
             opacity: 0,
+            // pointerEvents: enabled ? "all" : "none",
             cursor: "pointer",
+            border: "none", // ← add this
+            outline: "none",
           }}
         />
       </div>

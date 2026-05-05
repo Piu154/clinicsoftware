@@ -164,6 +164,10 @@ function DateRangeFilter({
   onStartChange,
   onEndChange,
   onShortcutSelect,
+  startPickerRef,
+  endPickerRef,
+  showDropdown,
+  setShowDropdown,
 }) {
   const toDisplay = (date) => {
     const m = moment(date, ["MM-DD-YYYY", "YYYY-MM-DD", moment.ISO_8601], true);
@@ -205,23 +209,29 @@ function DateRangeFilter({
       >
         <span
           className="date-input"
-          style={{ pointerEvents: "none", minWidth: 90 }}
+          style={{ cursor: enabled ? "pointer" : "default", minWidth: 90 }}
+          onClick={() => {
+            if (!enabled) return;
+            startPickerRef.current?.showPicker?.(); // ← use showPicker, not click()
+          }}
         >
           {toDisplay(startDate) || "MM-DD-YYYY"}
         </span>
         <input
+          ref={startPickerRef}
           type="date"
           value={toInputValue(startDate)}
           onChange={(e) => handleStartChange(e.target.value)}
           disabled={!enabled}
           style={{
             position: "absolute",
-            inset: 0,
-            width: "100%",
-            height: "100%",
+            right: 10,
+            width: 22,
             opacity: 0,
-            cursor: enabled ? "pointer" : "default",
             pointerEvents: enabled ? "all" : "none",
+            cursor: "pointer",
+            border: "none", // ← add this
+            outline: "none",
           }}
         />
       </div>
@@ -239,28 +249,40 @@ function DateRangeFilter({
       >
         <span
           className="date-input"
-          style={{ pointerEvents: "none", minWidth: 90 }}
+          style={{ cursor: enabled ? "pointer" : "default", minWidth: 90 }}
+          onClick={() => {
+            if (!enabled) return;
+            endPickerRef.current?.showPicker?.(); // ← use showPicker, not click()
+          }}
         >
           {toDisplay(endDate) || "MM-DD-YYYY"}
         </span>
         <input
+          ref={endPickerRef}
           type="date"
           value={toInputValue(endDate)}
           onChange={(e) => handleEndChange(e.target.value)}
           disabled={!enabled}
           style={{
             position: "absolute",
-            inset: 0,
-            width: "100%",
-            height: "100%",
+            right: 10,
+            width: 22,
             opacity: 0,
-            cursor: enabled ? "pointer" : "default",
             pointerEvents: enabled ? "all" : "none",
+            cursor: "pointer",
+            border: "none", // ← add this
+            outline: "none",
           }}
         />
       </div>
 
-      {onShortcutSelect && <DateShortcutDropdown onSelect={onShortcutSelect} />}
+      {onShortcutSelect && (
+        <DateShortcutDropdown
+          onSelect={(start, end) => {
+            onShortcutSelect(start, end);
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -616,7 +638,8 @@ function ResultsTable({ data, loading, onRowAction, clinicId, addTagData }) {
 }
 const Recall = () => {
   const dispatch = useDispatch();
-
+  const startPickerRef = useRef();
+  const endPickerRef = useRef();
   const {
     inputFields: clinicId,
     startDate,
@@ -642,6 +665,7 @@ const Recall = () => {
   const [lastVisitEndDate, setLastVisitEndDate] = useState("");
   const [searched, setSearched] = useState(false);
   const [dateEnabled, setDateEnabled] = useState(true);
+  const [showDropdown, setShowDropdown] = useState(false);
   useEffect(() => {
     return () => {
       dispatch(resetTreatMentIQData());
@@ -903,6 +927,8 @@ const Recall = () => {
                   setRecallEndDate(end);
                   handleSearch(start, end);
                 }}
+                startPickerRef={startPickerRef}
+                endPickerRef={endPickerRef}
               />
             </div>
 

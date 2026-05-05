@@ -246,6 +246,9 @@ function DateRangeFilter({
   onEndChange,
   onShortcutSelect,
 }) {
+  const startPickerRef = useRef(); // ← create refs internally
+  const endPickerRef = useRef();
+
   const toDisplay = (date) => {
     const m = moment(date, ["MM-DD-YYYY", "YYYY-MM-DD", moment.ISO_8601], true);
     return m.isValid() ? m.format("MM-DD-YYYY") : "";
@@ -264,6 +267,17 @@ function DateRangeFilter({
   const handleEndChange = (val) => {
     const m = moment(val, "YYYY-MM-DD", true);
     if (m.isValid()) onEndChange(m.format("MM-DD-YYYY"));
+  };
+
+  const hiddenInputStyle = {
+    position: "absolute",
+    width: 0,
+    height: 0,
+    opacity: 0,
+    overflow: "hidden",
+    pointerEvents: "none",
+    border: "none",
+    outline: "none",
   };
 
   return (
@@ -288,23 +302,29 @@ function DateRangeFilter({
         >
           <span
             className="date-input-styled"
-            style={{ pointerEvents: "none", minWidth: 90 }}
+            style={{ cursor: enabled ? "pointer" : "default", minWidth: 90 }}
+            onClick={() => {
+              if (!enabled) return;
+              startPickerRef.current?.showPicker?.();
+            }}
           >
             {toDisplay(startDate) || "MM-DD-YYYY"}
           </span>
           <input
+            ref={startPickerRef}
             type="date"
             value={toInputValue(startDate)}
             onChange={(e) => handleStartChange(e.target.value)}
             disabled={!enabled}
             style={{
               position: "absolute",
-              inset: 0,
-              width: "100%",
-              height: "100%",
+              right: 10,
+              width: 22,
               opacity: 0,
-              cursor: enabled ? "pointer" : "default",
               pointerEvents: enabled ? "all" : "none",
+              cursor: "pointer",
+              border: "none", // ← add this
+              outline: "none",
             }}
           />
         </div>
@@ -322,23 +342,29 @@ function DateRangeFilter({
         >
           <span
             className="date-input-styled"
-            style={{ pointerEvents: "none", minWidth: 90 }}
+            style={{ cursor: enabled ? "pointer" : "default", minWidth: 90 }}
+            onClick={() => {
+              if (!enabled) return;
+              endPickerRef.current?.showPicker?.();
+            }}
           >
             {toDisplay(endDate) || "MM-DD-YYYY"}
           </span>
           <input
+            ref={endPickerRef}
             type="date"
             value={toInputValue(endDate)}
             onChange={(e) => handleEndChange(e.target.value)}
             disabled={!enabled}
             style={{
               position: "absolute",
-              inset: 0,
-              width: "100%",
-              height: "100%",
+              right: 10,
+              width: 22,
               opacity: 0,
-              cursor: enabled ? "pointer" : "default",
               pointerEvents: enabled ? "all" : "none",
+              cursor: "pointer",
+              border: "none", // ← add this
+              outline: "none",
             }}
           />
         </div>
@@ -351,7 +377,6 @@ function DateRangeFilter({
   );
 }
 
-// Also fix DateRangeInput (used when notReappointed is false)
 function DateRangeInput({
   startDate,
   endDate,
@@ -359,6 +384,9 @@ function DateRangeInput({
   onEndChange,
   showClock,
 }) {
+  const startPickerRef = useRef(); // ← create refs internally
+  const endPickerRef = useRef();
+
   const toDisplay = (date) => {
     const m = moment(date, ["MM-DD-YYYY", "YYYY-MM-DD", moment.ISO_8601], true);
     return m.isValid() ? m.format("MM-DD-YYYY") : "";
@@ -379,6 +407,17 @@ function DateRangeInput({
     if (m.isValid()) onEndChange(m.format("MM-DD-YYYY"));
   };
 
+  const hiddenInputStyle = {
+    position: "absolute",
+    width: 0,
+    height: 0,
+    opacity: 0,
+    overflow: "hidden",
+    pointerEvents: "none",
+    border: "none",
+    outline: "none",
+  };
+
   return (
     <div className="date-range-box">
       {/* ── Start Date ── */}
@@ -392,22 +431,17 @@ function DateRangeInput({
       >
         <span
           className="date-input"
-          style={{ pointerEvents: "none", minWidth: 90 }}
+          style={{ cursor: "pointer", minWidth: 90 }}
+          onClick={() => startPickerRef.current?.showPicker?.()}
         >
           {toDisplay(startDate) || "MM-DD-YYYY"}
         </span>
         <input
+          ref={startPickerRef}
           type="date"
           value={toInputValue(startDate)}
           onChange={(e) => handleStartChange(e.target.value)}
-          style={{
-            position: "absolute",
-            inset: 0,
-            width: "100%",
-            height: "100%",
-            opacity: 0,
-            cursor: "pointer",
-          }}
+          style={hiddenInputStyle}
         />
       </div>
 
@@ -424,22 +458,17 @@ function DateRangeInput({
       >
         <span
           className="date-input"
-          style={{ pointerEvents: "none", minWidth: 90 }}
+          style={{ cursor: "pointer", minWidth: 90 }}
+          onClick={() => endPickerRef.current?.showPicker?.()}
         >
           {toDisplay(endDate) || "MM-DD-YYYY"}
         </span>
         <input
+          ref={endPickerRef}
           type="date"
           value={toInputValue(endDate)}
           onChange={(e) => handleEndChange(e.target.value)}
-          style={{
-            position: "absolute",
-            inset: 0,
-            width: "100%",
-            height: "100%",
-            opacity: 0,
-            cursor: "pointer",
-          }}
+          style={hiddenInputStyle}
         />
       </div>
     </div>

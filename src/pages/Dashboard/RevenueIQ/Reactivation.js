@@ -162,6 +162,9 @@ function DateRangeInput({
   onStartChange,
   onEndChange,
   onShortcutSelect,
+  enabled,
+  startPickerRef,
+  endPickerRef,
 }) {
   const toDisplay = (date) => {
     const m = moment(date, ["MM-DD-YYYY", "YYYY-MM-DD", moment.ISO_8601], true);
@@ -183,6 +186,17 @@ function DateRangeInput({
     if (m.isValid()) onEndChange(m.format("MM-DD-YYYY"));
   };
 
+  const hiddenInputStyle = {
+    position: "absolute",
+    width: 0, // ← collapsed, not 22px
+    height: 0, // ← collapsed
+    opacity: 0,
+    overflow: "hidden",
+    pointerEvents: "none", // ← never intercepts clicks
+    border: "none",
+    outline: "none",
+  };
+
   return (
     <div className="date-range-box">
       {/* ── Start Date ── */}
@@ -196,21 +210,29 @@ function DateRangeInput({
       >
         <span
           className="date-input"
-          style={{ pointerEvents: "none", minWidth: 90 }}
+          style={{ cursor: enabled ? "pointer" : "default", minWidth: 90 }}
+          onClick={() => {
+            if (!enabled) return;
+            startPickerRef.current?.showPicker?.();
+          }}
         >
           {toDisplay(startDate) || "MM-DD-YYYY"}
         </span>
         <input
+          ref={startPickerRef} // ← ref was missing here too!
           type="date"
           value={toInputValue(startDate)}
           onChange={(e) => handleStartChange(e.target.value)}
+          disabled={!enabled}
           style={{
             position: "absolute",
-            inset: 0,
-            width: "100%",
-            height: "100%",
+            right: 10,
+            width: 22,
             opacity: 0,
+            pointerEvents: enabled ? "all" : "none",
             cursor: "pointer",
+            border: "none", // ← add this
+            outline: "none",
           }}
         />
       </div>
@@ -228,21 +250,29 @@ function DateRangeInput({
       >
         <span
           className="date-input"
-          style={{ pointerEvents: "none", minWidth: 90 }}
+          style={{ cursor: enabled ? "pointer" : "default", minWidth: 90 }}
+          onClick={() => {
+            if (!enabled) return;
+            endPickerRef.current?.showPicker?.();
+          }}
         >
           {toDisplay(endDate) || "MM-DD-YYYY"}
         </span>
         <input
+          ref={endPickerRef} // ← ref was missing here too!
           type="date"
           value={toInputValue(endDate)}
           onChange={(e) => handleEndChange(e.target.value)}
+          disabled={!enabled}
           style={{
             position: "absolute",
-            inset: 0,
-            width: "100%",
-            height: "100%",
+            right: 10,
+            width: 22,
             opacity: 0,
+            pointerEvents: enabled ? "all" : "none",
             cursor: "pointer",
+            border: "none", // ← add this
+            outline: "none",
           }}
         />
       </div>
@@ -601,7 +631,9 @@ function ResultsTable({ data, loading, onRowAction, clinicId, addTagData }) {
 
 const Reactivation = () => {
   const dispatch = useDispatch();
-
+  const [dateEnabled, setDateEnabled] = useState(true);
+  const startPickerRef = useRef();
+  const endPickerRef = useRef();
   const {
     inputFields: clinicId,
     startDate,
@@ -883,6 +915,10 @@ const Reactivation = () => {
                   setRecallEndDate(end);
                   handleSearch(start, end);
                 }}
+                enabled={dateEnabled}
+                onToggle={setDateEnabled}
+                startPickerRef={startPickerRef}
+                endPickerRef={endPickerRef}
               />
             </div>
           </div>
