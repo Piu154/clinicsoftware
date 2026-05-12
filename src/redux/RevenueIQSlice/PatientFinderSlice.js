@@ -136,10 +136,11 @@ export const fetchSearchPreApptsData = createAsyncThunk(
     }
   },
 );
+//https://api.dentalbookingonline.com/api/Revenue/patient-finder?clinicId=66&status=Active&insId=0&lastvisit=&Gender=&MinAge=0&MaxAge=100&tag=&insuranc=NoInsurance
 export const fetchPatientFinder = createAsyncThunk(
   "PatientFinder/PatientFinderList",
   async (params, { rejectWithValue }) => {
-    // console.log("params", params);
+    console.log("params", params);
     try {
       const { data } = await axiosInstance.get(
         `/api/Revenue/patient-finder?clinicid=${params.inputFields}&status=${params.status}&insId=${params.insurance}&lastvisit=${params.lastVisit}&Gender=${params.gender}&MinAge=${params.minAge}&MaxAge=${params.maxAge}&tag=${params.tags}&insuranc=${params.insurenceName}`,
@@ -255,6 +256,25 @@ const PatientFinderSlice = createSlice({
       state.isLoadingSearchCancelledApptData = false;
       state.isErrorSearchCancelledApptData = payload;
       state.statusSearchCancelledApptData = "bad req";
+    },
+    /////////////////////
+    [fetchSearchPreApptsData.fulfilled]: (state, { payload }) => {
+      state.SearchPreApptsData = payload;
+      state.isLoadingSearchPreApptsData = false;
+      state.statusSearchPreApptsData = "Success";
+      state.isErrorSearchPreApptsData = null;
+    },
+    [fetchSearchPreApptsData.pending]: (state, { payload }) => {
+      state.SearchPreApptsData = [];
+      state.isLoadingSearchPreApptsData = true;
+      state.statusSearchPreApptsData = "";
+      state.isErrorSearchPreApptsData = null;
+    },
+    [fetchSearchPreApptsData.rejected]: (state, { payload }) => {
+      state.SearchPreApptsData = [];
+      state.isLoadingSearchPreApptsData = false;
+      state.isErrorSearchPreApptsData = payload;
+      state.statusSearchPreApptsData = "bad req";
     },
   },
 });

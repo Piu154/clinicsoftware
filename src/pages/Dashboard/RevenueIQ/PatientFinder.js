@@ -18,6 +18,7 @@ import { Calendar } from "react-calendar";
 import moment from "moment";
 import { toast } from "react-toastify";
 import {
+  fetchPatientFinder,
   // fetchPatientFinder,
   fetchSearchCancelledApptData,
   fetchSearchPreApptsData,
@@ -1053,17 +1054,6 @@ const PatientFinder = () => {
   const [preStart, setPreStart] = useState(defPreStart);
   const [preEnd, setPreEnd] = useState(defPreEnd);
 
-  // ── Patient Finder state ──
-  const [pfData, setPfData] = useState({
-    status: "Active",
-    lastVisit: "",
-    insurance: 0,
-    insurenceName: "",
-    gender: "",
-    minAge: 0,
-    maxAge: 100,
-    tags: "",
-  });
   const [pfCalendarOpen, setPfCalendarOpen] = useState(false);
   const [pfSelectedDate, setPfSelectedDate] = useState(null);
   const handleDateSelect = (date) => {
@@ -1093,7 +1083,7 @@ const PatientFinder = () => {
   const ProcCodeData = Array.isArray(sliceState?.ProcCodeData)
     ? sliceState.ProcCodeData
     : [];
-
+  // console.log("SearchPreApptsData", SearchPreApptsData);
   const isLoadingRecall = isLoadingSearchRecallData;
   const isLoadingTreat = isLoadingSearchTreatmentData;
   const isLoadingReact = isLoadingSearchReactivationData;
@@ -1101,19 +1091,17 @@ const PatientFinder = () => {
   const isLoadingPre = isLoadingSearchPreApptsData;
   const [pfRowData, setPfRowData] = useState([]);
 
-  // console.log("SearchRecallData", SearchRecallData);
   const [data, setData] = useState({
     status: "",
     lastVisit: "",
-    insurance: "",
+    insurance: 0,
     employer: "",
     gender: "",
     minAge: 0,
     maxAge: 100,
     tags: "",
-    insurenceName: "",
+    insurenceName: "NoInsurance",
   });
-  // ── Effects ──
   useEffect(() => {
     if (inputFields && inputFields !== 0) {
       dispatch(fetchInsuranceListPatientFinder(inputFields));
@@ -1291,20 +1279,21 @@ const PatientFinder = () => {
           }),
         );
       } else {
-        // dispatch();
-        // fetchPatientFinder({
-        //   inputFields, // → used as clinicid in slice URL
-        //   status: data?.status || "Active",
-        //   insurance: data.insurance ?? 0,
-        //   lastVisit: data.lastVisit
-        //     ? moment(data.lastVisit).format("MM-DD-YYYY")
-        //     : "",
-        //   gender: data.gender || "",
-        //   minAge: data.minAge ?? 0,
-        //   maxAge: data.maxAge ?? 100,
-        //   tags: data.tags || "",
-        //   insurenceName: data.insurenceName || "",
-        // }),
+        dispatch(
+          fetchPatientFinder({
+            inputFields, // → used as clinicid in slice URL
+            status: data?.status || "Active",
+            insurance: data.insurance ?? 0,
+            lastVisit: data.lastVisit
+              ? moment(data.lastVisit).format("MM-DD-YYYY")
+              : "",
+            gender: data.gender || "",
+            minAge: data.minAge ?? 0,
+            maxAge: data.maxAge ?? 100,
+            tags: data.tags || "",
+            insurenceName: data.insurenceName || "",
+          }),
+        );
       }
     },
     [
@@ -1624,6 +1613,7 @@ const PatientFinder = () => {
     cancelled: isLoadingCanc,
     preappts: isLoadingPre,
     patientfinder: isLoadingPatientFinder,
+    "": isLoadingPatientFinder,
   }[activeModule];
 
   const totalFound = {
@@ -2011,8 +2001,15 @@ const PatientFinder = () => {
               </Form.Label>
               <Form.Select
                 style={{ fontSize: "medium" }}
+                value={
+                  data.insurenceName === "NoInsurance"
+                    ? "NO_INSURANCE"
+                    : data.insurenceName === "SelectAll"
+                      ? "SELECT_ALL"
+                      : data.insurance.toString()
+                }
                 onChange={(e) => {
-                  let insurance = 0; // This is your 'insid'
+                  let insurance = 0;
                   let insurenceName = "";
 
                   const value = e.target.value;
@@ -2031,11 +2028,10 @@ const PatientFinder = () => {
                     insurenceName = selectedInsurance?.carrierName || "";
                   }
 
-                  handleInputChange("insurance", insurance); // this is insid
-                  handleInputChange("insurenceName", insurenceName); // this is name
+                  handleInputChange("insurance", insurance);
+                  handleInputChange("insurenceName", insurenceName);
                 }}
               >
-              
                 <option value="NO_INSURANCE">No Insurance</option>
                 <option value="SELECT_ALL">Select All</option>
                 {insuranceList?.map((option, id) => (
@@ -2152,14 +2148,32 @@ const PatientFinder = () => {
             <button
               className="iq-search-btn"
               onClick={() => handleSearch()}
-              disabled={currentLoading}
+              disabled={currentLoading || isLoadingPatientFinder}
             >
-              {currentLoading ? "Searching…" : "Search"}
+              {currentLoading || isLoadingPatientFinder ? (
+                <>
+                  <span
+                    style={{
+                      display: "inline-block",
+                      width: 12,
+                      height: 12,
+                      border: "2px solid rgba(255,255,255,0.4)",
+                      borderTopColor: "#fff",
+                      borderRadius: "50%",
+                      animation: "iqSpin .7s linear infinite",
+                      marginRight: 7,
+                      verticalAlign: "middle",
+                    }}
+                  />
+                  Searching…
+                </>
+              ) : (
+                "Search"
+              )}
             </button>
           </div>
         </div>
-
-        {searched && activeModule && activeModule !== "patientfinder" && (
+        {searched && activeModule && activeModule !== "" && (
           <ResultsTable
             rows={
               {
@@ -2197,39 +2211,42 @@ const PatientFinder = () => {
             patIdField={activeModule === "cancelled" ? "patientId" : "id"}
           />
         )}
-        {searched && activeModule === "patientfinder" && (
-          <div className="iq-card" style={{ padding: 0, overflow: "hidden" }}>
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "flex-end",
-                padding: "10px 14px",
-                borderBottom: "1px solid #e2e8f0",
-                background: "#f8fafc",
-              }}
-            >
-              {isLoadingPatientFinder && <Loader paramsHeight={30} />}
-              {pfRowData?.length > 0 && (
-                <Button
-                  onClick={handleExport}
-                  className="d-flex exportBtn align-items-center"
-                  style={{ fontSize: 13, height: 36 }}
-                >
-                  Export <FaFileDownload className="mx-1" />
-                </Button>
-              )}
-            </div>
-            {pfRowData?.length > 0 && (
-              <Grid
-                columnDefs={pfColumnDefs}
-                rowData={Array.isArray(pfRowData) ? pfRowData : []}
-                gridRef={gridRef}
-                defaultColDef={pfDefaultColDef}
-                isLoading={isLoadingPatientFinder}
-                setRowData={setPfRowData}
-              />
-            )}
-          </div>
+
+        {searched && activeModule === "" && (
+          <ResultsTable
+            rows={{ data: Array.isArray(pfRowData) ? pfRowData : [] }}
+            loading={isLoadingPatientFinder}
+            columns={[
+              { key: "name", header: "Name" },
+              {
+                key: "birthdate",
+                header: "Date of Birth",
+                render: (r) => fmtDate(r.birthdate),
+              },
+              {
+                key: "firstVisit",
+                header: "First Visit",
+                render: (r) => fmtDate(r.firstVisit),
+              },
+              {
+                key: "lastVisit",
+                header: "Last Visit",
+                render: (r) => fmtDate(r.lastVisit),
+              },
+              {
+                key: "nextRegular",
+                header: "Next Visit",
+                render: (r) => fmtDate(r.nextRegular),
+              },
+            ]}
+            filterFields={["name"]}
+            onRowClick={handleRowClick}
+            clinicId={clinicId}
+            addTagData={addTagData}
+            onExport={handleExport}
+            idField="id"
+            patIdField="id"
+          />
         )}
       </div>
 

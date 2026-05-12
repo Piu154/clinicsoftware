@@ -42,7 +42,7 @@ export const PreappointmentsIQ = createAsyncThunk(
       const { ClinicId, patStatus, tpStatus, startDate, endDate, NotOnRecall } =
         params;
       const { data } = await axiosInstance.post(
-        `api/Revenue/SearchPreApptsData/${ClinicId}`,
+        `api/Revenue/PreApptsData/${ClinicId}`,
         {
           patStatus,
 
@@ -67,7 +67,7 @@ export const ReactivationIQ = createAsyncThunk(
       const { ClinicId, patStatus, tpStatus, startDate, endDate, NotOnRecall } =
         params;
       const { data } = await axiosInstance.post(
-        `api/Revenue/SearchReactivationData/${ClinicId}`,
+        `api/Revenue/ReactivationData/${ClinicId}`,
         {
           patStatus,
 
@@ -99,7 +99,7 @@ export const CancelledIQ = createAsyncThunk(
       } = params; // ← destructure the correct fields
 
       const { data } = await axiosInstance.post(
-        `api/Revenue/SearchCancelledApptData/${ClinicId}`,
+        `api/Revenue/CancelledApptData/${ClinicId}`,
         {
           patStatus,
           startDate: startDate || "",
@@ -142,7 +142,7 @@ export const RecallIQ = createAsyncThunk(
       const { ClinicId, patStatus, tpStatus, startDate, endDate, NotOnRecall } =
         params;
       const { data } = await axiosInstance.post(
-        `api/Revenue/SearchRecallData/${ClinicId}`,
+        `api/Revenue/RecallData/${ClinicId}`,
         {
           patStatus,
           tpStatus,
@@ -167,7 +167,7 @@ export const treatMentRevenIQ = createAsyncThunk(
       const { ClinicId, patStatus, tpStatus, startDate, endDate, services } =
         params;
       const { data } = await axiosInstance.post(
-        `api/Revenue/SearchTreatmentData/${ClinicId}`,
+        `api/Revenue/TreatmentData/${ClinicId}`,
         {
           patStatus,
           tpStatus,

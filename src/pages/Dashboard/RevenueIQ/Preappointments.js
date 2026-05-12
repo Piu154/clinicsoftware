@@ -369,7 +369,7 @@ function Pagination({ total, currentPage, onPageChange }) {
 
 function ResultsTable({ data, loading, onRowAction, clinicId, addTagData }) {
   // console.log("clinicId", clinicId);
-  console.log("addTagData", addTagData);
+  // console.log("addTagData", addTagData);
   const [filter, setFilter] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedRows, setSelectedRows] = useState([]);
