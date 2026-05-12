@@ -95,34 +95,45 @@ export const DateShortcutDropdown = ({ onSelect }) => {
   const groups = [...new Set(SHORTCUTS.map((s) => s.group))];
 
   return (
-    <div ref={ref} style={{ position: "relative", }}>
- <button
-  className="clock-btn"
-  onClick={() => setOpen((o) => !o)}
-  type="button"
-  style={{
-    border: "none",
-    outline: "none",
-    background: "transparent",
-    padding: 0,
-    cursor: "pointer",
-    display: "inline-flex",
-    alignItems: "center",
-    justifyContent: "center",
-    boxShadow: "none",
-  }}
->
-  <svg 
-    width="15" 
-    height="15" 
-    viewBox="0 0 16 16" 
-    fill="none"
-    style={{ display: "block" , color: "#307cf5", }}
-  >
-    <circle cx="8" cy="8" r="6.5" stroke="currentColor" strokeWidth="1.4" />
-    <path d="M8 4.5V8l2.5 2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-  </svg>
-</button>
+    <div ref={ref} style={{ position: "relative" }}>
+      <button
+        className="clock-btn"
+        onClick={() => setOpen((o) => !o)}
+        type="button"
+        style={{
+          border: "none",
+          outline: "none",
+          background: "transparent",
+          padding: 0,
+          cursor: "pointer",
+          display: "inline-flex",
+          alignItems: "center",
+          justifyContent: "center",
+          boxShadow: "none",
+        }}
+      >
+        <svg
+          width="15"
+          height="15"
+          viewBox="0 0 16 16"
+          fill="none"
+          style={{ display: "block", color: "#307cf5" }}
+        >
+          <circle
+            cx="8"
+            cy="8"
+            r="6.5"
+            stroke="currentColor"
+            strokeWidth="1.4"
+          />
+          <path
+            d="M8 4.5V8l2.5 2"
+            stroke="currentColor"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+          />
+        </svg>
+      </button>
 
       {open && (
         <div

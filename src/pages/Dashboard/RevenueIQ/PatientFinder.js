@@ -419,98 +419,69 @@ function ProcCodesMulti({ options, selected, onChange }) {
         </button>
       )}
       {open && (
-        <div className="iq-dd-panel" onClick={(e) => e.stopPropagation()}>
-          <div className="iq-dd-search">
-            <input
-              autoFocus
-              placeholder="Search code or description…"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-          </div>
-          {!search && (
-            <div className="iq-dd-opt" onClick={toggleAll}>
-              <input
-                type="checkbox"
-                readOnly
-                checked={selected.length === options.length}
-                ref={(el) => {
-                  if (el)
-                    el.indeterminate =
-                      selected.length > 0 && selected.length < options.length;
-                }}
-              />
-              <span style={{ fontWeight: 500 }}>
-                {selected.length === options.length
-                  ? "Deselect all"
-                  : "Select all"}
-              </span>
-            </div>
-          )}
-          <div style={{ maxHeight: 220, overflowY: "auto" }}>
-            {filtered.length === 0 ? (
-              <div
-                style={{ padding: "10px 14px", fontSize: 12, color: "#9ca3af" }}
-              >
-                No codes match
-              </div>
-            ) : (
-              filtered.map((opt) => (
-                <div
-                  key={opt.procCode}
-                  className={`iq-dd-opt${selected.includes(opt.procCode) ? " sel" : ""}`}
-                  onClick={() => toggle(opt.procCode)}
-                >
-                  <input
-                    type="checkbox"
-                    readOnly
-                    checked={selected.includes(opt.procCode)}
-                  />
-                  <span style={{ fontWeight: 600, minWidth: 56, fontSize: 12 }}>
-                    {opt.procCode}
-                  </span>
-                </div>
-              ))
-            )}
-          </div>
+        <div className="ps-dropdown-panel">
           <div
+            className="ps-search-row"
             style={{
-              padding: "6px 12px",
-              borderTop: "1px solid #f3f4f6",
-              fontSize: 11,
-              color: "#6b7280",
-              display: "flex",
-              justifyContent: "space-between",
+              padding: "10px",
             }}
           >
-            <span>
-              {selected.length > 0 ? (
-                <>
-                  <strong style={{ color: "#1d4ed8" }}>
-                    {selected.length}
-                  </strong>{" "}
-                  selected
-                </>
-              ) : (
-                `${filtered.length} of ${options.length} codes`
-              )}
-            </span>
-            {selected.length > 0 && (
-              <button
-                onClick={() => onChange([])}
-                style={{
-                  border: "none",
-                  background: "none",
-                  color: "#ef4444",
-                  fontSize: 11,
-                  cursor: "pointer",
-                  padding: 0,
-                }}
-              >
-                Clear all
+            <svg viewBox="0 0 16 16" width="14" height="14">
+              <circle
+                cx="6"
+                cy="6"
+                r="4.5"
+                fill="none"
+                stroke="#aaa"
+                strokeWidth="1.5"
+              />
+              <line
+                x1="9.5"
+                y1="9.5"
+                x2="14"
+                y2="14"
+                stroke="#aaa"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+              />
+            </svg>
+            <input
+              className="ps-search-input"
+              placeholder="Search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              autoFocus
+            />
+            {search && (
+              <button className="ps-search-clear" onClick={() => setSearch("")}>
+                ✕
               </button>
             )}
           </div>
+          <div className="ps-option" onClick={toggleAll}>
+            <input
+              type="checkbox"
+              readOnly
+              checked={selected.length === STATUS_OPTIONS.length}
+              className="ps-checkbox"
+            />
+            <span>Select all</span>
+          </div>
+          {filtered.map((opt) => (
+            <div
+              key={opt.value}
+              className={`ps-option ${selected.includes(opt.value) ? "selected" : ""}`}
+              onClick={() => toggleOption(opt.value)}
+            >
+              <input
+                type="checkbox"
+                readOnly
+                checked={selected.includes(opt.value)}
+                className="ps-checkbox"
+              />
+              <span>{opt.label}</span>
+            </div>
+          ))}
         </div>
       )}
     </div>
@@ -1648,23 +1619,32 @@ const PatientFinder = () => {
   return (
     <>
       <style>{`
+          .ps-dropdown-panel {
+          position: absolute; top: calc(100% + 6px); left: 0; z-index: 999;
+          background: #fff; border: 1.5px solid #e5e7eb; border-radius: 8px;
+          box-shadow: 0 8px 24px rgba(0,0,0,0.12); min-width: 210px;
+          animation: dropIn 0.15s ease;
+          padding:10px;
+          cursor:pointer
+        }
         .iq-root { font-family: 'Segoe UI', -apple-system, sans-serif; font-size: 13px; color: #374151; }
         .iq-card { background: #fff; border-radius: 10px; border: 1px solid #e2e8f0; box-shadow: 0 1px 4px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.04); margin-top: 12px; padding: 18px 20px 20px; position: relative; }
         .iq-top-row { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid #f1f5f9; }
         .iq-module-select { height: 36px; border: 1.5px solid #dad6d6; border-radius: 6px; padding: 0 10px; font-size: 13px; font-weight: 500; color: #5e5959; background: #fff; outline: none; cursor: pointer; min-width: 160px; }
         .iq-filter-row { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 14px; }
         .iq-filter-block { display: flex; flex-direction: column; gap: 5px; }
-        .iq-filter-label { font-size: 14px; font-weight: 600; color: rgb(39, 39, 39) ; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
-        .iq-section-sep { font-size: 11px; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: .05em; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 1px solid #f1f5f9; }
-        .iq-dd-wrapper { position: relative; display: inline-flex; align-items: center; gap: 5px; }
+        .iq-filter-label { font-size: 14px; font-weight: 600; color: rgb(39, 39, 39) ; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }.iq-dd-wrapper { position: relative; display: inline-flex; align-items: center; gap: 5px; z-index: 100; } .iq-dd-wrapper { position: relative; display: inline-flex; align-items: center; gap: 5px; }
         .iq-pill { display: flex; align-items: center; gap: 8px; border: 1.5px solid #cbd5e1; border-radius: 6px; padding: 5px 12px; cursor: pointer; background: #fff; font-size: 13px; color: #374151; user-select: none; height: 36px; min-width: 150px; }
         .iq-pill:hover { border-color: #94a3b8; }
+        .iq-dd-wrapper:focus-within { z-index: 1000; }
         .iq-pill.active { border-color: #007bff; }
         .iq-pill-label { flex: 1; }
         .iq-chevron { transition: transform .2s; flex-shrink: 0; color: #64748b; }
         .iq-chevron.up { transform: rotate(180deg); }
         .iq-clear-btn { border: none; background: none; color: #9ca3af; cursor: pointer; font-size: 12px; padding: 0; line-height: 1; }
-        .iq-dd-panel { position: absolute; top: calc(100% + 4px); left: 0; z-index: 500; background: #fff; border: 1.5px solid #e2e8f0; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.12); min-width: 210px; animation: iqDropIn .15s ease; }
+        .iq-dd-panel { position: absolute; top: calc(100% + 4px); left: 0; z-index: 9999; background: #fff; border: 1.5px solid #e2e8f0; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.12); min-width: 210px; animation: iqDropIn .15s ease; }
+        .iq-filter-row { overflow: visible !important; }
+.iq-card        { overflow: visible !important; }
         @keyframes iqDropIn { from{opacity:0;transform:translateY(-4px)} to{opacity:1;transform:translateY(0)} }
         .iq-dd-search { display: flex; align-items: center; gap: 6px; padding: 7px 10px; border-bottom: 1px solid #f1f5f9; }
         .iq-dd-search input { border: none; outline: none; font-size: 13px; flex: 1; background: transparent; color: #374151; }
