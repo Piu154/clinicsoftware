@@ -996,35 +996,14 @@ const Reactivation = () => {
       <div className="search-card">
         <div className="search-card-header">
           <h2 className="search-card-title">Search</h2>
-          <Dropdown
-            placement="topRight"
-            arrow
-            trigger={["click"]}
-            overlay={() => (
-              <Menu
-                items={[
-                  {
-                    label: <div>Set Goal</div>,
-                    key: "0",
-                  },
-                  { label: <span>Add to Home Page</span>, key: "1" },
-                  { label: <span>Show Detail Panel</span>, key: "3" },
-                  {
-                    label: (
-                      <div onClick={() => helpMsg(reactivationHelpText)}>
-                        Help
-                      </div>
-                    ),
-                    key: "4",
-                  },
-                ]}
-              />
-            )}
+
+          <div
+            className="help-btn"
+            title="Help"
+            onClick={() => helpMsg(reactivationHelpText)}
           >
-            <div className="help-btn" title="Help">
-              ?
-            </div>
-          </Dropdown>
+            ?
+          </div>
         </div>
 
         <div className="search-card-body">
