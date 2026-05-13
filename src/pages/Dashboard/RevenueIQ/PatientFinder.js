@@ -130,13 +130,13 @@ function PatientStatusMulti({ selected, onChange }) {
       ? onChange(selected.filter((v) => v !== val))
       : onChange([...selected, val]);
   const toggleAll = () =>
-    selected.length === PS_OPTIONS.length
+    selected?.length === PS_OPTIONS?.length
       ? onChange([])
       : onChange(PS_OPTIONS.map((o) => o.value));
   const label =
-    selected.length === 0
+    selected?.length === 0
       ? "Select status"
-      : selected.length === PS_OPTIONS.length
+      : selected?.length === PS_OPTIONS?.length
         ? "All"
         : PS_OPTIONS.filter((o) => selected.includes(o.value))
             .map((o) => o.label)
@@ -159,7 +159,7 @@ function PatientStatusMulti({ selected, onChange }) {
           <path d="M0 0L5 6L10 0" stroke="currentColor" strokeWidth="1.5" />
         </svg>
       </div>
-      {selected.length > 0 && (
+      {selected?.length > 0 && (
         <button className="iq-clear-btn" onClick={() => onChange([])}>
           ✕
         </button>
@@ -178,7 +178,7 @@ function PatientStatusMulti({ selected, onChange }) {
             <input
               type="checkbox"
               readOnly
-              checked={selected.length === PS_OPTIONS.length}
+              checked={selected?.length === PS_OPTIONS?.length}
             />
             <span>Select all</span>
           </div>
@@ -283,15 +283,15 @@ function CancelledStatusMulti({ selected, onChange }) {
       ? onChange(selected.filter((v) => v !== val))
       : onChange([...selected, val]);
   const toggleAll = () =>
-    selected.length === CANC_STATUS_OPTIONS.length
+    selected?.length === CANC_STATUS_OPTIONS?.length
       ? onChange([])
       : onChange(CANC_STATUS_OPTIONS.map((o) => o.value));
   const label =
-    selected.length === 0
+    selected?.length === 0
       ? "Select status"
-      : selected.length === CANC_STATUS_OPTIONS.length
+      : selected?.length === CANC_STATUS_OPTIONS?.length
         ? "All"
-        : `${selected.length} selected`;
+        : `${selected?.length} selected`;
 
   return (
     <div className="iq-dd-wrapper" ref={ref}>
@@ -310,7 +310,7 @@ function CancelledStatusMulti({ selected, onChange }) {
           <path d="M0 0L5 6L10 0" stroke="currentColor" strokeWidth="1.5" />
         </svg>
       </div>
-      {selected.length > 0 && (
+      {selected?.length > 0 && (
         <button className="iq-clear-btn" onClick={() => onChange([])}>
           ✕
         </button>
@@ -329,7 +329,7 @@ function CancelledStatusMulti({ selected, onChange }) {
             <input
               type="checkbox"
               readOnly
-              checked={selected.length === CANC_STATUS_OPTIONS.length}
+              checked={selected?.length === CANC_STATUS_OPTIONS?.length}
             />
             <span>Select all</span>
           </div>
@@ -379,15 +379,15 @@ function ProcCodesMulti({ options, selected, onChange }) {
       ? onChange(selected.filter((v) => v !== code))
       : onChange([...selected, code]);
   const toggleAll = () =>
-    selected.length === options.length
+    selected?.length === options?.length
       ? onChange([])
       : onChange(options.map((o) => o.procCode));
   const label =
-    selected.length === 0
+    selected?.length === 0
       ? "Any service"
-      : selected.length <= 2
+      : selected?.length <= 2
         ? selected.join(", ")
-        : `${selected.slice(0, 2).join(", ")} +${selected.length - 2}`;
+        : `${selected.slice(0, 2).join(", ")} +${selected?.length - 2}`;
 
   return (
     <div className="iq-dd-wrapper" ref={ref}>
@@ -407,7 +407,7 @@ function ProcCodesMulti({ options, selected, onChange }) {
           <path d="M0 0L5 6L10 0" stroke="currentColor" strokeWidth="1.5" />
         </svg>
       </div>
-      {selected.length > 0 && (
+      {selected?.length > 0 && (
         <button
           className="iq-clear-btn"
           onClick={(e) => {
@@ -462,7 +462,7 @@ function ProcCodesMulti({ options, selected, onChange }) {
             <input
               type="checkbox"
               readOnly
-              checked={selected.length === STATUS_OPTIONS.length}
+              checked={selected?.length === STATUS_OPTIONS?.length}
               className="ps-checkbox"
             />
             <span>Select all</span>
@@ -735,7 +735,7 @@ function ResultsTable({
   const startIdx = (currentPage - 1) * PAGE_SIZE;
   const pageRows = filtered.slice(startIdx, startIdx + PAGE_SIZE);
   const allPageSel =
-    pageRows.length > 0 &&
+    pageRows?.length > 0 &&
     pageRows.every((r) => selectedRows.find((s) => s[idField] === r[idField]));
 
   const filterValidTags = (tagData) => {
@@ -756,7 +756,7 @@ function ResultsTable({
       const next = prev.find((r) => r[idField] === row[idField])
         ? prev.filter((r) => r[idField] !== row[idField])
         : [...prev, row];
-      setHasSelection(next.length > 0);
+      setHasSelection(next?.length > 0);
       return next;
     });
   };
@@ -773,17 +773,17 @@ function ResultsTable({
               (r) => !prev.find((s) => s[idField] === r[idField]),
             ),
           ];
-      setHasSelection(next.length > 0);
+      setHasSelection(next?.length > 0);
       return next;
     });
   };
 
   const handleAssign = async () => {
-    if (!tags.length) {
+    if (!tags?.length) {
       toast.error("Please select at least one tag.", { position: "top-right" });
       return;
     }
-    if (!selectedRows.length) {
+    if (!selectedRows?.length) {
       toast.error("Please select at least one patient.", {
         position: "top-right",
       });
@@ -878,13 +878,13 @@ function ResultsTable({
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={columns.length + 1} className="iq-state-cell">
+                <td colSpan={columns?.length + 1} className="iq-state-cell">
                   <div className="iq-spinner" /> Searching patients…
                 </td>
               </tr>
-            ) : pageRows.length === 0 ? (
+            ) : pageRows?.length === 0 ? (
               <tr>
-                <td colSpan={columns.length + 1} className="iq-state-cell">
+                <td colSpan={columns?.length + 1} className="iq-state-cell">
                   No results found.
                 </td>
               </tr>
@@ -943,7 +943,7 @@ function ResultsTable({
       </div>
       {!loading && (
         <Pagination
-          total={filtered.length}
+          total={filtered?.length}
           currentPage={currentPage}
           onPageChange={setCurrentPage}
         />
@@ -1140,7 +1140,7 @@ const PatientFinder = () => {
               : activeModule === "reactivation"
                 ? reactPS
                 : prePS;
-        if (!ps || ps.length === 0) {
+        if (!ps || ps?.length === 0) {
           toast.warning("Please select at least one patient status.", {
             position: "top-right",
           });
@@ -1213,7 +1213,7 @@ const PatientFinder = () => {
             tpStatus: treatTpStatus,
             startDate: treatDateEnabled ? resolvedStart : "",
             endDate: treatDateEnabled ? resolvedEnd : "",
-            services: treatProcCodes.length > 0 ? treatProcCodes : [],
+            services: treatProcCodes?.length > 0 ? treatProcCodes : [],
           }),
         );
       } else if (activeModule === "reactivation") {
@@ -1588,11 +1588,11 @@ const PatientFinder = () => {
   }[activeModule];
 
   const totalFound = {
-    recall: SearchRecallData.length,
-    treatment: SearchTreatmentData.length,
-    reactivation: SearchReactivationData.length,
-    cancelled: SearchCancelledApptData.length,
-    preappts: SearchPreApptsData.length,
+    recall: SearchRecallData?.length,
+    treatment: SearchTreatmentData?.length,
+    reactivation: SearchReactivationData?.length,
+    cancelled: SearchCancelledApptData?.length,
+    preappts: SearchPreApptsData?.length,
     patientfinder: pfRowData?.length ?? 0,
   }[activeModule];
   const LastVisitCalender = ({ value, onSelect, onClose }) => {
