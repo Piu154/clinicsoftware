@@ -23,6 +23,8 @@ import { fetchAddTag } from "../../../redux/tagSlice/AddTagSlice";
 import axiosInstance from "../../../helper/axiosInstance/axiosInstance";
 import { DateShortcutDropdown } from "./DateShortcutDropdown";
 import moment from "moment";
+import HelpMessage from "../../../components/common/HelpMessage";
+import { Dropdown, Menu } from "antd";
 // ─── Patient Status Multi-Select Dropdown ────────────────────────────────────
 const STATUS_OPTIONS = [
   { label: "Active", value: 0 },
@@ -641,6 +643,10 @@ const Reactivation = () => {
     endDate,
     setEndDate,
     setPatientInputFields,
+    isModalOpen,
+    setIsModalOpen,
+    msg,
+    setMsg,
   } = useContext(Context);
   const { addTagData } = useSelector((state) => state.addTagSlices);
   // console.log("addTagData", addTagData);
@@ -669,7 +675,109 @@ const Reactivation = () => {
     const fmt = (d) => moment(d).format("MM-DD-YYYY");
     return { start: fmt(startDate), end: fmt(endDate) };
   };
+  const helpMsg = (e) => {
+    setMsg(e);
+    setIsModalOpen(true);
+  };
+  const reactivationHelpText = (
+    <>
+      <h5>Reactivation – Help Guide</h5>
 
+      <strong>Description:</strong>
+      <div style={{ marginTop: "8px" }}>
+        The Reactivation screen helps identify patients who have not returned
+        for treatment after their last completed appointment within a selected
+        time period. This report is commonly used for patient follow-up and
+        reactivation campaigns.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Patient Status:</strong>
+      </div>
+      <div style={{ marginTop: "8px" }}>
+        Use the Patient Status dropdown to filter patients by status.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Examples:</strong>
+      </div>
+      <ul style={{ marginTop: "8px", marginLeft: "16px" }}>
+        <li>Active</li>
+        <li>Inactive</li>
+        <li>NonPatient</li>
+      </ul>
+
+      <div style={{ marginTop: "8px" }}>
+        Only patients matching the selected status will appear in the results.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Last Visit Date Range:</strong>
+      </div>
+      <div style={{ marginTop: "8px" }}>
+        Use the Last Visit date range to search for patients whose most recent
+        completed appointment falls within the selected period.
+      </div>
+
+      <ul style={{ marginTop: "8px", marginLeft: "16px" }}>
+        <li>
+          The system searches for patients whose last completed visit occurred
+          between the selected start and end dates.
+        </li>
+      </ul>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Reactivation Logic:</strong>
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        A patient is included in the Reactivation report only when:
+      </div>
+
+      <ul style={{ marginTop: "8px", marginLeft: "16px" }}>
+        <li>The patient has at least one completed appointment</li>
+
+        <li>
+          The patient&apos;s most recent completed appointment falls within the
+          selected date range
+        </li>
+
+        <li>
+          The patient has NO completed appointments after the selected end date
+        </li>
+      </ul>
+
+      <div style={{ marginTop: "8px" }}>
+        This helps identify patients who may need follow-up or reactivation
+        outreach.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Results:</strong>
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        The results section displays all matching reactivation patients.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Columns:</strong>
+      </div>
+
+      <ul style={{ marginTop: "8px", marginLeft: "16px" }}>
+        <li>
+          <strong>Name:</strong> Displays the patient name.
+        </li>
+
+        <li>Click the patient name to open the patient details page.</li>
+
+        <li>
+          <strong>Last Visit:</strong> Displays the patient&apos;s most recent
+          completed appointment date.
+        </li>
+      </ul>
+    </>
+  );
   const { start: defaultStart, end: defaultEnd } = getDefaultDates();
   const [recallStartDate, setRecallStartDate] = useState(defaultStart);
   const [recallEndDate, setRecallEndDate] = useState(defaultEnd);
@@ -888,9 +996,35 @@ const Reactivation = () => {
       <div className="search-card">
         <div className="search-card-header">
           <h2 className="search-card-title">Search</h2>
-          <button className="help-btn" title="Help">
-            ?
-          </button>
+          <Dropdown
+            placement="topRight"
+            arrow
+            trigger={["click"]}
+            overlay={() => (
+              <Menu
+                items={[
+                  {
+                    label: <div>Set Goal</div>,
+                    key: "0",
+                  },
+                  { label: <span>Add to Home Page</span>, key: "1" },
+                  { label: <span>Show Detail Panel</span>, key: "3" },
+                  {
+                    label: (
+                      <div onClick={() => helpMsg(reactivationHelpText)}>
+                        Help
+                      </div>
+                    ),
+                    key: "4",
+                  },
+                ]}
+              />
+            )}
+          >
+            <div className="help-btn" title="Help">
+              ?
+            </div>
+          </Dropdown>
         </div>
 
         <div className="search-card-body">
@@ -959,6 +1093,11 @@ const Reactivation = () => {
         searchPatientOverviewModal={searchPatientOverviewModal}
         setSearchPatientOverviewModal={setSearchPatientOverviewModal}
         isOpd={false}
+      />
+      <HelpMessage
+        isModalOpen={isModalOpen}
+        setIsModalOpen={setIsModalOpen}
+        msg={msg}
       />
     </div>
   );

@@ -24,6 +24,8 @@ import { fetchAddTag } from "../../../redux/tagSlice/AddTagSlice";
 import axiosInstance from "../../../helper/axiosInstance/axiosInstance";
 import { DateShortcutDropdown } from "./DateShortcutDropdown";
 import moment from "moment";
+import HelpMessage from "../../../components/common/HelpMessage";
+import { Dropdown, Menu } from "antd";
 // ─── Patient Status Multi-Select Dropdown ────────────────────────────────────
 const STATUS_OPTIONS = [
   { label: "Active", value: 0 },
@@ -638,6 +640,10 @@ const preappointments = () => {
     endDate,
     setEndDate,
     setPatientInputFields,
+    isModalOpen,
+    setIsModalOpen,
+    msg,
+    setMsg,
   } = useContext(Context);
   const { addTagData } = useSelector((state) => state.addTagSlices);
   // console.log("addTagData", addTagData);
@@ -684,6 +690,10 @@ const preappointments = () => {
       }),
     );
   }, [clinicId]);
+  const helpMsg = (e) => {
+    setMsg(e);
+    setIsModalOpen(true);
+  };
   const handleSearch = useCallback(
     (overrideStart, overrideEnd) => {
       if (!clinicId) return;
@@ -708,7 +718,124 @@ const preappointments = () => {
     },
     [clinicId, patStatus, recallStartDate, recallEndDate, dispatch],
   );
+  const preappointmentsHelpText = (
+    <>
+      <h5>Preappointments – Help Guide</h5>
 
+      <strong>Description:</strong>
+      <div style={{ marginTop: "8px" }}>
+        The Preappointments screen helps identify patients who completed
+        appointments within a selected date range but do not currently have
+        future scheduled appointments. This report is useful for identifying
+        patients who may need additional scheduling or follow-up.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Patient Status:</strong>
+      </div>
+      <div style={{ marginTop: "8px" }}>
+        Use the Patient Status dropdown to filter patients by status.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Examples:</strong>
+      </div>
+
+      <ul style={{ marginTop: "8px", marginLeft: "16px" }}>
+        <li>Active</li>
+        <li>Inactive</li>
+        <li>NonPatient</li>
+      </ul>
+
+      <div style={{ marginTop: "8px" }}>
+        Only patients matching the selected status will appear in the results.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Last Visit Date Range:</strong>
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        Use the Last Visit date range to search for patients based on completed
+        appointment dates.
+      </div>
+
+      <ul style={{ marginTop: "8px", marginLeft: "16px" }}>
+        <li>
+          The system searches for completed appointments occurring within the
+          selected start and end dates.
+        </li>
+      </ul>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Preappointment Logic:</strong>
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        A patient is included in the Preappointments report only when:
+      </div>
+
+      <ul style={{ marginTop: "8px", marginLeft: "16px" }}>
+        <li>
+          The patient has a completed appointment within the selected date range
+        </li>
+
+        <li>
+          The patient does NOT have future scheduled appointments after the
+          selected end date
+        </li>
+      </ul>
+
+      <div style={{ marginTop: "8px" }}>
+        If multiple completed appointments exist within the date range, only the
+        earliest qualifying appointment is displayed for each patient.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Results:</strong>
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        The results section displays all matching preappointment records.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Columns:</strong>
+      </div>
+
+      <ul style={{ marginTop: "8px", marginLeft: "16px" }}>
+        <li>
+          <strong>Name:</strong> Displays the patient name.
+        </li>
+
+        <li>Click the patient name to open the patient details page.</li>
+
+        <li>
+          <strong>Date:</strong> Displays the qualifying completed appointment
+          date.
+        </li>
+
+        <li>
+          <strong>Services:</strong> Displays procedure codes associated with
+          the completed appointment.
+        </li>
+
+        <li>
+          <strong>Examples:</strong>
+          <ul style={{ marginTop: "6px", marginLeft: "16px" }}>
+            <li>D0140</li>
+            <li>D2391</li>
+            <li>D7210</li>
+            <li>D6056</li>
+          </ul>
+        </li>
+
+        <li>
+          Multiple procedure codes are combined into a comma-separated list.
+        </li>
+      </ul>
+    </>
+  );
   const rows = Array.isArray(preappointmentsData) ? preappointmentsData : [];
   const totalFound = rows.length;
   const isLoading = isLoadingPreappointmentsData === true;
@@ -886,9 +1013,35 @@ const preappointments = () => {
       <div className="search-card">
         <div className="search-card-header">
           <h2 className="search-card-title">Search</h2>
-          <button className="help-btn" title="Help">
-            ?
-          </button>
+          <Dropdown
+            placement="topRight"
+            arrow
+            trigger={["click"]}
+            overlay={() => (
+              <Menu
+                items={[
+                  {
+                    label: <div>Set Goal</div>,
+                    key: "0",
+                  },
+                  { label: <span>Add to Home Page</span>, key: "1" },
+                  { label: <span>Show Detail Panel</span>, key: "3" },
+                  {
+                    label: (
+                      <div onClick={() => helpMsg(preappointmentsHelpText)}>
+                        Help
+                      </div>
+                    ),
+                    key: "4",
+                  },
+                ]}
+              />
+            )}
+          >
+            <div className="help-btn" title="Help">
+              ?
+            </div>
+          </Dropdown>
         </div>
 
         <div className="search-card-body">
@@ -953,6 +1106,11 @@ const preappointments = () => {
         searchPatientOverviewModal={searchPatientOverviewModal}
         setSearchPatientOverviewModal={setSearchPatientOverviewModal}
         isOpd={false}
+      />
+      <HelpMessage
+        isModalOpen={isModalOpen}
+        setIsModalOpen={setIsModalOpen}
+        msg={msg}
       />
     </div>
   );

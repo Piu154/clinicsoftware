@@ -24,6 +24,9 @@ import { toast } from "react-toastify";
 import axiosInstance from "../../../helper/axiosInstance/axiosInstance";
 import { DateShortcutDropdown } from "./DateShortcutDropdown";
 import moment from "moment";
+import HelpMessage from "../../../components/common/HelpMessage";
+import { Menu, Dropdown } from "antd";
+import { BsThreeDots } from "react-icons/bs";
 
 // ─── Patient Status Multi-Select Dropdown ────────────────────────────────────
 const STATUS_OPTIONS = [
@@ -485,12 +488,12 @@ function DateRangeFilter({
 
   return (
     <div className={`date-range-wrapper ${!enabled ? "disabled" : ""}`}>
-      <input
+      {/* <input
         type="checkbox"
         checked={enabled}
         onChange={(e) => onToggle(e.target.checked)}
         className="date-range-checkbox"
-      />
+      /> */}
 
       {/* ── Start Date ── */}
       <div
@@ -522,8 +525,8 @@ function DateRangeFilter({
             opacity: 0,
             pointerEvents: enabled ? "all" : "none",
             cursor: "pointer",
-              border: "none",       // ← add this
-    outline: "none", 
+            border: "none", // ← add this
+            outline: "none",
           }}
         />
       </div>
@@ -558,8 +561,8 @@ function DateRangeFilter({
             opacity: 0,
             pointerEvents: enabled ? "all" : "none",
             cursor: "pointer",
-              border: "none",       // ← add this
-    outline: "none", 
+            border: "none", // ← add this
+            outline: "none",
           }}
         />
       </div>
@@ -938,6 +941,11 @@ const TreatmentIQSearch = () => {
     endDate,
     setEndDate,
     setPatientInputFields,
+    isModalOpen,
+    setIsModalOpen,
+    msg,
+    setMsg,
+    inputFields,
   } = useContext(Context);
   const { addTagData } = useSelector((state) => state.addTagSlices);
   const [searchPatientOverviewModal, setSearchPatientOverviewModal] =
@@ -955,7 +963,10 @@ const TreatmentIQSearch = () => {
   const [dateEnabled, setDateEnabled] = useState(true);
   const [searched, setSearched] = useState(false);
   const [selectedProcCodes, setSelectedProcCodes] = useState([]);
-
+  const helpMsg = (e) => {
+    setMsg(e);
+    setIsModalOpen(true);
+  };
   useEffect(() => {
     return () => {
       dispatch(resetTreatMentIQData());
@@ -975,6 +986,136 @@ const TreatmentIQSearch = () => {
       );
     }
   }, [clinicId, dispatch]);
+
+  const treatmentIQHelpText = (
+    <>
+      <h5>TreatmentIQ – Help Guide</h5>
+
+      <strong>Description:</strong>
+      <div style={{ marginTop: "8px" }}>
+        The TreatmentIQ screen helps identify patients with unfinished treatment
+        plans within a selected date range. You can filter by patient status,
+        treatment plan type, and specific procedure codes to quickly locate
+        treatment opportunities and follow-up cases.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Patient Status:</strong>
+      </div>
+      <div style={{ marginTop: "8px" }}>
+        Use the Patient Status dropdown to filter patients by status.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Examples:</strong>
+      </div>
+      <ul style={{ marginTop: "8px", marginLeft: "16px" }}>
+        <li>Active</li>
+        <li>Inactive</li>
+        <li>Non-Patient</li>
+      </ul>
+
+      <div style={{ marginTop: "8px" }}>
+        Only patients matching the selected status will appear in the results.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Date Range:</strong>
+      </div>
+      <div style={{ marginTop: "8px" }}>
+        Select the date range used to search treatment plans.
+      </div>
+
+      <ul style={{ marginTop: "8px", marginLeft: "16px" }}>
+        <li>The system returns treatment plans during the selected period.</li>
+      </ul>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Services:</strong>
+      </div>
+      <div style={{ marginTop: "8px" }}>
+        Use the Services filter to narrow results by procedure codes.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Features:</strong>
+      </div>
+      <ul style={{ marginTop: "8px", marginLeft: "16px" }}>
+        <li>Search by procedure code or description</li>
+        <li>Select individual codes</li>
+        <li>Use Select All to include all services</li>
+      </ul>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Examples:</strong>
+      </div>
+      <ul style={{ marginTop: "8px", marginLeft: "16px" }}>
+        <li>D1110 – Adult Prophylaxis</li>
+        <li>D0210 – Intraoral X-rays</li>
+        <li>D0150 – Comprehensive Oral Evaluation</li>
+      </ul>
+
+      <div style={{ marginTop: "8px" }}>
+        If no services are selected, all services are included.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Unfinished Treatment:</strong>
+      </div>
+      <div style={{ marginTop: "8px" }}>
+        Choose which unfinished treatment plans to include:
+      </div>
+
+      <ul style={{ marginTop: "8px", marginLeft: "16px" }}>
+        <li>
+          <strong>Active Treatment Plan:</strong> Returns procedures currently
+          assigned to the patient&apos;s active treatment plan.
+        </li>
+
+        <li>
+          <strong>Saved Treatment Plans:</strong> Returns procedures saved in
+          inactive or previously saved treatment plans.
+        </li>
+
+        <li>
+          <strong>Both Active And Saved Treatment Plans:</strong> Includes
+          procedures from both active and saved treatment plans.
+        </li>
+      </ul>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Results:</strong>
+      </div>
+      <div style={{ marginTop: "8px" }}>
+        The results section displays all matching unfinished treatment records.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Columns:</strong>
+      </div>
+
+      <ul style={{ marginTop: "8px", marginLeft: "16px" }}>
+        <li>
+          <strong>Name:</strong> Displays the patient name.
+        </li>
+
+        <li>
+          <strong>Date:</strong> Displays the treatment plan or procedure date.
+        </li>
+
+        <li>
+          <strong>Service: Tooth / Surface:</strong> Shows the procedure codes
+          and associated tooth or surface information when available.
+        </li>
+
+        <li>
+          <strong>Amount:</strong> Displays the estimated production amount
+          associated with the unfinished treatment.
+        </li>
+      </ul>
+    </>
+  );
+
   const handleSearch = useCallback(
     (overrideStart, overrideEnd) => {
       if (!clinicId) return;
@@ -1166,9 +1307,35 @@ const TreatmentIQSearch = () => {
       <div className="search-card">
         <div className="search-card-header">
           <h2 className="search-card-title">Search</h2>
-          <button className="help-btn" title="Help">
-            ?
-          </button>
+          <Dropdown
+            placement="topRight"
+            arrow
+            trigger={["click"]}
+            overlay={() => (
+              <Menu
+                items={[
+                  {
+                    label: <div>Set Goal</div>,
+                    key: "0",
+                  },
+                  { label: <span>Add to Home Page</span>, key: "1" },
+                  { label: <span>Show Detail Panel</span>, key: "3" },
+                  {
+                    label: (
+                      <div onClick={() => helpMsg(treatmentIQHelpText)}>
+                        Help
+                      </div>
+                    ),
+                    key: "4",
+                  },
+                ]}
+              />
+            )}
+          >
+            <div className="help-btn" title="Help">
+              ?
+            </div>
+          </Dropdown>
         </div>
         <div className="search-card-body">
           <div className="section-label">Treatment</div>
@@ -1255,6 +1422,11 @@ const TreatmentIQSearch = () => {
         searchPatientOverviewModal={searchPatientOverviewModal}
         setSearchPatientOverviewModal={setSearchPatientOverviewModal}
         isOpd={false}
+      />
+      <HelpMessage
+        isModalOpen={isModalOpen}
+        setIsModalOpen={setIsModalOpen}
+        msg={msg}
       />
     </div>
   );

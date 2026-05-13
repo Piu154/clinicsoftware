@@ -23,6 +23,8 @@ import { fetchAddTag } from "../../../redux/tagSlice/AddTagSlice";
 import axiosInstance from "../../../helper/axiosInstance/axiosInstance";
 import { DateShortcutDropdown } from "./DateShortcutDropdown";
 import moment from "moment";
+import HelpMessage from "../../../components/common/HelpMessage";
+import { Dropdown, Menu } from "antd";
 // ─── Patient Status Multi-Select Dropdown ────────────────────────────────────
 const STATUS_OPTIONS = [
   { label: "Active", value: 0 },
@@ -191,12 +193,12 @@ function DateRangeFilter({
 
   return (
     <div className={`date-range-box ${!enabled ? "disabled" : ""}`}>
-      <input
+      {/* <input
         type="checkbox"
         checked={enabled}
         onChange={(e) => onToggle(e.target.checked)}
         style={{ accentColor: "#007bff", cursor: "pointer" }}
-      />
+      /> */}
 
       {/* ── Start Date ── */}
       <div
@@ -647,6 +649,10 @@ const Recall = () => {
     endDate,
     setEndDate,
     setPatientInputFields,
+    isModalOpen,
+    setIsModalOpen,
+    msg,
+    setMsg,
   } = useContext(Context);
   const { addTagData } = useSelector((state) => state.addTagSlices);
   // console.log("addTagData", addTagData);
@@ -666,6 +672,120 @@ const Recall = () => {
   const [searched, setSearched] = useState(false);
   const [dateEnabled, setDateEnabled] = useState(true);
   const [showDropdown, setShowDropdown] = useState(false);
+  const helpMsg = (e) => {
+    setMsg(e);
+    setIsModalOpen(true);
+  };
+  const recallHelpText = (
+    <>
+      <h5>Recall – Help Guide</h5>
+
+      <strong>Description:</strong>
+      <div style={{ marginTop: "8px" }}>
+        The Recall screen helps identify patients who are due for recall
+        appointments or patients who are not currently on recall. You can filter
+        results by patient status, recall due date range, and recall
+        participation status.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Patient Status:</strong>
+      </div>
+      <div style={{ marginTop: "8px" }}>
+        Use the Patient Status dropdown to filter patients by status.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Examples:</strong>
+      </div>
+      <ul style={{ marginTop: "8px", marginLeft: "16px" }}>
+        <li>Active</li>
+        <li>Inactive</li>
+        <li>Non-Patient</li>
+      </ul>
+
+      <div style={{ marginTop: "8px" }}>
+        Only patients matching the selected status will appear in the results.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Recall Due Date Range:</strong>
+      </div>
+      <div style={{ marginTop: "8px" }}>
+        Use the Recall Due date range to search for patients whose recall due
+        dates fall within the selected period.
+      </div>
+
+      <ul style={{ marginTop: "8px", marginLeft: "16px" }}>
+        <li>
+          The system returns patients with recall dates between the selected
+          start and end dates.
+        </li>
+      </ul>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Not On Recall:</strong>
+      </div>
+      <div style={{ marginTop: "8px" }}>
+        Enable the Not On Recall checkbox to display patients who are not
+        currently assigned to a recall schedule.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>This includes:</strong>
+      </div>
+      <ul style={{ marginTop: "8px", marginLeft: "16px" }}>
+        <li>Patients with no recall record</li>
+        <li>Patients with an invalid or empty recall due date</li>
+      </ul>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>When enabled:</strong>
+      </div>
+      <ul style={{ marginTop: "8px", marginLeft: "16px" }}>
+        <li>
+          The system searches for patients based on their completed visit
+          history.
+        </li>
+        <li>
+          Patients must have a completed appointment within the selected date
+          range.
+        </li>
+      </ul>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Results:</strong>
+      </div>
+      <div style={{ marginTop: "8px" }}>
+        The results section displays all matching recall patients.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Columns:</strong>
+      </div>
+
+      <ul style={{ marginTop: "8px", marginLeft: "16px" }}>
+        <li>
+          <strong>Name:</strong> Displays the patient name.
+        </li>
+
+        <li>
+          <strong>Due Date:</strong> Displays the patient&apos;s recall due
+          date.
+        </li>
+
+        <li>
+          For patients marked as <strong>Not On Recall</strong>, this field may
+          be blank.
+        </li>
+
+        <li>
+          <strong>Last Visit:</strong> Displays the patient&apos;s most recent
+          completed appointment date.
+        </li>
+      </ul>
+    </>
+  );
   useEffect(() => {
     return () => {
       dispatch(resetTreatMentIQData());
@@ -897,9 +1017,33 @@ const Recall = () => {
       <div className="search-card">
         <div className="search-card-header">
           <h2 className="search-card-title">Search</h2>
-          <button className="help-btn" title="Help">
-            ?
-          </button>
+          <Dropdown
+            placement="topRight"
+            arrow
+            trigger={["click"]}
+            overlay={() => (
+              <Menu
+                items={[
+                  {
+                    label: <div>Set Goal</div>,
+                    key: "0",
+                  },
+                  { label: <span>Add to Home Page</span>, key: "1" },
+                  { label: <span>Show Detail Panel</span>, key: "3" },
+                  {
+                    label: (
+                      <div onClick={() => helpMsg(recallHelpText)}>Help</div>
+                    ),
+                    key: "4",
+                  },
+                ]}
+              />
+            )}
+          >
+            <div className="help-btn" title="Help">
+              ?
+            </div>
+          </Dropdown>
         </div>
 
         <div className="search-card-body">
@@ -984,6 +1128,11 @@ const Recall = () => {
         searchPatientOverviewModal={searchPatientOverviewModal}
         setSearchPatientOverviewModal={setSearchPatientOverviewModal}
         isOpd={false}
+      />
+      <HelpMessage
+        isModalOpen={isModalOpen}
+        setIsModalOpen={setIsModalOpen}
+        msg={msg}
       />
     </div>
   );

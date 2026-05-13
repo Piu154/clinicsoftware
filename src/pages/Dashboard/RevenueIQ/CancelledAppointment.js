@@ -19,6 +19,8 @@ import { FaFileDownload } from "react-icons/fa";
 import { toast } from "react-toastify";
 import { DateShortcutDropdown } from "./DateShortcutDropdown";
 import moment from "moment";
+import HelpMessage from "../../../components/common/HelpMessage";
+import { Dropdown, Menu } from "antd";
 
 // ─── Patient Status Single-Select Dropdown ────────────────────────────────────
 const PATIENT_STATUS_OPTIONS = [
@@ -840,6 +842,10 @@ const CancelledAppointment = () => {
     setEndDate,
     inputFields,
     setPatientInputFields,
+    isModalOpen,
+    setIsModalOpen,
+    msg,
+    setMsg,
   } = useContext(Context);
   const [dateEnabled, setDateEnabled] = useState(true);
   const { addTagData } = useSelector((state) => state.addTagSlices);
@@ -861,7 +867,173 @@ const CancelledAppointment = () => {
   const [apptStartDate, setApptStartDate] = useState(startDate || "");
   const [apptEndDate, setApptEndDate] = useState(endDate || "");
   const [searched, setSearched] = useState(false);
+  const helpMsg = (e) => {
+    setMsg(e);
+    setIsModalOpen(true);
+  };
+  const cancelledAppointmentsHelpText = (
+    <>
+      <h5>Cancelled Appointments – Help Guide</h5>
 
+      <strong>Description:</strong>
+      <div style={{ marginTop: "8px" }}>
+        The Cancelled Appointments screen helps identify patients with cancelled
+        or failed appointments within a selected date range. You can filter by
+        patient status, appointment status, and reappointment activity to
+        support follow-up and recovery workflows.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Patient Status:</strong>
+      </div>
+      <div style={{ marginTop: "8px" }}>
+        Use the Patient Status dropdown to filter patients by status.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Examples:</strong>
+      </div>
+      <ul style={{ marginTop: "8px", marginLeft: "16px" }}>
+        <li>Active</li>
+        <li>Inactive</li>
+        <li>NonPatient</li>
+      </ul>
+
+      <div style={{ marginTop: "8px" }}>
+        Only patients matching the selected status will appear in the results.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Cancelled Appointment Status:</strong>
+      </div>
+      <div style={{ marginTop: "8px" }}>
+        Use the Cancelled Appointment filter to select which appointment
+        statuses to include.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Available statuses may include:</strong>
+      </div>
+
+      <ul style={{ marginTop: "8px", marginLeft: "16px" }}>
+        <li>Cancelled</li>
+        <li>Failed</li>
+        <li>Open</li>
+      </ul>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>System Mapping:</strong>
+      </div>
+
+      <ul style={{ marginTop: "8px", marginLeft: "16px" }}>
+        <li>UnschedList → Cancelled</li>
+        <li>Broken → Failed</li>
+      </ul>
+
+      <div style={{ marginTop: "8px" }}>
+        Multiple statuses can be selected at the same time.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Not Reappointed:</strong>
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        Enable the Not Reappointed checkbox to display patients who do not have
+        any future scheduled appointments after the cancelled or failed
+        appointment.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Behavior:</strong>
+      </div>
+
+      <ul style={{ marginTop: "8px", marginLeft: "16px" }}>
+        <li>
+          <strong>Checked:</strong> Returns patients without future
+          appointments.
+        </li>
+
+        <li>
+          <strong>Unchecked:</strong> Returns patients who were reappointed
+          after the cancelled or failed appointment.
+        </li>
+      </ul>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Date Range:</strong>
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        Use the date range filter to search appointments occurring within the
+        selected period.
+      </div>
+
+      <ul style={{ marginTop: "8px", marginLeft: "16px" }}>
+        <li>
+          The system returns appointments whose appointment dates fall between
+          the selected start and end dates.
+        </li>
+      </ul>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Results:</strong>
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        The results section displays all matching cancelled appointment records.
+      </div>
+
+      <div style={{ marginTop: "8px" }}>
+        <strong>Columns:</strong>
+      </div>
+
+      <ul style={{ marginTop: "8px", marginLeft: "16px" }}>
+        <li>
+          <strong>Name:</strong> Displays the patient name.
+        </li>
+
+        <li>Click the patient name to open the patient details page.</li>
+
+        <li>
+          <strong>Date:</strong> Displays the cancelled or failed appointment
+          date.
+        </li>
+
+        <li>
+          <strong>Service: Tooth / Surface:</strong> Displays associated
+          procedure codes linked to the appointment.
+        </li>
+
+        <li>
+          <strong>Examples:</strong>
+          <ul style={{ marginTop: "6px", marginLeft: "16px" }}>
+            <li>D5410</li>
+            <li>D7210</li>
+            <li>D7220</li>
+          </ul>
+        </li>
+
+        <li>
+          <strong>Status:</strong> Displays the mapped appointment status shown
+          in the UI.
+        </li>
+
+        <li>
+          <strong>Examples:</strong>
+          <ul style={{ marginTop: "6px", marginLeft: "16px" }}>
+            <li>Cancelled</li>
+            <li>Failed</li>
+          </ul>
+        </li>
+
+        <li>
+          <strong>Amount:</strong> Displays the total production amount
+          associated with the appointment procedures.
+        </li>
+      </ul>
+    </>
+  );
   useEffect(() => {
     dispatch(fetchAddTag({ clinicId, Inactive: false }));
   }, []);
@@ -1235,9 +1407,37 @@ const CancelledAppointment = () => {
       <div className="search-card">
         <div className="search-card-header">
           <h2 className="search-card-title">Search</h2>
-          <button className="help-btn" title="Help">
-            ?
-          </button>
+          <Dropdown
+            placement="topRight"
+            arrow
+            trigger={["click"]}
+            overlay={() => (
+              <Menu
+                items={[
+                  {
+                    label: <div>Set Goal</div>,
+                    key: "0",
+                  },
+                  { label: <span>Add to Home Page</span>, key: "1" },
+                  { label: <span>Show Detail Panel</span>, key: "3" },
+                  {
+                    label: (
+                      <div
+                        onClick={() => helpMsg(cancelledAppointmentsHelpText)}
+                      >
+                        Help
+                      </div>
+                    ),
+                    key: "4",
+                  },
+                ]}
+              />
+            )}
+          >
+            <div className="help-btn" title="Help">
+              ?
+            </div>
+          </Dropdown>
         </div>
 
         <div className="search-card-body">
@@ -1263,12 +1463,12 @@ const CancelledAppointment = () => {
                   onChange={setCancelledAppointmentStatus}
                 />
                 <div className="inline-check-block" style={{ marginLeft: 4 }}>
-                  <input
+                  {/* <input
                     type="checkbox"
                     id="notReappointed"
                     checked={notReappointed}
                     onChange={(e) => setNotReappointed(e.target.checked)}
-                  />
+                  /> */}
                   <label htmlFor="notReappointed">Not Reappointed</label>
                 </div>
                 <div className="filter-block">
@@ -1340,6 +1540,11 @@ const CancelledAppointment = () => {
         searchPatientOverviewModal={searchPatientOverviewModal}
         setSearchPatientOverviewModal={setSearchPatientOverviewModal}
         isOpd={false}
+      />
+      <HelpMessage
+        isModalOpen={isModalOpen}
+        setIsModalOpen={setIsModalOpen}
+        msg={msg}
       />
     </div>
   );
