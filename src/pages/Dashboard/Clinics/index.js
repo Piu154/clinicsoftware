@@ -122,7 +122,7 @@ const Clinics = () => {
       if (!params?.data) return;
 
       if (title === "Operatory") {
-        dispatch(fetchOperatoriesforClinic(params.data.id));
+        // dispatch(fetchOperatoriesforClinic(params.data.id));
       } else {
         dispatch(fetchProvidersClinic(params.data.id));
       }

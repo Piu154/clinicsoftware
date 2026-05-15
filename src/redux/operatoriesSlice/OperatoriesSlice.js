@@ -211,7 +211,7 @@ const operatoriesSlice = createSlice({
   initialState,
   extraReducers: {
     [fetchOperatories.fulfilled]: (state, { payload }) => {
-      console.log("payload", payload);
+      // console.log("payload", payload);
       if (Array.isArray(payload)) {
         state.operatories = payload;
       } else {

@@ -17,6 +17,30 @@ import { Checkbox, Tooltip } from "antd";
 import { toast } from "react-toastify";
 import { AiOutlineInfoCircle } from "react-icons/ai";
 
+const IN_USE_TOOLTIP = (
+  <div style={{ maxWidth: 280 }}>
+    <p style={{ marginBottom: 6, fontWeight: 600 }}>
+      Active/Inactive status depends on the IsHidden setting in Open Dental.
+    </p>
+    <p style={{ marginBottom: 6 }}>
+      If an operatory is showing as inactive, it means the operatory is marked
+      as hidden in Open Dental.
+    </p>
+    <p style={{ marginBottom: 4, fontWeight: 600 }}>
+      To make the operatory active again:
+    </p>
+    <ol style={{ paddingLeft: 16, marginBottom: 0 }}>
+      <li>Open the operatory in Open Dental.</li>
+      <li>Uncheck the IsHidden checkbox (IsHidden = false).</li>
+      <li>Save the changes.</li>
+      <li>Sync the operatories and providers again.</li>
+    </ol>
+    <p style={{ marginTop: 6, marginBottom: 0 }}>
+      After syncing, the operatory will be shown as active in the application.
+    </p>
+  </div>
+);
+
 const ClinicsModel = ({ show, dataModel, setShow, clinicName }) => {
   const dispatch = useDispatch();
   const [showModal, setShowModal] = useState(false);
@@ -27,17 +51,18 @@ const ClinicsModel = ({ show, dataModel, setShow, clinicName }) => {
   const { operatories, providers, isLoading } = useSelector(
     (state) => state.operatoriesList
   );
+  console.log("operatories", operatories);
 
   useEffect(() => {
     const totalTrue =
       operatories && operatories?.filter((el) => el?.default === true);
-    // console.log("totalTrue", totalTrue);
     setYes(totalTrue);
 
     const TotalProTrue =
       providers && providers?.filter((el) => el?.default === true);
     setProTrue(TotalProTrue);
   }, [operatories, providers]);
+
   useEffect(() => {
     if (show && dataModel?.id) {
       if (dataModel.title?.toLowerCase().includes("operatory")) {
@@ -49,12 +74,9 @@ const ClinicsModel = ({ show, dataModel, setShow, clinicName }) => {
     }
   }, [show, dataModel, dispatch]);
 
-  // console.log("operatoriesDefaultTrue", operatoriesDefaultTrue);
   const onChange = async (e, item) => {
     if (e.target.checked === true) {
-      // if (yes != true) {
       dispatch(fetchDefaultOperatorTrue(item))
-        // console.log(" item",  item)
         .unwrap()
         .then((res) => {
           dispatch(fetchOperatories(dataModel.id));
@@ -62,9 +84,6 @@ const ClinicsModel = ({ show, dataModel, setShow, clinicName }) => {
             position: "top-right",
           });
         });
-      // } else {
-      //   console.log("popUp");
-      // }
     }
     if (e.target.checked === false) {
       dispatch(fetchDefaultOperatorFalse(item))
@@ -109,11 +128,22 @@ const ClinicsModel = ({ show, dataModel, setShow, clinicName }) => {
 
   return (
     <>
-      <Modal
-        show={show}
-        onHide={() => setShow(false)}
-        size={dataModel.title === "Operatory" ? "md" : "lg"}
-      >
+      {/* Blue tick style for disabled+checked In Use checkbox */}
+      <style>{`
+        .in-use-checkbox .ant-checkbox-disabled.ant-checkbox-checked .ant-checkbox-inner {
+          background-color: #1890ff !important;
+          border-color: #1890ff !important;
+        }
+        .in-use-checkbox .ant-checkbox-disabled.ant-checkbox-checked .ant-checkbox-inner::after {
+          border-color: #ffffff !important;
+        }
+        .in-use-checkbox .ant-checkbox-disabled .ant-checkbox-inner {
+          background-color: #ffffff;
+          border-color: #d9d9d9;
+        }
+      `}</style>
+
+      <Modal show={show} onHide={() => setShow(false)} size="lg">
         <Modal.Header closeButton>
           <Modal.Title>
             {dataModel.title === "Operatory"
@@ -141,36 +171,62 @@ const ClinicsModel = ({ show, dataModel, setShow, clinicName }) => {
                       <>
                         <th>Id</th>
                         <th>Name</th>
-                        <th className="d-flex justify-content-center align-items-center">
-                          Default
-                          <Tooltip
-                            placement="top"
-                            title="This is the default Operatories against which appointments will happen from front end, You can keep only 1 active Operatories"
-                          >
-                            <AiOutlineInfoCircle className="icon_default ml-1" />
-                          </Tooltip>
+                        <th className="text-center">
+                          <div className="d-flex justify-content-center align-items-center">
+                            Default
+                            <Tooltip
+                              placement="top"
+                              title="This is the default Operatory against which appointments will happen from the front end. You can keep only 1 active Operatory."
+                            >
+                              <AiOutlineInfoCircle className="icon_default ml-1" />
+                            </Tooltip>
+                          </div>
                         </th>
-
-                        {/* <th>Active</th> */}
+                        <th className="text-center">
+                          <div className="d-flex justify-content-center align-items-center">
+                            In Use
+                            {/* ✅ Full instruction text shown on hover */}
+                            <Tooltip
+                              placement="top"
+                              title={IN_USE_TOOLTIP}
+                              overlayStyle={{ maxWidth: 320 }}
+                            >
+                              <AiOutlineInfoCircle className="icon_default ml-1" />
+                            </Tooltip>
+                          </div>
+                        </th>
                       </>
                     )}
                     {dataModel.title === "Provider" && (
                       <>
                         <th>Provider Id</th>
                         <th>Name</th>
-                        <th className="d-flex align-items-center">
-                          Default
-                          <Tooltip
-                            placement="top"
-                            title="This is the default Provider against which appointments will happen from front end, You can keep only 1 active Provider"
-                          >
-                            <AiOutlineInfoCircle className="icon_default ml-1" />
-                          </Tooltip>
+                        <th className="text-center">
+                          <div className="d-flex justify-content-center align-items-center">
+                            Default
+                            <Tooltip
+                              placement="top"
+                              title="This is the default Provider against which appointments will happen from the front end. You can keep only 1 active Provider."
+                            >
+                              <AiOutlineInfoCircle className="icon_default ml-1" />
+                            </Tooltip>
+                          </div>
                         </th>
-                        {/* <th>Slots</th> */}
+                        <th className="text-center">
+                          <div className="d-flex justify-content-center align-items-center">
+                            In Use
+                            {/* ✅ Full instruction text shown on hover */}
+                            <Tooltip
+                              placement="top"
+                              title={IN_USE_TOOLTIP}
+                              overlayStyle={{ maxWidth: 320 }}
+                            >
+                              <AiOutlineInfoCircle className="icon_default ml-1" />
+                            </Tooltip>
+                          </div>
+                        </th>
                       </>
                     )}
-                    <></>
                   </tr>
                 </thead>
                 <tbody className="text-center">
@@ -181,6 +237,7 @@ const ClinicsModel = ({ show, dataModel, setShow, clinicName }) => {
                           <tr key={index}>
                             <td>{items.dentalOperatoryId}</td>
                             <td>{items.operatoryName}</td>
+                            {/* Default column */}
                             <td>
                               {yes.length === 0 ? (
                                 <Checkbox
@@ -188,7 +245,7 @@ const ClinicsModel = ({ show, dataModel, setShow, clinicName }) => {
                                     items.default === true ? true : false
                                   }
                                   onChange={(e) => onChange(e, items)}
-                                ></Checkbox>
+                                />
                               ) : (
                                 <Checkbox
                                   defaultChecked={items.default}
@@ -199,8 +256,25 @@ const ClinicsModel = ({ show, dataModel, setShow, clinicName }) => {
                                       : false
                                   }
                                   onChange={(e) => onChange(e, items)}
-                                ></Checkbox>
+                                />
                               )}
+                            </td>
+                            {/* In Use column */}
+                            <td>
+                              <Tooltip
+                                // title={
+                                //   items.active === true
+                                //     ? "Active in Open Dental (IsHidden = false)"
+                                //     : "Hidden in Open Dental (IsHidden = true) — uncheck IsHidden in Open Dental and re-sync to activate"
+                                // }
+                              >
+                                <span className="in-use-checkbox">
+                                  <Checkbox
+                                    checked={items.active === true}
+                                    disabled
+                                  />
+                                </span>
+                              </Tooltip>
                             </td>
                           </tr>
                         ))}
@@ -213,6 +287,7 @@ const ClinicsModel = ({ show, dataModel, setShow, clinicName }) => {
                           <tr key={index}>
                             <td>{item.dentalProviderId}</td>
                             <td>{item.providerName}</td>
+                            {/* Default column */}
                             <td>
                               {proTrue.length === 0 ? (
                                 <Checkbox
@@ -220,7 +295,7 @@ const ClinicsModel = ({ show, dataModel, setShow, clinicName }) => {
                                     item.default === true ? true : false
                                   }
                                   onChange={(e) => providersChange(e, item)}
-                                ></Checkbox>
+                                />
                               ) : (
                                 <Checkbox
                                   defaultChecked={item.default}
@@ -231,31 +306,26 @@ const ClinicsModel = ({ show, dataModel, setShow, clinicName }) => {
                                       : false
                                   }
                                   onChange={(e) => providersChange(e, item)}
-                                ></Checkbox>
-                              )}
-                              {/* <Checkbox
-                              defaultChecked={item.default}
-                              onChange={(e) => providersChange(e, item)}
-                            ></Checkbox> */}
-                            </td>
-                            {/* <td className="text-center">
-                              <div className="d-flex align-items-center justify-content-center gap-2">
-                                <AiOutlineEye
-                                  data-tip
-                                  data-for="ViewAppointmentSlots"
-                                  onClick={() => viewHandler(item)}
-                                  className="eye_view_provider cursors"
                                 />
-                                <Tooltip
-                                  id="ViewAppointmentSlots"
-                                  place="right"
-                                  type="dark"
-                                  effect="solid"
-                                >
-                                  View Appointment Slots
-                                </Tooltip>
-                              </div>
-                            </td> */}
+                              )}
+                            </td>
+                            {/* In Use column */}
+                            <td>
+                              <Tooltip
+                                title={
+                                  item.active === true
+                                    ? "Active in Open Dental (IsHidden = false)"
+                                    : "Hidden in Open Dental (IsHidden = true) — uncheck IsHidden in Open Dental and re-sync to activate"
+                                }
+                              >
+                                <span className="in-use-checkbox">
+                                  <Checkbox
+                                    checked={item.active === true}
+                                    disabled
+                                  />
+                                </span>
+                              </Tooltip>
+                            </td>
                           </tr>
                         ))}
                     </>
