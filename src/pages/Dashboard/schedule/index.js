@@ -558,32 +558,39 @@ const Schedule = () => {
     setView(newView);
   };
 
-  const handleSlotClick = (slotInfo) => {
-    const { start, action } = slotInfo;
-    const clickedDate = moment.utc(start).format("YYYY-MM-DD");
-    const today = moment.utc().format("YYYY-MM-DD");
+const handleSlotClick = (slotInfo) => {
+  const { start, action } = slotInfo;
 
-    if (moment(clickedDate).day() === 6 || moment(clickedDate).day() === 0) {
-      return;
-    }
+  const clickedDate = moment(start).format("YYYY-MM-DD");
+  
+  // ✅ America/Menominee ka actual aaj ka date
+  const americaToday = moment().tz("America/Menominee").format("YYYY-MM-DD");
 
-    if (moment(clickedDate).isBefore(today, "day")) {
-      return;
-    }
+  if (moment(clickedDate).day() === 6 || moment(clickedDate).day() === 0) {
+    return;
+  }
 
-    setSlotInfo(slotInfo);
+  // ✅ Sirf past DATES block karo, same day ke time slots nahi
+  if (moment(clickedDate).isBefore(americaToday, "day")) {
+    // toast.warning("Cannot book appointments for past dates.");
+    return;
+  }
 
-    if (view !== "month") setIsApptBookOpen(true);
-    if (isDayClosed == true) setIsApptBookOpen(false);
+  if (isDayClosed) {
+    toast.warning("This day is closed. Cannot book appointments.");
+    return;
+  }
 
-    if (action === "click" && view !== "day") {
-      // Use debounced function for date change
-      debouncedFetchSchedulerData(inputFields, clickedDate);
-      setCurrentDate(moment(clickedDate).format("YYYY-MM-DD HH:mm:ss"));
-      if (view !== "day") setView("day");
-    }
-  };
+  setSlotInfo(slotInfo);
 
+  if (view !== "month") setIsApptBookOpen(true);
+
+  if (action === "click" && view !== "day") {
+    debouncedFetchSchedulerData(inputFields, clickedDate);
+    setCurrentDate(moment(clickedDate).format("YYYY-MM-DD HH:mm:ss"));
+    if (view !== "day") setView("day");
+  }
+};
   const Event = React.memo(
     ({
       event,
