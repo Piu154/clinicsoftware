@@ -1015,7 +1015,7 @@ const Sidebar = ({ toggle, setToggle }) => {
           link: "Activity",
           targe: "_self",
           role: true,
-          disable: true,
+          disable: false,
         },
         {
           display: "Goal-Settings",
