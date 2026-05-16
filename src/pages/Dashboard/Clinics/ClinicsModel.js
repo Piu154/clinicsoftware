@@ -51,7 +51,7 @@ const ClinicsModel = ({ show, dataModel, setShow, clinicName }) => {
   const { operatories, providers, isLoading } = useSelector(
     (state) => state.operatoriesList
   );
-  console.log("operatories", operatories);
+  // console.log("operatories", operatories);
 
   useEffect(() => {
     const totalTrue =

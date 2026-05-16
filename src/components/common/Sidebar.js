@@ -1011,6 +1011,13 @@ const Sidebar = ({ toggle, setToggle }) => {
       icon: <RiListSettingsLine />,
       items: [
         {
+          display: "Activity",
+          link: "Activity",
+          targe: "_self",
+          role: true,
+          disable: true,
+        },
+        {
           display: "Goal-Settings",
           link: "Goal-Settings",
           targe: "_self",

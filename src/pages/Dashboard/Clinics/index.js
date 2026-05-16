@@ -28,7 +28,7 @@ import AddClinics from "./AddClinics";
 import EditClinics from "./EditClinics";
 import {
   fetchOperatories,
-  fetchOperatoriesforClinic,
+
   fetchProviders,
   fetchProvidersClinic,
 } from "../../../redux/operatoriesSlice/OperatoriesSlice";
@@ -122,7 +122,7 @@ const Clinics = () => {
       if (!params?.data) return;
 
       if (title === "Operatory") {
-        // dispatch(fetchOperatoriesforClinic(params.data.id));
+      
       } else {
         dispatch(fetchProvidersClinic(params.data.id));
       }

@@ -11,6 +11,8 @@ import lazyWithRetry from "../../lazyWithRetry";
 import AddEditEmailTemplate from "./EmailTemplate/AddEditEmailTemplate";
 import TreatmentIQ from "./RevenueIQ/TreatMentIQ";
 import TestSMS from "./setting/GHL/TestSMS";
+import Activity from "./Activity/Activity";
+
 const TraetmentCoordinator = lazyWithRetry(
   () =>
     import(
@@ -674,6 +676,21 @@ const PagesRoutes = () => {
               }
             >
               <GoalSettings />
+            </Suspense>
+          }
+        ></Route>
+                <Route
+          exact
+          path="/Activity"
+          element={
+            <Suspense
+              fallback={
+                <div>
+                  <Loader />
+                </div>
+              }
+            >
+              <Activity />
             </Suspense>
           }
         ></Route>
