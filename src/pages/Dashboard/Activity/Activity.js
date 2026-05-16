@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useContext } from "react";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
 import axiosInstance from "../../../helper/axiosInstance/axiosInstance";
+import SearchPatientOverview from "../../../components/PatientOverviews/SearchPatientOverview";
 
 // ─── ICONS ──────────────────────────────────────────────────────────────────
 const BellIcon = () => (
@@ -16,20 +17,18 @@ const FilterIcon = () => (
   </svg>
 );
 
-// const CalendarIcon = () => (
-//   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-//     <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
-//     <line x1="16" y1="2" x2="16" y2="6"/>
-//     <line x1="8" y1="2" x2="8" y2="6"/>
-//     <line x1="3" y1="10" x2="21" y2="10"/>
-//   </svg>
-// );
-
 const SpinnerIcon = () => (
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6366f1" strokeWidth="2.5">
     <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" strokeLinecap="round">
       <animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur="0.75s" repeatCount="indefinite"/>
     </path>
+  </svg>
+);
+
+// Checkmark icon for selected filter items
+const CheckIcon = () => (
+  <svg width="11" height="11" viewBox="0 0 12 12" fill="none">
+    <path d="M2 6l3 3 5-5" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
   </svg>
 );
 
@@ -73,19 +72,20 @@ const formatTime = (dateStr) => {
 };
 
 // ─── COMPONENT ───────────────────────────────────────────────────────────────
-// API response shape (all lowercase):
-// { id, patientId, name, message, type, isRead, clinicId, createdOn }
-
 export default function Activity() {
-  const { inputFields, startDate, endDate } = useContext(Context);
+  const { inputFields, startDate, endDate, setPatientInputFields } = useContext(Context);
 
+  const [searchPatientOverviewModal, setSearchPatientOverviewModal] = useState(false);
   const [notifications, setNotifications] = useState([]);
   const [isLoading,     setIsLoading]     = useState(false);
-  const [selectedType,  setSelectedType]  = useState(null);
-  const [activeTab,     setActiveTab]     = useState("Unread");
-  const [markingId,     setMarkingId]     = useState(null);
 
-  // ── GET /api/Notification/GetNotifications/{clinicId}?startDate=&endDate= ──
+  // ── Multi-select: Set of selected types ──────────────────
+  const [selectedTypes, setSelectedTypes] = useState(new Set());
+
+  const [activeTab,  setActiveTab]  = useState("Unread");
+  const [markingId,  setMarkingId]  = useState(null);
+
+  // ── GET notifications ─────────────────────────────────────
   const loadNotifications = async () => {
     if (!inputFields) return;
     setIsLoading(true);
@@ -94,7 +94,6 @@ export default function Activity() {
         `/api/Notification/GetNotifications/${inputFields}`,
         { params: { startDate, endDate } }
       );
-      // real response: { data: [...], status: { isSuccess: true } }
       setNotifications(
         data?.status?.isSuccess === true
           ? data.data
@@ -113,20 +112,41 @@ export default function Activity() {
     loadNotifications();
   }, [inputFields, startDate, endDate]);
 
-  // ── Distinct types for filter sidebar ────────────────────
-  // API field: "type" (lowercase)
+  // ── Distinct types ────────────────────────────────────────
   const distinctTypes = useMemo(
     () => [...new Set(notifications.map((n) => n.type).filter(Boolean))],
     [notifications]
   );
 
+  // ── Toggle one type in/out of selection ───────────────────
+  const toggleType = (type) => {
+    setSelectedTypes((prev) => {
+      const next = new Set(prev);
+      next.has(type) ? next.delete(type) : next.add(type);
+      return next;
+    });
+  };
+
+  // If all types are selected → deselect all; otherwise → select all
+  const selectAll = () => {
+    if (selectedTypes.size === distinctTypes.length && distinctTypes.length > 0) {
+      setSelectedTypes(new Set()); // deselect all
+    } else {
+      setSelectedTypes(new Set(distinctTypes)); // select all
+    }
+  };
+
+  const allSelected = distinctTypes.length > 0 && selectedTypes.size === distinctTypes.length;
+
+  // ── Filter: if none selected → show all; else show matches ─
   const typeFiltered = useMemo(
-    () => selectedType ? notifications.filter((n) => n.type === selectedType) : notifications,
-    [notifications, selectedType]
+    () =>
+      selectedTypes.size === 0 || allSelected
+        ? notifications
+        : notifications.filter((n) => selectedTypes.has(n.type)),
+    [notifications, selectedTypes]
   );
 
-  // Unread tab → isRead === false | All tab → everything
-  // API field: "isRead" (lowercase)
   const displayed = useMemo(
     () => activeTab === "Unread" ? typeFiltered.filter((n) => !n.isRead) : typeFiltered,
     [typeFiltered, activeTab]
@@ -137,24 +157,37 @@ export default function Activity() {
     [notifications]
   );
 
-  // ── PUT /api/Notification/{clinicId}/IsRead/{id} ──────────
-  // API field: "id" (lowercase)
-  const handleMarkRead = async (notif) => {
+  // ── PUT mark as read ──────────────────────────────────────
+  const handleMarkRead = async (notif, e) => {
+    // stop propagation so avatar click doesn't also mark-read
+    if (e) e.stopPropagation();
     if (notif.isRead || markingId) return;
     setMarkingId(notif.id);
     try {
-      await axiosInstance.put(
-        `/api/Notification/${inputFields}/IsRead/${notif.id}`
-      );
-      // optimistic update
+      await axiosInstance.put(`/api/Notification/${inputFields}/IsRead/${notif.id}`);
       setNotifications((prev) =>
         prev.map((n) => (n.id === notif.id ? { ...n, isRead: true } : n))
       );
     } catch {
-      // silently ignore — state unchanged, user can retry
+      // silent
     } finally {
       setMarkingId(null);
     }
+  };
+
+  // ── Open patient profile ──────────────────────────────────
+  const handleOpenPatient = (notif, e) => {
+    e.stopPropagation();
+    // mark as read first (fire and forget)
+    if (!notif.isRead) {
+      axiosInstance.put(`/api/Notification/${inputFields}/IsRead/${notif.id}`).catch(() => {});
+      setNotifications((prev) =>
+        prev.map((n) => (n.id === notif.id ? { ...n, isRead: true } : n))
+      );
+    }
+    // set patientId in context then open modal
+    setPatientInputFields(notif.patientId);
+    setSearchPatientOverviewModal(true);
   };
 
   // ─── RENDER ──────────────────────────────────────────────
@@ -168,36 +201,79 @@ export default function Activity() {
           <span style={s.sidebarTitle}>Filter Activity</span>
         </div>
 
-        <button style={s.selectAll} onClick={() => setSelectedType(null)}>
-          Select All
-        </button>
+        { /* Select All / Deselect All */ }
+        <div style={s.selectAllRow}>
+          <button style={s.selectAll} onClick={selectAll}>
+            {allSelected ? "Deselect All" : "Select All"}
+          </button>
+          {selectedTypes.size > 0 && (
+            <span style={s.activeCount}>{selectedTypes.size}/{distinctTypes.length}</span>
+          )}
+        </div>
 
         <div style={s.typeList}>
           {distinctTypes.map((type) => {
-            const color  = getTypeColor(type);
-            const active = selectedType === type;
-            const count  = notifications.filter((n) => n.type === type).length;
+            const color   = getTypeColor(type);
+            const active  = selectedTypes.has(type);
+            const count   = notifications.filter((n) => n.type === type).length;
             return (
               <button
                 key={type}
-                onClick={() => setSelectedType(active ? null : type)}
+                onClick={() => toggleType(type)}
                 style={{
                   ...s.typeItem,
                   background:  active ? `${color}12` : "transparent",
                   borderColor: active ? color          : "transparent",
                 }}
               >
-                <span style={{ width: 8, height: 8, borderRadius: "50%", background: color, flexShrink: 0 }} />
+                {/* Checkbox indicator */}
+                <span style={{
+                  ...s.checkbox,
+                  background:   active ? color : "#fff",
+                  borderColor:  active ? color : "#d1d5db",
+                }}>
+                  {active && <CheckIcon />}
+                </span>
+
+                <span style={{ width: 7, height: 7, borderRadius: "50%", background: color, flexShrink: 0 }} />
+
                 <span style={{ ...s.typeLabel, color: active ? color : "#374151", fontWeight: active ? 600 : 400 }}>
                   {type}
                 </span>
-                {active && (
-                  <span style={{ ...s.typeBadge, background: color }}>{count}</span>
-                )}
+
+                {/* count badge — always visible */}
+                <span style={{
+                  ...s.typeBadge,
+                  background: active ? color : "#e5e7eb",
+                  color:      active ? "#fff" : "#6b7280",
+                }}>
+                  {count}
+                </span>
               </button>
             );
           })}
         </div>
+
+        {/* Active filter chips summary at bottom of sidebar */}
+        {selectedTypes.size > 0 && (
+          <div style={s.chipArea}>
+            {[...selectedTypes].map((type) => {
+              const color = getTypeColor(type);
+              return (
+                <span
+                  key={type}
+                  style={{ ...s.miniChip, background: `${color}15`, color, borderColor: `${color}40` }}
+                >
+                  {type}
+                  <button
+                    style={s.miniChipX}
+                    onClick={() => toggleType(type)}
+                  >×</button>
+                </span>
+              );
+            })}
+          </div>
+        )}
       </aside>
 
       {/* ════ RIGHT — Notifications ═════════════════════════ */}
@@ -227,21 +303,26 @@ export default function Activity() {
             </div>
           </div>
 
-          <div style={s.subRow}>
-            {/* <CalendarIcon />
-            <span style={s.dateText}>{startDate} → {endDate}</span>?\ */}
-            {selectedType && (
-              <span style={{
-                ...s.chip,
-                background:  `${getTypeColor(selectedType)}15`,
-                color:        getTypeColor(selectedType),
-                borderColor: `${getTypeColor(selectedType)}40`,
-              }}>
-                {selectedType}
-                <button style={s.chipX} onClick={() => setSelectedType(null)}>×</button>
-              </span>
-            )}
-          </div>
+          {/* Active filter chips in header */}
+          {selectedTypes.size > 0 && (
+            <div style={s.subRow}>
+              {[...selectedTypes].map((type) => {
+                const color = getTypeColor(type);
+                return (
+                  <span key={type} style={{
+                    ...s.chip,
+                    background:  `${color}15`,
+                    color,
+                    borderColor: `${color}40`,
+                  }}>
+                    {type}
+                    <button style={s.chipX} onClick={() => toggleType(type)}>×</button>
+                  </span>
+                );
+              })}
+              <button style={s.clearAll} onClick={() => setSelectedTypes(new Set())}>Clear all</button>
+            </div>
+          )}
         </div>
 
         {/* List */}
@@ -261,13 +342,12 @@ export default function Activity() {
             </div>
 
           ) : displayed.map((notif) => {
-            // all fields lowercase: notif.id, notif.name, notif.type, notif.message, notif.isRead, notif.createdOn
             const typeColor = getTypeColor(notif.type);
             const isMarking = markingId === notif.id;
             return (
               <div
                 key={notif.id}
-                onClick={() => handleMarkRead(notif)}
+                onClick={(e) => handleMarkRead(notif, e)}
                 title={notif.isRead ? undefined : "Click to mark as read"}
                 style={{
                   ...s.item,
@@ -277,8 +357,26 @@ export default function Activity() {
                   opacity:    isMarking ? 0.55 : 1,
                 }}
               >
-                {/* Avatar */}
-                <div style={{ ...s.avatar, background: getAvatarColor(notif.name) }}>
+                {/* Avatar — click opens patient profile */}
+                <div
+                  onClick={(e) => handleOpenPatient(notif, e)}
+                  title={`View ${notif.name}'s profile`}
+                  style={{
+                    ...s.avatar,
+                    background: getAvatarColor(notif.name),
+                    cursor: "pointer",
+                    boxShadow: "0 0 0 2px transparent",
+                    transition: "box-shadow 0.15s, transform 0.15s",
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.boxShadow = `0 0 0 2.5px ${typeColor}`;
+                    e.currentTarget.style.transform = "scale(1.08)";
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.boxShadow = "0 0 0 2px transparent";
+                    e.currentTarget.style.transform = "scale(1)";
+                  }}
+                >
                   {getInitials(notif.name)}
                 </div>
 
@@ -288,7 +386,14 @@ export default function Activity() {
                     {notif.type}
                   </span>
                   <p style={s.msgText}>
-                    <strong style={s.msgName}>{notif.name}</strong>{" "}
+                    {/* Name is clickable too — opens patient profile */}
+                    <strong
+                      style={{ ...s.msgName, cursor: "pointer", textDecoration: "underline dotted" }}
+                      onClick={(e) => handleOpenPatient(notif, e)}
+                      title={`View ${notif.name}'s profile`}
+                    >
+                      {/* {notif.name} */}
+                    </strong>{" "}
                     <span style={{ color: "#6b7280" }}>{notif.message}</span>
                   </p>
                 </div>
@@ -309,6 +414,12 @@ export default function Activity() {
           )}
         </div>
       </main>
+
+      <SearchPatientOverview
+        searchPatientOverviewModal={searchPatientOverviewModal}
+        setSearchPatientOverviewModal={setSearchPatientOverviewModal}
+        isOpd={false}
+      />
     </div>
   );
 }
@@ -317,29 +428,38 @@ export default function Activity() {
 const s = {
   root:           { display: "flex", height: "100%", fontFamily: "'DM Sans','Segoe UI',sans-serif", background: "#f1f5f9", overflow: "hidden" },
 
-  sidebar:        { width: 220, minWidth: 200, background: "#fff", borderRight: "1px solid #e5e7eb", display: "flex", flexDirection: "column", padding: "18px 10px 18px 12px", overflowY: "auto" },
+  // Sidebar
+  sidebar:        { width: 230, minWidth: 210, background: "#fff", borderRight: "1px solid #e5e7eb", display: "flex", flexDirection: "column", padding: "18px 10px 18px 12px", overflowY: "auto" },
   sidebarHeading: { display: "flex", alignItems: "center", gap: 7, color: "#374151", marginBottom: 4, paddingLeft: 2 },
   sidebarTitle:   { fontSize: 12.5, fontWeight: 700, letterSpacing: "0.3px", color: "#111827" },
-  selectAll:      { background: "none", border: "none", color: "#2563eb", fontSize: 11.5, fontWeight: 600, cursor: "pointer", padding: "2px 2px", textAlign: "left", marginBottom: 8 },
+  selectAllRow:   { display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 },
+  selectAll:      { background: "none", border: "none", color: "#2563eb", fontSize: 11.5, fontWeight: 600, cursor: "pointer", padding: "2px 2px", textAlign: "left" },
+  activeCount:    { fontSize: 10.5, fontWeight: 700, background: "#2563eb", color: "#fff", borderRadius: 10, padding: "1px 7px" },
   typeList:       { display: "flex", flexDirection: "column", gap: 1 },
-  typeItem:       { display: "flex", alignItems: "center", gap: 9, padding: "7px 8px", borderRadius: 8, border: "1.5px solid transparent", cursor: "pointer", textAlign: "left", transition: "all 0.15s ease", width: "100%" },
+  typeItem:       { display: "flex", alignItems: "center", gap: 7, padding: "7px 8px", borderRadius: 8, border: "1.5px solid transparent", cursor: "pointer", textAlign: "left", transition: "all 0.15s ease", width: "100%" },
+  checkbox:       { width: 14, height: 14, borderRadius: 4, border: "1.5px solid", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, transition: "all 0.15s" },
   typeLabel:      { fontSize: 12.5, flex: 1, lineHeight: 1.3, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" },
-  typeBadge:      { color: "#fff", fontSize: 10, fontWeight: 700, borderRadius: 10, padding: "1px 6px", minWidth: 18, textAlign: "center" },
+  typeBadge:      { fontSize: 10, fontWeight: 700, borderRadius: 10, padding: "1px 6px", minWidth: 18, textAlign: "center", flexShrink: 0 },
+  chipArea:       { marginTop: 12, display: "flex", flexWrap: "wrap", gap: 4, paddingTop: 10, borderTop: "1px dashed #e5e7eb" },
+  miniChip:       { display: "inline-flex", alignItems: "center", gap: 3, fontSize: 10.5, fontWeight: 600, padding: "2px 7px", borderRadius: 20, border: "1px solid" },
+  miniChipX:      { background: "none", border: "none", cursor: "pointer", fontSize: 12, lineHeight: 1, padding: 0, color: "inherit" },
 
+  // Main
   main:           { flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: "#fff" },
   header:         { borderBottom: "1px solid #e5e7eb", padding: "16px 22px 11px", flexShrink: 0 },
-  headerTop:      { display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 },
+  headerTop:      { display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 6 },
   titleGroup:     { display: "flex", alignItems: "center", gap: 8, color: "#111827" },
   title:          { fontSize: 17, fontWeight: 700, margin: 0, letterSpacing: "-0.3px", color: "#111827" },
   unreadBadge:    { background: "#2563eb", color: "#fff", fontSize: 11, fontWeight: 700, borderRadius: 20, padding: "1px 7px" },
   tabGroup:       { display: "flex", background: "#f3f4f6", borderRadius: 8, padding: 3, gap: 2 },
   tabBtn:         { background: "transparent", border: "none", borderRadius: 6, padding: "5px 13px", fontSize: 12.5, fontWeight: 500, color: "#6b7280", cursor: "pointer", transition: "all 0.15s" },
   tabBtnActive:   { background: "#fff", color: "#111827", fontWeight: 700, boxShadow: "0 1px 4px rgba(0,0,0,0.1)" },
-  subRow:         { display: "flex", alignItems: "center", gap: 5, fontSize: 11.5, color: "#9ca3af", flexWrap: "wrap" },
-  dateText:       { fontSize: 11.5, color: "#9ca3af" },
-  chip:           { display: "inline-flex", alignItems: "center", gap: 4, fontSize: 11, fontWeight: 600, padding: "2px 8px", borderRadius: 20, border: "1px solid", marginLeft: 4 },
+  subRow:         { display: "flex", alignItems: "center", gap: 5, fontSize: 11.5, color: "#9ca3af", flexWrap: "wrap", paddingTop: 6 },
+  chip:           { display: "inline-flex", alignItems: "center", gap: 4, fontSize: 11, fontWeight: 600, padding: "2px 8px", borderRadius: 20, border: "1px solid" },
   chipX:          { background: "none", border: "none", cursor: "pointer", fontSize: 14, lineHeight: 1, padding: 0, color: "inherit" },
+  clearAll:       { background: "none", border: "none", color: "#ef4444", fontSize: 11, fontWeight: 600, cursor: "pointer", padding: "2px 4px", marginLeft: 2 },
 
+  // List
   list:           { flex: 1, overflowY: "auto", display: "flex", flexDirection: "column" },
   center:         { flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10, padding: "60px 24px" },
   centerText:     { fontSize: 13, color: "#9ca3af" },

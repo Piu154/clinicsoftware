@@ -940,7 +940,7 @@ const TreatmentIQSearch = () => {
     setStartDate,
     endDate,
     setEndDate,
-    setPatientInputFields,
+    setPsetPatientInputFieldsatientInputFields,
     isModalOpen,
     setIsModalOpen,
     msg,
