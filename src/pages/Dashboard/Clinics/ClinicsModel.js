@@ -49,7 +49,7 @@ const ClinicsModel = ({ show, dataModel, setShow, clinicName }) => {
   const [proTrue, setProTrue] = useState([]);
 
   const { operatories, providers, isLoading } = useSelector(
-    (state) => state.operatoriesList
+    (state) => state.operatoriesList,
   );
   // console.log("operatories", operatories);
 
@@ -212,19 +212,6 @@ const ClinicsModel = ({ show, dataModel, setShow, clinicName }) => {
                             </Tooltip>
                           </div>
                         </th>
-                        <th className="text-center">
-                          <div className="d-flex justify-content-center align-items-center">
-                            In Use
-                            {/* ✅ Full instruction text shown on hover */}
-                            <Tooltip
-                              placement="top"
-                              title={IN_USE_TOOLTIP}
-                              overlayStyle={{ maxWidth: 320 }}
-                            >
-                              <AiOutlineInfoCircle className="icon_default ml-1" />
-                            </Tooltip>
-                          </div>
-                        </th>
                       </>
                     )}
                   </tr>
@@ -262,11 +249,11 @@ const ClinicsModel = ({ show, dataModel, setShow, clinicName }) => {
                             {/* In Use column */}
                             <td>
                               <Tooltip
-                                // title={
-                                //   items.active === true
-                                //     ? "Active in Open Dental (IsHidden = false)"
-                                //     : "Hidden in Open Dental (IsHidden = true) — uncheck IsHidden in Open Dental and re-sync to activate"
-                                // }
+                              // title={
+                              //   items.active === true
+                              //     ? "Active in Open Dental (IsHidden = false)"
+                              //     : "Hidden in Open Dental (IsHidden = true) — uncheck IsHidden in Open Dental and re-sync to activate"
+                              // }
                               >
                                 <span className="in-use-checkbox">
                                   <Checkbox
@@ -310,22 +297,6 @@ const ClinicsModel = ({ show, dataModel, setShow, clinicName }) => {
                               )}
                             </td>
                             {/* In Use column */}
-                            <td>
-                              <Tooltip
-                                title={
-                                  item.active === true
-                                    ? "Active in Open Dental (IsHidden = false)"
-                                    : "Hidden in Open Dental (IsHidden = true) — uncheck IsHidden in Open Dental and re-sync to activate"
-                                }
-                              >
-                                <span className="in-use-checkbox">
-                                  <Checkbox
-                                    checked={item.active === true}
-                                    disabled
-                                  />
-                                </span>
-                              </Tooltip>
-                            </td>
                           </tr>
                         ))}
                     </>
