@@ -25,23 +25,60 @@ import { GoSearch } from "react-icons/go";
 import { audittrial } from "../../redux/AudittrailSlice/AudittrailSlice";
 import PatientSearchByOpd from "../../components/common/PatientSearchByOpd";
 
+import NotificationBell from "./PracticeIQ/Notificationbell";
+import axiosInstance from "../../helper/axiosInstance/axiosInstance";
+
 const Dashboard = () => {
   const dispatch = useDispatch();
   const location = useLocation();
   const navigate = useNavigate();
-  const { setKPIAddAccess, setDefaultDate, user, inputFields } =
-    useContext(Context);
+  const {
+    setKPIAddAccess,
+    setDefaultDate,
+    user,
+    inputFields,
+    startDate,
+    endDate,
+  } = useContext(Context);
   const [toggle, setToggle] = useState(false);
   const [showEdit, setShowEdit] = useState(false);
   const [modifyId, setModifyId] = useState(null);
   const [title, setTitle] = useState("");
   const { userName } = useSelector((state) => state.OtpSlices);
-  // const { users } = useSelector((state) => state.usersList);
   const { pathname } = location;
   const [showSearch, setShowSearch] = useState(false);
-  // const token = localStorage.getItem("_t");
-  // console.log("userName", userName);
-  /////////////////////////////////////////////
+
+  // ── Notifications state ──────────────────────────────────────────
+  const [notifications, setNotifications] = useState([]);
+  const [isLoadingNotif, setIsLoadingNotif] = useState(false);
+
+  const loadNotifications = async () => {
+    if (!inputFields) return;
+    setIsLoadingNotif(true);
+    try {
+      const { data } = await axiosInstance.get(
+        `/api/Notification/GetNotifications/${inputFields}`,
+        { params: { startDate, endDate } },
+      );
+      setNotifications(
+        data?.status?.isSuccess === true
+          ? data.data
+          : Array.isArray(data)
+            ? data
+            : [],
+      );
+    } catch {
+      setNotifications([]);
+    } finally {
+      setIsLoadingNotif(false);
+    }
+  };
+
+  useEffect(() => {
+    loadNotifications();
+  }, [inputFields, startDate, endDate]);
+  // ────────────────────────────────────────────────────────────────
+
   useEffect(() => {
     if (
       pathname !== "/PracticeIQ" &&
@@ -62,65 +99,46 @@ const Dashboard = () => {
     }
   }, [pathname, userName, setKPIAddAccess]);
 
-  // useEffect(() => {
-  //   dispatch(fetchUsers());
-  // }, [dispatch]);
-
-  ///////// TO RELOAD THE PAGE AT MIDNIGHT 12 AM AS PER CDT TIMEZONE /////////////////
+  // Reload at midnight CDT
   useEffect(() => {
     const reloadAtMidnight = () => {
       const currentDateTimeCDT = moment().tz("America/Menominee");
       const currentCDTTime = currentDateTimeCDT.format("HH:mm:ss");
-
       if (currentCDTTime === "00:00:00") {
-        // It's midnight, trigger a reload
         window.location.reload();
       }
     };
-    // Calculate the time until midnight
     const now = moment().tz("America/Menominee");
-    const midnight = now.clone().startOf("day").add(1, "day"); // Next midnight
+    const midnight = now.clone().startOf("day").add(1, "day");
     const timeUntilMidnight = midnight.diff(now);
-
-    // Set a timeout to trigger the reload at midnight
     const timeout = setTimeout(reloadAtMidnight, timeUntilMidnight);
-
-    return () => {
-      clearTimeout(timeout); // Clear the timeout when the component is unmounted
-    };
+    return () => clearTimeout(timeout);
   }, []);
-  ///////// TO RELOAD THE PAGE AT MIDNIGHT 12 AM AS PER CDT TIMEZONE /////////////////
 
-  //////////////////// BROWSER TAB TITLE ////////////////////////////////
+  // Browser tab title
   useEffect(() => {
-    // Split the pathname and remove any empty strings
     const segments = pathname.split("/").filter(Boolean);
-    // Take the last segment for the title
     const lastSegment = segments[segments.length - 1] || "";
-    // Replace underscores with spaces and capitalize the first letter of each word
     const formattedTitle = lastSegment
       .replace("_", " ")
       .split(" ")
       ?.map((word) => word.charAt(0).toUpperCase() + word.slice(1))
       .join(" ");
-
     document.title = formattedTitle
       ? `${formattedTitle} - Dental Booking Online`
       : "Dental Booking Online";
   }, [pathname]);
-  //////////////////// BROWSER TAB TITLE ////////////////////////////////
 
   const nameClaim =
     userName?.["http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name"];
   const displayName = Array.isArray(nameClaim) ? nameClaim[0] : nameClaim;
-  // console.log("displayName", displayName);
+
   const Logout = async () => {
     dispatch(
       audittrial({
         clinicId: inputFields,
-        comment: `
-        Logged Out`,
-      })
+        comment: `Logged Out`,
+      }),
     );
     navigate("/logout");
   };
@@ -130,14 +148,10 @@ const Dashboard = () => {
       "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress"
     ];
 
-  //************AS IN TOKEN RESPONSE WE ARE GETTING EMAIL ID IN THE FIELD OF NAME */
   const getUsers = user.filter((e) => e.email === email);
-
-  //************ ******************************************************************//
 
   const myProfile = () => {
     const allFruits = Object.assign({}, ...getUsers);
-    // console.log('allFruits', allFruits)
     setModifyId({ ...allFruits, roles: allFruits.roleName.toString() });
     setShowEdit(true);
     setTitle("My Profile");
@@ -149,35 +163,26 @@ const Dashboard = () => {
     navigator.clipboard
       .writeText(logoutUrl)
       .then(() => {
-        toast.success("Copied Successfully!", {
-          position: "top-right",
-        });
+        toast.success("Copied Successfully!", { position: "top-right" });
       })
       .catch((err) => {
-        toast.error("Failed to copy URL", {
-          position: "top-right",
-        });
+        toast.error("Failed to copy URL", { position: "top-right" });
         console.error("Error copying to clipboard:", err);
       });
   };
+
   useEffect(() => {
     const handleResize = () => {
-      if (window.innerWidth >= 768) {
-        setShowSearch(false); // auto-hide mobile dropdown on desktop view
-      }
+      if (window.innerWidth >= 768) setShowSearch(false);
     };
-
-    // Initial check
     handleResize();
-
-    // Listen for resize
     window.addEventListener("resize", handleResize);
-
     return () => window.removeEventListener("resize", handleResize);
   }, []);
+
   return (
     <>
-      <div className="dashboard  d-flex">
+      <div className="dashboard d-flex">
         <Sidebar toggle={toggle} setToggle={setToggle} />
         <div
           onClick={() => setToggle(false)}
@@ -199,10 +204,8 @@ const Dashboard = () => {
                   </div>
 
                   <div
-                    className="d-none d-md-flex align-items-center  "
-                    style={{
-                      gap: "2rem",
-                    }}
+                    className="d-none d-md-flex align-items-center"
+                    style={{ gap: "2rem" }}
                   >
                     <ClinicSearch />
                     <PatientSearch />
@@ -210,9 +213,12 @@ const Dashboard = () => {
                   </div>
                 </div>
 
-                <div className="d-flex align-items-center">
+                <div
+                  className="d-flex align-items-center"
+                  style={{ gap: "8px" }}
+                >
                   <GoSearch
-                    className="search_icon d-md-none "
+                    className="search_icon d-md-none"
                     style={{ fontSize: "1.2rem", cursor: "pointer" }}
                     onClick={() => setShowSearch(!showSearch)}
                   />
@@ -227,11 +233,7 @@ const Dashboard = () => {
                         style={{ fontSize: "1rem" }}
                         className="mr-1"
                       />
-                      <span
-                        style={{
-                          fontSize: "12.33px",
-                        }}
-                      >
+                      <span style={{ fontSize: "12.33px" }}>
                         Hi,&nbsp;
                         {userName &&
                           userName[
@@ -265,6 +267,24 @@ const Dashboard = () => {
                       </Dropdown>
                     </Dropdown.Menu>
                   </Dropdown>
+
+                  {/* ── Bell with notification dropdown ── */}
+                  <NotificationBell
+                    notifications={notifications}
+                    isLoading={isLoadingNotif}
+                    onMarkRead={(id) =>
+                      setNotifications((prev) =>
+                        prev.map((n) =>
+                          n.id === id ? { ...n, isRead: true } : n,
+                        ),
+                      )
+                    }
+                    onMarkAllRead={() =>
+                      setNotifications((prev) =>
+                        prev.map((n) => ({ ...n, isRead: true })),
+                      )
+                    }
+                  />
                 </div>
               </div>
 
@@ -277,7 +297,7 @@ const Dashboard = () => {
                 </div>
               )}
             </div>
-            <div className="px-3 pt-1 overflow-hidden  switch_class ">
+            <div className="px-3 pt-1 overflow-hidden switch_class">
               <SwitchLink />
               <PagesRoutes />
             </div>

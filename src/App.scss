@@ -654,7 +654,7 @@
 //   background-color: red;
 // }
 .custom-dropdown {
-  width: 290px !important;
+  width: 145px !important;
   // background-color: red;
 }
 .custom-dropdown-style {
@@ -1691,4 +1691,8 @@ tbody tr {
 
 .gap_class{
   gap:25.5rem !important
+}
+.profile_menu {
+  transform: translate(-1px, 34px) !important;
+  inset: 0px 0px auto auto !important;
 }
