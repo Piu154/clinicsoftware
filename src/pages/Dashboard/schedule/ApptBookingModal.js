@@ -128,11 +128,11 @@ const ApptBookingModal = ({ isApptBookOpen, setIsApptBookOpen, slotInfo }) => {
   const { inputFields } = useContext(Context);
   const [patientSearch, setPatientSearch] = useState("");
   const { PatientsID, PatientsIDIsLoading } = useSelector(
-    (state) => state.patientsList
+    (state) => state.patientsList,
   );
   // console.log("PatientsID", PatientsID);
   const { isLoadingBookAppmtSchedular } = useSelector(
-    (state) => state.schedular
+    (state) => state.schedular,
   );
   const { operatories } = useSelector((state) => state.operatoriesList);
 
@@ -176,7 +176,7 @@ const ApptBookingModal = ({ isApptBookOpen, setIsApptBookOpen, slotInfo }) => {
   const checkInput = () => {
     if (isApptBookOpen) {
       const operatory = operatories?.find(
-        (item) => item.dentalOperatoryId === slotInfo.resourceId
+        (item) => item.dentalOperatoryId === slotInfo.resourceId,
       );
       return operatory ? operatory.operatoryName : "";
     }
@@ -198,7 +198,7 @@ const ApptBookingModal = ({ isApptBookOpen, setIsApptBookOpen, slotInfo }) => {
 
     // Create a Date object with the initial date and time
     const nowl = new Date(
-      moment(slotInfo?.start).format("YYYY-MM-DDTHH:mm:ss.SSS")
+      moment(slotInfo?.start).format("YYYY-MM-DDTHH:mm:ss.SSS"),
     );
 
     // Update the hours and minutes
@@ -276,17 +276,17 @@ const ApptBookingModal = ({ isApptBookOpen, setIsApptBookOpen, slotInfo }) => {
         dispatch(fetchBookAppmtSchedular(aptInfo))
           .unwrap()
           .then((res) => {
-            console.log("res", res);
+            // console.log("res", res);
             if (res?.data?.status?.isSuccess == true) {
               dispatch(
                 fetchSchedularData({
                   inputFields,
                   currentDate: moment(slotInfo.start).format("YYYY-MM-DD"),
-                })
+                }),
               );
-              toast.success(`${res?.data?.data}`, {
-                position: "top-right",
-              });
+              // toast.success(`${res?.data?.data}`, {
+              //   position: "top-right",
+              // });
               setPatientSearch("");
               setFormData({
                 firstName: "",
@@ -346,7 +346,6 @@ const ApptBookingModal = ({ isApptBookOpen, setIsApptBookOpen, slotInfo }) => {
       }))
     : [];
 
-
   function debounce(func, delay) {
     let timer;
     return function (...args) {
@@ -359,11 +358,11 @@ const ApptBookingModal = ({ isApptBookOpen, setIsApptBookOpen, slotInfo }) => {
     debounce(async (searchText) => {
       if (inputFields !== 0 && inputFields !== "") {
         dispatch(
-          fetchPatientsID({ inputFields: inputFields, text: searchText })
+          fetchPatientsID({ inputFields: inputFields, text: searchText }),
         );
       }
     }, 800),
-    [inputFields]
+    [inputFields],
   );
 
   const autoFill = (option) => {
@@ -408,7 +407,7 @@ const ApptBookingModal = ({ isApptBookOpen, setIsApptBookOpen, slotInfo }) => {
       let startTime = moment(slotInfo?.start).format("hh:mm A");
       // Find the index of the selected value
       const selectedIndex = endDateList.findIndex(
-        (item) => item.value === startTime
+        (item) => item.value === startTime,
       );
 
       // Return the sliced array from the next index

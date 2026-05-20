@@ -27,6 +27,7 @@ import PatientSearchByOpd from "../../components/common/PatientSearchByOpd";
 
 import NotificationBell from "./PracticeIQ/Notificationbell";
 import axiosInstance from "../../helper/axiosInstance/axiosInstance";
+import connection from "../../services/signalrService";
 
 const Dashboard = () => {
   const dispatch = useDispatch();
@@ -39,6 +40,8 @@ const Dashboard = () => {
     inputFields,
     startDate,
     endDate,
+    notifications,
+    setNotifications,
   } = useContext(Context);
   const [toggle, setToggle] = useState(false);
   const [showEdit, setShowEdit] = useState(false);
@@ -48,8 +51,6 @@ const Dashboard = () => {
   const { pathname } = location;
   const [showSearch, setShowSearch] = useState(false);
 
-  // ── Notifications state ──────────────────────────────────────────
-  const [notifications, setNotifications] = useState([]);
   const [isLoadingNotif, setIsLoadingNotif] = useState(false);
 
   const loadNotifications = async () => {
@@ -77,8 +78,44 @@ const Dashboard = () => {
   useEffect(() => {
     loadNotifications();
   }, [inputFields, startDate, endDate]);
-  // ────────────────────────────────────────────────────────────────
 
+  useEffect(() => {
+    const startConnection = async () => {
+      try {
+        if (connection.state === "Disconnected") {
+          await connection.start();
+          console.log("SignalR connected");
+        }
+      } catch (err) {
+        console.error("SignalR connection error:", err);
+      }
+    };
+
+    startConnection();
+
+    connection.on("NotificationReceived", (newNotification) => {
+      setNotifications((prev) => [
+        { ...newNotification, isRead: false },
+        ...prev,
+      ]);
+    });
+
+    connection.on("NotificationRead", (notificationId) => {
+      setNotifications((prev) =>
+        prev.map((n) => (n.id === notificationId ? { ...n } : n)),
+      );
+    });
+
+    connection.on("AllNotificationsRead", () => {
+      setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+    });
+
+    return () => {
+      connection.off("ReceiveNotification");
+      connection.off("NotificationRead");
+      connection.off("AllNotificationsRead");
+    };
+  }, []);
   useEffect(() => {
     if (
       pathname !== "/PracticeIQ" &&

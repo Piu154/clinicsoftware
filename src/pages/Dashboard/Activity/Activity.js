@@ -5,22 +5,57 @@ import SearchPatientOverview from "../../../components/PatientOverviews/SearchPa
 
 // ─── ICONS ──────────────────────────────────────────────────────────────────
 const BellIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
-    <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+    <path d="M13.73 21a2 2 0 0 1-3.46 0" />
   </svg>
 );
 
 const FilterIcon = () => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-    <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+  <svg
+    width="14"
+    height="14"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.5"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
   </svg>
 );
 
 const SpinnerIcon = () => (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6366f1" strokeWidth="2.5">
-    <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" strokeLinecap="round">
-      <animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur="0.75s" repeatCount="indefinite"/>
+  <svg
+    width="22"
+    height="22"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="#6366f1"
+    strokeWidth="2.5"
+  >
+    <path
+      d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"
+      strokeLinecap="round"
+    >
+      <animateTransform
+        attributeName="transform"
+        type="rotate"
+        from="0 12 12"
+        to="360 12 12"
+        dur="0.75s"
+        repeatCount="indefinite"
+      />
     </path>
   </svg>
 );
@@ -28,31 +63,52 @@ const SpinnerIcon = () => (
 // Checkmark icon for selected filter items
 const CheckIcon = () => (
   <svg width="11" height="11" viewBox="0 0 12 12" fill="none">
-    <path d="M2 6l3 3 5-5" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+    <path
+      d="M2 6l3 3 5-5"
+      stroke="#fff"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
   </svg>
 );
 
 // ─── HELPERS ─────────────────────────────────────────────────────────────────
 const TYPE_COLORS = {
-  "Appt Request":             "#f97316",
-  "Appointment":              "#3b82f6",
-  "Form":                     "#8b5cf6",
-  "Payment":                  "#10b981",
-  "Refund":                   "#ef4444",
-  "Dispute":                  "#f59e0b",
-  "Payment Plan":             "#06b6d4",
-  "Feedback":                 "#ec4899",
-  "Review":                   "#84cc16",
+  "Appt Request": "#f97316",
+  Appointment: "#3b82f6",
+  Form: "#8b5cf6",
+  Payment: "#10b981",
+  Refund: "#ef4444",
+  Dispute: "#f59e0b",
+  "Payment Plan": "#06b6d4",
+  Feedback: "#ec4899",
+  Review: "#84cc16",
   "Missed Call & Voice Mail": "#6366f1",
-  "Top-up Balance":           "#14b8a6",
-  "Communication":            "#f43f5e",
-  default:                    "#94a3b8",
+  "Top-up Balance": "#14b8a6",
+  Communication: "#f43f5e",
+  default: "#94a3b8",
 };
 
-const getTypeColor   = (type) => TYPE_COLORS[type] || TYPE_COLORS.default;
-const getInitials    = (name = "") => name.split(" ").slice(0, 2).map((w) => w[0] ?? "").join("").toUpperCase();
+const getTypeColor = (type) => TYPE_COLORS[type] || TYPE_COLORS.default;
+const getInitials = (name = "") =>
+  name
+    .split(" ")
+    .slice(0, 2)
+    .map((w) => w[0] ?? "")
+    .join("")
+    .toUpperCase();
 const getAvatarColor = (name = "") => {
-  const palette = ["#6366f1","#0ea5e9","#10b981","#f59e0b","#ec4899","#8b5cf6","#ef4444","#14b8a6"];
+  const palette = [
+    "#6366f1",
+    "#0ea5e9",
+    "#10b981",
+    "#f59e0b",
+    "#ec4899",
+    "#8b5cf6",
+    "#ef4444",
+    "#14b8a6",
+  ];
   let h = 0;
   for (let i = 0; i < name.length; i++) h = name.charCodeAt(i) + ((h << 5) - h);
   return palette[Math.abs(h) % palette.length];
@@ -62,28 +118,39 @@ const formatTime = (dateStr) => {
   if (!dateStr) return "";
   const diff = Date.now() - new Date(dateStr).getTime();
   const mins = Math.floor(diff / 60000);
-  const hrs  = Math.floor(diff / 3600000);
+  const hrs = Math.floor(diff / 3600000);
   const days = Math.floor(diff / 86400000);
-  if (mins < 1)  return "just now";
+  if (mins < 1) return "just now";
   if (mins < 60) return `${mins}m ago`;
-  if (hrs  < 24) return `${hrs}h ago`;
+  if (hrs < 24) return `${hrs}h ago`;
   if (days < 30) return `${days}d ago`;
-  return new Date(dateStr).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  return new Date(dateStr).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+  });
 };
 
 // ─── COMPONENT ───────────────────────────────────────────────────────────────
 export default function Activity() {
-  const { inputFields, startDate, endDate, setPatientInputFields } = useContext(Context);
+  const {
+    inputFields,
+    startDate,
+    endDate,
+    setPatientInputFields,
+    notifications,
+    setNotifications,
+  } = useContext(Context);
 
-  const [searchPatientOverviewModal, setSearchPatientOverviewModal] = useState(false);
-  const [notifications, setNotifications] = useState([]);
-  const [isLoading,     setIsLoading]     = useState(false);
+  const [searchPatientOverviewModal, setSearchPatientOverviewModal] =
+    useState(false);
+
+  const [isLoading, setIsLoading] = useState(false);
 
   // ── Multi-select: Set of selected types ──────────────────
   const [selectedTypes, setSelectedTypes] = useState(new Set());
 
-  const [activeTab,  setActiveTab]  = useState("Unread");
-  const [markingId,  setMarkingId]  = useState(null);
+  const [activeTab, setActiveTab] = useState("Unread");
+  const [markingId, setMarkingId] = useState(null);
 
   // ── GET notifications ─────────────────────────────────────
   const loadNotifications = async () => {
@@ -92,14 +159,14 @@ export default function Activity() {
     try {
       const { data } = await axiosInstance.get(
         `/api/Notification/GetNotifications/${inputFields}`,
-        { params: { startDate, endDate } }
+        { params: { startDate, endDate } },
       );
       setNotifications(
         data?.status?.isSuccess === true
           ? data.data
           : Array.isArray(data)
-          ? data
-          : []
+            ? data
+            : [],
       );
     } catch {
       setNotifications([]);
@@ -115,7 +182,7 @@ export default function Activity() {
   // ── Distinct types ────────────────────────────────────────
   const distinctTypes = useMemo(
     () => [...new Set(notifications.map((n) => n.type).filter(Boolean))],
-    [notifications]
+    [notifications],
   );
 
   // ── Toggle one type in/out of selection ───────────────────
@@ -129,14 +196,18 @@ export default function Activity() {
 
   // If all types are selected → deselect all; otherwise → select all
   const selectAll = () => {
-    if (selectedTypes.size === distinctTypes.length && distinctTypes.length > 0) {
+    if (
+      selectedTypes.size === distinctTypes.length &&
+      distinctTypes.length > 0
+    ) {
       setSelectedTypes(new Set()); // deselect all
     } else {
       setSelectedTypes(new Set(distinctTypes)); // select all
     }
   };
 
-  const allSelected = distinctTypes.length > 0 && selectedTypes.size === distinctTypes.length;
+  const allSelected =
+    distinctTypes.length > 0 && selectedTypes.size === distinctTypes.length;
 
   // ── Filter: if none selected → show all; else show matches ─
   const typeFiltered = useMemo(
@@ -144,17 +215,20 @@ export default function Activity() {
       selectedTypes.size === 0 || allSelected
         ? notifications
         : notifications.filter((n) => selectedTypes.has(n.type)),
-    [notifications, selectedTypes]
+    [notifications, selectedTypes],
   );
 
   const displayed = useMemo(
-    () => activeTab === "Unread" ? typeFiltered.filter((n) => !n.isRead) : typeFiltered,
-    [typeFiltered, activeTab]
+    () =>
+      activeTab === "Unread"
+        ? typeFiltered.filter((n) => !n.isRead)
+        : typeFiltered,
+    [typeFiltered, activeTab],
   );
 
   const unreadCount = useMemo(
     () => notifications.filter((n) => !n.isRead).length,
-    [notifications]
+    [notifications],
   );
 
   // ── PUT mark as read ──────────────────────────────────────
@@ -164,9 +238,11 @@ export default function Activity() {
     if (notif.isRead || markingId) return;
     setMarkingId(notif.id);
     try {
-      await axiosInstance.put(`/api/Notification/${inputFields}/IsRead/${notif.id}`);
+      await axiosInstance.put(
+        `/api/Notification/${inputFields}/IsRead/${notif.id}`,
+      );
       setNotifications((prev) =>
-        prev.map((n) => (n.id === notif.id ? { ...n, isRead: true } : n))
+        prev.map((n) => (n.id === notif.id ? { ...n, isRead: true } : n)),
       );
     } catch {
       // silent
@@ -180,9 +256,11 @@ export default function Activity() {
     e.stopPropagation();
     // mark as read first (fire and forget)
     if (!notif.isRead) {
-      axiosInstance.put(`/api/Notification/${inputFields}/IsRead/${notif.id}`).catch(() => {});
+      axiosInstance
+        .put(`/api/Notification/${inputFields}/IsRead/${notif.id}`)
+        .catch(() => {});
       setNotifications((prev) =>
-        prev.map((n) => (n.id === notif.id ? { ...n, isRead: true } : n))
+        prev.map((n) => (n.id === notif.id ? { ...n, isRead: true } : n)),
       );
     }
     // set patientId in context then open modal
@@ -193,7 +271,6 @@ export default function Activity() {
   // ─── RENDER ──────────────────────────────────────────────
   return (
     <div style={s.root}>
-
       {/* ════ LEFT — Filter Activity ════════════════════════ */}
       <aside style={s.sidebar}>
         <div style={s.sidebarHeading}>
@@ -201,52 +278,72 @@ export default function Activity() {
           <span style={s.sidebarTitle}>Filter Activity</span>
         </div>
 
-        { /* Select All / Deselect All */ }
+        {/* Select All / Deselect All */}
         <div style={s.selectAllRow}>
           <button style={s.selectAll} onClick={selectAll}>
             {allSelected ? "Deselect All" : "Select All"}
           </button>
           {selectedTypes.size > 0 && (
-            <span style={s.activeCount}>{selectedTypes.size}/{distinctTypes.length}</span>
+            <span style={s.activeCount}>
+              {selectedTypes.size}/{distinctTypes.length}
+            </span>
           )}
         </div>
 
         <div style={s.typeList}>
           {distinctTypes.map((type) => {
-            const color   = getTypeColor(type);
-            const active  = selectedTypes.has(type);
-            const count   = notifications.filter((n) => n.type === type).length;
+            const color = getTypeColor(type);
+            const active = selectedTypes.has(type);
+            const count = notifications.filter((n) => n.type === type).length;
             return (
               <button
                 key={type}
                 onClick={() => toggleType(type)}
                 style={{
                   ...s.typeItem,
-                  background:  active ? `${color}12` : "transparent",
-                  borderColor: active ? color          : "transparent",
+                  background: active ? `${color}12` : "transparent",
+                  borderColor: active ? color : "transparent",
                 }}
               >
                 {/* Checkbox indicator */}
-                <span style={{
-                  ...s.checkbox,
-                  background:   active ? color : "#fff",
-                  borderColor:  active ? color : "#d1d5db",
-                }}>
+                <span
+                  style={{
+                    ...s.checkbox,
+                    background: active ? color : "#fff",
+                    borderColor: active ? color : "#d1d5db",
+                  }}
+                >
                   {active && <CheckIcon />}
                 </span>
 
-                <span style={{ width: 7, height: 7, borderRadius: "50%", background: color, flexShrink: 0 }} />
+                <span
+                  style={{
+                    width: 7,
+                    height: 7,
+                    borderRadius: "50%",
+                    background: color,
+                    flexShrink: 0,
+                  }}
+                />
 
-                <span style={{ ...s.typeLabel, color: active ? color : "#374151", fontWeight: active ? 600 : 400 }}>
+                <span
+                  style={{
+                    ...s.typeLabel,
+                    color: active ? color : "#374151",
+                    fontWeight: active ? 600 : 400,
+                  }}
+                >
                   {type}
                 </span>
 
                 {/* count badge — always visible */}
-                <span style={{
-                  ...s.typeBadge,
-                  background: active ? color : "#e5e7eb",
-                  color:      active ? "#fff" : "#6b7280",
-                }}>
+                <span
+                  style={{
+                    ...s.typeBadge,
+                    background: active ? color : "#e5e7eb",
+                    color: active ? "#fff" : "#6b7280",
+                  }}
+                >
                   {count}
                 </span>
               </button>
@@ -262,13 +359,17 @@ export default function Activity() {
               return (
                 <span
                   key={type}
-                  style={{ ...s.miniChip, background: `${color}15`, color, borderColor: `${color}40` }}
+                  style={{
+                    ...s.miniChip,
+                    background: `${color}15`,
+                    color,
+                    borderColor: `${color}40`,
+                  }}
                 >
                   {type}
-                  <button
-                    style={s.miniChipX}
-                    onClick={() => toggleType(type)}
-                  >×</button>
+                  <button style={s.miniChipX} onClick={() => toggleType(type)}>
+                    ×
+                  </button>
                 </span>
               );
             })}
@@ -278,7 +379,6 @@ export default function Activity() {
 
       {/* ════ RIGHT — Notifications ═════════════════════════ */}
       <main style={s.main}>
-
         {/* Header */}
         <div style={s.header}>
           <div style={s.headerTop}>
@@ -295,7 +395,10 @@ export default function Activity() {
                 <button
                   key={tab}
                   onClick={() => setActiveTab(tab)}
-                  style={{ ...s.tabBtn, ...(activeTab === tab ? s.tabBtnActive : {}) }}
+                  style={{
+                    ...s.tabBtn,
+                    ...(activeTab === tab ? s.tabBtnActive : {}),
+                  }}
                 >
                   {tab}
                 </button>
@@ -309,18 +412,28 @@ export default function Activity() {
               {[...selectedTypes].map((type) => {
                 const color = getTypeColor(type);
                 return (
-                  <span key={type} style={{
-                    ...s.chip,
-                    background:  `${color}15`,
-                    color,
-                    borderColor: `${color}40`,
-                  }}>
+                  <span
+                    key={type}
+                    style={{
+                      ...s.chip,
+                      background: `${color}15`,
+                      color,
+                      borderColor: `${color}40`,
+                    }}
+                  >
                     {type}
-                    <button style={s.chipX} onClick={() => toggleType(type)}>×</button>
+                    <button style={s.chipX} onClick={() => toggleType(type)}>
+                      ×
+                    </button>
                   </span>
                 );
               })}
-              <button style={s.clearAll} onClick={() => setSelectedTypes(new Set())}>Clear all</button>
+              <button
+                style={s.clearAll}
+                onClick={() => setSelectedTypes(new Set())}
+              >
+                Clear all
+              </button>
             </div>
           )}
         </div>
@@ -332,82 +445,104 @@ export default function Activity() {
               <SpinnerIcon />
               <span style={s.centerText}>Loading notifications…</span>
             </div>
-
           ) : displayed.length === 0 ? (
             <div style={s.center}>
               <span style={{ fontSize: 30, opacity: 0.35 }}>🔔</span>
               <span style={s.centerText}>
-                {activeTab === "Unread" ? "You're all caught up!" : "No notifications found."}
+                {activeTab === "Unread"
+                  ? "You're all caught up!"
+                  : "No notifications found."}
               </span>
             </div>
-
-          ) : displayed.map((notif) => {
-            const typeColor = getTypeColor(notif.type);
-            const isMarking = markingId === notif.id;
-            return (
-              <div
-                key={notif.id}
-                onClick={(e) => handleMarkRead(notif, e)}
-                title={notif.isRead ? undefined : "Click to mark as read"}
-                style={{
-                  ...s.item,
-                  cursor:     notif.isRead ? "default" : "pointer",
-                  background: notif.isRead ? "#fff"    : "#f8faff",
-                  borderLeft: `3px solid ${notif.isRead ? "transparent" : typeColor}`,
-                  opacity:    isMarking ? 0.55 : 1,
-                }}
-              >
-                {/* Avatar — click opens patient profile */}
+          ) : (
+            displayed.map((notif) => {
+              const typeColor = getTypeColor(notif.type);
+              const isMarking = markingId === notif.id;
+              return (
                 <div
-                  onClick={(e) => handleOpenPatient(notif, e)}
-                  title={`View ${notif.name}'s profile`}
+                  key={notif.id}
+                  onClick={(e) => handleMarkRead(notif, e)}
+                  title={notif.isRead ? undefined : "Click to mark as read"}
                   style={{
-                    ...s.avatar,
-                    background: getAvatarColor(notif.name),
-                    cursor: "pointer",
-                    boxShadow: "0 0 0 2px transparent",
-                    transition: "box-shadow 0.15s, transform 0.15s",
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.boxShadow = `0 0 0 2.5px ${typeColor}`;
-                    e.currentTarget.style.transform = "scale(1.08)";
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.boxShadow = "0 0 0 2px transparent";
-                    e.currentTarget.style.transform = "scale(1)";
+                    ...s.item,
+                    cursor: notif.isRead ? "default" : "pointer",
+                    background: notif.isRead ? "#fff" : "#f8faff",
+                    borderLeft: `3px solid ${notif.isRead ? "transparent" : typeColor}`,
+                    opacity: isMarking ? 0.55 : 1,
                   }}
                 >
-                  {getInitials(notif.name)}
-                </div>
+                  {/* Avatar — click opens patient profile */}
+                  <div
+                    onClick={(e) => handleOpenPatient(notif, e)}
+                    title={`View ${notif.name}'s profile`}
+                    style={{
+                      ...s.avatar,
+                      background: getAvatarColor(notif.name),
+                      cursor: "pointer",
+                      boxShadow: "0 0 0 2px transparent",
+                      transition: "box-shadow 0.15s, transform 0.15s",
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.boxShadow = `0 0 0 2.5px ${typeColor}`;
+                      e.currentTarget.style.transform = "scale(1.08)";
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.boxShadow = "0 0 0 2px transparent";
+                      e.currentTarget.style.transform = "scale(1)";
+                    }}
+                  >
+                    {getInitials(notif.name)}
+                  </div>
 
-                {/* Body */}
-                <div style={s.body}>
-                  <span style={{ ...s.typePill, background: `${typeColor}18`, color: typeColor }}>
-                    {notif.type}
-                  </span>
-                  <p style={s.msgText}>
-                    {/* Name is clickable too — opens patient profile */}
-                    <strong
-                      style={{ ...s.msgName, cursor: "pointer", textDecoration: "underline dotted" }}
-                      onClick={(e) => handleOpenPatient(notif, e)}
-                      title={`View ${notif.name}'s profile`}
+                  {/* Body */}
+                  <div style={s.body}>
+                    <span
+                      style={{
+                        ...s.typePill,
+                        background: `${typeColor}18`,
+                        color: typeColor,
+                      }}
                     >
-                      {/* {notif.name} */}
-                    </strong>{" "}
-                    <span style={{ color: "#6b7280" }}>{notif.message}</span>
-                  </p>
-                </div>
+                      {notif.type}
+                    </span>
+                    <p style={s.msgText}>
+                      {/* Name is clickable too — opens patient profile */}
+                      <strong
+                        style={{
+                          ...s.msgName,
+                          cursor: "pointer",
+                          textDecoration: "underline dotted",
+                        }}
+                        onClick={(e) => handleOpenPatient(notif, e)}
+                        title={`View ${notif.name}'s profile`}
+                      >
+                        {/* {notif.name} */}
+                      </strong>{" "}
+                      <span style={{ color: "#6b7280" }}>{notif.message}</span>
+                    </p>
+                  </div>
 
-                {/* Meta */}
-                <div style={s.meta}>
-                  <span style={s.timeText}>{formatTime(notif.createdOn)}</span>
-                  {!notif.isRead && (
-                    <span style={{ width: 8, height: 8, borderRadius: "50%", background: typeColor, display: "block" }} />
-                  )}
+                  {/* Meta */}
+                  <div style={s.meta}>
+                    <span style={s.timeText}>
+                      {formatTime(notif.createdOn)}
+                    </span>
+                    {!notif.isRead && (
+                      <span
+                        style={{
+                          width: 8,
+                          height: 8,
+                          borderRadius: "50%",
+                          background: typeColor,
+                          display: "block",
+                        }}
+                      />
+                    )}
+                  </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })
+          )}
 
           {!isLoading && displayed.length > 0 && (
             <div style={s.endRow}>You've reached the end!</div>
@@ -426,50 +561,305 @@ export default function Activity() {
 
 // ─── STYLES ──────────────────────────────────────────────────────────────────
 const s = {
-  root:           { display: "flex", height: "100%", fontFamily: "'DM Sans','Segoe UI',sans-serif", background: "#f1f5f9", overflow: "hidden" },
+  root: {
+    display: "flex",
+    height: "100%",
+    fontFamily: "'DM Sans','Segoe UI',sans-serif",
+    background: "#f1f5f9",
+    overflow: "hidden",
+  },
 
   // Sidebar
-  sidebar:        { width: 230, minWidth: 210, background: "#fff", borderRight: "1px solid #e5e7eb", display: "flex", flexDirection: "column", padding: "18px 10px 18px 12px", overflowY: "auto" },
-  sidebarHeading: { display: "flex", alignItems: "center", gap: 7, color: "#374151", marginBottom: 4, paddingLeft: 2 },
-  sidebarTitle:   { fontSize: 12.5, fontWeight: 700, letterSpacing: "0.3px", color: "#111827" },
-  selectAllRow:   { display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 },
-  selectAll:      { background: "none", border: "none", color: "#2563eb", fontSize: 11.5, fontWeight: 600, cursor: "pointer", padding: "2px 2px", textAlign: "left" },
-  activeCount:    { fontSize: 10.5, fontWeight: 700, background: "#2563eb", color: "#fff", borderRadius: 10, padding: "1px 7px" },
-  typeList:       { display: "flex", flexDirection: "column", gap: 1 },
-  typeItem:       { display: "flex", alignItems: "center", gap: 7, padding: "7px 8px", borderRadius: 8, border: "1.5px solid transparent", cursor: "pointer", textAlign: "left", transition: "all 0.15s ease", width: "100%" },
-  checkbox:       { width: 14, height: 14, borderRadius: 4, border: "1.5px solid", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, transition: "all 0.15s" },
-  typeLabel:      { fontSize: 12.5, flex: 1, lineHeight: 1.3, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" },
-  typeBadge:      { fontSize: 10, fontWeight: 700, borderRadius: 10, padding: "1px 6px", minWidth: 18, textAlign: "center", flexShrink: 0 },
-  chipArea:       { marginTop: 12, display: "flex", flexWrap: "wrap", gap: 4, paddingTop: 10, borderTop: "1px dashed #e5e7eb" },
-  miniChip:       { display: "inline-flex", alignItems: "center", gap: 3, fontSize: 10.5, fontWeight: 600, padding: "2px 7px", borderRadius: 20, border: "1px solid" },
-  miniChipX:      { background: "none", border: "none", cursor: "pointer", fontSize: 12, lineHeight: 1, padding: 0, color: "inherit" },
+  sidebar: {
+    width: 230,
+    minWidth: 210,
+    background: "#fff",
+    borderRight: "1px solid #e5e7eb",
+    display: "flex",
+    flexDirection: "column",
+    padding: "18px 10px 18px 12px",
+    overflowY: "auto",
+  },
+  sidebarHeading: {
+    display: "flex",
+    alignItems: "center",
+    gap: 7,
+    color: "#374151",
+    marginBottom: 4,
+    paddingLeft: 2,
+  },
+  sidebarTitle: {
+    fontSize: 12.5,
+    fontWeight: 700,
+    letterSpacing: "0.3px",
+    color: "#111827",
+  },
+  selectAllRow: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 8,
+  },
+  selectAll: {
+    background: "none",
+    border: "none",
+    color: "#2563eb",
+    fontSize: 11.5,
+    fontWeight: 600,
+    cursor: "pointer",
+    padding: "2px 2px",
+    textAlign: "left",
+  },
+  activeCount: {
+    fontSize: 10.5,
+    fontWeight: 700,
+    background: "#2563eb",
+    color: "#fff",
+    borderRadius: 10,
+    padding: "1px 7px",
+  },
+  typeList: { display: "flex", flexDirection: "column", gap: 1 },
+  typeItem: {
+    display: "flex",
+    alignItems: "center",
+    gap: 7,
+    padding: "7px 8px",
+    borderRadius: 8,
+    border: "1.5px solid transparent",
+    cursor: "pointer",
+    textAlign: "left",
+    transition: "all 0.15s ease",
+    width: "100%",
+  },
+  checkbox: {
+    width: 14,
+    height: 14,
+    borderRadius: 4,
+    border: "1.5px solid",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    flexShrink: 0,
+    transition: "all 0.15s",
+  },
+  typeLabel: {
+    fontSize: 12.5,
+    flex: 1,
+    lineHeight: 1.3,
+    whiteSpace: "nowrap",
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+  },
+  typeBadge: {
+    fontSize: 10,
+    fontWeight: 700,
+    borderRadius: 10,
+    padding: "1px 6px",
+    minWidth: 18,
+    textAlign: "center",
+    flexShrink: 0,
+  },
+  chipArea: {
+    marginTop: 12,
+    display: "flex",
+    flexWrap: "wrap",
+    gap: 4,
+    paddingTop: 10,
+    borderTop: "1px dashed #e5e7eb",
+  },
+  miniChip: {
+    display: "inline-flex",
+    alignItems: "center",
+    gap: 3,
+    fontSize: 10.5,
+    fontWeight: 600,
+    padding: "2px 7px",
+    borderRadius: 20,
+    border: "1px solid",
+  },
+  miniChipX: {
+    background: "none",
+    border: "none",
+    cursor: "pointer",
+    fontSize: 12,
+    lineHeight: 1,
+    padding: 0,
+    color: "inherit",
+  },
 
   // Main
-  main:           { flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: "#fff" },
-  header:         { borderBottom: "1px solid #e5e7eb", padding: "16px 22px 11px", flexShrink: 0 },
-  headerTop:      { display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 6 },
-  titleGroup:     { display: "flex", alignItems: "center", gap: 8, color: "#111827" },
-  title:          { fontSize: 17, fontWeight: 700, margin: 0, letterSpacing: "-0.3px", color: "#111827" },
-  unreadBadge:    { background: "#2563eb", color: "#fff", fontSize: 11, fontWeight: 700, borderRadius: 20, padding: "1px 7px" },
-  tabGroup:       { display: "flex", background: "#f3f4f6", borderRadius: 8, padding: 3, gap: 2 },
-  tabBtn:         { background: "transparent", border: "none", borderRadius: 6, padding: "5px 13px", fontSize: 12.5, fontWeight: 500, color: "#6b7280", cursor: "pointer", transition: "all 0.15s" },
-  tabBtnActive:   { background: "#fff", color: "#111827", fontWeight: 700, boxShadow: "0 1px 4px rgba(0,0,0,0.1)" },
-  subRow:         { display: "flex", alignItems: "center", gap: 5, fontSize: 11.5, color: "#9ca3af", flexWrap: "wrap", paddingTop: 6 },
-  chip:           { display: "inline-flex", alignItems: "center", gap: 4, fontSize: 11, fontWeight: 600, padding: "2px 8px", borderRadius: 20, border: "1px solid" },
-  chipX:          { background: "none", border: "none", cursor: "pointer", fontSize: 14, lineHeight: 1, padding: 0, color: "inherit" },
-  clearAll:       { background: "none", border: "none", color: "#ef4444", fontSize: 11, fontWeight: 600, cursor: "pointer", padding: "2px 4px", marginLeft: 2 },
+  main: {
+    flex: 1,
+    display: "flex",
+    flexDirection: "column",
+    overflow: "hidden",
+    background: "#fff",
+  },
+  header: {
+    borderBottom: "1px solid #e5e7eb",
+    padding: "16px 22px 11px",
+    flexShrink: 0,
+  },
+  headerTop: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 6,
+  },
+  titleGroup: {
+    display: "flex",
+    alignItems: "center",
+    gap: 8,
+    color: "#111827",
+  },
+  title: {
+    fontSize: 17,
+    fontWeight: 700,
+    margin: 0,
+    letterSpacing: "-0.3px",
+    color: "#111827",
+  },
+  unreadBadge: {
+    background: "#2563eb",
+    color: "#fff",
+    fontSize: 11,
+    fontWeight: 700,
+    borderRadius: 20,
+    padding: "1px 7px",
+  },
+  tabGroup: {
+    display: "flex",
+    background: "#f3f4f6",
+    borderRadius: 8,
+    padding: 3,
+    gap: 2,
+  },
+  tabBtn: {
+    background: "transparent",
+    border: "none",
+    borderRadius: 6,
+    padding: "5px 13px",
+    fontSize: 12.5,
+    fontWeight: 500,
+    color: "#6b7280",
+    cursor: "pointer",
+    transition: "all 0.15s",
+  },
+  tabBtnActive: {
+    background: "#fff",
+    color: "#111827",
+    fontWeight: 700,
+    boxShadow: "0 1px 4px rgba(0,0,0,0.1)",
+  },
+  subRow: {
+    display: "flex",
+    alignItems: "center",
+    gap: 5,
+    fontSize: 11.5,
+    color: "#9ca3af",
+    flexWrap: "wrap",
+    paddingTop: 6,
+  },
+  chip: {
+    display: "inline-flex",
+    alignItems: "center",
+    gap: 4,
+    fontSize: 11,
+    fontWeight: 600,
+    padding: "2px 8px",
+    borderRadius: 20,
+    border: "1px solid",
+  },
+  chipX: {
+    background: "none",
+    border: "none",
+    cursor: "pointer",
+    fontSize: 14,
+    lineHeight: 1,
+    padding: 0,
+    color: "inherit",
+  },
+  clearAll: {
+    background: "none",
+    border: "none",
+    color: "#ef4444",
+    fontSize: 11,
+    fontWeight: 600,
+    cursor: "pointer",
+    padding: "2px 4px",
+    marginLeft: 2,
+  },
 
   // List
-  list:           { flex: 1, overflowY: "auto", display: "flex", flexDirection: "column" },
-  center:         { flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10, padding: "60px 24px" },
-  centerText:     { fontSize: 13, color: "#9ca3af" },
-  item:           { display: "flex", alignItems: "flex-start", gap: 12, padding: "13px 18px", borderBottom: "1px solid #f1f5f9", transition: "opacity 0.2s, background 0.2s" },
-  avatar:         { width: 40, height: 40, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontWeight: 700, fontSize: 13, flexShrink: 0, letterSpacing: "0.5px" },
-  body:           { flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4 },
-  typePill:       { display: "inline-block", fontSize: 10.5, fontWeight: 700, borderRadius: 5, padding: "2px 8px", alignSelf: "flex-start", letterSpacing: "0.3px" },
-  msgText:        { margin: 0, fontSize: 13, color: "#374151", lineHeight: 1.45 },
-  msgName:        { fontWeight: 700, color: "#111827" },
-  meta:           { display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 6, flexShrink: 0, paddingTop: 2 },
-  timeText:       { fontSize: 11, color: "#9ca3af", whiteSpace: "nowrap" },
-  endRow:         { textAlign: "center", padding: "18px 24px", fontSize: 12.5, color: "#9ca3af", borderTop: "1px dashed #e5e7eb" },
+  list: {
+    flex: 1,
+    overflowY: "auto",
+    display: "flex",
+    flexDirection: "column",
+  },
+  center: {
+    flex: 1,
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 10,
+    padding: "60px 24px",
+  },
+  centerText: { fontSize: 13, color: "#9ca3af" },
+  item: {
+    display: "flex",
+    alignItems: "flex-start",
+    gap: 12,
+    padding: "13px 18px",
+    borderBottom: "1px solid #f1f5f9",
+    transition: "opacity 0.2s, background 0.2s",
+  },
+  avatar: {
+    width: 40,
+    height: 40,
+    borderRadius: "50%",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    color: "#fff",
+    fontWeight: 700,
+    fontSize: 13,
+    flexShrink: 0,
+    letterSpacing: "0.5px",
+  },
+  body: {
+    flex: 1,
+    minWidth: 0,
+    display: "flex",
+    flexDirection: "column",
+    gap: 4,
+  },
+  typePill: {
+    display: "inline-block",
+    fontSize: 10.5,
+    fontWeight: 700,
+    borderRadius: 5,
+    padding: "2px 8px",
+    alignSelf: "flex-start",
+    letterSpacing: "0.3px",
+  },
+  msgText: { margin: 0, fontSize: 13, color: "#374151", lineHeight: 1.45 },
+  msgName: { fontWeight: 700, color: "#111827" },
+  meta: {
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "flex-end",
+    gap: 6,
+    flexShrink: 0,
+    paddingTop: 2,
+  },
+  timeText: { fontSize: 11, color: "#9ca3af", whiteSpace: "nowrap" },
+  endRow: {
+    textAlign: "center",
+    padding: "18px 24px",
+    fontSize: 12.5,
+    color: "#9ca3af",
+    borderTop: "1px dashed #e5e7eb",
+  },
 };

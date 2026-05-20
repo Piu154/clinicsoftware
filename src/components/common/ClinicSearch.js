@@ -81,7 +81,7 @@ const ClinicSearch = () => {
     connectSignalR();
 
     connection.on("NotificationReceived", (data) => {
-      console.log("NotificationReceived:", data);
+      // console.log("NotificationReceived:", data);
 
       toast.success(data.message, {
         position: "top-right",

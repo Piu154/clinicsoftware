@@ -42,10 +42,10 @@ const AppCentralisedDataStore = ({ children }) => {
   const [roles, setRoles] = useState(roleList);
   const [isOpdRecall, setIsOpdRecall] = useState(true);
   const [startDate, setStartDate] = useState(
-    moment(new Date()).tz("America/Menominee").format("YYYY-MM-DD")
+    moment(new Date()).tz("America/Menominee").format("YYYY-MM-DD"),
   );
   const [endDate, setEndDate] = useState(
-    moment(new Date()).tz("America/Menominee").format("YYYY-MM-DD")
+    moment(new Date()).tz("America/Menominee").format("YYYY-MM-DD"),
   );
   // console.log('inputFields', inputFields, inputFieldsValue)
   const [defaultDate, setDefaultDate] = useState([
@@ -59,6 +59,7 @@ const AppCentralisedDataStore = ({ children }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [msg, setMsg] = useState("");
   //////////////// HELP MESSAGE ///////////////////
+  const [notifications, setNotifications] = useState([]);
 
   /////////////////////  ADMIN REPORT ////////////////
   const [clinicReport, setClinicReport] = useState({
@@ -136,6 +137,8 @@ const AppCentralisedDataStore = ({ children }) => {
         Setuser,
         roles,
         setRoles,
+        notifications,
+        setNotifications,
       }}
     >
       {children}
