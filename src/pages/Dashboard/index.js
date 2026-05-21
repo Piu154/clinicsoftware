@@ -109,12 +109,6 @@ const Dashboard = () => {
     connection.on("AllNotificationsRead", () => {
       setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
     });
-
-    return () => {
-      connection.off("ReceiveNotification");
-      connection.off("NotificationRead");
-      connection.off("AllNotificationsRead");
-    };
   }, []);
   useEffect(() => {
     if (
