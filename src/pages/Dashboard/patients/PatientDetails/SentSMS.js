@@ -51,12 +51,21 @@ const SentSMS = ({ state }) => {
   wrapText: true,
   autoHeight: true,
   cellRenderer: (params) => (
-    <div
+   <div className="sms-message"
       style={{
         whiteSpace: "normal",
         wordBreak: "break-word",
         userSelect: "text",
         cursor: "text",
+        lineHeight: "1.6",
+        padding: "8px 12px",
+        margin: "4px 0",
+        background: "#f8fafc",
+        border: "1px solid #e5e7eb",
+        borderRadius: "10px",
+        color: "#374151",
+        fontSize: "13px",
+        fontWeight: "400",
       }}
     >
       {params.value}

@@ -1696,3 +1696,26 @@ tbody tr {
   transform: translate(-1px, 34px) !important;
   inset: 0px 0px auto auto !important;
 }
+.sms-message {
+  white-space: normal;
+  word-break: break-word;
+  user-select: text;
+  cursor: text;
+
+  padding: 12px 14px;   /* equal top/bottom padding */
+  margin: 8px 0;        /* equal space above/below */
+
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+
+  line-height: 1.6;
+  font-size: 13px;
+  color: #374151;
+
+  box-sizing: border-box;
+}
+.ag-theme-alpine .ag-cell {
+  padding-top: 2px !important;
+  // padding-bottom: 0px !important;
+}
