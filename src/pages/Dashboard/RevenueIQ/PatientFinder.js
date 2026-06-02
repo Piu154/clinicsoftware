@@ -2045,27 +2045,30 @@ const PatientFinder = () => {
           {/* ═══ PATIENT FINDER ═══ */}
           <></>
           <Row className="mb-2">
-            <Col lg={4} md={4} sm={6}>
-              <Form.Label>
-                <strong className="mb-0 text_color">Status</strong>
-              </Form.Label>
-              <Form.Select
-                className=""
-                style={{ fontSize: "medium" }}
-                onChange={(e) => handleInputChange("status", e.target.value)}
-              >
-                {Status?.map((x, id) => (
-                  <option
-                    className="selectOptions"
-                    style={{ color: "black" }}
-                    key={id}
-                    value={x.value}
-                  >
-                    {x.title}
-                  </option>
-                ))}
-              </Form.Select>
-            </Col>
+        
+{activeModule === "" && (
+  <Col lg={4} md={4} sm={6}>
+    <Form.Label>
+      <strong className="mb-0 text_color">Status</strong>
+    </Form.Label>
+    <Form.Select
+      className=""
+      style={{ fontSize: "medium" }}
+      onChange={(e) => handleInputChange("status", e.target.value)}
+    >
+      {Status?.map((x, id) => (
+        <option
+          className="selectOptions"
+          style={{ color: "black" }}
+          key={id}
+          value={x.value}
+        >
+          {x.title}
+        </option>
+      ))}
+    </Form.Select>
+  </Col>
+)}
             <Col lg={4} md={4} sm={6}>
               <Form.Label>
                 <strong className="mb-0 text_color">Insurance</strong>{" "}
