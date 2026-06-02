@@ -42,15 +42,27 @@ const SentSMS = ({ state }) => {
       },
     },
 
-    {
-      headerName: "Message",
-      field: "message",
-      width: 550,
-      maxWidth: 550,
-      cellRenderer: function (params) {
-        return <p className="ag_grid_caps cursors head_td">{params.value}</p>;
-      },
-    },
+ 
+{
+  headerName: "Message",
+  field: "message",
+  width: 750,
+  maxWidth: 750,
+  wrapText: true,
+  autoHeight: true,
+  cellRenderer: (params) => (
+    <div
+      style={{
+        whiteSpace: "normal",
+        wordBreak: "break-word",
+        userSelect: "text",
+        cursor: "text",
+      }}
+    >
+      {params.value}
+    </div>
+  ),
+},
     {
       headerName: "Sent On",
       field: "createdOn",

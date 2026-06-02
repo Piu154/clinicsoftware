@@ -358,6 +358,7 @@ function ProcCodesMulti({ options, selected, onChange }) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const ref = useRef();
+  const listRef = useRef();
 
   useEffect(() => {
     const handler = (e) => {
@@ -367,6 +368,10 @@ function ProcCodesMulti({ options, selected, onChange }) {
     return () => document.removeEventListener("mousedown", handler);
   }, []);
 
+  useEffect(() => {
+    if (open && listRef.current) listRef.current.scrollTop = 0;
+  }, [open]);
+
   const filtered = options.filter((o) => {
     const q = search.toLowerCase();
     return (
@@ -374,20 +379,23 @@ function ProcCodesMulti({ options, selected, onChange }) {
       (o.descript || "").toLowerCase().includes(q)
     );
   });
+
   const toggle = (code) =>
     selected.includes(code)
       ? onChange(selected.filter((v) => v !== code))
       : onChange([...selected, code]);
+
   const toggleAll = () =>
-    selected?.length === options?.length
+    selected.length === options.length
       ? onChange([])
       : onChange(options.map((o) => o.procCode));
+
   const label =
-    selected?.length === 0
+    selected.length === 0
       ? "Any service"
-      : selected?.length <= 2
+      : selected.length <= 2
         ? selected.join(", ")
-        : `${selected.slice(0, 2).join(", ")} +${selected?.length - 2}`;
+        : `${selected.slice(0, 2).join(", ")} +${selected.length - 2}`;
 
   return (
     <div className="iq-dd-wrapper" ref={ref}>
@@ -407,7 +415,7 @@ function ProcCodesMulti({ options, selected, onChange }) {
           <path d="M0 0L5 6L10 0" stroke="currentColor" strokeWidth="1.5" />
         </svg>
       </div>
-      {selected?.length > 0 && (
+      {selected.length > 0 && (
         <button
           className="iq-clear-btn"
           onClick={(e) => {
@@ -419,14 +427,10 @@ function ProcCodesMulti({ options, selected, onChange }) {
         </button>
       )}
       {open && (
-        <div className="ps-dropdown-panel">
-          <div
-            className="ps-search-row"
-            style={{
-              padding: "10px",
-            }}
-          >
-            <svg viewBox="0 0 16 16" width="14" height="14">
+        <div className="iq-dd-panel  wide" onClick={(e) => e.stopPropagation()}>
+          {/* Search */}
+          <div className="iq-dd-search">
+            <svg viewBox="0 0 16 16" width="13" height="13">
               <circle
                 cx="6"
                 cy="6"
@@ -446,48 +450,133 @@ function ProcCodesMulti({ options, selected, onChange }) {
               />
             </svg>
             <input
-              className="ps-search-input"
-              placeholder="Search"
+              autoFocus
+              placeholder="Search code or description…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              autoFocus
             />
             {search && (
-              <button className="ps-search-clear" onClick={() => setSearch("")}>
+              <button className="iq-clear-btn" onClick={() => setSearch("")}>
                 ✕
               </button>
             )}
           </div>
-          <div className="ps-option" onClick={toggleAll}>
-            <input
-              type="checkbox"
-              readOnly
-              checked={selected?.length === STATUS_OPTIONS?.length}
-              className="ps-checkbox"
-            />
-            <span>Select all</span>
-          </div>
-          {filtered.map((opt) => (
-            <div
-              key={opt.value}
-              className={`ps-option ${selected.includes(opt.value) ? "selected" : ""}`}
-              onClick={() => toggleOption(opt.value)}
-            >
+
+          {/* Select all — only when not filtering */}
+          {!search && (
+            <div className="iq-dd-opt" onClick={toggleAll}>
               <input
                 type="checkbox"
                 readOnly
-                checked={selected.includes(opt.value)}
                 className="ps-checkbox"
+                checked={selected.length === options.length}
+                ref={(el) => {
+                  if (el)
+                    el.indeterminate =
+                      selected.length > 0 && selected.length < options.length;
+                }}
               />
-              <span>{opt.label}</span>
+              <span style={{ fontWeight: 500 }}>
+                {selected.length === options.length
+                  ? "Deselect all"
+                  : "Select all"}
+              </span>
+              <span
+                style={{ marginLeft: "auto", fontSize: 11, color: "#9ca3af" }}
+              >
+                {options.length} codes
+              </span>
             </div>
-          ))}
+          )}
+
+          {/* Options */}
+          <div ref={listRef} style={{ maxHeight: 240, overflowY: "auto" }}>
+            {filtered.length === 0 ? (
+              <div
+                style={{
+                  padding: "12px 14px",
+                  fontSize: 12,
+                  color: "#9ca3af",
+                  textAlign: "center",
+                }}
+              >
+                No codes match "{search}"
+              </div>
+            ) : (
+              filtered.map((opt) => (
+                <div
+                  key={opt.procCode}
+                  className={`iq-dd-opt${selected.includes(opt.procCode) ? " sel" : ""}`}
+                  onClick={() => toggle(opt.procCode)}
+                >
+                  <input
+                    type="checkbox"
+                    readOnly
+                    checked={selected.includes(opt.procCode)}
+                  />
+                  <span
+                    style={{
+                      fontWeight: 600,
+                      flexShrink: 0,
+                      minWidth: 60,
+                      fontSize: 12,
+                    }}
+                  >
+                    {opt.procCode}
+                  </span>
+                  <span
+                    style={{
+                      fontSize: 11,
+                      color: "#6b7280",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {opt.descript}
+                  </span>
+                </div>
+              ))
+            )}
+          </div>
+
+          {/* Footer */}
+          {selected.length > 0 && (
+            <div
+              style={{
+                padding: "7px 12px",
+                borderTop: "1px solid #f3f4f6",
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                fontSize: 11,
+                color: "#6b7280",
+              }}
+            >
+              <span>
+                <strong style={{ color: "#007bff" }}>{selected.length}</strong>{" "}
+                selected
+              </span>
+              <button
+                onClick={() => onChange([])}
+                style={{
+                  border: "none",
+                  background: "none",
+                  color: "#ef4444",
+                  fontSize: 11,
+                  cursor: "pointer",
+                  padding: 0,
+                }}
+              >
+                Clear all
+              </button>
+            </div>
+          )}
         </div>
       )}
     </div>
   );
 }
-
 // ─── Date range box ──────────────────────────────────────────────────────────
 function DateRangeBox({
   startDate,
@@ -1051,6 +1140,7 @@ const PatientFinder = () => {
   } = useSelector((state) => state.PatientFinderData);
   // console.log("PatientFinder", PatientFinder);
   const sliceState = useSelector((state) => state.treatMentRevenIQSlices);
+  // console.log("sliceState", sliceState);
   const ProcCodeData = Array.isArray(sliceState?.ProcCodeData)
     ? sliceState.ProcCodeData
     : [];
@@ -1644,6 +1734,7 @@ const PatientFinder = () => {
         .iq-clear-btn { border: none; background: none; color: #9ca3af; cursor: pointer; font-size: 12px; padding: 0; line-height: 1; }
         .iq-dd-panel { position: absolute; top: calc(100% + 4px); left: 0; z-index: 9999; background: #fff; border: 1.5px solid #e2e8f0; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.12); min-width: 210px; animation: iqDropIn .15s ease; }
         .iq-filter-row { overflow: visible !important; }
+        .iq-dd-panel.wide { width: 300px; }
 .iq-card        { overflow: visible !important; }
         @keyframes iqDropIn { from{opacity:0;transform:translateY(-4px)} to{opacity:1;transform:translateY(0)} }
         .iq-dd-search { display: flex; align-items: center; gap: 6px; padding: 7px 10px; border-bottom: 1px solid #f1f5f9; }
