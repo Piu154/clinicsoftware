@@ -42,36 +42,36 @@ const SentSMS = ({ state }) => {
       },
     },
 
- 
-{
-  headerName: "Message",
-  field: "message",
-  width: 750,
-  maxWidth: 750,
-  wrapText: true,
-  autoHeight: true,
-  cellRenderer: (params) => (
-   <div className="sms-message"
-      style={{
-        whiteSpace: "normal",
-        wordBreak: "break-word",
-        userSelect: "text",
-        cursor: "text",
-        lineHeight: "1.6",
-        padding: "8px 12px",
-        margin: "4px 0",
-        background: "#f8fafc",
-        border: "1px solid #e5e7eb",
-        borderRadius: "10px",
-        color: "#374151",
-        fontSize: "13px",
-        fontWeight: "400",
-      }}
-    >
-      {params.value}
-    </div>
-  ),
-},
+    {
+      headerName: "Message",
+      field: "message",
+      width: 750,
+      maxWidth: 750,
+      wrapText: true,
+      autoHeight: true,
+      cellRenderer: (params) => (
+        <div
+          className="sms-message"
+          style={{
+            whiteSpace: "normal",
+            wordBreak: "break-word",
+            userSelect: "text",
+            cursor: "text",
+            lineHeight: "1.6",
+            padding: "8px 12px",
+            margin: "4px 0",
+            background: "#f8fafc",
+            border: "1px solid #e5e7eb",
+            borderRadius: "10px",
+            color: "#374151",
+            fontSize: "13px",
+            fontWeight: "400",
+          }}
+        >
+          {params.value}
+        </div>
+      ),
+    },
     {
       headerName: "Sent On",
       field: "createdOn",
@@ -176,7 +176,10 @@ const SentSMS = ({ state }) => {
     setShowSmsModal(false);
     setSmsMessage("");
   };
-
+  const getRowStyle = () => ({
+    top: "-9px",
+    height: "60px",
+  });
   return (
     <div>
       {/* ── Sent SMS Button ── */}
@@ -260,6 +263,8 @@ const SentSMS = ({ state }) => {
             paginationPageSize={50}
             debounceVerticalScrollbar={true}
             gridOptions={gridOptions}
+            rowHeight={60}
+            getRowStyle={getRowStyle}
           />
         </div>
       )}

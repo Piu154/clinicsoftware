@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { BsFilterLeft } from "react-icons/bs";
 import { AiOutlineUser } from "react-icons/ai";
@@ -50,8 +50,21 @@ const Dashboard = () => {
   const { userName } = useSelector((state) => state.OtpSlices);
   const { pathname } = location;
   const [showSearch, setShowSearch] = useState(false);
-
+  const { authData } = useSelector((state) => state.OtpSlices);
   const [isLoadingNotif, setIsLoadingNotif] = useState(false);
+  const permissions = useMemo(() => {
+    if (!authData || !Array.isArray(authData)) {
+      return {
+        notificationShow: false,
+      };
+    }
+
+    const perms = {
+      notificationShow: authData.includes("/dashboard/Notification"),
+    };
+
+    return perms;
+  }, [authData]);
 
   const loadNotifications = async () => {
     if (!inputFields) return;
@@ -300,22 +313,24 @@ const Dashboard = () => {
                   </Dropdown>
 
                   {/* ── Bell with notification dropdown ── */}
-                  <NotificationBell
-                    notifications={notifications}
-                    isLoading={isLoadingNotif}
-                    onMarkRead={(id) =>
-                      setNotifications((prev) =>
-                        prev.map((n) =>
-                          n.id === id ? { ...n, isRead: true } : n,
-                        ),
-                      )
-                    }
-                    onMarkAllRead={() =>
-                      setNotifications((prev) =>
-                        prev.map((n) => ({ ...n, isRead: true })),
-                      )
-                    }
-                  />
+                  {permissions.notificationShow && (
+                    <NotificationBell
+                      notifications={notifications}
+                      isLoading={isLoadingNotif}
+                      onMarkRead={(id) =>
+                        setNotifications((prev) =>
+                          prev.map((n) =>
+                            n.id === id ? { ...n, isRead: true } : n,
+                          ),
+                        )
+                      }
+                      onMarkAllRead={() =>
+                        setNotifications((prev) =>
+                          prev.map((n) => ({ ...n, isRead: true })),
+                        )
+                      }
+                    />
+                  )}
                 </div>
               </div>
 

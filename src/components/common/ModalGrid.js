@@ -13,7 +13,7 @@ const Grid = ({
   gridRef,
   defaultColDef,
   gridOptions,
-
+  getRowStyle,
   // ✅ ADD THESE
   onSortChanged,
   onFilterChanged,
@@ -68,6 +68,7 @@ const Grid = ({
             suppressRowClickSelection={true}
             context={context}
             suppressScrollOnNewData={true}
+            getRowStyle={getRowStyle}
             {...gridOptions}
           />
         </div>

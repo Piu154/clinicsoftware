@@ -5,6 +5,7 @@ import React, {
   useState,
   useRef,
   useEffect,
+  useMemo,
 } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
@@ -26,16 +27,34 @@ const EmailTemplate = () => {
   const { getAllClinics } = useSelector((state) => state.clinics);
   const [rowData, setRowData] = useState([]);
   const [accessSmsEdit, setAccessSmsEdit] = useState(false);
-
+  const { authData } = useSelector((state) => state.OtpSlices);
   const { inputFieldsValue, inputFields, startDate, endDate } =
     useContext(Context);
-  const { authData } = useSelector((state) => state.OtpSlices);
+  // const { authData } = useSelector((state) => state.OtpSlices);
 
   const getPaymentDetailsView = () => {
     const matchSmsEditUrl = authData.includes("/dashboard/SMSTemplate/Edit");
     setAccessSmsEdit(matchSmsEditUrl);
   };
+  const permissions = useMemo(() => {
+    if (!authData || !Array.isArray(authData)) {
+      return {
+        accessCreate: false,
+        accessEdit: false,
+        accessUserAudit: false,
+      };
+    }
 
+    const perms = {
+      accessCreate: authData.includes("/dashboard/Email-Templates/Create"),
+      accessEdit: authData.includes("/dashboard/Email-Templates/Edit"),
+      // accessUserAudit: authData.includes("/dashboard/UserAudit"),
+    };
+
+    return perms;
+  }, [authData]);
+  const shouldShowActionsColumn =
+    permissions.accessCreate || permissions.accessEdit;
   useEffect(() => {
     dispatch(fetchAllClinics(true));
   }, []);
@@ -171,13 +190,15 @@ const EmailTemplate = () => {
         if (!params.context?.accessSmsEdit) return null;
         return (
           <div className="d-flex align-items-center mt-2 actions_ag_grid">
-            <Tooltip placement="right" title="Edit Template">
-              <BiEditAlt
-                className="mx-2 edit_btn"
-                onClick={() => params.context.handleEditClick(params)}
-                style={{ fontSize: "1.4rem", cursor: "pointer" }}
-              />
-            </Tooltip>
+            {permissions.accessEdit && (
+              <Tooltip placement="right" title="Edit Template">
+                <BiEditAlt
+                  className="mx-2 edit_btn"
+                  onClick={() => params.context.handleEditClick(params)}
+                  style={{ fontSize: "1.4rem", cursor: "pointer" }}
+                />
+              </Tooltip>
+            )}
           </div>
         );
       },
@@ -212,7 +233,9 @@ const EmailTemplate = () => {
   return (
     <>
       <div className="d-flex gap_class">
-        <Button onClick={handleAddClick}>Add</Button>
+        {permissions.accessCreate && (
+          <Button onClick={handleAddClick}>Add</Button>
+        )}
         <h5 className="m-0" style={{ color: "#6C757D" }}>
           Email Templates
         </h5>

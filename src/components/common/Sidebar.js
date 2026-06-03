@@ -118,6 +118,14 @@ const Sidebar = ({ toggle, setToggle }) => {
     CollectionReport: true,
     TagPerformence: true,
     EnterpRisePaymentReport: true,
+    marketing: true,
+    treatmentIQ: true,
+    recallIQ: true,
+    reactivationIQ: true,
+    cancelledAppointmentsIQ: true,
+    preappointmentsIQ: true,
+    emailTemplate: true,
+    activitySettings: true,
   });
 
   // console.log("pageVisibility", pageVisibility);
@@ -169,6 +177,14 @@ const Sidebar = ({ toggle, setToggle }) => {
       ClinicsEdit: "/dashboard/clinics/Edit",
       CollectionReport: "/dashboard/Collection-Report",
       TagPerformence: "/dashboard/Tag-Performance",
+      marketing: "/dashboard/marketing",
+      treatmentIQ: "/dashboard/TreatmentIQ",
+      recallIQ: "/dashboard/Recall",
+      reactivationIQ: "/dashboard/Reactivation",
+      cancelledAppointmentsIQ: "/dashboard/Cancelled-Appointments",
+      preappointmentsIQ: "/dashboard/Preappointments",
+      emailTemplate: "/dashboard/Email-Templates",
+      activitySettings: "/dashboard/Activity",
     };
 
     // Create a new visibility object based on authData
@@ -193,6 +209,7 @@ const Sidebar = ({ toggle, setToggle }) => {
     pageVisibility.role ||
     pageVisibility.user ||
     pageVisibility.availability ||
+    pageVisibility.emailTemplate ||
     pageVisibility.smsTemplate
       ? true
       : false;
@@ -204,7 +221,15 @@ const Sidebar = ({ toggle, setToggle }) => {
       ? true
       : false;
   const revenueIQMenu =
-    pageVisibility.revenueIQ || pageVisibility.campaigns ? true : false;
+    pageVisibility.revenueIQ ||
+    pageVisibility.campaigns ||
+    pageVisibility.treatmentIQ ||
+    pageVisibility.recallIQ ||
+    pageVisibility.reactivationIQ ||
+    pageVisibility.cancelledAppointmentsIQ ||
+    pageVisibility.preappointmentsIQ
+      ? true
+      : false;
 
   const reportMenu =
     pageVisibility.payments ||
@@ -217,7 +242,9 @@ const Sidebar = ({ toggle, setToggle }) => {
   // PracticeIQMenu: ,
   // OthersMenu: ,
   const settingsMenu =
-    pageVisibility.KPISettings || pageVisibility.serviceCodeSettings
+    pageVisibility.activitySettings ||
+    pageVisibility.KPISettings ||
+    pageVisibility.serviceCodeSettings
       ? true
       : false;
   const enterpriseMenu =
@@ -229,6 +256,7 @@ const Sidebar = ({ toggle, setToggle }) => {
     pageVisibility.EnterpRisePaymentReport
       ? true
       : false;
+  const marketingMenu = pageVisibility.marketing ? true : false;
   ////////////////PAGES//////////////////////
   const [hidden, setHidden] = useState(null);
   const [showDropdown, setDropdown] = useState({
@@ -406,7 +434,7 @@ const Sidebar = ({ toggle, setToggle }) => {
       icon: <SiMarketo />,
       path: "/dashboard/marketing",
       targe: "_self",
-      role: true,
+      role: pageVisibility.marketing,
     },
     {
       display: "patients",
@@ -519,7 +547,7 @@ const Sidebar = ({ toggle, setToggle }) => {
           // icon: <MdOutlineSms />,
           link: "Email-Templates",
           // path: `/dashboard/Sms_Template`,
-          role: true,
+          role: pageVisibility.emailTemplate,
           targe: "_self",
           disable: false,
         },
@@ -785,7 +813,7 @@ const Sidebar = ({ toggle, setToggle }) => {
           display: "Treatment",
           targe: "_self",
           link: "TreatmentIQ",
-          role: true,
+          role: pageVisibility.treatmentIQ,
           // disable: false,
           // hidden: hidden,
         },
@@ -793,7 +821,7 @@ const Sidebar = ({ toggle, setToggle }) => {
           display: "recall",
           targe: "_self",
           link: "recall",
-          role: true,
+          role: pageVisibility.recallIQ,
           // disable: true,
           // hidden: hidden,
         },
@@ -801,7 +829,7 @@ const Sidebar = ({ toggle, setToggle }) => {
           display: "reactivation",
           targe: "_self",
           link: "reactivation",
-          role: true,
+          role: pageVisibility.reactivationIQ,
           // disable: true,
           // hidden: hidden,
         },
@@ -809,7 +837,7 @@ const Sidebar = ({ toggle, setToggle }) => {
           display: "cancelled-Appointments",
           targe: "_self",
           link: "cancelled-Appointments",
-          role: true,
+          role: pageVisibility.cancelledAppointmentsIQ,
           // disable: true,
           // hidden: hidden,
         },
@@ -817,7 +845,7 @@ const Sidebar = ({ toggle, setToggle }) => {
           display: "preappointments",
           targe: "_self",
           link: "preappointments",
-          role: true,
+          role: pageVisibility.preappointmentsIQ,
           // disable: true,
           // hidden: hidden,
         },
@@ -1014,7 +1042,7 @@ const Sidebar = ({ toggle, setToggle }) => {
           display: "Activity",
           link: "Activity",
           targe: "_self",
-          role: true,
+          role: pageVisibility.activitySettings,
           disable: false,
         },
         {

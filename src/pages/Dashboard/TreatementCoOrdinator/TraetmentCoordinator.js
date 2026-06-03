@@ -40,6 +40,7 @@ const TraetmentCoordinator = () => {
   const [value, setValue] = useState({});
   const { authData } = useSelector((state) => state.OtpSlices);
   const [tCCChange, setTccChnage] = useState();
+  const [activeTab, setActiveTab] = useState("Tab3");
   const {
     TCCData,
     isLoadingTCCData,
@@ -115,18 +116,12 @@ const TraetmentCoordinator = () => {
         });
     }
   };
-  // const submitBtn = (data) => {
-  //   console.log('data', data);
-  //   console.log('value', value);
 
-  //   if (value.aptnum === data.aptnum) {
-  //     console.log('newValues', newValues);
-  //   } else {
-  //   }
-  // };
   const showModal = (data) => {
+    // console.log("data", data);
     setSearchPatientOverviewModal(true);
-    setPatientInputFields(data?.patientid);
+    setPatientInputFields(data?.patientid || data?.id);
+    setActiveTab("Tab3");
   };
 
   const columnDefs = [
@@ -158,9 +153,10 @@ const TraetmentCoordinator = () => {
       width: isMobile ? 150 : 180,
       minWidth: isMobile ? 150 : 180,
 
-      cellRenderer: function (params) {
-        const formatValue = parseFloat().toFixed(2);
-        return <p className=" ">{moment(params.value).format("MM/DD/YYYY")}</p>;
+      cellRenderer: (params) => {
+        if (params.node.rowPinned) return "";
+
+        return moment(params.value).format("MM/DD/YYYY");
       },
     },
     {
@@ -184,31 +180,34 @@ const TraetmentCoordinator = () => {
       width: isMobile ? 200 : 300,
       minWidth: isMobile ? 200 : 300,
 
-      cellRenderer: (params) => (
-        <div style={{ display: "flex", alignItems: "center" }}>
-          {/* {console.log("paramsTCC", params)} */}
-          {params?.context?.tCCChange && (
-            <Form.Select
-              value={roles[params.data.id] || params.data.tid}
-              onChange={(e) => {
-                const newRoleId = e.target.value;
-                handleRoleChange(params.data.id, newRoleId);
-              }}
-              className="custom-select"
-              style={{ width: "230px", backgroundColor: "#fff" }}
-            >
-              <option value={0}>Select</option>
-              {patientTCC?.map((role) => (
-                <option key={role.id} value={role.id}>
-                  {role.employeeName}
-                </option>
-              ))}
-            </Form.Select>
-          )}
+      cellRenderer: (params) => {
+        if (params.node.rowPinned) {
+          return "";
+        }
 
-          {/* )} */}
-        </div>
-      ),
+        return (
+          <div style={{ display: "flex", alignItems: "center" }}>
+            {params?.context?.tCCChange && (
+              <Form.Select
+                value={roles[params.data.id] || params.data.tid}
+                onChange={(e) => {
+                  const newRoleId = e.target.value;
+                  handleRoleChange(params.data.id, newRoleId);
+                }}
+                className="custom-select"
+                style={{ width: "230px", backgroundColor: "#fff" }}
+              >
+                <option value={0}>Select</option>
+                {patientTCC?.map((role) => (
+                  <option key={role.id} value={role.id}>
+                    {role.employeeName}
+                  </option>
+                ))}
+              </Form.Select>
+            )}
+          </div>
+        );
+      },
     },
     {
       headerName: "Collections",
@@ -233,7 +232,29 @@ const TraetmentCoordinator = () => {
       },
     },
   ];
+  const totalRow = (api, data) => {
+    const collectionField = showCollection ? "amount" : "collections";
 
+    const totalCollections = data.reduce(
+      (sum, row) => sum + (Number(row[collectionField]) || 0),
+      0,
+    );
+
+    api.setPinnedBottomRowData([
+      {
+        patientName: "TOTAL",
+        aptdatetime: "",
+        planName: "",
+        treatmentCoordinator: "",
+        [collectionField]: totalCollections,
+      },
+    ]);
+  };
+  useEffect(() => {
+    if (gridRef.current?.api && rowData.length > 0) {
+      totalRow(gridRef.current.api, rowData);
+    }
+  }, [rowData, showCollection]);
   const defaultColDef = {
     filter: true,
     sortable: true,
@@ -247,6 +268,21 @@ const TraetmentCoordinator = () => {
   };
   const onGridReady = (params) => {
     setRowData(TCCData);
+
+    if (TCCData?.length) {
+      totalRow(params.api, TCCData);
+    }
+  };
+  const gridOptions = {
+    getRowStyle: (params) => {
+      if (params.node.rowPinned) {
+        return {
+          fontWeight: 600,
+          background: "rgb(209 209 209)",
+          color: "black",
+        };
+      }
+    },
   };
 
   const onBtnExport = useCallback(() => {
@@ -333,11 +369,14 @@ const TraetmentCoordinator = () => {
         isLoading={isLoadingTCCData}
         setRowData={setRowData}
         context={{ tCCChange }}
+        gridOptions={gridOptions}
       />
       <SearchPatientOverview
         searchPatientOverviewModal={searchPatientOverviewModal}
         setSearchPatientOverviewModal={setSearchPatientOverviewModal}
         isOpd={false}
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
         // setOptionsPatients={setOptionsPatients}
       />
     </div>

@@ -11,7 +11,7 @@ const TimeDisplay = () => {
       setTime(
         moment(new Date())
           .tz("America/Menominee")
-          .format("MM-DD-YYYY h:mm:ss A")
+          .format("MM-DD-YYYY h:mm:ss A"),
       );
     }, 1000);
     return () => {
@@ -28,12 +28,19 @@ const TimeDisplay = () => {
 const SwitchLink = () => {
   const location = useLocation();
   const [urlSegments, setUrlSegments] = useState([]);
-
+  // console.log("location", location);
   useEffect(() => {
     const segments = location.pathname.split("/").filter((segment) => segment);
+    // console.log("segments", segments);
     setUrlSegments(segments);
   }, [location]);
+  const getBreadcrumbLink = (segment, index) => {
+    if (segment.toLowerCase() === "dashboard") {
+      return "/dashboard/PracticeIQ";
+    }
 
+    return `/${urlSegments.slice(0, index + 1).join("/")}`;
+  };
   return (
     <div className="d-flex mb-2 align-items-center justify-content-between d-flex-container">
       <div className="align-items-center url_show">
@@ -46,10 +53,7 @@ const SwitchLink = () => {
               </span>
             ) : (
               <Link
-                onClick={(e) =>
-                  localStorage.setItem("lastRoute", e.target.pathname)
-                }
-                to={`/${urlSegments.slice(0, index + 1).join("/")}`}
+                to={getBreadcrumbLink(segment, index)}
                 className="text-secondary"
               >
                 {segment.split("_").join(" ")}

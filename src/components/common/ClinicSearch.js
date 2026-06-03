@@ -71,7 +71,7 @@ const ClinicSearch = () => {
 
         if (inputFields) {
           await connection.invoke("JoinClinicGroup", inputFields);
-          console.log(`Joined Clinic Group: ${inputFields}`);
+          // console.log(`Joined Clinic Group: ${inputFields}`);
         }
       } catch (err) {
         console.error("SignalR connection error:", err);

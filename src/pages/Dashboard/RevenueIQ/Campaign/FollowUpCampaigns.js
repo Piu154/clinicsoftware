@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { Button, Container, Row } from "react-bootstrap";
 import "ag-grid-community/styles/ag-grid.css";
 import "ag-grid-community/styles/ag-theme-alpine.css";
@@ -42,17 +42,36 @@ const FollowUpCampaigns = () => {
   const prevStatusSelect = useRef(statusSelect);
   const [campPatModal, setCampPatModal] = useState(false);
   const [runCampData, setRunCampData] = useState([]);
+  const { authData } = useSelector((state) => state.OtpSlices);
   const {
     PatientFollowUp,
     isLoadingPatientFollowUp,
     isLoadingAddEditCampaign,
   } = useSelector((state) => state.FollowUpCampaignsList);
-
+  // console.log("authData",authData)
   useEffect(() => {
     dispatch(fetchPatientFollowUp(inputFields));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [inputFields]);
+  const permissions = useMemo(() => {
+    if (!authData || !Array.isArray(authData)) {
+      return {
+        accessCreate: false,
+        accessEdit: false,
+        accessUserAudit: false,
+      };
+    }
 
+    const perms = {
+      accessCreate: authData.includes("/dashboard/RevenueIQ/Campaigns/Create"),
+      accessEdit: authData.includes("/dashboard/RevenueIQ/Campaigns/Edit"),
+      // accessUserAudit: authData.includes("/dashboard/UserAudit"),
+    };
+
+    return perms;
+  }, [authData]);
+  const shouldShowActionsColumn =
+    permissions.accessCreate || permissions.accessEdit;
   const FollowUpView = (params) => {
     navigation("/dashboard/campaigns/Campaign-Edit", { state: params.data.id });
   };
@@ -108,16 +127,18 @@ const FollowUpCampaigns = () => {
             className="d-flex justify-content-between align-items-center pt-2"
             onClick={() => setRowParams(params.data)}
           >
-            <Tooltip placement="top" title="Edit Campaign">
-              <BiEditAlt
-                className="edit_btn"
-                onClick={() => FollowUpView(params)}
-                style={{
-                  fontSize: "1.4rem",
-                  cursor: "pointer",
-                }}
-              />
-            </Tooltip>
+            {permissions.accessEdit && (
+              <Tooltip placement="top" title="Edit Campaign">
+                <BiEditAlt
+                  className="edit_btn"
+                  onClick={() => FollowUpView(params)}
+                  style={{
+                    fontSize: "1.4rem",
+                    cursor: "pointer",
+                  }}
+                />
+              </Tooltip>
+            )}
             <Tooltip placement="top" title="Run Campaign">
               <FaPlay
                 className="ml-2 edit_btn"
@@ -312,7 +333,7 @@ const FollowUpCampaigns = () => {
       audittrial({
         clinicId: inputFields,
         comment: `Follow Up Campaign Excel exported : ${startDate} to ${endDate}`,
-      })
+      }),
     );
     const params = {
       fileName: `${inputFieldsValue} Follow-up Campaigns.csv`, // Set your custom file name here
@@ -324,13 +345,16 @@ const FollowUpCampaigns = () => {
     <>
       <Container className="dashboard_section mt-3">
         <div className="d-flex justify-content-between align-items-center mb-2">
-          <Button
-            className="addOne"
-            onClick={() => setShowFollowUpCampaign(true)}
-          >
-            <strong> + New Campaigns</strong>
-          </Button>
-          {rowData && rowData.length > 0 && (
+          {permissions.accessCreate && (
+            <Button
+              className="addOne"
+              onClick={() => setShowFollowUpCampaign(true)}
+            >
+              <strong>+ New Campaign</strong>
+            </Button>
+          )}
+
+          {rowData?.length > 0 && (
             <Button
               onClick={onBtnExport}
               className="d-flex exportBtn align-items-center"

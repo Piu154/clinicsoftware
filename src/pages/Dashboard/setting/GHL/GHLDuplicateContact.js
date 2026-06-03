@@ -70,7 +70,7 @@ const GHLDuplicateContact = ({
       cellRenderer: (params) => (
         <Button
           size="sm"
-          className="mt-1"
+          // className="mt-1"
           onClick={() => handleShowDetails(params.data)}
         >
           Show Details
@@ -165,7 +165,10 @@ const GHLDuplicateContact = ({
   }, []);
 
   const hasData = GetDuplicatecontactdata && GetDuplicatecontactdata.length > 0;
-
+  const getRowStyle = () => ({
+    top: "-9px",
+    height: "55px",
+  });
   return (
     <>
       <div>
@@ -186,6 +189,8 @@ const GHLDuplicateContact = ({
               gridRef={gridRef}
               defaultColDef={defaultColDef}
               isLoading={GetDuplicatecontactisLoading}
+              rowHeight={55}
+              // getRowStyle={() => ({ top: "-5px", height: "55px" })}
             />
           </>
         ) : inputValue === "" || inputValue.length <= 15 ? (
@@ -231,6 +236,8 @@ const GHLDuplicateContact = ({
                 gridRef={detailGridRef}
                 defaultColDef={defaultColDef}
                 isLoading={GetPatientByContactisLoading}
+                rowHeight={55}
+                getRowStyle={getRowStyle}
               />
             </>
           ) : (
