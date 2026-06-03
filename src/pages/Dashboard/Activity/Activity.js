@@ -241,6 +241,7 @@ export default function Activity() {
       await axiosInstance.put(
         `/api/Notification/${inputFields}/IsRead/${notif.id}`,
       );
+      await loadNotifications();
       setNotifications((prev) =>
         prev.map((n) => (n.id === notif.id ? { ...n, isRead: true } : n)),
       );
@@ -258,6 +259,7 @@ export default function Activity() {
     if (!notif.isRead) {
       axiosInstance
         .put(`/api/Notification/${inputFields}/IsRead/${notif.id}`)
+        .then(() => loadNotifications())
         .catch(() => {});
       setNotifications((prev) =>
         prev.map((n) => (n.id === notif.id ? { ...n, isRead: true } : n)),

@@ -43,7 +43,7 @@ const DocHistory = ({
   //   (state) => state.practiceIQList
   // );
   const { FormsHistory, isLoadingFormsHistory } = useSelector(
-    (state) => state.FormsSlice
+    (state) => state.FormsSlice,
   );
   // console.log("FormsHistory", FormsHistory);
   const filterColors = {
@@ -58,7 +58,7 @@ const DocHistory = ({
         patientOverViewData,
         isopd,
         clinicid: clinicId,
-      })
+      }),
     );
   }, [patientOverViewData]);
 
@@ -76,7 +76,7 @@ const DocHistory = ({
 
     try {
       const response = await axiosInstance.get(
-        `/api/Patient/view-document/${params.id}`
+        `/api/Patient/view-document/${params.id}`,
       );
 
       if (response?.data?.status?.isSuccess === false) {
@@ -123,8 +123,8 @@ const DocHistory = ({
           "Patient Health History form": "Health History Sheet",
           "Patient Form": "Patient Information Form",
           "Patient Arbitration Agreement form": "Arbitration Agreement",
+          "Arbitration Agreement": "Arbitration Agreement",
         };
-
         const cleaned = mapRemarks[params.value];
         // console.log("cleaned", cleaned);
         return <p className="ag_grid_caps">{cleaned}</p>;
@@ -227,7 +227,7 @@ const DocHistory = ({
       const sortedData = [...FormsHistory.data].sort(
         (a, b) =>
           new Date(b.modifiedOn || b.createdOn) -
-          new Date(a.modifiedOn || a.createdOn)
+          new Date(a.modifiedOn || a.createdOn),
       );
       setRowData(sortedData);
     } else {
@@ -240,7 +240,7 @@ const DocHistory = ({
       audittrial({
         clinicId: inputFields,
         comment: `Doc history Excel exported : ${startDate} to ${endDate}`,
-      })
+      }),
     );
     const params = {
       fileName: `${practiceIQTxPatientOverview.name} FormHistory.csv`, // Set your custom file name here

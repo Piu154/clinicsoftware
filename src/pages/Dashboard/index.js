@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState, useRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { BsFilterLeft } from "react-icons/bs";
 import { AiOutlineUser } from "react-icons/ai";
@@ -52,18 +52,17 @@ const Dashboard = () => {
   const [showSearch, setShowSearch] = useState(false);
   const { authData } = useSelector((state) => state.OtpSlices);
   const [isLoadingNotif, setIsLoadingNotif] = useState(false);
+
+  // ── Flag to block SignalR individual updates during bulk mark-all ──
+  const isBulkMarkingRef = useRef(false);
+
   const permissions = useMemo(() => {
     if (!authData || !Array.isArray(authData)) {
-      return {
-        notificationShow: false,
-      };
+      return { notificationShow: false };
     }
-
-    const perms = {
+    return {
       notificationShow: authData.includes("/dashboard/Notification"),
     };
-
-    return perms;
   }, [authData]);
 
   const loadNotifications = async () => {
@@ -114,6 +113,8 @@ const Dashboard = () => {
     });
 
     connection.on("NotificationRead", (notificationId) => {
+      // ── Skip individual updates while bulk marking is in progress ──
+      if (isBulkMarkingRef.current) return;
       setNotifications((prev) =>
         prev.map((n) => (n.id === notificationId ? { ...n } : n)),
       );
@@ -123,6 +124,7 @@ const Dashboard = () => {
       setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
     });
   }, []);
+
   useEffect(() => {
     if (
       pathname !== "/PracticeIQ" &&
@@ -224,6 +226,49 @@ const Dashboard = () => {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
+  // ── Mark single notification as read ──────────────────────
+  const handleMarkRead = async (id) => {
+    try {
+      await axiosInstance.put(`/api/Notification/${inputFields}/IsRead/${id}`);
+      setNotifications((prev) =>
+        prev.map((n) => (n.id === id ? { ...n, isRead: true } : n)),
+      );
+    } catch {
+      // silent
+    }
+  };
+
+  // ── Mark ALL notifications as read ────────────────────────
+  const handleMarkAllRead = async () => {
+    const unreadIds = notifications.filter((n) => !n.isRead).map((n) => n.id);
+    if (!unreadIds.length) return;
+
+    // 1. Block SignalR from firing 100 individual toasts/updates
+    isBulkMarkingRef.current = true;
+
+    // 2. Optimistic UI update — mark all read instantly
+    setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+
+    try {
+      // 3. Fire all API calls silently in background
+      await Promise.all(
+        unreadIds.map((id) =>
+          axiosInstance.put(`/api/Notification/${inputFields}/IsRead/${id}`),
+        ),
+      );
+    } catch {
+      // 4. On failure, revert optimistic update
+      setNotifications((prev) =>
+        prev.map((n) =>
+          unreadIds.includes(n.id) ? { ...n, isRead: false } : n,
+        ),
+      );
+    } finally {
+      // 5. Unblock SignalR updates
+      isBulkMarkingRef.current = false;
+    }
+  };
+
   return (
     <>
       <div className="dashboard d-flex">
@@ -234,7 +279,12 @@ const Dashboard = () => {
         ></div>
         <div className="view w-100">
           <div className="view_container">
-            <div className="pr-5 pl-3 py-3 mb-3 view_navbar shadow top-0 w-100">
+            <div
+              className=" pl-3 py-3 mb-3 view_navbar shadow top-0 w-100"
+              style={{
+                paddingRight: "65px",
+              }}
+            >
               <div className="navbar_container">
                 <div className="search_bars">
                   <div className="nav_toggle">
