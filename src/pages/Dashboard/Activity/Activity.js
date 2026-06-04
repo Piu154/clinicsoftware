@@ -231,7 +231,6 @@ export default function Activity() {
     [notifications],
   );
 
-  // ── PUT mark as read ──────────────────────────────────────
   const handleMarkRead = async (notif, e) => {
     // stop propagation so avatar click doesn't also mark-read
     if (e) e.stopPropagation();
@@ -241,7 +240,7 @@ export default function Activity() {
       await axiosInstance.put(
         `/api/Notification/${inputFields}/IsRead/${notif.id}`,
       );
-      await loadNotifications();
+      // await loadNotifications();
       setNotifications((prev) =>
         prev.map((n) => (n.id === notif.id ? { ...n, isRead: true } : n)),
       );

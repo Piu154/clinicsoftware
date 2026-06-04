@@ -82,11 +82,10 @@ const ClinicSearch = () => {
 
     connection.on("NotificationReceived", (data) => {
       // console.log("NotificationReceived:", data);
-
-      toast.success(data.message, {
-        position: "top-right",
-        autoClose: 3000,
-      });
+      // toast.success(data.message, {
+      //   position: "top-right",
+      //   autoClose: 3000,
+      // });
     });
   }, []);
   // ───────────────────────────────────────────────────────────────────────────
