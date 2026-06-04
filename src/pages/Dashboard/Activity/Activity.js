@@ -296,7 +296,11 @@ export default function Activity() {
           {distinctTypes.map((type) => {
             const color = getTypeColor(type);
             const active = selectedTypes.has(type);
-            const count = notifications.filter((n) => n.type === type).length;
+            const count =
+              activeTab === "Unread"
+                ? notifications.filter((n) => n.type === type && !n.isRead)
+                    .length
+                : notifications.filter((n) => n.type === type).length;
             return (
               <button
                 key={type}
@@ -339,15 +343,17 @@ export default function Activity() {
                 </span>
 
                 {/* count badge — always visible */}
-                <span
-                  style={{
-                    ...s.typeBadge,
-                    background: active ? color : "#e5e7eb",
-                    color: active ? "#fff" : "#6b7280",
-                  }}
-                >
-                  {count}
-                </span>
+                {count > 0 && (
+                  <span
+                    style={{
+                      ...s.typeBadge,
+                      background: active ? color : "#e5e7eb",
+                      color: active ? "#fff" : "#6b7280",
+                    }}
+                  >
+                    {count}
+                  </span>
+                )}
               </button>
             );
           })}

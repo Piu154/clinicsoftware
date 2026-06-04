@@ -21,7 +21,8 @@ module.exports = {
 
     publicPath: isDev ? "/" : `/builds/${version}/`,
 
-    clean: true,
+    clean: false,
+    chunkLoadTimeout: 30000,
   },
 
   devServer: {

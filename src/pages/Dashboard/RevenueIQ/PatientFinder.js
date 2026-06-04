@@ -19,7 +19,6 @@ import moment from "moment";
 import { toast } from "react-toastify";
 import {
   fetchPatientFinder,
-  // fetchPatientFinder,
   fetchSearchCancelledApptData,
   fetchSearchPreApptsData,
   fetchSearchReactivationData,
@@ -80,7 +79,8 @@ const fmtDate = (iso) => {
 
 const PAGE_SIZE = 10;
 
-const MODULES = [
+const TABS = [
+  { value: "", label: "Patient Finder" },
   { value: "recall", label: "Recall" },
   { value: "treatment", label: "Treatment" },
   { value: "reactivation", label: "Reactivation" },
@@ -427,8 +427,7 @@ function ProcCodesMulti({ options, selected, onChange }) {
         </button>
       )}
       {open && (
-        <div className="iq-dd-panel  wide" onClick={(e) => e.stopPropagation()}>
-          {/* Search */}
+        <div className="iq-dd-panel wide" onClick={(e) => e.stopPropagation()}>
           <div className="iq-dd-search">
             <svg viewBox="0 0 16 16" width="13" height="13">
               <circle
@@ -461,8 +460,6 @@ function ProcCodesMulti({ options, selected, onChange }) {
               </button>
             )}
           </div>
-
-          {/* Select all — only when not filtering */}
           {!search && (
             <div className="iq-dd-opt" onClick={toggleAll}>
               <input
@@ -488,8 +485,6 @@ function ProcCodesMulti({ options, selected, onChange }) {
               </span>
             </div>
           )}
-
-          {/* Options */}
           <div ref={listRef} style={{ maxHeight: 240, overflowY: "auto" }}>
             {filtered.length === 0 ? (
               <div
@@ -539,8 +534,6 @@ function ProcCodesMulti({ options, selected, onChange }) {
               ))
             )}
           </div>
-
-          {/* Footer */}
           {selected.length > 0 && (
             <div
               style={{
@@ -577,6 +570,7 @@ function ProcCodesMulti({ options, selected, onChange }) {
     </div>
   );
 }
+
 // ─── Date range box ──────────────────────────────────────────────────────────
 function DateRangeBox({
   startDate,
@@ -789,7 +783,7 @@ function Pagination({ total, currentPage, onPageChange }) {
   );
 }
 
-// ─── Generic results table shared by Recall / Reactivation / PreAppts / Cancelled / Treatment ──
+// ─── Results table ────────────────────────────────────────────────────────────
 function ResultsTable({
   rows,
   loading,
@@ -816,7 +810,7 @@ function ResultsTable({
     setSelectedRows([]);
     setHasSelection(false);
   }, [rows]);
-  // console.log("rows", rows);
+
   const filtered = (rows?.data ?? []).filter((r) => {
     const q = filter.toLowerCase();
     return filterFields.some((f) => (r[f] || "").toLowerCase().includes(q));
@@ -947,7 +941,6 @@ function ResultsTable({
           </Button>
         </div>
       </div>
-
       <div style={{ overflowX: "auto" }}>
         <table className="iq-table">
           <thead>
@@ -1057,10 +1050,12 @@ const PatientFinder = () => {
     setEndDate,
   } = useContext(Context);
   const [isModalOpen, setIsModalOpen] = useState(false);
+
   const Status = [
     { value: "Active", title: "Active" },
     { value: "Inactive", title: "Inactive" },
   ];
+
   // ── shared ──
   const [activeModule, setActiveModule] = useState("");
   const [showHelpModal, setShowHelpModal] = useState(false);
@@ -1114,15 +1109,22 @@ const PatientFinder = () => {
   const [preStart, setPreStart] = useState(defPreStart);
   const [preEnd, setPreEnd] = useState(defPreEnd);
 
-  const [pfCalendarOpen, setPfCalendarOpen] = useState(false);
-  const [pfSelectedDate, setPfSelectedDate] = useState(null);
-  const handleDateSelect = (date) => {
-    setSelectedDate(date);
-    handleInputChange("lastVisit", date);
-  };
+  const [data, setData] = useState({
+    status: "",
+    lastVisit: "",
+    insurance: 0,
+    employer: "",
+    gender: "",
+    minAge: 0,
+    maxAge: 100,
+    tags: "",
+    insurenceName: "NoInsurance",
+  });
+
   useEffect(() => {
     dispatch(fetchInsuranceList(inputFields));
   }, [inputFields]);
+
   // ── Redux selectors ──
   const {
     PatientFinder,
@@ -1138,31 +1140,20 @@ const PatientFinder = () => {
     SearchPreApptsData,
     isLoadingSearchPreApptsData,
   } = useSelector((state) => state.PatientFinderData);
-  // console.log("PatientFinder", PatientFinder);
+
   const sliceState = useSelector((state) => state.treatMentRevenIQSlices);
-  // console.log("sliceState", sliceState);
   const ProcCodeData = Array.isArray(sliceState?.ProcCodeData)
     ? sliceState.ProcCodeData
     : [];
-  // console.log("SearchPreApptsData", SearchPreApptsData);
+
   const isLoadingRecall = isLoadingSearchRecallData;
   const isLoadingTreat = isLoadingSearchTreatmentData;
   const isLoadingReact = isLoadingSearchReactivationData;
   const isLoadingCanc = isLoadingSearchCancelledApptData;
   const isLoadingPre = isLoadingSearchPreApptsData;
+
   const [pfRowData, setPfRowData] = useState([]);
 
-  const [data, setData] = useState({
-    status: "",
-    lastVisit: "",
-    insurance: 0,
-    employer: "",
-    gender: "",
-    minAge: 0,
-    maxAge: 100,
-    tags: "",
-    insurenceName: "NoInsurance",
-  });
   useEffect(() => {
     if (inputFields && inputFields !== 0) {
       dispatch(fetchInsuranceListPatientFinder(inputFields));
@@ -1188,23 +1179,17 @@ const PatientFinder = () => {
     setActiveModule(mod);
     setSearched(false);
   };
+
   useEffect(() => {
-    // console.log("call api redux *************");
     if (inputFields !== 0 && inputFields !== "") {
       dispatch(fetchInsuranceListPatientFinder(inputFields));
       dispatch(resetData());
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [inputFields]);
 
   const handleInputChange = (field, value) => {
-    // console.log("value", value);
     if (field === "age") {
-      setData((prev) => ({
-        ...prev,
-        minAge: value[0],
-        maxAge: value[1],
-      }));
+      setData((prev) => ({ ...prev, minAge: value[0], maxAge: value[1] }));
     } else {
       setData((prev) => ({ ...prev, [field]: value }));
     }
@@ -1214,7 +1199,6 @@ const PatientFinder = () => {
     (overrideStart, overrideEnd) => {
       if (!clinicId) return;
 
-      // ── Validate: at least one patient status must be selected ────────────
       const needsPatStatus = [
         "recall",
         "treatment",
@@ -1237,15 +1221,9 @@ const PatientFinder = () => {
           return;
         }
       }
-      // if (!data.insurance && data.insurenceName === "") {
-      //   toast.error("The insurance field is required.", {
-      //     position: "top-right",
-      //   });
-      //   return;
-      // }
+
       setSearched(true);
 
-      // ── Shared query-string filter params from the filter row ─────────────
       const filterParams = {
         insurance: data.insurance ?? 0,
         lastVisit: data.lastVisit
@@ -1342,7 +1320,7 @@ const PatientFinder = () => {
       } else {
         dispatch(
           fetchPatientFinder({
-            inputFields, // → used as clinicid in slice URL
+            inputFields,
             status: data?.status || "Active",
             insurance: data.insurance ?? 0,
             lastVisit: data.lastVisit
@@ -1387,11 +1365,10 @@ const PatientFinder = () => {
       preEnd,
     ],
   );
+
   const handleExport = useCallback(() => {
     const mod = activeModule;
     let rows = [];
-    let sheetName = mod;
-    let fileName = `${mod}Report.csv`;
 
     dispatch(
       audittrial({
@@ -1432,7 +1409,7 @@ const PatientFinder = () => {
         Date: fmtDate(r.date),
         Services: r.procCodes || "—",
       }));
-    } else if (mod === "patientfinder") {
+    } else if (mod === "" || mod === "patientfinder") {
       const params = { fileName: `${inputFieldsValue} Patient Finder.csv` };
       gridRef.current?.api?.exportDataAsCsv(params);
       return;
@@ -1440,8 +1417,10 @@ const PatientFinder = () => {
 
     const ws = XLSX.utils.json_to_sheet(rows);
     const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, sheetName);
-    XLSX.writeFile(wb, fileName, { bookType: "csv" });
+    XLSX.utils.book_append_sheet(wb, ws, mod || "export");
+    XLSX.writeFile(wb, `${mod || "patientfinder"}Report.csv`, {
+      bookType: "csv",
+    });
   }, [
     activeModule,
     SearchRecallData,
@@ -1457,7 +1436,6 @@ const PatientFinder = () => {
     dispatch,
   ]);
 
-  // ── Row click ──
   const handleRowClick = useCallback(
     (row) => {
       const id = row.id ?? row.patientId;
@@ -1467,182 +1445,8 @@ const PatientFinder = () => {
     [setPatientInputFields],
   );
 
-  // ── PF columns ──
-  const [pfColumnDefs] = useState([
-    {
-      headerName: "Patient",
-      field: "name",
-      floatingFilter: true,
-      width: 220,
-      minWidth: 250,
-      cellRenderer: (params) => (
-        <p
-          className="ag_grid_caps cursors head_td"
-          onClick={() => {
-            setPatientInputFields(params?.data?.id);
-            setSearchPatientOverviewModal(true);
-          }}
-        >
-          {params.value}
-        </p>
-      ),
-    },
-    {
-      headerName: "Date of Birth",
-      field: "birthdate",
-      width: 180,
-      minWidth: 130,
-      cellRenderer: (params) => (
-        <p>
-          {params.value === null
-            ? "...."
-            : moment(params.value).format("MM-DD-YYYY")}
-        </p>
-      ),
-    },
-    {
-      headerName: "First Visit Date",
-      field: "firstVisit",
-      width: 120,
-      minWidth: 120,
-      cellRenderer: (params) => (
-        <p>
-          {params.value === null
-            ? "..."
-            : moment(params.value).format("MM-DD-YYYY")}
-        </p>
-      ),
-    },
-    {
-      headerName: "Last Visit Date",
-      field: "lastVisit",
-      width: 120,
-      minWidth: 120,
-      cellRenderer: (params) => (
-        <p>
-          {params.value === null
-            ? "...."
-            : moment(params.value).format("MM-DD-YYYY")}
-        </p>
-      ),
-    },
-    {
-      headerName: "Next Visit Date",
-      field: "nextRegular",
-      width: 180,
-      minWidth: 130,
-      cellRenderer: (params) => (
-        <p>
-          {params.value === null
-            ? "...."
-            : moment(params.value).format("MM-DD-YYYY")}
-        </p>
-      ),
-    },
-  ]);
-  const pfDefaultColDef = {
-    filter: true,
-    sortable: true,
-    floatingFilter: true,
-    flex: 1,
-    resizable: true,
-    height: 100,
-    minWidth: 100,
-  };
-
-  const recallCols = [
-    { key: "name", header: "Name" },
-    {
-      key: "firstVisit",
-      header: "First Visit",
-      render: (r) => fmtDate(r.firstVisit),
-    },
-    {
-      key: "lastVisit",
-      header: "Last Visit",
-      render: (r) => fmtDate(r.lastVisit),
-    },
-    {
-      key: "birthdate",
-      header: "Date of Birth",
-      render: (r) => fmtDate(r.birthdate),
-    },
-    {
-      key: "nextRegular",
-      header: "Next Visit",
-      render: (r) => fmtDate(r.nextRegular),
-    },
-  ];
-  const treatCols = [
-    { key: "name", header: "Name" },
-    {
-      key: "firstVisit",
-      header: "First Visit",
-      render: (r) => fmtDate(r.firstVisit),
-    },
-    {
-      key: "lastVisit",
-      header: "Last Visit",
-      render: (r) => fmtDate(r.lastVisit),
-    },
-    {
-      key: "birthdate",
-      header: "Date of Birth",
-      render: (r) => fmtDate(r.birthdate),
-    },
-    {
-      key: "nextRegular",
-      header: "Next Visit",
-      render: (r) => fmtDate(r.nextRegular),
-    },
-  ];
-  const reactCols = [
-    { key: "name", header: "Name" },
-    {
-      key: "firstVisit",
-      header: "First Visit",
-      render: (r) => fmtDate(r.firstVisit),
-    },
-    {
-      key: "lastVisit",
-      header: "Last Visit",
-      render: (r) => fmtDate(r.lastVisit),
-    },
-    {
-      key: "birthdate",
-      header: "Date of Birth",
-      render: (r) => fmtDate(r.birthdate),
-    },
-    {
-      key: "nextRegular",
-      header: "Next Visit",
-      render: (r) => fmtDate(r.nextRegular),
-    },
-  ];
-  const cancCols = [
-    { key: "name", header: "Name" },
-    {
-      key: "firstVisit",
-      header: "First Visit",
-      render: (r) => fmtDate(r.firstVisit),
-    },
-    {
-      key: "lastVisit",
-      header: "Last Visit",
-      render: (r) => fmtDate(r.lastVisit),
-    },
-    {
-      key: "birthdate",
-      header: "Date of Birth",
-      render: (r) => fmtDate(r.birthdate),
-    },
-    {
-      key: "nextRegular",
-      header: "Next Visit",
-      render: (r) => fmtDate(r.nextRegular),
-    },
-  ];
-  const preCols = [
+  // ── Column definitions ──
+  const commonCols = [
     { key: "name", header: "Name" },
     {
       key: "firstVisit",
@@ -1666,14 +1470,12 @@ const PatientFinder = () => {
     },
   ];
 
-  // ── current module loading / rows ──
   const currentLoading = {
     recall: isLoadingRecall,
     treatment: isLoadingTreat,
     reactivation: isLoadingReact,
     cancelled: isLoadingCanc,
     preappts: isLoadingPre,
-    patientfinder: isLoadingPatientFinder,
     "": isLoadingPatientFinder,
   }[activeModule];
 
@@ -1683,59 +1485,61 @@ const PatientFinder = () => {
     reactivation: SearchReactivationData?.length,
     cancelled: SearchCancelledApptData?.length,
     preappts: SearchPreApptsData?.length,
-    patientfinder: pfRowData?.length ?? 0,
+    "": pfRowData?.length ?? 0,
   }[activeModule];
-  const LastVisitCalender = ({ value, onSelect, onClose }) => {
-    return (
-      <Modal
-        size="sm"
-        show={true}
-        onHide={onClose}
-        centered
-        aria-labelledby="contained-modal-title-vcenter"
-      >
-        <Modal.Body className="p-0">
-          <Calendar
-            onChange={(date) => {
-              onSelect(date);
-              onClose();
-            }}
-            value={value === null ? undefined : value}
-          />
-        </Modal.Body>
-      </Modal>
-    );
-  };
+
+  const LastVisitCalender = ({ value, onSelect, onClose }) => (
+    <Modal size="sm" show={true} onHide={onClose} centered>
+      <Modal.Body className="p-0">
+        <Calendar
+          onChange={(date) => {
+            onSelect(date);
+            onClose();
+          }}
+          value={value === null ? undefined : value}
+        />
+      </Modal.Body>
+    </Modal>
+  );
+
+  // ── Tab hover helper ──
+  const tabStyle = (isActive) => ({
+    padding: "9px 16px",
+    fontSize: 13,
+    fontWeight: isActive ? 500 : 400,
+    color: isActive ? "#007bff" : "#64748b",
+    cursor: currentLoading ? "not-allowed" : "pointer",
+    borderBottom: isActive ? "2px solid #007bff" : "2px solid transparent",
+    marginBottom: -1.5,
+    whiteSpace: "nowrap",
+    userSelect: "none",
+    borderRadius: "6px 6px 0 0",
+    transition: "color .15s, background .15s",
+    background: "transparent",
+  });
+
   return (
     <>
       <style>{`
-          .ps-dropdown-panel {
-          position: absolute; top: calc(100% + 6px); left: 0; z-index: 999;
-          background: #fff; border: 1.5px solid #e5e7eb; border-radius: 8px;
-          box-shadow: 0 8px 24px rgba(0,0,0,0.12); min-width: 210px;
-          animation: dropIn 0.15s ease;
-          padding:10px;
-          cursor:pointer
-        }
         .iq-root { font-family: 'Segoe UI', -apple-system, sans-serif; font-size: 13px; color: #374151; }
-        .iq-card { background: #fff; border-radius: 10px; border: 1px solid #e2e8f0; box-shadow: 0 1px 4px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.04); margin-top: 12px; padding: 18px 20px 20px; position: relative; }
-        .iq-top-row { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid #f1f5f9; }
-        .iq-module-select { height: 36px; border: 1.5px solid #dad6d6; border-radius: 6px; padding: 0 10px; font-size: 13px; font-weight: 500; color: #5e5959; background: #fff; outline: none; cursor: pointer; min-width: 160px; }
-        .iq-filter-row { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 14px; }
+        .iq-card { background: #fff; border-radius: 10px; border: 1px solid #e2e8f0; box-shadow: 0 1px 4px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.04); margin-top: 12px; padding: 0 20px 20px; position: relative; overflow: visible; }
+        .iq-tab-bar { display: flex; gap: 0; border-bottom: 1.5px solid #e2e8f0; margin-bottom: 16px; overflow-x: auto; padding-top: 4px; }
+        .iq-tab-bar::-webkit-scrollbar { height: 0; }
+        .iq-tab-item:hover { background: #f8fafc !important; color: #374151 !important; }
+        .iq-filter-row { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 14px; overflow: visible; }
         .iq-filter-block { display: flex; flex-direction: column; gap: 5px; }
-        .iq-filter-label { font-size: 14px; font-weight: 600; color: rgb(39, 39, 39) ; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }.iq-dd-wrapper { position: relative; display: inline-flex; align-items: center; gap: 5px; z-index: 100; } .iq-dd-wrapper { position: relative; display: inline-flex; align-items: center; gap: 5px; }
+        .iq-filter-label { font-size: 11px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: .05em; white-space: nowrap; }
+        .iq-dd-wrapper { position: relative; display: inline-flex; align-items: center; gap: 5px; z-index: 100; }
+        .iq-dd-wrapper:focus-within { z-index: 1000; }
         .iq-pill { display: flex; align-items: center; gap: 8px; border: 1.5px solid #cbd5e1; border-radius: 6px; padding: 5px 12px; cursor: pointer; background: #fff; font-size: 13px; color: #374151; user-select: none; height: 36px; min-width: 150px; }
         .iq-pill:hover { border-color: #94a3b8; }
-        .iq-dd-wrapper:focus-within { z-index: 1000; }
         .iq-pill.active { border-color: #007bff; }
         .iq-pill-label { flex: 1; }
         .iq-chevron { transition: transform .2s; flex-shrink: 0; color: #64748b; }
         .iq-chevron.up { transform: rotate(180deg); }
         .iq-clear-btn { border: none; background: none; color: #9ca3af; cursor: pointer; font-size: 12px; padding: 0; line-height: 1; }
         .iq-dd-panel { position: absolute; top: calc(100% + 4px); left: 0; z-index: 9999; background: #fff; border: 1.5px solid #e2e8f0; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.12); min-width: 210px; animation: iqDropIn .15s ease; }
-        .iq-filter-row { overflow: visible !important; }
         .iq-dd-panel.wide { width: 300px; }
-.iq-card        { overflow: visible !important; }
         @keyframes iqDropIn { from{opacity:0;transform:translateY(-4px)} to{opacity:1;transform:translateY(0)} }
         .iq-dd-search { display: flex; align-items: center; gap: 6px; padding: 7px 10px; border-bottom: 1px solid #f1f5f9; }
         .iq-dd-search input { border: none; outline: none; font-size: 13px; flex: 1; background: transparent; color: #374151; }
@@ -1745,13 +1549,15 @@ const PatientFinder = () => {
         .iq-dd-opt input[type="checkbox"] { accent-color: #007bff; width: 13px; height: 13px; cursor: pointer; flex-shrink: 0; }
         .iq-date-box { display: flex; align-items: center; gap: 7px; border: 1.5px solid #cbd5e1; border-radius: 6px; padding: 5px 10px; background: #fff; height: 36px; white-space: nowrap; }
         .iq-date-box.disabled { opacity: .45; pointer-events: none; background: #f8fafc; }
-        .iq-date-span { font-size: 13px; color: #374151; cursor: pointer; min-width: 86px; position: relative; }
+        .iq-date-span { font-size: 13px; color: #374151; cursor: pointer; min-width: 86px; }
         .iq-date-to { font-size: 12px; color: #94a3b8; }
         .iq-tp-group { display: flex; flex-direction: column; gap: 6px; border: 1.5px solid #e5e7eb; border-radius: 8px; padding: 10px 14px; background: #fafbff; }
         .iq-tp-label { display: flex; align-items: flex-start; gap: 7px; cursor: pointer; font-size: 13px; color: #374151; }
         .iq-tp-sub { display: block; font-size: 11px; color: #9ca3af; margin-top: 2px; }
         .iq-inline-chk { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #374151; cursor: pointer; }
         .iq-inline-chk input { accent-color: #007bff; width: 13px; height: 13px; cursor: pointer; }
+        .iq-section-sep { font-size: 11px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: .06em; margin: 12px 0 10px; padding-bottom: 4px; border-bottom: 1px solid #f1f5f9; }
+        .iq-shared-sep { font-size: 11px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: .06em; margin: 14px 0 10px; padding-bottom: 4px; border-bottom: 1px solid #f1f5f9; }
         .iq-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding-top: 12px; border-top: 1px solid #f1f5f9; }
         .iq-found { font-size: 13px; color: #64748b; }
         .iq-found strong { color: #0f172a; font-weight: 600; }
@@ -1782,8 +1588,9 @@ const PatientFinder = () => {
         .iq-page-btn.active { background: #007bff; color: #fff; border-color: #007bff; font-weight: 700; }
         .iq-page-btn:disabled { opacity: .35; cursor: not-allowed; }
         .iq-pag-ellipsis { color: #9ca3af; font-size: 13px; padding: 0 3px; }
-        .iq-help-icon { position: absolute; top: 12px; right: 14px; cursor: pointer; font-size: 22px; color: #64748b; }
+        .iq-help-icon { position: absolute; top: 12px; right: 14px; cursor: pointer; font-size: 22px; color: #64748b; z-index: 10; }
         .iq-help-icon:hover { color: #007bff; }
+        .ps-dropdown-panel { position: absolute; top: calc(100% + 6px); left: 0; z-index: 999; background: #fff; border: 1.5px solid #e5e7eb; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.12); min-width: 210px; animation: dropIn 0.15s ease; padding: 10px; cursor: pointer; }
       `}</style>
 
       <div className="iq-root">
@@ -1797,281 +1604,262 @@ const PatientFinder = () => {
             <MdHelp />
           </span>
 
-          {/* Module selector row */}
-          <div className="iq-top-row">
-            <div className="iq-filter-block">
-              <span className="iq-filter-label">Module</span>
-              <select
-                className="iq-module-select"
-                value={activeModule}
-                onChange={(e) => handleModuleChange(e.target.value)}
-                disabled={currentLoading}
-              >
-                <option value="">— Select module —</option>
-                {MODULES.map((m) => (
-                  <option key={m.value} value={m.value}>
-                    {m.label}
-                  </option>
-                ))}
-              </select>
-            </div>
+          {/* ─── Tab bar ─── */}
+          <div className="iq-tab-bar">
+            {TABS.map((tab) => {
+              const isActive = activeModule === tab.value;
+              return (
+                <div
+                  key={tab.value}
+                  className="iq-tab-item"
+                  style={tabStyle(isActive)}
+                  onClick={() =>
+                    !currentLoading && handleModuleChange(tab.value)
+                  }
+                  onMouseEnter={(e) => {
+                    if (!isActive) {
+                      e.currentTarget.style.background = "#f8fafc";
+                      e.currentTarget.style.color = "#374151";
+                    }
+                  }}
+                  onMouseLeave={(e) => {
+                    if (!isActive) {
+                      e.currentTarget.style.background = "transparent";
+                      e.currentTarget.style.color = "#64748b";
+                    }
+                  }}
+                >
+                  {tab.label}
+                </div>
+              );
+            })}
           </div>
-          {activeModule !== "" && (
+
+          {/* ═══ PATIENT FINDER tab-specific: Status only ═══ */}
+          {activeModule === "" && (
+            <div className="iq-filter-row" style={{ marginBottom: 14 }}>
+              <div className="iq-filter-block">
+                <span className="iq-filter-label">Status</span>
+                <Form.Select
+                  style={{ fontSize: "medium", height: 36, minWidth: 160 }}
+                  onChange={(e) => handleInputChange("status", e.target.value)}
+                >
+                  {Status?.map((x, id) => (
+                    <option key={id} value={x.value}>
+                      {x.title}
+                    </option>
+                  ))}
+                </Form.Select>
+              </div>
+            </div>
+          )}
+
+          {/* ═══ RECALL ═══ */}
+          {activeModule === "recall" && (
+            <div className="iq-filter-row">
+              <div className="iq-filter-block">
+                <span className="iq-filter-label">Patient status</span>
+                <PatientStatusMulti
+                  selected={recallPS}
+                  onChange={setRecallPS}
+                />
+              </div>
+              <div className="iq-filter-block">
+                <span className="iq-filter-label">Recall due</span>
+                <DateRangeBox
+                  startDate={recallStart}
+                  endDate={recallEnd}
+                  onStartChange={setRecallStart}
+                  onEndChange={setRecallEnd}
+                  withCheckbox
+                  checked={recallDateEnabled}
+                  onCheck={setRecallDateEnabled}
+                  onShortcut={(s, e) => {
+                    setRecallDateEnabled(true);
+                    setRecallStart(s);
+                    setRecallEnd(e);
+                    handleSearch(s, e);
+                  }}
+                />
+              </div>
+              <div
+                className="iq-filter-block"
+                style={{ justifyContent: "flex-end", paddingBottom: 4 }}
+              >
+                <label className="iq-inline-chk">
+                  <input
+                    type="checkbox"
+                    checked={notOnRecall}
+                    onChange={(e) => setNotOnRecall(e.target.checked)}
+                  />
+                  Not on recall
+                </label>
+              </div>
+            </div>
+          )}
+
+          {/* ═══ TREATMENT ═══ */}
+          {activeModule === "treatment" && (
             <>
-              {/* ═══ RECALL ═══ */}
-              {activeModule === "recall" && (
-                <>
-                  <div className="iq-filter-row">
-                    <div className="iq-filter-block">
-                      <span className="iq-filter-label">Patient status</span>
-                      <PatientStatusMulti
-                        selected={recallPS}
-                        onChange={setRecallPS}
-                      />
-                    </div>
-                    <div className="iq-filter-block">
-                      <span className="iq-filter-label">Recall due</span>
-                      <DateRangeBox
-                        startDate={recallStart}
-                        endDate={recallEnd}
-                        onStartChange={setRecallStart}
-                        onEndChange={setRecallEnd}
-                        withCheckbox
-                        checked={recallDateEnabled}
-                        onCheck={setRecallDateEnabled}
-                        onShortcut={(s, e) => {
-                          setRecallDateEnabled(true);
-                          setRecallStart(s);
-                          setRecallEnd(e);
-                          handleSearch(s, e);
-                        }}
-                      />
-                    </div>
-                    <div
-                      className="iq-filter-block"
-                      style={{ justifyContent: "flex-end", paddingBottom: 4 }}
-                    >
-                      <label className="iq-inline-chk">
-                        <input
-                          type="checkbox"
-                          checked={notOnRecall}
-                          onChange={(e) => setNotOnRecall(e.target.checked)}
-                        />
-                        Not on recall
-                      </label>
-                    </div>
-                  </div>
-                </>
-              )}
-
-              {/* ═══ TREATMENT ═══ */}
-              {activeModule === "treatment" && (
-                <>
-                  <div className="iq-section-sep">Treatment</div>
-                  <div className="iq-filter-row" style={{ marginBottom: 12 }}>
-                    <div className="iq-filter-block">
-                      <span className="iq-filter-label">Patient status</span>
-                      <PatientStatusMulti
-                        selected={treatPS}
-                        onChange={setTreatPS}
-                      />
-                    </div>
-                    <div className="iq-filter-block">
-                      <span className="iq-filter-label">Date range</span>
-                      <DateRangeBox
-                        startDate={startDate}
-                        endDate={endDate}
-                        onStartChange={setStartDate}
-                        onEndChange={setEndDate}
-                        withCheckbox
-                        checked={treatDateEnabled}
-                        onCheck={setTreatDateEnabled}
-                        onShortcut={(s, e) => {
-                          setTreatDateEnabled(true);
-                          setStartDate(s);
-                          setEndDate(e);
-                          handleSearch(s, e);
-                        }}
-                      />
-                    </div>
-                    <div className="iq-filter-block">
-                      <span className="iq-filter-label">Services</span>
-                      <ProcCodesMulti
-                        options={ProcCodeData}
-                        selected={treatProcCodes}
-                        onChange={setTreatProcCodes}
-                      />
-                    </div>
-                  </div>
-                  <div className="iq-filter-block">
-                    <span
-                      className="iq-filter-label"
-                      style={{ marginBottom: 6, display: "block" }}
-                    >
-                      Unfinished treatment
-                    </span>
-                    <TpStatusGroup
-                      value={treatTpStatus}
-                      onChange={setTreatTpStatus}
-                    />
-                  </div>
-                </>
-              )}
-
-              {/* ═══ REACTIVATION ═══ */}
-              {activeModule === "reactivation" && (
-                <div className="iq-filter-row">
-                  <div className="iq-filter-block">
-                    <span className="iq-filter-label">Patient status</span>
-                    <PatientStatusMulti
-                      selected={reactPS}
-                      onChange={setReactPS}
-                    />
-                  </div>
-                  <div className="iq-filter-block">
-                    <span className="iq-filter-label">Last visit</span>
-                    <DateRangeBox
-                      startDate={reactStart}
-                      endDate={reactEnd}
-                      onStartChange={setReactStart}
-                      onEndChange={setReactEnd}
-                      onShortcut={(s, e) => {
-                        setReactStart(s);
-                        setReactEnd(e);
-                        handleSearch(s, e);
-                      }}
-                    />
-                  </div>
+              <div className="iq-filter-row" style={{ marginBottom: 12 }}>
+                <div className="iq-filter-block">
+                  <span className="iq-filter-label">Patient status</span>
+                  <PatientStatusMulti
+                    selected={treatPS}
+                    onChange={setTreatPS}
+                  />
                 </div>
-              )}
-
-              {/* ═══ CANCELLED APPT ═══ */}
-              {activeModule === "cancelled" && (
-                <>
-                  <div className="iq-filter-row" style={{ marginBottom: 12 }}>
-                    <div className="iq-filter-block">
-                      <span className="iq-filter-label">Patient status</span>
-                      <PatientStatusSingle
-                        selected={cancPS}
-                        onChange={setCancPS}
-                      />
-                    </div>
-                  </div>
-                  <div className="iq-section-sep">Service details</div>
-                  <div className="iq-filter-row">
-                    <div className="iq-filter-block">
-                      <span className="iq-filter-label">
-                        Cancelled appointment
-                      </span>
-                      <CancelledStatusMulti
-                        selected={cancStatus}
-                        onChange={setCancStatus}
-                      />
-                    </div>
-                    <div
-                      className="iq-filter-block"
-                      style={{ justifyContent: "flex-end", paddingBottom: 4 }}
-                    >
-                      <label className="iq-inline-chk">
-                        <input
-                          type="checkbox"
-                          checked={notReappointed}
-                          onChange={(e) => setNotReappointed(e.target.checked)}
-                        />
-                        Not reappointed
-                      </label>
-                    </div>
-                    {notReappointed && (
-                      <div className="iq-filter-block">
-                        <span className="iq-filter-label">Date range</span>
-                        <DateRangeBox
-                          startDate={cancStart}
-                          endDate={cancEnd}
-                          onStartChange={setCancStart}
-                          onEndChange={setCancEnd}
-                          withCheckbox
-                          checked={cancDateEnabled}
-                          onCheck={setCancDateEnabled}
-                          onShortcut={(s, e) => {
-                            setCancDateEnabled(true);
-                            setCancStart(s);
-                            setCancEnd(e);
-                            handleSearch(s, e);
-                          }}
-                        />
-                      </div>
-                    )}
-                    {!notReappointed && (
-                      <div className="iq-filter-block">
-                        <span className="iq-filter-label">Date range</span>
-                        <DateRangeBox
-                          startDate={cancStart}
-                          endDate={cancEnd}
-                          onStartChange={setCancStart}
-                          onEndChange={setCancEnd}
-                        />
-                      </div>
-                    )}
-                  </div>
-                </>
-              )}
-
-              {/* ═══ PRE-APPTS ═══ */}
-              {activeModule === "preappts" && (
-                <div className="iq-filter-row">
-                  <div className="iq-filter-block">
-                    <span className="iq-filter-label">Patient status</span>
-                    <PatientStatusMulti selected={prePS} onChange={setPrePS} />
-                  </div>
-                  <div className="iq-filter-block">
-                    <span className="iq-filter-label">Date range</span>
-                    <DateRangeBox
-                      startDate={preStart}
-                      endDate={preEnd}
-                      onStartChange={setPreStart}
-                      onEndChange={setPreEnd}
-                      onShortcut={(s, e) => {
-                        setPreStart(s);
-                        setPreEnd(e);
-                        handleSearch(s, e);
-                      }}
-                    />
-                  </div>
+                <div className="iq-filter-block">
+                  <span className="iq-filter-label">Date range</span>
+                  <DateRangeBox
+                    startDate={startDate}
+                    endDate={endDate}
+                    onStartChange={setStartDate}
+                    onEndChange={setEndDate}
+                    withCheckbox
+                    checked={treatDateEnabled}
+                    onCheck={setTreatDateEnabled}
+                    onShortcut={(s, e) => {
+                      setTreatDateEnabled(true);
+                      setStartDate(s);
+                      setEndDate(e);
+                      handleSearch(s, e);
+                    }}
+                  />
                 </div>
-              )}
+                <div className="iq-filter-block">
+                  <span className="iq-filter-label">Services</span>
+                  <ProcCodesMulti
+                    options={ProcCodeData}
+                    selected={treatProcCodes}
+                    onChange={setTreatProcCodes}
+                  />
+                </div>
+              </div>
+              <div className="iq-filter-block">
+                <span
+                  className="iq-filter-label"
+                  style={{ marginBottom: 6, display: "block" }}
+                >
+                  Unfinished treatment
+                </span>
+                <TpStatusGroup
+                  value={treatTpStatus}
+                  onChange={setTreatTpStatus}
+                />
+              </div>
             </>
           )}
 
-          {/* ═══ PATIENT FINDER ═══ */}
-          <></>
+          {/* ═══ REACTIVATION ═══ */}
+          {activeModule === "reactivation" && (
+            <div className="iq-filter-row">
+              <div className="iq-filter-block">
+                <span className="iq-filter-label">Patient status</span>
+                <PatientStatusMulti selected={reactPS} onChange={setReactPS} />
+              </div>
+              <div className="iq-filter-block">
+                <span className="iq-filter-label">Last visit</span>
+                <DateRangeBox
+                  startDate={reactStart}
+                  endDate={reactEnd}
+                  onStartChange={setReactStart}
+                  onEndChange={setReactEnd}
+                  onShortcut={(s, e) => {
+                    setReactStart(s);
+                    setReactEnd(e);
+                    handleSearch(s, e);
+                  }}
+                />
+              </div>
+            </div>
+          )}
+
+          {/* ═══ CANCELLED APPT ═══ */}
+          {activeModule === "cancelled" && (
+            <>
+              <div className="iq-filter-row" style={{ marginBottom: 12 }}>
+                <div className="iq-filter-block">
+                  <span className="iq-filter-label">Patient status</span>
+                  <PatientStatusSingle selected={cancPS} onChange={setCancPS} />
+                </div>
+              </div>
+              <div className="iq-section-sep">Service details</div>
+              <div className="iq-filter-row">
+                <div className="iq-filter-block">
+                  <span className="iq-filter-label">Cancelled appointment</span>
+                  <CancelledStatusMulti
+                    selected={cancStatus}
+                    onChange={setCancStatus}
+                  />
+                </div>
+                <div
+                  className="iq-filter-block"
+                  style={{ justifyContent: "flex-end", paddingBottom: 4 }}
+                >
+                  <label className="iq-inline-chk">
+                    <input
+                      type="checkbox"
+                      checked={notReappointed}
+                      onChange={(e) => setNotReappointed(e.target.checked)}
+                    />
+                    Not reappointed
+                  </label>
+                </div>
+                <div className="iq-filter-block">
+                  <span className="iq-filter-label">Date range</span>
+                  <DateRangeBox
+                    startDate={cancStart}
+                    endDate={cancEnd}
+                    onStartChange={setCancStart}
+                    onEndChange={setCancEnd}
+                    withCheckbox={notReappointed}
+                    checked={cancDateEnabled}
+                    onCheck={setCancDateEnabled}
+                    onShortcut={(s, e) => {
+                      setCancDateEnabled(true);
+                      setCancStart(s);
+                      setCancEnd(e);
+                      handleSearch(s, e);
+                    }}
+                  />
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* ═══ PRE-APPTS ═══ */}
+          {activeModule === "preappts" && (
+            <div className="iq-filter-row">
+              <div className="iq-filter-block">
+                <span className="iq-filter-label">Patient status</span>
+                <PatientStatusMulti selected={prePS} onChange={setPrePS} />
+              </div>
+              <div className="iq-filter-block">
+                <span className="iq-filter-label">Date range</span>
+                <DateRangeBox
+                  startDate={preStart}
+                  endDate={preEnd}
+                  onStartChange={setPreStart}
+                  onEndChange={setPreEnd}
+                  onShortcut={(s, e) => {
+                    setPreStart(s);
+                    setPreEnd(e);
+                    handleSearch(s, e);
+                  }}
+                />
+              </div>
+            </div>
+          )}
+
+          {/* ─── Shared filters separator ─── */}
+          <div className="iq-shared-sep">Shared filters</div>
+
+          {/* ─── Shared filter row 1: Insurance + Last Visit ─── */}
           <Row className="mb-2">
-        
-{activeModule === "" && (
-  <Col lg={4} md={4} sm={6}>
-    <Form.Label>
-      <strong className="mb-0 text_color">Status</strong>
-    </Form.Label>
-    <Form.Select
-      className=""
-      style={{ fontSize: "medium" }}
-      onChange={(e) => handleInputChange("status", e.target.value)}
-    >
-      {Status?.map((x, id) => (
-        <option
-          className="selectOptions"
-          style={{ color: "black" }}
-          key={id}
-          value={x.value}
-        >
-          {x.title}
-        </option>
-      ))}
-    </Form.Select>
-  </Col>
-)}
             <Col lg={4} md={4} sm={6}>
               <Form.Label>
-                <strong className="mb-0 text_color">Insurance</strong>{" "}
+                <strong className="mb-0 text_color">Insurance</strong>
               </Form.Label>
               <Form.Select
                 style={{ fontSize: "medium" }}
@@ -2085,9 +1873,7 @@ const PatientFinder = () => {
                 onChange={(e) => {
                   let insurance = 0;
                   let insurenceName = "";
-
                   const value = e.target.value;
-
                   if (value === "NO_INSURANCE") {
                     insurance = 0;
                     insurenceName = "NoInsurance";
@@ -2101,7 +1887,6 @@ const PatientFinder = () => {
                     );
                     insurenceName = selectedInsurance?.carrierName || "";
                   }
-
                   handleInputChange("insurance", insurance);
                   handleInputChange("insurenceName", insurenceName);
                 }}
@@ -2118,7 +1903,7 @@ const PatientFinder = () => {
 
             <Col lg={4} md={4} sm={6}>
               <Form.Label>
-                <strong className="mb-0  text_color">Last Visit</strong>
+                <strong className="mb-0 text_color">Last Visit</strong>
               </Form.Label>
               <br />
               <Button
@@ -2131,24 +1916,26 @@ const PatientFinder = () => {
                   : "Select Date"}
                 <FaCalendarAlt style={{ marginLeft: "12px" }} />
               </Button>
-              {/* 👇 Render the modal */}
               {isModalOpen && (
                 <LastVisitCalender
                   value={selectedate}
-                  onSelect={(date) => handleDateSelect(date)}
+                  onSelect={(date) => {
+                    setSelectedDate(date);
+                    handleInputChange("lastVisit", date);
+                  }}
                   onClose={() => setIsModalOpen(false)}
                 />
               )}
             </Col>
           </Row>
 
+          {/* ─── Shared filter row 2: Gender + Age + Tags ─── */}
           <Row>
             <Col lg={4} md={4} sm={6}>
               <Form.Label>
                 <h6 className="mb-0">Gender</h6>
               </Form.Label>
               <Form.Select
-                className=""
                 style={{ fontSize: "medium" }}
                 onChange={(e) => handleInputChange("gender", e.target.value)}
               >
@@ -2161,16 +1948,9 @@ const PatientFinder = () => {
             </Col>
             <Col lg={4} md={4} sm={6} style={{ marginTop: "12px" }}>
               <Form.Label className="px-1 w-100 d-flex justify-content-between">
-                <h6 className="mb-0 ">Age </h6>
-                <h6 className="mb-0 ">{data.age}</h6>
+                <h6 className="mb-0">Age</h6>
+                <h6 className="mb-0">{data.age}</h6>
               </Form.Label>
-              {/* <Form.Range
-              className="form-range"
-              style={{ fontSize: "medium" }}
-              value={data.age}
-              onChange={(e) => handleInputChange("age", e.target.value)}
-            /> */}
-
               <AgeRangeSlider
                 value={[data.minAge, data.maxAge]}
                 onChange={(val) => handleInputChange("age", val)}
@@ -2178,27 +1958,14 @@ const PatientFinder = () => {
             </Col>
             <Col lg={4} md={4} sm={6}>
               <Form.Label>
-                <strong className="mb-0 text_color">Tags</strong>{" "}
+                <strong className="mb-0 text_color">Tags</strong>
               </Form.Label>
               <Form.Select
-                className=""
                 style={{ fontSize: "medium" }}
                 onChange={(e) => handleInputChange("tags", e.target.value)}
               >
-                <option
-                  className="selectOptions"
-                  style={{ color: "black" }}
-                  value=""
-                >
-                  Select Tag
-                </option>
-                <option
-                  className="selectOptions"
-                  style={{ color: "black" }}
-                  value=""
-                >
-                  No Tag
-                </option>
+                <option value="">Select Tag</option>
+                <option value="">No Tag</option>
                 {addTagData?.map((option, id) => (
                   <option key={id} value={option.tagName}>
                     {option.tagName}
@@ -2207,7 +1974,8 @@ const PatientFinder = () => {
               </Form.Select>
             </Col>
           </Row>
-          {/* Footer: patients found + Search button */}
+
+          {/* ─── Footer ─── */}
           <div className="iq-footer">
             <span className="iq-found">
               {searched && !currentLoading ? (
@@ -2247,7 +2015,9 @@ const PatientFinder = () => {
             </button>
           </div>
         </div>
-        {searched && activeModule && activeModule !== "" && (
+
+        {/* ─── Results table ─── */}
+        {searched && activeModule !== "" && (
           <ResultsTable
             rows={
               {
@@ -2259,15 +2029,7 @@ const PatientFinder = () => {
               }[activeModule] || []
             }
             loading={currentLoading}
-            columns={
-              {
-                recall: recallCols,
-                treatment: treatCols,
-                reactivation: reactCols,
-                cancelled: cancCols,
-                preappts: preCols,
-              }[activeModule] || []
-            }
+            columns={commonCols}
             filterFields={
               {
                 recall: ["name", "dateDue", "lastVisit"],
