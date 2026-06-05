@@ -1,9 +1,9 @@
 import React, { useCallback, useRef, useState } from "react";
-import { Button } from "react-bootstrap";
+import { Button, Modal } from "react-bootstrap";
 import { FaFileDownload } from "react-icons/fa";
 import { useDispatch, useSelector } from "react-redux";
 import { useContext } from "react";
-import { Modal } from "antd";
+
 import { useNavigate } from "react-router-dom";
 import Grid from "../../../../components/common/ModalGrid";
 import SelectedPatientOverview from "../../../../components/PatientOverviews/SelectedPatientOverview";
@@ -202,49 +202,49 @@ const GHLDuplicateContact = ({
         )}
 
         <Modal
-          title={`Patients for Contact ID: ${selectedContactId}`}
-          open={detailModal}
-          onCancel={() => setDetailModal(false)}
-          footer={null}
-          width={1000}
-          destroyOnClose
+          show={detailModal}
+          onHide={() => setDetailModal(false)}
+          size="xl"
+          centered
+          backdrop="static"
         >
-          {GetPatientByContactisLoading ? (
-            <div className="text-center py-4">Loading...</div>
-          ) : GetPatientByContactData?.length > 0 ? (
-            <>
-              {/* ── Export button ── */}
-              <div
-                className="d-flex justify-content-end mb-2"
-                style={{
-                  padding: "8px ",
-                }}
-              >
-                <Button
-                  onClick={onDetailExport}
-                  className="d-flex exportBtn align-items-center"
-                >
-                  Export
-                  <FaFileDownload className="mx-1" />
-                </Button>
-              </div>
+          <Modal.Header closeButton>
+            <Modal.Title>
+              {`Patients for Contact ID: ${selectedContactId}`}
+            </Modal.Title>
+          </Modal.Header>
 
-              {/* ── Detail grid ── */}
-              <Grid
-                columnDefs={detailColumnDefs}
-                rowData={GetPatientByContactData}
-                gridRef={detailGridRef}
-                defaultColDef={defaultColDef}
-                isLoading={GetPatientByContactisLoading}
-                rowHeight={55}
-                getRowStyle={getRowStyle}
-              />
-            </>
-          ) : (
-            <h5 className="text-center mt-4">
-              No patients found for this contact.
-            </h5>
-          )}
+          <Modal.Body>
+            {GetPatientByContactisLoading ? (
+              <div className="text-center py-4">Loading...</div>
+            ) : GetPatientByContactData?.length > 0 ? (
+              <>
+                <div className="d-flex justify-content-end mb-3">
+                  <Button
+                    onClick={onDetailExport}
+                    className="d-flex exportBtn align-items-center"
+                  >
+                    Export
+                    <FaFileDownload className="mx-1" />
+                  </Button>
+                </div>
+
+                <Grid
+                  columnDefs={detailColumnDefs}
+                  rowData={GetPatientByContactData}
+                  gridRef={detailGridRef}
+                  defaultColDef={defaultColDef}
+                  isLoading={GetPatientByContactisLoading}
+                  rowHeight={55}
+                  getRowStyle={getRowStyle}
+                />
+              </>
+            ) : (
+              <h5 className="text-center">
+                No patients found for this contact.
+              </h5>
+            )}
+          </Modal.Body>
         </Modal>
 
         <SelectedPatientOverview

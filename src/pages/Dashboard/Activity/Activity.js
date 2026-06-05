@@ -151,6 +151,7 @@ export default function Activity() {
 
   const [activeTab, setActiveTab] = useState("Unread");
   const [markingId, setMarkingId] = useState(null);
+  const [isMarkingAll, setIsMarkingAll] = useState(false);
 
   // ── GET notifications ─────────────────────────────────────
   const loadNotifications = async () => {
@@ -231,8 +232,8 @@ export default function Activity() {
     [notifications],
   );
 
+  // ── Mark single notification read ────────────────────────
   const handleMarkRead = async (notif, e) => {
-    // stop propagation so avatar click doesn't also mark-read
     if (e) e.stopPropagation();
     if (notif.isRead || markingId) return;
     setMarkingId(notif.id);
@@ -240,7 +241,6 @@ export default function Activity() {
       await axiosInstance.put(
         `/api/Notification/${inputFields}/IsRead/${notif.id}`,
       );
-      // await loadNotifications();
       setNotifications((prev) =>
         prev.map((n) => (n.id === notif.id ? { ...n, isRead: true } : n)),
       );
@@ -251,10 +251,34 @@ export default function Activity() {
     }
   };
 
+  // ── Mark ALL unread notifications as read ─────────────────
+  const handleMarkAllRead = async () => {
+    const unread = notifications.filter((n) => !n.isRead);
+    if (!unread.length || isMarkingAll) return;
+
+    setIsMarkingAll(true);
+
+    // Optimistically update UI immediately
+    setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+
+    try {
+      // Fire all PUT requests in parallel
+      await Promise.all(
+        unread.map((n) =>
+          axiosInstance.put(`/api/Notification/${inputFields}/IsRead/${n.id}`),
+        ),
+      );
+    } catch {
+      // If any fail, re-fetch to get accurate state
+      await loadNotifications();
+    } finally {
+      setIsMarkingAll(false);
+    }
+  };
+
   // ── Open patient profile ──────────────────────────────────
   const handleOpenPatient = (notif, e) => {
     e.stopPropagation();
-    // mark as read first (fire and forget)
     if (!notif.isRead) {
       axiosInstance
         .put(`/api/Notification/${inputFields}/IsRead/${notif.id}`)
@@ -264,7 +288,6 @@ export default function Activity() {
         prev.map((n) => (n.id === notif.id ? { ...n, isRead: true } : n)),
       );
     }
-    // set patientId in context then open modal
     setPatientInputFields(notif.patientId);
     setSearchPatientOverviewModal(true);
   };
@@ -397,19 +420,36 @@ export default function Activity() {
               )}
             </div>
 
-            <div style={s.tabGroup}>
-              {["Unread", "All"].map((tab) => (
+            <div style={s.headerRight}>
+              {/* Mark All Read button — only shown when there are unread items */}
+
+              <div style={s.tabGroup}>
+                {["Unread", "All"].map((tab) => (
+                  <button
+                    key={tab}
+                    onClick={() => setActiveTab(tab)}
+                    style={{
+                      ...s.tabBtn,
+                      ...(activeTab === tab ? s.tabBtnActive : {}),
+                    }}
+                  >
+                    {tab}
+                  </button>
+                ))}
+              </div>
+              {unreadCount > 0 && (
                 <button
-                  key={tab}
-                  onClick={() => setActiveTab(tab)}
                   style={{
-                    ...s.tabBtn,
-                    ...(activeTab === tab ? s.tabBtnActive : {}),
+                    ...s.markAllBtn,
+                    opacity: isMarkingAll ? 0.5 : 1,
+                    cursor: isMarkingAll ? "not-allowed" : "pointer",
                   }}
+                  onClick={handleMarkAllRead}
+                  disabled={isMarkingAll}
                 >
-                  {tab}
+                  {isMarkingAll ? "Marking…" : "Mark all read"}
                 </button>
-              ))}
+              )}
             </div>
           </div>
 
@@ -513,7 +553,6 @@ export default function Activity() {
                       {notif.type}
                     </span>
                     <p style={s.msgText}>
-                      {/* Name is clickable too — opens patient profile */}
                       <strong
                         style={{
                           ...s.msgName,
@@ -733,6 +772,24 @@ const s = {
     fontWeight: 700,
     borderRadius: 20,
     padding: "1px 7px",
+  },
+  // Groups the "Mark all read" button + tabs together on the right
+  headerRight: {
+    display: "flex",
+    alignItems: "center",
+    gap: 10,
+  },
+  markAllBtn: {
+    background: "none",
+    border: "1px solid #2563eb",
+    color: "#2563eb",
+    fontSize: 11.5,
+    fontWeight: 600,
+    borderRadius: 6,
+    padding: "5px 11px",
+    cursor: "pointer",
+    transition: "all 0.15s",
+    whiteSpace: "nowrap",
   },
   tabGroup: {
     display: "flex",

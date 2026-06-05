@@ -26,7 +26,6 @@ const formatTime = (dateStr) => {
   return `${Math.floor(hrs / 24)}d ago`;
 };
 
-// Same SVG bell as the original Dashboard navbar
 const BellSVG = () => (
   <svg
     width="18"
@@ -51,9 +50,11 @@ const NotificationBell = ({
 }) => {
   const [open, setOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("Unread");
+  const [isMarkingAll, setIsMarkingAll] = useState(false);
   const modalRef = useRef(null);
   const btnRef = useRef(null);
   const navigate = useNavigate();
+
   const unreadCount = notifications.filter((n) => !n.isRead).length;
   const displayed =
     activeTab === "Unread"
@@ -76,9 +77,19 @@ const NotificationBell = ({
     return () => document.removeEventListener("mousedown", handler);
   }, [open]);
 
+  const handleMarkAllRead = async () => {
+    if (!onMarkAllRead || isMarkingAll) return;
+    setIsMarkingAll(true);
+    try {
+      await onMarkAllRead();
+    } finally {
+      setIsMarkingAll(false);
+    }
+  };
+
   return (
     <div style={s.wrapper}>
-      {/* Bell button — no border/bg, matches existing navbar icon */}
+      {/* Bell button */}
       <button
         ref={btnRef}
         onClick={() => setOpen((v) => !v)}
@@ -103,11 +114,19 @@ const NotificationBell = ({
               )}
             </div>
             <div style={s.headerActions}>
-              {/* {unreadCount > 0 && (
-                <button style={s.markAllBtn} onClick={onMarkAllRead}>
-                  Mark all read
+              {unreadCount > 0 && (
+                <button
+                  style={{
+                    ...s.markAllBtn,
+                    opacity: isMarkingAll ? 0.5 : 1,
+                    cursor: isMarkingAll ? "not-allowed" : "pointer",
+                  }}
+                  onClick={handleMarkAllRead}
+                  disabled={isMarkingAll}
+                >
+                  {isMarkingAll ? "Marking…" : "Mark all read"}
                 </button>
-              )} */}
+              )}
               <button
                 style={s.closeBtn}
                 onClick={() => setOpen(false)}
@@ -120,16 +139,21 @@ const NotificationBell = ({
 
           {/* Tabs */}
           <div style={s.tabs}>
-            <button
-              // onClick={() => setActiveTab(tab)}
-              style={{
-                ...s.tabBtn,
-
-                fontWeight: 600,
-              }}
-            >
-              {/* {unreadCount > 0 && <span style={s.tabCount}>{unreadCount}</span>} */}
-            </button>
+            {["Unread", "All"].map((tab) => (
+              <button
+                key={tab}
+                onClick={() => setActiveTab(tab)}
+                style={{
+                  ...s.tabBtn,
+                  ...(activeTab === tab ? s.tabBtnActive : {}),
+                }}
+              >
+                {tab}
+                {tab === "Unread" && unreadCount > 0 && (
+                  <span style={s.tabCount}>{unreadCount}</span>
+                )}
+              </button>
+            ))}
           </div>
 
           {/* Notification list */}
@@ -183,7 +207,6 @@ const NotificationBell = ({
                         {notif.type}
                       </span>
                       <p style={s.msgText}>
-                        {/* <strong style={s.msgName}>{notif.name}</strong>{" "} */}
                         <span style={{ color: "#6b7280" }}>
                           {notif.message}
                         </span>
@@ -235,8 +258,6 @@ const s = {
     display: "inline-flex",
     alignItems: "center",
   },
-
-  // No border/bg — blends with existing navbar icon style
   bellBtn: {
     position: "relative",
     background: "none",
@@ -266,7 +287,6 @@ const s = {
     lineHeight: 1,
     border: "1.5px solid #fff",
   },
-
   modal: {
     position: "absolute",
     top: "calc(100% + 10px)",
@@ -280,7 +300,6 @@ const s = {
     overflow: "hidden",
     fontFamily: "'DM Sans','Segoe UI',sans-serif",
   },
-
   modalHeader: {
     display: "flex",
     alignItems: "center",
@@ -307,6 +326,7 @@ const s = {
     fontWeight: 600,
     cursor: "pointer",
     padding: "2px 4px",
+    transition: "opacity 0.15s",
   },
   closeBtn: {
     background: "none",
@@ -317,7 +337,6 @@ const s = {
     padding: "2px 6px",
     lineHeight: 1,
   },
-
   tabs: { display: "flex", borderBottom: "1px solid #f1f5f9" },
   tabBtn: {
     flex: 1,
@@ -326,12 +345,19 @@ const s = {
     borderBottom: "2px solid transparent",
     padding: "9px 0",
     fontSize: 12.5,
+    fontWeight: 500,
+    color: "#6b7280",
     cursor: "pointer",
     transition: "all 0.15s",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
     gap: 5,
+  },
+  tabBtnActive: {
+    borderBottom: "2px solid #2563eb",
+    color: "#111827",
+    fontWeight: 700,
   },
   tabCount: {
     fontSize: 10,
@@ -341,7 +367,6 @@ const s = {
     background: "#2563eb15",
     color: "#2563eb",
   },
-
   list: { maxHeight: 340, overflowY: "auto" },
   emptyState: {
     display: "flex",
@@ -352,7 +377,6 @@ const s = {
     padding: "36px 24px",
   },
   emptyText: { fontSize: 13, color: "#9ca3af" },
-
   item: {
     display: "flex",
     alignItems: "flex-start",
@@ -391,7 +415,6 @@ const s = {
     letterSpacing: "0.3px",
   },
   msgText: { margin: 0, fontSize: 12.5, color: "#374151", lineHeight: 1.4 },
-  msgName: { fontWeight: 700, color: "#111827" },
   meta: {
     display: "flex",
     flexDirection: "column",
@@ -401,7 +424,6 @@ const s = {
     paddingTop: 2,
   },
   timeText: { fontSize: 10.5, color: "#9ca3af", whiteSpace: "nowrap" },
-
   footer: {
     padding: "10px 16px",
     borderTop: "1px solid #f1f5f9",
