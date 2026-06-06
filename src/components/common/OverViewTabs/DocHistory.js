@@ -22,6 +22,7 @@ const DocHistory = ({
   isopd,
   clinicId,
   practiceIQTxPatientOverview,
+  activeTab,
 }) => {
   // console.log("patientOverViewData", patientOverViewData);
   const gridRef = useRef();
@@ -53,6 +54,7 @@ const DocHistory = ({
     Forms: <SiGoogleforms />,
   };
   useEffect(() => {
+    console.log("------");
     dispatch(
       fetchFormsHistory({
         patientOverViewData,
@@ -60,7 +62,7 @@ const DocHistory = ({
         clinicid: clinicId,
       }),
     );
-  }, [patientOverViewData]);
+  }, [patientOverViewData, activeTab]);
 
   const formDownload = async (params) => {
     const firstUnderscoreIndex = params.docDetails.indexOf("_");

@@ -275,6 +275,7 @@ const SearchPatientOverview = ({
                       clinicId={inputFields}
                       isopd={false}
                       practiceIQTxPatientOverview={practiceIQTxPatientOverview}
+                      activeTab={activeTab}
                     />
                   </Suspense>
                 </Tabs.TabPane>
