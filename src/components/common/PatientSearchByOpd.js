@@ -25,7 +25,7 @@ const PatientSearchByOpd = () => {
   const { inputFields, setPatientInputFields, setIsOpdRecall } =
     useContext(Context);
   const { PatientsIDOPD, PatientsIDIsLoadingOPD } = useSelector(
-    (state) => state.patientsList
+    (state) => state.patientsList,
   );
   const [optionsPatients, setOptionsPatients] = useState([]);
   const [patientInputFieldsValue, setPatientInputFieldsValuee] = useState("");
@@ -55,13 +55,13 @@ const PatientSearchByOpd = () => {
       const searchText = text?.trim() || "";
       if (searchText?.length >= 3 && inputFields !== 0 && inputFields !== "") {
         dispatch(
-          fetchPatientsIDOPD({ inputFields: inputFields, text: searchText })
+          fetchPatientsIDOPD({ inputFields: inputFields, text: searchText }),
         );
       } else {
         setPatientInputFields(0);
       }
     }, 800),
-    [inputFields]
+    [inputFields],
   );
 
   const onChangePatient = (e) => {
@@ -88,7 +88,7 @@ const PatientSearchByOpd = () => {
     <div className="d-flex flex-column flex-sm-row align-items-start align-items-sm-center">
       <Form.Label
         className="mb-0 mr-1"
-        style={{ fontSize: "10px", width: "68px" }}
+        style={{ fontSize: "10px", width: "68px", marginLeft: "16px" }}
       >
         Search Patient
       </Form.Label>

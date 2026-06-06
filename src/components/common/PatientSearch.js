@@ -28,24 +28,25 @@ const PatientSearch = () => {
     setIsOpdRecall,
   } = useContext(Context);
   const { PatientsID, PatientsIDIsLoading } = useSelector(
-    (state) => state.patientsList
+    (state) => state.patientsList,
   );
   const [optionsPatients, setOptionsPatients] = useState([]);
   // console.log("PatientsID", PatientsID);
   useEffect(() => {
     const newOptions = PatientsID?.map((item) => ({
       id: item?.id,
-      value: item?.id, // Use unique id as the value
-      label: `${item?.name} ::  ${
-        item?.phoneNumber ? item?.phoneNumber.replace(/\D/g, "") : "N/A"
-      }`,
+      value: item?.id,
+      label: `${item?.name} :: ${
+        item?.phoneNumber ? item.phoneNumber.replace(/\D/g, "") : "N/A"
+      } :: ${item?.birthdate || "N/A"}`,
       name: item?.name,
       phoneNumber: item?.phoneNumber || "N/A",
-      // opdPatNum: item?.opdPatNum ? String(item?.opdPatNum) : "N/A",
+      birthdate: item?.birthdate || "N/A",
     }));
+
     setOptionsPatients(newOptions);
   }, [PatientsID]);
-
+  // console.log("optionsPatients", optionsPatients);
   function debounce(func, delay) {
     let timer;
     return function (...args) {
@@ -62,7 +63,7 @@ const PatientSearch = () => {
         dispatch(fetchPatientsID({ inputFields, text: searchText }));
       }
     }, 800),
-    [inputFields]
+    [inputFields],
   );
 
   const handleSearch = (value) => {
@@ -113,7 +114,7 @@ const PatientSearch = () => {
         <AutoComplete
           dropdownClassName="FromClassDropdown"
           ref={inputRef}
-          style={{ width: "114%" }}
+          style={{ width: "125%" }}
           options={patientInputFieldsValue?.length < 3 ? [] : optionsPatients}
           allowClear={true}
           className="FromClass"
