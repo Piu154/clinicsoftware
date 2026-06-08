@@ -3,11 +3,11 @@ const HtmlWebpackPlugin = require("html-webpack-plugin");
 
 const isDev = process.env.NODE_ENV !== "production";
 const version = process.env.BUILD_VERSION || "v1";
-
+console.log("NODE_ENV =", process.env.NODE_ENV);
 module.exports = {
   mode: isDev ? "development" : "production",
   target: "web",
-
+  devtool: isDev ? "eval-source-map" : "hidden-source-map",
   entry: {
     main: "./src/index.js",
   },

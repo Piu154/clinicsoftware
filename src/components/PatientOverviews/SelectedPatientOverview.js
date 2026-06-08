@@ -1,7 +1,6 @@
 import React, {
   Suspense,
   useEffect,
-  lazy,
   useRef,
   useState,
   useContext,
@@ -19,25 +18,73 @@ import { fetchTreatmentCoOrdinator } from "../../redux/TreateMentCoOrdinatorSlic
 import { Context } from "../common/AppCentralisedDataStore";
 import { Loader } from "../../UI/Loader/Loader";
 // import AuditTrail from "../common/OverViewTabs/AuditTrail";
-
+import { lazyWithTracking } from "../../lazyWithRetry";
 // Lazy-loaded tabs
-const Overview = lazy(() => import("../common/OverViewTabs/Overview"));
-const Accounts = lazy(() => import("../common/OverViewTabs/Accounts"));
-const Treatment = lazy(() => import("../common/OverViewTabs/Treatment"));
-const Details = lazy(() => import("../common/OverViewTabs/Details"));
-const PaymentCollection = lazy(
+const Overview = lazyWithTracking(
+  () => import("../common/OverViewTabs/Overview"),
+  "Overview",
+  "../common/OverViewTabs/Overview",
+);
+
+const Accounts = lazyWithTracking(
+  () => import("../common/OverViewTabs/Accounts"),
+  "Accounts",
+  "../common/OverViewTabs/Accounts",
+);
+
+const Treatment = lazyWithTracking(
+  () => import("../common/OverViewTabs/Treatment"),
+  "Treatment",
+  "../common/OverViewTabs/Treatment",
+);
+
+const Details = lazyWithTracking(
+  () => import("../common/OverViewTabs/Details"),
+  "Details",
+  "../common/OverViewTabs/Details",
+);
+
+const PaymentCollection = lazyWithTracking(
   () => import("../common/OverViewTabs/PaymentCollection"),
+  "PaymentCollection",
+  "../common/OverViewTabs/PaymentCollection",
 );
-const Communications = lazy(
+
+const Communications = lazyWithTracking(
   () => import("../common/OverViewTabs/Communications"),
+  "Communications",
+  "../common/OverViewTabs/Communications",
 );
-const DocHistory = lazy(() => import("../common/OverViewTabs/DocHistory"));
-const MainOverview = lazy(() => import("../common/OverViewTabs/MainOverview"));
-const ScheduleAppmtModal = lazy(() => import("./ScheduleAppmtModal"));
-const SentSMS = lazy(
+
+const DocHistory = lazyWithTracking(
+  () => import("../common/OverViewTabs/DocHistory"),
+  "DocHistory",
+  "../common/OverViewTabs/DocHistory",
+);
+
+const MainOverview = lazyWithTracking(
+  () => import("../common/OverViewTabs/MainOverview"),
+  "MainOverview",
+  "../common/OverViewTabs/MainOverview",
+);
+
+const ScheduleAppmtModal = lazyWithTracking(
+  () => import("./ScheduleAppmtModal"),
+  "ScheduleAppmtModal",
+  "./ScheduleAppmtModal",
+);
+
+const SentSMS = lazyWithTracking(
   () => import("../../pages/Dashboard/patients/PatientDetails/SentSMS"),
+  "SentSMS",
+  "../../pages/Dashboard/patients/PatientDetails/SentSMS",
 );
-const AuditTrail = lazy(() => import("../common/OverViewTabs/AuditTrail"));
+
+const AuditTrail = lazyWithTracking(
+  () => import("../common/OverViewTabs/AuditTrail"),
+  "AuditTrail",
+  "../common/OverViewTabs/AuditTrail",
+);
 const SelectedPatientOverview = ({
   patientOverViewModal,
   setPatientOverViewModal,

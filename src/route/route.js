@@ -6,30 +6,58 @@ import { useSelector } from "react-redux";
 import ProtectedRoute from "./ProtectedRoute";
 import { Loader } from "../UI/Loader/Loader";
 import OtpVerification from "../components/Auth/OtpVerification";
-import lazyWithRetry from "../lazyWithRetry";
-const PrivacyPolicy = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "../components/Footer/PrivacyPolicy")
-);
-const TermsOfUse = lazyWithRetry(() =>
-  import("../components/Footer/TermsOfUse")
+import { lazyWithTracking } from "../lazyWithRetry";
+
+const PrivacyPolicy = lazyWithTracking(
+  () =>
+    import(/* webpackPrefetch: true */ "../components/Footer/PrivacyPolicy"),
+  "PrivacyPolicy",
+  "../components/Footer/PrivacyPolicy",
 );
 
-const MapLocation = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "../pages/MapLocation/MapLocation")
-);
-const NotFound = lazyWithRetry(() => import("../redux"));
-const AppointmentBook = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "../pages/AppointmentBook/AppointmentBook")
+const TermsOfUse = lazyWithTracking(
+  () => import("../components/Footer/TermsOfUse"),
+  "TermsOfUse",
+  "../components/Footer/TermsOfUse",
 );
 
-const Dashboard = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "../pages/Dashboard")
+const MapLocation = lazyWithTracking(
+  () => import(/* webpackPrefetch: true */ "../pages/MapLocation/MapLocation"),
+  "MapLocation",
+  "../pages/MapLocation/MapLocation",
 );
-const Login = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "../components/Auth/Login")
+
+const NotFound = lazyWithTracking(
+  () => import("../redux"),
+  "NotFound",
+  "../redux",
 );
-const Logout = lazyWithRetry(() =>
-  import(/* webpackPrefetch: true */ "../components/Auth/Logout")
+
+const AppointmentBook = lazyWithTracking(
+  () =>
+    import(
+      /* webpackPrefetch: true */ "../pages/AppointmentBook/AppointmentBook"
+    ),
+  "AppointmentBook",
+  "../pages/AppointmentBook/AppointmentBook",
+);
+
+const Dashboard = lazyWithTracking(
+  () => import(/* webpackPrefetch: true */ "../pages/Dashboard"),
+  "Dashboard",
+  "../pages/Dashboard",
+);
+
+const Login = lazyWithTracking(
+  () => import(/* webpackPrefetch: true */ "../components/Auth/Login"),
+  "Login",
+  "../components/Auth/Login",
+);
+
+const Logout = lazyWithTracking(
+  () => import(/* webpackPrefetch: true */ "../components/Auth/Logout"),
+  "Logout",
+  "../components/Auth/Logout",
 );
 function Navigation() {
   const { isLogin } = useSelector((state) => state.OtpSlices);

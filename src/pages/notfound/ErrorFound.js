@@ -8,15 +8,14 @@ import imgOne from "../../assets/img/oops.png";
 import imgTow from "../../assets/img/404page.png";
 import imgThree from "../../assets/img/logo/logo-1.png";
 
-/**
- * Normalize error safely (VERY IMPORTANT)
- */
 const buildExceptionPayload = (error) => {
   if (error instanceof Error) {
     return {
       message: error.message,
       stack: error.stack,
       name: error.name,
+      componentName: error.componentName || "N/A",
+      importPath: error.importPath || "N/A",
     };
   }
 
@@ -28,7 +27,6 @@ const buildExceptionPayload = (error) => {
     message: JSON.stringify(error),
   };
 };
-
 const ErrorFound = ({ error }) => {
   const dispatch = useDispatch();
 
@@ -53,8 +51,10 @@ const ErrorFound = ({ error }) => {
       location: errorLocation,
       userAgent,
       time: timestamp,
+      isChunkLoadError:
+        error?.name === "ChunkLoadError" ||
+        error?.message?.includes("Loading chunk"),
     };
-
     const exceptionParam = encodeURIComponent(JSON.stringify(exceptionObject));
 
     const isLocalhost =

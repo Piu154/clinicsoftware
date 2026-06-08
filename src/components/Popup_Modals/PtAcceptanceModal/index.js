@@ -1,17 +1,42 @@
 import { Tabs } from "antd";
-import React, { Suspense, lazy, useContext, useEffect, useState } from "react";
+import React, { Suspense, useContext, useEffect, useState } from "react";
 import { Modal } from "react-bootstrap";
 import { Dropdown, Menu } from "antd";
 import { BsThreeDots } from "react-icons/bs";
 import { Context } from "../../common/AppCentralisedDataStore";
 import { Loader } from "../../../UI/Loader/Loader";
-const AllPatients = lazy(() => import("../TxAcceptanceModal/AllPatients"));
-const NewPatients = lazy(() => import("./NewPatients"));
-const Recall = lazy(() => import("./Recall"));
-const Emergency = lazy(() => import("./Emergency"));
-const SameDayTreatment = lazy(() => import("./SameDayTreatment"));
+import { lazyWithTracking } from "../../../lazyWithRetry";
+const AllPatients = lazyWithTracking(
+  () => import("../TxAcceptanceModal/AllPatients"),
+  "AllPatients",
+  "../TxAcceptanceModal/AllPatients",
+);
 
-const PtAcceptance = ({ showPtAccept, setShowPtAccept,sameDayPlanData,isLoadingSameDayPlan }) => {
+const NewPatients = lazyWithTracking(
+  () => import("./NewPatients"),
+  "NewPatients",
+  "./NewPatients",
+);
+
+const Recall = lazyWithTracking(() => import("./Recall"), "Recall", "./Recall");
+
+const Emergency = lazyWithTracking(
+  () => import("./Emergency"),
+  "Emergency",
+  "./Emergency",
+);
+
+const SameDayTreatment = lazyWithTracking(
+  () => import("./SameDayTreatment"),
+  "SameDayTreatment",
+  "./SameDayTreatment",
+);
+const PtAcceptance = ({
+  showPtAccept,
+  setShowPtAccept,
+  sameDayPlanData,
+  isLoadingSameDayPlan,
+}) => {
   const { setIsModalOpen, setMsg, setPTAcceptFilter } = useContext(Context);
 
   const handleClose = () => {
@@ -271,7 +296,10 @@ const PtAcceptance = ({ showPtAccept, setShowPtAccept,sameDayPlanData,isLoadingS
                   </div>
                 }
               >
-                <SameDayTreatment sameDayPlanData={sameDayPlanData} isLoadingSameDayPlan={isLoadingSameDayPlan}/>
+                <SameDayTreatment
+                  sameDayPlanData={sameDayPlanData}
+                  isLoadingSameDayPlan={isLoadingSameDayPlan}
+                />
               </Suspense>
             </Tabs.TabPane>
             {/* <Tabs.TabPane tab="Data" key="Tab6">

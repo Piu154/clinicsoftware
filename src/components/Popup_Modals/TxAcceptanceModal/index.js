@@ -1,16 +1,41 @@
 import { Tabs, Dropdown, Menu } from "antd";
-import React, { Suspense, lazy, useContext } from "react";
+import React, { Suspense, useContext } from "react";
 import { Modal } from "react-bootstrap";
 import { BsThreeDots } from "react-icons/bs";
 import { Context } from "../../common/AppCentralisedDataStore";
 import { Loader } from "../../../UI/Loader/Loader";
-const AllPatients = lazy(() => import("./AllPatients"));
-const NewPatients = lazy(() => import("../PtAcceptanceModal/NewPatients"));
-const Recall = lazy(() => import("./Recall"));
-const Emergency = lazy(() => import("./Emergency"));
-const SameDayTreatment = lazy(() => import("./SameDayTreatment"));
+import { lazyWithTracking } from "../../../lazyWithRetry";
+const AllPatients = lazyWithTracking(
+  () => import("./AllPatients"),
+  "AllPatients",
+  "./AllPatients",
+);
 
-const TxAcceptanceModal = ({ showTxAccept, setShowTxAccept,sameDayPlanData,isLoadingSameDayPlan }) => {
+const NewPatients = lazyWithTracking(
+  () => import("../PtAcceptanceModal/NewPatients"),
+  "NewPatients",
+  "../PtAcceptanceModal/NewPatients",
+);
+
+const Recall = lazyWithTracking(() => import("./Recall"), "Recall", "./Recall");
+
+const Emergency = lazyWithTracking(
+  () => import("./Emergency"),
+  "Emergency",
+  "./Emergency",
+);
+
+const SameDayTreatment = lazyWithTracking(
+  () => import("./SameDayTreatment"),
+  "SameDayTreatment",
+  "./SameDayTreatment",
+);
+const TxAcceptanceModal = ({
+  showTxAccept,
+  setShowTxAccept,
+  sameDayPlanData,
+  isLoadingSameDayPlan,
+}) => {
   const { setIsModalOpen, setMsg } = useContext(Context);
 
   const helpMsg = (e) => {
@@ -240,7 +265,10 @@ const TxAcceptanceModal = ({ showTxAccept, setShowTxAccept,sameDayPlanData,isLoa
                   </div>
                 }
               >
-                <SameDayTreatment sameDayPlanData={sameDayPlanData} isLoadingSameDayPlan={isLoadingSameDayPlan} />
+                <SameDayTreatment
+                  sameDayPlanData={sameDayPlanData}
+                  isLoadingSameDayPlan={isLoadingSameDayPlan}
+                />
               </Suspense>
             </Tabs.TabPane>
           </Tabs>

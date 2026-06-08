@@ -1,24 +1,10 @@
-import { lazy } from "react";
+import React from "react";
 
-const lazyWithRetry = (componentImport) =>
-  lazy(async () => {
-    const hasRefreshed = JSON.parse(
-      localStorage.getItem("page-has-been-force-refreshed") || "false"
-    );
-
-    try {
-      const component = await componentImport();
-      localStorage.setItem("page-has-been-force-refreshed", "false");
-      return component;
-    } catch (error) {
-      if (!hasRefreshed) {
-        localStorage.setItem("page-has-been-force-refreshed", "true");
-        window.location.reload();
-        return new Promise(() => {}); // Prevent further execution
-      }
-
-      throw error;
-    }
-  });
-
-export default lazyWithRetry;
+export const lazyWithTracking = (importFn, componentName, importPath) =>
+  React.lazy(() =>
+    importFn().catch((err) => {
+      err.componentName = componentName;
+      err.importPath = importPath;
+      throw err;
+    }),
+  );
