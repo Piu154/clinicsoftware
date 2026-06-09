@@ -54,7 +54,7 @@ const DocHistory = ({
     Forms: <SiGoogleforms />,
   };
   useEffect(() => {
-    console.log("------");
+    // console.log("------");
     dispatch(
       fetchFormsHistory({
         patientOverViewData,
@@ -120,17 +120,7 @@ const DocHistory = ({
       field: "remarks",
       width: 230,
       minWidth: 230,
-      cellRenderer: function (params) {
-        const mapRemarks = {
-          "Patient Health History form": "Health History Sheet",
-          "Patient Form": "Patient Information Form",
-          "Patient Arbitration Agreement form": "Arbitration Agreement",
-          "Arbitration Agreement": "Arbitration Agreement",
-        };
-        const cleaned = mapRemarks[params.value];
-        // console.log("cleaned", cleaned);
-        return <p className="ag_grid_caps">{cleaned}</p>;
-      },
+      cellRenderer: (params) => <p className="ag_grid_caps">{params.value}</p>,
     },
     {
       headerName: "Form",
