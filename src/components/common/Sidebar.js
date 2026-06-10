@@ -754,9 +754,9 @@ const Sidebar = ({ toggle, setToggle }) => {
         {
           display: "huddle",
           targe: "_self",
-          // link: "huddle",
+          link: "huddle",
           role: true,
-          disable: true,
+          disable: false,
           hidden: hidden,
         },
 

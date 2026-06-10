@@ -12,6 +12,7 @@ import Skeleton from "react-loading-skeleton";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
 import { MdOutlineEmail, MdOutlineSms } from "react-icons/md";
 import { fetchFormsHistory } from "../../../redux/FormsSlice/FormsSlice";
+import moment from "moment";
 
 const ClinicFormsModalSchedule = ({
   showFormsModal,
@@ -272,26 +273,16 @@ const ClinicFormsModalSchedule = ({
                     </Col>
                     <Col lg={2} md={2} sm={2}>
                       <span style={{ fontSize: 12, color: "#374151" }}>
-                        {x?.lastSentOn
-                          ? new Date(x.lastSentOn).toLocaleDateString("en-US", {
-                              month: "short",
-                              day: "numeric",
-                              year: "numeric",
-                            })
+                        {x?.lastSentOn && moment(x.lastSentOn).isValid()
+                          ? moment(x.lastSentOn).format("MM-DD-YYYY")
                           : ""}
                       </span>
                     </Col>
+
                     <Col lg={2} md={2} sm={2}>
                       <span style={{ fontSize: 12, color: "#374151" }}>
-                        {x?.lastFilledOn
-                          ? new Date(x.lastFilledOn).toLocaleDateString(
-                              "en-US",
-                              {
-                                month: "short",
-                                day: "numeric",
-                                year: "numeric",
-                              },
-                            )
+                        {x?.lastFilledOn && moment(x.lastFilledOn).isValid()
+                          ? moment(x.lastFilledOn).format("MM-DD-YYYY")
                           : ""}
                       </span>
                     </Col>

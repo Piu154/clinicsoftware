@@ -290,7 +290,7 @@ const Huddle = () => {
       <Container className="mt-2">
         <FilterDashboard />
         {/* 1st section ********************************************************** */}
-        <div className="mt-3">
+        {/* <div className="mt-3">
           <h6>Today's Numbers</h6>
           <Row className="justify-content-center mt-3">
             <Col lg={3} md={6} className="">
@@ -306,10 +306,23 @@ const Huddle = () => {
                           items={[
                             { label: <span>Set Goal</span>, key: "0" },
                             { label: <span>Add to Home Page</span>, key: "1" },
-                            { label: <span>Show Detail Panel</span>, key: "3" }, {
-                              label: <Popover placement="bottomLeft" content={<p>Total data for the time range being viewed</p>} trigger="click" style={{ zIndex: "9999999" }}>
-                                <span>Help</span>
-                              </Popover>, key: "4"
+                            { label: <span>Show Detail Panel</span>, key: "3" },
+                            {
+                              label: (
+                                <Popover
+                                  placement="bottomLeft"
+                                  content={
+                                    <p>
+                                      Total data for the time range being viewed
+                                    </p>
+                                  }
+                                  trigger="click"
+                                  style={{ zIndex: "9999999" }}
+                                >
+                                  <span>Help</span>
+                                </Popover>
+                              ),
+                              key: "4",
                             },
                           ]}
                         />
@@ -332,7 +345,7 @@ const Huddle = () => {
                   {/* <small className=" mt-2 font_bold text_color justify-content-start d-flex">
                   Today
                 </small> */}
-                </div>
+        {/* </div>
               </div>
             </Col>
             <Col lg={3} md={6} className="">
@@ -348,10 +361,23 @@ const Huddle = () => {
                           items={[
                             { label: <span>Set Goal</span>, key: "0" },
                             { label: <span>Add to Home Page</span>, key: "1" },
-                            { label: <span>Show Detail Panel</span>, key: "3" }, {
-                              label: <Popover placement="bottomLeft" content={<p>Total data for the time range being viewed</p>} trigger="click" style={{ zIndex: "9999999" }}>
-                                <span>Help</span>
-                              </Popover>, key: "4"
+                            { label: <span>Show Detail Panel</span>, key: "3" },
+                            {
+                              label: (
+                                <Popover
+                                  placement="bottomLeft"
+                                  content={
+                                    <p>
+                                      Total data for the time range being viewed
+                                    </p>
+                                  }
+                                  trigger="click"
+                                  style={{ zIndex: "9999999" }}
+                                >
+                                  <span>Help</span>
+                                </Popover>
+                              ),
+                              key: "4",
                             },
                           ]}
                         />
@@ -370,11 +396,11 @@ const Huddle = () => {
                       <small className="text_color">$</small>
                       <span className="font_bold">xxx</span>
                     </div>
-                  </div>
-                  {/* <small className=" mt-2 font_bold text_color justify-content-start d-flex">
+                  </div> */}
+        {/* <small className=" mt-2 font_bold text_color justify-content-start d-flex">
                   Today
                 </small> */}
-                </div>
+        {/* </div>
               </div>
             </Col>
             <Col lg={3} md={6} className="">
@@ -390,10 +416,23 @@ const Huddle = () => {
                           items={[
                             { label: <span>Set Goal</span>, key: "0" },
                             { label: <span>Add to Home Page</span>, key: "1" },
-                            { label: <span>Show Detail Panel</span>, key: "3" }, {
-                              label: <Popover placement="bottomLeft" content={<p>Total data for the time range being viewed</p>} trigger="click" style={{ zIndex: "9999999" }}>
-                                <span>Help</span>
-                              </Popover>, key: "4"
+                            { label: <span>Show Detail Panel</span>, key: "3" },
+                            {
+                              label: (
+                                <Popover
+                                  placement="bottomLeft"
+                                  content={
+                                    <p>
+                                      Total data for the time range being viewed
+                                    </p>
+                                  }
+                                  trigger="click"
+                                  style={{ zIndex: "9999999" }}
+                                >
+                                  <span>Help</span>
+                                </Popover>
+                              ),
+                              key: "4",
                             },
                           ]}
                         />
@@ -413,7 +452,7 @@ const Huddle = () => {
                   {/* <small className=" mt-2 font_bold text_color justify-content-start d-flex">
                   Today
                 </small> */}
-                </div>
+        {/* </div>
               </div>
             </Col>
             <Col lg={3} md={6} className="">
@@ -429,10 +468,23 @@ const Huddle = () => {
                           items={[
                             { label: <span>Set Goal</span>, key: "0" },
                             { label: <span>Add to Home Page</span>, key: "1" },
-                            { label: <span>Show Detail Panel</span>, key: "3" }, {
-                              label: <Popover placement="bottomLeft" content={<p>Total data for the time range being viewed</p>} trigger="click" style={{ zIndex: "9999999" }}>
-                                <span>Help</span>
-                              </Popover>, key: "4"
+                            { label: <span>Show Detail Panel</span>, key: "3" },
+                            {
+                              label: (
+                                <Popover
+                                  placement="bottomLeft"
+                                  content={
+                                    <p>
+                                      Total data for the time range being viewed
+                                    </p>
+                                  }
+                                  trigger="click"
+                                  style={{ zIndex: "9999999" }}
+                                >
+                                  <span>Help</span>
+                                </Popover>
+                              ),
+                              key: "4",
                             },
                           ]}
                         />
@@ -452,13 +504,13 @@ const Huddle = () => {
                   {/* <small className=" mt-2 font_bold text_color justify-content-start d-flex">
                   Today
                 </small> */}
-                </div>
+        {/* </div>
               </div>
             </Col>
           </Row>
-        </div>
+        </div>  */}
         {/* 2nd section ********************************************************** */}
-        <div>
+        {/* <div>
           <h5>Scheduled for Doctors</h5>
           <Card className="mt-3 p-3 rounded_md shadow-md">
             <Row>
@@ -576,7 +628,7 @@ const Huddle = () => {
               </Col>
             </Row>
             {/* Doctors  */}
-            <div className="d-flex  align-items-center text-secondary">
+        {/* <div className="d-flex  align-items-center text-secondary">
               <FaUserAlt className="mr-1 " /> <span>Doctor</span>
             </div>
             <div className="mt-2 d-flex align-items-center  justify-content-between">
@@ -603,7 +655,7 @@ const Huddle = () => {
               </Dropdown>
             </div>
             {/* ag grid  */}
-            <div>
+        {/* <div>
               <div className="d-flex justify-content-between align-items-center">
                 <div
                   onClick={() => setFilterShow(!filterShow)}
@@ -657,9 +709,9 @@ const Huddle = () => {
               </div>
             </div>
           </Card>
-        </div>
+        </div>   */}
         {/* 3rd section ********************************************************** */}
-        <div className="my-4">
+        {/* <div className="my-4">
           <h6>Scheduled for Hygienists</h6>
           <Card className="mt-3 p-3 rounded_md shadow-md">
             <Row>
@@ -777,10 +829,10 @@ const Huddle = () => {
               </Col>
             </Row>
             {/* Doctors  */}
-            <div className="d-flex  align-items-center text-secondary">
+        {/* <div className="d-flex  align-items-center text-secondary">
               <FaUserAlt className="mr-1 " /> <span>Hygienist</span>
-            </div>
-            <div className="mt-2 d-flex align-items-center  justify-content-between">
+            </div> */}
+        {/* <div className="mt-2 d-flex align-items-center  justify-content-between">
               <h6 className="text-secondary">Appointments Scheduled</h6>
               <Dropdown
                 placement="topRight"
@@ -802,9 +854,9 @@ const Huddle = () => {
               >
                 <BsThreeDots className="text_color cursors" />
               </Dropdown>
-            </div>
-            {/* ag grid  */}
-            <div>
+            </div> */}
+        {/* ag grid  */}
+        {/* <div>
               <div className="d-flex justify-content-between align-items-center">
                 <div
                   onClick={() => setFilterShow(!filterShow)}
@@ -858,7 +910,7 @@ const Huddle = () => {
               </div>
             </div>
           </Card>
-        </div>
+        </div> 
         {/* 4th section ********************************************************** */}
         <Row className="my-4">
           <Col lg={6}>
@@ -877,10 +929,23 @@ const Huddle = () => {
                         items={[
                           { label: <span>Set Goal</span>, key: "0" },
                           { label: <span>Add to Home Page</span>, key: "1" },
-                          { label: <span>Show Detail Panel</span>, key: "3" }, {
-                            label: <Popover placement="bottomLeft" content={<p>Total data for the time range being viewed</p>} trigger="click" style={{ zIndex: "9999999" }}>
-                              <span>Help</span>
-                            </Popover>, key: "4"
+                          { label: <span>Show Detail Panel</span>, key: "3" },
+                          {
+                            label: (
+                              <Popover
+                                placement="bottomLeft"
+                                content={
+                                  <p>
+                                    Total data for the time range being viewed
+                                  </p>
+                                }
+                                trigger="click"
+                                style={{ zIndex: "9999999" }}
+                              >
+                                <span>Help</span>
+                              </Popover>
+                            ),
+                            key: "4",
                           },
                         ]}
                       />
@@ -916,7 +981,7 @@ const Huddle = () => {
                   pagination={true}
                   paginationPageSize={50}
                   debounceVerticalScrollbar={true}
-                // paginationAutoPageSize={true}
+                  // paginationAutoPageSize={true}
                 />
               </div>
             </Card>
@@ -937,10 +1002,23 @@ const Huddle = () => {
                         items={[
                           { label: <span>Set Goal</span>, key: "0" },
                           { label: <span>Add to Home Page</span>, key: "1" },
-                          { label: <span>Show Detail Panel</span>, key: "3" }, {
-                            label: <Popover placement="bottomLeft" content={<p>Total data for the time range being viewed</p>} trigger="click" style={{ zIndex: "9999999" }}>
-                              <span>Help</span>
-                            </Popover>, key: "4"
+                          { label: <span>Show Detail Panel</span>, key: "3" },
+                          {
+                            label: (
+                              <Popover
+                                placement="bottomLeft"
+                                content={
+                                  <p>
+                                    Total data for the time range being viewed
+                                  </p>
+                                }
+                                trigger="click"
+                                style={{ zIndex: "9999999" }}
+                              >
+                                <span>Help</span>
+                              </Popover>
+                            ),
+                            key: "4",
                           },
                         ]}
                       />
@@ -976,7 +1054,7 @@ const Huddle = () => {
                   pagination={true}
                   paginationPageSize={50}
                   debounceVerticalScrollbar={true}
-                // paginationAutoPageSize={true}
+                  // paginationAutoPageSize={true}
                 />
               </div>
             </Card>
@@ -997,10 +1075,23 @@ const Huddle = () => {
                         items={[
                           { label: <span>Set Goal</span>, key: "0" },
                           { label: <span>Add to Home Page</span>, key: "1" },
-                          { label: <span>Show Detail Panel</span>, key: "3" }, {
-                            label: <Popover placement="bottomLeft" content={<p>Total data for the time range being viewed</p>} trigger="click" style={{ zIndex: "9999999" }}>
-                              <span>Help</span>
-                            </Popover>, key: "4"
+                          { label: <span>Show Detail Panel</span>, key: "3" },
+                          {
+                            label: (
+                              <Popover
+                                placement="bottomLeft"
+                                content={
+                                  <p>
+                                    Total data for the time range being viewed
+                                  </p>
+                                }
+                                trigger="click"
+                                style={{ zIndex: "9999999" }}
+                              >
+                                <span>Help</span>
+                              </Popover>
+                            ),
+                            key: "4",
                           },
                         ]}
                       />
@@ -1036,7 +1127,7 @@ const Huddle = () => {
                   pagination={true}
                   paginationPageSize={50}
                   debounceVerticalScrollbar={true}
-                // paginationAutoPageSize={true}
+                  // paginationAutoPageSize={true}
                 />
               </div>
             </Card>
@@ -1057,10 +1148,23 @@ const Huddle = () => {
                         items={[
                           { label: <span>Set Goal</span>, key: "0" },
                           { label: <span>Add to Home Page</span>, key: "1" },
-                          { label: <span>Show Detail Panel</span>, key: "3" }, {
-                            label: <Popover placement="bottomLeft" content={<p>Total data for the time range being viewed</p>} trigger="click" style={{ zIndex: "9999999" }}>
-                              <span>Help</span>
-                            </Popover>, key: "4"
+                          { label: <span>Show Detail Panel</span>, key: "3" },
+                          {
+                            label: (
+                              <Popover
+                                placement="bottomLeft"
+                                content={
+                                  <p>
+                                    Total data for the time range being viewed
+                                  </p>
+                                }
+                                trigger="click"
+                                style={{ zIndex: "9999999" }}
+                              >
+                                <span>Help</span>
+                              </Popover>
+                            ),
+                            key: "4",
                           },
                         ]}
                       />
@@ -1096,7 +1200,7 @@ const Huddle = () => {
                   pagination={true}
                   paginationPageSize={50}
                   debounceVerticalScrollbar={true}
-                // paginationAutoPageSize={true}
+                  // paginationAutoPageSize={true}
                 />
               </div>
             </Card>
