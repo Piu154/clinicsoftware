@@ -115,7 +115,7 @@ const CampaignEdit = () => {
   const navigation = useNavigate();
   const { inputFields } = useContext(Context);
   const { isLoadingFollowUpServices, FollowUpServices } = useSelector(
-    (state) => state.FollowUpCampaignsList
+    (state) => state.FollowUpCampaignsList,
   );
   // console.log('location', location.state)
   const { FollowUpCampData, isLoadingFollowUpCampData, AddEditCampaign } =
@@ -161,7 +161,7 @@ const CampaignEdit = () => {
         fetchFollowUpServices({
           inputFields: inputFields,
           id: location?.state,
-        })
+        }),
       );
       dispatch(fetchFollowUpCampData(location?.state));
     } else {
@@ -193,17 +193,17 @@ const CampaignEdit = () => {
     setPlanned(
       Array.isArray(FollowUpServices)
         ? FollowUpServices.filter(
-            (option) => option.plannedIsActive === "true"
+            (option) => option.plannedIsActive === "true",
           )?.map((option) => option.procCode)
-        : []
+        : [],
     );
 
     setCompleted(
       Array.isArray(FollowUpServices)
         ? FollowUpServices.filter(
-            (option) => option.completeIsActive === "true"
+            (option) => option.completeIsActive === "true",
           )?.map((option) => option.procCode)
-        : []
+        : [],
     );
   }, [FollowUpServices]);
 
@@ -258,18 +258,20 @@ const CampaignEdit = () => {
       };
 
       const res = await dispatch(fetchAddEditCampaign(finalValues)).unwrap();
-
-      if (res?.status?.isSuccess) {
+      // console.log("res", res?.status);
+      if (res?.status == 200) {
         toast.success("Campaign Edit successfully", {
           position: "top-right",
         });
         SettingsView();
       } else {
+        // console.log("------------------");
         toast.error(res?.status?.errorMessage || "Failed to edit campaign.", {
           position: "top-right",
         });
       }
     } catch (error) {
+      // console.log("------------------");
       toast.error(error.message || "Failed to edit campaign.", {
         position: "top-right",
       });
@@ -313,7 +315,7 @@ const CampaignEdit = () => {
 
       const res = await dispatch(fetchAddEditCampaign(finalValues)).unwrap();
 
-      if (res?.status?.isSuccess) {
+      if (res?.status == 200) {
         toast.success("Campaign Edit successfully", { position: "top-right" });
         dispatch(fetchFollowUpCampData(location?.state));
         setIsCampPatientOpen(true);
@@ -322,7 +324,7 @@ const CampaignEdit = () => {
           res?.status?.errorMessage || "An Error Occurred While Patient View",
           {
             position: "top-right",
-          }
+          },
         );
       }
     } catch (error) {
@@ -560,7 +562,8 @@ const CampaignEdit = () => {
                     className="d-flex align-items-center mb-3"
                   >
                     <Form.Label className="d-flex align-items-center">
-                      <h6 className="mb-0">Appointment Status </h6>&nbsp; &nbsp;{" "}
+                      <h6 className="mb-0">Appointment Status </h6>&nbsp;
+                      &nbsp;{" "}
                     </Form.Label>
                   </Col>
                   <Col lg={10} md={10} sm={10} className="mb-3">
@@ -599,7 +602,7 @@ const CampaignEdit = () => {
                       style={{ width: "99%" }}
                       placeholder="Any Services"
                       defaultValue={FollowUpServices?.filter(
-                        (option) => option.plannedIsActive === "true"
+                        (option) => option.plannedIsActive === "true",
                       )?.map((option) => option.procCode)}
                       onChange={(selectedOptions) =>
                         setPlanned(selectedOptions)
@@ -737,7 +740,7 @@ const CampaignEdit = () => {
                       style={{ width: "58.5%" }}
                       placeholder="Any Services"
                       defaultValue={FollowUpServices?.filter(
-                        (option) => option.completeIsActive === "true"
+                        (option) => option.completeIsActive === "true",
                       )?.map((option) => option.procCode)}
                       onChange={(selectedOptions) =>
                         setCompleted(selectedOptions)
