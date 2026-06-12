@@ -11,7 +11,7 @@ const initialState = {
 export const fetchHuddleBirthday = createAsyncThunk(
   "huddle/huddleReport",
   async (params, { rejectWithValue }) => {
-    // console.log('params', params)
+    // console.log("params", params);
     try {
       const { data } = await axiosInstance.get(
         `/api/Huddle/${params.clinicid}/GetPatientsInfo/${params.startDate}/${params.endDate}`,
