@@ -6,8 +6,13 @@ const initialState = {
   statushuddleBirthday: "",
   isErrorhuddleBirthday: null,
   isLoadinghuddleBirthday: false,
+  //////////////////////////
+  newPatientScheduledData: [],
+  statusnewPatientScheduled: "",
+  isErrornewPatientScheduled: null,
+  isLoadingnewPatientScheduled: false,
 };
-///api/Huddle/{clinicid}/GetPatientsInfo/{startDate}/{endDate}
+
 export const fetchHuddleBirthday = createAsyncThunk(
   "huddle/huddleReport",
   async (params, { rejectWithValue }) => {
@@ -15,6 +20,22 @@ export const fetchHuddleBirthday = createAsyncThunk(
     try {
       const { data } = await axiosInstance.get(
         `/api/Huddle/${params.clinicid}/GetPatientsInfo/${params.startDate}/${params.endDate}`,
+      );
+      return data;
+    } catch (error) {
+      return rejectWithValue("data Not Found");
+    }
+  },
+);
+
+// Baseurl/api/Huddle/{clinicid}/GetNewPatientsScheduled/{startDate}/{endDate}
+export const fetchnewPatientScheduled = createAsyncThunk(
+  "newPatientScheduled/newPatientScheduledList",
+  async (params, { rejectWithValue }) => {
+    // console.log("params", params);
+    try {
+      const { data } = await axiosInstance.get(
+        `/api/Huddle/${params.clinicid}/GetNewPatientsScheduled/${params.startDate}/${params.endDate}`,
       );
       return data;
     } catch (error) {
@@ -50,6 +71,30 @@ const huddleSlice = createSlice({
         state.isLoadinghuddleBirthday = false;
         state.isErrorhuddleBirthday = true;
         state.statushuddleBirthday = "Rejected";
+      });
+    ////////////////////////////////
+    builder
+      .addCase(fetchnewPatientScheduled.fulfilled, (state, { payload }) => {
+        if (payload.status.isSuccess === true) {
+          state.newPatientScheduledData = payload.data;
+        } else {
+          state.newPatientScheduledData = [];
+        }
+        state.isLoadingnewPatientScheduled = false;
+        state.statusnewPatientScheduled = "Success";
+        state.isErrornewPatientScheduled = false;
+      })
+      .addCase(fetchnewPatientScheduled.pending, (state) => {
+        state.newPatientScheduledData = [];
+        state.isLoadingnewPatientScheduled = true;
+        state.statusnewPatientScheduled = "";
+        state.isErrornewPatientScheduled = false;
+      })
+      .addCase(fetchnewPatientScheduled.rejected, (state) => {
+        state.newPatientScheduledData = [];
+        state.isLoadingnewPatientScheduled = false;
+        state.isErrornewPatientScheduled = true;
+        state.statusnewPatientScheduled = "Rejected";
       });
   },
 });

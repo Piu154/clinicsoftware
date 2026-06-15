@@ -7,7 +7,10 @@ import { AgGridReact } from "ag-grid-react";
 import "ag-grid-community/styles/ag-grid.css";
 import "ag-grid-community/styles/ag-theme-alpine.css";
 import { useDispatch, useSelector } from "react-redux";
-import { fetchHuddleBirthday } from "../../../../redux/HuddleSlice/HuddleSlice";
+import {
+  fetchHuddleBirthday,
+  fetchnewPatientScheduled,
+} from "../../../../redux/HuddleSlice/HuddleSlice";
 import { Context } from "../../../../components/common/AppCentralisedDataStore";
 import { useNavigate } from "react-router-dom";
 import SelectedPatientOverview from "../../../../components/PatientOverviews/SelectedPatientOverview";
@@ -57,10 +60,13 @@ const Huddle = () => {
     setPatientInputFields,
   } = useContext(Context);
   const dispatch = useDispatch();
-  const { huddleBirthdayData, isLoadinghuddleBirthday } = useSelector(
-    (state) => state.huddleSlices,
-  );
-
+  const {
+    huddleBirthdayData,
+    isLoadinghuddleBirthday,
+    newPatientScheduledData,
+    isLoadingnewPatientScheduled,
+  } = useSelector((state) => state.huddleSlices);
+  // console.log("newPatientScheduledData", newPatientScheduledData);
   const [patientOverViewData, setPatientOverViewData] = useState([]);
   const [patientOverViewModal, setPatientOverViewModal] = useState(false);
 
@@ -73,6 +79,13 @@ const Huddle = () => {
   useEffect(() => {
     dispatch(
       fetchHuddleBirthday({
+        clinicid: inputFields,
+        startDate: startDate,
+        endDate: endDate,
+      }),
+    );
+    dispatch(
+      fetchnewPatientScheduled({
         clinicid: inputFields,
         startDate: startDate,
         endDate: endDate,
@@ -220,23 +233,24 @@ const Huddle = () => {
     },
   ]);
 
-  // ── Placeholder grids ──────────────────────────────────────────────────────
   const [patientsScheduled] = useState([
     {
       headerName: "Patient",
-      field: "firstName",
+      field: "name",
       minWidth: 150,
+      flex: 2,
       cellRenderer: (params) => (
-        <p className="ag_grid_caps cursors head_td">
-          {params.value} {params.data.lastName}
+        <p
+          className="ag_grid_caps cursors head_td"
+          onClick={() => openPatientOverView(params)}
+        >
+          {params.value}
         </p>
       ),
     },
-    { headerName: "Source", field: "lastName", minWidth: 150 },
-    { headerName: "Insurance", field: "email", minWidth: 80 },
-    { headerName: "Provider", field: "provider", minWidth: 80 },
+    { headerName: "Insurance", field: "insurance", minWidth: 80, flex: 1 },
+    { headerName: "Provider", field: "provider", minWidth: 80, flex: 1 },
   ]);
-
   const [patientsReferring] = useState([
     {
       headerName: "Patient",
@@ -278,7 +292,19 @@ const Huddle = () => {
       </Col>
     </Row>
   );
-
+  const scheduledRowData = useMemo(() => {
+    const q = scheduledSearch.toLowerCase().trim();
+    const base = Array.isArray(newPatientScheduledData)
+      ? newPatientScheduledData
+      : [];
+    if (!q) return base;
+    return base.filter(
+      (p) =>
+        p.name?.toLowerCase().includes(q) ||
+        p.insurance?.toLowerCase().includes(q) ||
+        p.provider?.toLowerCase().includes(q),
+    );
+  }, [newPatientScheduledData, scheduledSearch]);
   return (
     <>
       <Container className="mt-2">
@@ -333,7 +359,7 @@ const Huddle = () => {
                 style={{ height: "40vh", width: "100%", color: "#1b2a55" }}
               >
                 <AgGridReact
-                  rowData={[]}
+                  rowData={newPatientScheduledData ?? []}
                   columnDefs={patientsScheduled}
                   defaultColDef={defaultColDef}
                   animateRows={true}
