@@ -1,5 +1,5 @@
-import { Dropdown, Menu, Popover, Select } from "antd";
-import React, { useContext, useEffect, useRef, useState, useMemo } from "react";
+import { Dropdown, Menu, Popover } from "antd";
+import React, { useContext, useEffect, useState, useMemo } from "react";
 import { Card, Col, Container, Row } from "react-bootstrap";
 import { BsThreeDots } from "react-icons/bs";
 import FilterDashboard from "../../dashboardHome/FilterDashboard";
@@ -15,8 +15,6 @@ import { Context } from "../../../../components/common/AppCentralisedDataStore";
 import { useNavigate } from "react-router-dom";
 import SelectedPatientOverview from "../../../../components/PatientOverviews/SelectedPatientOverview";
 import moment from "moment";
-
-const { Option } = Select;
 
 const CardDropdown = () => (
   <Dropdown
@@ -66,15 +64,9 @@ const Huddle = () => {
     newPatientScheduledData,
     isLoadingnewPatientScheduled,
   } = useSelector((state) => state.huddleSlices);
-  // console.log("newPatientScheduledData", newPatientScheduledData);
+
   const [patientOverViewData, setPatientOverViewData] = useState([]);
   const [patientOverViewModal, setPatientOverViewModal] = useState(false);
-
-  // search state per grid
-  const [birthdaySearch, setBirthdaySearch] = useState("");
-  const [scheduledSearch, setScheduledSearch] = useState("");
-  const [referringSearch, setReferringSearch] = useState("");
-  const [incompleteSearch, setIncompleteSearch] = useState("");
 
   useEffect(() => {
     dispatch(
@@ -100,7 +92,7 @@ const Huddle = () => {
   };
 
   // ── Birthday grid ──────────────────────────────────────────────────────────
-  const birthdayBaseData = useMemo(
+  const birthdayRowData = useMemo(
     () =>
       Array.isArray(huddleBirthdayData)
         ? huddleBirthdayData.filter((p) =>
@@ -109,17 +101,6 @@ const Huddle = () => {
         : [],
     [huddleBirthdayData],
   );
-
-  const birthdayRowData = useMemo(() => {
-    const q = birthdaySearch.toLowerCase().trim();
-    if (!q) return birthdayBaseData;
-    return birthdayBaseData.filter(
-      (p) =>
-        p.name?.toLowerCase().includes(q) ||
-        p.birthday?.toLowerCase().includes(q) ||
-        p.birthdayStatus?.toLowerCase().includes(q),
-    );
-  }, [birthdayBaseData, birthdaySearch]);
 
   const [patientsBirthday] = useState([
     {
@@ -141,7 +122,6 @@ const Huddle = () => {
       field: "birthday",
       minWidth: 120,
       flex: 1,
-      // value is a plain string like "December 7" — render as-is
       cellRenderer: (params) => (
         <p> {moment(params.value).format("MM-DD-YYYY")}</p>
       ),
@@ -163,7 +143,7 @@ const Huddle = () => {
   ]);
 
   // ── Incomplete info grid ───────────────────────────────────────────────────
-  const incompleteBaseData = useMemo(
+  const incompleteRowData = useMemo(
     () =>
       Array.isArray(huddleBirthdayData)
         ? huddleBirthdayData.filter(
@@ -172,17 +152,6 @@ const Huddle = () => {
         : [],
     [huddleBirthdayData],
   );
-
-  const incompleteRowData = useMemo(() => {
-    const q = incompleteSearch.toLowerCase().trim();
-    if (!q) return incompleteBaseData;
-    return incompleteBaseData.filter(
-      (p) =>
-        p.name?.toLowerCase().includes(q) ||
-        p.phoneStatus?.toLowerCase().includes(q) ||
-        p.emailStatus?.toLowerCase().includes(q),
-    );
-  }, [incompleteBaseData, incompleteSearch]);
 
   const [patientsIncomplete] = useState([
     {
@@ -205,14 +174,7 @@ const Huddle = () => {
       minWidth: 100,
       flex: 1,
       cellRenderer: (params) => (
-        <p
-        // style={{
-        //   color: params.value === "Missing" ? "#dc3545" : "inherit",
-        //   margin: 0,
-        // }}
-        >
-          {params.value === "Missing" ? "Missing" : ""}
-        </p>
+        <p>{params.value === "Missing" ? "Missing" : ""}</p>
       ),
     },
     {
@@ -221,14 +183,7 @@ const Huddle = () => {
       minWidth: 100,
       flex: 1,
       cellRenderer: (params) => (
-        <p
-        // style={{
-        //   color: params.value === "Missing" ? "#dc3545" : "inherit",
-        //   margin: 0,
-        // }}
-        >
-          {params.value === "Missing" ? "Missing" : ""}
-        </p>
+        <p>{params.value === "Missing" ? "Missing" : ""}</p>
       ),
     },
   ]);
@@ -251,6 +206,7 @@ const Huddle = () => {
     { headerName: "Insurance", field: "insurance", minWidth: 80, flex: 1 },
     { headerName: "Provider", field: "provider", minWidth: 80, flex: 1 },
   ]);
+
   const [patientsReferring] = useState([
     {
       headerName: "Patient",
@@ -272,39 +228,14 @@ const Huddle = () => {
   ]);
 
   const defaultColDef = {
+    filter: true,
+    sortable: true,
+    floatingFilter: true,
     flex: 1,
     resizable: true,
     minWidth: 100,
   };
 
-  // ── Reusable search input ──────────────────────────────────────────────────
-  const SearchInput = ({ value, onChange }) => (
-    <Row>
-      <Col lg={6} />
-      <Col lg={6}>
-        <input
-          className="filter_search border-0 p-2 rounded_md"
-          type="text"
-          placeholder="Search"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-        />
-      </Col>
-    </Row>
-  );
-  const scheduledRowData = useMemo(() => {
-    const q = scheduledSearch.toLowerCase().trim();
-    const base = Array.isArray(newPatientScheduledData)
-      ? newPatientScheduledData
-      : [];
-    if (!q) return base;
-    return base.filter(
-      (p) =>
-        p.name?.toLowerCase().includes(q) ||
-        p.insurance?.toLowerCase().includes(q) ||
-        p.provider?.toLowerCase().includes(q),
-    );
-  }, [newPatientScheduledData, scheduledSearch]);
   return (
     <>
       <Container className="mt-2">
@@ -319,10 +250,6 @@ const Huddle = () => {
                 <p className="text-secondary">Patients with Birthdays</p>
                 <CardDropdown />
               </div>
-              <SearchInput
-                value={birthdaySearch}
-                onChange={setBirthdaySearch}
-              />
               <div
                 className="ag-theme-alpine mt-4"
                 style={{ height: "40vh", width: "100%", color: "#1b2a55" }}
@@ -350,10 +277,6 @@ const Huddle = () => {
                 <p className="text-secondary">New Patients Scheduled</p>
                 <CardDropdown />
               </div>
-              <SearchInput
-                value={scheduledSearch}
-                onChange={setScheduledSearch}
-              />
               <div
                 className="ag-theme-alpine mt-4"
                 style={{ height: "40vh", width: "100%", color: "#1b2a55" }}
@@ -381,10 +304,6 @@ const Huddle = () => {
                 <p className="text-secondary">Top Referring Patients</p>
                 <CardDropdown />
               </div>
-              <SearchInput
-                value={referringSearch}
-                onChange={setReferringSearch}
-              />
               <div
                 className="ag-theme-alpine mt-4"
                 style={{ height: "40vh", width: "100%", color: "#1b2a55" }}
@@ -412,10 +331,6 @@ const Huddle = () => {
                 <p className="text-secondary">Patients with Incomplete Info</p>
                 <CardDropdown />
               </div>
-              <SearchInput
-                value={incompleteSearch}
-                onChange={setIncompleteSearch}
-              />
               <div
                 className="ag-theme-alpine mt-4"
                 style={{ height: "40vh", width: "100%", color: "#1b2a55" }}
