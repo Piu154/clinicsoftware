@@ -26,7 +26,7 @@ const CampPatientsModal = ({ campPatModal, setCampPatModal, runCampData }) => {
     endDate,
   } = useContext(Context);
   const { GHLData, isLoadingGHL } = useSelector(
-    (state) => state.FollowUpCampaignsList
+    (state) => state.FollowUpCampaignsList,
   );
 
   useEffect(() => {
@@ -130,7 +130,7 @@ const CampPatientsModal = ({ campPatModal, setCampPatModal, runCampData }) => {
       audittrial({
         clinicId: inputFields,
         comment: `Campaign Patient Excel exported: ${startDate} to ${endDate}`,
-      })
+      }),
     );
     const params = {
       fileName: `${inputFieldsValue} Campaign Patients.csv`, // Set your custom file name here
@@ -181,6 +181,7 @@ const CampPatientsModal = ({ campPatModal, setCampPatModal, runCampData }) => {
         patientOverViewModal={patientOverViewModal}
         setPatientOverViewModal={setPatientOverViewModal}
         patientOverViewData={patientOverViewData}
+        isOpd={false}
       />
       <RunModal
         runModal={runModal}

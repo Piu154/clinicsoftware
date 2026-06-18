@@ -339,6 +339,20 @@ const CampaignEdit = () => {
       });
     }
   };
+
+  useEffect(() => {
+    if (campData?.id) {
+      setSelectedStartDate(campData.startDate || null);
+      setSelectedEndDate(campData.endDate || null);
+
+      setCloseCamp(campData.closeCamp);
+
+      setData((prev) => ({
+        ...prev,
+        scheduleClosureTag: campData.scheduleClosureTags || "",
+      }));
+    }
+  }, [campData]);
   return (
     <>
       <div className="d-flex justify-content-end mt-4 mb-2">
@@ -816,20 +830,12 @@ const CampaignEdit = () => {
               <Col lg={10} md={8} sm={6} className="mb-3">
                 <Select
                   name="scheduleClosureRules"
-                  defaultValue={
-                    closeCamp === 1
-                      ? "Any appointment scheduled"
-                      : "Treatment specific appointment scheduled"
-                  }
+                  value={closeCamp}
                   style={{ width: "50%" }}
-                  onChange={(e) => setCloseCamp(e)}
+                  onChange={(value) => setCloseCamp(value)}
                 >
-                  {SchedulesCloser.map((x, id) => (
-                    <Select.Option
-                      style={{ color: "black" }}
-                      key={id}
-                      value={x.value}
-                    >
+                  {SchedulesCloser.map((x) => (
+                    <Select.Option key={x.value} value={x.value}>
                       {x.title}
                     </Select.Option>
                   ))}
