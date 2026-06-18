@@ -7,7 +7,7 @@ import { useState } from "react";
 import Grid from "../../../../components/common/ModalGrid";
 import { useDispatch, useSelector } from "react-redux";
 import {
-  fetchAddEditCampaign,
+  fetchUpdateCampStatus,
   fetchPatientFollowUp,
 } from "../../../../redux/RevenueIQSlice/FollowUpCampaignsSlice";
 import { useEffect } from "react";
@@ -48,7 +48,6 @@ const FollowUpCampaigns = () => {
     isLoadingPatientFollowUp,
     isLoadingAddEditCampaign,
   } = useSelector((state) => state.FollowUpCampaignsList);
-  // console.log("authData",authData)
   useEffect(() => {
     dispatch(fetchPatientFollowUp(inputFields));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -65,7 +64,6 @@ const FollowUpCampaigns = () => {
     const perms = {
       accessCreate: authData.includes("/dashboard/RevenueIQ/Campaigns/Create"),
       accessEdit: authData.includes("/dashboard/RevenueIQ/Campaigns/Edit"),
-      // accessUserAudit: authData.includes("/dashboard/UserAudit"),
     };
 
     return perms;
@@ -78,18 +76,14 @@ const FollowUpCampaigns = () => {
 
   useEffect(() => {
     if (statusSelect !== null && statusSelect !== prevStatusSelect.current) {
-      prevStatusSelect.current = statusSelect; // Update the previous value
+      prevStatusSelect.current = statusSelect;
 
       const finalValues = {
         id: rowParams?.id,
-        name: rowParams?.name,
-        isActive: statusSelect,
-        codeservices: rowParams?.services,
-        Tags: rowParams?.tags,
-        appointmentStatus: rowParams?.appointmentStatus,
+        status: statusSelect === "Active",
       };
 
-      dispatch(fetchAddEditCampaign(finalValues))
+      dispatch(fetchUpdateCampStatus(finalValues))
         .unwrap()
         .then(() => {
           toast.success("Campaign Status Changes successfully", {
@@ -111,8 +105,6 @@ const FollowUpCampaigns = () => {
     setRunCampData(params);
     setCampPatModal(true);
   };
-
-  // Patient Follow-ups
 
   const [columnDefs] = useState([
     {
@@ -146,9 +138,6 @@ const FollowUpCampaigns = () => {
                 style={{
                   fontSize: "1.2rem",
                   cursor: "pointer",
-                  // border: "1px solid #d9d9d9",
-                  // borderRadius: "2px",
-                  // padding: "2px 4px"
                 }}
               />
             </Tooltip>
@@ -247,7 +236,6 @@ const FollowUpCampaigns = () => {
             className="ag_grid_caps cursors ag-header-cell-text"
             style={{ fontSize: "1rem" }}
           >
-            {/* {moment(params.value).format("MM-DD-YYYY")} */}
             {params.value}
           </p>
         );
@@ -264,7 +252,6 @@ const FollowUpCampaigns = () => {
             className="ag_grid_caps cursors ag-header-cell-text"
             style={{ fontSize: "1rem" }}
           >
-            {/* {moment(params.value).format("MM-DD-YYYY")} */}
             {params.value}
           </p>
         );
@@ -336,7 +323,7 @@ const FollowUpCampaigns = () => {
       }),
     );
     const params = {
-      fileName: `${inputFieldsValue} Follow-up Campaigns.csv`, // Set your custom file name here
+      fileName: `${inputFieldsValue} Follow-up Campaigns.csv`,
     };
     gridRef.current.api.exportDataAsCsv(params);
   }, [inputFieldsValue]);
@@ -378,8 +365,6 @@ const FollowUpCampaigns = () => {
         )}
         <Row className="mb-3">
           <Grid
-            // header={"Patient Follow-ups"}
-            // onGridReady={onGridReady}
             columnDefs={columnDefs}
             rowData={rowData}
             gridRef={gridRef}

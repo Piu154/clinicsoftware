@@ -7,6 +7,7 @@ import {
   fetchAddEditCampaign,
   fetchFollowUpCampData,
   fetchFollowUpServices,
+  fetchUpdateCampStatus,
 } from "../../../../redux/RevenueIQSlice/FollowUpCampaignsSlice";
 import { Context } from "../../../../components/common/AppCentralisedDataStore";
 import { useContext } from "react";
@@ -72,6 +73,8 @@ const CampaignEdit = () => {
   const [planned, setPlanned] = useState([]);
   const [completed, setCompleted] = useState([]);
   const [treatmentPlannedError, setTreatmentPlannedError] = useState(false);
+  const [scheduleClosureTagError, setScheduleClosureTagError] = useState(false);
+
   const [closeCamp, setCloseCamp] = useState();
   const [selectedStartDate, setSelectedStartDate] = useState(null);
   const [selectedEndDate, setSelectedEndDate] = useState(null);
@@ -82,17 +85,21 @@ const CampaignEdit = () => {
   const [restrict, setRestrict] = useState(null);
   const [data, setData] = useState({
     tagUsedGHL: "",
+    tagId: 0,
+
     appmtStatus: "",
     campName: "",
     CampStatus: null,
+
     scheduleClosureTag: "",
+    scheduleClosureTagId: 0,
+
     futureAppmt: null,
     scheduleClosureRules: "",
     optional: "",
     isCheckedSkip: false,
     isToday: false,
   });
-
   // Build tag dropdown options filtered to current clinic
   const tagOptions = useMemo(() => {
     if (!Array.isArray(addTagData)) return [];
@@ -107,7 +114,11 @@ const CampaignEdit = () => {
         }
         return false;
       })
-      .map((tag) => ({ label: tag.tagName, value: tag.tagName }));
+      .map((tag) => ({
+        label: tag.tagName,
+        value: tag.tagName,
+        id: tag.id,
+      }));
   }, [addTagData, inputFields]);
 
   // Fetch tags when clinic changes
@@ -140,24 +151,29 @@ const CampaignEdit = () => {
   }, [inputFields, location?.state]);
 
   useEffect(() => {
+    const selectedTag = addTagData?.find((x) => x.tagName === campData?.tags);
+
+    const selectedScheduleTag = addTagData?.find(
+      (x) => x.tagName === campData?.scheduleClosureTags,
+    );
+
     setData({
       campName: campData?.name,
       isCheckedSkip: campData?.isSkip,
-      CampStatus: campData.isActive,
-      appmtStatus: campData.appointmentStatus,
-      tagUsedGHL: campData.tags,
-      scheduleClosureTag: campData.scheduleClosureTags,
+      CampStatus: campData?.isActive,
+      appmtStatus: campData?.appointmentStatus,
+
+      tagUsedGHL: campData?.tags || "",
+      tagId: selectedTag?.id || 0,
+
+      scheduleClosureTag: campData?.scheduleClosureTags || "",
+      scheduleClosureTagId: selectedScheduleTag?.id || 0,
+
       futureAppmt: campData?.isNextApt,
       optional: campData?.optional,
       isToday: campData?.isToday,
     });
-    setRestrict(campData.appointmentStatus !== null);
-    setCloseCamp(campData?.closeCamp);
-    if (!selectedStartDate && !selectedEndDate) {
-      setSelectedStartDate(campData?.startDate);
-      setSelectedEndDate(campData?.endDate);
-    }
-  }, [campData]);
+  }, [campData, addTagData]);
 
   useEffect(() => {
     setPlanned(
@@ -198,6 +214,7 @@ const CampaignEdit = () => {
     isToday: data.isToday,
     isActive: data.CampStatus,
     Tags: data.tagUsedGHL,
+    TagId: data.tagId || 0,
     appointmentStatus: data.appmtStatus,
     ...(restrict
       ? {}
@@ -208,11 +225,24 @@ const CampaignEdit = () => {
           PlannedServices: planned,
           CompleteServices: completed,
           ScheduleClosureTags: data.scheduleClosureTag,
+          ScheduleClosureTagId: data.scheduleClosureTagId || 0,
           IsNextApt: data.futureAppmt,
         }),
   });
 
   const handleSave = async () => {
+    if (!data.tagUsedGHL?.trim()) {
+      toast.error("Tag to be Used in GHL is required", {
+        position: "top-right",
+      });
+      return;
+    }
+    if (closeCamp === 2 && !data.scheduleClosureTag?.trim()) {
+      setScheduleClosureTagError(true);
+
+      return;
+    }
+    setScheduleClosureTagError(false);
     try {
       if (planned.length === 0 && data.appmtStatus === "") {
         setTreatmentPlannedError(true);
@@ -243,6 +273,17 @@ const CampaignEdit = () => {
   };
 
   const saveView = async () => {
+    if (!data.tagUsedGHL?.trim()) {
+      toast.error("Tag to be Used in GHL is required");
+      return;
+    }
+    if (closeCamp === 2 && !data.scheduleClosureTag?.trim()) {
+      toast.error(
+        "Schedule Closure Tag is required for Treatment specific appointment scheduled",
+      );
+      return;
+    }
+
     try {
       if (planned.length === 0 && data.appmtStatus === "") {
         setTreatmentPlannedError(true);
@@ -277,7 +318,27 @@ const CampaignEdit = () => {
   const SettingsView = () => {
     navigation("/dashboard/campaigns");
   };
+  const handleStatusChange = async (value) => {
+    handleDataChange("CampStatus", value);
 
+    try {
+      // console.log("---------");
+      await dispatch(
+        fetchUpdateCampStatus({
+          id: campData?.id,
+          status: value === "Active",
+        }),
+      ).unwrap();
+
+      toast.success("Campaign Status Changed Successfully", {
+        position: "top-right",
+      });
+    } catch (error) {
+      toast.error("Something went wrong", {
+        position: "top-right",
+      });
+    }
+  };
   return (
     <>
       <div className="d-flex justify-content-end mt-4 mb-2">
@@ -363,19 +424,11 @@ const CampaignEdit = () => {
                         ? "status_complete"
                         : "status_broken"
                     } selectTime`}
-                    style={{ fontSize: "medium" }}
-                    defaultValue={data.CampStatus}
-                    onChange={(e) =>
-                      handleDataChange("campStatus", e.target.value)
-                    }
+                    value={data.CampStatus}
+                    onChange={(e) => handleStatusChange(e.target.value)}
                   >
                     {CampStatusList.map((x, id) => (
-                      <option
-                        className="selectOptions"
-                        style={{ color: "black" }}
-                        key={id}
-                        value={x.value}
-                      >
+                      <option key={id} value={x.value}>
                         {x.title}
                       </option>
                     ))}
@@ -464,19 +517,25 @@ const CampaignEdit = () => {
                 </Col>
                 <Col lg={6} md={6} sm={6} className="mb-3">
                   <Select
+                    mode="tags"
                     allowClear
-                    showSearch
-                    style={{ width: "100%", height: "38px" }}
-                    placeholder="Select Tag"
-                    value={data.tagUsedGHL || undefined}
-                    onChange={(value) =>
-                      handleDataChange("tagUsedGHL", value ?? "")
-                    }
-                    filterOption={(input, option) =>
-                      option?.label?.toLowerCase().includes(input.toLowerCase())
-                    }
+                    style={{ width: "100%" }}
+                    placeholder="Select or Type Tag to be Used in GHL"
+                    value={data.tagUsedGHL ? [data.tagUsedGHL] : []}
                     options={tagOptions}
-                    dropdownStyle={{ maxHeight: "400px" }}
+                    onChange={(values) => {
+                      const value = values?.[0] || "";
+                      const selectedTag = tagOptions.find(
+                        (tag) => tag.value === value,
+                      );
+
+                      setData((prev) => ({
+                        ...prev,
+                        tagUsedGHL: value,
+                        tagId: selectedTag?.id || 0,
+                      }));
+                    }}
+                    maxTagCount={1}
                   />
                 </Col>
                 <Col lg={4} md={4} sm={4}></Col>
@@ -577,24 +636,51 @@ const CampaignEdit = () => {
                   className="d-flex align-items-center mb-3"
                 >
                   <Form.Label className="mb-0">
-                    <h6>Schedule Closure Tag</h6>
+                    <h6>
+                      Schedule Closure Tag
+                      {closeCamp === 2 && (
+                        <span className="text-danger"> *</span>
+                      )}
+                    </h6>
                   </Form.Label>
                 </Col>
                 <Col lg={6} md={6} sm={6} className="mb-3">
-                  <Form.Control
-                    name="scheduleClosureTag"
-                    type="text"
-                    placeholder="Schedule Closure Tag"
-                    className="fit"
+                  <Select
+                    mode="tags"
+                    allowClear
                     style={{ width: "100%" }}
-                    value={data.scheduleClosureTag}
-                    onChange={(e) =>
-                      handleDataChange("scheduleClosureTag", e.target.value)
+                    placeholder="Select or Type Schedule Closure Tag"
+                    value={
+                      data.scheduleClosureTag ? [data.scheduleClosureTag] : []
                     }
+                    options={tagOptions}
+                    status={scheduleClosureTagError ? "error" : ""}
+                    onChange={(values) => {
+                      const value = values?.[0] || "";
+                      const selectedTag = tagOptions.find(
+                        (tag) => tag.value === value,
+                      );
+
+                      setData((prev) => ({
+                        ...prev,
+                        scheduleClosureTag: value,
+                        scheduleClosureTagId: selectedTag?.id || 0,
+                      }));
+
+                      if (value?.trim()) {
+                        setScheduleClosureTagError(false);
+                      }
+                    }}
+                    maxTagCount={1}
                   />
+                  {scheduleClosureTagError && (
+                    <div className="text-danger">
+                      Schedule Closure Tag is required for Treatment specific
+                      appointment scheduled
+                    </div>
+                  )}
                 </Col>
                 <Col lg={4} md={4} sm={4}></Col>
-
                 {/* ── Choose Any ── */}
                 <Col
                   lg={2}
