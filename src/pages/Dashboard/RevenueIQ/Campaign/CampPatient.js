@@ -169,6 +169,7 @@ const CampPatientModal = ({
         patientOverViewModal={patientOverViewModal}
         setPatientOverViewModal={setPatientOverViewModal}
         patientOverViewData={patientOverViewData}
+         isOpd={false}
       />
       <RunModal
         runModal={runModal}

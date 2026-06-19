@@ -442,7 +442,11 @@ const CampaignEdit = () => {
                     onChange={(e) => handleStatusChange(e.target.value)}
                   >
                     {CampStatusList.map((x, id) => (
-                      <option key={id} value={x.value}>
+                      <option
+                        key={id}
+                        value={x.value}
+                        style={{ color: "#212529" }}
+                      >
                         {x.title}
                       </option>
                     ))}
