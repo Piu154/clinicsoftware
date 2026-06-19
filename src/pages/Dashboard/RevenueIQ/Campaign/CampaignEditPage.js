@@ -120,7 +120,7 @@ const CampaignEdit = () => {
         id: tag.id,
       }));
   }, [addTagData, inputFields]);
-
+console.log("tagOptions",tagOptions)
   // Fetch tags when clinic changes
   useEffect(() => {
     if (inputFields) {
@@ -150,30 +150,29 @@ const CampaignEdit = () => {
     }
   }, [inputFields, location?.state]);
 
-  useEffect(() => {
-    const selectedTag = addTagData?.find((x) => x.tagName === campData?.tags);
+useEffect(() => {
+  const selectedTag = tagOptions.find((x) => x.value === campData?.tags);
+  const selectedScheduleTag = tagOptions.find(
+    (x) => x.value === campData?.scheduleClosureTags,
+  );
 
-    const selectedScheduleTag = addTagData?.find(
-      (x) => x.tagName === campData?.scheduleClosureTags,
-    );
+  setData({
+    campName: campData?.name,
+    isCheckedSkip: campData?.isSkip,
+    CampStatus: campData?.isActive,
+    appmtStatus: campData?.appointmentStatus,
 
-    setData({
-      campName: campData?.name,
-      isCheckedSkip: campData?.isSkip,
-      CampStatus: campData?.isActive,
-      appmtStatus: campData?.appointmentStatus,
+    tagUsedGHL: campData?.tags || "",
+    tagId: selectedTag?.id || 0,
 
-      tagUsedGHL: campData?.tags || "",
-      tagId: selectedTag?.id || 0,
+    scheduleClosureTag: campData?.scheduleClosureTags || "",
+    scheduleClosureTagId: selectedScheduleTag?.id || 0,
 
-      scheduleClosureTag: campData?.scheduleClosureTags || "",
-      scheduleClosureTagId: selectedScheduleTag?.id || 0,
-
-      futureAppmt: campData?.isNextApt,
-      optional: campData?.optional,
-      isToday: campData?.isToday,
-    });
-  }, [campData, addTagData]);
+    futureAppmt: campData?.isNextApt,
+    optional: campData?.optional,
+    isToday: campData?.isToday,
+  });
+}, [campData, tagOptions]); 
 
   useEffect(() => {
     setPlanned(
@@ -207,6 +206,7 @@ const CampaignEdit = () => {
   };
 
   const buildFinalValues = () => ({
+   
     id: campData?.id,
     name: data.campName,
     StartDate: selectedStartDate,
