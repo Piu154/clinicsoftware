@@ -4,6 +4,8 @@ import { useNavigate } from "react-router-dom";
 const typeColors = {
   "Appt Request": "#f97316",
   Form: "#8b5cf6",
+  Communication: "#f97316",
+  Appointment: "#3b82f6",
 };
 
 const getTypeColor = (type) => typeColors[type] || "#6b7280";
@@ -26,6 +28,9 @@ const formatTime = (dateStr) => {
   return `${Math.floor(hrs / 24)}d ago`;
 };
 
+// TABS shown in the dropdown, in order. "All" always shows everything.
+const TABS = ["Pending", "Ignored", "Completed", "All"];
+
 const BellSVG = () => (
   <svg
     width="18"
@@ -42,24 +47,120 @@ const BellSVG = () => (
   </svg>
 );
 
+const CheckSVG = () => (
+  <svg
+    width="13"
+    height="13"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="3"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <polyline points="20 6 9 17 4 12" />
+  </svg>
+);
+
+const CrossSVG = () => (
+  <svg
+    width="12"
+    height="12"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="3"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <line x1="18" y1="6" x2="6" y2="18" />
+    <line x1="6" y1="6" x2="18" y2="18" />
+  </svg>
+);
+
+// Tick = mark Completed, Cross = mark Ignored.
+// Disabled once the item has already left "pending" status.
+const ActionButtons = ({ notif, status, onComplete, onIgnore }) => {
+  const [hover, setHover] = useState(null); // 'accept' | 'reject' | null
+  const isPending = status === "pending";
+
+  return (
+    <div style={s.actionRow} onClick={(e) => e.stopPropagation()}>
+      <button
+        style={{
+          ...s.actionBtn,
+          ...(status === "completed" ? s.actionBtnAcceptActive : {}),
+          ...(isPending && hover === "accept" ? s.actionBtnAcceptHover : {}),
+          ...(isPending ? {} : s.actionBtnDisabled),
+        }}
+        disabled={!isPending}
+        onMouseEnter={() => isPending && setHover("accept")}
+        onMouseLeave={() => setHover(null)}
+        onClick={() => isPending && onComplete?.(notif.id, notif)}
+        aria-label="Mark completed"
+        title="Mark completed"
+      >
+        <CheckSVG />
+      </button>
+      <button
+        style={{
+          ...s.actionBtn,
+          ...(status === "ignored" ? s.actionBtnRejectActive : {}),
+          ...(isPending && hover === "reject" ? s.actionBtnRejectHover : {}),
+          ...(isPending ? {} : s.actionBtnDisabled),
+        }}
+        disabled={!isPending}
+        onMouseEnter={() => isPending && setHover("reject")}
+        onMouseLeave={() => setHover(null)}
+        onClick={() => isPending && onIgnore?.(notif.id, notif)}
+        aria-label="Ignore"
+        title="Ignore"
+      >
+        <CrossSVG />
+      </button>
+    </div>
+  );
+};
+
 const NotificationBell = ({
   notifications = [],
   isLoading = false,
   onMarkRead,
   onMarkAllRead,
+  onAccept, // called when an action-required item is marked Completed
+  onReject, // called when an action-required item is marked Ignored
 }) => {
   const [open, setOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState("Unread");
+  const [activeTab, setActiveTab] = useState("All");
   const [isMarkingAll, setIsMarkingAll] = useState(false);
+  // Optimistic local overrides: { [notifId]: 'pending' | 'completed' | 'ignored' }
+  const [statusOverrides, setStatusOverrides] = useState({});
   const modalRef = useRef(null);
   const btnRef = useRef(null);
   const navigate = useNavigate();
 
+  // Every notification defaults to "pending" while unread, "completed" once
+  // read — unless the backend already tags it (notif.status) or we've
+  // optimistically updated it locally (tick/cross click).
+  const getStatus = (notif) => {
+    if (statusOverrides[notif.id]) return statusOverrides[notif.id];
+    if (notif.status) return notif.status;
+    return notif.isRead ? "completed" : "pending";
+  };
+
+  const pendingCount = notifications.filter(
+    (n) => getStatus(n) === "pending",
+  ).length;
   const unreadCount = notifications.filter((n) => !n.isRead).length;
-  const displayed =
-    activeTab === "Unread"
-      ? notifications.filter((n) => !n.isRead)
-      : notifications;
+
+  const displayed = notifications.filter((n) => {
+    if (activeTab === "All") return true;
+    const status = getStatus(n);
+    if (activeTab === "Pending") return status === "pending";
+    if (activeTab === "Ignored") return status === "ignored";
+    if (activeTab === "Completed") return status === "completed";
+    return true;
+  });
 
   useEffect(() => {
     const handler = (e) => {
@@ -87,6 +188,18 @@ const NotificationBell = ({
     }
   };
 
+  const handleComplete = (id, notif) => {
+    setStatusOverrides((prev) => ({ ...prev, [id]: "completed" }));
+    if (!notif.isRead) onMarkRead?.(id);
+    if (notif.actionRequired) onAccept?.(id, notif);
+  };
+
+  const handleIgnore = (id, notif) => {
+    setStatusOverrides((prev) => ({ ...prev, [id]: "ignored" }));
+    if (!notif.isRead) onMarkRead?.(id);
+    if (notif.actionRequired) onReject?.(id, notif);
+  };
+
   return (
     <div style={s.wrapper}>
       {/* Bell button */}
@@ -108,9 +221,9 @@ const NotificationBell = ({
           {/* Header */}
           <div style={s.modalHeader}>
             <div style={s.titleRow}>
-              <span style={s.titleText}>Notifications</span>
-              {unreadCount > 0 && (
-                <span style={s.unreadBadge}>{unreadCount}</span>
+              <span style={s.titleText}>Action Needed</span>
+              {pendingCount > 0 && (
+                <span style={s.unreadBadge}>{pendingCount}</span>
               )}
             </div>
             <div style={s.headerActions}>
@@ -139,7 +252,7 @@ const NotificationBell = ({
 
           {/* Tabs */}
           <div style={s.tabs}>
-            {["Unread", "All"].map((tab) => (
+            {TABS.map((tab) => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
@@ -149,8 +262,8 @@ const NotificationBell = ({
                 }}
               >
                 {tab}
-                {tab === "Unread" && unreadCount > 0 && (
-                  <span style={s.tabCount}>{unreadCount}</span>
+                {tab === "Pending" && pendingCount > 0 && (
+                  <span style={s.tabCount}>{pendingCount}</span>
                 )}
               </button>
             ))}
@@ -166,14 +279,15 @@ const NotificationBell = ({
               <div style={s.emptyState}>
                 <span style={{ fontSize: 26, opacity: 0.3 }}>🔔</span>
                 <span style={s.emptyText}>
-                  {activeTab === "Unread"
+                  {activeTab === "Pending"
                     ? "You're all caught up!"
-                    : "No notifications."}
+                    : `No ${activeTab.toLowerCase()} notifications.`}
                 </span>
               </div>
             ) : (
               displayed.map((notif) => {
                 const color = getTypeColor(notif.type);
+                const status = getStatus(notif);
                 return (
                   <div
                     key={notif.id}
@@ -207,6 +321,11 @@ const NotificationBell = ({
                         {notif.type}
                       </span>
                       <p style={s.msgText}>
+                        {notif.name && (
+                          <span style={{ fontWeight: 700, color: "#111827" }}>
+                            {notif.name}{" "}
+                          </span>
+                        )}
                         <span style={{ color: "#6b7280" }}>
                           {notif.message}
                         </span>
@@ -217,17 +336,12 @@ const NotificationBell = ({
                       <span style={s.timeText}>
                         {formatTime(notif.createdOn)}
                       </span>
-                      {!notif.isRead && (
-                        <span
-                          style={{
-                            width: 7,
-                            height: 7,
-                            borderRadius: "50%",
-                            background: color,
-                            display: "block",
-                          }}
-                        />
-                      )}
+                      <ActionButtons
+                        notif={notif}
+                        status={status}
+                        onComplete={handleComplete}
+                        onIgnore={handleIgnore}
+                      />
                     </div>
                   </div>
                 );
@@ -291,7 +405,7 @@ const s = {
     position: "absolute",
     top: "calc(100% + 10px)",
     right: 0,
-    width: 360,
+    width: 400,
     background: "#fff",
     border: "1px solid #e5e7eb",
     borderRadius: 12,
@@ -308,7 +422,7 @@ const s = {
     borderBottom: "1px solid #f1f5f9",
   },
   titleRow: { display: "flex", alignItems: "center", gap: 7 },
-  titleText: { fontSize: 14, fontWeight: 700, color: "#111827" },
+  titleText: { fontSize: 15, fontWeight: 800, color: "#111827" },
   unreadBadge: {
     background: "#2563eb",
     color: "#fff",
@@ -346,7 +460,7 @@ const s = {
     padding: "9px 0",
     fontSize: 12.5,
     fontWeight: 500,
-    color: "#6b7280",
+    color: "#9ca3af",
     cursor: "pointer",
     transition: "all 0.15s",
     display: "flex",
@@ -367,7 +481,7 @@ const s = {
     background: "#2563eb15",
     color: "#2563eb",
   },
-  list: { maxHeight: 340, overflowY: "auto" },
+  list: { maxHeight: 380, overflowY: "auto" },
   emptyState: {
     display: "flex",
     flexDirection: "column",
@@ -419,11 +533,53 @@ const s = {
     display: "flex",
     flexDirection: "column",
     alignItems: "flex-end",
-    gap: 5,
+    gap: 6,
     flexShrink: 0,
     paddingTop: 2,
   },
   timeText: { fontSize: 10.5, color: "#9ca3af", whiteSpace: "nowrap" },
+  actionRow: {
+    display: "flex",
+    gap: 6,
+  },
+  actionBtn: {
+    width: 24,
+    height: 24,
+    borderRadius: 6,
+    border: "1px solid #e5e7eb",
+    background: "#fff",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    cursor: "pointer",
+    color: "#6b7280",
+    padding: 0,
+    transition: "all 0.15s",
+  },
+  actionBtnAcceptHover: {
+    borderColor: "#22c55e",
+    background: "#f0fdf4",
+    color: "#16a34a",
+  },
+  actionBtnRejectHover: {
+    borderColor: "#ef4444",
+    background: "#fef2f2",
+    color: "#dc2626",
+  },
+  actionBtnAcceptActive: {
+    borderColor: "#22c55e",
+    background: "#22c55e",
+    color: "#fff",
+  },
+  actionBtnRejectActive: {
+    borderColor: "#ef4444",
+    background: "#ef4444",
+    color: "#fff",
+  },
+  actionBtnDisabled: {
+    cursor: "default",
+    opacity: 0.5,
+  },
   footer: {
     padding: "10px 16px",
     borderTop: "1px solid #f1f5f9",

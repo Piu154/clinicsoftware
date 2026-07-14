@@ -40,8 +40,28 @@ const initialState = {
   isLoadingCampStatus: false,
   statusCampStatus: "",
   isErrorCampStatus: null,
+  /////////////////
+  CloneCmpaign: [],
+  isLoadinCloneCmpaign: false,
+  isErrorCloneCmpaign: null,
+  statusCloneCmpaign: "",
 };
 
+///////https://api.dentalbookingonline.com/api/Revenue/CloneCamp/{Id}/{clinicid}
+
+export const UpdateCloneCmpaign = createAsyncThunk(
+  "CloneCmpaign/UpdateCloneCmpaign",
+  async (values, { rejectWithValue }) => {
+    try {
+      const data = await axiosInstance.put(
+        `/api/Revenue/CloneCamp/${values.id}/${values.clinicId}`,
+      );
+      return data;
+    } catch (error) {
+      return rejectWithValue(error);
+    }
+  },
+);
 export const fetchPatientFollowUp = createAsyncThunk(
   "patientFollowUp/patientFollowUpList",
   async (params, { rejectWithValue }) => {
@@ -300,6 +320,25 @@ const FollowUpSlice = createSlice({
       state.isLoadingCampStatus = false;
       state.isErrorRunCampaign = payload;
       state.statusCampStatus = "bad req";
+    },
+    /////////////////////////////////////
+    [UpdateCloneCmpaign.fulfilled]: (state, { payload }) => {
+      state.CloneCmpaign = payload;
+      state.isLoadinCloneCmpaign = false;
+      state.statusCloneCmpaign = "Success";
+      state.isErrorCloneCmpaign = null;
+    },
+    [UpdateCloneCmpaign.pending]: (state, { payload }) => {
+      state.CloneCmpaign = {};
+      state.isLoadingCloneCmpaign = true;
+      state.statusCloneCmpaign = "";
+      state.isErrorCloneCmpaign = null;
+    },
+    [UpdateCloneCmpaign.rejected]: (state, { payload }) => {
+      state.CloneCmpaign = {};
+      state.isLoadingCloneCmpaign = false;
+      state.isErrorCloneCmpaign = payload;
+      state.statusCloneCmpaign = "bad req";
     },
   },
 });

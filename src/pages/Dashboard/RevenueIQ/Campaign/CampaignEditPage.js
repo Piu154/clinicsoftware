@@ -120,7 +120,7 @@ const CampaignEdit = () => {
         id: tag.id,
       }));
   }, [addTagData, inputFields]);
-console.log("tagOptions",tagOptions)
+  // console.log("tagOptions",tagOptions)
   // Fetch tags when clinic changes
   useEffect(() => {
     if (inputFields) {
@@ -150,29 +150,29 @@ console.log("tagOptions",tagOptions)
     }
   }, [inputFields, location?.state]);
 
-useEffect(() => {
-  const selectedTag = tagOptions.find((x) => x.value === campData?.tags);
-  const selectedScheduleTag = tagOptions.find(
-    (x) => x.value === campData?.scheduleClosureTags,
-  );
+  useEffect(() => {
+    const selectedTag = tagOptions.find((x) => x.value === campData?.tags);
+    const selectedScheduleTag = tagOptions.find(
+      (x) => x.value === campData?.scheduleClosureTags,
+    );
 
-  setData({
-    campName: campData?.name,
-    isCheckedSkip: campData?.isSkip,
-    CampStatus: campData?.isActive,
-    appmtStatus: campData?.appointmentStatus,
+    setData({
+      campName: campData?.name,
+      isCheckedSkip: campData?.isSkip,
+      CampStatus: campData?.isActive,
+      appmtStatus: campData?.appointmentStatus,
 
-    tagUsedGHL: campData?.tags || "",
-    tagId: selectedTag?.id || 0,
+      tagUsedGHL: campData?.tags || "",
+      tagId: selectedTag?.id || 0,
 
-    scheduleClosureTag: campData?.scheduleClosureTags || "",
-    scheduleClosureTagId: selectedScheduleTag?.id || 0,
+      scheduleClosureTag: campData?.scheduleClosureTags || "",
+      scheduleClosureTagId: selectedScheduleTag?.id || 0,
 
-    futureAppmt: campData?.isNextApt,
-    optional: campData?.optional,
-    isToday: campData?.isToday,
-  });
-}, [campData, tagOptions]); 
+      futureAppmt: campData?.isNextApt,
+      optional: campData?.optional,
+      isToday: campData?.isToday,
+    });
+  }, [campData, tagOptions]);
 
   useEffect(() => {
     setPlanned(
@@ -206,7 +206,6 @@ useEffect(() => {
   };
 
   const buildFinalValues = () => ({
-   
     id: campData?.id,
     name: data.campName,
     StartDate: selectedStartDate,

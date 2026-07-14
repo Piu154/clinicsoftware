@@ -24,7 +24,8 @@ import Skeleton from "react-loading-skeleton";
 import CampPatientsModal from "./RunCampPatient/CampPatientsModal";
 import { Tooltip } from "antd";
 import { audittrial } from "../../../../redux/AudittrailSlice/AudittrailSlice";
-
+import { FaRegClone } from "react-icons/fa";
+import CloneCampaignModal from "./CloneCampaignModal";
 const CampStatus = [
   { value: "Active", title: "Active" },
   { value: "Inactive", title: "Inactive" },
@@ -40,9 +41,13 @@ const FollowUpCampaigns = () => {
   const [rowParams, setRowParams] = useState({});
   const [statusSelect, setStatusSelect] = useState(null);
   const prevStatusSelect = useRef(statusSelect);
-  const [campPatModal, setCampPatModal] = useState(false);
+
   const [runCampData, setRunCampData] = useState([]);
   const { authData } = useSelector((state) => state.OtpSlices);
+  const [campPatModal, setCampPatModal] = useState(false);
+
+  const [cloneModal, setCloneModal] = useState(false);
+  const [cloneCampData, setCloneCampData] = useState({});
   const {
     PatientFollowUp,
     isLoadingPatientFollowUp,
@@ -74,6 +79,10 @@ const FollowUpCampaigns = () => {
     navigation("/dashboard/campaigns/Campaign-Edit", { state: params.data.id });
   };
 
+  const cloneCampaign = (params) => {
+    setCloneCampData(params);
+    setCloneModal(true);
+  };
   useEffect(() => {
     if (statusSelect !== null && statusSelect !== prevStatusSelect.current) {
       prevStatusSelect.current = statusSelect;
@@ -135,6 +144,16 @@ const FollowUpCampaigns = () => {
               <FaPlay
                 className="ml-2 edit_btn"
                 onClick={() => runCampaign(params.data)}
+                style={{
+                  fontSize: "1.2rem",
+                  cursor: "pointer",
+                }}
+              />
+            </Tooltip>
+            <Tooltip placement="top" title="Clone Campaign">
+              <FaRegClone
+                className="ml-2 edit_btn"
+                onClick={() => cloneCampaign(params.data)}
                 style={{
                   fontSize: "1.2rem",
                   cursor: "pointer",
@@ -381,6 +400,11 @@ const FollowUpCampaigns = () => {
         campPatModal={campPatModal}
         setCampPatModal={setCampPatModal}
         runCampData={runCampData}
+      />
+      <CloneCampaignModal
+        show={cloneModal}
+        setShow={setCloneModal}
+        campaignData={cloneCampData}
       />
     </>
   );

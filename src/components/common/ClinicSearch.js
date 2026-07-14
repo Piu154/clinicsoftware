@@ -106,7 +106,7 @@ const ClinicSearch = () => {
               prevClinicRef.current, // old clinic id (leave)
               inputFields, // new clinic id (join)
             );
-            console.log(`Switched: ${prevClinicRef.current} → ${inputFields}`);
+            // console.log(`Switched: ${prevClinicRef.current} → ${inputFields}`);
           }
           prevClinicRef.current = inputFields;
         }

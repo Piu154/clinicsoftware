@@ -60,7 +60,7 @@ const SpinnerIcon = () => (
   </svg>
 );
 
-// Checkmark icon for selected filter items
+// Checkmark icon for selected filter items (sidebar checkboxes)
 const CheckIcon = () => (
   <svg width="11" height="11" viewBox="0 0 12 12" fill="none">
     <path
@@ -70,6 +70,38 @@ const CheckIcon = () => (
       strokeLinecap="round"
       strokeLinejoin="round"
     />
+  </svg>
+);
+
+// Tick/cross icons for the per-row action buttons
+const ActionCheckIcon = () => (
+  <svg
+    width="13"
+    height="13"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="3"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <polyline points="20 6 9 17 4 12" />
+  </svg>
+);
+
+const ActionCrossIcon = () => (
+  <svg
+    width="12"
+    height="12"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="3"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <line x1="18" y1="6" x2="6" y2="18" />
+    <line x1="6" y1="6" x2="18" y2="18" />
   </svg>
 );
 
@@ -130,6 +162,53 @@ const formatTime = (dateStr) => {
   });
 };
 
+// Tabs shown across the top of the notification list.
+// "All" always shows everything regardless of status.
+const TABS = ["Pending", "Ignored", "Completed", "All"];
+
+// ─── ACTION BUTTONS (tick = Completed, cross = Ignored) ─────────────────────
+const ActionButtons = ({ notif, status, onComplete, onIgnore, busy }) => {
+  const [hover, setHover] = useState(null); // 'accept' | 'reject' | null
+  const isPending = status === "pending";
+
+  return (
+    <div style={s.actionRow} onClick={(e) => e.stopPropagation()}>
+      <button
+        style={{
+          ...s.actionBtn,
+          ...(status === "completed" ? s.actionBtnAcceptActive : {}),
+          ...(isPending && hover === "accept" ? s.actionBtnAcceptHover : {}),
+          ...(isPending && !busy ? {} : s.actionBtnDisabled),
+        }}
+        disabled={!isPending || busy}
+        onMouseEnter={() => isPending && setHover("accept")}
+        onMouseLeave={() => setHover(null)}
+        onClick={() => isPending && onComplete(notif)}
+        aria-label="Mark completed"
+        title="Mark completed"
+      >
+        <ActionCheckIcon />
+      </button>
+      <button
+        style={{
+          ...s.actionBtn,
+          ...(status === "ignored" ? s.actionBtnRejectActive : {}),
+          ...(isPending && hover === "reject" ? s.actionBtnRejectHover : {}),
+          ...(isPending && !busy ? {} : s.actionBtnDisabled),
+        }}
+        disabled={!isPending || busy}
+        onMouseEnter={() => isPending && setHover("reject")}
+        onMouseLeave={() => setHover(null)}
+        onClick={() => isPending && onIgnore(notif)}
+        aria-label="Ignore"
+        title="Ignore"
+      >
+        <ActionCrossIcon />
+      </button>
+    </div>
+  );
+};
+
 // ─── COMPONENT ───────────────────────────────────────────────────────────────
 export default function Activity() {
   const {
@@ -149,9 +228,15 @@ export default function Activity() {
   // ── Multi-select: Set of selected types ──────────────────
   const [selectedTypes, setSelectedTypes] = useState(new Set());
 
-  const [activeTab, setActiveTab] = useState("Unread");
+  const [activeTab, setActiveTab] = useState("All");
   const [markingId, setMarkingId] = useState(null);
   const [isMarkingAll, setIsMarkingAll] = useState(false);
+
+  // Optimistic local status overrides: { [notifId]: 'completed' | 'ignored' }
+  // "pending" is never stored here — it's just the default when nothing else applies.
+  // NOTE: there's no backend endpoint yet to persist "ignored" as its own status,
+  // so ignored items only stay ignored for this session unless/until an API exists.
+  const [statusOverrides, setStatusOverrides] = useState({});
 
   // ── GET notifications ─────────────────────────────────────
   const loadNotifications = async () => {
@@ -179,6 +264,15 @@ export default function Activity() {
   useEffect(() => {
     loadNotifications();
   }, [inputFields, startDate, endDate]);
+
+  // ── Status derivation ─────────────────────────────────────
+  // Unread → pending, read → completed, unless overridden (e.g. Ignored)
+  // or the backend already sends a `status` field.
+  const getStatus = (notif) => {
+    if (statusOverrides[notif.id]) return statusOverrides[notif.id];
+    if (notif.status) return notif.status;
+    return notif.isRead ? "completed" : "pending";
+  };
 
   // ── Distinct types ────────────────────────────────────────
   const distinctTypes = useMemo(
@@ -219,17 +313,21 @@ export default function Activity() {
     [notifications, selectedTypes],
   );
 
-  const displayed = useMemo(
-    () =>
-      activeTab === "Unread"
-        ? typeFiltered.filter((n) => !n.isRead)
-        : typeFiltered,
-    [typeFiltered, activeTab],
-  );
+  const displayed = useMemo(() => {
+    if (activeTab === "All") return typeFiltered;
+    return typeFiltered.filter((n) => getStatus(n) === activeTab.toLowerCase());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [typeFiltered, activeTab, statusOverrides]);
 
   const unreadCount = useMemo(
     () => notifications.filter((n) => !n.isRead).length,
     [notifications],
+  );
+
+  const pendingCount = useMemo(
+    () => notifications.filter((n) => getStatus(n) === "pending").length,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [notifications, statusOverrides],
   );
 
   // ── Mark single notification read ────────────────────────
@@ -276,10 +374,27 @@ export default function Activity() {
     }
   };
 
+  // ── Tick: mark Completed (= read) ─────────────────────────
+  const handleComplete = async (notif) => {
+    setStatusOverrides((prev) => ({ ...prev, [notif.id]: "completed" }));
+    if (!notif.isRead) await handleMarkRead(notif);
+  };
+
+  // ── Cross: mark Ignored ────────────────────────────────────
+  const handleIgnore = async (notif) => {
+    setStatusOverrides((prev) => ({ ...prev, [notif.id]: "ignored" }));
+    // Ignoring also clears it out of "unread" — reuse the IsRead endpoint
+    // since there's no dedicated Ignore endpoint yet.
+    if (!notif.isRead) await handleMarkRead(notif);
+    // TODO: once a backend "Ignore"/status endpoint exists, persist it here, e.g.:
+    // await axiosInstance.put(`/api/Notification/${inputFields}/Ignore/${notif.id}`);
+  };
+
   // ── Open patient profile ──────────────────────────────────
   const handleOpenPatient = (notif, e) => {
     e.stopPropagation();
     if (!notif.isRead) {
+      setStatusOverrides((prev) => ({ ...prev, [notif.id]: "completed" }));
       axiosInstance
         .put(`/api/Notification/${inputFields}/IsRead/${notif.id}`)
         .then(() => loadNotifications())
@@ -319,10 +434,13 @@ export default function Activity() {
             const color = getTypeColor(type);
             const active = selectedTypes.has(type);
             const count =
-              activeTab === "Unread"
-                ? notifications.filter((n) => n.type === type && !n.isRead)
-                    .length
-                : notifications.filter((n) => n.type === type).length;
+              activeTab === "All"
+                ? notifications.filter((n) => n.type === type).length
+                : notifications.filter(
+                    (n) =>
+                      n.type === type &&
+                      getStatus(n) === activeTab.toLowerCase(),
+                  ).length;
             return (
               <button
                 key={type}
@@ -415,16 +533,14 @@ export default function Activity() {
             <div style={s.titleGroup}>
               <BellIcon />
               <h2 style={s.title}>Notifications</h2>
-              {unreadCount > 0 && (
-                <span style={s.unreadBadge}>{unreadCount}</span>
+              {pendingCount > 0 && (
+                <span style={s.unreadBadge}>{pendingCount}</span>
               )}
             </div>
 
             <div style={s.headerRight}>
-              {/* Mark All Read button — only shown when there are unread items */}
-
               <div style={s.tabGroup}>
-                {["Unread", "All"].map((tab) => (
+                {TABS.map((tab) => (
                   <button
                     key={tab}
                     onClick={() => setActiveTab(tab)}
@@ -434,6 +550,9 @@ export default function Activity() {
                     }}
                   >
                     {tab}
+                    {tab === "Pending" && pendingCount > 0 && (
+                      <span style={s.tabCount}>{pendingCount}</span>
+                    )}
                   </button>
                 ))}
               </div>
@@ -496,15 +615,16 @@ export default function Activity() {
             <div style={s.center}>
               <span style={{ fontSize: 30, opacity: 0.35 }}>🔔</span>
               <span style={s.centerText}>
-                {activeTab === "Unread"
+                {activeTab === "Pending"
                   ? "You're all caught up!"
-                  : "No notifications found."}
+                  : `No ${activeTab.toLowerCase()} notifications.`}
               </span>
             </div>
           ) : (
             displayed.map((notif) => {
               const typeColor = getTypeColor(notif.type);
               const isMarking = markingId === notif.id;
+              const status = getStatus(notif);
               return (
                 <div
                   key={notif.id}
@@ -573,17 +693,13 @@ export default function Activity() {
                     <span style={s.timeText}>
                       {formatTime(notif.createdOn)}
                     </span>
-                    {!notif.isRead && (
-                      <span
-                        style={{
-                          width: 8,
-                          height: 8,
-                          borderRadius: "50%",
-                          background: typeColor,
-                          display: "block",
-                        }}
-                      />
-                    )}
+                    <ActionButtons
+                      notif={notif}
+                      status={status}
+                      onComplete={handleComplete}
+                      onIgnore={handleIgnore}
+                      busy={isMarking}
+                    />
                   </div>
                 </div>
               );
@@ -751,6 +867,8 @@ const s = {
     alignItems: "center",
     justifyContent: "space-between",
     marginBottom: 6,
+    flexWrap: "wrap",
+    gap: 10,
   },
   titleGroup: {
     display: "flex",
@@ -808,12 +926,23 @@ const s = {
     color: "#6b7280",
     cursor: "pointer",
     transition: "all 0.15s",
+    display: "flex",
+    alignItems: "center",
+    gap: 5,
   },
   tabBtnActive: {
     background: "#fff",
     color: "#111827",
     fontWeight: 700,
     boxShadow: "0 1px 4px rgba(0,0,0,0.1)",
+  },
+  tabCount: {
+    fontSize: 10,
+    fontWeight: 700,
+    borderRadius: 10,
+    padding: "1px 6px",
+    background: "#2563eb15",
+    color: "#2563eb",
   },
   subRow: {
     display: "flex",
@@ -914,11 +1043,53 @@ const s = {
     display: "flex",
     flexDirection: "column",
     alignItems: "flex-end",
-    gap: 6,
+    gap: 8,
     flexShrink: 0,
     paddingTop: 2,
   },
   timeText: { fontSize: 11, color: "#9ca3af", whiteSpace: "nowrap" },
+  actionRow: {
+    display: "flex",
+    gap: 6,
+  },
+  actionBtn: {
+    width: 24,
+    height: 24,
+    borderRadius: 6,
+    border: "1px solid #e5e7eb",
+    background: "#fff",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    cursor: "pointer",
+    color: "#6b7280",
+    padding: 0,
+    transition: "all 0.15s",
+  },
+  actionBtnAcceptHover: {
+    borderColor: "#22c55e",
+    background: "#f0fdf4",
+    color: "#16a34a",
+  },
+  actionBtnRejectHover: {
+    borderColor: "#ef4444",
+    background: "#fef2f2",
+    color: "#dc2626",
+  },
+  actionBtnAcceptActive: {
+    borderColor: "#22c55e",
+    background: "#22c55e",
+    color: "#fff",
+  },
+  actionBtnRejectActive: {
+    borderColor: "#ef4444",
+    background: "#ef4444",
+    color: "#fff",
+  },
+  actionBtnDisabled: {
+    cursor: "default",
+    opacity: 0.5,
+  },
   endRow: {
     textAlign: "center",
     padding: "18px 24px",
