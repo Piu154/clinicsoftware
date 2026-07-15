@@ -79,24 +79,26 @@ const CrossSVG = () => (
 );
 
 // Tick = mark Completed, Cross = mark Ignored.
-// Disabled once the item has already left "pending" status.
-const ActionButtons = ({ notif, status, onComplete, onIgnore }) => {
+// Disabled once the item has already left "pending" status, or while a
+// request for this row is in flight (busy).
+const ActionButtons = ({ notif, status, onComplete, onIgnore, busy }) => {
   const [hover, setHover] = useState(null); // 'accept' | 'reject' | null
-  const isPending = status === "pending";
+  const isPending = status === "Pending";
+  const enabled = isPending && !busy;
 
   return (
     <div style={s.actionRow} onClick={(e) => e.stopPropagation()}>
       <button
         style={{
           ...s.actionBtn,
-          ...(status === "completed" ? s.actionBtnAcceptActive : {}),
-          ...(isPending && hover === "accept" ? s.actionBtnAcceptHover : {}),
-          ...(isPending ? {} : s.actionBtnDisabled),
+          ...(status === "Completed" ? s.actionBtnAcceptActive : {}),
+          ...(enabled && hover === "accept" ? s.actionBtnAcceptHover : {}),
+          ...(enabled ? {} : s.actionBtnDisabled),
         }}
-        disabled={!isPending}
-        onMouseEnter={() => isPending && setHover("accept")}
+        disabled={!enabled}
+        onMouseEnter={() => enabled && setHover("accept")}
         onMouseLeave={() => setHover(null)}
-        onClick={() => isPending && onComplete?.(notif.id, notif)}
+        onClick={() => enabled && onComplete?.(notif.id, notif)}
         aria-label="Mark completed"
         title="Mark completed"
       >
@@ -105,14 +107,14 @@ const ActionButtons = ({ notif, status, onComplete, onIgnore }) => {
       <button
         style={{
           ...s.actionBtn,
-          ...(status === "ignored" ? s.actionBtnRejectActive : {}),
-          ...(isPending && hover === "reject" ? s.actionBtnRejectHover : {}),
-          ...(isPending ? {} : s.actionBtnDisabled),
+          ...(status === "Ignored" ? s.actionBtnRejectActive : {}),
+          ...(enabled && hover === "reject" ? s.actionBtnRejectHover : {}),
+          ...(enabled ? {} : s.actionBtnDisabled),
         }}
-        disabled={!isPending}
-        onMouseEnter={() => isPending && setHover("reject")}
+        disabled={!enabled}
+        onMouseEnter={() => enabled && setHover("reject")}
         onMouseLeave={() => setHover(null)}
-        onClick={() => isPending && onIgnore?.(notif.id, notif)}
+        onClick={() => enabled && onIgnore?.(notif.id, notif)}
         aria-label="Ignore"
         title="Ignore"
       >
@@ -127,38 +129,37 @@ const NotificationBell = ({
   isLoading = false,
   onMarkRead,
   onMarkAllRead,
-  onAccept, // called when an action-required item is marked Completed
-  onReject, // called when an action-required item is marked Ignored
+  onComplete,
+  onIgnore,
 }) => {
   const [open, setOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("All");
   const [isMarkingAll, setIsMarkingAll] = useState(false);
-  // Optimistic local overrides: { [notifId]: 'pending' | 'completed' | 'ignored' }
+  // Optimistic local overrides: { [notifId]: 'Pending' | 'Completed' | 'Ignored' }
   const [statusOverrides, setStatusOverrides] = useState({});
+  // id of the row currently mid-request for a Complete/Ignore action
+  const [actioningId, setActioningId] = useState(null);
   const modalRef = useRef(null);
   const btnRef = useRef(null);
   const navigate = useNavigate();
 
-  // Every notification defaults to "pending" while unread, "completed" once
-  // read — unless the backend already tags it (notif.status) or we've
-  // optimistically updated it locally (tick/cross click).
   const getStatus = (notif) => {
     if (statusOverrides[notif.id]) return statusOverrides[notif.id];
     if (notif.status) return notif.status;
-    return notif.isRead ? "completed" : "pending";
+    return notif.isRead ? "Completed" : "Pending";
   };
 
   const pendingCount = notifications.filter(
-    (n) => getStatus(n) === "pending",
+    (n) => getStatus(n) === "Pending",
   ).length;
   const unreadCount = notifications.filter((n) => !n.isRead).length;
 
   const displayed = notifications.filter((n) => {
     if (activeTab === "All") return true;
     const status = getStatus(n);
-    if (activeTab === "Pending") return status === "pending";
-    if (activeTab === "Ignored") return status === "ignored";
-    if (activeTab === "Completed") return status === "completed";
+    if (activeTab === "Pending") return status === "Pending";
+    if (activeTab === "Ignored") return status === "Ignored";
+    if (activeTab === "Completed") return status === "Completed";
     return true;
   });
 
@@ -188,16 +189,40 @@ const NotificationBell = ({
     }
   };
 
-  const handleComplete = (id, notif) => {
-    setStatusOverrides((prev) => ({ ...prev, [id]: "completed" }));
-    if (!notif.isRead) onMarkRead?.(id);
-    if (notif.actionRequired) onAccept?.(id, notif);
+  const clearOverride = (id) => {
+    setStatusOverrides((prev) => {
+      const next = { ...prev };
+      delete next[id];
+      return next;
+    });
   };
 
-  const handleIgnore = (id, notif) => {
-    setStatusOverrides((prev) => ({ ...prev, [id]: "ignored" }));
-    if (!notif.isRead) onMarkRead?.(id);
-    if (notif.actionRequired) onReject?.(id, notif);
+  // Tick → Status=Completed + IsRead=true (handled by the parent's onComplete)
+  const handleComplete = async (id, notif) => {
+    if (actioningId) return;
+    setActioningId(id);
+    setStatusOverrides((prev) => ({ ...prev, [id]: "Completed" }));
+    try {
+      await onComplete?.(id, notif);
+    } catch {
+      clearOverride(id);
+    } finally {
+      setActioningId(null);
+    }
+  };
+
+  // Cross → Status=Ignored + IsRead=true (handled by the parent's onIgnore)
+  const handleIgnore = async (id, notif) => {
+    if (actioningId) return;
+    setActioningId(id);
+    setStatusOverrides((prev) => ({ ...prev, [id]: "Ignored" }));
+    try {
+      await onIgnore?.(id, notif);
+    } catch {
+      clearOverride(id);
+    } finally {
+      setActioningId(null);
+    }
   };
 
   return (
@@ -341,6 +366,7 @@ const NotificationBell = ({
                         status={status}
                         onComplete={handleComplete}
                         onIgnore={handleIgnore}
+                        busy={actioningId === notif.id}
                       />
                     </div>
                   </div>

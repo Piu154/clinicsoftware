@@ -269,6 +269,40 @@ const Dashboard = () => {
     }
   };
 
+  // ── Tick: Status=Completed (also sets IsRead=true server-side) ───────────
+  // Throws on failure so NotificationBell can revert its optimistic override.
+  const handleCompleteNotification = async (id, notif) => {
+    await axiosInstance.put(
+      `/api/Notification/${inputFields}/Status/${id}`,
+      null,
+      {
+        params: { status: "Completed" },
+      },
+    );
+    setNotifications((prev) =>
+      prev.map((n) =>
+        n.id === id ? { ...n, isRead: true, status: "Completed" } : n,
+      ),
+    );
+  };
+
+  // ── Cross: Status=Ignored (also sets IsRead=true server-side) ────────────
+  // Throws on failure so NotificationBell can revert its optimistic override.
+  const handleIgnoreNotification = async (id, notif) => {
+    await axiosInstance.put(
+      `/api/Notification/${inputFields}/Status/${id}`,
+      null,
+      {
+        params: { status: "Ignored" },
+      },
+    );
+    setNotifications((prev) =>
+      prev.map((n) =>
+        n.id === id ? { ...n, isRead: true, status: "Ignored" } : n,
+      ),
+    );
+  };
+
   return (
     <>
       <div className="dashboard d-flex">
@@ -379,6 +413,8 @@ const Dashboard = () => {
                           prev.map((n) => ({ ...n, isRead: true })),
                         )
                       }
+                      onComplete={handleCompleteNotification}
+                      onIgnore={handleIgnoreNotification}
                     />
                   )}
                 </div>

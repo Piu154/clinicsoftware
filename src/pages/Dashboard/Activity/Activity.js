@@ -170,6 +170,7 @@ const TABS = ["Pending", "Ignored", "Completed", "All"];
 const ActionButtons = ({ notif, status, onComplete, onIgnore, busy }) => {
   const [hover, setHover] = useState(null); // 'accept' | 'reject' | null
   const isPending = status === "pending";
+  const enabled = isPending && !busy;
 
   return (
     <div style={s.actionRow} onClick={(e) => e.stopPropagation()}>
@@ -177,13 +178,13 @@ const ActionButtons = ({ notif, status, onComplete, onIgnore, busy }) => {
         style={{
           ...s.actionBtn,
           ...(status === "completed" ? s.actionBtnAcceptActive : {}),
-          ...(isPending && hover === "accept" ? s.actionBtnAcceptHover : {}),
-          ...(isPending && !busy ? {} : s.actionBtnDisabled),
+          ...(enabled && hover === "accept" ? s.actionBtnAcceptHover : {}),
+          ...(enabled ? {} : s.actionBtnDisabled),
         }}
-        disabled={!isPending || busy}
-        onMouseEnter={() => isPending && setHover("accept")}
+        disabled={!enabled}
+        onMouseEnter={() => enabled && setHover("accept")}
         onMouseLeave={() => setHover(null)}
-        onClick={() => isPending && onComplete(notif)}
+        onClick={() => enabled && onComplete(notif)}
         aria-label="Mark completed"
         title="Mark completed"
       >
@@ -193,13 +194,13 @@ const ActionButtons = ({ notif, status, onComplete, onIgnore, busy }) => {
         style={{
           ...s.actionBtn,
           ...(status === "ignored" ? s.actionBtnRejectActive : {}),
-          ...(isPending && hover === "reject" ? s.actionBtnRejectHover : {}),
-          ...(isPending && !busy ? {} : s.actionBtnDisabled),
+          ...(enabled && hover === "reject" ? s.actionBtnRejectHover : {}),
+          ...(enabled ? {} : s.actionBtnDisabled),
         }}
-        disabled={!isPending || busy}
-        onMouseEnter={() => isPending && setHover("reject")}
+        disabled={!enabled}
+        onMouseEnter={() => enabled && setHover("reject")}
         onMouseLeave={() => setHover(null)}
-        onClick={() => isPending && onIgnore(notif)}
+        onClick={() => enabled && onIgnore(notif)}
         aria-label="Ignore"
         title="Ignore"
       >
@@ -234,9 +235,10 @@ export default function Activity() {
 
   // Optimistic local status overrides: { [notifId]: 'completed' | 'ignored' }
   // "pending" is never stored here — it's just the default when nothing else applies.
-  // NOTE: there's no backend endpoint yet to persist "ignored" as its own status,
-  // so ignored items only stay ignored for this session unless/until an API exists.
   const [statusOverrides, setStatusOverrides] = useState({});
+
+  // id of the row currently mid-request for a Complete/Ignore action
+  const [actioningId, setActioningId] = useState(null);
 
   // ── GET notifications ─────────────────────────────────────
   const loadNotifications = async () => {
@@ -267,10 +269,12 @@ export default function Activity() {
 
   // ── Status derivation ─────────────────────────────────────
   // Unread → pending, read → completed, unless overridden (e.g. Ignored)
-  // or the backend already sends a `status` field.
+  // or the backend already sends a `status` field. Backend status casing
+  // ("Completed"/"Ignored"/"Pending") is normalized to lowercase here so it
+  // lines up with the tab/status strings used throughout this component.
   const getStatus = (notif) => {
     if (statusOverrides[notif.id]) return statusOverrides[notif.id];
-    if (notif.status) return notif.status;
+    if (notif.status) return String(notif.status).toLowerCase();
     return notif.isRead ? "completed" : "pending";
   };
 
@@ -374,34 +378,70 @@ export default function Activity() {
     }
   };
 
-  // ── Tick: mark Completed (= read) ─────────────────────────
+  // ── Persist a Completed/Ignored status ────────────────────
+  // The Status endpoint sets IsRead=true server-side as part of the same
+  // operation, so we don't also call the separate IsRead endpoint here —
+  // doing both in parallel was causing a 404 on IsRead that reverted the
+  // optimistic update even though Status had succeeded.
+  const updateNotificationStatus = async (notif, status) => {
+    await axiosInstance.put(
+      `/api/Notification/${inputFields}/Status/${notif.id}`,
+      null,
+      { params: { status } },
+    );
+  };
+
+  const clearOverride = (id) => {
+    setStatusOverrides((prev) => {
+      const next = { ...prev };
+      delete next[id];
+      return next;
+    });
+  };
+
+  // ── Tick: Status=Completed + IsRead=true ──────────────────
   const handleComplete = async (notif) => {
+    if (actioningId) return;
+    setActioningId(notif.id);
     setStatusOverrides((prev) => ({ ...prev, [notif.id]: "completed" }));
-    if (!notif.isRead) await handleMarkRead(notif);
+    try {
+      await updateNotificationStatus(notif, "Completed");
+      setNotifications((prev) =>
+        prev.map((n) =>
+          n.id === notif.id ? { ...n, isRead: true, status: "Completed" } : n,
+        ),
+      );
+    } catch {
+      clearOverride(notif.id);
+    } finally {
+      setActioningId(null);
+    }
   };
 
-  // ── Cross: mark Ignored ────────────────────────────────────
+  // ── Cross: Status=Ignored + IsRead=true ───────────────────
   const handleIgnore = async (notif) => {
+    if (actioningId) return;
+    setActioningId(notif.id);
     setStatusOverrides((prev) => ({ ...prev, [notif.id]: "ignored" }));
-    // Ignoring also clears it out of "unread" — reuse the IsRead endpoint
-    // since there's no dedicated Ignore endpoint yet.
-    if (!notif.isRead) await handleMarkRead(notif);
-    // TODO: once a backend "Ignore"/status endpoint exists, persist it here, e.g.:
-    // await axiosInstance.put(`/api/Notification/${inputFields}/Ignore/${notif.id}`);
+    try {
+      await updateNotificationStatus(notif, "Ignored");
+      setNotifications((prev) =>
+        prev.map((n) =>
+          n.id === notif.id ? { ...n, isRead: true, status: "Ignored" } : n,
+        ),
+      );
+    } catch {
+      clearOverride(notif.id);
+    } finally {
+      setActioningId(null);
+    }
   };
 
-  // ── Open patient profile ──────────────────────────────────
+  // ── Open patient profile — opening/seeing a notification only marks it read ──
   const handleOpenPatient = (notif, e) => {
     e.stopPropagation();
     if (!notif.isRead) {
-      setStatusOverrides((prev) => ({ ...prev, [notif.id]: "completed" }));
-      axiosInstance
-        .put(`/api/Notification/${inputFields}/IsRead/${notif.id}`)
-        .then(() => loadNotifications())
-        .catch(() => {});
-      setNotifications((prev) =>
-        prev.map((n) => (n.id === notif.id ? { ...n, isRead: true } : n)),
-      );
+      handleMarkRead(notif);
     }
     setPatientInputFields(notif.patientId);
     setSearchPatientOverviewModal(true);
@@ -624,6 +664,7 @@ export default function Activity() {
             displayed.map((notif) => {
               const typeColor = getTypeColor(notif.type);
               const isMarking = markingId === notif.id;
+              const isActioning = actioningId === notif.id;
               const status = getStatus(notif);
               return (
                 <div
@@ -698,7 +739,7 @@ export default function Activity() {
                       status={status}
                       onComplete={handleComplete}
                       onIgnore={handleIgnore}
-                      busy={isMarking}
+                      busy={isMarking || isActioning}
                     />
                   </div>
                 </div>
