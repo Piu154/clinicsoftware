@@ -13,6 +13,7 @@ import TreatmentIQ from "./RevenueIQ/TreatMentIQ";
 import TestSMS from "./setting/GHL/TestSMS";
 import Activity from "./Activity/Activity";
 import { lazyWithTracking } from "../../lazyWithRetry";
+import Patient_Mix from "../../components/appt/Insurance/Patient_Mix";
 
 const TraetmentCoordinator = lazyWithTracking(
   () =>
@@ -525,6 +526,21 @@ const PagesRoutes = () => {
               }
             >
               <DashboardHome />
+            </Suspense>
+          }
+        />
+        <Route
+          exact
+          path="/Patient_Mix"
+          element={
+            <Suspense
+              fallback={
+                <div>
+                  <Loader />
+                </div>
+              }
+            >
+              <Patient_Mix />
             </Suspense>
           }
         />

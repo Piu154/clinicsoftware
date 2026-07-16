@@ -85,6 +85,7 @@ const Sidebar = ({ toggle, setToggle }) => {
     settings: true,
     reputation: true,
     insurance: true,
+    patientMix: true,
     campaigns: true,
     KPISettings: true,
     serviceCodeSettings: true,
@@ -147,6 +148,7 @@ const Sidebar = ({ toggle, setToggle }) => {
       KPISettings: "/dashboard/Settings/KPISettings",
       reputation: "/dashboard/Reputation",
       insurance: "/dashboard/Insurance",
+      patientMix: "/dashboard/Patient_Mix",
       campaigns: "/dashboard/RevenueIQ/Campaigns",
       payments: "/dashboard/payments",
       adminReport: "/dashboard/admin-report",
@@ -257,6 +259,8 @@ const Sidebar = ({ toggle, setToggle }) => {
       ? true
       : false;
   const marketingMenu = pageVisibility.marketing ? true : false;
+  const insuranceMenu = pageVisibility.insurance ? true : false;
+
   ////////////////PAGES//////////////////////
   const [hidden, setHidden] = useState(null);
   const [showDropdown, setDropdown] = useState({
@@ -287,6 +291,10 @@ const Sidebar = ({ toggle, setToggle }) => {
   const [showEnterPriseDropDown, setShowEnterPriseDropDown] = useState({
     showEnterPrise: false,
     activeEnterPrise: false,
+  });
+  const [showInsuranceDropdown, setShowInsuranceDropdown] = useState({
+    showInsurance: false,
+    activeInsurance: false,
   });
   const [activeIndex, setActiveIndex] = useState(0);
   // const [activeSettingsIndex, setActiveSettingsIndex] = useState(0);
@@ -466,15 +474,30 @@ const Sidebar = ({ toggle, setToggle }) => {
       path: "/dashboard/reputation",
       role: pageVisibility.reputation,
     },
+  ];
+  const insuranceDropdown = [
     {
-      display: "insurance",
-      icon: <RiPlantFill />,
-      targe: "_self",
-      path: "/dashboard/insurance",
-      role: pageVisibility.insurance,
+      display: "Insurance",
+      icon: <RiPlantFill onClick={() => navigation("/dashboard/insurance")} />,
+      role: insuranceMenu,
+      items: [
+        {
+          display: "insurance",
+          link: "insurance",
+          targe: "_self",
+          role: pageVisibility.insurance,
+          disable: false,
+        },
+        {
+          display: "Patient Mix",
+          link: "Patient_Mix",
+          targe: "_self",
+          role: true,
+          disable: false,
+        },
+      ],
     },
   ];
-
   const mastersDropDown = [
     {
       display: "Masters",
@@ -1137,6 +1160,20 @@ const Sidebar = ({ toggle, setToggle }) => {
       });
     });
 
+    // 2b. Add Insurance dropdown items (Insurance, Patient Mix)
+    insuranceDropdown?.forEach((menu) => {
+      menu.items?.forEach((item) => {
+        if (item.role && item.link) {
+          items.push({
+            display: item.display,
+            link: item.link,
+            type: "dropdown",
+            parent: "Insurance",
+          });
+        }
+      });
+    });
+
     // 3. Add PracticeIQ dropdown items with sub-items
     practiceIQDropDown?.forEach((menu) => {
       menu.items?.forEach((item) => {
@@ -1260,6 +1297,7 @@ const Sidebar = ({ toggle, setToggle }) => {
     navItems,
     practiceIQDropDown,
     mastersDropDown,
+    insuranceDropdown,
     reportsDropDown,
     revenueIQDropDown,
     enterPriseDropDowm,
@@ -1341,6 +1379,12 @@ const Sidebar = ({ toggle, setToggle }) => {
         active: true,
         show: true,
       });
+    } else if (result.parent === "Insurance") {
+      setShowInsuranceDropdown({
+        ...showInsuranceDropdown,
+        active: true,
+        show: true,
+      });
     } else if (result.parent === "RevenueIQ") {
       setShowRevenueIQDropdown({
         ...showRevenueIQDropdown,
@@ -1407,6 +1451,16 @@ const Sidebar = ({ toggle, setToggle }) => {
         show: true,
       });
     }
+    if (
+      location.pathname.toLowerCase().includes("insurance") ||
+      location.pathname.toLowerCase().includes("patient_mix")
+    ) {
+      setShowInsuranceDropdown({
+        ...showInsuranceDropdown,
+        active: true,
+        show: true,
+      });
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.pathname]);
   useEffect(() => {
@@ -1456,6 +1510,9 @@ const Sidebar = ({ toggle, setToggle }) => {
     ?.map((items) => items.items.filter((i) => i.display === curPathOne))[0]
     .toString();
   const activeMasterBar = mastersDropDown
+    ?.map((items) => items.items.filter((i) => i.display === curPathOne))[0]
+    .toString();
+  const activeInsuranceBar = insuranceDropdown
     ?.map((items) => items.items.filter((i) => i.display === curPathOne))[0]
     .toString();
   const activeReportsBar = reportsDropDown
@@ -2437,32 +2494,27 @@ const Sidebar = ({ toggle, setToggle }) => {
                   );
                 })}
 
-                {/* 8. Insurance */}
-                {navItems?.map((item, index) => {
-                  if (item.display !== "insurance") return null; // filter here
-
-                  return (
-                    <Link
-                      to={item.path}
+                {/* 8. Insurance / Patient Mix Dropdown */}
+                {insuranceMenu &&
+                  insuranceDropdown?.map((item, index) => (
+                    <div
                       key={index}
-                      target={item.targe}
-                      className={`${item.role ? "showTabs" : "d-none"}`}
+                      className={`sidebar_menu_item w-100 ${
+                        activeInsuranceBar &&
+                        showInsuranceDropdown.active &&
+                        "active"
+                      }`}
+                      style={{ marginBottom: "4px" }}
                     >
                       <div
                         onClick={() => {
-                          if (isMobile) setToggle(!toggle);
-                          else setToggle(false);
-
-                          setDropdown({
-                            ...showDropdown,
-                            active: false,
-                            show: false,
+                          setShowInsuranceDropdown({
+                            ...showInsuranceDropdown,
+                            active: true,
+                            show: !showInsuranceDropdown.show,
                           });
                         }}
-                        className={`sidebar_menu_item d-flex pb-3 align-items-center ${
-                          activeIndex === index ? "active" : ""
-                        }`}
-                        style={{ marginBottom: "4px" }}
+                        className="d-flex w-100 align-items-center"
                       >
                         <div className="menu_item_icon text-secondary">
                           {item.icon}
@@ -2470,10 +2522,53 @@ const Sidebar = ({ toggle, setToggle }) => {
                         <div className="sidebar_menu_item_text ml-2">
                           {item.display}
                         </div>
+                        <div className="ml-1">
+                          {showInsuranceDropdown.show ? (
+                            <RiArrowDropUpLine />
+                          ) : (
+                            <RiArrowDropDownLine />
+                          )}
+                        </div>
                       </div>
-                    </Link>
-                  );
-                })}
+
+                      <div
+                        className={`my-2 ${
+                          showInsuranceDropdown.show
+                            ? "dropdown_show"
+                            : "dropdown_s"
+                        }`}
+                      >
+                        <ul>
+                          {item.items?.map((dItems, index) => (
+                            <li
+                              key={index}
+                              className={`w-100 dropdown_list px-2 py-1 ml-4 ${
+                                dItems.role === true ? "showTabs" : "d-none"
+                              }`}
+                            >
+                              <Link
+                                to={dItems.link}
+                                className={`w-100 p-0 m-0 d-flex ${
+                                  curPathOne === dItems.display ||
+                                  curPathOne === dItems.link
+                                    ? "text-primary"
+                                    : "text-secondary"
+                                } ${dItems.disable ? "disable" : ""}`}
+                                target={dItems.targe}
+                                onClick={() => {
+                                  if (isMobile) {
+                                    setToggle(!toggle);
+                                  }
+                                }}
+                              >
+                                {dItems.display.replace("-", " ")}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  ))}
 
                 {/* 11. Others Dropdown */}
                 {dropDown?.map((item, index) => (
