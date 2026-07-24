@@ -1,6 +1,7 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Highcharts from "highcharts";
 import HighchartsReact from "highcharts-react-official";
+import FilterDashboard from "../../../pages/Dashboard/dashboardHome/FilterDashboard";
 import {
   ArrowDown,
   ArrowUp,
@@ -13,6 +14,7 @@ import {
   MoreHorizontal,
   X,
 } from "lucide-react";
+import { useSelector } from "react-redux";
 
 // -------- palette (matches the blue/green donut families in the design) --------
 const BLUE_PALETTE = [
@@ -47,48 +49,46 @@ const GREEN_PALETTE = [
 
 const colorFor = (palette, i) => palette[i % palette.length];
 
-// -------- hardcoded data --------
-const STATS = {
-  patientsScheduled: 1058,
-  insuredPatients: 510,
-  ppoPatients: 510,
-  ffsPatients: 474,
+// -------- data helpers --------
+
+// Sum a numeric field across an array of records (insuranceBasic can be
+// one row per location/provider — adjust if it's actually a single object).
+const sumBy = (arr, key) =>
+  Array.isArray(arr)
+    ? arr.reduce((sum, item) => sum + (Number(item?.[key]) || 0), 0)
+    : Number(arr?.[key]) || 0;
+
+// Turn a carrier-summary array (grossWise / patientsSeenWise / etc.) into
+// [{ name, value }], sorted descending, top N only.
+const toChartData = (arr, valueKey = "value", limit = 5) => {
+  if (!Array.isArray(arr)) return [];
+  return arr
+    .map((item) => ({
+      name: (item?.carrierName || "Unknown").trim(),
+      value: Number(item?.[valueKey]) || 0,
+    }))
+    .filter((d) => d.value > 0)
+    .sort((a, b) => b.value - a.value)
+    .slice(0, limit);
 };
 
-const PATIENTS_SEEN = [
-  { name: "Aetna Dental", value: 404 },
-  { name: "Ameritas", value: 149 },
-  { name: "Ameritas (Physicians Mutual Plan)", value: 33 },
-  { name: "BCBS Anthem", value: 27 },
-  { name: "BCBS of Illinois", value: 21 },
-];
+// Try a few likely key names for arrays we haven't confirmed from the API yet.
+const pickArray = (obj, keys) => {
+  for (const k of keys) {
+    if (Array.isArray(obj?.[k])) return obj[k];
+  }
+  return [];
+};
 
-const PRODUCTION_BY_INSURANCE = [
-  { name: "Aetna Dental", value: 219000 },
-  { name: "Aflac", value: 40000 },
-  { name: "Ameritas", value: 18300 },
-  { name: "Ameritas (Physicians Mutual Plan)", value: 10200 },
-  { name: "BCBS Anthem", value: 9000 },
-];
-
-const COLLECTION_BY_INSURANCE = [
-  { name: "Aetna Dental", value: 268000 },
-  { name: "Ameritas", value: 17000 },
-  { name: "Ameritas (Physicians Mutual Plan)", value: 14000 },
-  { name: "BCBS of Texas", value: 9000 },
-  { name: "BCBS of TN", value: 6000 },
-];
-
-const ADJUSTMENTS_BY_INSURANCE = [
-  { name: "Aetna Dental", value: 1510 },
-  { name: "Ameritas", value: 620 },
-  { name: "Ameritas (Physicians Mutual Plan)", value: 210 },
-  { name: "BCBS of Texas", value: 150 },
-  { name: "Blue Cross Blue Shield of Texas", value: 90 },
-];
+function formatCompact(n) {
+  if (n == null) return "0";
+  if (Math.abs(n) >= 1000)
+    return `${(n / 1000).toFixed(n % 1000 === 0 ? 0 : 1)}k`;
+  return `${n}`;
+}
 
 // -------- Stat card (top row) --------
-const StatCard = ({ icon, iconBg, label, value }) => (
+const StatCard = ({ icon, iconBg, label, value, loading }) => (
   <div className="pm-stat-card">
     <div className="pm-stat-card__top">
       <div className="pm-stat-card__icon" style={{ background: iconBg }}>
@@ -98,7 +98,7 @@ const StatCard = ({ icon, iconBg, label, value }) => (
     </div>
     <div className="pm-stat-card__label">{label}</div>
     <div className="pm-stat-card__value">
-      {value?.toLocaleString?.() ?? value}
+      {loading ? "…" : (value?.toLocaleString?.() ?? value ?? 0)}
     </div>
   </div>
 );
@@ -109,12 +109,17 @@ const DonutInsightCard = ({
   data, // [{ name, value }]
   palette,
   showBarIcon = false,
+  loading = false,
 }) => {
   const [mode, setMode] = useState("count"); // "count" | "percent"
-  const [checked, setChecked] = useState(() =>
-    Object.fromEntries(data.map((d) => [d.name, true])),
-  );
+  const [checked, setChecked] = useState({});
   const [search, setSearch] = useState("");
+
+  // Resync selection whenever the underlying data actually changes
+  // (e.g. once the async carrier summary finishes loading).
+  useEffect(() => {
+    setChecked(Object.fromEntries(data.map((d) => [d.name, true])));
+  }, [data]);
 
   const activeData = useMemo(
     () => data.filter((d) => checked[d.name]),
@@ -166,7 +171,33 @@ const DonutInsightCard = ({
         innerSize: "70%",
         borderWidth: 2,
         borderColor: "#fff",
-        dataLabels: { enabled: false },
+        // Data labels ON, matching the reference image: small value/percent
+        // tags sitting just outside each slice, connected with a thin line.
+        dataLabels: {
+          enabled: true,
+          distance: 12,
+          connectorShape: "fixedOffset",
+          connectorWidth: 1,
+          connectorColor: "#cbd5e1",
+          crop: false,
+          overflow: "allow",
+          style: {
+            fontSize: "11px",
+            fontWeight: 600,
+            color: "#374151",
+            textOutline: "none",
+          },
+          formatter: function () {
+            // Hide the label for tiny slivers so labels don't collide,
+            // same behaviour as the reference chart (small slices unlabeled).
+            if (total && this.y / total < 0.015) return null;
+            if (mode === "percent") {
+              const pct = total ? (this.y / total) * 100 : 0;
+              return `${pct.toFixed(0)}%`;
+            }
+            return formatCompact(this.y);
+          },
+        },
         states: { hover: { halo: { size: 4 } } },
       },
     },
@@ -213,7 +244,11 @@ const DonutInsightCard = ({
 
       <div className="pm-chart-card__body">
         <div className="pm-chart-card__chart">
-          <HighchartsReact highcharts={Highcharts} options={options} />
+          {loading ? (
+            <div className="pm-chart-card__loading">Loading…</div>
+          ) : (
+            <HighchartsReact highcharts={Highcharts} options={options} />
+          )}
         </div>
 
         <div className="pm-chart-card__side">
@@ -273,15 +308,77 @@ const DonutInsightCard = ({
   );
 };
 
-function formatCompact(n) {
-  if (n == null) return "0";
-  if (Math.abs(n) >= 1000) return `${(n / 1000).toFixed(1)}k`;
-  return `${n}`;
-}
-
 const Patient_Mix = () => {
+  const {
+    insuranceBasic,
+    isLoadingInsuranceBasic,
+    GetInsuranceCarrierSummary,
+    isLoadingGetInsuranceCarrierSummary,
+  } = useSelector((state) => state.insurancePageSlice);
+
+  const carrierData = GetInsuranceCarrierSummary?.data || {};
+
+  // ---- top stat cards ----
+  const stats = useMemo(() => {
+    const rows = Array.isArray(insuranceBasic)
+      ? insuranceBasic
+      : insuranceBasic
+        ? [insuranceBasic]
+        : [];
+    return {
+      patientsScheduled: sumBy(rows, "patientsScheduled"),
+      insuredPatients: sumBy(rows, "insuredPatients"),
+      // Not present in the sample payload — update the key names once
+      // confirmed from the API (or derive from `verified` if that's it).
+      ppoPatients: sumBy(rows, "ppoPatients"),
+      ffsPatients: sumBy(rows, "ffsPatients"),
+    };
+  }, [insuranceBasic]);
+
+  // ---- donut cards ----
+  const patientsSeenData = useMemo(
+    () => toChartData(carrierData.patientsSeenWise, "count"),
+    [carrierData.patientsSeenWise],
+  );
+
+  const productionData = useMemo(
+    () => toChartData(carrierData.grossWise, "value"),
+    [carrierData.grossWise],
+  );
+
+  // Guessed key names — confirm against the real payload and swap in the
+  // exact key(s) once known.
+  const collectionData = useMemo(
+    () =>
+      toChartData(
+        pickArray(carrierData, [
+          "collectionWise",
+          "collectionsWise",
+          "netWise",
+        ]),
+        "value",
+      ),
+    [carrierData],
+  );
+
+  const adjustmentData = useMemo(
+    () =>
+      toChartData(
+        pickArray(carrierData, [
+          "adjustmentWise",
+          "adjustmentsWise",
+          "adjWise",
+        ]),
+        "value",
+      ),
+    [carrierData],
+  );
+
   return (
     <div className="patient-mix-page">
+      <div className="w-100 w-md-auto">
+        <FilterDashboard />
+      </div>
       <h6 className="patient-mix-page__title">Insurance</h6>
 
       <div className="pm-stat-grid">
@@ -289,50 +386,58 @@ const Patient_Mix = () => {
           icon={<Folder size={20} color="#c2410c" />}
           iconBg="#fde7d3"
           label="Patients Scheduled"
-          value={STATS.patientsScheduled}
+          value={stats.patientsScheduled}
+          loading={isLoadingInsuranceBasic}
         />
         <StatCard
           icon={<CreditCard size={20} color="#0e7490" />}
           iconBg="#d6f0f5"
           label="Insured Patients"
-          value={STATS.insuredPatients}
+          value={stats.insuredPatients}
+          loading={isLoadingInsuranceBasic}
         />
         <StatCard
           icon={<HeartPulse size={20} color="#0f9d78" />}
           iconBg="#d7f5ea"
           label="PPO Patients"
-          value={STATS.ppoPatients}
+          value={stats.ppoPatients}
+          loading={isLoadingInsuranceBasic}
         />
         <StatCard
           icon={<HandCoins size={20} color="#16a34a" />}
           iconBg="#dcfce7"
           label="FFS Patients"
-          value={STATS.ffsPatients}
+          value={stats.ffsPatients}
+          loading={isLoadingInsuranceBasic}
         />
       </div>
 
       <div className="pm-chart-grid">
         <DonutInsightCard
           title="Patients Seen by Insurance"
-          data={PATIENTS_SEEN}
+          data={patientsSeenData}
           palette={BLUE_PALETTE}
+          loading={isLoadingGetInsuranceCarrierSummary}
         />
         <DonutInsightCard
           title="Production by Insurance (gross)"
-          data={PRODUCTION_BY_INSURANCE}
+          data={productionData}
           palette={GREEN_PALETTE}
           showBarIcon
+          loading={isLoadingGetInsuranceCarrierSummary}
         />
         <DonutInsightCard
           title="Collection by Insurance"
-          data={COLLECTION_BY_INSURANCE}
+          data={collectionData}
           palette={GREEN_PALETTE}
           showBarIcon
+          loading={isLoadingGetInsuranceCarrierSummary}
         />
         <DonutInsightCard
           title="Adjustments by Insurance"
-          data={ADJUSTMENTS_BY_INSURANCE}
+          data={adjustmentData}
           palette={GREEN_PALETTE}
+          loading={isLoadingGetInsuranceCarrierSummary}
         />
       </div>
     </div>

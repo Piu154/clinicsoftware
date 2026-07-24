@@ -150,29 +150,54 @@ const CampaignEdit = () => {
     }
   }, [inputFields, location?.state]);
 
+  // Seed the form from the loaded campaign ONCE per campaign (keyed on the
+  // campaign id, not the whole `campData`/`tagOptions` objects). Previously
+  // this ran on every `tagOptions` reference change — since `tagOptions` is
+  // derived from a redux selector that can return a new array on unrelated
+  // store updates, the whole `data` object (including any in-progress user
+  // edits like the "Run for Today only" checkbox) was being silently reset
+  // back to the server values, often within the same tick as the click.
   useEffect(() => {
-    const selectedTag = tagOptions.find((x) => x.value === campData?.tags);
-    const selectedScheduleTag = tagOptions.find(
-      (x) => x.value === campData?.scheduleClosureTags,
-    );
+    if (!campData?.id) return;
 
-    setData({
+    setData((prev) => ({
+      ...prev,
       campName: campData?.name,
       isCheckedSkip: campData?.isSkip,
       CampStatus: campData?.isActive,
       appmtStatus: campData?.appointmentStatus,
 
       tagUsedGHL: campData?.tags || "",
-      tagId: selectedTag?.id || 0,
 
       scheduleClosureTag: campData?.scheduleClosureTags || "",
-      scheduleClosureTagId: selectedScheduleTag?.id || 0,
 
       futureAppmt: campData?.isNextApt,
       optional: campData?.optional,
       isToday: campData?.isToday,
+    }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [campData?.id]);
+
+  // Once tag options are available (or change), resolve the numeric tag IDs
+  // that correspond to the tag names already in `data` — via a functional
+  // update so it never clobbers unrelated fields the user may be editing.
+  useEffect(() => {
+    if (!tagOptions.length) return;
+
+    setData((prev) => {
+      const selectedTag = tagOptions.find((x) => x.value === prev.tagUsedGHL);
+      const selectedScheduleTag = tagOptions.find(
+        (x) => x.value === prev.scheduleClosureTag,
+      );
+
+      return {
+        ...prev,
+        tagId: selectedTag?.id ?? prev.tagId ?? 0,
+        scheduleClosureTagId:
+          selectedScheduleTag?.id ?? prev.scheduleClosureTagId ?? 0,
+      };
     });
-  }, [campData, tagOptions]);
+  }, [tagOptions]);
 
   useEffect(() => {
     setPlanned(
@@ -412,14 +437,20 @@ const CampaignEdit = () => {
                 lg={6}
                 className="d-flex align-items-center mb-3 mb-md-0"
               >
-                <input
-                  type="checkbox"
-                  checked={data.isToday}
-                  name="isToday"
-                  onChange={() => handleDataChange("isToday", !data.isToday)}
-                />
-                &nbsp;
-                <h6 className="mb-0">Run for Today only</h6>
+                {/* Wrapped in a <label> so clicking the text also toggles
+                    the checkbox, not just the tiny box itself. */}
+                <label
+                  className="d-flex align-items-center mb-0"
+                  style={{ cursor: "pointer", gap: "0.4rem" }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={!!data.isToday}
+                    name="isToday"
+                    onChange={() => handleDataChange("isToday", !data.isToday)}
+                  />
+                  <h6 className="mb-0">Run for Today only</h6>
+                </label>
               </Col>
 
               <Col
@@ -847,19 +878,27 @@ const CampaignEdit = () => {
 
               <Col lg={2} md={2} sm={2} className="mb-3"></Col>
               <Col lg={10} md={10} sm={10}>
-                <input
-                  type="checkbox"
-                  checked={data.isCheckedSkip}
-                  name="isCheckedSkip"
-                  onChange={() =>
-                    handleDataChange("isCheckedSkip", !data.isCheckedSkip)
-                  }
-                />
-                &nbsp;&nbsp;
-                <span style={{ fontWeight: "600" }}>
-                  Skip if one or more planned services are scheduled but not
-                  completed
-                </span>
+                <label
+                  style={{
+                    cursor: "pointer",
+                    display: "inline-flex",
+                    alignItems: "center",
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={data.isCheckedSkip}
+                    name="isCheckedSkip"
+                    onChange={() =>
+                      handleDataChange("isCheckedSkip", !data.isCheckedSkip)
+                    }
+                  />
+                  &nbsp;&nbsp;
+                  <span style={{ fontWeight: "600" }}>
+                    Skip if one or more planned services are scheduled but not
+                    completed
+                  </span>
+                </label>
               </Col>
             </Row>
           )}

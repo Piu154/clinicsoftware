@@ -28,6 +28,7 @@ import { fetchAvailability } from "../../../redux/availability/AvailabilitySlice
 import { fetchUsersAudit } from "../../../redux/getUsers/userAuditSlice";
 import {
   fetchInsuranceBasic,
+  fetchInsuranceCarrierSummary,
   fetchInsuranceList,
   fetchInsurancePatient,
 } from "../../../redux/othersSlice/insurancePageSlice";
@@ -205,6 +206,15 @@ const FilterDashboard = ({
           dispatch(fetchInsuranceBasic({ inputFields, startDate, endDate })),
         );
         promises.push(dispatch(fetchInsuranceList(inputFields)));
+      } else if (path === "/dashboard/Patient_Mix") {
+        promises.push(
+          dispatch(fetchInsuranceBasic({ inputFields, startDate, endDate })),
+        );
+        promises.push(
+          dispatch(
+            fetchInsuranceCarrierSummary({ inputFields, startDate, endDate }),
+          ),
+        );
       } else if (path === "/dashboard/admin-report") {
         promises.push(dispatch(fetchAdminReport({ startDate, endDate })));
       } else if (path === "/dashboard/Sales-Report") {
@@ -516,10 +526,21 @@ const FilterDashboard = ({
         promises.push(
           dispatch(fetchInsurancePatient({ inputFields, startDate, endDate })),
         );
+
         promises.push(
           dispatch(fetchInsuranceBasic({ inputFields, startDate, endDate })),
         );
         promises.push(dispatch(fetchInsuranceList(inputFields)));
+      }
+      if (path === "/dashboard/Patient_Mix") {
+        promises.push(
+          dispatch(fetchInsuranceBasic({ inputFields, startDate, endDate })),
+        );
+        promises.push(
+          dispatch(
+            fetchInsuranceCarrierSummary({ inputFields, startDate, endDate }),
+          ),
+        );
       }
       if (path === "/dashboard/doctor") {
         promises.push(

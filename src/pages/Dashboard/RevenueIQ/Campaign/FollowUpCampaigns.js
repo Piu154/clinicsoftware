@@ -277,6 +277,38 @@ const FollowUpCampaigns = () => {
       },
     },
     {
+      headerName: "Created On",
+      field: "createdOn",
+      width: 140,
+      minWidth: 140,
+      cellRenderer: function (params) {
+        return (
+          <p
+            className="ag_grid_caps cursors ag-header-cell-text"
+            style={{ fontSize: "1rem" }}
+          >
+            {moment(params.value).format("MM-DD-YYYY")}
+          </p>
+        );
+      },
+    },
+    {
+      headerName: "Modified Date",
+      field: "modifiedOn",
+      width: 140,
+      minWidth: 140,
+      cellRenderer: function (params) {
+        return (
+          <p
+            className="ag_grid_caps cursors ag-header-cell-text"
+            style={{ fontSize: "1rem" }}
+          >
+            {moment(params.value).format("MM-DD-YYYY")}
+          </p>
+        );
+      },
+    },
+    {
       headerName: "Last Sync Date",
       field: "lastSync",
       width: 210,

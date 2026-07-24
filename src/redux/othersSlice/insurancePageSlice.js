@@ -27,21 +27,42 @@ const initialState = {
   isLoadingCheckEligibility: false,
   statusCheckEligibility: "",
   isErrorCheckEligibility: null,
+  ///////////////////////////////
+  GetInsuranceCarrierSummary: [],
+  isLoadingGetInsuranceCarrierSummary: false,
+  statusGetInsuranceCarrierSummary: "",
+  isErrorGetInsuranceCarrierSummary: null,
 };
+//Baseurl/api/Insurance/{clinicid}/GetInsuranceCarrierSummary/{startdate}/{enddate}
+export const fetchInsuranceCarrierSummary = createAsyncThunk(
+  "InsuranceCarrierSummary/InsuranceCarrierSummaryList",
+  async (params, { rejectWithValue }) => {
+    // console.log('params', params)
+    try {
+      const { data } = await axiosInstance.get(
+        `/api/Insurance/${params.inputFields}/GetInsuranceCarrierSummary/${params.startDate}/${params.endDate}`,
+      );
+      return data;
+    } catch (error) {
+      return rejectWithValue("Data Not Found");
+    }
+  },
+);
 
+//////////////////////////////////////
 export const fetchInsuranceList = createAsyncThunk(
   "insurance/insuranceList",
   async (params, { rejectWithValue }) => {
     // console.log('params', params)
     try {
       const { data } = await axiosInstance.get(
-        `/api/Insurance/get-insCarrier?clinicid=${params}`
+        `/api/Insurance/get-insCarrier?clinicid=${params}`,
       );
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 /////////////////////////////////////////////////////
 
@@ -51,13 +72,13 @@ export const fetchInsuranceListPatientFinder = createAsyncThunk(
     // console.log('params', params)
     try {
       const { data } = await axiosInstance.get(
-        `/api/Revenue/get-insCarrier?clinicid=${params}`
+        `/api/Revenue/get-insCarrier?clinicid=${params}`,
       );
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 
 export const fetchInsurancePatient = createAsyncThunk(
@@ -65,13 +86,13 @@ export const fetchInsurancePatient = createAsyncThunk(
   async (params, { rejectWithValue }) => {
     try {
       const { data } = await axiosInstance.get(
-        `/api/Insurance/get-Insurancepatients?clinicid=${params.inputFields}&startdate=${params.startDate}&enddate=${params.endDate}`
+        `/api/Insurance/get-Insurancepatients?clinicid=${params.inputFields}&startdate=${params.startDate}&enddate=${params.endDate}`,
       );
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 
 export const fetchInsuranceBasic = createAsyncThunk(
@@ -79,13 +100,13 @@ export const fetchInsuranceBasic = createAsyncThunk(
   async (params, { rejectWithValue }) => {
     try {
       const { data } = await axiosInstance.get(
-        `api/Insurance/get-Insbasic?clinicid=${params.inputFields}&startdate=${params.startDate}&enddate=${params.endDate}`
+        `api/Insurance/get-Insbasic?clinicid=${params.inputFields}&startdate=${params.startDate}&enddate=${params.endDate}`,
       );
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 
 export const fetchCheckEligibility = createAsyncThunk(
@@ -94,13 +115,13 @@ export const fetchCheckEligibility = createAsyncThunk(
     try {
       const data = await axiosInstance.post(
         "/api/Insurance/check-eligibility",
-        values
+        values,
       );
       return data;
     } catch (error) {
       return rejectWithValue(error);
     }
-  }
+  },
 );
 
 const insuranceSlice = createSlice({
@@ -214,6 +235,25 @@ const insuranceSlice = createSlice({
       state.isLoadingCheckEligibility = false;
       state.isErrorCheckEligibility = payload;
       state.statusCheckEligibility = payload;
+    },
+    /////////////////////////
+    [fetchInsuranceCarrierSummary.fulfilled]: (state, { payload }) => {
+      state.GetInsuranceCarrierSummary = payload;
+      state.isLoadingGetInsuranceCarrierSummary = false;
+      state.statusGetInsuranceCarrierSummary = "Success";
+      state.isErrorGetInsuranceCarrierSummary = null;
+    },
+    [fetchInsuranceCarrierSummary.pending]: (state, { payload }) => {
+      state.GetInsuranceCarrierSummary = [];
+      state.isLoadingGetInsuranceCarrierSummary = true;
+      state.statusGetInsuranceCarrierSummary = "";
+      state.isErrorGetInsuranceCarrierSummary = null;
+    },
+    [fetchInsuranceCarrierSummary.rejected]: (state, { payload }) => {
+      state.GetInsuranceCarrierSummary = [];
+      state.isLoadingGetInsuranceCarrierSummary = false;
+      state.isErrorGetInsuranceCarrierSummary = payload;
+      state.statusGetInsuranceCarrierSummary = payload;
     },
   },
 });
