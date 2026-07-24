@@ -59,8 +59,10 @@ const sumBy = (arr, key) =>
     : Number(arr?.[key]) || 0;
 
 // Turn a carrier-summary array (grossWise / patientsSeenWise / etc.) into
-// [{ name, value }], sorted descending, top N only.
-const toChartData = (arr, valueKey = "value", limit = 5) => {
+// [{ name, value }], sorted descending. No truncation here — the sidebar
+// checkbox list (with search) is meant to show every carrier; truncation
+// happens only for the pie itself, in buildPieSlices below.
+const toChartData = (arr, valueKey = "value") => {
   if (!Array.isArray(arr)) return [];
   return arr
     .map((item) => ({
@@ -68,8 +70,17 @@ const toChartData = (arr, valueKey = "value", limit = 5) => {
       value: Number(item?.[valueKey]) || 0,
     }))
     .filter((d) => d.value > 0)
-    .sort((a, b) => b.value - a.value)
-    .slice(0, limit);
+    .sort((a, b) => b.value - a.value);
+};
+
+// For the donut itself: keep the top N slices and roll everything else into
+// a single "Other" slice, so the chart stays readable even when there are
+// 80+ carriers. The full list (unaffected by this) still drives the sidebar.
+const buildPieSlices = (data, topN = 8) => {
+  if (data.length <= topN) return data;
+  const top = data.slice(0, topN);
+  const otherValue = data.slice(topN).reduce((sum, d) => sum + d.value, 0);
+  return otherValue > 0 ? [...top, { name: "Other", value: otherValue }] : top;
 };
 
 // Try a few likely key names for arrays we haven't confirmed from the API yet.
@@ -114,6 +125,7 @@ const DonutInsightCard = ({
   const [mode, setMode] = useState("count"); // "count" | "percent"
   const [checked, setChecked] = useState({});
   const [search, setSearch] = useState("");
+  const [sortDir, setSortDir] = useState(null); // null | "asc" | "desc" (by name)
 
   // Resync selection whenever the underlying data actually changes
   // (e.g. once the async carrier summary finishes loading).
@@ -131,17 +143,22 @@ const DonutInsightCard = ({
     [activeData],
   );
 
+  // Chart itself: top 8 checked carriers + a combined "Other" slice, so it
+  // stays readable regardless of how many carriers are checked. Color
+  // lookups fall back to the last palette color for the synthetic "Other".
+  const pieSlices = useMemo(() => buildPieSlices(activeData, 8), [activeData]);
+
   const chartSeriesData = useMemo(
     () =>
-      activeData.map((d) => ({
-        name: d.name,
-        y: d.value,
-        color: colorFor(
-          palette,
-          data.findIndex((x) => x.name === d.name),
-        ),
-      })),
-    [activeData, data, palette],
+      pieSlices.map((d) => {
+        const idx = data.findIndex((x) => x.name === d.name);
+        return {
+          name: d.name,
+          y: d.value,
+          color: idx >= 0 ? colorFor(palette, idx) : "#cbd5e1",
+        };
+      }),
+    [pieSlices, data, palette],
   );
 
   const options = {
@@ -210,9 +227,18 @@ const DonutInsightCard = ({
     ],
   };
 
-  const filteredCategories = data.filter((d) =>
-    d.name.toLowerCase().includes(search.toLowerCase()),
-  );
+  const filteredCategories = useMemo(() => {
+    const list = data.filter((d) =>
+      d.name.toLowerCase().includes(search.toLowerCase()),
+    );
+    if (sortDir === "asc") {
+      return [...list].sort((a, b) => a.name.localeCompare(b.name));
+    }
+    if (sortDir === "desc") {
+      return [...list].sort((a, b) => b.name.localeCompare(a.name));
+    }
+    return list; // null = original (value-sorted) order from toChartData
+  }, [data, search, sortDir]);
 
   const setAll = (value) =>
     setChecked(Object.fromEntries(data.map((d) => [d.name, value])));
@@ -260,10 +286,18 @@ const DonutInsightCard = ({
             <button title="Select all" onClick={() => setAll(true)}>
               <Check size={13} />
             </button>
-            <button title="Sort A-Z">
+            <button
+              title="Sort A-Z"
+              className={sortDir === "asc" ? "active" : ""}
+              onClick={() => setSortDir(sortDir === "asc" ? null : "asc")}
+            >
               <ArrowUp size={13} />
             </button>
-            <button title="Sort Z-A">
+            <button
+              title="Sort Z-A"
+              className={sortDir === "desc" ? "active" : ""}
+              onClick={() => setSortDir(sortDir === "desc" ? null : "desc")}
+            >
               <ArrowDown size={13} />
             </button>
           </div>
