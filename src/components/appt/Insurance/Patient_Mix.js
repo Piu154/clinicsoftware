@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import Highcharts from "highcharts";
 import HighchartsReact from "highcharts-react-official";
 import FilterDashboard from "../../../pages/Dashboard/dashboardHome/FilterDashboard";
+import { Dropdown, Menu, Modal } from "antd";
 import {
   ArrowDown,
   ArrowUp,
@@ -121,11 +122,13 @@ const DonutInsightCard = ({
   palette,
   showBarIcon = false,
   loading = false,
+  helpText = null, // ReactNode shown in the Help modal; null => "not available yet"
 }) => {
   const [mode, setMode] = useState("count"); // "count" | "percent"
   const [checked, setChecked] = useState({});
   const [search, setSearch] = useState("");
   const [sortDir, setSortDir] = useState(null); // null | "asc" | "desc" (by name)
+  const [helpOpen, setHelpOpen] = useState(false);
 
   // Resync selection whenever the underlying data actually changes
   // (e.g. once the async carrier summary finishes loading).
@@ -243,6 +246,21 @@ const DonutInsightCard = ({
   const setAll = (value) =>
     setChecked(Object.fromEntries(data.map((d) => [d.name, value])));
 
+  const menuItems = [
+    { label: <span>Set Goal</span>, key: "set-goal" },
+    { label: <span>Add to Home Page</span>, key: "add-home" },
+    { label: <span>Show Detail Panel</span>, key: "detail-panel" },
+    { label: <span>Help</span>, key: "help" },
+  ];
+
+  const handleMenuClick = ({ key }) => {
+    if (key === "help") {
+      setHelpOpen(true);
+    }
+    // "set-goal" / "add-home" / "detail-panel" intentionally no-op for now —
+    // wire these up once those flows exist.
+  };
+
   return (
     <div className="pm-chart-card">
       <div className="pm-chart-card__header">
@@ -264,7 +282,19 @@ const DonutInsightCard = ({
               %
             </button>
           </div>
-          <MoreHorizontal size={16} className="pm-icon-btn" />
+          <Dropdown
+            placement="bottomRight"
+            arrow
+            trigger={["click"]}
+            menu={{ items: menuItems, onClick: handleMenuClick }}
+          >
+            <MoreHorizontal
+              size={16}
+              className="pm-icon-btn"
+              style={{ cursor: "pointer" }}
+              onClick={(e) => e.preventDefault()}
+            />
+          </Dropdown>
         </div>
       </div>
 
@@ -338,9 +368,84 @@ const DonutInsightCard = ({
           </ul>
         </div>
       </div>
+
+      <Modal
+        title={title}
+        open={helpOpen}
+        onCancel={() => setHelpOpen(false)}
+        footer={null}
+        centered
+      >
+        {helpText || (
+          <div>Help content for this chart isn't available yet.</div>
+        )}
+      </Modal>
     </div>
   );
 };
+
+const productionByInsuranceHelpText = (
+  <>
+    <h5>Production by Insurance – Help Guide</h5>
+
+    <strong>Description:</strong>
+    <div style={{ marginTop: "8px" }}>
+      This report shows how much production (treatment value) comes from each
+      insurance company.
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      The chart displays each insurance company along with its total production
+      amount. It helps you see which insurance companies generate the most
+      production and compare their contribution to your practice. This
+      information can help you understand your insurance mix and identify your
+      top-performing insurance providers.
+    </div>
+  </>
+);
+
+const patientsSeenByInsuranceHelpText = (
+  <>
+    <h5>Patients Seen by Insurance – Help Guide</h5>
+
+    <strong>Description:</strong>
+    <div style={{ marginTop: "8px" }}>
+      This report shows the number of patients seen for each insurance company
+      during the selected date range.
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      The chart groups patient visits by insurance company and displays the
+      total number of unique appointments for each. It helps you identify which
+      insurance companies are associated with the highest patient volume and
+      compare their contribution to the total patients seen.
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      <strong>Chart Details:</strong>
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      <ul style={{ marginLeft: "16px" }}>
+        <li>
+          <strong>Category:</strong> Insurance Company
+        </li>
+        <li>
+          <strong>Value:</strong> Number of unique patient appointments
+        </li>
+        <li>
+          <strong>Percentage:</strong> Each insurance company's share of the
+          total patients seen during the selected date range.
+        </li>
+      </ul>
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      This report only includes completed and confirmed appointments that have
+      an associated insurance plan.
+    </div>
+  </>
+);
 
 const Patient_Mix = () => {
   const {
@@ -452,6 +557,7 @@ const Patient_Mix = () => {
           data={patientsSeenData}
           palette={BLUE_PALETTE}
           loading={isLoadingGetInsuranceCarrierSummary}
+          helpText={patientsSeenByInsuranceHelpText}
         />
         <DonutInsightCard
           title="Production by Insurance (gross)"
@@ -459,6 +565,7 @@ const Patient_Mix = () => {
           palette={GREEN_PALETTE}
           showBarIcon
           loading={isLoadingGetInsuranceCarrierSummary}
+          helpText={productionByInsuranceHelpText}
         />
         <DonutInsightCard
           title="Collection by Insurance"
