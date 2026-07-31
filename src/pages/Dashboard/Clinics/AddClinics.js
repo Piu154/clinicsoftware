@@ -1,32 +1,37 @@
-import { Formik } from 'formik';
-import React from 'react';
-import { Button, Col, Form, Modal, Row } from 'react-bootstrap';
-import { useDispatch, useSelector } from 'react-redux';
-import { toast } from 'react-toastify';
+import { Formik } from "formik";
+import React, { useEffect } from "react";
+import { Button, Col, Form, Modal, Row } from "react-bootstrap";
+import { useDispatch, useSelector } from "react-redux";
+import { toast } from "react-toastify";
 import {
   TextInput,
   SelectTextInput,
-} from '../../../components/common/inputField';
+} from "../../../components/common/inputField";
 import {
   initialValues,
   validationSchema,
-} from '../../../components/models/AddClinicsModel.js';
-import { fetchAddClinic } from '../../../redux/clinicsSlice/AddOrEditClinicSlice';
-import { fetchClinicsByOrg } from '../../../redux/clinicsSlice/ClinicsSlice';
-import RunningLoader from '../../../UI/Loader/RunningLoader';
-import { Tabs } from 'antd';
+} from "../../../components/models/AddClinicsModel.js";
+import { fetchAddClinic } from "../../../redux/clinicsSlice/AddOrEditClinicSlice";
+import { fetchClinicsByOrg } from "../../../redux/clinicsSlice/ClinicsSlice";
+import RunningLoader from "../../../UI/Loader/RunningLoader";
+import { Tabs } from "antd";
+import { fetchOrganization } from "../../../redux/OrganizationSlice/OrganizationSlice.js";
 
 const selectOptions = [
-  { value: true, title: 'Active' },
-  { value: false, title: 'Inactive' },
+  { value: true, title: "Active" },
+  { value: false, title: "Inactive" },
 ];
 const AddClinics = ({ addModal, setAddModal, orgId }) => {
   const dispatch = useDispatch();
   const { organizations } = useSelector((state) => state.organizations);
   const { isLoading } = useSelector((state) => state.AddOrEditClinic);
-
+  useEffect(() => {
+    if (addModal) {
+      dispatch(fetchOrganization());
+    }
+  }, [addModal, dispatch]);
   const addClinicSubmit = async (values, { resetForm }) => {
-    // Prepare the data
+    // console.log("values", values);
     const finalValues = {
       ClinicName: values.ClinicName,
       OrganizationId: Number(values.OrganizationName),
@@ -53,22 +58,22 @@ const AddClinics = ({ addModal, setAddModal, orgId }) => {
       // Attempt to dispatch the action
       const res = await dispatch(fetchAddClinic(finalValues)).unwrap();
       // console.log('res', res);
-      if (res.data === 'Clinic Added , Api Key Missing') {
+      if (res.data === "Clinic Added , Api Key Missing") {
         resetForm();
         setAddModal(false);
-        toast.success('Clinic added successfully', {
-          position: 'top-right',
+        toast.success("Clinic added successfully", {
+          position: "top-right",
         });
         dispatch(fetchClinicsByOrg(orgId));
         toast.warning(`${finalValues.ClinicName} does not have Providers`, {
-          position: 'top-right',
+          position: "top-right",
           autoClose: 3000,
         });
       } else {
         resetForm();
         setAddModal(false);
-        toast.success('Clinic added successfully', {
-          position: 'top-right',
+        toast.success("Clinic added successfully", {
+          position: "top-right",
         });
         dispatch(fetchClinicsByOrg(orgId));
       }
@@ -77,8 +82,8 @@ const AddClinics = ({ addModal, setAddModal, orgId }) => {
       // Handle error
 
       // Display error toast
-      toast.error('Failed to add clinic', {
-        position: 'top-right',
+      toast.error("Failed to add clinic", {
+        position: "top-right",
       });
     }
   };
@@ -90,19 +95,19 @@ const AddClinics = ({ addModal, setAddModal, orgId }) => {
   return (
     <div>
       <>
-        {' '}
+        {" "}
         <Modal
-          size='lg'
+          size="lg"
           show={addModal}
           onHide={handleClose}
-          className=''
+          className=""
           centered
-          aria-labelledby='contained-modal-title-vcenter'
+          aria-labelledby="contained-modal-title-vcenter"
         >
           <Modal.Header closeButton>
             <Modal.Title>Add Clinic</Modal.Title>
           </Modal.Header>
-          <Modal.Body className=''>
+          <Modal.Body className="">
             <Formik
               initialValues={initialValues}
               validationSchema={validationSchema}
@@ -116,18 +121,18 @@ const AddClinics = ({ addModal, setAddModal, orgId }) => {
                 handleBlur,
                 handleSubmit,
               }) => (
-                <Form onSubmit={handleSubmit} className='px-3'>
+                <Form onSubmit={handleSubmit} className="px-3">
                   <Row>
                     {/* <Form.Label>Basic Details</Form.Label> */}
-                    <Tabs defaultActiveKey='1'>
-                      <Tabs.TabPane tab='Basic Details' key='Tab 1'>
-                        <Row className='my-2'>
+                    <Tabs defaultActiveKey="1">
+                      <Tabs.TabPane tab="Basic Details" key="Tab 1">
+                        <Row className="my-2">
                           <Col lg={6}>
                             <TextInput
-                              name='ClinicName'
-                              type='text'
-                              placeholder='Clinic name'
-                              display='Clinic Name'
+                              name="ClinicName"
+                              type="text"
+                              placeholder="Clinic name"
+                              display="Clinic Name"
                               onChange={handleChange}
                               onBlur={handleBlur}
                               value={values.ClinicName}
@@ -137,19 +142,19 @@ const AddClinics = ({ addModal, setAddModal, orgId }) => {
                             />
                           </Col>
                           <Col lg={6}>
-                            <div className='mt-1 mb-3  w-100'>
+                            <div className="mt-1 mb-3  w-100">
                               <Form.Label
-                                htmlFor='OrganizationName'
-                                className=''
+                                htmlFor="OrganizationName"
+                                className=""
                               >
-                                Organization Name{' '}
-                                <span className='text-danger'>*</span>
+                                Organization Name{" "}
+                                <span className="text-danger">*</span>
                               </Form.Label>
-                              <div className='position-relative  w-100'>
+                              <div className="position-relative  w-100">
                                 <Form.Select
                                   // touched={touched.OrganizationName}
-                                  id='OrganizationName'
-                                  name='OrganizationName'
+                                  id="OrganizationName"
+                                  name="OrganizationName"
                                   onChange={handleChange}
                                   onBlur={handleBlur}
                                   value={values.OrganizationName}
@@ -163,12 +168,12 @@ const AddClinics = ({ addModal, setAddModal, orgId }) => {
                                     !errors.OrganizationName
                                   }
                                 >
-                                  <option value=''>
+                                  <option value="">
                                     Select Organization Name
                                   </option>
                                   {organizations?.map((items, index) => (
                                     <option
-                                      className='selectOptions'
+                                      className="selectOptions"
                                       key={index}
                                       value={items.id}
                                     >
@@ -179,7 +184,7 @@ const AddClinics = ({ addModal, setAddModal, orgId }) => {
                               </div>
                               {touched.OrganizationName &&
                                 errors.OrganizationName && (
-                                  <small className='text-danger error_field'>
+                                  <small className="text-danger error_field">
                                     {errors.OrganizationName}
                                   </small>
                                 )}
@@ -187,10 +192,10 @@ const AddClinics = ({ addModal, setAddModal, orgId }) => {
                           </Col>
                           <Col lg={6}>
                             <TextInput
-                              name='PhoneNumber'
-                              type='text'
-                              placeholder='Phone number'
-                              display='Phone Number'
+                              name="PhoneNumber"
+                              type="text"
+                              placeholder="Phone number"
+                              display="Phone Number"
                               onChange={handleChange}
                               onBlur={handleBlur}
                               value={values.PhoneNumber}
@@ -201,10 +206,10 @@ const AddClinics = ({ addModal, setAddModal, orgId }) => {
                           </Col>
                           <Col lg={6}>
                             <TextInput
-                              name='City'
-                              type='text'
-                              placeholder='City'
-                              display='City'
+                              name="City"
+                              type="text"
+                              placeholder="City"
+                              display="City"
                               onChange={handleChange}
                               onBlur={handleBlur}
                               value={values.City}
@@ -214,10 +219,10 @@ const AddClinics = ({ addModal, setAddModal, orgId }) => {
                           </Col>
                           <Col lg={6}>
                             <TextInput
-                              name='Address'
-                              type='text'
-                              placeholder='Address'
-                              display='Address'
+                              name="Address"
+                              type="text"
+                              placeholder="Address"
+                              display="Address"
                               onChange={handleChange}
                               onBlur={handleBlur}
                               value={values.Address}
@@ -228,10 +233,10 @@ const AddClinics = ({ addModal, setAddModal, orgId }) => {
 
                           <Col lg={6}>
                             <TextInput
-                              name='Zip'
-                              type='text'
-                              placeholder='ZIP code'
-                              display='ZIP Code'
+                              name="Zip"
+                              type="text"
+                              placeholder="ZIP code"
+                              display="ZIP Code"
                               onChange={handleChange}
                               onBlur={handleBlur}
                               value={values.Zip}
@@ -241,10 +246,10 @@ const AddClinics = ({ addModal, setAddModal, orgId }) => {
                           </Col>
                           <Col lg={6}>
                             <TextInput
-                              name='State'
-                              type='text'
-                              placeholder='State'
-                              display='State'
+                              name="State"
+                              type="text"
+                              placeholder="State"
+                              display="State"
                               onChange={handleChange}
                               onBlur={handleBlur}
                               value={values.State}
@@ -254,10 +259,10 @@ const AddClinics = ({ addModal, setAddModal, orgId }) => {
                           </Col>
                           <Col lg={6}>
                             <TextInput
-                              name='Longitude'
-                              type='text'
-                              placeholder='Longitude'
-                              display='Longitude'
+                              name="Longitude"
+                              type="text"
+                              placeholder="Longitude"
+                              display="Longitude"
                               onChange={handleChange}
                               onBlur={handleBlur}
                               value={values.Longitude}
@@ -267,10 +272,10 @@ const AddClinics = ({ addModal, setAddModal, orgId }) => {
                           </Col>
                           <Col lg={6}>
                             <TextInput
-                              name='Latitude'
-                              type='text'
-                              placeholder='Latitude'
-                              display='Latitude'
+                              name="Latitude"
+                              type="text"
+                              placeholder="Latitude"
+                              display="Latitude"
                               onChange={handleChange}
                               onBlur={handleBlur}
                               value={values.Latitude}
@@ -280,10 +285,10 @@ const AddClinics = ({ addModal, setAddModal, orgId }) => {
                           </Col>
                           <Col lg={6}>
                             <TextInput
-                              name='OfficeUserEmail'
-                              type='text'
-                              placeholder='Office User Email'
-                              display='Office User Email'
+                              name="OfficeUserEmail"
+                              type="text"
+                              placeholder="Office User Email"
+                              display="Office User Email"
                               onChange={handleChange}
                               onBlur={handleBlur}
                               value={values.OfficeUserEmail}
@@ -293,15 +298,15 @@ const AddClinics = ({ addModal, setAddModal, orgId }) => {
                           </Col>
                           <Col lg={6}>
                             <Form.Group>
-                              <Form.Label className='mt-1'>
+                              <Form.Label className="mt-1">
                                 Redirection URL
                               </Form.Label>
 
                               <Form.Control
-                                name='RedirectionUrlOnAppointment'
-                                type='text'
+                                name="RedirectionUrlOnAppointment"
+                                type="text"
                                 // pattern="https://.*"
-                                placeholder='example.com'
+                                placeholder="example.com"
                                 onChange={handleChange}
                                 onBlur={handleBlur}
                                 value={values.RedirectionUrlOnAppointment}
@@ -318,7 +323,7 @@ const AddClinics = ({ addModal, setAddModal, orgId }) => {
                               />
                               {touched.RedirectionUrlOnAppointment &&
                                 errors.RedirectionUrlOnAppointment && (
-                                  <small className='text-danger error_field'>
+                                  <small className="text-danger error_field">
                                     {errors.RedirectionUrlOnAppointment}
                                   </small>
                                 )}
@@ -338,10 +343,10 @@ const AddClinics = ({ addModal, setAddModal, orgId }) => {
                           </Col>
                           <Col lg={6}>
                             <SelectTextInput
-                              name='Active'
-                              type='number'
-                              placeholder='Active'
-                              display='Active'
+                              name="Active"
+                              type="number"
+                              placeholder="Active"
+                              display="Active"
                               onChange={handleChange}
                               onBlur={handleBlur}
                               value={values.Active}
@@ -356,19 +361,19 @@ const AddClinics = ({ addModal, setAddModal, orgId }) => {
 
                       {/* API DETAILS */}
                       <Tabs.TabPane
-                        tab='API Details'
-                        key='Tab 2'
-                        className='pb-2'
+                        tab="API Details"
+                        key="Tab 2"
+                        className="pb-2"
                       >
                         <Row>
                           {/* <Form.Label className="mt-3">API Details</Form.Label> */}
 
                           <Col lg={6}>
                             <TextInput
-                              name='NexHealthlocationId'
-                              type='text'
-                              placeholder='NexHealth location Id'
-                              display='NexHealth location Id'
+                              name="NexHealthlocationId"
+                              type="text"
+                              placeholder="NexHealth location Id"
+                              display="NexHealth location Id"
                               onChange={handleChange}
                               onBlur={handleBlur}
                               value={values.NexHealthlocationId}
@@ -378,10 +383,10 @@ const AddClinics = ({ addModal, setAddModal, orgId }) => {
                           </Col>
                           <Col lg={6}>
                             <TextInput
-                              name='OPDApikey'
-                              type='text'
-                              placeholder='Open Dental Api key '
-                              display='Open Dental Api key '
+                              name="OPDApikey"
+                              type="text"
+                              placeholder="Open Dental Api key "
+                              display="Open Dental Api key "
                               onChange={handleChange}
                               onBlur={handleBlur}
                               value={values.OPDApikey}
@@ -392,10 +397,10 @@ const AddClinics = ({ addModal, setAddModal, orgId }) => {
                           </Col>
                           <Col lg={6}>
                             <TextInput
-                              name='GoHighLevelAPIToken'
-                              type='text'
-                              placeholder='Go High Level API Token'
-                              display='Go High Level API Token'
+                              name="GoHighLevelAPIToken"
+                              type="text"
+                              placeholder="Go High Level API Token"
+                              display="Go High Level API Token"
                               onChange={handleChange}
                               onBlur={handleBlur}
                               value={values.GoHighLevelAPIToken}
@@ -405,10 +410,10 @@ const AddClinics = ({ addModal, setAddModal, orgId }) => {
                           </Col>
                           <Col lg={6}>
                             <TextInput
-                              name='NewPatientTag'
-                              type='text'
-                              placeholder='Tag to be used for Go High Level API Token'
-                              display='New Patient Tag'
+                              name="NewPatientTag"
+                              type="text"
+                              placeholder="Tag to be used for Go High Level API Token"
+                              display="New Patient Tag"
                               onChange={handleChange}
                               onBlur={handleBlur}
                               value={values.NewPatientTag}
@@ -418,10 +423,10 @@ const AddClinics = ({ addModal, setAddModal, orgId }) => {
                           </Col>
                           <Col lg={6}>
                             <TextInput
-                              name='ProviderNPI'
-                              type='text'
-                              placeholder='Provider NPI'
-                              display='Provider NPI'
+                              name="ProviderNPI"
+                              type="text"
+                              placeholder="Provider NPI"
+                              display="Provider NPI"
                               onChange={handleChange}
                               onBlur={handleBlur}
                               value={values.ProviderNPI}
@@ -431,10 +436,10 @@ const AddClinics = ({ addModal, setAddModal, orgId }) => {
                           </Col>
                           <Col lg={6}>
                             <TextInput
-                              name='TaxID'
-                              type='text'
-                              placeholder='Provider TAXID'
-                              display='Provider TAXID'
+                              name="TaxID"
+                              type="text"
+                              placeholder="Provider TAXID"
+                              display="Provider TAXID"
                               onChange={handleChange}
                               onBlur={handleBlur}
                               value={values.TaxID}
@@ -451,7 +456,7 @@ const AddClinics = ({ addModal, setAddModal, orgId }) => {
                       </Tabs.TabPane> */}
                       {/* FORMS */}
                     </Tabs>
-                    <Row className='justify-content-center'>
+                    <Row className="justify-content-center">
                       <Col lg={6}>
                         <Button
                           onClick={(e) => {
@@ -459,15 +464,15 @@ const AddClinics = ({ addModal, setAddModal, orgId }) => {
                               e.preventDefault();
                             }
                           }}
-                          type='submit'
-                          className='ne_btn w-100 ne_btn_primary d-flex justify-content-center align-items-center'
+                          type="submit"
+                          className="ne_btn w-100 ne_btn_primary d-flex justify-content-center align-items-center"
                         >
                           {isLoading ? (
                             <>
-                              Creating{' '}
+                              Creating{" "}
                               <RunningLoader
-                                fontSize={'1rem'}
-                                width={'1.35rem'}
+                                fontSize={"1rem"}
+                                width={"1.35rem"}
                               />
                             </>
                           ) : (

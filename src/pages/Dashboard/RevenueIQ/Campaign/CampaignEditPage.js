@@ -1,5 +1,13 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Button, Card, Col, Container, Form, Row } from "react-bootstrap";
+import {
+  Button,
+  Card,
+  Col,
+  Container,
+  Form,
+  Modal,
+  Row,
+} from "react-bootstrap";
 import { useLocation, useNavigate } from "react-router-dom";
 import { DatePicker, Select, Switch } from "antd";
 import { useDispatch, useSelector } from "react-redux";
@@ -55,6 +63,270 @@ const providers = [
   { id: 155919, firstName: "Mi Seong", lastName: "Kim", active: true },
   { id: 155922, firstName: "Yailene", lastName: "Perez", active: true },
 ];
+const campaignFeatureHelpText = (
+  <>
+    <h5>Campaign Feature Details</h5>
+
+    <div style={{ marginTop: "8px" }}>
+      <strong>1. Run for Today Only</strong>
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      Determines the date range used for the campaign.
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      <ul style={{ marginLeft: "16px" }}>
+        <li>
+          <strong>Checked:</strong> The campaign uses today’s date as both the
+          Start Date and End Date.
+        </li>
+        <li>
+          <strong>Unchecked:</strong> The campaign uses the selected Campaign
+          Start Date and Campaign End Date.
+        </li>
+      </ul>
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      <strong>2. Tag to be Used in GHL</strong>
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      Select the GoHighLevel (GHL) tag that will be applied to all contacts
+      returned by the campaign.
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      This tag is added before sending the contacts to GHL and can be used to
+      trigger workflows, automations, or identify campaign members.
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      <strong>3. Appointment Status</strong>
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      Filters contacts based on their appointment status.
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      <ul style={{ marginLeft: "16px" }}>
+        <li>
+          <strong>If an Appointment Status is selected:</strong>
+          <ul style={{ marginLeft: "16px" }}>
+            <li>
+              Contacts are retrieved only based on the selected appointment
+              status.
+            </li>
+            <li>
+              The campaign does not evaluate the remaining audience filters such
+              as Treatment Planned, Treatment Completed, OR/AND condition, Skip
+              option, or Future Appointment.
+            </li>
+            <li>
+              The selected GHL Tag is applied and the contacts are sent directly
+              to GoHighLevel.
+            </li>
+          </ul>
+        </li>
+        <li>
+          <strong>If Appointment Status is left blank:</strong>
+          <ul style={{ marginLeft: "16px" }}>
+            <li>
+              The campaign continues to evaluate all remaining audience filters
+              before selecting contacts.
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      <strong>4. Treatment Planned</strong>
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      Select one or more Treatment Planned (TP) procedure codes.
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      Patients having these planned treatment codes are evaluated according to
+      the selected OR/AND condition.
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      <strong>5. Schedule Closure Tag</strong>
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      Specify the GoHighLevel tag that should be applied when the campaign is
+      automatically closed.
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      Required only when the Scheduled Closure Rule is set to “Treatment
+      Specific Appointment Scheduled.”
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      <strong>6. Choose Any (OR / AND)</strong>
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      Defines how Treatment Planned and Treatment Completed conditions are
+      evaluated.
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      <ul style={{ marginLeft: "16px" }}>
+        <li>
+          <strong>OR</strong> - A patient qualifies if either the planned
+          treatment matches or the completed treatment matches.
+        </li>
+        <li>
+          <strong>AND</strong> - A patient qualifies only if both the planned
+          treatment and completed treatment conditions are satisfied.
+        </li>
+      </ul>
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      <strong>7. Treatment Completed</strong>
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      Select one or more completed procedure codes.
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      Patients who have completed these procedures are included according to the
+      selected OR/AND condition.
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      <strong>8. Future Appointment</strong>
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      Determines whether patients must have an upcoming appointment.
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      <ul style={{ marginLeft: "16px" }}>
+        <li>
+          <strong>Enabled:</strong> Includes only patients who have a future
+          appointment.
+        </li>
+        <li>
+          <strong>Disabled:</strong> Includes only patients who do not have a
+          future appointment.
+        </li>
+      </ul>
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      <strong>9. Patient Status</strong>
+    </div>
+
+    <div style={{ marginTop: "8px" }}>Filters patients by their status.</div>
+
+    <div style={{ marginTop: "8px" }}>
+      Currently, only Active patients are included in campaign processing.
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      <strong>10. Scheduled Closure Rules</strong>
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      <strong>Any Appointment Scheduled</strong>
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      <ul style={{ marginLeft: "16px" }}>
+        <li>The campaign closes when any future appointment is scheduled.</li>
+        <li>Schedule Closure Tag is not required.</li>
+      </ul>
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      <strong>Treatment Specific Appointment Scheduled</strong>
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      <ul style={{ marginLeft: "16px" }}>
+        <li>
+          The campaign closes only when an appointment containing the specified
+          treatment is scheduled.
+        </li>
+        <li>Schedule Closure Tag is mandatory.</li>
+      </ul>
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      <strong>
+        11. Skip if One or More Planned Services Are Scheduled but Not Completed
+      </strong>
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      <ul style={{ marginLeft: "16px" }}>
+        <li>
+          <strong>Unchecked:</strong> Patients are included even if they already
+          have planned treatment services scheduled for a future appointment.
+        </li>
+        <li>
+          <strong>Checked:</strong> Patients who already have one or more
+          planned treatment services scheduled but not yet completed are
+          excluded from the campaign.
+        </li>
+      </ul>
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      This prevents sending reminders to patients who have already scheduled the
+      required treatment.
+    </div>
+  </>
+);
+
+// Small reusable circular "?" icon that opens the help modal on click.
+const HelpIcon = ({ onClick, title = "Help" }) => (
+  <span
+    role="button"
+    tabIndex={0}
+    onClick={onClick}
+    onKeyDown={(e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        onClick();
+      }
+    }}
+    title={title}
+    aria-label={title}
+    style={{
+      display: "inline-flex",
+      alignItems: "center",
+      justifyContent: "center",
+      width: "18px",
+      height: "18px",
+      borderRadius: "50%",
+      border: "1px solid #6c757d",
+      color: "#6c757d",
+      fontSize: "12px",
+      lineHeight: 1,
+      fontWeight: 700,
+      cursor: "pointer",
+      marginLeft: "6px",
+      marginRight: "8px",
+      userSelect: "none",
+      flexShrink: 0,
+    }}
+  >
+    ?
+  </span>
+);
 
 const CampaignEdit = () => {
   const dispatch = useDispatch();
@@ -83,6 +355,8 @@ const CampaignEdit = () => {
   const [isLoadingSaveAndView, setIsLoadingSaveAndView] = useState(false);
   const [campData, setCampData] = useState({});
   const [restrict, setRestrict] = useState(null);
+  // Controls visibility of the "Campaign Feature Details" help modal.
+  const [showHelp, setShowHelp] = useState(false);
   const [data, setData] = useState({
     tagUsedGHL: "",
     tagId: 0,
@@ -150,13 +424,6 @@ const CampaignEdit = () => {
     }
   }, [inputFields, location?.state]);
 
-  // Seed the form from the loaded campaign ONCE per campaign (keyed on the
-  // campaign id, not the whole `campData`/`tagOptions` objects). Previously
-  // this ran on every `tagOptions` reference change — since `tagOptions` is
-  // derived from a redux selector that can return a new array on unrelated
-  // store updates, the whole `data` object (including any in-progress user
-  // edits like the "Run for Today only" checkbox) was being silently reset
-  // back to the server values, often within the same tick as the click.
   useEffect(() => {
     if (!campData?.id) return;
 
@@ -460,6 +727,7 @@ const CampaignEdit = () => {
                 className="d-flex justify-content-end align-items-center status_mobile_wrap"
               >
                 <h6 className="mb-0">Status</h6>&nbsp;&nbsp;
+                {/* Help icon: opens the Campaign Feature Details modal */}
                 {!isLoadingFollowUpCampData && (
                   <select
                     name="campStatus"
@@ -482,6 +750,7 @@ const CampaignEdit = () => {
                     ))}
                   </select>
                 )}
+                <HelpIcon onClick={() => setShowHelp(true)} />
               </Col>
             </Row>
           </Col>
@@ -945,6 +1214,24 @@ const CampaignEdit = () => {
           </Col>
         </Row>
       </Container>
+
+      {/* ── Help modal: shows the Campaign Feature Details content ── */}
+      <Modal
+        show={showHelp}
+        onHide={() => setShowHelp(false)}
+        size="lg"
+        scrollable
+      >
+        <Modal.Header closeButton>
+          <Modal.Title>Help</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>{campaignFeatureHelpText}</Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={() => setShowHelp(false)}>
+            Close
+          </Button>
+        </Modal.Footer>
+      </Modal>
 
       <PatientPlans
         isCampPatientOpen={isCampPatientOpen}
