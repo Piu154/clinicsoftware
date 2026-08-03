@@ -329,6 +329,8 @@ const HelpIcon = ({ onClick, title = "Help" }) => (
 );
 
 const CampaignEdit = () => {
+  const [originalStartDate, setOriginalStartDate] = useState(null);
+  const [originalEndDate, setOriginalEndDate] = useState(null);
   const dispatch = useDispatch();
   const location = useLocation();
   const navigation = useNavigate();
@@ -368,13 +370,19 @@ const CampaignEdit = () => {
     scheduleClosureTag: "",
     scheduleClosureTagId: 0,
 
-    futureAppmt: null,
+    futureAppmt: false,
+    isNeverEnding: false,
     scheduleClosureRules: "",
     optional: "",
     isCheckedSkip: false,
     isToday: false,
   });
-  // Build tag dropdown options filtered to current clinic
+
+  // Treatment-specific: Schedule Closure Tag is only relevant/enabled
+  // when Scheduled Closure Rules === "Treatment specific appointment scheduled" (closeCamp === 2).
+  // It should also be disabled whenever Appointment Status has locked the rest of the form (restrict).
+  const isScheduleClosureTagDisabled = !!restrict || closeCamp !== 2;
+
   const tagOptions = useMemo(() => {
     if (!Array.isArray(addTagData)) return [];
     const seen = new Set();
@@ -425,29 +433,26 @@ const CampaignEdit = () => {
   }, [inputFields, location?.state]);
 
   useEffect(() => {
-    if (!campData?.id) return;
+    if (campData?.id) {
+      const startDate = campData.startDate || null;
+      const endDate = campData.endDate || null;
 
-    setData((prev) => ({
-      ...prev,
-      campName: campData?.name,
-      isCheckedSkip: campData?.isSkip,
-      CampStatus: campData?.isActive,
-      appmtStatus: campData?.appointmentStatus,
+      setOriginalStartDate(startDate);
+      setOriginalEndDate(endDate);
 
-      tagUsedGHL: campData?.tags || "",
+      setSelectedStartDate(startDate);
+      setSelectedEndDate(endDate);
 
-      scheduleClosureTag: campData?.scheduleClosureTags || "",
+      setCloseCamp(campData.closeCamp);
 
-      futureAppmt: campData?.isNextApt,
-      optional: campData?.optional,
-      isToday: campData?.isToday,
-    }));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [campData?.id]);
-
-  // Once tag options are available (or change), resolve the numeric tag IDs
-  // that correspond to the tag names already in `data` — via a functional
-  // update so it never clobbers unrelated fields the user may be editing.
+      setData((prev) => ({
+        ...prev,
+        scheduleClosureTag: campData.scheduleClosureTags || "",
+        isToday: !!campData.isToday,
+        isNeverEnding: !!campData.isNeverEnding,
+      }));
+    }
+  }, [campData]);
   useEffect(() => {
     if (!tagOptions.length) return;
 
@@ -484,15 +489,22 @@ const CampaignEdit = () => {
   }, [FollowUpServices]);
 
   const handleDateChange = (date, dateString) => {
-    setSelectedStartDate(dateString[0]);
-    setSelectedEndDate(dateString[1]);
-  };
+    setSelectedStartDate(dateString?.[0] || null);
 
-  const handleDataChange = (name, value) => {
-    if (name === "appmtStatus" && value !== null) {
-      setRestrict(true);
+    if (data.isNeverEnding) {
+      setSelectedEndDate(null);
     } else {
-      setRestrict(false);
+      setSelectedEndDate(dateString?.[1] || null);
+    }
+  };
+  const handleDataChange = (name, value) => {
+    if (name === "appmtStatus") {
+      // Only lock the rest of the form when an actual status is selected.
+      // Re-selecting/clearing back to empty (falsy) re-enables everything.
+      setRestrict(!!value);
+    } else {
+      setData((prev) => ({ ...prev, [name]: value }));
+      return;
     }
     setData((prev) => ({ ...prev, [name]: value }));
   };
@@ -500,13 +512,20 @@ const CampaignEdit = () => {
   const buildFinalValues = () => ({
     id: campData?.id,
     name: data.campName,
+
     StartDate: selectedStartDate,
-    EndDate: selectedEndDate,
-    isToday: data.isToday,
+
+    // Never Ending means EndDate must be null
+    EndDate: data.isNeverEnding ? null : selectedEndDate,
+
+    isToday: !!data.isToday,
+    IsNeverEnding: !!data.isNeverEnding,
+
     isActive: data.CampStatus,
     Tags: data.tagUsedGHL,
     TagId: data.tagId || 0,
     appointmentStatus: data.appmtStatus,
+
     ...(restrict
       ? {}
       : {
@@ -517,7 +536,9 @@ const CampaignEdit = () => {
           CompleteServices: completed,
           ScheduleClosureTags: data.scheduleClosureTag,
           ScheduleClosureTagId: data.scheduleClosureTagId || 0,
-          IsNextApt: data.futureAppmt,
+
+          // Future Appointment
+          IsNextApt: !!data.futureAppmt,
         }),
   });
 
@@ -644,6 +665,16 @@ const CampaignEdit = () => {
       }));
     }
   }, [campData]);
+
+  // When Scheduled Closure Rules switches away from "Treatment specific
+  // appointment scheduled" (closeCamp === 2), Schedule Closure Tag becomes
+  // disabled — clear any leftover validation error so it doesn't stick around.
+  useEffect(() => {
+    if (closeCamp !== 2 && scheduleClosureTagError) {
+      setScheduleClosureTagError(false);
+    }
+  }, [closeCamp]);
+
   return (
     <>
       <div className="d-flex justify-content-end mt-4 mb-2">
@@ -685,77 +716,144 @@ const CampaignEdit = () => {
                     selectedStartDate
                       ? moment(selectedStartDate, "MM-DD-YYYY")
                       : null,
-                    selectedEndDate
+                    selectedEndDate && !data.isNeverEnding
                       ? moment(selectedEndDate, "MM-DD-YYYY")
                       : null,
                   ]}
                   onChange={handleDateChange}
-                  allowClear={true}
+                  allowClear={!data.isToday}
+                  disabled={data.isToday}
+                  disabledDate={(current, info) => {
+                    // Never Ending: don't allow selecting End Date
+                    if (data.isNeverEnding && info?.type === "end") {
+                      return true;
+                    }
+
+                    return false;
+                  }}
                 />
               </div>
             )}
           </Col>
 
-          <Col xs={12} className="d-md-flex">
-            <Row className="w-100">
-              <Col
-                xs={6}
-                md={6}
-                lg={6}
-                className="d-flex align-items-center mb-3 mb-md-0"
-              >
-                {/* Wrapped in a <label> so clicking the text also toggles
-                    the checkbox, not just the tiny box itself. */}
-                <label
-                  className="d-flex align-items-center mb-0"
-                  style={{ cursor: "pointer", gap: "0.4rem" }}
-                >
-                  <input
-                    type="checkbox"
-                    checked={!!data.isToday}
-                    name="isToday"
-                    onChange={() => handleDataChange("isToday", !data.isToday)}
-                  />
-                  <h6 className="mb-0">Run for Today only</h6>
-                </label>
-              </Col>
+          {/* ── Run for Today only / Never Ending / Status — single line ── */}
+        </Row>
+        <Row className="patient_basic_details mb-3">
+          <Col
+            xs={12}
+            lg={4}
+            className="d-flex align-items-center justify-content-between flex-nowrap header_toggles_row "
+            style={{
+              gap: "428px",
+            }}
+          >
+            <label
+              className="d-flex align-items-center mb-0"
+              style={{
+                cursor: data.isNeverEnding ? "not-allowed" : "pointer",
+                gap: "0.4rem",
+                whiteSpace: "nowrap",
+              }}
+            >
+              <input
+                type="checkbox"
+                checked={!!data.isToday}
+                name="isToday"
+                disabled={!!data.isNeverEnding}
+                onChange={() => {
+                  const newValue = !data.isToday;
 
-              <Col
-                xs={12}
-                md={6}
-                lg={6}
-                className="d-flex justify-content-end align-items-center status_mobile_wrap"
-              >
-                <h6 className="mb-0">Status</h6>&nbsp;&nbsp;
-                {/* Help icon: opens the Campaign Feature Details modal */}
-                {!isLoadingFollowUpCampData && (
-                  <select
-                    name="campStatus"
-                    className={`${
-                      data.CampStatus === "Active"
-                        ? "status_complete"
-                        : "status_broken"
-                    } selectTime`}
-                    value={data.CampStatus}
-                    onChange={(e) => handleStatusChange(e.target.value)}
-                  >
-                    {CampStatusList.map((x, id) => (
-                      <option
-                        key={id}
-                        value={x.value}
-                        style={{ color: "#212529" }}
-                      >
-                        {x.title}
-                      </option>
-                    ))}
-                  </select>
-                )}
-                <HelpIcon onClick={() => setShowHelp(true)} />
-              </Col>
-            </Row>
+                  setData((prev) => ({
+                    ...prev,
+                    isToday: newValue,
+                    isNeverEnding: false,
+                  }));
+
+                  if (newValue) {
+                    // Run for Today only:
+                    // disable campaign date and clear current selection
+                    setSelectedStartDate(null);
+                    setSelectedEndDate(null);
+                  } else {
+                    // When unchecked, restore campaign date
+                    setSelectedStartDate(originalStartDate);
+                    setSelectedEndDate(originalEndDate);
+                  }
+                }}
+              />
+
+              <h6 className="mb-0">Run for Today only</h6>
+            </label>
+
+            <label
+              className="d-flex align-items-center mb-0"
+              style={{
+                cursor: data.isToday ? "not-allowed" : "pointer",
+                gap: "0.4rem",
+                whiteSpace: "nowrap",
+              }}
+            >
+              <input
+                type="checkbox"
+                checked={!!data.isNeverEnding}
+                name="isNeverEnding"
+                disabled={!!data.isToday}
+                onChange={() => {
+                  const newValue = !data.isNeverEnding;
+
+                  setData((prev) => ({
+                    ...prev,
+                    isNeverEnding: newValue,
+                    isToday: false,
+                  }));
+
+                  if (newValue) {
+                    // Never Ending:
+                    // keep Start Date, remove only End Date
+                    setSelectedEndDate(null);
+                  } else {
+                    // Turning Never Ending OFF:
+                    // restore End Date
+                    setSelectedEndDate(originalEndDate);
+                  }
+                }}
+              />
+
+              <h6 className="mb-0">Never Ending</h6>
+            </label>
+
+            <div
+              className="d-flex align-items-center status_mobile_wrap"
+              style={{ whiteSpace: "nowrap" }}
+            >
+              <h6 className="mb-0">Status</h6>&nbsp;&nbsp;
+              {/* Help icon: opens the Campaign Feature Details modal */}
+              {!isLoadingFollowUpCampData && (
+                <select
+                  name="campStatus"
+                  className={`${
+                    data.CampStatus === "Active"
+                      ? "status_complete"
+                      : "status_broken"
+                  } selectTime`}
+                  value={data.CampStatus}
+                  onChange={(e) => handleStatusChange(e.target.value)}
+                >
+                  {CampStatusList.map((x, id) => (
+                    <option
+                      key={id}
+                      value={x.value}
+                      style={{ color: "#212529" }}
+                    >
+                      {x.title}
+                    </option>
+                  ))}
+                </select>
+              )}
+              <HelpIcon onClick={() => setShowHelp(true)} />
+            </div>
           </Col>
         </Row>
-
         {/* ── Audience section ── */}
         <div className="bg-primary rounded-top p-2">
           <h5 className="text-white bg-primary mb-0 ml-2">Audience</h5>
@@ -872,13 +970,14 @@ const CampaignEdit = () => {
                   <Select
                     className="selectTime"
                     name="appmtStatus"
+                    allowClear
                     style={{
                       fontSize: "medium",
                       fontWeight: "600",
                       width: "200px",
                     }}
                     value={data.appmtStatus}
-                    onChange={(e) => handleDataChange("appmtStatus", e)}
+                    onChange={(e) => handleDataChange("appmtStatus", e || "")}
                   >
                     {AppmtType.map((x, id) => (
                       <Select.Option value={x.value} key={id}>
@@ -904,6 +1003,7 @@ const CampaignEdit = () => {
                     mode="multiple"
                     style={{ width: "99%" }}
                     placeholder="Any Services"
+                    disabled={restrict}
                     defaultValue={FollowUpServices?.filter(
                       (o) => o.plannedIsActive === "true",
                     ).map((o) => o.procCode)}
@@ -967,6 +1067,7 @@ const CampaignEdit = () => {
                     allowClear
                     style={{ width: "100%" }}
                     placeholder="Select or Type Schedule Closure Tag"
+                    disabled={isScheduleClosureTagDisabled}
                     value={
                       data.scheduleClosureTag ? [data.scheduleClosureTag] : []
                     }
@@ -1013,6 +1114,7 @@ const CampaignEdit = () => {
                   <Select
                     className="selectTime"
                     name="optional"
+                    disabled={restrict}
                     style={{
                       fontSize: "medium",
                       fontWeight: "600",
@@ -1045,6 +1147,7 @@ const CampaignEdit = () => {
                     mode="multiple"
                     style={{ width: "58.5%" }}
                     placeholder="Any Services"
+                    disabled={restrict}
                     defaultValue={FollowUpServices?.filter(
                       (o) => o.completeIsActive === "true",
                     ).map((o) => o.procCode)}
@@ -1079,6 +1182,7 @@ const CampaignEdit = () => {
                   <Switch
                     size="small"
                     name="futureAppmt"
+                    disabled={restrict}
                     checked={data.futureAppmt}
                     onChange={(e) => handleDataChange("futureAppmt", e)}
                   />
@@ -1134,6 +1238,7 @@ const CampaignEdit = () => {
                 <Select
                   name="scheduleClosureRules"
                   value={closeCamp}
+                  disabled={restrict}
                   style={{ width: "50%" }}
                   onChange={(value) => setCloseCamp(value)}
                 >
