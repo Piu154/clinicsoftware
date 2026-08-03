@@ -32,13 +32,17 @@ const CampStatusList = [
 ];
 
 const AndOr = [
-  { value: null, title: "Select" },
+  // NOTE: value changed from `null` -> "" so it matches data.optional's
+  // default empty-string state and Ant's Select actually renders "Select"
+  // instead of a blank box.
+  { value: "", title: "Select" },
   { value: "And", title: "And" },
   { value: "Or", title: "Or" },
 ];
 
 const AppmtType = [
-  { value: null, title: "Select" },
+  // Same fix as AndOr above, matching data.appmtStatus's default "".
+  { value: "", title: "Select" },
   { value: "Open", title: "Open" },
   { value: "Complete", title: "Complete" },
   { value: "Scheduled", title: "Scheduled" },
@@ -402,7 +406,7 @@ const CampaignEdit = () => {
         id: tag.id,
       }));
   }, [addTagData, inputFields]);
-  // console.log("tagOptions",tagOptions)
+
   // Fetch tags when clinic changes
   useEffect(() => {
     if (inputFields) {
@@ -432,6 +436,11 @@ const CampaignEdit = () => {
     }
   }, [inputFields, location?.state]);
 
+  // Single source of truth for hydrating the form from the saved campaign.
+  // Everything the API returns for this campaign gets pushed into `data`
+  // here — previously only scheduleClosureTag/isToday/isNeverEnding were
+  // populated, which is why Name, Tag, Appointment Status, Choose Any,
+  // Skip, and Future Appointment never auto-filled on edit.
   useEffect(() => {
     if (campData?.id) {
       const startDate = campData.startDate || null;
@@ -447,12 +456,27 @@ const CampaignEdit = () => {
 
       setData((prev) => ({
         ...prev,
+        campName: campData.name || "",
+        tagUsedGHL: campData.tags || "",
+        appmtStatus: campData.appointmentStatus || "",
+        optional: campData.optional || "",
+        isCheckedSkip: !!campData.isSkip,
+        futureAppmt: !!campData.isNextApt,
+        CampStatus: campData.isActive || "Active",
         scheduleClosureTag: campData.scheduleClosureTags || "",
         isToday: !!campData.isToday,
         isNeverEnding: !!campData.isNeverEnding,
       }));
+
+      // If the saved campaign already has an Appointment Status, the rest
+      // of the audience filters were locked when it was saved — restore
+      // that same locked state on load instead of defaulting to unlocked.
+      setRestrict(
+        !!(campData.appointmentStatus && campData.appointmentStatus !== ""),
+      );
     }
   }, [campData]);
+
   useEffect(() => {
     if (!tagOptions.length) return;
 
@@ -556,7 +580,11 @@ const CampaignEdit = () => {
     }
     setScheduleClosureTagError(false);
     try {
-      if (planned.length === 0 && data.appmtStatus === "") {
+      // Treatment Planned is only required when Appointment Status is blank
+      // (per the help text: an Appointment Status selection skips the rest
+      // of the audience filters entirely). Both `planned` and `data.appmtStatus`
+      // are now fully controlled state, so this reads exactly what's on screen.
+      if (!restrict && planned.length === 0 && !data.appmtStatus?.trim()) {
         setTreatmentPlannedError(true);
         return;
       }
@@ -597,7 +625,7 @@ const CampaignEdit = () => {
     }
 
     try {
-      if (planned.length === 0 && data.appmtStatus === "") {
+      if (!restrict && planned.length === 0 && !data.appmtStatus?.trim()) {
         setTreatmentPlannedError(true);
         return;
       }
@@ -634,7 +662,6 @@ const CampaignEdit = () => {
     handleDataChange("CampStatus", value);
 
     try {
-      // console.log("---------");
       await dispatch(
         fetchUpdateCampStatus({
           id: campData?.id,
@@ -651,20 +678,6 @@ const CampaignEdit = () => {
       });
     }
   };
-
-  useEffect(() => {
-    if (campData?.id) {
-      setSelectedStartDate(campData.startDate || null);
-      setSelectedEndDate(campData.endDate || null);
-
-      setCloseCamp(campData.closeCamp);
-
-      setData((prev) => ({
-        ...prev,
-        scheduleClosureTag: campData.scheduleClosureTags || "",
-      }));
-    }
-  }, [campData]);
 
   // When Scheduled Closure Rules switches away from "Treatment specific
   // appointment scheduled" (closeCamp === 2), Schedule Closure Tag becomes
@@ -716,13 +729,27 @@ const CampaignEdit = () => {
                     selectedStartDate
                       ? moment(selectedStartDate, "MM-DD-YYYY")
                       : null,
-                    selectedEndDate && !data.isNeverEnding
+                    // Always reflect the saved end date, even when the field
+                    // is disabled by "Run for Today only" / "Never Ending" —
+                    // previously this blanked out to null whenever
+                    // isNeverEnding was checked, which hid the actual saved
+                    // date instead of just disabling it.
+                    selectedEndDate
                       ? moment(selectedEndDate, "MM-DD-YYYY")
                       : null,
                   ]}
                   onChange={handleDateChange}
                   allowClear={!data.isToday}
-                  disabled={data.isToday}
+                  // antd's RangePicker accepts either a single boolean
+                  // (applies to both fields) or a [startDisabled, endDisabled]
+                  // tuple. "Run for Today only" locks the whole picker.
+                  // "Never Ending" only needs to lock the End Date, so it's
+                  // now visibly disabled instead of just being blocked by
+                  // disabledDate below.
+                  disabled={[
+                    !!data.isToday,
+                    !!data.isToday || !!data.isNeverEnding,
+                  ]}
                   disabledDate={(current, info) => {
                     // Never Ending: don't allow selecting End Date
                     if (data.isNeverEnding && info?.type === "end") {
@@ -761,24 +788,15 @@ const CampaignEdit = () => {
                 name="isToday"
                 disabled={!!data.isNeverEnding}
                 onChange={() => {
-                  const newValue = !data.isToday;
-
+                  // Only toggle the flag + disable the picker. The saved
+                  // start/end date stay exactly as loaded from campData so
+                  // the picker shows "disabled with the selected date"
+                  // instead of clearing to blank.
                   setData((prev) => ({
                     ...prev,
-                    isToday: newValue,
+                    isToday: !prev.isToday,
                     isNeverEnding: false,
                   }));
-
-                  if (newValue) {
-                    // Run for Today only:
-                    // disable campaign date and clear current selection
-                    setSelectedStartDate(null);
-                    setSelectedEndDate(null);
-                  } else {
-                    // When unchecked, restore campaign date
-                    setSelectedStartDate(originalStartDate);
-                    setSelectedEndDate(originalEndDate);
-                  }
                 }}
               />
 
@@ -799,23 +817,16 @@ const CampaignEdit = () => {
                 name="isNeverEnding"
                 disabled={!!data.isToday}
                 onChange={() => {
-                  const newValue = !data.isNeverEnding;
-
+                  // Same as above — don't clear the saved end date, just
+                  // toggle the flag. The RangePicker's `disabled` tuple
+                  // (above) now actually disables the End Date field when
+                  // this is checked, in addition to disabledDate blocking
+                  // its selection.
                   setData((prev) => ({
                     ...prev,
-                    isNeverEnding: newValue,
+                    isNeverEnding: !prev.isNeverEnding,
                     isToday: false,
                   }));
-
-                  if (newValue) {
-                    // Never Ending:
-                    // keep Start Date, remove only End Date
-                    setSelectedEndDate(null);
-                  } else {
-                    // Turning Never Ending OFF:
-                    // restore End Date
-                    setSelectedEndDate(originalEndDate);
-                  }
                 }}
               />
 
@@ -1004,9 +1015,7 @@ const CampaignEdit = () => {
                     style={{ width: "99%" }}
                     placeholder="Any Services"
                     disabled={restrict}
-                    defaultValue={FollowUpServices?.filter(
-                      (o) => o.plannedIsActive === "true",
-                    ).map((o) => o.procCode)}
+                    value={planned}
                     onChange={(selectedOptions) => setPlanned(selectedOptions)}
                     validatestatus={treatmentPlannedError ? "error" : ""}
                     help={
@@ -1015,11 +1024,7 @@ const CampaignEdit = () => {
                     }
                   >
                     {FollowUpServices?.map((option) => (
-                      <Select.Option
-                        key={option.id}
-                        value={option.procCode}
-                        selected={option.plannedIsActive === "true"}
-                      >
+                      <Select.Option key={option.id} value={option.procCode}>
                         {option.procCode}
                       </Select.Option>
                     ))}
@@ -1121,7 +1126,7 @@ const CampaignEdit = () => {
                       width: "200px",
                     }}
                     value={data.optional}
-                    onChange={(e) => handleDataChange("optional", e)}
+                    onChange={(e) => handleDataChange("optional", e || "")}
                   >
                     {AndOr.map((x, id) => (
                       <Select.Option value={x.value} key={id}>
@@ -1148,19 +1153,13 @@ const CampaignEdit = () => {
                     style={{ width: "58.5%" }}
                     placeholder="Any Services"
                     disabled={restrict}
-                    defaultValue={FollowUpServices?.filter(
-                      (o) => o.completeIsActive === "true",
-                    ).map((o) => o.procCode)}
+                    value={completed}
                     onChange={(selectedOptions) =>
                       setCompleted(selectedOptions)
                     }
                   >
                     {FollowUpServices?.map((option) => (
-                      <Select.Option
-                        key={option.id}
-                        value={option.procCode}
-                        selected={option.completeIsActive === "true"}
-                      >
+                      <Select.Option key={option.id} value={option.procCode}>
                         {option.procCode}
                       </Select.Option>
                     ))}
@@ -1254,7 +1253,7 @@ const CampaignEdit = () => {
               <Col lg={10} md={10} sm={10}>
                 <label
                   style={{
-                    cursor: "pointer",
+                    cursor: restrict ? "not-allowed" : "pointer",
                     display: "inline-flex",
                     alignItems: "center",
                   }}
@@ -1263,6 +1262,7 @@ const CampaignEdit = () => {
                     type="checkbox"
                     checked={data.isCheckedSkip}
                     name="isCheckedSkip"
+                    disabled={restrict}
                     onChange={() =>
                       handleDataChange("isCheckedSkip", !data.isCheckedSkip)
                     }
