@@ -44,11 +44,6 @@ const SCHEDULE_FILTER_OPTIONS = [
   { value: "DateRange", label: "Date Range" },
 ];
 
-// Best-effort read of "never ending" off a row — API field name wasn't
-// confirmed against the list payload (only confirmed on CampaignEdit's
-// single-campaign payload as `isNeverEnding`). Falls back to "no end date"
-// if the flag isn't present on list rows. Confirm the real field name
-// against a network response and simplify this if needed.
 const isRowNeverEnding = (row) => {
   if (row?.isNeverEnding !== undefined) return !!row.isNeverEnding;
   if (row?.IsNeverEnding !== undefined) return !!row.IsNeverEnding;
@@ -117,16 +112,6 @@ const FollowUpCampaigns = () => {
     setCampPatModal(true);
   };
 
-  // ── Status toggle: dispatches directly per-row instead of routing
-  // through a single shared piece of state. The old version used one
-  // `statusSelect` value shared across every row plus a `prevStatusSelect`
-  // ref comparison in a useEffect — if two different rows were set to the
-  // SAME target value back-to-back ("Active" then "Active" on another row,
-  // or "Inactive" then "Inactive"), React saw no state change and the
-  // effect never re-ran, so the API call silently never fired. That's the
-  // "marked first 3 inactive, nothing happened" bug. This version just
-  // calls the thunk immediately with the specific row's id and the new
-  // value, so it's not dependent on what any other row was set to before it.
   const handleStatusChange = useCallback(
     (rowId, newValue) => {
       dispatch(
@@ -379,36 +364,51 @@ const FollowUpCampaigns = () => {
     }
   }, [PatientFollowUp]);
 
-  // ── Apply Active/Inactive + Never Ending/Date Range filters client-side ──
   const filteredRowData = useMemo(() => {
     let data = Array.isArray(rowData) ? rowData : [];
 
+    // 1. Active / Inactive filter
     if (statusFilter !== "All") {
-      data = data.filter((row) => row.isActive === statusFilter);
+      data = data.filter(
+        (row) => row?.isActive?.toLowerCase() === statusFilter.toLowerCase(),
+      );
     }
 
+    // 2. Schedule filter
     if (scheduleFilter === "NeverEnding") {
-      data = data.filter((row) => isRowNeverEnding(row));
-    } else if (scheduleFilter === "DateRange") {
-      data = data.filter((row) => !isRowNeverEnding(row));
+      // Only campaigns where isNeverEnding is true
+      data = data.filter((row) => row?.isNeverEnding === true);
+    }
 
-      if (dateRange && dateRange[0] && dateRange[1]) {
-        const rangeStart = dateRange[0].startOf("day");
-        const rangeEnd = dateRange[1].endOf("day");
+    if (scheduleFilter === "DateRange") {
+      // Only campaigns where isNeverEnding is false
+      // and both startDate and endDate are available
+      data = data.filter((row) => {
+        if (row?.isNeverEnding === true) {
+          return false;
+        }
 
-        data = data.filter((row) => {
-          const rowStart = row.startDate
-            ? moment(row.startDate, "MM-DD-YYYY")
-            : null;
-          const rowEnd = row.endDate ? moment(row.endDate, "MM-DD-YYYY") : null;
-          if (!rowStart) return false;
-          // include rows whose date range overlaps the selected filter range
-          return (
-            rowStart.isSameOrBefore(rangeEnd) &&
-            (!rowEnd || rowEnd.isSameOrAfter(rangeStart))
-          );
-        });
-      }
+        if (!row?.startDate || !row?.endDate) {
+          return false;
+        }
+
+        // If no date range is selected, show all date-range campaigns
+        if (!dateRange || !dateRange[0] || !dateRange[1]) {
+          return true;
+        }
+
+        const rowStart = moment(row.startDate, "MM-DD-YYYY");
+        const rowEnd = moment(row.endDate, "MM-DD-YYYY");
+
+        const filterStart = dateRange[0].clone().startOf("day");
+        const filterEnd = dateRange[1].clone().endOf("day");
+
+        // Campaign overlaps selected date range
+        return (
+          rowStart.isSameOrBefore(filterEnd) &&
+          rowEnd.isSameOrAfter(filterStart)
+        );
+      });
     }
 
     return data;
@@ -441,11 +441,11 @@ const FollowUpCampaigns = () => {
     gridRef.current.api.exportDataAsCsv(params);
   }, [inputFieldsValue, dispatch, inputFields]);
 
-  const resetFilters = () => {
-    setStatusFilter("All");
-    setScheduleFilter("All");
-    setDateRange(null);
-  };
+  // const resetFilters = () => {
+  //   setStatusFilter("All");
+  //   setScheduleFilter("All");
+  //   setDateRange(null);
+  // };
 
   return (
     <>
