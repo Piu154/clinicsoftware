@@ -32,16 +32,12 @@ const CampStatusList = [
 ];
 
 const AndOr = [
-  // NOTE: value changed from `null` -> "" so it matches data.optional's
-  // default empty-string state and Ant's Select actually renders "Select"
-  // instead of a blank box.
   { value: "", title: "Select" },
   { value: "And", title: "And" },
   { value: "Or", title: "Or" },
 ];
 
 const AppmtType = [
-  // Same fix as AndOr above, matching data.appmtStatus's default "".
   { value: "", title: "Select" },
   { value: "Open", title: "Open" },
   { value: "Complete", title: "Complete" },
@@ -67,6 +63,7 @@ const providers = [
   { id: 155919, firstName: "Mi Seong", lastName: "Kim", active: true },
   { id: 155922, firstName: "Yailene", lastName: "Perez", active: true },
 ];
+
 const campaignFeatureHelpText = (
   <>
     <h5>Campaign Feature Details</h5>
@@ -375,11 +372,18 @@ const CampaignEdit = () => {
     scheduleClosureTagId: 0,
 
     futureAppmt: false,
+    // "Run for Today only" is now the default state — previously both
+    // isToday and isNeverEnding defaulted to false, so a brand-new/
+    // not-yet-hydrated form showed neither toggle checked. This only
+    // controls the *default* before data loads: the hydration effect
+    // below (keyed on campData.id) still overwrites both isToday and
+    // isNeverEnding with whatever the saved campaign actually has, so
+    // existing campaigns keep displaying their real saved state.
     isNeverEnding: false,
     scheduleClosureRules: "",
     optional: "",
     isCheckedSkip: false,
-    isToday: false,
+    isToday: true,
   });
 
   // Treatment-specific: Schedule Closure Tag is only relevant/enabled
@@ -437,10 +441,9 @@ const CampaignEdit = () => {
   }, [inputFields, location?.state]);
 
   // Single source of truth for hydrating the form from the saved campaign.
-  // Everything the API returns for this campaign gets pushed into `data`
-  // here — previously only scheduleClosureTag/isToday/isNeverEnding were
-  // populated, which is why Name, Tag, Appointment Status, Choose Any,
-  // Skip, and Future Appointment never auto-filled on edit.
+  // This always runs when a saved campaign loads, so the isToday: true
+  // default above only shows briefly before real data (or a fresh form)
+  // takes over — it never overrides a saved campaign's actual values.
   useEffect(() => {
     if (campData?.id) {
       const startDate = campData.startDate || null;
@@ -580,10 +583,6 @@ const CampaignEdit = () => {
     }
     setScheduleClosureTagError(false);
     try {
-      // Treatment Planned is only required when Appointment Status is blank
-      // (per the help text: an Appointment Status selection skips the rest
-      // of the audience filters entirely). Both `planned` and `data.appmtStatus`
-      // are now fully controlled state, so this reads exactly what's on screen.
       if (!restrict && planned.length === 0 && !data.appmtStatus?.trim()) {
         setTreatmentPlannedError(true);
         return;
@@ -695,7 +694,7 @@ const CampaignEdit = () => {
       </div>
 
       <Container>
-        {/* ── Top header row: Name / Date / Today / Status ── */}
+        {/* ── Top header row: Name / Date ── */}
         <Row className="patient_basic_details mb-3">
           <Col
             xs={12}
@@ -729,23 +728,12 @@ const CampaignEdit = () => {
                     selectedStartDate
                       ? moment(selectedStartDate, "MM-DD-YYYY")
                       : null,
-                    // Always reflect the saved end date, even when the field
-                    // is disabled by "Run for Today only" / "Never Ending" —
-                    // previously this blanked out to null whenever
-                    // isNeverEnding was checked, which hid the actual saved
-                    // date instead of just disabling it.
                     selectedEndDate
                       ? moment(selectedEndDate, "MM-DD-YYYY")
                       : null,
                   ]}
                   onChange={handleDateChange}
                   allowClear={!data.isToday}
-                  // antd's RangePicker accepts either a single boolean
-                  // (applies to both fields) or a [startDisabled, endDisabled]
-                  // tuple. "Run for Today only" locks the whole picker.
-                  // "Never Ending" only needs to lock the End Date, so it's
-                  // now visibly disabled instead of just being blocked by
-                  // disabledDate below.
                   disabled={[
                     !!data.isToday,
                     !!data.isToday || !!data.isNeverEnding,
@@ -762,20 +750,15 @@ const CampaignEdit = () => {
               </div>
             )}
           </Col>
-
-          {/* ── Run for Today only / Never Ending / Status — single line ── */}
         </Row>
+
         <Row className="patient_basic_details mb-3">
           <Col
             xs={12}
-            lg={4}
-            className="d-flex align-items-center justify-content-between flex-nowrap header_toggles_row "
-            style={{
-              gap: "428px",
-            }}
+            className="d-flex align-items-center justify-content-between flex-wrap flex-lg-nowrap gap-3 header_toggles_row"
           >
             <label
-              className="d-flex align-items-center mb-0"
+              className="d-flex align-items-center mb-2 mb-lg-0"
               style={{
                 cursor: data.isNeverEnding ? "not-allowed" : "pointer",
                 gap: "0.4rem",
@@ -788,10 +771,6 @@ const CampaignEdit = () => {
                 name="isToday"
                 disabled={!!data.isNeverEnding}
                 onChange={() => {
-                  // Only toggle the flag + disable the picker. The saved
-                  // start/end date stay exactly as loaded from campData so
-                  // the picker shows "disabled with the selected date"
-                  // instead of clearing to blank.
                   setData((prev) => ({
                     ...prev,
                     isToday: !prev.isToday,
@@ -804,7 +783,7 @@ const CampaignEdit = () => {
             </label>
 
             <label
-              className="d-flex align-items-center mb-0"
+              className="d-flex align-items-center mb-2 mb-lg-0"
               style={{
                 cursor: data.isToday ? "not-allowed" : "pointer",
                 gap: "0.4rem",
@@ -817,11 +796,6 @@ const CampaignEdit = () => {
                 name="isNeverEnding"
                 disabled={!!data.isToday}
                 onChange={() => {
-                  // Same as above — don't clear the saved end date, just
-                  // toggle the flag. The RangePicker's `disabled` tuple
-                  // (above) now actually disables the End Date field when
-                  // this is checked, in addition to disabledDate blocking
-                  // its selection.
                   setData((prev) => ({
                     ...prev,
                     isNeverEnding: !prev.isNeverEnding,
@@ -834,11 +808,10 @@ const CampaignEdit = () => {
             </label>
 
             <div
-              className="d-flex align-items-center status_mobile_wrap"
+              className="d-flex align-items-center status_mobile_wrap mb-2 mb-lg-0"
               style={{ whiteSpace: "nowrap" }}
             >
               <h6 className="mb-0">Status</h6>&nbsp;&nbsp;
-              {/* Help icon: opens the Campaign Feature Details modal */}
               {!isLoadingFollowUpCampData && (
                 <select
                   name="campStatus"

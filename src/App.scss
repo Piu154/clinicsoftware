@@ -1925,3 +1925,29 @@ tbody tr {
   font-size: 13px;
   color: #6b7280;
 }
+
+.export-filter-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.export-filter-container .ant-select {
+  width: 200px;
+}
+
+@media (max-width: 768px) {
+  .export-filter-container {
+    width: 100%;
+  }
+
+  .export-filter-container .ant-select {
+    width: 100%;
+  }
+
+  .export-filter-container .exportBtn {
+    width: 100%;
+    justify-content: center;
+  }
+}

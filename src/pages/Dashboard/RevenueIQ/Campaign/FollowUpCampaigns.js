@@ -1,16 +1,15 @@
-import React, { useMemo } from "react";
-import { Button, Container, Row } from "react-bootstrap";
+import React, { useMemo, useState } from "react";
+import { Button, Container, Row, Col } from "react-bootstrap";
 import "ag-grid-community/styles/ag-grid.css";
 import "ag-grid-community/styles/ag-theme-alpine.css";
 import { useRef } from "react";
-import { useState } from "react";
+import { useEffect } from "react";
 import Grid from "../../../../components/common/ModalGrid";
 import { useDispatch, useSelector } from "react-redux";
 import {
   fetchUpdateCampStatus,
   fetchPatientFollowUp,
 } from "../../../../redux/RevenueIQSlice/FollowUpCampaignsSlice";
-import { useEffect } from "react";
 import AddFollowUpCampaign from "./AddFollowUpCampaign";
 import { useNavigate } from "react-router-dom";
 import { Context } from "../../../../components/common/AppCentralisedDataStore";
@@ -22,14 +21,39 @@ import { toast } from "react-toastify";
 import moment from "moment";
 import Skeleton from "react-loading-skeleton";
 import CampPatientsModal from "./RunCampPatient/CampPatientsModal";
-import { Tooltip } from "antd";
+import { Select as AntSelect, DatePicker, Tooltip } from "antd";
 import { audittrial } from "../../../../redux/AudittrailSlice/AudittrailSlice";
 import { FaRegClone } from "react-icons/fa";
 import CloneCampaignModal from "./CloneCampaignModal";
+
 const CampStatus = [
   { value: "Active", title: "Active" },
   { value: "Inactive", title: "Inactive" },
 ];
+
+// Toolbar filter options
+const STATUS_FILTER_OPTIONS = [
+  { value: "All", label: "All Statuses" },
+  { value: "Active", label: "Active" },
+  { value: "Inactive", label: "Inactive" },
+];
+
+const SCHEDULE_FILTER_OPTIONS = [
+  { value: "All", label: "All Schedules" },
+  { value: "NeverEnding", label: "Never Ending" },
+  { value: "DateRange", label: "Date Range" },
+];
+
+// Best-effort read of "never ending" off a row — API field name wasn't
+// confirmed against the list payload (only confirmed on CampaignEdit's
+// single-campaign payload as `isNeverEnding`). Falls back to "no end date"
+// if the flag isn't present on list rows. Confirm the real field name
+// against a network response and simplify this if needed.
+const isRowNeverEnding = (row) => {
+  if (row?.isNeverEnding !== undefined) return !!row.isNeverEnding;
+  if (row?.IsNeverEnding !== undefined) return !!row.IsNeverEnding;
+  return !row?.endDate;
+};
 
 const FollowUpCampaigns = () => {
   const dispatch = useDispatch();
@@ -38,9 +62,6 @@ const FollowUpCampaigns = () => {
   const { inputFields, inputFieldsValue } = useContext(Context);
   const [showFollowUpCampaign, setShowFollowUpCampaign] = useState(false);
   const [rowData, setRowData] = useState([]);
-  const [rowParams, setRowParams] = useState({});
-  const [statusSelect, setStatusSelect] = useState(null);
-  const prevStatusSelect = useRef(statusSelect);
 
   const [runCampData, setRunCampData] = useState([]);
   const { authData } = useSelector((state) => state.OtpSlices);
@@ -48,15 +69,23 @@ const FollowUpCampaigns = () => {
 
   const [cloneModal, setCloneModal] = useState(false);
   const [cloneCampData, setCloneCampData] = useState({});
+
+  // ── Toolbar filters ──
+  const [statusFilter, setStatusFilter] = useState("All");
+  const [scheduleFilter, setScheduleFilter] = useState("All");
+  const [dateRange, setDateRange] = useState(null); // [moment, moment] | null
+
   const {
     PatientFollowUp,
     isLoadingPatientFollowUp,
     isLoadingAddEditCampaign,
   } = useSelector((state) => state.FollowUpCampaignsList);
+
   useEffect(() => {
     dispatch(fetchPatientFollowUp(inputFields));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [inputFields]);
+
   const permissions = useMemo(() => {
     if (!authData || !Array.isArray(authData)) {
       return {
@@ -73,8 +102,7 @@ const FollowUpCampaigns = () => {
 
     return perms;
   }, [authData]);
-  const shouldShowActionsColumn =
-    permissions.accessCreate || permissions.accessEdit;
+
   const FollowUpView = (params) => {
     navigation("/dashboard/campaigns/Campaign-Edit", { state: params.data.id });
   };
@@ -83,37 +111,45 @@ const FollowUpCampaigns = () => {
     setCloneCampData(params);
     setCloneModal(true);
   };
-  useEffect(() => {
-    if (statusSelect !== null && statusSelect !== prevStatusSelect.current) {
-      prevStatusSelect.current = statusSelect;
 
-      const finalValues = {
-        id: rowParams?.id,
-        status: statusSelect === "Active",
-      };
+  const runCampaign = (params) => {
+    setRunCampData(params);
+    setCampPatModal(true);
+  };
 
-      dispatch(fetchUpdateCampStatus(finalValues))
+  // ── Status toggle: dispatches directly per-row instead of routing
+  // through a single shared piece of state. The old version used one
+  // `statusSelect` value shared across every row plus a `prevStatusSelect`
+  // ref comparison in a useEffect — if two different rows were set to the
+  // SAME target value back-to-back ("Active" then "Active" on another row,
+  // or "Inactive" then "Inactive"), React saw no state change and the
+  // effect never re-ran, so the API call silently never fired. That's the
+  // "marked first 3 inactive, nothing happened" bug. This version just
+  // calls the thunk immediately with the specific row's id and the new
+  // value, so it's not dependent on what any other row was set to before it.
+  const handleStatusChange = useCallback(
+    (rowId, newValue) => {
+      dispatch(
+        fetchUpdateCampStatus({
+          id: rowId,
+          status: newValue === "Active",
+        }),
+      )
         .unwrap()
         .then(() => {
           toast.success("Campaign Status Changes successfully", {
             position: "top-right",
           });
           dispatch(fetchPatientFollowUp(inputFields));
-          setRowParams({});
         })
         .catch(() => {
           toast.error("Something went wrong", {
             position: "top-right",
           });
         });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [statusSelect]);
-
-  const runCampaign = (params) => {
-    setRunCampData(params);
-    setCampPatModal(true);
-  };
+    },
+    [dispatch, inputFields],
+  );
 
   const [columnDefs] = useState([
     {
@@ -124,10 +160,7 @@ const FollowUpCampaigns = () => {
       minWidth: 90,
       cellRenderer: function (params) {
         return (
-          <div
-            className="d-flex justify-content-between align-items-center pt-2"
-            onClick={() => setRowParams(params.data)}
-          >
+          <div className="d-flex justify-content-between align-items-center pt-2">
             {permissions.accessEdit && (
               <Tooltip placement="top" title="Edit Campaign">
                 <BiEditAlt
@@ -196,34 +229,28 @@ const FollowUpCampaigns = () => {
       minWidth: 150,
       cellRenderer: function (params) {
         return (
-          <div
-            className=""
-            onClick={() => setRowParams(params.data)}
-            style={{ marginTop: "2px" }}
-          >
-            {
-              <select
-                className={`${
-                  params.value === "Active"
-                    ? "status_complete"
-                    : "status_broken"
-                } selectTime`}
-                style={{ width: 100, fontSize: "medium" }}
-                defaultValue={params.value}
-                onChange={(e) => setStatusSelect(e.target.value)}
-              >
-                {CampStatus?.map((x, id) => (
-                  <option
-                    className="selectOptions"
-                    key={id}
-                    style={{ color: "black" }}
-                    value={x.value}
-                  >
-                    {x.title}
-                  </option>
-                ))}
-              </select>
-            }
+          <div style={{ marginTop: "2px" }}>
+            <select
+              className={`${
+                params.value === "Active" ? "status_complete" : "status_broken"
+              } selectTime`}
+              style={{ width: 100, fontSize: "medium" }}
+              value={params.value}
+              onChange={(e) =>
+                handleStatusChange(params.data.id, e.target.value)
+              }
+            >
+              {CampStatus?.map((x, id) => (
+                <option
+                  className="selectOptions"
+                  key={id}
+                  style={{ color: "black" }}
+                  value={x.value}
+                >
+                  {x.title}
+                </option>
+              ))}
+            </select>
           </div>
         );
       },
@@ -271,7 +298,7 @@ const FollowUpCampaigns = () => {
             className="ag_grid_caps cursors ag-header-cell-text"
             style={{ fontSize: "1rem" }}
           >
-            {params.value}
+            {params.value ? params.value : "Never Ending"}
           </p>
         );
       },
@@ -352,6 +379,41 @@ const FollowUpCampaigns = () => {
     }
   }, [PatientFollowUp]);
 
+  // ── Apply Active/Inactive + Never Ending/Date Range filters client-side ──
+  const filteredRowData = useMemo(() => {
+    let data = Array.isArray(rowData) ? rowData : [];
+
+    if (statusFilter !== "All") {
+      data = data.filter((row) => row.isActive === statusFilter);
+    }
+
+    if (scheduleFilter === "NeverEnding") {
+      data = data.filter((row) => isRowNeverEnding(row));
+    } else if (scheduleFilter === "DateRange") {
+      data = data.filter((row) => !isRowNeverEnding(row));
+
+      if (dateRange && dateRange[0] && dateRange[1]) {
+        const rangeStart = dateRange[0].startOf("day");
+        const rangeEnd = dateRange[1].endOf("day");
+
+        data = data.filter((row) => {
+          const rowStart = row.startDate
+            ? moment(row.startDate, "MM-DD-YYYY")
+            : null;
+          const rowEnd = row.endDate ? moment(row.endDate, "MM-DD-YYYY") : null;
+          if (!rowStart) return false;
+          // include rows whose date range overlaps the selected filter range
+          return (
+            rowStart.isSameOrBefore(rangeEnd) &&
+            (!rowEnd || rowEnd.isSameOrAfter(rangeStart))
+          );
+        });
+      }
+    }
+
+    return data;
+  }, [rowData, statusFilter, scheduleFilter, dateRange]);
+
   const defaultColDef = {
     filter: true,
     sortable: true,
@@ -370,14 +432,20 @@ const FollowUpCampaigns = () => {
     dispatch(
       audittrial({
         clinicId: inputFields,
-        comment: `Follow Up Campaign Excel exported : ${startDate} to ${endDate}`,
+        comment: `Follow Up Campaign Excel exported`,
       }),
     );
     const params = {
       fileName: `${inputFieldsValue} Follow-up Campaigns.csv`,
     };
     gridRef.current.api.exportDataAsCsv(params);
-  }, [inputFieldsValue]);
+  }, [inputFieldsValue, dispatch, inputFields]);
+
+  const resetFilters = () => {
+    setStatusFilter("All");
+    setScheduleFilter("All");
+    setDateRange(null);
+  };
 
   return (
     <>
@@ -388,20 +456,54 @@ const FollowUpCampaigns = () => {
               className="addOne"
               onClick={() => setShowFollowUpCampaign(true)}
             >
-              <strong>+ New Campaign</strong>
+              <strong>+ New Campaign </strong>
             </Button>
           )}
 
-          {rowData?.length > 0 && (
-            <Button
-              onClick={onBtnExport}
-              className="d-flex exportBtn align-items-center"
-            >
-              Export
-              <FaFileDownload className="mx-1" />
-            </Button>
-          )}
+          <div
+            className="d-flex align-items-center gap-2"
+            // style={{ width: "100%" }}
+          >
+            {/* Status Filter */}
+            <AntSelect
+              style={{ width: "200px" }}
+              value={statusFilter}
+              onChange={setStatusFilter}
+              options={STATUS_FILTER_OPTIONS.map((o) => ({
+                value: o.value,
+                label: o.label,
+              }))}
+            />
+
+            {/* Schedule Filter */}
+            <AntSelect
+              style={{ width: "200px" }}
+              value={scheduleFilter}
+              onChange={(val) => {
+                setScheduleFilter(val);
+                if (val !== "DateRange") setDateRange(null);
+              }}
+              options={SCHEDULE_FILTER_OPTIONS.map((o) => ({
+                value: o.value,
+                label: o.label,
+              }))}
+            />
+
+            {/* Export Button */}
+            {rowData?.length > 0 && (
+              <Button
+                onClick={onBtnExport}
+                className="d-flex align-items-center exportBtn"
+              >
+                Export
+                <FaFileDownload className="mx-1" />
+              </Button>
+            )}
+          </div>
         </div>
+
+        {/* ── Filter toolbar ── */}
+
         {isLoadingAddEditCampaign && (
           <div className="mt-0" style={{ height: "80vh", width: "100%" }}>
             {" "}
@@ -417,7 +519,7 @@ const FollowUpCampaigns = () => {
         <Row className="mb-3">
           <Grid
             columnDefs={columnDefs}
-            rowData={rowData}
+            rowData={filteredRowData}
             gridRef={gridRef}
             defaultColDef={defaultColDef}
             isLoading={isLoadingPatientFollowUp}
