@@ -1951,3 +1951,8 @@ tbody tr {
     justify-content: center;
   }
 }
+@media (max-width: 767.98px) {
+  .custom-label {
+    margin-bottom: 4px !important;
+  }
+}

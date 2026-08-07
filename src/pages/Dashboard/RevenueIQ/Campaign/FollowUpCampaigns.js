@@ -66,6 +66,10 @@ const FollowUpCampaigns = () => {
   const [cloneCampData, setCloneCampData] = useState({});
 
   // ── Toolbar filters ──
+  // NOTE: status/schedule filter + export are now visible at every
+  // breakpoint (previously hidden on mobile via "d-none d-md-flex"). The
+  // wrapper below just uses "d-flex ... flex-wrap" so the controls stack
+  // onto their own lines on narrow screens instead of overflowing.
   const [statusFilter, setStatusFilter] = useState("All");
   const [scheduleFilter, setScheduleFilter] = useState("All");
   const [dateRange, setDateRange] = useState(null); // [moment, moment] | null
@@ -449,8 +453,8 @@ const FollowUpCampaigns = () => {
 
   return (
     <>
-      <Container className="dashboard_section mt-3">
-        <div className="d-flex justify-content-between align-items-center mb-2">
+      <Container className="dashboard_section mt-3" fluid="lg">
+        <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
           {permissions.accessCreate && (
             <Button
               className="addOne"
@@ -460,13 +464,16 @@ const FollowUpCampaigns = () => {
             </Button>
           )}
 
-          <div
-            className="d-flex align-items-center gap-2"
-            // style={{ width: "100%" }}
-          >
+          {/*
+            Status filter, schedule filter, and export button — visible on
+            every breakpoint now. "flex-wrap" + a sensible min-width on each
+            control lets them wrap onto their own row(s) on narrow screens
+            instead of overflowing horizontally.
+          */}
+          <div className="d-flex align-items-center gap-2 flex-wrap">
             {/* Status Filter */}
             <AntSelect
-              style={{ width: "200px" }}
+              style={{ width: 160, minWidth: 140, flex: "1 1 140px" }}
               value={statusFilter}
               onChange={setStatusFilter}
               options={STATUS_FILTER_OPTIONS.map((o) => ({
@@ -477,7 +484,7 @@ const FollowUpCampaigns = () => {
 
             {/* Schedule Filter */}
             <AntSelect
-              style={{ width: "200px" }}
+              style={{ width: 160, minWidth: 140, flex: "1 1 140px" }}
               value={scheduleFilter}
               onChange={(val) => {
                 setScheduleFilter(val);
@@ -493,7 +500,7 @@ const FollowUpCampaigns = () => {
             {rowData?.length > 0 && (
               <Button
                 onClick={onBtnExport}
-                className="d-flex align-items-center exportBtn"
+                className="d-flex align-items-center justify-content-center exportBtn"
               >
                 Export
                 <FaFileDownload className="mx-1" />
@@ -517,13 +524,27 @@ const FollowUpCampaigns = () => {
           </div>
         )}
         <Row className="mb-3">
-          <Grid
-            columnDefs={columnDefs}
-            rowData={filteredRowData}
-            gridRef={gridRef}
-            defaultColDef={defaultColDef}
-            isLoading={isLoadingPatientFollowUp}
-          />
+          <Col xs={12}>
+            {/*
+              AG Grid doesn't reflow columns on narrow screens, so on mobile
+              we let the grid keep its natural column widths and scroll
+              horizontally inside this wrapper instead of squashing/wrapping.
+            */}
+            <div
+              className="table-responsive-wrapper"
+              style={{ width: "100%", overflowX: "auto" }}
+            >
+              <div style={{ minWidth: 700 }}>
+                <Grid
+                  columnDefs={columnDefs}
+                  rowData={filteredRowData}
+                  gridRef={gridRef}
+                  defaultColDef={defaultColDef}
+                  isLoading={isLoadingPatientFollowUp}
+                />
+              </div>
+            </div>
+          </Col>
         </Row>
       </Container>
       <AddFollowUpCampaign

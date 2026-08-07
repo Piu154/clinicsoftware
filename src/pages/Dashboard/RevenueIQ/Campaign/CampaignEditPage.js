@@ -689,23 +689,26 @@ const CampaignEdit = () => {
 
   return (
     <>
-      <div className="d-flex justify-content-end mt-4 mb-2">
+      <div className="d-flex justify-content-end mt-4 mb-2 px-2 px-md-0">
         <Button onClick={SettingsView}>Go Back</Button>
       </div>
 
-      <Container>
+      <Container fluid="lg">
         {/* ── Top header row: Name / Date ── */}
         <Row className="patient_basic_details mb-3">
           <Col
             xs={12}
             md={6}
             lg={4}
-            className="d-flex align-items-center mb-3"
+            className="d-flex align-items-center mb-3 flex-wrap"
             style={{ height: "minContent" }}
           >
             <h6 className="mb-0">Name</h6>&nbsp;&nbsp;
             {!isLoadingFollowUpCampData && (
-              <div className="campName_input_wrapper">
+              <div
+                className="campName_input_wrapper"
+                style={{ flex: "1 1 auto", minWidth: 0 }}
+              >
                 <Form.Control
                   name="campName"
                   type="text"
@@ -718,12 +721,21 @@ const CampaignEdit = () => {
             )}
           </Col>
 
-          <Col xs={12} md={6} lg={4} className="d-flex align-items-center mb-3">
+          <Col
+            xs={12}
+            md={6}
+            lg={4}
+            className="d-flex align-items-center mb-3 flex-wrap"
+          >
             <h6 className="mb-0">Campaign Date</h6>&nbsp;&nbsp;
             {!isLoadingFollowUpCampData && (
-              <div className="campName_Date_wrapper">
+              <div
+                className="campName_Date_wrapper"
+                style={{ flex: "1 1 auto", minWidth: 0 }}
+              >
                 <DatePicker.RangePicker
                   format="MM-DD-YYYY"
+                  style={{ width: "100%" }}
                   value={[
                     selectedStartDate
                       ? moment(selectedStartDate, "MM-DD-YYYY")
@@ -755,10 +767,10 @@ const CampaignEdit = () => {
         <Row className="patient_basic_details mb-3">
           <Col
             xs={12}
-            className="d-flex align-items-center justify-content-between flex-wrap flex-lg-nowrap gap-3 header_toggles_row"
+            className="d-flex flex-column flex-lg-row align-items-start align-items-lg-center justify-content-lg-between gap-2 gap-lg-3 header_toggles_row"
           >
             <label
-              className="d-flex align-items-center mb-2 mb-lg-0"
+              className="d-flex align-items-center mb-0"
               style={{
                 cursor: data.isNeverEnding ? "not-allowed" : "pointer",
                 gap: "0.4rem",
@@ -783,7 +795,7 @@ const CampaignEdit = () => {
             </label>
 
             <label
-              className="d-flex align-items-center mb-2 mb-lg-0"
+              className="d-flex align-items-center mb-0 mb-md-0 custom-label"
               style={{
                 cursor: data.isToday ? "not-allowed" : "pointer",
                 gap: "0.4rem",
@@ -808,7 +820,7 @@ const CampaignEdit = () => {
             </label>
 
             <div
-              className="d-flex align-items-center status_mobile_wrap mb-2 mb-lg-0"
+              className="d-flex align-items-center status_mobile_wrap mb-0"
               style={{ whiteSpace: "nowrap" }}
             >
               <h6 className="mb-0">Status</h6>&nbsp;&nbsp;
@@ -845,7 +857,7 @@ const CampaignEdit = () => {
         <Card className="rounded-0 p-3">
           <div>
             <Row>
-              <Col lg={9} md={9} sm={9} className="mb-2">
+              <Col lg={9} md={9} sm={12} className="mb-2">
                 <h6>Patient is Active</h6>
                 {isLoadingFollowUpServices ? (
                   <RunningLoader fontSize="1.25rem" width="1.75rem" />
@@ -906,15 +918,15 @@ const CampaignEdit = () => {
                 {/* ── Tag to be Used in GHL ── */}
                 <Col
                   lg={2}
-                  md={2}
-                  sm={2}
+                  md={3}
+                  sm={12}
                   className="d-flex align-items-center mb-3"
                 >
                   <Form.Label className="mb-0">
                     <h6>Tag to be Used in GHL</h6>
                   </Form.Label>
                 </Col>
-                <Col lg={6} md={6} sm={6} className="mb-3">
+                <Col lg={6} md={9} sm={12} className="mb-3">
                   <Select
                     mode="tags"
                     allowClear
@@ -937,20 +949,20 @@ const CampaignEdit = () => {
                     maxTagCount={1}
                   />
                 </Col>
-                <Col lg={4} md={4} sm={4}></Col>
+                <Col lg={4} md={0} sm={0} className="d-none d-lg-block"></Col>
 
                 {/* ── Appointment Status ── */}
                 <Col
                   lg={2}
-                  md={2}
-                  sm={2}
+                  md={3}
+                  sm={12}
                   className="d-flex align-items-center mb-3"
                 >
                   <Form.Label className="d-flex align-items-center">
                     <h6 className="mb-0">Appointment Status</h6>
                   </Form.Label>
                 </Col>
-                <Col lg={10} md={10} sm={10} className="mb-3">
+                <Col lg={10} md={9} sm={12} className="mb-3">
                   <Select
                     className="selectTime"
                     name="appmtStatus"
@@ -959,6 +971,7 @@ const CampaignEdit = () => {
                       fontSize: "medium",
                       fontWeight: "600",
                       width: "200px",
+                      maxWidth: "100%",
                     }}
                     value={data.appmtStatus}
                     onChange={(e) => handleDataChange("appmtStatus", e || "")}
@@ -974,15 +987,15 @@ const CampaignEdit = () => {
                 {/* ── Treatment Planned ── */}
                 <Col
                   lg={2}
-                  md={2}
-                  sm={2}
+                  md={3}
+                  sm={12}
                   className="d-flex align-items-center mb-3"
                 >
                   <Form.Label className="mb-0">
                     <h6>Treatment Planned</h6>
                   </Form.Label>
                 </Col>
-                <Col lg={6} md={6} sm={6} className="mb-3">
+                <Col lg={6} md={9} sm={12} className="mb-3">
                   <Select
                     mode="multiple"
                     style={{ width: "99%" }}
@@ -1008,7 +1021,7 @@ const CampaignEdit = () => {
                     </div>
                   )}
                 </Col>
-                <Col lg={4} md={4} sm={4} className="mb-3">
+                <Col lg={4} md={12} sm={12} className="mb-3">
                   <Select
                     mode="multiple"
                     style={{ width: "99%" }}
@@ -1026,8 +1039,8 @@ const CampaignEdit = () => {
                 {/* ── Schedule Closure Tag ── */}
                 <Col
                   lg={2}
-                  md={2}
-                  sm={2}
+                  md={3}
+                  sm={12}
                   className="d-flex align-items-center mb-3"
                 >
                   <Form.Label className="mb-0">
@@ -1039,7 +1052,7 @@ const CampaignEdit = () => {
                     </h6>
                   </Form.Label>
                 </Col>
-                <Col lg={6} md={6} sm={6} className="mb-3">
+                <Col lg={6} md={9} sm={12} className="mb-3">
                   <Select
                     mode="tags"
                     allowClear
@@ -1076,19 +1089,19 @@ const CampaignEdit = () => {
                     </div>
                   )}
                 </Col>
-                <Col lg={4} md={4} sm={4}></Col>
+                <Col lg={4} md={0} sm={0} className="d-none d-lg-block"></Col>
                 {/* ── Choose Any ── */}
                 <Col
                   lg={2}
-                  md={2}
-                  sm={2}
+                  md={3}
+                  sm={12}
                   className="d-flex align-items-center mb-3"
                 >
                   <Form.Label className="mb-0">
                     <h6>Choose Any</h6>
                   </Form.Label>
                 </Col>
-                <Col lg={10} md={10} sm={10} className="mb-3">
+                <Col lg={10} md={9} sm={12} className="mb-3">
                   <Select
                     className="selectTime"
                     name="optional"
@@ -1097,6 +1110,7 @@ const CampaignEdit = () => {
                       fontSize: "medium",
                       fontWeight: "600",
                       width: "200px",
+                      maxWidth: "100%",
                     }}
                     value={data.optional}
                     onChange={(e) => handleDataChange("optional", e || "")}
@@ -1112,18 +1126,18 @@ const CampaignEdit = () => {
                 {/* ── Treatment Completed ── */}
                 <Col
                   lg={2}
-                  md={2}
-                  sm={2}
+                  md={3}
+                  sm={12}
                   className="d-flex align-items-center mb-3"
                 >
                   <Form.Label className="mb-0">
                     <h6>Treatment Completed</h6>
                   </Form.Label>
                 </Col>
-                <Col lg={10} md={10} sm={10} className="mb-3">
+                <Col lg={10} md={9} sm={12} className="mb-3">
                   <Select
                     mode="multiple"
-                    style={{ width: "58.5%" }}
+                    style={{ width: "100%", maxWidth: 600 }}
                     placeholder="Any Services"
                     disabled={restrict}
                     value={completed}
@@ -1142,15 +1156,15 @@ const CampaignEdit = () => {
                 {/* ── Future Appointment ── */}
                 <Col
                   lg={2}
-                  md={2}
-                  sm={2}
+                  md={3}
+                  sm={12}
                   className="d-flex align-items-center mb-3"
                 >
                   <Form.Label className="mb-0">
                     <h6>Future Appointment</h6>
                   </Form.Label>
                 </Col>
-                <Col lg={10} md={10} sm={10} className="mb-3">
+                <Col lg={10} md={9} sm={12} className="mb-3">
                   <Switch
                     size="small"
                     name="futureAppmt"
@@ -1161,12 +1175,17 @@ const CampaignEdit = () => {
                 </Col>
 
                 {/* ── Patient Status ── */}
-                <Col lg={2} md={2} sm={2} className="d-flex align-items-center">
+                <Col
+                  lg={2}
+                  md={3}
+                  sm={12}
+                  className="d-flex align-items-center"
+                >
                   <Form.Label className="mb-0">
                     <h6>Patient Status</h6>
                   </Form.Label>
                 </Col>
-                <Col lg={10} md={10} sm={10}>
+                <Col lg={10} md={9} sm={12}>
                   <span className="status_complete">Active</span>
                 </Col>
               </Row>
@@ -1199,19 +1218,19 @@ const CampaignEdit = () => {
               <Col
                 lg={2}
                 md={4}
-                sm={6}
+                sm={12}
                 className="d-flex align-items-center mb-2"
               >
                 <Form.Label className="d-flex align-items-center mb-3">
                   <h6 className="mb-0">Scheduled Closure Rules</h6>
                 </Form.Label>
               </Col>
-              <Col lg={10} md={8} sm={6} className="mb-3">
+              <Col lg={10} md={8} sm={12} className="mb-3">
                 <Select
                   name="scheduleClosureRules"
                   value={closeCamp}
                   disabled={restrict}
-                  style={{ width: "50%" }}
+                  style={{ width: "100%", maxWidth: 400 }}
                   onChange={(value) => setCloseCamp(value)}
                 >
                   {SchedulesCloser.map((x) => (
@@ -1222,8 +1241,13 @@ const CampaignEdit = () => {
                 </Select>
               </Col>
 
-              <Col lg={2} md={2} sm={2} className="mb-3"></Col>
-              <Col lg={10} md={10} sm={10}>
+              <Col
+                lg={2}
+                md={2}
+                sm={2}
+                className="mb-3 d-none d-md-block"
+              ></Col>
+              <Col lg={10} md={10} sm={12}>
                 <label
                   style={{
                     cursor: restrict ? "not-allowed" : "pointer",
@@ -1257,7 +1281,7 @@ const CampaignEdit = () => {
             lg={12}
             md={12}
             sm={12}
-            className="d-flex justify-content-center"
+            className="d-flex justify-content-center flex-wrap gap-2"
           >
             <Button
               className="btn btn-primary"
@@ -1276,7 +1300,7 @@ const CampaignEdit = () => {
             </Button>
             <Button
               className="btn btn-primary"
-              style={{ height: "max-content", marginLeft: "1rem" }}
+              style={{ height: "max-content" }}
               onClick={saveView}
               disabled={isLoadingSaveAndView}
             >
