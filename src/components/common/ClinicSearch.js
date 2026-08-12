@@ -124,21 +124,25 @@ const ClinicSearch = () => {
   }, [dispatch]);
 
   useEffect(() => {
-    setInputFieldsValue("");
-    setInputFields(66);
-    if (clinics && clinics.length > 0) {
-      if (!inputFields) {
-        setInputFieldsValue(clinics[0].clinicName);
-        setInputFields(clinics[0].id);
-      } else {
-        const selectedClinic = clinics.find((x) => x.id === inputFields);
-        if (selectedClinic) {
-          setInputFieldsValue(selectedClinic.clinicName);
-          setInputFields(selectedClinic.id);
-        }
+    if (!clinics || clinics.length === 0) return;
+
+    // Only set default if no clinic is already selected
+    if (!inputFields) {
+      const defaultClinic =
+        clinics.find((clinic) => clinic.id === 66) || clinics[0];
+
+      setInputFields(defaultClinic.id);
+      setInputFieldsValue(defaultClinic.clinicName);
+    } else {
+      const selectedClinic = clinics.find(
+        (clinic) => clinic.id === inputFields,
+      );
+
+      if (selectedClinic) {
+        setInputFieldsValue(selectedClinic.clinicName);
       }
     }
-  }, [clinics, inputFields, setInputFields, setInputFieldsValue]);
+  }, [clinics]);
 
   useEffect(() => {
     if (inputFields === 66) {
