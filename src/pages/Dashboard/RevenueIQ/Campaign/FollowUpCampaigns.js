@@ -70,7 +70,9 @@ const FollowUpCampaigns = () => {
   // breakpoint (previously hidden on mobile via "d-none d-md-flex"). The
   // wrapper below just uses "d-flex ... flex-wrap" so the controls stack
   // onto their own lines on narrow screens instead of overflowing.
-  const [statusFilter, setStatusFilter] = useState("All");
+  // Default status filter is "Active" so the grid opens showing only
+  // active campaigns rather than every status.
+  const [statusFilter, setStatusFilter] = useState("Active");
   const [scheduleFilter, setScheduleFilter] = useState("All");
   const [dateRange, setDateRange] = useState(null); // [moment, moment] | null
 
@@ -385,8 +387,6 @@ const FollowUpCampaigns = () => {
     }
 
     if (scheduleFilter === "DateRange") {
-      // Only campaigns where isNeverEnding is false
-      // and both startDate and endDate are available
       data = data.filter((row) => {
         if (row?.isNeverEnding === true) {
           return false;
@@ -525,11 +525,6 @@ const FollowUpCampaigns = () => {
         )}
         <Row className="mb-3">
           <Col xs={12}>
-            {/*
-              AG Grid doesn't reflow columns on narrow screens, so on mobile
-              we let the grid keep its natural column widths and scroll
-              horizontally inside this wrapper instead of squashing/wrapping.
-            */}
             <div
               className="table-responsive-wrapper"
               style={{ width: "100%", overflowX: "auto" }}
