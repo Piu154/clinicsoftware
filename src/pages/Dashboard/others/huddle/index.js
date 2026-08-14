@@ -1,14 +1,19 @@
 import { Dropdown, Menu, Popover } from "antd";
 import React, { useContext, useEffect, useState, useMemo } from "react";
 import { Card, Col, Container, Row } from "react-bootstrap";
-import { BsThreeDots } from "react-icons/bs";
+import { BsThreeDots, BsClock } from "react-icons/bs";
+import { FaChartLine, FaDollarSign, FaHourglassHalf } from "react-icons/fa";
+import { HiOutlineUserGroup } from "react-icons/hi";
+import { FiUser } from "react-icons/fi";
 import FilterDashboard from "../../dashboardHome/FilterDashboard";
 import { AgGridReact } from "ag-grid-react";
 import "ag-grid-community/styles/ag-grid.css";
 import "ag-grid-community/styles/ag-theme-alpine.css";
 import { useDispatch, useSelector } from "react-redux";
 import {
+  fetchHuddleBasic,
   fetchHuddleBirthday,
+  fetchhuddleGetAppointment,
   fetchnewPatientScheduled,
 } from "../../../../redux/HuddleSlice/HuddleSlice";
 import { Context } from "../../../../components/common/AppCentralisedDataStore";
@@ -201,6 +206,37 @@ const newPatientsScheduledHelpText = (
     </div>
   </>
 );
+// const scheduledForDoctorsHelpText = (
+//   <>
+//     <h5>Scheduled for Doctors – Help</h5>
+
+//     <strong>Description:</strong>
+//     <div style={{ marginTop: "8px" }}>
+//       This widget displays all appointments scheduled with doctors for the
+//       selected date range and clinic.
+//     </div>
+
+//     <div style={{ marginTop: "8px" }}>
+//       <strong>Columns:</strong>
+//     </div>
+//     <div style={{ marginTop: "8px" }}>
+//       <ul style={{ marginLeft: "16px" }}>
+//         <li>Time – Scheduled appointment time.</li>
+//         <li>Patient – Patient's name. Click to open the patient profile.</li>
+//         <li>Codes – Procedure codes tied to the appointment.</li>
+//         <li>Next Recall – The patient's next recall date, if any.</li>
+//       </ul>
+//     </div>
+
+//     <div style={{ marginTop: "8px" }}>
+//       <strong>Note:</strong>
+//     </div>
+//     <div style={{ marginTop: "8px" }}>
+//       Clicking a patient's name opens their full profile in the patient overview
+//       panel.
+//     </div>
+//   </>
+// );
 const CardDropdown = ({ helpMsg, helpContent }) => (
   <Dropdown
     placement="topRight"
@@ -232,6 +268,293 @@ const CardDropdown = ({ helpMsg, helpContent }) => (
     <BsThreeDots className="text_color cursors" />
   </Dropdown>
 );
+
+// ── Today's Numbers ──────────────────────────────────────────────────────────
+const StatCard = ({
+  icon,
+  iconBg,
+  title,
+  value,
+  subtitle,
+  showGrid = true,
+}) => (
+  <Card className="p-3 my-2 rounded_md shadow-md h-100">
+    <div className="d-flex justify-content-between align-items-start">
+      <div
+        className="d-flex align-items-center justify-content-center rounded-circle"
+        style={{ width: 36, height: 36, background: iconBg }}
+      >
+        {icon}
+      </div>
+      <div className="d-flex align-items-center" style={{ gap: 8 }}>
+        {/* {showGrid && (
+          <span
+            className="text_color"
+            style={{
+              display: "inline-block",
+              width: 14,
+              height: 14,
+              border: "1.5px solid #9aa5b1",
+              position: "relative",
+            }}
+          >
+            <span
+              style={{
+                position: "absolute",
+                top: "50%",
+                left: 0,
+                right: 0,
+                borderTop: "1.5px solid #9aa5b1",
+              }}
+            />
+            <span
+              style={{
+                position: "absolute",
+                left: "50%",
+                top: 0,
+                bottom: 0,
+                borderLeft: "1.5px solid #9aa5b1",
+              }}
+            />
+          </span>
+        )} */}
+        <BsThreeDots className="text_color cursors" />
+      </div>
+    </div>
+
+    <p className="text-secondary mt-3 mb-1" style={{ fontSize: 14 }}>
+      {title}
+    </p>
+
+    <h4 className="fw-bold mb-0" style={{ color: "#1b2a55" }}>
+      {value}
+    </h4>
+
+    {subtitle && (
+      <div
+        className="d-flex align-items-center text-secondary mt-2"
+        style={{ fontSize: 12, gap: 4 }}
+      >
+        <BsClock size={12} />
+        <span>{subtitle}</span>
+      </div>
+    )}
+  </Card>
+);
+
+const TodaysNumbers = ({
+  mtdProd,
+  arDue,
+  txPending,
+  unscheduledFamMembers,
+}) => (
+  <>
+    <p className="fw-bold mb-2" style={{ color: "#1b2a55" }}>
+      Today's Numbers
+    </p>
+    <Row>
+      <Col lg={3} md={6} sm={12}>
+        <StatCard
+          icon={<FaChartLine color="#28a745" size={16} />}
+          iconBg="#e6f7ec"
+          title="MTD Prod"
+          value={`$${(mtdProd ?? 0).toLocaleString()}`}
+          // subtitle="Month-to-Date"
+        />
+      </Col>
+      <Col lg={3} md={6} sm={12}>
+        <StatCard
+          icon={<FaDollarSign color="#e04f6e" size={16} />}
+          iconBg="#fdeaee"
+          title="AR Due"
+          value={`$${(arDue ?? 0).toLocaleString()}`}
+        />
+      </Col>
+      <Col lg={3} md={6} sm={12}>
+        <StatCard
+          icon={<FaHourglassHalf color="#f5a623" size={16} />}
+          iconBg="#fdf3e0"
+          title="Tx Pending"
+          value={`$${(txPending ?? 0).toLocaleString()}`}
+        />
+      </Col>
+      <Col lg={3} md={6} sm={12}>
+        <StatCard
+          icon={<HiOutlineUserGroup color="#1b6fd1" size={18} />}
+          iconBg="#e7f0fc"
+          title="Unscheduled Fam Members"
+          value={unscheduledFamMembers ?? 0}
+        />
+      </Col>
+    </Row>
+  </>
+);
+
+// ── Scheduled for Doctors ────────────────────────────────────────────────────
+const ScheduledForDoctors = ({
+  scheduled,
+  patientsScheduled,
+  newPatientsScheduled,
+  availableUnits,
+  rowData = [],
+  columnDefs,
+  defaultColDef,
+  helpMsg,
+  isLoading = false,
+}) => {
+  return (
+    <>
+      <p className="fw-bold mb-2 mt-4" style={{ color: "#1b2a55" }}>
+        Scheduled for Doctors
+      </p>
+      <Card className="p-3 my-2 rounded_md shadow-md">
+        <div className="d-flex justify-content-end align-items-center">
+          <div className="d-flex align-items-center me-3">
+            <FiUser className="text_color me-1" />
+          </div>
+          <CardDropdown
+            helpMsg={helpMsg}
+            // helpContent={scheduledForDoctorsHelpText}
+          />
+        </div>
+
+        <Row className="mb-2">
+          <Col md={3} sm={6} xs={6}>
+            <div className="d-flex justify-content-between align-items-center">
+              <p className="text-secondary mb-1" style={{ fontSize: 14 }}>
+                Scheduled
+              </p>
+            </div>
+            <h5 className="fw-bold" style={{ color: "#1b2a55" }}>
+              ${(scheduled ?? 0).toLocaleString()}
+            </h5>
+          </Col>
+          <Col md={3} sm={6} xs={6}>
+            <p className="text-secondary mb-1" style={{ fontSize: 14 }}>
+              Patients Scheduled
+            </p>
+            <h5 className="fw-bold" style={{ color: "#1b2a55" }}>
+              {patientsScheduled ?? 0}
+            </h5>
+          </Col>
+          <Col md={3} sm={6} xs={6}>
+            <p className="text-secondary mb-1" style={{ fontSize: 14 }}>
+              New Patients Scheduled
+            </p>
+            <h5 className="fw-bold" style={{ color: "#1b2a55" }}>
+              {newPatientsScheduled ?? 0}
+            </h5>
+          </Col>
+          <Col md={3} sm={6} xs={6}>
+            <p className="text-secondary mb-1" style={{ fontSize: 14 }}>
+              Available Units
+            </p>
+            <h5 className="fw-bold" style={{ color: "#1b2a55" }}>
+              {availableUnits ?? 0}
+            </h5>
+          </Col>
+        </Row>
+
+        {/* <div
+          className="d-flex align-items-center text-secondary mb-3"
+          style={{ fontSize: 13, gap: 4 }}
+        >
+          <FiUser size={14} />
+          <span>Doctor</span>
+          <span className="ms-2">Appointments Scheduled</span>
+        </div> */}
+
+        {/* <div
+          className="d-flex justify-content-between align-items-center flex-wrap mb-3"
+          style={{ gap: 12 }}
+        >
+          <div className="d-flex" style={{ gap: 10 }}>
+            <button
+              type="button"
+              className="btn"
+              style={{
+                background: "#20c997",
+                color: "#fff",
+                borderRadius: 20,
+                padding: "6px 20px",
+                border: "none",
+                fontSize: 14,
+              }}
+            >
+              Create <span style={{ marginLeft: 4 }}>&#9998;</span>
+            </button>
+            <button
+              type="button"
+              className="btn"
+              style={{
+                background: "#fff",
+                color: "#1b2a55",
+                borderRadius: 20,
+                padding: "6px 20px",
+                border: "1px solid #d9dee3",
+                fontSize: 14,
+              }}
+            >
+              Filter <span style={{ marginLeft: 4 }}>&#9662;</span>
+            </button>
+          </div>
+
+          <input
+            type="text"
+            placeholder="Search"
+            className="form-control"
+            style={{ maxWidth: 220, borderRadius: 6 }}
+          />
+        </div> */}
+
+        <div
+          className="ag-theme-alpine position-relative"
+          style={{ height: "40vh", width: "100%", color: "#1b2a55" }}
+        >
+          {isLoading && (
+            <div
+              className="d-flex flex-column align-items-center justify-content-center"
+              style={{
+                position: "absolute",
+                inset: 0,
+                zIndex: 5,
+                background: "rgba(255, 255, 255, 0.75)",
+              }}
+            >
+              <div
+                className="spinner-border"
+                role="status"
+                style={{ color: "#1b2a55", width: 36, height: 36 }}
+              >
+                <span className="visually-hidden">Loading...</span>
+              </div>
+              <span className="text-secondary mt-2" style={{ fontSize: 13 }}>
+                Loading appointments...
+              </span>
+            </div>
+          )}
+          <AgGridReact
+            rowData={isLoading ? [] : rowData}
+            columnDefs={columnDefs}
+            defaultColDef={defaultColDef}
+            animateRows={true}
+            enableBrowserTooltips={true}
+            pagination={true}
+            paginationPageSize={10}
+            paginationPageSizeSelector={[10, 25, 50, 100]}
+            debounceVerticalScrollbar={true}
+            overlayNoRowsTemplate={
+              isLoading
+                ? "<span></span>"
+                : "<span>No appointments to show</span>"
+            }
+          />
+        </div>
+      </Card>
+    </>
+  );
+};
+
 const Huddle = () => {
   const navigation = useNavigate();
   const {
@@ -251,6 +574,10 @@ const Huddle = () => {
     isLoadinghuddleBirthday,
     newPatientScheduledData,
     isLoadingnewPatientScheduled,
+    huddleBasicData,
+    isLoadinghuddleBasic,
+    huddleGetAppointmentsData,
+    isLoadinghuddleGetAppointment,
   } = useSelector((state) => state.huddleSlices);
 
   const [patientOverViewData, setPatientOverViewData] = useState([]);
@@ -269,6 +596,20 @@ const Huddle = () => {
     );
     dispatch(
       fetchnewPatientScheduled({
+        clinicid: inputFields,
+        startDate: startDate,
+        endDate: endDate,
+      }),
+    );
+    dispatch(
+      fetchHuddleBasic({
+        clinicid: inputFields,
+        startDate: startDate,
+        endDate: endDate,
+      }),
+    );
+    dispatch(
+      fetchhuddleGetAppointment({
         clinicid: inputFields,
         startDate: startDate,
         endDate: endDate,
@@ -418,6 +759,69 @@ const Huddle = () => {
     },
   ]);
 
+  // ── Scheduled for Doctors grid columns ──────────────────────────────────────
+  // Defined here (not as module-level constant) because the Patient cell
+  // renderer needs access to openPatientOverView, which opens the same
+  // patient profile modal used by the other grids.
+  const [scheduledForDoctorsColumns] = useState([
+    {
+      headerName: "Time",
+      field: "time",
+      minWidth: 100,
+      flex: 1,
+    },
+    {
+      headerName: "Patient",
+      field: "patient",
+      minWidth: 160,
+      flex: 2,
+      cellRenderer: (params) => (
+        <p
+          className="ag_grid_caps cursors head_td"
+          onClick={() => openPatientOverView(params)}
+        >
+          {params.value}
+        </p>
+      ),
+    },
+    {
+      headerName: "$$",
+      field: "amount",
+      minWidth: 90,
+      flex: 1,
+    },
+    {
+      headerName: "Codes",
+      field: "codes",
+      minWidth: 110,
+      flex: 1,
+    },
+    {
+      headerName: "Tx",
+      field: "tx",
+      minWidth: 80,
+      flex: 1,
+    },
+    {
+      headerName: "Unscheduled Family",
+      field: "unscheduledFamily",
+      minWidth: 150,
+      flex: 1,
+    },
+    {
+      headerName: "Balance",
+      field: "balance",
+      minWidth: 100,
+      flex: 1,
+    },
+    {
+      headerName: "Next Recall",
+      field: "nextRecall",
+      minWidth: 120,
+      flex: 1,
+    },
+  ]);
+
   const defaultColDef = {
     filter: true,
     sortable: true,
@@ -427,10 +831,58 @@ const Huddle = () => {
     minWidth: 100,
   };
 
+  // ── New Patients Scheduled: slice unwrapped → { totalCount, result } ───────
+  const newPatientsScheduledRowData = useMemo(
+    () => newPatientScheduledData?.result ?? [],
+    [newPatientScheduledData],
+  );
+
+  // ── Scheduled for Doctors: slice unwrapped → { scheduled, ptsScheduled, data } ─
+  const appointmentsScheduledAmount = huddleGetAppointmentsData?.scheduled ?? 0;
+  const appointmentsPatientsScheduled =
+    huddleGetAppointmentsData?.ptsScheduled ?? 0;
+
+  const scheduledForDoctorsRowData = useMemo(() => {
+    const rows = huddleGetAppointmentsData?.data;
+    if (!Array.isArray(rows)) return [];
+    return rows.map((row) => ({
+      id: row.id,
+      time: row.startTime ? moment(row.startTime).format("hh:mm A") : "",
+      patient: row.name ?? "",
+      amount: "",
+      codes: row.procCodes ?? "",
+      tx: "",
+      unscheduledFamily: "",
+      balance: "",
+      nextRecall: row.nextRecallDate
+        ? moment(row.nextRecallDate).format("MM-DD-YYYY")
+        : "",
+    }));
+  }, [huddleGetAppointmentsData]);
+
   return (
     <>
       <Container className="mt-2">
         <FilterDashboard />
+
+        <TodaysNumbers
+          mtdProd={huddleBasicData ?? 0}
+          arDue={0}
+          txPending={0}
+          unscheduledFamMembers={0}
+        />
+
+        <ScheduledForDoctors
+          scheduled={appointmentsScheduledAmount}
+          patientsScheduled={appointmentsPatientsScheduled}
+          newPatientsScheduled={newPatientScheduledData?.totalCount ?? 0}
+          availableUnits={0}
+          rowData={scheduledForDoctorsRowData}
+          columnDefs={scheduledForDoctorsColumns}
+          defaultColDef={defaultColDef}
+          helpMsg={helpMsg}
+          isLoading={isLoadinghuddleGetAppointment}
+        />
 
         <Row className="my-4">
           {/* ── Patients with Birthdays ── */}
@@ -479,7 +931,7 @@ const Huddle = () => {
                 style={{ height: "40vh", width: "100%", color: "#1b2a55" }}
               >
                 <AgGridReact
-                  rowData={newPatientScheduledData ?? []}
+                  rowData={newPatientsScheduledRowData}
                   columnDefs={patientsScheduled}
                   defaultColDef={defaultColDef}
                   animateRows={true}
@@ -499,10 +951,7 @@ const Huddle = () => {
               <div className="d-flex justify-content-between align-items-center">
                 <div />
                 <p className="text-secondary">Top Referring Patients</p>
-                <CardDropdown
-                  helpMsg={helpMsg}
-                  // helpContent={newPatientsScheduledHelpText}
-                />
+                <CardDropdown helpMsg={helpMsg} />
               </div>
               <div
                 className="ag-theme-alpine mt-4"

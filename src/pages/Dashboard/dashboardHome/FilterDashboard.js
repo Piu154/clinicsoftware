@@ -78,6 +78,12 @@ import { fetchcollectionReportData } from "../../../redux/Collectionreport/Colle
 import { fetchMarketing } from "../../../redux/MarketingSlice/MarketingSlice";
 import { fetchenterPrisePaymentRepor } from "../../../redux/EnterprisePaymentReport/EnterprisePaymentReportSlice";
 import { fetchPatientSeen } from "../../../redux/PatientSeenSlice/PatientSennSlice";
+import {
+  fetchHuddleBasic,
+  fetchHuddleBirthday,
+  fetchhuddleGetAppointment,
+  fetchnewPatientScheduled,
+} from "../../../redux/HuddleSlice/HuddleSlice";
 const { RangePicker } = DatePicker;
 // ];
 const dateFormat = "MM-DD-YYYY";
@@ -518,7 +524,42 @@ const FilterDashboard = ({
           ),
         );
       }
-
+      if (path === "/dashboard/huddle") {
+        promises.push(
+          dispatch(
+            fetchHuddleBirthday({ clinicid: inputFields, startDate, endDate }),
+          ),
+        );
+      }
+      if (path === "/dashboard/huddle") {
+        promises.push(
+          dispatch(
+            fetchnewPatientScheduled({
+              clinicid: inputFields,
+              startDate,
+              endDate,
+            }),
+          ),
+        );
+      }
+      if (path === "/dashboard/huddle") {
+        promises.push(
+          dispatch(
+            fetchHuddleBasic({ clinicid: inputFields, startDate, endDate }),
+          ),
+        );
+      }
+      if (path === "/dashboard/huddle") {
+        promises.push(
+          dispatch(
+            fetchhuddleGetAppointment({
+              clinicid: inputFields,
+              startDate,
+              endDate,
+            }),
+          ),
+        );
+      }
       // if (path === '/dashboard/Production-Leaderborad') {
       //   promises.push(dispatch());
       // }
