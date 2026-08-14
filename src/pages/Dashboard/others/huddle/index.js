@@ -357,7 +357,7 @@ const TodaysNumbers = ({
         <StatCard
           icon={<FaChartLine color="#28a745" size={16} />}
           iconBg="#e6f7ec"
-          title="MTD Prod"
+          title="Daily Prod"
           value={`$${(mtdProd ?? 0).toLocaleString()}`}
           // subtitle="Month-to-Date"
         />
