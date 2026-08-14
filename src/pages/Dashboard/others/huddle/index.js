@@ -390,7 +390,6 @@ const TodaysNumbers = ({
   </>
 );
 
-// ── Scheduled for Doctors ────────────────────────────────────────────────────
 const ScheduledForDoctors = ({
   scheduled,
   patientsScheduled,
@@ -405,7 +404,7 @@ const ScheduledForDoctors = ({
   return (
     <>
       <p className="fw-bold mb-2 mt-4" style={{ color: "#1b2a55" }}>
-        Scheduled for Doctors
+        Scheduled for Providers
       </p>
       <Card className="p-3 my-2 rounded_md shadow-md">
         <div className="d-flex justify-content-end align-items-center">
@@ -579,7 +578,7 @@ const Huddle = () => {
     huddleGetAppointmentsData,
     isLoadinghuddleGetAppointment,
   } = useSelector((state) => state.huddleSlices);
-
+  // console.log("huddleGetAppointmentsData", huddleGetAppointmentsData);
   const [patientOverViewData, setPatientOverViewData] = useState([]);
   const [patientOverViewModal, setPatientOverViewModal] = useState(false);
   const helpMsg = (e) => {
@@ -759,10 +758,6 @@ const Huddle = () => {
     },
   ]);
 
-  // ── Scheduled for Doctors grid columns ──────────────────────────────────────
-  // Defined here (not as module-level constant) because the Patient cell
-  // renderer needs access to openPatientOverView, which opens the same
-  // patient profile modal used by the other grids.
   const [scheduledForDoctorsColumns] = useState([
     {
       headerName: "Time",
@@ -831,13 +826,11 @@ const Huddle = () => {
     minWidth: 100,
   };
 
-  // ── New Patients Scheduled: slice unwrapped → { totalCount, result } ───────
   const newPatientsScheduledRowData = useMemo(
     () => newPatientScheduledData?.result ?? [],
     [newPatientScheduledData],
   );
 
-  // ── Scheduled for Doctors: slice unwrapped → { scheduled, ptsScheduled, data } ─
   const appointmentsScheduledAmount = huddleGetAppointmentsData?.scheduled ?? 0;
   const appointmentsPatientsScheduled =
     huddleGetAppointmentsData?.ptsScheduled ?? 0;
