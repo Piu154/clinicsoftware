@@ -1,7 +1,7 @@
 import { Dropdown, Menu, Popover } from "antd";
 import React, { useContext, useEffect, useState, useMemo } from "react";
 import { Card, Col, Container, Row } from "react-bootstrap";
-import { BsThreeDots, BsClock } from "react-icons/bs";
+import { BsThreeDots, BsClock, BsThreeDotsVertical } from "react-icons/bs";
 import { FaChartLine, FaDollarSign, FaHourglassHalf } from "react-icons/fa";
 import { HiOutlineUserGroup } from "react-icons/hi";
 import { FiUser } from "react-icons/fi";
@@ -206,120 +206,250 @@ const newPatientsScheduledHelpText = (
     </div>
   </>
 );
-// const scheduledForDoctorsHelpText = (
-//   <>
-//     <h5>Scheduled for Doctors – Help</h5>
+const dailyProdHelpText = (
+  <>
+    <h5>Daily Prod – Help</h5>
 
-//     <strong>Description:</strong>
-//     <div style={{ marginTop: "8px" }}>
-//       This widget displays all appointments scheduled with doctors for the
-//       selected date range and clinic.
-//     </div>
+    <strong>Description:</strong>
+    <div style={{ marginTop: "8px" }}>
+      Daily Prod represents the total{" "}
+      <strong>
+        gross revenue generated from all completed dental procedures
+      </strong>{" "}
+      during the selected date range. It reflects the production amount{" "}
+      <strong>before deductions</strong>, such as adjustments, write-offs, or
+      discounts.
+    </div>
 
-//     <div style={{ marginTop: "8px" }}>
-//       <strong>Columns:</strong>
-//     </div>
-//     <div style={{ marginTop: "8px" }}>
-//       <ul style={{ marginLeft: "16px" }}>
-//         <li>Time – Scheduled appointment time.</li>
-//         <li>Patient – Patient's name. Click to open the patient profile.</li>
-//         <li>Codes – Procedure codes tied to the appointment.</li>
-//         <li>Next Recall – The patient's next recall date, if any.</li>
-//       </ul>
-//     </div>
+    <div style={{ marginTop: "8px" }}>
+      <strong>Calculation:</strong>
+    </div>
+    <div style={{ marginTop: "8px" }}>
+      <ul style={{ marginLeft: "16px" }}>
+        <li>
+          Filtering procedure records where{" "}
+          <strong>ProcStatus = 'C' (Completed)</strong>.
+        </li>
+        <li>
+          Including only procedures where <strong>ProcDate</strong> falls within
+          the selected date range.
+        </li>
+        <li>
+          Summing the <strong>ProcFee</strong> of all qualifying completed
+          procedures.
+        </li>
+      </ul>
+    </div>
 
-//     <div style={{ marginTop: "8px" }}>
-//       <strong>Note:</strong>
-//     </div>
-//     <div style={{ marginTop: "8px" }}>
-//       Clicking a patient's name opens their full profile in the patient overview
-//       panel.
-//     </div>
-//   </>
-// );
-const CardDropdown = ({ helpMsg, helpContent }) => (
-  <Dropdown
-    placement="topRight"
-    arrow
-    trigger={["click"]}
-    overlay={() => (
-      <Menu
-        items={[
-          {
-            label: <div>Set Goal</div>,
-            key: "0",
-          },
-          {
-            label: <span>Add to Home Page</span>,
-            key: "1",
-          },
-          {
-            label: <span>Show Detail Panel</span>,
-            key: "3",
-          },
-          {
-            label: <div onClick={() => helpMsg(helpContent)}>Help</div>,
-            key: "4",
-          },
-        ]}
-      />
-    )}
-  >
-    <BsThreeDots className="text_color cursors" />
-  </Dropdown>
+    <div style={{ marginTop: "8px" }}>
+      <strong>Formula:</strong>
+    </div>
+    <div style={{ marginTop: "8px" }}>
+      <strong>Daily Prod = SUM(ProcFee)</strong> for all completed procedures
+      within the selected date range.
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      <strong>Example:</strong>
+    </div>
+    <div style={{ marginTop: "8px" }}>
+      If three completed procedures within the selected time range have the
+      following fees:
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      <ul style={{ marginLeft: "16px" }}>
+        <li>$100</li>
+        <li>$200</li>
+        <li>$150</li>
+      </ul>
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      <strong>Daily Prod = $100 + $200 + $150 = $450</strong>
+    </div>
+  </>
 );
 
-// ── Today's Numbers ──────────────────────────────────────────────────────────
+const scheduledForDoctorsHelpText = (
+  <>
+    <h5>Scheduled for Providers – Help</h5>
+
+    <strong>Description:</strong>
+    <div style={{ marginTop: "8px" }}>
+      This section displays appointment scheduling information for the selected
+      date range.
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      <strong>Scheduled:</strong>
+    </div>
+    <div style={{ marginTop: "8px" }}>
+      <strong>Scheduled</strong> represents the{" "}
+      <strong>total number of unique appointments scheduled</strong> during the
+      selected date range.
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      <ul style={{ marginLeft: "16px" }}>
+        <li>Includes appointments within the selected date range.</li>
+        <li>
+          Excludes <strong>Broken</strong> and <strong>Cancelled</strong>{" "}
+          appointments.
+        </li>
+        <li>Each appointment is counted only once.</li>
+      </ul>
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      <strong>Calculation:</strong>
+    </div>
+    <div style={{ marginTop: "8px" }}>
+      <strong>
+        Scheduled = Total Unique Scheduled Appointments − Broken − Cancelled
+        Appointments
+      </strong>
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      <strong>Patients Scheduled:</strong>
+    </div>
+    <div style={{ marginTop: "8px" }}>
+      <strong>Patients Scheduled</strong> represents the{" "}
+      <strong>
+        total number of unique patients with scheduled appointments
+      </strong>{" "}
+      during the selected date range.
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      <ul style={{ marginLeft: "16px" }}>
+        <li>Includes only appointments that are not Broken or Cancelled.</li>
+        <li>
+          Each patient is counted only once, even if the patient has multiple
+          appointments.
+        </li>
+      </ul>
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      <strong>Calculation:</strong>
+    </div>
+    <div style={{ marginTop: "8px" }}>
+      <strong>Patients Scheduled = COUNT(DISTINCT Patient)</strong> for valid
+      scheduled appointments.
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      <strong>New Patients Scheduled:</strong>
+    </div>
+    <div style={{ marginTop: "8px" }}>
+      <strong>New Patients Scheduled</strong> represents the{" "}
+      <strong>
+        total number of new patients who have scheduled appointments
+      </strong>{" "}
+      during the selected date range.
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      <ul style={{ marginLeft: "16px" }}>
+        <li>
+          Includes only scheduled appointments that are not Broken or Cancelled.
+        </li>
+        <li>
+          Counts only patients identified as <strong>New Patients</strong> for
+          those appointments.
+        </li>
+        <li>Each new patient is counted once.</li>
+      </ul>
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      <strong>Calculation:</strong>
+    </div>
+    <div style={{ marginTop: "8px" }}>
+      <strong>New Patients Scheduled = COUNT(DISTINCT New Patients)</strong>{" "}
+      among valid scheduled appointments.
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      <strong>Example:</strong>
+    </div>
+    <div style={{ marginTop: "8px" }}>If the selected date range contains:</div>
+
+    <div style={{ marginTop: "8px" }}>
+      <ul style={{ marginLeft: "16px" }}>
+        <li>100 total appointments</li>
+        <li>5 Broken appointments</li>
+        <li>5 Cancelled appointments</li>
+        <li>70 unique patients</li>
+        <li>12 unique new patients</li>
+      </ul>
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      <ul style={{ marginLeft: "16px" }}>
+        <li>
+          <strong>Scheduled = 100 − 5 − 5 = 90</strong>
+        </li>
+        <li>
+          <strong>Patients Scheduled = 70</strong>
+        </li>
+        <li>
+          <strong>New Patients Scheduled = 12</strong>
+        </li>
+      </ul>
+    </div>
+  </>
+);
+const CardDropdown = ({ helpContent, helpMsg }) => {
+  const items = [
+    {
+      key: "help",
+      label: "Help",
+      onClick: () => {
+        if (typeof helpMsg === "function") {
+          helpMsg(helpContent);
+        }
+      },
+    },
+  ];
+
+  return (
+    <Dropdown menu={{ items }} trigger={["click"]} placement="bottomRight">
+      <button
+        type="button"
+        className="btn btn-link p-0 border-0 shadow-none"
+        onClick={(e) => e.preventDefault()}
+      >
+        <BsThreeDotsVertical size={18} />
+      </button>
+    </Dropdown>
+  );
+};
 const StatCard = ({
   icon,
   iconBg,
   title,
   value,
   subtitle,
-  showGrid = true,
+  helpMsg,
+  helpContent,
 }) => (
   <Card className="p-3 my-2 rounded_md shadow-md h-100">
     <div className="d-flex justify-content-between align-items-start">
       <div
         className="d-flex align-items-center justify-content-center rounded-circle"
-        style={{ width: 36, height: 36, background: iconBg }}
+        style={{
+          width: 36,
+          height: 36,
+          background: iconBg,
+        }}
       >
         {icon}
       </div>
-      <div className="d-flex align-items-center" style={{ gap: 8 }}>
-        {/* {showGrid && (
-          <span
-            className="text_color"
-            style={{
-              display: "inline-block",
-              width: 14,
-              height: 14,
-              border: "1.5px solid #9aa5b1",
-              position: "relative",
-            }}
-          >
-            <span
-              style={{
-                position: "absolute",
-                top: "50%",
-                left: 0,
-                right: 0,
-                borderTop: "1.5px solid #9aa5b1",
-              }}
-            />
-            <span
-              style={{
-                position: "absolute",
-                left: "50%",
-                top: 0,
-                bottom: 0,
-                borderLeft: "1.5px solid #9aa5b1",
-              }}
-            />
-          </span>
-        )} */}
-        <BsThreeDots className="text_color cursors" />
-      </div>
+
+      <CardDropdown helpMsg={helpMsg} helpContent={helpContent} />
     </div>
 
     <p className="text-secondary mt-3 mb-1" style={{ fontSize: 14 }}>
@@ -341,12 +471,12 @@ const StatCard = ({
     )}
   </Card>
 );
-
 const TodaysNumbers = ({
   mtdProd,
   arDue,
   txPending,
   unscheduledFamMembers,
+  helpMsg,
 }) => (
   <>
     <p className="fw-bold mb-2" style={{ color: "#1b2a55" }}>
@@ -359,7 +489,8 @@ const TodaysNumbers = ({
           iconBg="#e6f7ec"
           title="Daily Prod"
           value={`$${(mtdProd ?? 0).toLocaleString()}`}
-          // subtitle="Month-to-Date"
+          helpMsg={helpMsg}
+          helpContent={dailyProdHelpText}
         />
       </Col>
       <Col lg={3} md={6} sm={12}>
@@ -413,7 +544,7 @@ const ScheduledForDoctors = ({
           </div>
           <CardDropdown
             helpMsg={helpMsg}
-            // helpContent={scheduledForDoctorsHelpText}
+            helpContent={scheduledForDoctorsHelpText}
           />
         </div>
 
@@ -857,12 +988,12 @@ const Huddle = () => {
     <>
       <Container className="mt-2">
         <FilterDashboard />
-
         <TodaysNumbers
           mtdProd={huddleBasicData ?? 0}
           arDue={0}
           txPending={0}
           unscheduledFamMembers={0}
+          helpMsg={helpMsg}
         />
 
         <ScheduledForDoctors
@@ -939,7 +1070,7 @@ const Huddle = () => {
           </Col>
 
           {/* ── Top Referring Patients ── */}
-          <Col lg={6}>
+          {/* <Col lg={6}>
             <Card className="p-3 my-2 rounded_md shadow-md">
               <div className="d-flex justify-content-between align-items-center">
                 <div />
@@ -963,10 +1094,10 @@ const Huddle = () => {
                 />
               </div>
             </Card>
-          </Col>
+          </Col> */}
 
           {/* ── Patients with Incomplete Info ── */}
-          <Col lg={6}>
+          <Col>
             <Card className="p-3 my-2 rounded_md shadow-md">
               <div className="d-flex justify-content-between align-items-center">
                 <div />
