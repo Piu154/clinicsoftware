@@ -66,7 +66,7 @@ const ClinicSearch = () => {
       try {
         if (connection.state === signalR.HubConnectionState.Disconnected) {
           await connection.start();
-          console.log("SignalR Connected");
+          // console.log("SignalR Connected");
         }
 
         if (inputFields) {

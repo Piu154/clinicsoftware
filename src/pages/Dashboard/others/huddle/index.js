@@ -270,7 +270,53 @@ const dailyProdHelpText = (
     </div>
   </>
 );
+const dueARPatientsScheduledHelpText = (
+  <>
+    <h5>AR Due – Help</h5>
 
+    <strong>Description:</strong>
+    <div style={{ marginTop: "8px" }}>
+      This KPI, <strong>"Due AR Patients Scheduled,"</strong> measures the
+      number of patients who have been scheduled for appointments and have
+      outstanding accounts receivable (AR). This is an important metric for
+      dental offices to track, as it helps ensure that patients who owe money
+      are still receiving necessary dental care while making arrangements to
+      settle their dues.
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      <strong>How to Calculate:</strong>
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      the number of patients who have outstanding balances (accounts receivable)
+      and have been scheduled for future appointments within a specific period.
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      <strong>Example:</strong>
+    </div>
+
+    <div style={{ marginTop: "8px" }}>If you have 100 patients in total:</div>
+
+    <div style={{ marginTop: "8px" }}>
+      <ul style={{ marginLeft: "16px" }}>
+        <li>50 of these patients have outstanding balances.</li>
+        <li>
+          Out of these 50 patients, 30 have been scheduled for upcoming
+          appointments.
+        </li>
+      </ul>
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      <strong>
+        Therefore, Due AR Patients Scheduled = Number of patients with
+        outstanding balances who are scheduled for appointments = 30
+      </strong>
+    </div>
+  </>
+);
 const scheduledForDoctorsHelpText = (
   <>
     <h5>Scheduled for Providers – Help</h5>
@@ -499,6 +545,8 @@ const TodaysNumbers = ({
           iconBg="#fdeaee"
           title="AR Due"
           value={`$${(arDue ?? 0).toLocaleString()}`}
+          helpMsg={helpMsg}
+          helpContent={dueARPatientsScheduledHelpText}
         />
       </Col>
       <Col lg={3} md={6} sm={12}>
@@ -709,43 +757,43 @@ const Huddle = () => {
     huddleGetAppointmentsData,
     isLoadinghuddleGetAppointment,
   } = useSelector((state) => state.huddleSlices);
-  // console.log("huddleGetAppointmentsData", huddleGetAppointmentsData);
+  // console.log("huddleBasicData", huddleBasicData);
   const [patientOverViewData, setPatientOverViewData] = useState([]);
   const [patientOverViewModal, setPatientOverViewModal] = useState(false);
   const helpMsg = (e) => {
     setMsg(e);
     setIsModalOpen(true);
   };
-  useEffect(() => {
-    dispatch(
-      fetchHuddleBirthday({
-        clinicid: inputFields,
-        startDate: startDate,
-        endDate: endDate,
-      }),
-    );
-    dispatch(
-      fetchnewPatientScheduled({
-        clinicid: inputFields,
-        startDate: startDate,
-        endDate: endDate,
-      }),
-    );
-    dispatch(
-      fetchHuddleBasic({
-        clinicid: inputFields,
-        startDate: startDate,
-        endDate: endDate,
-      }),
-    );
-    dispatch(
-      fetchhuddleGetAppointment({
-        clinicid: inputFields,
-        startDate: startDate,
-        endDate: endDate,
-      }),
-    );
-  }, [inputFields, startDate, endDate]);
+  // useEffect(() => {
+  //   dispatch(
+  //     fetchHuddleBirthday({
+  //       clinicid: inputFields,
+  //       startDate: startDate,
+  //       endDate: endDate,
+  //     }),
+  //   );
+  //   dispatch(
+  //     fetchnewPatientScheduled({
+  //       clinicid: inputFields,
+  //       startDate: startDate,
+  //       endDate: endDate,
+  //     }),
+  //   );
+  //   dispatch(
+  //     fetchHuddleBasic({
+  //       clinicid: inputFields,
+  //       startDate: startDate,
+  //       endDate: endDate,
+  //     }),
+  //   );
+  //   dispatch(
+  //     fetchhuddleGetAppointment({
+  //       clinicid: inputFields,
+  //       startDate: startDate,
+  //       endDate: endDate,
+  //     }),
+  //   );
+  // }, [inputFields, startDate, endDate]);
 
   const openPatientOverView = (params) => {
     setPatientOverViewData(params?.data?.id);
@@ -989,9 +1037,9 @@ const Huddle = () => {
       <Container className="mt-2">
         <FilterDashboard />
         <TodaysNumbers
-          mtdProd={huddleBasicData ?? 0}
-          arDue={0}
-          txPending={0}
+          mtdProd={huddleBasicData?.mtdProd ?? 0}
+          arDue={huddleBasicData?.arDue ?? 0}
+          txPending={huddleBasicData?.txPending ?? 0}
           unscheduledFamMembers={0}
           helpMsg={helpMsg}
         />
