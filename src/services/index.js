@@ -5,14 +5,12 @@ import Cookies from "js-cookie";
 const setSession = (token) => {
   if (token) {
     localStorage.setItem("_t", token);
-    // axios.defaults.headers.common["Authorization"] = "Bearer " + token;
   } else {
     localStorage.removeItem("_t");
     localStorage.removeItem("persist:auth");
     localStorage.removeItem("expTime");
     localStorage.removeItem("lastRoute");
-    localStorage.clear();
-    // delete axios.defaults.headers.common["Authorization"];
+    // remove the blanket localStorage.clear()
   }
 };
 // const setSession = (token) =>
@@ -44,10 +42,23 @@ export const getUserDetails = () => {
   return JSON.parse(pageUrls);
 };
 // user
+// export const getUser = () => {
+//   const token = localStorage.getItem("_t");
+//   if (!token) return false;
+//   return JSON.parse(decode(token.split(".")[1]));
+// };
+
 export const getUser = () => {
   const token = localStorage.getItem("_t");
   if (!token) return false;
-  return JSON.parse(decode(token.split(".")[1]));
+  try {
+    const payload = token.split(".")[1];
+    const base64 = payload.replace(/-/g, "+").replace(/_/g, "/");
+    return JSON.parse(decodeURIComponent(escape(window.atob(base64))));
+  } catch (e) {
+    console.error("Failed to decode token", e);
+    return false;
+  }
 };
 
 export const logout = () => {

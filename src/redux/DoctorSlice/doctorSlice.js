@@ -43,7 +43,7 @@ export const fetchperpatientHours = createAsyncThunk(
   async (params, { rejectWithValue }) => {
     try {
       const { data } = await axiosInstance.get(
-        `api/Doctor/${params.inputFields}/GetAvgProductionDetails/${params.startDate}/${params.endDate}`,
+        `/api/Doctor/${params.inputFields}/GetAvgProductionDetails/${params.startDate}/${params.endDate}`,
       );
 
       return data;
@@ -58,7 +58,7 @@ export const fetchtptAcceptData = createAsyncThunk(
   async (params, { rejectWithValue }) => {
     try {
       const { data } = await axiosInstance.get(
-        `api/Doctor/GetAllPtAcceptBasic/${params.inputFields}/${params.startDate}/${params.endDate}`,
+        `/api/Doctor/GetAllPtAcceptBasic/${params.inputFields}/${params.startDate}/${params.endDate}`,
       );
 
       return data;
@@ -74,7 +74,7 @@ export const fetchtreatmentAcceptanceData = createAsyncThunk(
   async (params, { rejectWithValue }) => {
     try {
       const { data } = await axiosInstance.get(
-        `api/Doctor/GetAllTreatmentAcceptanceBasic/${params.inputFields}/${params.startDate}/${params.endDate}`,
+        `/api/Doctor/GetAllTreatmentAcceptanceBasic/${params.inputFields}/${params.startDate}/${params.endDate}`,
       );
 
       return data;
@@ -89,7 +89,7 @@ export const fetchGross = createAsyncThunk(
   async (params, { rejectWithValue }) => {
     try {
       const { data } = await axiosInstance.get(
-        `api/Doctor/providers/${params.inputFields}/grossdetails/${params.startDate}/${params.endDate}`,
+        `/api/Doctor/providers/${params.inputFields}/grossdetails/${params.startDate}/${params.endDate}`,
       );
 
       return data;

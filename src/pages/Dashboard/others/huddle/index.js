@@ -21,6 +21,7 @@ import { useNavigate } from "react-router-dom";
 import SelectedPatientOverview from "../../../../components/PatientOverviews/SelectedPatientOverview";
 import moment from "moment";
 import HelpMessage from "../../../../components/common/HelpMessage";
+import { Loader } from "../../../../UI/Loader/Loader";
 
 const patientsWithBirthdaysHelpText = (
   <>
@@ -481,6 +482,7 @@ const StatCard = ({
   subtitle,
   helpMsg,
   helpContent,
+  isLoading = false,
 }) => (
   <Card className="p-3 my-2 rounded_md shadow-md h-100">
     <div className="d-flex justify-content-between align-items-start">
@@ -502,18 +504,24 @@ const StatCard = ({
       {title}
     </p>
 
-    <h4 className="fw-bold mb-0" style={{ color: "#1b2a55" }}>
-      {value}
-    </h4>
+    {isLoading ? (
+      <Loader paramsHeight={3.5} imgSize={"40px"} />
+    ) : (
+      <>
+        <h4 className="fw-bold mb-0" style={{ color: "#1b2a55" }}>
+          {value}
+        </h4>
 
-    {subtitle && (
-      <div
-        className="d-flex align-items-center text-secondary mt-2"
-        style={{ fontSize: 12, gap: 4 }}
-      >
-        <BsClock size={12} />
-        <span>{subtitle}</span>
-      </div>
+        {subtitle && (
+          <div
+            className="d-flex align-items-center text-secondary mt-2"
+            style={{ fontSize: 12, gap: 4 }}
+          >
+            <BsClock size={12} />
+            <span>{subtitle}</span>
+          </div>
+        )}
+      </>
     )}
   </Card>
 );
@@ -523,6 +531,7 @@ const TodaysNumbers = ({
   txPending,
   unscheduledFamMembers,
   helpMsg,
+  isLoading = false,
 }) => (
   <>
     <p className="fw-bold mb-2" style={{ color: "#1b2a55" }}>
@@ -537,6 +546,7 @@ const TodaysNumbers = ({
           value={`$${(mtdProd ?? 0).toLocaleString()}`}
           helpMsg={helpMsg}
           helpContent={dailyProdHelpText}
+          isLoading={isLoading}
         />
       </Col>
       <Col lg={3} md={6} sm={12}>
@@ -547,6 +557,7 @@ const TodaysNumbers = ({
           value={`$${(arDue ?? 0).toLocaleString()}`}
           helpMsg={helpMsg}
           helpContent={dueARPatientsScheduledHelpText}
+          isLoading={isLoading}
         />
       </Col>
       <Col lg={3} md={6} sm={12}>
@@ -555,6 +566,7 @@ const TodaysNumbers = ({
           iconBg="#fdf3e0"
           title="Tx Pending"
           value={`$${(txPending ?? 0).toLocaleString()}`}
+          isLoading={isLoading}
         />
       </Col>
       <Col lg={3} md={6} sm={12}>
@@ -563,6 +575,7 @@ const TodaysNumbers = ({
           iconBg="#e7f0fc"
           title="Unscheduled Fam Members"
           value={unscheduledFamMembers ?? 0}
+          isLoading={isLoading}
         />
       </Col>
     </Row>
@@ -579,6 +592,7 @@ const ScheduledForDoctors = ({
   defaultColDef,
   helpMsg,
   isLoading = false,
+  isNewPatientsLoading = false,
 }) => {
   return (
     <>
@@ -603,25 +617,37 @@ const ScheduledForDoctors = ({
                 Scheduled
               </p>
             </div>
-            <h5 className="fw-bold" style={{ color: "#1b2a55" }}>
-              ${(scheduled ?? 0).toLocaleString()}
-            </h5>
+            {isLoading ? (
+              <Loader paramsHeight={3.5} imgSize={"40px"} />
+            ) : (
+              <h5 className="fw-bold" style={{ color: "#1b2a55" }}>
+                ${(scheduled ?? 0).toLocaleString()}
+              </h5>
+            )}
           </Col>
           <Col md={3} sm={6} xs={6}>
             <p className="text-secondary mb-1" style={{ fontSize: 14 }}>
               Patients Scheduled
             </p>
-            <h5 className="fw-bold" style={{ color: "#1b2a55" }}>
-              {patientsScheduled ?? 0}
-            </h5>
+            {isLoading ? (
+              <Loader paramsHeight={3.5} imgSize={"40px"} />
+            ) : (
+              <h5 className="fw-bold" style={{ color: "#1b2a55" }}>
+                {patientsScheduled ?? 0}
+              </h5>
+            )}
           </Col>
           <Col md={3} sm={6} xs={6}>
             <p className="text-secondary mb-1" style={{ fontSize: 14 }}>
               New Patients Scheduled
             </p>
-            <h5 className="fw-bold" style={{ color: "#1b2a55" }}>
-              {newPatientsScheduled ?? 0}
-            </h5>
+            {isNewPatientsLoading ? (
+              <Loader paramsHeight={3.5} imgSize={"40px"} />
+            ) : (
+              <h5 className="fw-bold" style={{ color: "#1b2a55" }}>
+                {newPatientsScheduled ?? 0}
+              </h5>
+            )}
           </Col>
           <Col md={3} sm={6} xs={6}>
             <p className="text-secondary mb-1" style={{ fontSize: 14 }}>
@@ -632,58 +658,6 @@ const ScheduledForDoctors = ({
             </h5>
           </Col>
         </Row>
-
-        {/* <div
-          className="d-flex align-items-center text-secondary mb-3"
-          style={{ fontSize: 13, gap: 4 }}
-        >
-          <FiUser size={14} />
-          <span>Doctor</span>
-          <span className="ms-2">Appointments Scheduled</span>
-        </div> */}
-
-        {/* <div
-          className="d-flex justify-content-between align-items-center flex-wrap mb-3"
-          style={{ gap: 12 }}
-        >
-          <div className="d-flex" style={{ gap: 10 }}>
-            <button
-              type="button"
-              className="btn"
-              style={{
-                background: "#20c997",
-                color: "#fff",
-                borderRadius: 20,
-                padding: "6px 20px",
-                border: "none",
-                fontSize: 14,
-              }}
-            >
-              Create <span style={{ marginLeft: 4 }}>&#9998;</span>
-            </button>
-            <button
-              type="button"
-              className="btn"
-              style={{
-                background: "#fff",
-                color: "#1b2a55",
-                borderRadius: 20,
-                padding: "6px 20px",
-                border: "1px solid #d9dee3",
-                fontSize: 14,
-              }}
-            >
-              Filter <span style={{ marginLeft: 4 }}>&#9662;</span>
-            </button>
-          </div>
-
-          <input
-            type="text"
-            placeholder="Search"
-            className="form-control"
-            style={{ maxWidth: 220, borderRadius: 6 }}
-          />
-        </div> */}
 
         <div
           className="ag-theme-alpine position-relative"
@@ -699,13 +673,7 @@ const ScheduledForDoctors = ({
                 background: "rgba(255, 255, 255, 0.75)",
               }}
             >
-              <div
-                className="spinner-border"
-                role="status"
-                style={{ color: "#1b2a55", width: 36, height: 36 }}
-              >
-                <span className="visually-hidden">Loading...</span>
-              </div>
+              <Loader paramsHeight={3.5} imgSize={"40px"} />
               <span className="text-secondary mt-2" style={{ fontSize: 13 }}>
                 Loading appointments...
               </span>
@@ -1042,6 +1010,7 @@ const Huddle = () => {
           txPending={huddleBasicData?.txPending ?? 0}
           unscheduledFamMembers={0}
           helpMsg={helpMsg}
+          isLoading={isLoadinghuddleBasic}
         />
 
         <ScheduledForDoctors
@@ -1054,6 +1023,7 @@ const Huddle = () => {
           defaultColDef={defaultColDef}
           helpMsg={helpMsg}
           isLoading={isLoadinghuddleGetAppointment}
+          isNewPatientsLoading={isLoadingnewPatientScheduled}
         />
 
         <Row className="my-4">
@@ -1069,11 +1039,24 @@ const Huddle = () => {
                 />
               </div>
               <div
-                className="ag-theme-alpine mt-4"
+                className="ag-theme-alpine mt-4 position-relative"
                 style={{ height: "40vh", width: "100%", color: "#1b2a55" }}
               >
+                {isLoadinghuddleBirthday && (
+                  <div
+                    className="d-flex align-items-center justify-content-center"
+                    style={{
+                      position: "absolute",
+                      inset: 0,
+                      zIndex: 5,
+                      background: "rgba(255, 255, 255, 0.75)",
+                    }}
+                  >
+                    <Loader paramsHeight={3.5} imgSize={"40px"} />
+                  </div>
+                )}
                 <AgGridReact
-                  rowData={birthdayRowData}
+                  rowData={isLoadinghuddleBirthday ? [] : birthdayRowData}
                   columnDefs={patientsBirthday}
                   defaultColDef={defaultColDef}
                   animateRows={true}
@@ -1099,11 +1082,28 @@ const Huddle = () => {
                 />
               </div>
               <div
-                className="ag-theme-alpine mt-4"
+                className="ag-theme-alpine mt-4 position-relative"
                 style={{ height: "40vh", width: "100%", color: "#1b2a55" }}
               >
+                {isLoadingnewPatientScheduled && (
+                  <div
+                    className="d-flex align-items-center justify-content-center"
+                    style={{
+                      position: "absolute",
+                      inset: 0,
+                      zIndex: 5,
+                      background: "rgba(255, 255, 255, 0.75)",
+                    }}
+                  >
+                    <Loader paramsHeight={3.5} imgSize={"40px"} />
+                  </div>
+                )}
                 <AgGridReact
-                  rowData={newPatientsScheduledRowData}
+                  rowData={
+                    isLoadingnewPatientScheduled
+                      ? []
+                      : newPatientsScheduledRowData
+                  }
                   columnDefs={patientsScheduled}
                   defaultColDef={defaultColDef}
                   animateRows={true}
@@ -1156,11 +1156,24 @@ const Huddle = () => {
                 />
               </div>
               <div
-                className="ag-theme-alpine mt-4"
+                className="ag-theme-alpine mt-4 position-relative"
                 style={{ height: "40vh", width: "100%", color: "#1b2a55" }}
               >
+                {isLoadinghuddleBirthday && (
+                  <div
+                    className="d-flex align-items-center justify-content-center"
+                    style={{
+                      position: "absolute",
+                      inset: 0,
+                      zIndex: 5,
+                      background: "rgba(255, 255, 255, 0.75)",
+                    }}
+                  >
+                    <Loader paramsHeight={3.5} imgSize={"40px"} />
+                  </div>
+                )}
                 <AgGridReact
-                  rowData={incompleteRowData}
+                  rowData={isLoadinghuddleBirthday ? [] : incompleteRowData}
                   columnDefs={patientsIncomplete}
                   defaultColDef={defaultColDef}
                   animateRows={true}
