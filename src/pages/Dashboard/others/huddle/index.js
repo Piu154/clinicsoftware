@@ -271,6 +271,51 @@ const dailyProdHelpText = (
     </div>
   </>
 );
+const txPendingPatientsScheduledHelpText = (
+  <>
+    <h5>Tx Pending in Patients Scheduled – Help</h5>
+
+    <strong>Description:</strong>
+    <div style={{ marginTop: "8px" }}>
+      Tx Pending in Patients Scheduled represents the number of patients who
+      have pending treatments and have scheduled appointments.
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      <strong>Calculation:</strong>
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      The calculation is straightforward. This KPI can be computed by the
+      following steps:
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      <ul style={{ marginLeft: "16px" }}>
+        <li>Identify all patients with pending treatments.</li>
+        <li>
+          From this group, count the number of patients who have scheduled
+          appointments.
+        </li>
+      </ul>
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      <strong>Formula:</strong>
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      In simple math, it can be expressed as:
+    </div>
+
+    <div style={{ marginTop: "8px" }}>
+      <strong>
+        Tx Pending in Patients Scheduled = Count of Patients with Pending
+        Treatments who have Scheduled Appointments
+      </strong>
+    </div>
+  </>
+);
 const dueARPatientsScheduledHelpText = (
   <>
     <h5>AR Due – Help</h5>
@@ -566,6 +611,8 @@ const TodaysNumbers = ({
           iconBg="#fdf3e0"
           title="Tx Pending"
           value={`$${(txPending ?? 0).toLocaleString()}`}
+          helpMsg={helpMsg}
+          helpContent={txPendingPatientsScheduledHelpText}
           isLoading={isLoading}
         />
       </Col>
@@ -686,7 +733,7 @@ const ScheduledForDoctors = ({
             animateRows={true}
             enableBrowserTooltips={true}
             pagination={true}
-            paginationPageSize={10}
+            paginationPageSize={15}
             paginationPageSizeSelector={[10, 25, 50, 100]}
             debounceVerticalScrollbar={true}
             overlayNoRowsTemplate={
