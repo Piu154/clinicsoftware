@@ -33,7 +33,11 @@ import {
   fetchInsurancePatient,
 } from "../../../redux/othersSlice/insurancePageSlice";
 import { fetchCustomDashboardData } from "../../../redux/CustomDashboardSlice/CustomDashSlice";
-import { fetchAdminReport } from "../../../redux/AdminReportSlice/AdminReportSlice";
+import {
+  fetchAdminListReport,
+  fetchAdminReport,
+  fetchOnlineFormData,
+} from "../../../redux/AdminReportSlice/AdminReportSlice";
 import {
   fetchGross,
   fetchperpatientHours,
@@ -189,6 +193,14 @@ const FilterDashboard = ({
       } else if (path === "/dashboard/payments") {
         promises.push(
           dispatch(fetchPayments({ inputFields, startDate, endDate })),
+        );
+      } else if (path === "/dashboard/forms") {
+        promises.push(
+          dispatch(fetchOnlineFormData({ inputFields, startDate, endDate })),
+        );
+      } else if (path === "/dashboard/admin-list-report") {
+        promises.push(
+          dispatch(fetchAdminListReport({ inputFields, startDate, endDate })),
         );
       } else if (path === "/dashboard/Enterprise-Payment-Report") {
         promises.push(
@@ -452,6 +464,16 @@ const FilterDashboard = ({
       if (path === "/dashboard/payments") {
         promises.push(
           dispatch(fetchPayments({ inputFields, startDate, endDate })),
+        );
+      }
+      if (path === "/dashboard/forms") {
+        promises.push(
+          dispatch(fetchOnlineFormData({ inputFields, startDate, endDate })),
+        );
+      }
+      if (path === "/dashboard/admin-list-report") {
+        promises.push(
+          dispatch(fetchAdminListReport({ inputFields, startDate, endDate })),
         );
       }
       if (path === "/dashboard/Enterprise-Payment-Report") {

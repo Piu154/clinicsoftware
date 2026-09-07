@@ -6,7 +6,48 @@ const initialState = {
   statusAdminReport: "",
   isErrorAdminReport: null,
   isLoadingAdminReport: false,
+  //////////////////
+  adminListReportData: [],
+  statusadminListReport: "",
+  isErroradminListReport: null,
+  isLoadingadminListReport: false,
+  /////////////////
+  OnlineFormData: [],
+  OnlineFormstatus: "",
+  OnlineFormisError: null,
+  isLoadingOnlineForm: false,
 };
+//baseurl/api/Clinic/{clinicid}/GetFormsInfo/{startdate}/{enddate}
+export const fetchOnlineFormData = createAsyncThunk(
+  "OnlineForm/OnlineFormReport",
+  async (params, { rejectWithValue }) => {
+    // console.log("params", params);
+    try {
+      const { data } = await axiosInstance.get(
+        `/api/Clinic/${params.inputFields}/GetFormsInfo/${params.startDate}/${params.endDate}`,
+      );
+      return data;
+    } catch (error) {
+      return rejectWithValue("data Not Found");
+    }
+  },
+);
+
+//baseurl/api/Appointment/{clinicid}/GetAppointmentsSummary/{startdate}/{enddate}
+export const fetchAdminListReport = createAsyncThunk(
+  "AdminList/AdminListReport",
+  async (params, { rejectWithValue }) => {
+    // console.log("params", params);
+    try {
+      const { data } = await axiosInstance.get(
+        `/api/Appointment/${params.inputFields}/GetAppointmentsSummary/${params.startDate}/${params.endDate}`,
+      );
+      return data;
+    } catch (error) {
+      return rejectWithValue("data Not Found");
+    }
+  },
+);
 
 export const fetchAdminReport = createAsyncThunk(
   "admin/adminReport",
@@ -14,13 +55,13 @@ export const fetchAdminReport = createAsyncThunk(
     // console.log('params', params)
     try {
       const { data } = await axiosInstance.get(
-        `/api/Report/get-adminreport?startdate=${params.startDate}&enddate=${params.endDate}`
+        `/api/Report/get-adminreport?startdate=${params.startDate}&enddate=${params.endDate}`,
       );
       return data;
     } catch (error) {
       return rejectWithValue("data Not Found");
     }
-  }
+  },
 );
 
 export const clearadminReport = createAction("admin/clearadminReport");
@@ -60,6 +101,54 @@ const adminReportSlice = createSlice({
       .addCase(clearadminReport, (state) => {
         // Reset the state when clearadminReport action is dispatched
         return initialState;
+      });
+    builder
+      .addCase(fetchAdminListReport.fulfilled, (state, { payload }) => {
+        if (payload.status.isSuccess === true) {
+          state.adminListReportData = payload.data;
+        } else {
+          state.adminListReportData = [];
+        }
+        state.isLoadingadminListReport = false;
+        state.statusadminListReport = "Success";
+        state.isErroradminListReport = false;
+      })
+      .addCase(fetchAdminListReport.pending, (state) => {
+        state.adminListReportData = [];
+        state.isLoadingadminListReport = true;
+        state.statusadminListReport = "";
+        state.isErroradminListReport = false;
+      })
+      .addCase(fetchAdminListReport.rejected, (state) => {
+        state.adminListReportData = [];
+        state.isLoadingadminListReport = false;
+        state.isErroradminListReport = true;
+        state.statusadminListReport = "Rejected";
+      });
+    /////////////////////
+    builder
+      .addCase(fetchOnlineFormData.fulfilled, (state, { payload }) => {
+        // console.log("payload", payload);
+        if (payload.status.isSuccess === true) {
+          state.OnlineFormData = payload.data;
+        } else {
+          state.OnlineFormData = [];
+        }
+        state.isLoadingOnlineForm = false;
+        state.OnlineFormstatus = "Success";
+        state.OnlineFormisError = false;
+      })
+      .addCase(fetchOnlineFormData.pending, (state) => {
+        state.OnlineFormData = [];
+        state.isLoadingOnlineForm = true;
+        state.OnlineFormstatus = "";
+        state.OnlineFormisError = false;
+      })
+      .addCase(fetchOnlineFormData.rejected, (state) => {
+        state.OnlineFormData = [];
+        state.isLoadingOnlineForm = false;
+        state.OnlineFormisError = true;
+        state.OnlineFormstatus = "Rejected";
       });
   },
 });

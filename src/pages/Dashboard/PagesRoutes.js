@@ -14,6 +14,8 @@ import TestSMS from "./setting/GHL/TestSMS";
 import Activity from "./Activity/Activity";
 import { lazyWithTracking } from "../../lazyWithRetry";
 import Patient_Mix from "../../components/appt/Insurance/Patient_Mix";
+import AdminListReport from "./Payments/AdminListReport";
+import OnlineForms from "./Payments/OnlineForms";
 
 const TraetmentCoordinator = lazyWithTracking(
   () =>
@@ -429,11 +431,11 @@ const Analytics2 = lazyWithTracking(
   "./others/analytics2",
 );
 
-const Forms = lazyWithTracking(
-  () => import("./others/forms"),
-  "Forms",
-  "./others/forms",
-);
+// const Forms = lazyWithTracking(
+//   () => import("./others/forms"),
+//   "Forms",
+//   "./others/forms",
+// );
 
 const Reputation = lazyWithTracking(
   () => import("./others/reputation"),
@@ -732,23 +734,7 @@ const PagesRoutes = () => {
             </Suspense>
           }
         />
-        {/* <Route path="forms" element={<Forms />} /> */}
-        <Route
-          exact
-          path="/forms"
-          element={
-            <Suspense
-              fallback={
-                <div>
-                  <Loader />
-                </div>
-              }
-            >
-              <Forms />
-            </Suspense>
-          }
-        />
-        {/* <Route path="huddle" element={<Huddle />} /> */}
+
         <Route
           exact
           path="/huddle"
@@ -1324,6 +1310,36 @@ const PagesRoutes = () => {
               }
             >
               <AdminReport />
+            </Suspense>
+          }
+        />
+        <Route
+          exact
+          path="/admin-list-report"
+          element={
+            <Suspense
+              fallback={
+                <div>
+                  <Loader />
+                </div>
+              }
+            >
+              <AdminListReport />
+            </Suspense>
+          }
+        />
+        <Route
+          exact
+          path="/forms"
+          element={
+            <Suspense
+              fallback={
+                <div>
+                  <Loader />
+                </div>
+              }
+            >
+              <OnlineForms />
             </Suspense>
           }
         />

@@ -127,6 +127,7 @@ const Sidebar = ({ toggle, setToggle }) => {
     preappointmentsIQ: true,
     emailTemplate: true,
     activitySettings: true,
+    adminlistreport: true,
   });
 
   // console.log("pageVisibility", pageVisibility);
@@ -153,6 +154,7 @@ const Sidebar = ({ toggle, setToggle }) => {
       payments: "/dashboard/payments",
       adminReport: "/dashboard/admin-report",
       prodLeaderBoard: "/dashboard/Production-Leaderboard",
+      adminlistreport: "/dashboard/admin-list-report",
       bookingReport: "/dashboard/Booking-Report",
       salesReport: "/dashboard/Sales-Report",
       EnterpriseDashboard: "/dashboard/Enterprise-Dashboard",
@@ -202,8 +204,7 @@ const Sidebar = ({ toggle, setToggle }) => {
 
   useEffect(() => {
     updatePageVisibility();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []); // Re-run when authData changes
+  }, [authData]);
 
   const mastersMenu =
     pageVisibility.organizations ||
@@ -630,8 +631,22 @@ const Sidebar = ({ toggle, setToggle }) => {
           display: "Payments",
           target: "_self",
           link: "payments",
-          role: true,
+          // role: true,
           role: pageVisibility.payments,
+        },
+        {
+          display: "Admin List Report",
+          target: "_self",
+          link: "admin-list-report",
+          role: true,
+          // role: pageVisibility.adminlistreport,
+        },
+        {
+          display: "Forms",
+          target: "_self",
+          link: "forms",
+          role: true,
+          // role: pageVisibility.adminlistreport,
         },
         {
           display: "Enterprise",
@@ -783,14 +798,14 @@ const Sidebar = ({ toggle, setToggle }) => {
           hidden: hidden,
         },
 
-        {
-          display: "forms",
-          targe: "_self",
-          // link: "forms",
-          role: true,
-          disable: true,
-          hidden: hidden,
-        },
+        // {
+        //   display: "forms",
+        //   targe: "_self",
+        //   // link: "forms",
+        //   role: true,
+        //   disable: true,
+        //   hidden: hidden,
+        // },
         {
           display: "payment",
           targe: "_self",

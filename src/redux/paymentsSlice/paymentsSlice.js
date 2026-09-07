@@ -15,16 +15,16 @@ const initialState = {
 export const fetchPayments = createAsyncThunk(
   "payments/paymentsList",
   async (params, { rejectWithValue }) => {
-    // console.log('params', params)
+    // console.log("params", params);
     try {
       const { data } = await axiosInstance.get(
-        `/api/Practice/get-payments?id=${params.inputFields}&startDate=${params.startDate}&endDate=${params.endDate}`
+        `/api/Practice/get-payments?id=${params.inputFields}&startDate=${params.startDate}&endDate=${params.endDate}`,
       );
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 
 export const fetchPaymentDetails = createAsyncThunk(
@@ -33,13 +33,13 @@ export const fetchPaymentDetails = createAsyncThunk(
     // console.log("params", params);
     try {
       const { data } = await axiosInstance.get(
-        `/Api/Practice/get-paymentsBypatient?clinicId=${params.clinicID}&startDate=${params.startDate}&endDate=${params.endDate}`
+        `/Api/Practice/get-paymentsBypatient?clinicId=${params.clinicID}&startDate=${params.startDate}&endDate=${params.endDate}`,
       );
       return data;
     } catch (error) {
       return rejectWithValue("Data Not Found");
     }
-  }
+  },
 );
 
 const paymentsSlice = createSlice({
