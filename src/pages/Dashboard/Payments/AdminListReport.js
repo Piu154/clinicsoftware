@@ -9,6 +9,7 @@ import {
   fetchAdminListReportDetail,
 } from "../../../redux/AdminReportSlice/AdminReportSlice";
 import SearchPatientOverview from "../../../components/PatientOverviews/SearchPatientOverview";
+import moment from "moment";
 
 const EMPTY_BUCKET = {
   totalPatients: 0,
@@ -305,7 +306,7 @@ const AdminListReport = () => {
       title: "Appointment Date",
       dataIndex: "startTime",
       key: "startTime",
-      render: (v) => fmtDate(v),
+      render: (v) => moment(v).format("MM/DD/YYYY"),
     },
     {
       title: "Status",

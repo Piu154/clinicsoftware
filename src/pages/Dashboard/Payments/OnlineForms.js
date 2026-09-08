@@ -14,6 +14,10 @@ import {
   DownOutlined,
 } from "@ant-design/icons";
 import Grid from "../../../components/common/ModalGrid";
+import moment from "moment";
+import { toast } from "react-toastify";
+import { sendNotification } from "../../../redux/NotificationSlice/NotificationSlice";
+import SearchPatientOverview from "../../../components/PatientOverviews/SearchPatientOverview";
 
 const { Option } = Select;
 
@@ -50,13 +54,7 @@ const formatDate = (value) => {
   });
 };
 
-const getInitials = (name = "") =>
-  name
-    .split(" ")
-    .map((n) => n[0])
-    .join("")
-    .toUpperCase()
-    .slice(0, 2);
+
 
 const FormsMultiSelect = ({ selectedForms, setSelectedForms }) => {
   const [search, setSearch] = useState("");
@@ -154,27 +152,17 @@ const FormsMultiSelect = ({ selectedForms, setSelectedForms }) => {
     </div>
   );
 };
-
-// ---------------- Cell Renderers ----------------
 const PatientCellRenderer = (params) => (
   <div className="d-flex align-items-center h-100">
     <span
-      className="rounded-circle d-inline-flex align-items-center justify-content-center me-2"
-      style={{
-        width: 28,
-        height: 28,
-        background: "#1a1a2e",
-        color: "#fff",
-        fontSize: 12,
-        flexShrink: 0,
-      }}
+      className="cursors head_td"
+      style={{ color: "#00cbe6", fontWeight: 500, cursor: "pointer" }}
+      onClick={() => params.context?.onPatientClick?.(params.data)}
     >
-      {getInitials(params.data.name)}
+      {params.data.name}
     </span>
-    <span className="text-primary">{params.data.name}</span>
   </div>
 );
-
 const StatusCellRenderer = (params) =>
   params.data.isReceived ? (
     <span className="badge bg-success">Completed</span>
@@ -198,27 +186,27 @@ const CompletedActionsRenderer = (params) => (
   </div>
 );
 
-// Pending forms actions: Remind (bell) + Mark completed in office (check) + Cancel invite (x)
-const PendingActionsRenderer = (params) => (
-  <div className="d-flex gap-3 h-100 align-items-center">
-    <BellOutlined
-      title="Send reminder"
-      style={{ cursor: "pointer", color: "#555" }}
-      onClick={() => params.context?.onRemind?.(params.data)}
-    />
-    {/* <CheckOutlined
-      title="Completed in the office"
-      style={{ cursor: "pointer", color: "green" }}
-      onClick={() => params.context?.onCompleteInOffice?.(params.data)}
-    />
-    <CloseOutlined
-      title="Cancel form invite"
-      style={{ cursor: "pointer", color: "red" }}
-      onClick={() => params.context?.onCancelInvite?.(params.data)}
-    /> */}
-  </div>
-);
+const PendingActionsRenderer = (params) => {
+  const isReminded = params.context?.remindedIds?.has(params.data.id);
+  const isSending = params.context?.sendingIds?.has(params.data.id);
+  const isClicked = params.context?.clickedIds?.has(params.data.id);
 
+  return (
+    <div className="d-flex gap-3 h-100 align-items-center">
+      <BellOutlined
+        title="Send reminder"
+        style={{
+          cursor: isSending ? "default" : "pointer",
+          color: isSending ? "#aaa" : isClicked ? "#00cbe6" : "#555",
+          fontSize: isReminded ? 18 : 14,
+          transform: isClicked ? "scale(1.4)" : "scale(1)",
+          transition: "transform 0.15s ease, color 0.15s ease, font-size 0.2s ease",
+        }}
+        onClick={() => !isSending && params.context?.onRemind?.(params.data)}
+      />
+    </div>
+  );
+};
 const AllActionsRenderer = (params) =>
   params.data.isReceived ? (
     <CompletedActionsRenderer {...params} />
@@ -229,7 +217,8 @@ const AllActionsRenderer = (params) =>
 const OnlineForms = () => {
   const dispatch = useDispatch();
   const gridRef = useRef();
-
+  const [searchPatientOverviewModal, setSearchPatientOverviewModal] =
+    useState(false);
   const [status, setStatus] = useState("all"); // dropdown: all | completed | pending
   const [searchText, setSearchText] = useState("");
   const [selectedRows, setSelectedRows] = useState([]);
@@ -240,16 +229,23 @@ const OnlineForms = () => {
   // Pending-only filters
   const [selectedForms, setSelectedForms] = useState([]);
 
-  const { clinicId, setClinicId, inputFields, startDate, endDate } =
+  // Reminder send state (per form id)
+  const [remindedIds, setRemindedIds] = useState(new Set());
+  const [sendingIds, setSendingIds] = useState(new Set());
+const [clickedIds, setClickedIds] = useState(new Set());
+  const { clinicId, setClinicId, inputFields, startDate, endDate,setPatientInputFields } =
     useContext(Context);
   const { OnlineFormData = [], isLoadingOnlineForm } = useSelector(
     (state) => state.AdminReport,
   );
-
+const showModal = (data) => {
+    setSearchPatientOverviewModal(true);
+    setPatientInputFields(data?.patientId || data?.id);
+    // setActiveTab("Tab2");
+  };
   const rowData = useMemo(() => {
     let data = [...OnlineFormData];
 
- 
     const isCompleted = (form) =>
       form.isReceived === true ||
       form.isReceived === 1 ||
@@ -373,13 +369,13 @@ const OnlineForms = () => {
       {
         headerName: "Sent",
         field: "sentOn",
-        valueFormatter: (p) => formatDate(p.value),
+        valueFormatter: (p) => moment(p.value).format("MM/DD/YYYY"),
       },
-      {
-        headerName: "Date Completed",
-        field: "receivedOn",
-        valueFormatter: (p) => formatDate(p.value),
-      },
+      // {
+      //   headerName: "Date Completed",
+      //   field: "receivedOn",
+      //   valueFormatter: (p) => moment(p.value).format("MM/DD/YYYY"),
+      // },
       {
         headerName: "Actions",
         cellRenderer: AllActionsRenderer,
@@ -406,14 +402,47 @@ const OnlineForms = () => {
     rowSelection: status === "pending" ? "multiple" : undefined,
   };
 
-  const gridContext = {
-    onDownload: (row) => console.log("download", row),
-    onPreview: (row) => console.log("preview", row),
-    onRemind: (row) => console.log("remind", row),
-    onCompleteInOffice: (row) => console.log("mark completed in office", row),
-    onCancelInvite: (row) => console.log("cancel invite", row),
-  };
+const handleRemind = async (row) => {
+  if (sendingIds.has(row.id)) return;
 
+  // instant "clicked" feedback
+  setClickedIds((prev) => new Set(prev).add(row.id));
+  setTimeout(() => {
+    setClickedIds((prev) => {
+      const next = new Set(prev);
+      next.delete(row.id);
+      return next;
+    });
+  }, 250);
+
+  setSendingIds((prev) => new Set(prev).add(row.id));
+
+  try {
+    await dispatch(sendNotification({ id: row.id })).unwrap();
+    toast.success("Reminder sent successfully", { position: "top-right" });
+    setRemindedIds((prev) => new Set(prev).add(row.id));
+  } catch (error) {
+    toast.error("Failed to send reminder", { position: "top-right" });
+  } finally {
+    setSendingIds((prev) => {
+      const next = new Set(prev);
+      next.delete(row.id);
+      return next;
+    });
+  }
+};
+
+const gridContext = {
+  onDownload: (row) => console.log("download", row),
+  onPreview: (row) => console.log("preview", row),
+  onRemind: handleRemind,
+  onCompleteInOffice: (row) => console.log("mark completed in office", row),
+  onCancelInvite: (row) => console.log("cancel invite", row),
+  onPatientClick: showModal, // new
+  remindedIds,
+  sendingIds,
+  clickedIds,
+};
   const onGridReady = (params) => {
     // gridRef.current = params.api;
   };
@@ -521,6 +550,13 @@ const OnlineForms = () => {
         onGridReady={onGridReady}
         context={gridContext}
         onSelectionChanged={(e) => setSelectedRows(e.api.getSelectedRows())}
+      />
+       <SearchPatientOverview
+        searchPatientOverviewModal={searchPatientOverviewModal}
+        setSearchPatientOverviewModal={setSearchPatientOverviewModal}
+        isOpd={false}
+        // activeTab={activeTab}
+        // setActiveTab={setActiveTab}
       />
     </>
   );
