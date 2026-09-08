@@ -198,7 +198,7 @@ const FilterDashboard = ({
         promises.push(
           dispatch(fetchOnlineFormData({ inputFields, startDate, endDate })),
         );
-      } else if (path === "/dashboard/admin-list-report") {
+      } else if (path === "/dashboard/appt-summary-report") {
         promises.push(
           dispatch(fetchAdminListReport({ inputFields, startDate, endDate })),
         );
@@ -471,7 +471,7 @@ const FilterDashboard = ({
           dispatch(fetchOnlineFormData({ inputFields, startDate, endDate })),
         );
       }
-      if (path === "/dashboard/admin-list-report") {
+      if (path === "/dashboard/appt-summary-report") {
         promises.push(
           dispatch(fetchAdminListReport({ inputFields, startDate, endDate })),
         );

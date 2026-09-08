@@ -398,8 +398,12 @@ const AdminListReport = () => {
         }}
       >
         <div className="d-flex align-items-center" style={{ gap: "10px" }}>
-          <StatPill label="Total" value={stats.total.totalPatients} />
-        </div>
+  <StatPill
+    label="Total"
+    value={stats.total.totalPatients}
+    subValue={fmtMoney(stats.total.totalProcFee)}
+  />
+</div>
       </div>
 
       <Modal
@@ -434,7 +438,7 @@ const AdminListReport = () => {
   );
 };
 
-const StatPill = ({ label, value, dotColor }) => (
+const StatPill = ({ label, value, subValue, dotColor }) => (
   <div
     style={{
       background: "#f3f4f6",
@@ -445,7 +449,7 @@ const StatPill = ({ label, value, dotColor }) => (
       display: "flex",
       alignItems: "center",
       gap: "6px",
-      width: "125px",
+      width: subValue ? "auto" : "125px",
     }}
   >
     {dotColor && (
@@ -461,6 +465,11 @@ const StatPill = ({ label, value, dotColor }) => (
     )}
     <span style={{ fontWeight: 500, fontSize: "17px" }}>{label}:</span>
     <span style={{ fontWeight: 500, fontSize: "17px" }}>{value}</span>
+    {subValue && (
+      <span style={{ fontWeight: 500, fontSize: "14px", color: "#6b7280" }}>
+        ({subValue})
+      </span>
+    )}
   </div>
 );
 

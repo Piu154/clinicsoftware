@@ -1315,7 +1315,7 @@ const PagesRoutes = () => {
         />
         <Route
           exact
-          path="/admin-list-report"
+          path="/appt-summary-report"
           element={
             <Suspense
               fallback={

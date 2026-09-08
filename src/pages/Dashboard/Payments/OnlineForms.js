@@ -54,8 +54,6 @@ const formatDate = (value) => {
   });
 };
 
-
-
 const FormsMultiSelect = ({ selectedForms, setSelectedForms }) => {
   const [search, setSearch] = useState("");
 
@@ -200,7 +198,8 @@ const PendingActionsRenderer = (params) => {
           color: isSending ? "#aaa" : isClicked ? "#00cbe6" : "#555",
           fontSize: isReminded ? 18 : 14,
           transform: isClicked ? "scale(1.4)" : "scale(1)",
-          transition: "transform 0.15s ease, color 0.15s ease, font-size 0.2s ease",
+          transition:
+            "transform 0.15s ease, color 0.15s ease, font-size 0.2s ease",
         }}
         onClick={() => !isSending && params.context?.onRemind?.(params.data)}
       />
@@ -232,13 +231,19 @@ const OnlineForms = () => {
   // Reminder send state (per form id)
   const [remindedIds, setRemindedIds] = useState(new Set());
   const [sendingIds, setSendingIds] = useState(new Set());
-const [clickedIds, setClickedIds] = useState(new Set());
-  const { clinicId, setClinicId, inputFields, startDate, endDate,setPatientInputFields } =
-    useContext(Context);
+  const [clickedIds, setClickedIds] = useState(new Set());
+  const {
+    clinicId,
+    setClinicId,
+    inputFields,
+    startDate,
+    endDate,
+    setPatientInputFields,
+  } = useContext(Context);
   const { OnlineFormData = [], isLoadingOnlineForm } = useSelector(
     (state) => state.AdminReport,
   );
-const showModal = (data) => {
+  const showModal = (data) => {
     setSearchPatientOverviewModal(true);
     setPatientInputFields(data?.patientId || data?.id);
     // setActiveTab("Tab2");
@@ -324,14 +329,14 @@ const showModal = (data) => {
         {
           headerName: "Date Completed",
           field: "receivedOn",
-          valueFormatter: (p) => formatDate(p.value),
+             valueFormatter: (p) => moment(p.value).format("MM/DD/YYYY"),
         },
-        {
-          headerName: "Actions",
-          cellRenderer: CompletedActionsRenderer,
-          sortable: false,
-          filter: false,
-        },
+        // {
+        //   headerName: "Actions",
+        //   cellRenderer: CompletedActionsRenderer,
+        //   sortable: false,
+        //   filter: false,
+        // },
       ];
     }
 
@@ -342,19 +347,20 @@ const showModal = (data) => {
         {
           headerName: "Sent",
           field: "sentOn",
-          valueFormatter: (p) => formatDate(p.value),
+          // valueFormatter: (p) => formatDate(p.value),
+          valueFormatter: (p) => moment(p.value).format("MM/DD/YYYY"),
         },
         {
           headerName: "Viewed",
           field: "viewedOn",
           valueFormatter: (p) => formatDate(p.value),
         },
-        {
-          headerName: "Actions",
-          cellRenderer: PendingActionsRenderer,
-          sortable: false,
-          filter: false,
-        },
+        // {
+        //   headerName: "Actions",
+        //   cellRenderer: PendingActionsRenderer,
+        //   sortable: false,
+        //   filter: false,
+        // },
       ];
     }
 
@@ -376,12 +382,12 @@ const showModal = (data) => {
       //   field: "receivedOn",
       //   valueFormatter: (p) => moment(p.value).format("MM/DD/YYYY"),
       // },
-      {
-        headerName: "Actions",
-        cellRenderer: AllActionsRenderer,
-        sortable: false,
-        filter: false,
-      },
+      // {
+      //   headerName: "Actions",
+      //   cellRenderer: AllActionsRenderer,
+      //   sortable: false,
+      //   filter: false,
+      // },
     ];
   }, [status]);
 
@@ -402,47 +408,47 @@ const showModal = (data) => {
     rowSelection: status === "pending" ? "multiple" : undefined,
   };
 
-const handleRemind = async (row) => {
-  if (sendingIds.has(row.id)) return;
+  const handleRemind = async (row) => {
+    if (sendingIds.has(row.id)) return;
 
-  // instant "clicked" feedback
-  setClickedIds((prev) => new Set(prev).add(row.id));
-  setTimeout(() => {
-    setClickedIds((prev) => {
-      const next = new Set(prev);
-      next.delete(row.id);
-      return next;
-    });
-  }, 250);
+    // instant "clicked" feedback
+    setClickedIds((prev) => new Set(prev).add(row.id));
+    setTimeout(() => {
+      setClickedIds((prev) => {
+        const next = new Set(prev);
+        next.delete(row.id);
+        return next;
+      });
+    }, 250);
 
-  setSendingIds((prev) => new Set(prev).add(row.id));
+    setSendingIds((prev) => new Set(prev).add(row.id));
 
-  try {
-    await dispatch(sendNotification({ id: row.id })).unwrap();
-    toast.success("Reminder sent successfully", { position: "top-right" });
-    setRemindedIds((prev) => new Set(prev).add(row.id));
-  } catch (error) {
-    toast.error("Failed to send reminder", { position: "top-right" });
-  } finally {
-    setSendingIds((prev) => {
-      const next = new Set(prev);
-      next.delete(row.id);
-      return next;
-    });
-  }
-};
+    try {
+      await dispatch(sendNotification({ id: row.id })).unwrap();
+      toast.success("Reminder sent successfully", { position: "top-right" });
+      setRemindedIds((prev) => new Set(prev).add(row.id));
+    } catch (error) {
+      toast.error("Failed to send reminder", { position: "top-right" });
+    } finally {
+      setSendingIds((prev) => {
+        const next = new Set(prev);
+        next.delete(row.id);
+        return next;
+      });
+    }
+  };
 
-const gridContext = {
-  onDownload: (row) => console.log("download", row),
-  onPreview: (row) => console.log("preview", row),
-  onRemind: handleRemind,
-  onCompleteInOffice: (row) => console.log("mark completed in office", row),
-  onCancelInvite: (row) => console.log("cancel invite", row),
-  onPatientClick: showModal, // new
-  remindedIds,
-  sendingIds,
-  clickedIds,
-};
+  const gridContext = {
+    onDownload: (row) => console.log("download", row),
+    onPreview: (row) => console.log("preview", row),
+    onRemind: handleRemind,
+    onCompleteInOffice: (row) => console.log("mark completed in office", row),
+    onCancelInvite: (row) => console.log("cancel invite", row),
+    onPatientClick: showModal, // new
+    remindedIds,
+    sendingIds,
+    clickedIds,
+  };
   const onGridReady = (params) => {
     // gridRef.current = params.api;
   };
@@ -477,13 +483,13 @@ const gridContext = {
       {/* COMPLETED toolbar */}
       {status === "completed" && (
         <div className="mb-3 p-2">
-          <div className="mb-2">
+          {/* <div className="mb-2">
             <Switch
               checked={hideSynced}
               onChange={setHideSynced}
               size="small"
             />
-          </div>
+          </div> */}
           <div className="d-flex align-items-center flex-wrap gap-3">
             <div className="d-flex align-items-center gap-2 ms-auto">
               <span className="fw-semibold text-secondary">Search:</span>
@@ -551,7 +557,7 @@ const gridContext = {
         context={gridContext}
         onSelectionChanged={(e) => setSelectedRows(e.api.getSelectedRows())}
       />
-       <SearchPatientOverview
+      <SearchPatientOverview
         searchPatientOverviewModal={searchPatientOverviewModal}
         setSearchPatientOverviewModal={setSearchPatientOverviewModal}
         isOpd={false}
