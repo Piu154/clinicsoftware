@@ -3,8 +3,31 @@ import FilterDashboard from "../dashboardHome/FilterDashboard";
 import { useDispatch, useSelector } from "react-redux";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
 import { Form, Button } from "react-bootstrap";
-import { Select } from "antd";
+import { Select, Table } from "antd";
 import { fetchAdminListReport } from "../../../redux/AdminReportSlice/AdminReportSlice";
+
+const EMPTY_BUCKET = {
+  totalPatients: 0,
+  totalProcFee: 0,
+  scheduled: 0,
+  scheduledProcFee: 0,
+  completed: 0,
+  completedProcFee: 0,
+  cancelledBroken: 0,
+  cancelledBrokenProcFee: 0,
+};
+
+const sumBuckets = (a = {}, b = {}) => ({
+  totalPatients: (a.totalPatients || 0) + (b.totalPatients || 0),
+  totalProcFee: (a.totalProcFee || 0) + (b.totalProcFee || 0),
+  scheduled: (a.scheduled || 0) + (b.scheduled || 0),
+  scheduledProcFee: (a.scheduledProcFee || 0) + (b.scheduledProcFee || 0),
+  completed: (a.completed || 0) + (b.completed || 0),
+  completedProcFee: (a.completedProcFee || 0) + (b.completedProcFee || 0),
+  cancelledBroken: (a.cancelledBroken || 0) + (b.cancelledBroken || 0),
+  cancelledBrokenProcFee:
+    (a.cancelledBrokenProcFee || 0) + (b.cancelledBrokenProcFee || 0),
+});
 
 const AdminListReport = () => {
   const dispatch = useDispatch();
@@ -12,7 +35,6 @@ const AdminListReport = () => {
   const [showFilters, setShowFilters] = useState(false);
   const { clinicId, setClinicId, inputFields, startDate, endDate } =
     useContext(Context);
-  // console.log("clinicId", clinicId);
   const { adminListReportData, isLoadingadminListReport } = useSelector(
     (state) => state.AdminReport,
   );
@@ -43,53 +65,40 @@ const AdminListReport = () => {
       }),
     );
   }, [dispatch, inputFields, startDate, endDate, clinicId]);
+
   const stats = useMemo(() => {
     if (!adminListReportData || adminListReportData.length === 0) {
       return {
-        total: 0,
-        scheduled: 0,
-        completed: 0,
-        cancelledBroken: 0,
-        totalCost: 0,
-        newPatients: 0,
-        newPatientsCost: 0,
-        existingPatients: 0,
-        existingPatientsCost: 0,
+        total: { ...EMPTY_BUCKET },
+        newPatients: { ...EMPTY_BUCKET },
+        existingPatients: { ...EMPTY_BUCKET },
       };
     }
 
     if (clinicId === 0) {
       return adminListReportData.reduce(
         (acc, item) => ({
-          total: acc.total + (item.total || 0),
-          scheduled: acc.scheduled + (item.scheduled || 0),
-          completed: acc.completed + (item.completed || 0),
-          cancelledBroken: acc.cancelledBroken + (item.cancelledBroken || 0),
-          totalCost: acc.totalCost + (item.totalCost || 0),
-          newPatients: acc.newPatients + (item.newPatients || 0),
-          newPatientsCost: acc.newPatientsCost + (item.newPatientsCost || 0),
-          existingPatients: acc.existingPatients + (item.existingPatients || 0),
-          existingPatientsCost:
-            acc.existingPatientsCost + (item.existingPatientsCost || 0),
+          total: sumBuckets(acc.total, item.total),
+          newPatients: sumBuckets(acc.newPatients, item.newPatients),
+          existingPatients: sumBuckets(
+            acc.existingPatients,
+            item.existingPatients,
+          ),
         }),
         {
-          total: 0,
-          scheduled: 0,
-          completed: 0,
-          cancelledBroken: 0,
-          totalCost: 0,
-          newPatients: 0,
-          newPatientsCost: 0,
-          existingPatients: 0,
-          existingPatientsCost: 0,
+          total: { ...EMPTY_BUCKET },
+          newPatients: { ...EMPTY_BUCKET },
+          existingPatients: { ...EMPTY_BUCKET },
         },
       );
     }
 
-    return (
-      adminListReportData.find((item) => item.id === clinicId) ||
-      adminListReportData[0]
-    );
+    const clinic = adminListReportData.find((item) => item.id === clinicId);
+    return {
+      total: clinic?.total || { ...EMPTY_BUCKET },
+      newPatients: clinic?.newPatients || { ...EMPTY_BUCKET },
+      existingPatients: clinic?.existingPatients || { ...EMPTY_BUCKET },
+    };
   }, [adminListReportData, clinicId]);
 
   const fmtMoney = (v) =>
@@ -97,6 +106,92 @@ const AdminListReport = () => {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     })}`;
+
+  const breakdownColumns = [
+    {
+      title: "Patient Type",
+      dataIndex: "label",
+      key: "label",
+      render: (label, row) => (
+        <span>
+          {row.icon} <strong>{label}</strong>
+        </span>
+      ),
+    },
+    {
+      title: "Scheduled",
+      dataIndex: "scheduled",
+      key: "scheduled",
+      align: "center",
+      render: (_, row) => (
+        <div>
+          <div>{row.bucket.scheduled}</div>
+          <div style={{ fontSize: 11, color: "#9ca3af" }}>
+            {fmtMoney(row.bucket.scheduledProcFee)}
+          </div>
+        </div>
+      ),
+    },
+    {
+      title: "Completed",
+      dataIndex: "completed",
+      key: "completed",
+      align: "center",
+      render: (_, row) => (
+        <div>
+          <div>{row.bucket.completed}</div>
+          <div style={{ fontSize: 11, color: "#9ca3af" }}>
+            {fmtMoney(row.bucket.completedProcFee)}
+          </div>
+        </div>
+      ),
+    },
+    {
+      title: "Cancelled",
+      dataIndex: "cancelledBroken",
+      key: "cancelledBroken",
+      align: "center",
+      render: (_, row) => (
+        <div>
+          <div>{row.bucket.cancelledBroken}</div>
+          <div style={{ fontSize: 11, color: "#9ca3af" }}>
+            {fmtMoney(row.bucket.cancelledBrokenProcFee)}
+          </div>
+        </div>
+      ),
+    },
+    {
+      title: "Total",
+      dataIndex: "totalPatients",
+      key: "totalPatients",
+      align: "center",
+      render: (_, row) => (
+        <div>
+          <div>
+            <strong>{row.bucket.totalPatients}</strong>
+          </div>
+          <div style={{ fontSize: 11, color: "#9ca3af" }}>
+            {fmtMoney(row.bucket.totalProcFee)}
+          </div>
+        </div>
+      ),
+    },
+  ];
+
+  const breakdownRows = [
+    {
+      key: "new",
+      // icon: "🟢",
+      label: "New Patients",
+      bucket: stats.newPatients,
+    },
+    {
+      key: "existing",
+      // icon: "🔵",
+      label: "Existing Patients",
+      bucket: stats.existingPatients,
+    },
+  ];
 
   return (
     <>
@@ -120,7 +215,7 @@ const AdminListReport = () => {
 
             <Select
               value={clinicId}
-              style={{ width: "217px", marginRight: "10px" }}
+              style={{ width: "217px", marginRight: "30px" }}
               onChange={handleChange}
               options={options}
               dropdownClassName="custom-dropdown-style"
@@ -129,19 +224,40 @@ const AdminListReport = () => {
               className="custom_dropdown"
             />
           </Form.Group>
-
-          {/* <Button
-            variant="dark"
-            size="sm"
-            onClick={() => setShowFilters((prev) => !prev)}
-            style={{ borderRadius: "6px" }}
-          >
-            {showFilters ? "▲ Hide Filters" : "▼ Show Filters"}
-          </Button> */}
         </div>
       </div>
 
       {/* Stats pill row */}
+
+      {/* Patient Breakdown grid */}
+      <div
+        style={{
+          background: "#fff",
+          border: "1px solid #e5e7eb",
+          borderRadius: "8px",
+          padding: "16px",
+        }}
+      >
+        <div
+          style={{
+            fontWeight: 600,
+            fontSize: "13px",
+            marginBottom: "10px",
+            color: "#374151",
+          }}
+        >
+          PATIENT BREAKDOWN
+        </div>
+
+        <Table
+          columns={breakdownColumns}
+          dataSource={breakdownRows}
+          pagination={false}
+          size="small"
+          bordered
+          loading={isLoadingadminListReport}
+        />
+      </div>
       <div
         className="d-flex align-items-center my-2"
         style={{
@@ -153,72 +269,37 @@ const AdminListReport = () => {
         }}
       >
         <div className="d-flex align-items-center" style={{ gap: "10px" }}>
-          <StatPill label="Total" value={stats.total} />
-          <StatPill
+          <StatPill label="Total" value={stats.total.totalPatients} />
+          {/* <StatPill
             label="Scheduled"
-            value={stats.scheduled}
+            value={stats.total.scheduled}
             dotColor="#3b82f6"
           />
           <StatPill
             label="Completed"
-            value={stats.completed}
+            value={stats.total.completed}
             dotColor="#22c55e"
           />
           <StatPill
             label="Cancelled"
-            value={stats.cancelledBroken}
+            value={stats.total.cancelledBroken}
             dotColor="#f59e0b"
           />
           <StatPill
             label="Value"
-            value={fmtMoney(stats.totalCost)}
+            value={fmtMoney(stats.total.totalProcFee)}
             dotColor="#10b981"
           />
         </div>
 
         <div className="d-flex align-items-center" style={{ gap: "16px" }}>
           <span style={{ color: "#6b7280", fontSize: "13px" }}>
-            👤 New: {stats.newPatients}
+            👤 New: {stats.newPatients.totalPatients}
           </span>
           <span style={{ color: "#6b7280", fontSize: "13px" }}>
-            👥 Existing: {stats.existingPatients}
-          </span>
+            👥 Existing: {stats.existingPatients.totalPatients}
+          </span> */}
         </div>
-      </div>
-
-      {/* Patient Breakdown card */}
-      <div
-        style={{
-          background: "#fff",
-          border: "1px solid #e5e7eb",
-          borderRadius: "8px",
-          padding: "16px",
-          maxWidth: "320px",
-        }}
-      >
-        <div
-          style={{
-            fontWeight: 600,
-            fontSize: "13px",
-            marginBottom: "10px",
-            color: "#374151",
-          }}
-        >
-          📊 PATIENT BREAKDOWN
-        </div>
-
-        <PatientRow
-          icon="🟢"
-          label="New Patients"
-          count={stats.newPatients}
-          cost={fmtMoney(stats.newPatientsCost)}
-        />
-        <PatientRow
-          icon="🔵"
-          label="Existing Patients"
-          count={stats.existingPatients}
-          cost={fmtMoney(stats.existingPatientsCost)}
-        />
       </div>
     </>
   );
@@ -235,6 +316,7 @@ const StatPill = ({ label, value, dotColor }) => (
       display: "flex",
       alignItems: "center",
       gap: "6px",
+      width: "125px",
     }}
   >
     {dotColor && (
@@ -248,28 +330,8 @@ const StatPill = ({ label, value, dotColor }) => (
         }}
       />
     )}
-    <span style={{ fontWeight: 500 }}>{label}:</span>
-    <span>{value}</span>
-  </div>
-);
-
-const PatientRow = ({ icon, label, count, cost }) => (
-  <div
-    className="d-flex align-items-center"
-    style={{
-      justifyContent: "space-between",
-      padding: "8px 10px",
-      background: "#f9fafb",
-      borderRadius: "6px",
-      marginBottom: "8px",
-    }}
-  >
-    <span style={{ fontSize: "13px", color: "#374151" }}>
-      {icon} {label}:
-    </span>
-    <span style={{ fontSize: "13px", fontWeight: 500, color: "#111827" }}>
-      {count} ({cost})
-    </span>
+    <span style={{ fontWeight: 500, fontSize: "17px" }}>{label}:</span>
+    <span style={{ fontWeight: 500, fontSize: "17px" }}>{value}</span>
   </div>
 );
 

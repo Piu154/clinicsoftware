@@ -23,16 +23,6 @@ const STATUS_OPTIONS = [
   { value: "pending", label: "Pending" },
 ];
 
-const DATE_RANGE_OPTIONS = [
-  "Custom",
-  "Yesterday",
-  "Last 7 days",
-  "Last Week",
-  "Last 30 days",
-  "Last Month",
-  "Last 90 days",
-];
-
 const FORM_TYPE_OPTIONS = [
   "Credit Card Authorization",
   "Financial Policy",
@@ -59,8 +49,6 @@ const formatDate = (value) => {
     minute: "2-digit",
   });
 };
-
-const toInputDate = (d) => d.toISOString().slice(0, 10);
 
 const getInitials = (name = "") =>
   name
@@ -248,19 +236,9 @@ const OnlineForms = () => {
 
   // Completed-only filters
   const [hideSynced, setHideSynced] = useState(false);
-  const [completedRange, setCompletedRange] = useState({
-    preset: "Custom",
-    from: "2026-08-17",
-    to: "2026-08-31",
-  });
 
   // Pending-only filters
   const [selectedForms, setSelectedForms] = useState([]);
-  const [sentRange, setSentRange] = useState({
-    preset: "Custom",
-    from: "2026-08-17",
-    to: "2026-08-31",
-  });
 
   const { clinicId, setClinicId, inputFields, startDate, endDate } =
     useContext(Context);
@@ -268,45 +246,60 @@ const OnlineForms = () => {
     (state) => state.AdminReport,
   );
 
-  // ----- Filtered rows -----
   const rowData = useMemo(() => {
-    let data = OnlineFormData;
+    let data = [...OnlineFormData];
 
-    if (status === "completed") data = data.filter((f) => f.isReceived);
-    else if (status === "pending") data = data.filter((f) => !f.isReceived);
+ 
+    const isCompleted = (form) =>
+      form.isReceived === true ||
+      form.isReceived === 1 ||
+      form.isReceived === "1" ||
+      String(form.isReceived).toLowerCase() === "true";
 
+    // STATUS FILTER
+    if (status === "completed") {
+      data = data.filter((form) => isCompleted(form));
+    } else if (status === "pending") {
+      data = data.filter((form) => !isCompleted(form));
+    }
+
+    // COMPLETED: hide synced
     if (status === "completed" && hideSynced) {
-      data = data.filter((f) => !f.hasSynced);
+      data = data.filter((form) => !form.hasSynced);
     }
 
+    // PENDING: form filter
     if (status === "pending" && selectedForms.length > 0) {
-      data = data.filter((f) => selectedForms.includes(f.formName));
+      data = data.filter((form) => selectedForms.includes(form.formName));
     }
 
-    if (searchText) {
-      data = data.filter((f) =>
-        f.name?.toLowerCase().includes(searchText.toLowerCase()),
-      );
+    // SEARCH
+    if (searchText.trim()) {
+      const search = searchText.toLowerCase().trim();
+
+      data = data.filter((form) => form.name?.toLowerCase().includes(search));
     }
 
-    // Date range filtering — only applies on the Completed / Pending tabs,
-    // where there's a single relevant date field + a visible date filter UI.
-    if (status === "completed" || status === "pending") {
-      const range = status === "pending" ? sentRange : completedRange;
+    // DATE FILTER — driven by FilterDashboard's startDate/endDate (Context),
+    // not by a locally-frozen range.
+    if (
+      (status === "completed" || status === "pending") &&
+      startDate &&
+      endDate
+    ) {
       const dateField = status === "pending" ? "sentOn" : "receivedOn";
 
-      if (range.from && range.to) {
-        const from = new Date(range.from);
-        const to = new Date(range.to);
-        to.setHours(23, 59, 59, 999);
-        data = data.filter((f) => {
-          if (!f[dateField]) return false;
-          const d = new Date(f[dateField]);
-          return d >= from && d <= to;
-        });
-      }
+      const from = new Date(`${startDate}T00:00:00`);
+      const to = new Date(`${endDate}T23:59:59.999`);
+
+      data = data.filter((form) => {
+        if (!form[dateField]) return false;
+
+        const date = new Date(form[dateField]);
+
+        return date >= from && date <= to;
+      });
     }
-    // status === "all" → no date filter applied (no date UI is shown for "all" anyway)
 
     return data;
   }, [
@@ -315,9 +308,10 @@ const OnlineForms = () => {
     hideSynced,
     selectedForms,
     searchText,
-    completedRange,
-    sentRange,
+    startDate,
+    endDate,
   ]);
+
   const columnDefs = useMemo(() => {
     const patientCol = {
       headerName: "Patient",
@@ -437,7 +431,10 @@ const OnlineForms = () => {
 
         <Select
           value={status}
-          onChange={(val) => setStatus(val)}
+          onChange={(val) => {
+            setStatus(val);
+            setSelectedRows([]);
+          }}
           style={{ width: 180 }}
         >
           {STATUS_OPTIONS.map((opt) => (
@@ -457,9 +454,6 @@ const OnlineForms = () => {
               onChange={setHideSynced}
               size="small"
             />
-            {/* <span className="ms-2 fw-semibold small">
-              Only show completed forms that have not synced
-            </span> */}
           </div>
           <div className="d-flex align-items-center flex-wrap gap-3">
             <div className="d-flex align-items-center gap-2 ms-auto">
@@ -484,14 +478,6 @@ const OnlineForms = () => {
               selectedForms={selectedForms}
               setSelectedForms={setSelectedForms}
             />
-            {/* <div className="d-flex align-items-center gap-2 ms-auto">
-              <button className="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1">
-                <CheckOutlined /> Completed In The Office
-              </button>
-              <button className="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1">
-                <CloseOutlined /> Cancel Form Invite
-              </button>
-            </div> */}
           </div>
           <div className="d-flex align-items-center flex-wrap gap-3">
             <div className="d-flex align-items-center gap-2 ms-auto">
@@ -511,13 +497,6 @@ const OnlineForms = () => {
       {/* ALL toolbar (simple search only) */}
       {status === "all" && (
         <div className="mb-3 p-2 d-flex justify-content-end">
-          {/* <h5 className="mb-0 text-primary fw-bold">
-            {status === "completed"
-              ? "Completed Forms"
-              : status === "pending"
-                ? "Pending Forms"
-                : "All Forms"}
-          </h5> */}
           <div className="d-flex align-items-center gap-2">
             <span className="fw-semibold text-secondary">Search:</span>
             <Input
@@ -532,6 +511,7 @@ const OnlineForms = () => {
       )}
 
       <Grid
+        key={status}
         columnDefs={columnDefs}
         rowData={rowData}
         gridRef={gridRef}
