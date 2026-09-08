@@ -206,7 +206,7 @@ const PendingActionsRenderer = (params) => (
       style={{ cursor: "pointer", color: "#555" }}
       onClick={() => params.context?.onRemind?.(params.data)}
     />
-    <CheckOutlined
+    {/* <CheckOutlined
       title="Completed in the office"
       style={{ cursor: "pointer", color: "green" }}
       onClick={() => params.context?.onCompleteInOffice?.(params.data)}
@@ -215,7 +215,7 @@ const PendingActionsRenderer = (params) => (
       title="Cancel form invite"
       style={{ cursor: "pointer", color: "red" }}
       onClick={() => params.context?.onCancelInvite?.(params.data)}
-    />
+    /> */}
   </div>
 );
 

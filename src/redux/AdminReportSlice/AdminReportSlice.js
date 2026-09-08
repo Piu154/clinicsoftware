@@ -16,6 +16,11 @@ const initialState = {
   OnlineFormstatus: "",
   OnlineFormisError: null,
   isLoadingOnlineForm: false,
+  //////////////////
+  adminListReportDetailsData: [],
+  statusadminListReportDetails: "",
+  isErroradminListReportDetails: null,
+  isLoadingadminListReportDetails: false,
 };
 //baseurl/api/Clinic/{clinicid}/GetFormsInfo/{startdate}/{enddate}
 export const fetchOnlineFormData = createAsyncThunk(
@@ -25,6 +30,21 @@ export const fetchOnlineFormData = createAsyncThunk(
     try {
       const { data } = await axiosInstance.get(
         `/api/Clinic/${params.inputFields}/GetFormsInfo/${params.startDate}/${params.endDate}`,
+      );
+      return data;
+    } catch (error) {
+      return rejectWithValue("data Not Found");
+    }
+  },
+);
+
+//baseurl/api/Appointment/{clinicid}/GetAppointmentsSummary/{startdate}/{enddate}
+export const fetchAdminListReportDetail = createAsyncThunk(
+  "AdminList/AdminListReportDetail",
+  async (params, { rejectWithValue }) => {
+    try {
+      const { data } = await axiosInstance.get(
+        `/api/Appointment/${params.inputFields}/GetAppointmentsSummaryDetails/${params.type}/${params.status}/${params.startDate}/${params.endDate}`,
       );
       return data;
     } catch (error) {
@@ -150,6 +170,31 @@ const adminReportSlice = createSlice({
         state.OnlineFormisError = true;
         state.OnlineFormstatus = "Rejected";
       });
+    /////////////////////
+    builder
+      .addCase(fetchAdminListReportDetail.fulfilled, (state, { payload }) => {
+        if (payload.status.isSuccess === true) {
+          state.adminListReportDetailsData = payload.data;
+        } else {
+          state.adminListReportDetailsData = [];
+        }
+        state.isLoadingadminListReportDetails = false;
+        state.statusadminListReportDetails = "Success";
+        state.isErroradminListReportDetails = false;
+      })
+      .addCase(fetchAdminListReportDetail.pending, (state) => {
+        state.adminListReportDetailsData = [];
+        state.isLoadingadminListReportDetails = true;
+        state.statusadminListReportDetails = "";
+        state.isErroradminListReportDetails = false;
+      })
+      .addCase(fetchAdminListReportDetail.rejected, (state) => {
+        state.adminListReportDetailsData = [];
+        state.isLoadingadminListReportDetails = false;
+        state.isErroradminListReportDetails = true;
+        state.statusadminListReportDetails = "Rejected";
+      });
+    /////////////////////
   },
 });
 

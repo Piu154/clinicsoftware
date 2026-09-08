@@ -2,9 +2,13 @@ import React, { useContext, useEffect, useState, useMemo } from "react";
 import FilterDashboard from "../dashboardHome/FilterDashboard";
 import { useDispatch, useSelector } from "react-redux";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
-import { Form, Button } from "react-bootstrap";
+import { Form, Button, Modal } from "react-bootstrap";
 import { Select, Table } from "antd";
-import { fetchAdminListReport } from "../../../redux/AdminReportSlice/AdminReportSlice";
+import {
+  fetchAdminListReport,
+  fetchAdminListReportDetail,
+} from "../../../redux/AdminReportSlice/AdminReportSlice";
+import SearchPatientOverview from "../../../components/PatientOverviews/SearchPatientOverview";
 
 const EMPTY_BUCKET = {
   totalPatients: 0,
@@ -29,16 +33,49 @@ const sumBuckets = (a = {}, b = {}) => ({
     (a.cancelledBrokenProcFee || 0) + (b.cancelledBrokenProcFee || 0),
 });
 
+// Maps a bucket's status key -> the API's status segment
+const STATUS_API_MAP = {
+  totalPatients: "total",
+  scheduled: "scheduled",
+  completed: "completed",
+  cancelledBroken: "cancelled",
+};
+
+// Maps a row key -> the API's type segment
+const TYPE_API_MAP = {
+  new: "new",
+  existing: "existing",
+};
+
+const STATUS_LABEL_MAP = {
+  totalPatients: "Total",
+  scheduled: "Scheduled",
+  completed: "Completed",
+  cancelledBroken: "Cancelled",
+};
+
 const AdminListReport = () => {
   const dispatch = useDispatch();
-  const [rowData, setRowData] = useState();
-  const [showFilters, setShowFilters] = useState(false);
-  const { clinicId, setClinicId, inputFields, startDate, endDate } =
-    useContext(Context);
-  const { adminListReportData, isLoadingadminListReport } = useSelector(
-    (state) => state.AdminReport,
-  );
+  const [searchPatientOverviewModal, setSearchPatientOverviewModal] =
+    useState(false);
+  const {
+    setPatientInputFields,
+    clinicId,
+    setClinicId,
+    inputFields,
+    startDate,
+    endDate,
+  } = useContext(Context);
+  const {
+    adminListReportData,
+    isLoadingadminListReport,
+    adminListReportDetailsData,
+    isLoadingadminListReportDetails,
+  } = useSelector((state) => state.AdminReport);
   const { clinics } = useSelector((state) => state.clinics);
+  const [activeTab, setActiveTab] = useState("Tab2");
+  const [showDetailModal, setShowDetailModal] = useState(false);
+  const [modalTitle, setModalTitle] = useState("");
 
   const options = [
     { value: 0, label: "All Clinics" },
@@ -107,6 +144,53 @@ const AdminListReport = () => {
       maximumFractionDigits: 2,
     })}`;
 
+  const fmtDate = (v) =>
+    v
+      ? new Date(v).toLocaleString(undefined, {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+        })
+      : "";
+
+  const openDetailModal = (rowKey, statusKey, label, count) => {
+    if (!count) return; // nothing to show for zero counts
+
+    const type = TYPE_API_MAP[rowKey];
+    const status = STATUS_API_MAP[statusKey];
+
+    setModalTitle(`${label} — ${STATUS_LABEL_MAP[statusKey]}`);
+    setShowDetailModal(true);
+
+    dispatch(
+      fetchAdminListReportDetail({
+        inputFields: clinicId ? clinicId : inputFields,
+        type,
+        status,
+        startDate,
+        endDate,
+      }),
+    );
+  };
+
+  const ClickableCount = ({ rowKey, statusKey, label, count, procFee }) => (
+    <div>
+      <div
+        onClick={() => openDetailModal(rowKey, statusKey, label, count)}
+        style={{
+          cursor: count ? "pointer" : "default",
+          color: count ? "#00cbe6" : "inherit",
+          fontWeight: 700,
+        }}
+      >
+        {count}
+      </div>
+      <div style={{ fontSize: 11, color: "#9ca3af" }}>{fmtMoney(procFee)}</div>
+    </div>
+  );
+
   const breakdownColumns = [
     {
       title: "Patient Type",
@@ -124,12 +208,13 @@ const AdminListReport = () => {
       key: "scheduled",
       align: "center",
       render: (_, row) => (
-        <div>
-          <div>{row.bucket.scheduled}</div>
-          <div style={{ fontSize: 11, color: "#9ca3af" }}>
-            {fmtMoney(row.bucket.scheduledProcFee)}
-          </div>
-        </div>
+        <ClickableCount
+          rowKey={row.key}
+          statusKey="scheduled"
+          label={row.label}
+          count={row.bucket.scheduled}
+          procFee={row.bucket.scheduledProcFee}
+        />
       ),
     },
     {
@@ -138,12 +223,13 @@ const AdminListReport = () => {
       key: "completed",
       align: "center",
       render: (_, row) => (
-        <div>
-          <div>{row.bucket.completed}</div>
-          <div style={{ fontSize: 11, color: "#9ca3af" }}>
-            {fmtMoney(row.bucket.completedProcFee)}
-          </div>
-        </div>
+        <ClickableCount
+          rowKey={row.key}
+          statusKey="completed"
+          label={row.label}
+          count={row.bucket.completed}
+          procFee={row.bucket.completedProcFee}
+        />
       ),
     },
     {
@@ -152,12 +238,13 @@ const AdminListReport = () => {
       key: "cancelledBroken",
       align: "center",
       render: (_, row) => (
-        <div>
-          <div>{row.bucket.cancelledBroken}</div>
-          <div style={{ fontSize: 11, color: "#9ca3af" }}>
-            {fmtMoney(row.bucket.cancelledBrokenProcFee)}
-          </div>
-        </div>
+        <ClickableCount
+          rowKey={row.key}
+          statusKey="cancelledBroken"
+          label={row.label}
+          count={row.bucket.cancelledBroken}
+          procFee={row.bucket.cancelledBrokenProcFee}
+        />
       ),
     },
     {
@@ -166,14 +253,13 @@ const AdminListReport = () => {
       key: "totalPatients",
       align: "center",
       render: (_, row) => (
-        <div>
-          <div>
-            <strong>{row.bucket.totalPatients}</strong>
-          </div>
-          <div style={{ fontSize: 11, color: "#9ca3af" }}>
-            {fmtMoney(row.bucket.totalProcFee)}
-          </div>
-        </div>
+        <ClickableCount
+          rowKey={row.key}
+          statusKey="totalPatients"
+          label={row.label}
+          count={row.bucket.totalPatients}
+          procFee={row.bucket.totalProcFee}
+        />
       ),
     },
   ];
@@ -190,6 +276,48 @@ const AdminListReport = () => {
       // icon: "🔵",
       label: "Existing Patients",
       bucket: stats.existingPatients,
+    },
+  ];
+
+  // opens the patient overview modal for a row clicked in the detail table
+  const showModal = (data) => {
+    setSearchPatientOverviewModal(true);
+    setPatientInputFields(data?.patientId || data?.id);
+    setActiveTab("Tab2");
+  };
+
+  const detailColumns = [
+    {
+      title: "Patient Name",
+      dataIndex: "patientName",
+      key: "patientName",
+      render: (name, record) => (
+        <span
+          className="cursors head_td"
+          style={{ color: "#00cbe6", fontWeight: 500, cursor: "pointer" }}
+          onClick={() => showModal(record)}
+        >
+          {name}
+        </span>
+      ),
+    },
+    {
+      title: "Appointment Date",
+      dataIndex: "startTime",
+      key: "startTime",
+      render: (v) => fmtDate(v),
+    },
+    {
+      title: "Status",
+      dataIndex: "status",
+      key: "status",
+    },
+    {
+      title: "Procedure Fee",
+      dataIndex: "totalProcFee",
+      key: "totalProcFee",
+      align: "right",
+      render: (v) => fmtMoney(v),
     },
   ];
 
@@ -270,37 +398,37 @@ const AdminListReport = () => {
       >
         <div className="d-flex align-items-center" style={{ gap: "10px" }}>
           <StatPill label="Total" value={stats.total.totalPatients} />
-          {/* <StatPill
-            label="Scheduled"
-            value={stats.total.scheduled}
-            dotColor="#3b82f6"
-          />
-          <StatPill
-            label="Completed"
-            value={stats.total.completed}
-            dotColor="#22c55e"
-          />
-          <StatPill
-            label="Cancelled"
-            value={stats.total.cancelledBroken}
-            dotColor="#f59e0b"
-          />
-          <StatPill
-            label="Value"
-            value={fmtMoney(stats.total.totalProcFee)}
-            dotColor="#10b981"
-          />
-        </div>
-
-        <div className="d-flex align-items-center" style={{ gap: "16px" }}>
-          <span style={{ color: "#6b7280", fontSize: "13px" }}>
-            👤 New: {stats.newPatients.totalPatients}
-          </span>
-          <span style={{ color: "#6b7280", fontSize: "13px" }}>
-            👥 Existing: {stats.existingPatients.totalPatients}
-          </span> */}
         </div>
       </div>
+
+      <Modal
+        show={showDetailModal}
+        onHide={() => setShowDetailModal(false)}
+        size="lg"
+        centered
+      >
+        <Modal.Header closeButton>
+          <Modal.Title style={{ fontSize: "16px" }}>{modalTitle}</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          <Table
+            columns={detailColumns}
+            dataSource={adminListReportDetailsData}
+            rowKey={(row, idx) => row.id ?? idx}
+            pagination={{ pageSize: 10 }}
+            size="small"
+            bordered
+            loading={isLoadingadminListReportDetails}
+          />
+        </Modal.Body>
+      </Modal>
+      <SearchPatientOverview
+        searchPatientOverviewModal={searchPatientOverviewModal}
+        setSearchPatientOverviewModal={setSearchPatientOverviewModal}
+        isOpd={false}
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+      />
     </>
   );
 };
