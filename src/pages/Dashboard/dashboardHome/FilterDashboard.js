@@ -200,7 +200,9 @@ const FilterDashboard = ({
         );
       } else if (path === "/dashboard/appt-summary-report") {
         promises.push(
-          dispatch(fetchAdminListReport({ inputFields, startDate, endDate })),
+          dispatch(
+            fetchAdminListReport({ inputFields: clinicId, startDate, endDate }),
+          ),
         );
       } else if (path === "/dashboard/Enterprise-Payment-Report") {
         promises.push(
@@ -473,7 +475,9 @@ const FilterDashboard = ({
       }
       if (path === "/dashboard/appt-summary-report") {
         promises.push(
-          dispatch(fetchAdminListReport({ inputFields, startDate, endDate })),
+          dispatch(
+            fetchAdminListReport({ inputFields: clinicId, startDate, endDate }),
+          ),
         );
       }
       if (path === "/dashboard/Enterprise-Payment-Report") {

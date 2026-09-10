@@ -96,14 +96,15 @@ const AdminListReport = () => {
   useEffect(() => {
     dispatch(
       fetchAdminListReport({
-        inputFields,
+        // inputFields,
         startDate,
         endDate,
         inputFields: clinicId,
       }),
     );
-  }, [dispatch, inputFields, startDate, endDate, clinicId]);
-
+  }, [dispatch, clinicId]);
+  // console.log("clinicId", clinicId);
+  // console.log("inputFields", inputFields);
   const stats = useMemo(() => {
     if (!adminListReportData || adminListReportData.length === 0) {
       return {
@@ -387,25 +388,40 @@ const AdminListReport = () => {
           loading={isLoadingadminListReport}
         />
       </div>
-      <div
-        className="d-flex align-items-center my-2"
-        style={{
-          justifyContent: "space-between",
-          background: "#fff",
-          border: "1px solid #e5e7eb",
-          borderRadius: "8px",
-          padding: "10px 16px",
-        }}
-      >
-        <div className="d-flex align-items-center" style={{ gap: "10px" }}>
-  <StatPill
-    label="Total"
-    value={stats.total.totalPatients}
-    subValue={fmtMoney(stats.total.totalProcFee)}
-  />
+<div
+  className="d-flex align-items-center my-2"
+  style={{
+    justifyContent: "space-between",
+    background: "#fff",
+    border: "1px solid #e5e7eb",
+    borderRadius: "8px",
+    padding: "10px 16px",
+  }}
+>
+  <div className="d-flex align-items-center" style={{ gap: "10px", marginLeft: "300px" }}>
+    <StatPill
+      label="Total Scheduled"
+      value={stats.total.scheduled}
+      subValue={fmtMoney(stats.total.scheduledProcFee)}
+    />
+    <StatPill
+      label="Total Completed"
+      value={stats.total.completed}
+      subValue={fmtMoney(stats.total.completedProcFee)}
+    />
+    <StatPill
+      label="Total Cancelled"
+      value={stats.total.cancelledBroken}
+      subValue={fmtMoney(stats.total.cancelledBrokenProcFee)}
+    />
+    <StatPill
+      label="Total"
+      value={stats.total.totalPatients}
+      subValue={fmtMoney(stats.total.totalProcFee)}
+      padding="13px 14px"
+    />
+  </div>
 </div>
-      </div>
-
       <Modal
         show={showDetailModal}
         onHide={() => setShowDetailModal(false)}
@@ -438,17 +454,17 @@ const AdminListReport = () => {
   );
 };
 
-const StatPill = ({ label, value, subValue, dotColor }) => (
+const StatPill = ({ label, value, subValue, dotColor, padding = "6px 14px" }) => (
   <div
     style={{
       background: "#f3f4f6",
       borderRadius: "20px",
-      padding: "6px 14px",
+      padding,
       fontSize: "13px",
       color: "#374151",
       display: "flex",
       alignItems: "center",
-      gap: "6px",
+      gap: "20px",
       width: subValue ? "auto" : "125px",
     }}
   >
@@ -463,14 +479,15 @@ const StatPill = ({ label, value, subValue, dotColor }) => (
         }}
       />
     )}
-    <span style={{ fontWeight: 500, fontSize: "17px" }}>{label}:</span>
-    <span style={{ fontWeight: 500, fontSize: "17px" }}>{value}</span>
-    {subValue && (
-      <span style={{ fontWeight: 500, fontSize: "14px", color: "#6b7280" }}>
-        ({subValue})
-      </span>
-    )}
+    <span style={{ fontWeight: 500, fontSize: "14px" }}>{label}:</span>
+    <div style={{ display: "flex", flexDirection: "column", lineHeight: 1.2 }}>
+      <span style={{ fontWeight: 500, fontSize: "14px" }}>{value}</span>
+      {subValue && (
+        <span style={{ fontWeight: 500, fontSize: "11px", color: "#6b7280" }}>
+          {subValue}
+        </span>
+      )}
+    </div>
   </div>
 );
-
 export default AdminListReport;

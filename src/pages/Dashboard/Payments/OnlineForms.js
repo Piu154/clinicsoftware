@@ -2,22 +2,39 @@ import React, { useContext, useState, useMemo, useRef } from "react";
 import FilterDashboard from "../dashboardHome/FilterDashboard";
 import { useDispatch, useSelector } from "react-redux";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
-import { Select, Switch, Checkbox, Input, Dropdown, Menu } from "antd";
+import {
+  Select,
+  Switch,
+  Checkbox,
+  Input,
+  Dropdown,
+  Menu,
+  Modal,
+  Spin,
+  Tooltip,
+} from "antd";
+import { Button } from "react-bootstrap";
+
 import {
   DownloadOutlined,
-  PictureOutlined,
   BellOutlined,
   CheckOutlined,
   CloseOutlined,
   ClockCircleOutlined,
   SearchOutlined,
   DownOutlined,
+  LoadingOutlined,
 } from "@ant-design/icons";
 import Grid from "../../../components/common/ModalGrid";
 import moment from "moment";
 import { toast } from "react-toastify";
 import { sendNotification } from "../../../redux/NotificationSlice/NotificationSlice";
+
 import SearchPatientOverview from "../../../components/PatientOverviews/SearchPatientOverview";
+import { fetchFormDwnld } from "../../../redux/onlineFormSlice/onlineFormSlice";
+import axiosInstance from "../../../helper/axiosInstance/axiosInstance";
+
+import formIcon from "../../../assets/img/Form/form.svg";
 
 const { Option } = Select;
 
@@ -40,6 +57,16 @@ const FORM_TYPE_OPTIONS = [
   "Clinical Photo Transfer",
   "Release Of Information",
 ];
+
+const base64ToBlob = (base64, contentType = "application/pdf") => {
+  const byteCharacters = atob(base64);
+  const byteNumbers = new Array(byteCharacters.length);
+  for (let i = 0; i < byteCharacters.length; i++) {
+    byteNumbers[i] = byteCharacters.charCodeAt(i);
+  }
+  const byteArray = new Uint8Array(byteNumbers);
+  return new Blob([byteArray], { type: contentType });
+};
 
 const formatDate = (value) => {
   if (!value) return "-";
@@ -155,7 +182,7 @@ const PatientCellRenderer = (params) => (
     <span
       className="cursors head_td"
       style={{ color: "#00cbe6", fontWeight: 500, cursor: "pointer" }}
-      onClick={() => params.context?.onPatientClick?.(params.data)}
+      onClick={() => params.context?.onRemind?.(params.data)}
     >
       {params.data.name}
     </span>
@@ -168,22 +195,57 @@ const StatusCellRenderer = (params) =>
     <span className="badge bg-warning text-dark">Pending</span>
   );
 
-// Completed forms actions: Preview + Download
-const CompletedActionsRenderer = (params) => (
-  <div className="d-flex gap-3 h-100 align-items-center">
-    <DownloadOutlined
-      title="Download"
-      style={{ cursor: "pointer", color: "#555" }}
-      onClick={() => params.context?.onDownload?.(params.data)}
-    />
-    <PictureOutlined
-      title="Preview"
-      style={{ cursor: "pointer", color: "#555" }}
-      onClick={() => params.context?.onPreview?.(params.data)}
-    />
-  </div>
-);
+const actionBtnStyle = {
+  cursor: "pointer",
+  backgroundColor: "transparent",
+  border: "none",
+  padding: 0,
+  boxShadow: "none",
+};
 
+const CompletedActionsRenderer = (params) => {
+  const isDownloading = params.context?.downloadingIds?.has(params.data.id);
+
+  return (
+    <div className="d-flex gap-3 h-100 align-items-center">
+      {isDownloading ? (
+        <LoadingOutlined
+          spin
+          style={{
+            color: "#00cbe6",
+            fontSize: 16,
+            cursor: "default",
+          }}
+        />
+      ) : (
+        <Tooltip title="Download">
+          <Button
+            onClick={() => params.context?.onDownload?.(params.data)}
+            className="actions_ag_grid_btn shadow rounded align-items-center d-flexo-row forms action_button"
+            style={actionBtnStyle}
+          >
+            <DownloadOutlined style={{ color: "#555", fontSize: 16 }} />
+          </Button>
+        </Tooltip>
+      )}
+
+      <Tooltip title="Preview">
+        <Button
+          onClick={() => params.context?.onPreview?.(params.data)}
+          className="actions_ag_grid_btn shadow rounded align-items-center d-flexo-row forms action_button"
+          style={actionBtnStyle}
+        >
+          <img
+            src={formIcon}
+            alt="form"
+            className="form_icon"
+            style={{ marginBottom: "5px" }}
+          />
+        </Button>
+      </Tooltip>
+    </div>
+  );
+};
 const PendingActionsRenderer = (params) => {
   const isReminded = params.context?.remindedIds?.has(params.data.id);
   const isSending = params.context?.sendingIds?.has(params.data.id);
@@ -191,18 +253,19 @@ const PendingActionsRenderer = (params) => {
 
   return (
     <div className="d-flex gap-3 h-100 align-items-center">
-      <BellOutlined
-        title="Send reminder"
-        style={{
-          cursor: isSending ? "default" : "pointer",
-          color: isSending ? "#aaa" : isClicked ? "#00cbe6" : "#555",
-          fontSize: isReminded ? 18 : 14,
-          transform: isClicked ? "scale(1.4)" : "scale(1)",
-          transition:
-            "transform 0.15s ease, color 0.15s ease, font-size 0.2s ease",
-        }}
-        onClick={() => !isSending && params.context?.onRemind?.(params.data)}
-      />
+      <Tooltip title={isSending ? "Sending..." : "Send reminder"}>
+        <BellOutlined
+          style={{
+            cursor: isSending ? "default" : "pointer",
+            color: isSending ? "#aaa" : isClicked ? "#00cbe6" : "#555",
+            fontSize: isReminded ? 18 : 14,
+            transform: isClicked ? "scale(1.4)" : "scale(1)",
+            transition:
+              "transform 0.15s ease, color 0.15s ease, font-size 0.2s ease",
+          }}
+          onClick={() => !isSending && params.context?.onRemind?.(params.data)}
+        />
+      </Tooltip>
     </div>
   );
 };
@@ -232,6 +295,16 @@ const OnlineForms = () => {
   const [remindedIds, setRemindedIds] = useState(new Set());
   const [sendingIds, setSendingIds] = useState(new Set());
   const [clickedIds, setClickedIds] = useState(new Set());
+  const sendingRef = useRef(new Set());
+  // Download state (per form id)
+  const [downloadingIds, setDownloadingIds] = useState(new Set());
+  const downloadingRef = useRef(new Set());
+
+  // Preview modal state
+  const [isPDFModalOpen, setIsPDFModalOpen] = useState(false);
+  const [pdfLoading, setPdfLoading] = useState(false);
+  const [pdfUrl, setPdfUrl] = useState(null);
+  const [pdfName, setPdfName] = useState("");
   const {
     clinicId,
     setClinicId,
@@ -243,10 +316,13 @@ const OnlineForms = () => {
   const { OnlineFormData = [], isLoadingOnlineForm } = useSelector(
     (state) => state.AdminReport,
   );
+  const { formDwnld, formDwnldLoading } = useSelector(
+    (state) => state.formDwnldSlices,
+  );
+
   const showModal = (data) => {
     setSearchPatientOverviewModal(true);
     setPatientInputFields(data?.patientId || data?.id);
-    // setActiveTab("Tab2");
   };
   const rowData = useMemo(() => {
     let data = [...OnlineFormData];
@@ -257,32 +333,26 @@ const OnlineForms = () => {
       form.isReceived === "1" ||
       String(form.isReceived).toLowerCase() === "true";
 
-    // STATUS FILTER
     if (status === "completed") {
       data = data.filter((form) => isCompleted(form));
     } else if (status === "pending") {
       data = data.filter((form) => !isCompleted(form));
     }
 
-    // COMPLETED: hide synced
     if (status === "completed" && hideSynced) {
       data = data.filter((form) => !form.hasSynced);
     }
 
-    // PENDING: form filter
     if (status === "pending" && selectedForms.length > 0) {
       data = data.filter((form) => selectedForms.includes(form.formName));
     }
 
-    // SEARCH
     if (searchText.trim()) {
       const search = searchText.toLowerCase().trim();
 
       data = data.filter((form) => form.name?.toLowerCase().includes(search));
     }
 
-    // DATE FILTER — driven by FilterDashboard's startDate/endDate (Context),
-    // not by a locally-frozen range.
     if (
       (status === "completed" || status === "pending") &&
       startDate &&
@@ -318,7 +388,7 @@ const OnlineForms = () => {
       headerName: "Patient",
       field: "name",
       cellRenderer: PatientCellRenderer,
-      checkboxSelection: status === "pending",
+      // checkboxSelection: status === "pending",
     };
     const formCol = { headerName: "Form", field: "formName" };
 
@@ -329,14 +399,15 @@ const OnlineForms = () => {
         {
           headerName: "Date Completed",
           field: "receivedOn",
-             valueFormatter: (p) => moment(p.value).format("MM/DD/YYYY"),
+          valueFormatter: (p) => moment(p.value).format("MM/DD/YYYY"),
         },
-        // {
-        //   headerName: "Actions",
-        //   cellRenderer: CompletedActionsRenderer,
-        //   sortable: false,
-        //   filter: false,
-        // },
+        {
+          headerName: "Actions",
+          colId: "actions",
+          cellRenderer: CompletedActionsRenderer,
+          sortable: false,
+          filter: false,
+        },
       ];
     }
 
@@ -347,20 +418,20 @@ const OnlineForms = () => {
         {
           headerName: "Sent",
           field: "sentOn",
-          // valueFormatter: (p) => formatDate(p.value),
           valueFormatter: (p) => moment(p.value).format("MM/DD/YYYY"),
         },
-        {
-          headerName: "Viewed",
-          field: "viewedOn",
-          valueFormatter: (p) => formatDate(p.value),
-        },
         // {
-        //   headerName: "Actions",
-        //   cellRenderer: PendingActionsRenderer,
-        //   sortable: false,
-        //   filter: false,
+        //   headerName: "Viewed",
+        //   field: "viewedOn",
+        //   valueFormatter: (p) => formatDate(p.value),
         // },
+        {
+          headerName: "Actions",
+          colId: "actions",
+          cellRenderer: PendingActionsRenderer,
+          sortable: false,
+          filter: false,
+        },
       ];
     }
 
@@ -377,17 +448,13 @@ const OnlineForms = () => {
         field: "sentOn",
         valueFormatter: (p) => moment(p.value).format("MM/DD/YYYY"),
       },
-      // {
-      //   headerName: "Date Completed",
-      //   field: "receivedOn",
-      //   valueFormatter: (p) => moment(p.value).format("MM/DD/YYYY"),
-      // },
-      // {
-      //   headerName: "Actions",
-      //   cellRenderer: AllActionsRenderer,
-      //   sortable: false,
-      //   filter: false,
-      // },
+      {
+        headerName: "Actions",
+        colId: "actions",
+        cellRenderer: AllActionsRenderer,
+        sortable: false,
+        filter: false,
+      },
     ];
   }, [status]);
 
@@ -409,48 +476,182 @@ const OnlineForms = () => {
   };
 
   const handleRemind = async (row) => {
-    if (sendingIds.has(row.id)) return;
+    const id = row.id;
 
-    // instant "clicked" feedback
-    setClickedIds((prev) => new Set(prev).add(row.id));
+    // Guard using the ref, not stale state — prevents "stuck disabled" bug
+    if (sendingRef.current.has(id)) return;
+    sendingRef.current.add(id);
+
+    // instant "clicked" feedback (scale/color pulse)
+    setClickedIds((prev) => new Set(prev).add(id));
+    setTimeout(() => refreshActionsCell(id), 0);
     setTimeout(() => {
       setClickedIds((prev) => {
         const next = new Set(prev);
-        next.delete(row.id);
+        next.delete(id);
         return next;
       });
+      refreshActionsCell(id);
     }, 250);
 
-    setSendingIds((prev) => new Set(prev).add(row.id));
+    setSendingIds((prev) => new Set(prev).add(id));
+    setTimeout(() => refreshActionsCell(id), 0);
 
     try {
-      await dispatch(sendNotification({ id: row.id })).unwrap();
+      await dispatch(sendNotification({ id })).unwrap();
       toast.success("Reminder sent successfully", { position: "top-right" });
-      setRemindedIds((prev) => new Set(prev).add(row.id));
+      setRemindedIds((prev) => new Set(prev).add(id));
     } catch (error) {
       toast.error("Failed to send reminder", { position: "top-right" });
     } finally {
+      sendingRef.current.delete(id); // <-- always release the lock
       setSendingIds((prev) => {
         const next = new Set(prev);
-        next.delete(row.id);
+        next.delete(id);
         return next;
+      });
+      setTimeout(() => refreshActionsCell(id), 0);
+    }
+  };
+
+  const triggerBlobDownload = (blob, filename) => {
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(url);
+  };
+
+  const refreshActionsCell = (id) => {
+    const api = gridRef.current;
+    const rowNode = api?.getRowNode?.(id);
+    if (rowNode) {
+      api.refreshCells({
+        rowNodes: [rowNode],
+        columns: ["actions"],
+        force: true,
       });
     }
   };
 
+  const handleDownload = async (row) => {
+    const id = row.id;
+
+    // Stop multiple clicks immediately
+    if (downloadingRef.current.has(id)) {
+      return;
+    }
+
+    // Lock this download
+    downloadingRef.current.add(id);
+
+    // Show loading icon
+    setDownloadingIds((prev) => {
+      const next = new Set(prev);
+      next.add(id);
+      return next;
+    });
+
+    // Refresh this row so the spinner shows immediately
+    setTimeout(() => refreshActionsCell(id), 0);
+
+    try {
+      const result = await dispatch(fetchFormDwnld(id)).unwrap();
+
+      const { blob, filename, contentType } = result;
+
+      const typedBlob =
+        blob instanceof Blob
+          ? blob
+          : new Blob([blob], {
+              type: contentType || "application/pdf",
+            });
+
+      const finalFilename =
+        filename || `${row.formName || "form"}-${row.name || id}.pdf`;
+
+      triggerBlobDownload(typedBlob, finalFilename);
+
+      toast.success("Downloaded successfully", {
+        position: "top-right",
+      });
+    } catch (error) {
+      console.error("Download error:", error);
+
+      toast.error("Failed to download form", {
+        position: "top-right",
+      });
+    } finally {
+      downloadingRef.current.delete(id);
+
+      setDownloadingIds((prev) => {
+        const next = new Set(prev);
+        next.delete(id);
+        return next;
+      });
+
+      // Refresh row again to restore the download icon
+      setTimeout(() => refreshActionsCell(id), 0);
+    }
+  };
+
+  const handlePreview = async (row) => {
+    const cleaned =
+      row.receivedOn || row.sentOn
+        ? `${row.name}_${moment(row.receivedOn || row.sentOn).format("YYYY-MM-DD")}.pdf`
+        : `${row.name || "form"}.pdf`;
+
+    setPdfName(cleaned);
+    setPdfLoading(true);
+    setIsPDFModalOpen(true);
+
+    try {
+      const response = await axiosInstance.get(
+        `/api/Patient/view-document/${row.id}`,
+      );
+
+      if (response?.data?.status?.isSuccess === false) {
+        toast.error("An Error Occured");
+        setIsPDFModalOpen(false);
+      } else {
+        const blob = base64ToBlob(response?.data?.data);
+        const blobUrl = URL.createObjectURL(blob);
+        setPdfUrl(blobUrl);
+      }
+    } catch (error) {
+      toast.error("An Error Occured");
+      setIsPDFModalOpen(false);
+    } finally {
+      setPdfLoading(false);
+    }
+  };
+
+  const handleClosePDFModal = () => {
+    if (pdfUrl) {
+      URL.revokeObjectURL(pdfUrl);
+    }
+    setIsPDFModalOpen(false);
+    setPdfUrl(null);
+    setPdfName("");
+  };
+
   const gridContext = {
-    onDownload: (row) => console.log("download", row),
-    onPreview: (row) => console.log("preview", row),
+    onDownload: handleDownload,
+    onPreview: handlePreview,
     onRemind: handleRemind,
     onCompleteInOffice: (row) => console.log("mark completed in office", row),
     onCancelInvite: (row) => console.log("cancel invite", row),
-    onPatientClick: showModal, // new
+    onPatientClick: showModal,
     remindedIds,
     sendingIds,
     clickedIds,
+    downloadingIds,
   };
   const onGridReady = (params) => {
-    // gridRef.current = params.api;
+    gridRef.current = params.api;
   };
 
   return (
@@ -483,13 +684,6 @@ const OnlineForms = () => {
       {/* COMPLETED toolbar */}
       {status === "completed" && (
         <div className="mb-3 p-2">
-          {/* <div className="mb-2">
-            <Switch
-              checked={hideSynced}
-              onChange={setHideSynced}
-              size="small"
-            />
-          </div> */}
           <div className="d-flex align-items-center flex-wrap gap-3">
             <div className="d-flex align-items-center gap-2 ms-auto">
               <span className="fw-semibold text-secondary">Search:</span>
@@ -561,9 +755,31 @@ const OnlineForms = () => {
         searchPatientOverviewModal={searchPatientOverviewModal}
         setSearchPatientOverviewModal={setSearchPatientOverviewModal}
         isOpd={false}
-        // activeTab={activeTab}
-        // setActiveTab={setActiveTab}
       />
+
+      <Modal
+        title={pdfName}
+        open={isPDFModalOpen}
+        onCancel={handleClosePDFModal}
+        footer={null}
+        width={800}
+        destroyOnClose
+      >
+        {pdfLoading ? (
+          <div
+            className="d-flex align-items-center justify-content-center"
+            style={{ height: "70vh" }}
+          >
+            <Spin size="large" />
+          </div>
+        ) : (
+          <embed
+            src={pdfUrl + "#toolbar=0"}
+            type="application/pdf"
+            style={{ width: "100%", height: "70vh" }}
+          />
+        )}
+      </Modal>
     </>
   );
 };
