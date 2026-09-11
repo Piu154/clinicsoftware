@@ -641,6 +641,13 @@ const Sidebar = ({ toggle, setToggle }) => {
           role: true,
           // role: pageVisibility.adminlistreport,
         },
+         {
+          display: "Enterprise View Report",
+          target: "_self",
+          link: "enterprise-view-report",
+          role: true,
+          // role: pageVisibility.adminlistreport,
+        },
         {
           display: "Forms",
           target: "_self",
