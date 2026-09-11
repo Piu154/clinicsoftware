@@ -88,6 +88,7 @@ import {
   fetchhuddleGetAppointment,
   fetchnewPatientScheduled,
 } from "../../../redux/HuddleSlice/HuddleSlice";
+import { fetchenterpriseView } from "../../../redux/EnterPriseViewReportSlice/EnterPriseViewReportSlice";
 const { RangePicker } = DatePicker;
 // ];
 const dateFormat = "MM-DD-YYYY";
@@ -202,6 +203,13 @@ const FilterDashboard = ({
         promises.push(
           dispatch(
             fetchAdminListReport({ inputFields: clinicId, startDate, endDate }),
+          ),
+        );
+      }
+         else if (path === "/dashboard/enterprise-view-report") {
+        promises.push(
+          dispatch(
+            fetchenterpriseView({  startDate, endDate }),
           ),
         );
       } else if (path === "/dashboard/Enterprise-Payment-Report") {
@@ -477,6 +485,13 @@ const FilterDashboard = ({
         promises.push(
           dispatch(
             fetchAdminListReport({ inputFields: clinicId, startDate, endDate }),
+          ),
+        );
+      }
+       if (path === "/dashboard/enterprise-view-report") {
+        promises.push(
+          dispatch(
+            fetchenterpriseView({ startDate, endDate }),
           ),
         );
       }
