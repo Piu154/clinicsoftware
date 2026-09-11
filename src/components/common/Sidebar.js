@@ -154,7 +154,7 @@ const Sidebar = ({ toggle, setToggle }) => {
       payments: "/dashboard/payments",
       adminReport: "/dashboard/admin-report",
       prodLeaderBoard: "/dashboard/Production-Leaderboard",
-      adminlistreport: "/dashboard/appt-summary-report",
+      adminlistreport: "/dashboard/appointment-summary",
       bookingReport: "/dashboard/Booking-Report",
       salesReport: "/dashboard/Sales-Report",
       EnterpriseDashboard: "/dashboard/Enterprise-Dashboard",
@@ -635,19 +635,13 @@ const Sidebar = ({ toggle, setToggle }) => {
           role: pageVisibility.payments,
         },
         {
-          display: "Appt. Summary Report",
+          display: "Appointment Summary",
           target: "_self",
-          link: "appt-summary-report",
+          link: "appointment-summary",
           role: true,
           // role: pageVisibility.adminlistreport,
         },
-         {
-          display: "Enterprise View Report",
-          target: "_self",
-          link: "enterprise-view-report",
-          role: true,
-          // role: pageVisibility.adminlistreport,
-        },
+
         {
           display: "Forms",
           target: "_self",
@@ -665,6 +659,13 @@ const Sidebar = ({ toggle, setToggle }) => {
               target: "_self",
               role: pageVisibility.adminReport,
               disable: false,
+            },
+            {
+              display: "Enterprise Appointment Summary",
+              target: "_self",
+              link: "enterprise-appointment-summary",
+              role: true,
+              // role: pageVisibility.adminlistreport,
             },
             {
               display: "Prod Leaderboard",

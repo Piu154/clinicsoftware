@@ -15,7 +15,7 @@ import Activity from "./Activity/Activity";
 import { lazyWithTracking } from "../../lazyWithRetry";
 import Patient_Mix from "../../components/appt/Insurance/Patient_Mix";
 import AdminListReport from "./Payments/AdminListReport";
-import EnterPriseViewReport from "./Payments/EnterpriseView"
+import EnterPriseViewReport from "./Payments/EnterpriseView";
 import OnlineForms from "./Payments/OnlineForms";
 
 const TraetmentCoordinator = lazyWithTracking(
@@ -1316,7 +1316,7 @@ const PagesRoutes = () => {
         />
         <Route
           exact
-          path="/appt-summary-report"
+          path="/appointment-summary"
           element={
             <Suspense
               fallback={
@@ -1329,9 +1329,9 @@ const PagesRoutes = () => {
             </Suspense>
           }
         />
-           <Route
+        <Route
           exact
-          path="/enterprise-view-report"
+          path="/enterprise-appointment-summary"
           element={
             <Suspense
               fallback={

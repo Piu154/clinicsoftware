@@ -199,19 +199,14 @@ const FilterDashboard = ({
         promises.push(
           dispatch(fetchOnlineFormData({ inputFields, startDate, endDate })),
         );
-      } else if (path === "/dashboard/appt-summary-report") {
+      } else if (path === "/dashboard/appointment-summary") {
         promises.push(
           dispatch(
             fetchAdminListReport({ inputFields: clinicId, startDate, endDate }),
           ),
         );
-      }
-         else if (path === "/dashboard/enterprise-view-report") {
-        promises.push(
-          dispatch(
-            fetchenterpriseView({  startDate, endDate }),
-          ),
-        );
+      } else if (path === "/dashboard/enterprise-appointment-summary") {
+        promises.push(dispatch(fetchenterpriseView({ startDate, endDate })));
       } else if (path === "/dashboard/Enterprise-Payment-Report") {
         promises.push(
           dispatch(
@@ -481,19 +476,15 @@ const FilterDashboard = ({
           dispatch(fetchOnlineFormData({ inputFields, startDate, endDate })),
         );
       }
-      if (path === "/dashboard/appt-summary-report") {
+      if (path === "/dashboard/appointment-summary") {
         promises.push(
           dispatch(
             fetchAdminListReport({ inputFields: clinicId, startDate, endDate }),
           ),
         );
       }
-       if (path === "/dashboard/enterprise-view-report") {
-        promises.push(
-          dispatch(
-            fetchenterpriseView({ startDate, endDate }),
-          ),
-        );
+      if (path === "/dashboard/enterprise-appointment-summary") {
+        promises.push(dispatch(fetchenterpriseView({ startDate, endDate })));
       }
       if (path === "/dashboard/Enterprise-Payment-Report") {
         promises.push(
