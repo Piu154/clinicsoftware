@@ -165,10 +165,10 @@ const AdminListReport = () => {
 
     setModalTitle(`${label} — ${STATUS_LABEL_MAP[statusKey]}`);
     setShowDetailModal(true);
-
+    // console.log("clinicId", clinicId);
     dispatch(
       fetchAdminListReportDetail({
-        inputFields: clinicId ? clinicId : inputFields,
+        inputFields: clinicId,
         type,
         status,
         startDate,
@@ -192,7 +192,28 @@ const AdminListReport = () => {
       <div style={{ fontSize: 11, color: "#9ca3af" }}>{fmtMoney(procFee)}</div>
     </div>
   );
+  const SummaryCount = ({ count, procFee }) => (
+    <div>
+      <div
+        style={{
+          fontWeight: 700,
+          color: "#21252c",
+          cursor: "default",
+        }}
+      >
+        {count || 0}
+      </div>
 
+      <div
+        style={{
+          fontSize: 11,
+          color: "#9ca3af",
+        }}
+      >
+        {fmtMoney(procFee)}
+      </div>
+    </div>
+  );
   const breakdownColumns = [
     {
       title: "Patient Type",
@@ -255,10 +276,7 @@ const AdminListReport = () => {
       key: "totalPatients",
       align: "center",
       render: (_, row) => (
-        <ClickableCount
-          rowKey={row.key}
-          statusKey="totalPatients"
-          label={row.label}
+        <SummaryCount
           count={row.bucket.totalPatients}
           procFee={row.bucket.totalProcFee}
         />
@@ -281,7 +299,6 @@ const AdminListReport = () => {
     },
   ];
 
-  // opens the patient overview modal for a row clicked in the detail table
   const showModal = (data) => {
     setSearchPatientOverviewModal(true);
     setPatientInputFields(data?.patientId || data?.id);
@@ -388,40 +405,44 @@ const AdminListReport = () => {
           loading={isLoadingadminListReport}
         />
       </div>
-<div
-  className="d-flex align-items-center my-2"
-  style={{
-    justifyContent: "space-between",
-    background: "#fff",
-    border: "1px solid #e5e7eb",
-    borderRadius: "8px",
-    padding: "10px 16px",
-  }}
->
-  <div className="d-flex align-items-center" style={{ gap: "10px", marginLeft: "300px" }}>
-    <StatPill
-      label="Total Scheduled"
-      value={stats.total.scheduled}
-      subValue={fmtMoney(stats.total.scheduledProcFee)}
-    />
-    <StatPill
-      label="Total Completed"
-      value={stats.total.completed}
-      subValue={fmtMoney(stats.total.completedProcFee)}
-    />
-    <StatPill
-      label="Total Cancelled"
-      value={stats.total.cancelledBroken}
-      subValue={fmtMoney(stats.total.cancelledBrokenProcFee)}
-    />
-    <StatPill
-      label="Total"
-      value={stats.total.totalPatients}
-      subValue={fmtMoney(stats.total.totalProcFee)}
-      padding="13px 14px"
-    />
-  </div>
-</div>
+      <div
+        className="d-flex align-items-center my-2"
+        style={{
+          justifyContent: "space-between",
+          background: "#fff",
+          border: "1px solid #e5e7eb",
+          borderRadius: "8px",
+          padding: "10px 16px",
+        }}
+      >
+        <div
+          className="d-flex align-items-center"
+          style={{ gap: "10px", marginLeft: "300px" }}
+        >
+          <StatPill
+            label="Total Scheduled"
+            value={stats.total.scheduled}
+            subValue={fmtMoney(stats.total.scheduledProcFee)}
+          />
+          <StatPill
+            label="Total Completed"
+            value={stats.total.completed}
+            subValue={fmtMoney(stats.total.completedProcFee)}
+          />
+          <StatPill
+            label="Total Cancelled"
+            value={stats.total.cancelledBroken}
+            subValue={fmtMoney(stats.total.cancelledBrokenProcFee)}
+          />
+          <StatPill
+            label="Total"
+            value={stats.total.totalPatients}
+            subValue={fmtMoney(stats.total.totalProcFee)}
+            padding="13px 14px"
+          />
+        </div>
+      </div>
+
       <Modal
         show={showDetailModal}
         onHide={() => setShowDetailModal(false)}
@@ -431,18 +452,23 @@ const AdminListReport = () => {
         <Modal.Header closeButton>
           <Modal.Title style={{ fontSize: "16px" }}>{modalTitle}</Modal.Title>
         </Modal.Header>
+
         <Modal.Body>
           <Table
             columns={detailColumns}
             dataSource={adminListReportDetailsData}
             rowKey={(row, idx) => row.id ?? idx}
-            pagination={{ pageSize: 10 }}
+            pagination={{
+              pageSize: 10,
+              showSizeChanger: false, // hides 10/20/50 page-size dropdown
+            }}
             size="small"
             bordered
             loading={isLoadingadminListReportDetails}
           />
         </Modal.Body>
       </Modal>
+
       <SearchPatientOverview
         searchPatientOverviewModal={searchPatientOverviewModal}
         setSearchPatientOverviewModal={setSearchPatientOverviewModal}
@@ -454,7 +480,13 @@ const AdminListReport = () => {
   );
 };
 
-const StatPill = ({ label, value, subValue, dotColor, padding = "6px 14px" }) => (
+const StatPill = ({
+  label,
+  value,
+  subValue,
+  dotColor,
+  padding = "6px 14px",
+}) => (
   <div
     style={{
       background: "#f3f4f6",
