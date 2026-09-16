@@ -377,7 +377,7 @@ const EditUser = ({ modifyId, showEdit, setShowEdit, title, user }) => {
                       >
                         Submit
                       </Button>
-                      {modifyId?.roleName?.trim() === "Super Admin" && (
+                    
                         <div
                           onClick={handleForgotPassword}
                           style={{
@@ -393,7 +393,7 @@ const EditUser = ({ modifyId, showEdit, setShowEdit, title, user }) => {
                         >
                           Forgot Password?
                         </div>
-                      )}
+                   
                     </Col>
                   </Row>
                 </Form>
