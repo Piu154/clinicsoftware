@@ -36,12 +36,12 @@ const EditUser = ({ modifyId, showEdit, setShowEdit, title, user }) => {
   ];
 
   const formatPhoneNumber = (phoneNumber) => {
-    // Remove non-numeric characters from the phone number
+   
     const numericPhoneNumber = phoneNumber.replace(/\D/g, "");
 
-    // Check if the phone number is not empty
+   
     if (numericPhoneNumber.length > 0) {
-      // Format the phone number as (XXX) XXX-XXXX
+      
       let formattedPhoneNumber = `(${numericPhoneNumber.slice(0, 3)}`;
 
       if (numericPhoneNumber.length > 3) {
@@ -54,28 +54,26 @@ const EditUser = ({ modifyId, showEdit, setShowEdit, title, user }) => {
 
       return formattedPhoneNumber;
     } else {
-      // Return an empty string if the phone number is empty
+      
       return "";
     }
   };
 
-  // Load clinics when modal opens
+
   useEffect(() => {
     if (showEdit === true) {
-      setIsInitialLoad(true); // Set initial load flag
+      setIsInitialLoad(true); 
       dispatch(fetchAllClinics(true));
     }
   }, [showEdit]);
 
-  // Initialize selectedClinic when modifyId or getAllClinics change
   useEffect(() => {
     if (modifyId?.location && getAllClinics?.length > 0 && showEdit) {
       setSelectedClinic(modifyId.location);
-      setIsInitialLoad(false); // Reset initial load flag after setting data
+      setIsInitialLoad(false); 
     }
   }, [modifyId, getAllClinics, showEdit]);
 
-  // Reset states when modal closes
   useEffect(() => {
     if (!showEdit) {
       setSelectedClinic([]);
@@ -142,7 +140,7 @@ const EditUser = ({ modifyId, showEdit, setShowEdit, title, user }) => {
     setShowEdit(false);
   };
 
-  // Helper function to get selected clinic names for display
+
   const getSelectedClinicNames = () => {
     if (!selectedClinic?.length || !getAllClinics?.length) {
       return [];
@@ -156,11 +154,11 @@ const EditUser = ({ modifyId, showEdit, setShowEdit, title, user }) => {
       .filter((name) => name !== null);
   };
 
-  // Check if we should show loading state
+
   const shouldShowLoading =
     isLocationUpdating || (isInitialLoad && getAllClinics?.length === 0);
 
-  // Get the value to display in the select
+
   const getSelectValue = () => {
     if (shouldShowLoading) {
       return [];
@@ -186,7 +184,7 @@ const EditUser = ({ modifyId, showEdit, setShowEdit, title, user }) => {
             initialValues={modifyId}
             validationSchema={validationSchema}
             onSubmit={EditUserSubmit}
-            enableReinitialize={true} // Important: allows form to reinitialize when modifyId changes
+            enableReinitialize={true} 
           >
             {(formikProps) => {
               const {
@@ -338,8 +336,8 @@ const EditUser = ({ modifyId, showEdit, setShowEdit, title, user }) => {
                           value={getSelectValue()}
                           onChange={onChange}
                           optionLabelProp="label"
-                          loading={shouldShowLoading} // spinner shows during load
-                          disabled={shouldShowLoading} // disable selection until ready
+                          loading={shouldShowLoading} 
+                          disabled={shouldShowLoading} 
                         >
                           {!shouldShowLoading &&
                             getAllClinics?.map((item, id) => (
