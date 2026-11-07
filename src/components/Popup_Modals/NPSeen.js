@@ -191,6 +191,24 @@ const NPSeen = ({
       },
     },
     {
+      headerName: "Phone No.",
+      field: "phonenumber",
+      floatingFilter: true,
+      width: 150,
+      minWidth: 150,
+
+      cellRenderer: function (params) {
+        return (
+          <p
+            className="ag_grid_caps cursors head_td "
+            onClick={() => openPatientOverView(params)}
+          >
+            {params.value}
+          </p>
+        );
+      },
+    },
+    {
       headerName: "First Seen",
       field: "firstseen",
       width: 100,
@@ -213,23 +231,7 @@ const NPSeen = ({
         return <p className="ag_grid_caps cursors">{services}</p>;
       },
     },
-    {
-      headerName: "Phone No.",
-      field: "homeno",
-      floatingFilter: true,
-      width: 300,
-      minWidth: 250,
-      cellRenderer: function (params) {
-        return (
-          <p
-            className="ag_grid_caps cursors head_td "
-            onClick={() => openPatientOverView(params)}
-          >
-            {params.value}
-          </p>
-        );
-      },
-    },
+
     {
       headerName: "$ Amount ",
       field: "procfee",

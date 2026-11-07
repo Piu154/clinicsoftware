@@ -125,8 +125,26 @@ const NewPatientAddedModal = ({
       headerName: "Patient",
       field: "patient",
       floatingFilter: true,
-      width: 280,
-      minWidth: 370,
+      width: 200,
+      minWidth: 200,
+      cellRenderer: function (params) {
+        return (
+          <p
+            className="ag_grid_caps cursors head_td "
+            onClick={() => openPatientOverView(params)}
+          >
+            {params.value}
+          </p>
+        );
+      },
+    },
+    {
+      headerName: "Phone No.",
+      field: "phonenumber",
+      floatingFilter: true,
+      width: 150,
+      minWidth: 150,
+
       cellRenderer: function (params) {
         return (
           <p
