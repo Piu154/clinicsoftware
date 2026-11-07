@@ -657,6 +657,8 @@ const BasicView = ({ addTagData }) => {
       <NewPatientAddedModal
         newPatientsAddedShow={newPatientsAddedShow}
         setNewPatientsAddedShow={setNewPatientsAddedShow}
+        addTagData={addTagData}
+        clinicId={inputFields}
       />
       <ApptAddedModal
         apptAddedShow={apptAddedShow}

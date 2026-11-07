@@ -214,6 +214,23 @@ const NPSeen = ({
       },
     },
     {
+      headerName: "Phone No.",
+      field: "homeno",
+      floatingFilter: true,
+      width: 300,
+      minWidth: 250,
+      cellRenderer: function (params) {
+        return (
+          <p
+            className="ag_grid_caps cursors head_td "
+            onClick={() => openPatientOverView(params)}
+          >
+            {params.value}
+          </p>
+        );
+      },
+    },
+    {
       headerName: "$ Amount ",
       field: "procfee",
       width: 100,
