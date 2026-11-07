@@ -22,10 +22,6 @@ const NewPatientAddedModal = ({
   clinicId,
   addTagData,
 }) => {
-  // console.log(addTagData);
-  // console.log("newPatientsAddedShow", newPatientsAddedShow);
-  // console.log("clinicName", clinicName);
-  // console.log("clinicId", clinicId);
   const location = useLocation();
   const dispatch = useDispatch();
   const gridRef = useRef();
@@ -54,22 +50,17 @@ const NewPatientAddedModal = ({
 
   // Helper function to filter valid tags
   const filterValidTags = (tagData, clinicId) => {
-    // if (!Array.isArray(tagData)) return [];
-    // console.log("tagData", tagData);
-    // console.log("clinicId", clinicId);
     const seenTagNames = new Set();
     const uniqueTags = [];
 
     for (const tag of tagData) {
       const isValidTag =
         tag.isActive && (tag.clinicId === clinicId || tag.clinicId === 0);
-      // console.log("isValidTag", isValidTag);
       if (isValidTag && !seenTagNames.has(tag.tagName)) {
         seenTagNames.add(tag.tagName);
         uniqueTags.push(tag);
       }
     }
-    // console.log("uniqueTags", uniqueTags);
     return uniqueTags;
   };
 
@@ -118,6 +109,10 @@ const NewPatientAddedModal = ({
       floatingFilter: false,
       resizable: false,
       suppressMenu: true,
+      flex: 0,
+      width: 50,
+      minWidth: 50,
+      maxWidth: 50,
       cellClass: "ag-center-cols-cell",
       cellStyle: { cursor: "pointer" },
     },
@@ -125,8 +120,8 @@ const NewPatientAddedModal = ({
       headerName: "Patient",
       field: "patient",
       floatingFilter: true,
-      width: 200,
-      minWidth: 200,
+      width: 300,
+      minWidth: 250,
       cellRenderer: function (params) {
         return (
           <p
@@ -198,7 +193,8 @@ const NewPatientAddedModal = ({
     flex: 1,
     resizable: true,
     height: 100,
-    minWidth: 100,
+    minWidth: 50,
+    enableAutoSizeColumns: true,
     suppressRowTransform: true,
   };
 
