@@ -1,25 +1,39 @@
-import React, { useContext, useEffect } from "react";
-import { Button, Modal } from "react-bootstrap";
-import Grid from "../common/ModalGrid";
-import { useRef } from "react";
-import { useState } from "react";
-import { fetchAppmtAdded } from "../../redux/PracticeIQSlice/DashboardDataSlice";
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+import { Modal } from "react-bootstrap";
 import { useDispatch, useSelector } from "react-redux";
-import { Context } from "../common/AppCentralisedDataStore";
-import moment from "moment";
-import SelectedPatientOverview from "../PatientOverviews/SelectedPatientOverview";
-import { FaFileDownload } from "react-icons/fa";
-import { useCallback } from "react";
 import { useLocation } from "react-router-dom";
+import moment from "moment";
+import { fetchAppmtAdded } from "../../redux/PracticeIQSlice/DashboardDataSlice";
+import { Context } from "../common/AppCentralisedDataStore";
+import SelectedPatientOverview from "../PatientOverviews/SelectedPatientOverview";
 import { audittrial } from "../../redux/AudittrailSlice/AudittrailSlice";
+
+
+const fmtDate = (v) => (v ? moment(v).format("MM-DD-YYYY") : "");
+
+const COLUMNS = [
+  { key: "patient", label: "Patient", type: "text", placeholder: "Search..." },
+  { key: "addedOn", label: "Added On", type: "date", placeholder: "Search..." },
+  { key: "appmtdate", label: "Appt Date", type: "date", placeholder: "Search..." },
+  { key: "howheard", label: "Notes", type: "text", placeholder: "Search..." },
+];
 
 const ApptAddedModal = ({ apptAddedShow, setApptAddedShow, clinicName }) => {
   const location = useLocation();
   const dispatch = useDispatch();
-  const gridRef = useRef();
-  const [rowData, setRowData] = useState([]);
+
   const [patientOverViewData, setPatientOverViewData] = useState([]);
   const [patientOverViewModal, setPatientOverViewModal] = useState(false);
+  const [search, setSearch] = useState("");
+  const [filters, setFilters] = useState({});
+  const [sort, setSort] = useState({ key: null, dir: "asc" });
+
   const {
     startDate,
     endDate,
@@ -29,17 +43,22 @@ const ApptAddedModal = ({ apptAddedShow, setApptAddedShow, clinicName }) => {
     inputFieldsValue,
     setPatientInputFields,
   } = useContext(Context);
-  const { AppmtAdded, isLoadingAppmtAdded } = useSelector(
-    (state) => state.practiceIQData
-  );
-  // console.log("inputFieldsValue", inputFieldsValue);
 
+  const { AppmtAdded, isLoadingAppmtAdded } = useSelector(
+    (state) => state.practiceIQData,
+  );
+
+  const isAdminReport =
+    location.pathname.toLowerCase() === "/dashboard/admin-report";
+
+  const displayName = isAdminReport ? clinicName?.clinicName : inputFieldsValue;
+
+  /* fetch */
   useEffect(() => {
     if (apptAddedShow) {
-      const payload =
-        location.pathname === "/dashboard/admin-report"
-          ? { startDate, endDate, inputFields: clinicName?.id }
-          : { startDate, endDate, inputFields: inputFields };
+      const payload = isAdminReport
+        ? { startDate, endDate, inputFields: clinicName?.id }
+        : { startDate, endDate, inputFields: inputFields };
 
       dispatch(fetchAppmtAdded(payload));
     }
@@ -52,105 +71,97 @@ const ApptAddedModal = ({ apptAddedShow, setApptAddedShow, clinicName }) => {
     location.pathname,
     clinicReport,
   ]);
-  //  console.log('AppmtAdded', AppmtAdded)
 
-  const openPatientOverView = (params) => {
-    // console.log('params?.data?', params?.data)
-    setPatientOverViewData(params?.data?.id);
+  const rows = useMemo(() => AppmtAdded || [], [AppmtAdded]);
 
-    setPatientInputFields(params?.data?.id);
+  /* filter + sort */
+  const visibleRows = useMemo(() => {
+    const q = search.trim().toLowerCase();
+
+    const cellText = (col, r) =>
+      col.type === "date" ? fmtDate(r[col.key]) : String(r[col.key] ?? "");
+
+    let out = rows.filter((r) => {
+      if (q) {
+        const hit = COLUMNS.some((c) =>
+          cellText(c, r).toLowerCase().includes(q),
+        );
+        if (!hit) return false;
+      }
+      for (const col of COLUMNS) {
+        const f = (filters[col.key] || "").trim().toLowerCase();
+        if (f && !cellText(col, r).toLowerCase().includes(f)) return false;
+      }
+      return true;
+    });
+
+    if (sort.key) {
+      const col = COLUMNS.find((c) => c.key === sort.key);
+      const dir = sort.dir === "asc" ? 1 : -1;
+      out = [...out].sort((a, b) => {
+        if (col.type === "date") {
+          return (moment(a[col.key]).valueOf() - moment(b[col.key]).valueOf()) * dir;
+        }
+        return (
+          String(a[col.key] ?? "").localeCompare(String(b[col.key] ?? "")) * dir
+        );
+      });
+    }
+    return out;
+  }, [rows, search, filters, sort]);
+
+  const toggleSort = (key) =>
+    setSort((prev) =>
+      prev.key === key
+        ? { key, dir: prev.dir === "asc" ? "desc" : "asc" }
+        : { key, dir: "asc" },
+    );
+
+  const openPatientOverView = (row) => {
+    setPatientOverViewData(row?.id);
+    setPatientInputFields(row?.id);
     setPatientOverViewModal(true);
   };
 
-  const onSearch = (value) => console.log(value);
-  const [columnDefs] = useState([
-    {
-      headerName: "Patient",
-      field: "patient",
-      floatingFilter: true,
-      width: 270,
-      minWidth: 300,
-      cellRenderer: function (params) {
-        return (
-          <p
-            className="ag_grid_caps cursors head_td "
-            onClick={() => openPatientOverView(params)}
-          >
-            {params.value}
-          </p>
-        );
-      },
-    },
-    {
-      headerName: "Added On",
-      field: "addedOn",
-      width: 100,
-      minWidth: 100,
-      cellRenderer: function (params) {
-        return (
-          <p className="  ">
-            {/* {params.value} */}
-            {moment(params.value).format("MM-DD-YYYY")}
-          </p>
-        );
-      },
-    },
-    {
-      headerName: "Appt Date",
-      field: "appmtdate",
-      width: 100,
-      minWidth: 100,
-      cellRenderer: function (params) {
-        return (
-          <p className="  ">
-            {/* {params.value} */}
-            {moment(params.value).format("MM-DD-YYYY")}
-          </p>
-        );
-      },
-    },
-
-    {
-      headerName: "Notes",
-      field: "howheard",
-      width: 450,
-      minWidth: 500,
-      cellRenderer: function (params) {
-        return <p className=" text-wrap ">{params.value}</p>;
-      },
-    },
-  ]);
-  const defaultColDef = {
-    filter: true,
-    sortable: true,
-    floatingFilter: true,
-    flex: 1,
-    resizable: true,
-    height: 100,
-    minWidth: 100,
-  };
-
-  const onGridReady = (params) => {
-    // gridApi = params.api;
-    setRowData(AppmtAdded);
-  };
-
+  /* export (filtered + sorted rows) */
   const onBtnExport = useCallback(() => {
     dispatch(
       audittrial({
         clinicId: inputFields,
         comment: `Appointment Added Excel exported :  ${startDate} to ${endDate}`,
-      })
+      }),
     );
-    const params = {
-      fileName: `${
-        location.pathname === "/dashboard/Admin-Report"
-          ? clinicReport.name
-          : inputFieldsValue
-      } ApptAdded.csv`, // Set your custom file name here
-    };
-    gridRef.current.api.exportDataAsCsv(params);
-  }, [clinicReport.name, inputFieldsValue, location.pathname]);
+
+    const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const header = COLUMNS.map((c) => esc(c.label)).join(",");
+    const body = visibleRows.map((r) =>
+      COLUMNS.map((c) =>
+        esc(c.type === "date" ? fmtDate(r[c.key]) : r[c.key]),
+      ).join(","),
+    );
+
+    const csv = [header, ...body].join("\n");
+    const fileName = `${isAdminReport ? clinicReport.name : inputFieldsValue} ApptAdded.csv`;
+
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, [
+    dispatch,
+    inputFields,
+    startDate,
+    endDate,
+    visibleRows,
+    isAdminReport,
+    clinicReport.name,
+    inputFieldsValue,
+  ]);
 
   const handleClose = () => {
     setApptAddedShow(false);
@@ -158,6 +169,9 @@ const ApptAddedModal = ({ apptAddedShow, setApptAddedShow, clinicName }) => {
       id: 0,
       name: "",
     });
+    setSearch("");
+    setFilters({});
+    setSort({ key: null, dir: "asc" });
   };
 
   return (
@@ -166,41 +180,125 @@ const ApptAddedModal = ({ apptAddedShow, setApptAddedShow, clinicName }) => {
         size="xl"
         show={apptAddedShow}
         onHide={handleClose}
-        className=""
+        dialogClassName="ar-modal"
         aria-labelledby="contained-modal-title-vcenter"
       >
         <Modal.Header closeButton>
-          <Modal.Title>
-            Appt Added {""}:{" "}
-            {location.pathname === "/dashboard/admin-report"
-              ? clinicName?.clinicName
-              : inputFieldsValue}
-          </Modal.Title>
+          <div>
+            <Modal.Title>Appt Added</Modal.Title>
+            {displayName && <div className="arm-subtitle">{displayName}</div>}
+          </div>
         </Modal.Header>
 
-        <div className="d-flex justify-content-end mr-3 mt-2">
-          {rowData && rowData.length > 0 && (
-            <Button
-              onClick={onBtnExport}
-              className="d-flex exportBtn align-items-center "
-            >
-              Export
-              <FaFileDownload className="mx-1" />
-            </Button>
-          )}
-        </div>
-        <Modal.Body className="mb-1 pt-0  ">
-          <Grid
-            onGridReady={onGridReady}
-            onSearch={onSearch}
-            columnDefs={columnDefs}
-            rowData={rowData}
-            gridRef={gridRef}
-            defaultColDef={defaultColDef}
-            isLoading={isLoadingAppmtAdded}
-          />
+        <Modal.Body>
+          <div className="arm-card">
+ <div className="arm-bar">
+  {/* <input
+    type="text"
+    className="arm-input arm-search"
+    placeholder="Search appointments..."
+    value={search}
+    onChange={(e) => setSearch(e.target.value)}
+  /> */}
+  <div></div>
+  <div className="arm-actions">
+    <span className="arm-count">
+      {visibleRows.length}{" "}
+      {visibleRows.length === 1 ? "appointment" : "appointments"}
+    </span>
+    {rows.length > 0 && (
+      <button type="button" className="arm-export" onClick={onBtnExport}>
+        Export
+      </button>
+    )}
+  </div>
+</div>
+            <div className="arm-scroll">
+              <table className="arm-table">
+                <colgroup>
+                  <col style={{ width: "28%" }} />
+                  <col style={{ width: "14%" }} />
+                  <col style={{ width: "14%" }} />
+                  <col style={{ width: "44%" }} />
+                </colgroup>
+                <thead>
+                  <tr className="arm-head-row">
+                    {COLUMNS.map((col) => {
+                      const active = sort.key === col.key;
+                      return (
+                        <th
+                          key={col.key}
+                          className={active ? "is-active" : ""}
+                          onClick={() => toggleSort(col.key)}
+                        >
+                          {col.label}
+                          {active && (
+                            <span className="arm-sort">
+                              {sort.dir === "asc" ? "▲" : "▼"}
+                            </span>
+                          )}
+                        </th>
+                      );
+                    })}
+                  </tr>
+                  <tr className="arm-filter-row">
+                    {COLUMNS.map((col) => (
+                      <th key={col.key}>
+                        <input
+                          type="text"
+                          className="arm-input arm-filter"
+                          placeholder={col.placeholder}
+                          value={filters[col.key] || ""}
+                          onChange={(e) =>
+                            setFilters((prev) => ({
+                              ...prev,
+                              [col.key]: e.target.value,
+                            }))
+                          }
+                        />
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {isLoadingAppmtAdded ? (
+                    <tr>
+                      <td colSpan={COLUMNS.length} className="arm-empty">
+                        Loading...
+                      </td>
+                    </tr>
+                  ) : visibleRows.length === 0 ? (
+                    <tr>
+                      <td colSpan={COLUMNS.length} className="arm-empty">
+                        No appointments found
+                      </td>
+                    </tr>
+                  ) : (
+                    visibleRows.map((row, i) => (
+                      <tr key={row.id ?? i}>
+                        <td>
+                          <button
+                            type="button"
+                            className="arm-link"
+                            onClick={() => openPatientOverView(row)}
+                          >
+                            {row.patient}
+                          </button>
+                        </td>
+                        <td>{fmtDate(row.addedOn)}</td>
+                        <td>{fmtDate(row.appmtdate)}</td>
+                        <td className="arm-notes">{row.howheard}</td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
         </Modal.Body>
       </Modal>
+
       <SelectedPatientOverview
         patientOverViewModal={patientOverViewModal}
         setPatientOverViewModal={setPatientOverViewModal}

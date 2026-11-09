@@ -97,7 +97,7 @@ const BrokenApptTag = ({
           style={{
             width: "152px",
             marginRight: "4px",
-            marginTop: "22px",
+            marginTop: "30px",
             ...customStyle,
           }}
           placeholder="Select Tag"

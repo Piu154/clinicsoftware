@@ -1,84 +1,107 @@
-import React, { useCallback, useContext, useEffect } from "react";
-import { Button, Modal } from "react-bootstrap";
-import Grid from "../common/ModalGrid";
-import { useRef } from "react";
-import { useState } from "react";
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { Modal } from "react-bootstrap";
 import { useDispatch, useSelector } from "react-redux";
-import { fetchAppmtBroken } from "../../redux/PracticeIQSlice/DashboardDataSlice";
+import { useLocation } from "react-router-dom";
 import moment from "moment";
+import { toast } from "react-toastify";
+import { fetchAppmtBroken } from "../../redux/PracticeIQSlice/DashboardDataSlice";
 import { Context } from "../common/AppCentralisedDataStore";
 import SelectedPatientOverview from "../PatientOverviews/SelectedPatientOverview";
-import { FaFileDownload } from "react-icons/fa";
-import { useLocation } from "react-router-dom";
-import {
-  fetchAddTag,
-  fetchAddTagPracticeIQ,
-} from "../../redux/tagSlice/AddTagSlice";
 import axiosInstance from "../../helper/axiosInstance/axiosInstance";
 import BrokenApptTag from "../../../src/pages/Dashboard/dashboardHome/BrokenApptTag";
-import { toast } from "react-toastify";
 import { audittrial } from "../../redux/AudittrailSlice/AudittrailSlice";
-const stateAbbreviation = [
-  { name: "Alabama", abbreviation: "AL" },
-  { name: "Alaska", abbreviation: "AK" },
-  { name: "American samoa", abbreviation: "AS" },
-  { name: "Arizona", abbreviation: "AZ" },
-  { name: "Arkansas", abbreviation: "AR" },
-  { name: "California", abbreviation: "CA" },
-  { name: "Colorado", abbreviation: "CO" },
-  { name: "Connecticut", abbreviation: "CT" },
-  { name: "Delaware", abbreviation: "DE" },
-  { name: "District of columbia", abbreviation: "DC" },
-  { name: "Federated states of micronesia", abbreviation: "FM" },
-  { name: "Florida", abbreviation: "FL" },
-  { name: "Georgia", abbreviation: "GA" },
-  { name: "Guam", abbreviation: "GU" },
-  { name: "Hawaii", abbreviation: "HI" },
-  { name: "Idaho", abbreviation: "ID" },
-  { name: "Illinois", abbreviation: "IL" },
-  { name: "Indiana", abbreviation: "IN" },
-  { name: "Iowa", abbreviation: "IA" },
-  { name: "Kansas", abbreviation: "KS" },
-  { name: "Kentucky", abbreviation: "KY" },
-  { name: "Louisiana", abbreviation: "LA" },
-  { name: "Maine", abbreviation: "ME" },
-  { name: "Marshall islands", abbreviation: "MH" },
-  { name: "Maryland", abbreviation: "MD" },
-  { name: "Massachusetts", abbreviation: "MA" },
-  { name: "Michigan", abbreviation: "MI" },
-  { name: "Minnesota", abbreviation: "MN" },
-  { name: "Mississippi", abbreviation: "MS" },
-  { name: "Missouri", abbreviation: "MO" },
-  { name: "Montana", abbreviation: "MT" },
-  { name: "Nebraska", abbreviation: "NE" },
-  { name: "Nevada", abbreviation: "NV" },
-  { name: "New hampshire", abbreviation: "NH" },
-  { name: "New jersey", abbreviation: "NJ" },
-  { name: "New mexico", abbreviation: "NM" },
-  { name: "New york", abbreviation: "NY" },
-  { name: "North carolina", abbreviation: "NC" },
-  { name: "North dakota", abbreviation: "ND" },
-  { name: "Northern mariana islands", abbreviation: "MP" },
-  { name: "Ohio", abbreviation: "OH" },
-  { name: "Oklahoma", abbreviation: "OK" },
-  { name: "Oregon", abbreviation: "OR" },
-  { name: "Palau", abbreviation: "PW" },
-  { name: "Pennsylvania", abbreviation: "PA" },
-  { name: "Puerto rico", abbreviation: "PR" },
-  { name: "Rhode island", abbreviation: "RI" },
-  { name: "South carolina", abbreviation: "SC" },
-  { name: "South dakota", abbreviation: "SD" },
-  { name: "Tennessee", abbreviation: "TN" },
-  { name: "Texas", abbreviation: "TX" },
-  { name: "Utah", abbreviation: "UT" },
-  { name: "Vermont", abbreviation: "VT" },
-  { name: "Virgin islands", abbreviation: "VI" },
-  { name: "Virginia", abbreviation: "VA" },
-  { name: "Washington", abbreviation: "WA" },
-  { name: "West virginia", abbreviation: "WV" },
-  { name: "Wisconsin", abbreviation: "WI" },
-  { name: "Wyoming", abbreviation: "WY" },
+
+const STATE_NAMES = {
+  AL: "Alabama",
+  AK: "Alaska",
+  AS: "American samoa",
+  AZ: "Arizona",
+  AR: "Arkansas",
+  CA: "California",
+  CO: "Colorado",
+  CT: "Connecticut",
+  DE: "Delaware",
+  DC: "District of columbia",
+  FM: "Federated states of micronesia",
+  FL: "Florida",
+  GA: "Georgia",
+  GU: "Guam",
+  HI: "Hawaii",
+  ID: "Idaho",
+  IL: "Illinois",
+  IN: "Indiana",
+  IA: "Iowa",
+  KS: "Kansas",
+  KY: "Kentucky",
+  LA: "Louisiana",
+  ME: "Maine",
+  MH: "Marshall islands",
+  MD: "Maryland",
+  MA: "Massachusetts",
+  MI: "Michigan",
+  MN: "Minnesota",
+  MS: "Mississippi",
+  MO: "Missouri",
+  MT: "Montana",
+  NE: "Nebraska",
+  NV: "Nevada",
+  NH: "New hampshire",
+  NJ: "New jersey",
+  NM: "New mexico",
+  NY: "New york",
+  NC: "North carolina",
+  ND: "North dakota",
+  MP: "Northern mariana islands",
+  OH: "Ohio",
+  OK: "Oklahoma",
+  OR: "Oregon",
+  PW: "Palau",
+  PA: "Pennsylvania",
+  PR: "Puerto rico",
+  RI: "Rhode island",
+  SC: "South carolina",
+  SD: "South dakota",
+  TN: "Tennessee",
+  TX: "Texas",
+  UT: "Utah",
+  VT: "Vermont",
+  VI: "Virgin islands",
+  VA: "Virginia",
+  WA: "Washington",
+  WV: "West virginia",
+  WI: "Wisconsin",
+  WY: "Wyoming",
+};
+
+const getFullState = (v) => (v ? STATE_NAMES[v] || v : v);
+const fmtDate = (v) => (v ? moment(v).format("MM-DD-YYYY") : "");
+
+// text(r) = what is shown, filtered, sorted and exported
+const COLUMNS = [
+  { key: "patient", label: "Patient", width: 200, link: true },
+  { key: "addedOn", label: "Added On", width: 110, type: "date" },
+  { key: "appmtdate", label: "Appmt Date", width: 110, type: "date" },
+  { key: "phonenumber", label: "Phone No.", width: 130 },
+  { key: "email", label: "Email Address", width: 220 },
+  { key: "howheard", label: "Notes", width: 300, wrap: true },
+  { key: "address", label: "Address", width: 220 },
+  { key: "state", label: "State", width: 130, format: getFullState },
+  { key: "city", label: "City", width: 120 },
+  { key: "zipCode", label: "Zip Code", width: 90 },
 ];
+
+const cellText = (col, r) => {
+  if (col.type === "date") return fmtDate(r[col.key]);
+  if (col.format) return String(col.format(r[col.key]) ?? "");
+  return String(r[col.key] ?? "");
+};
 
 const BrokenAppmtModal = ({
   brokenAppmtShow,
@@ -89,12 +112,18 @@ const BrokenAppmtModal = ({
 }) => {
   const location = useLocation();
   const dispatch = useDispatch();
-  const gridRef = useRef();
-  const [rowData, setRowData] = useState([]);
+
   const [patientOverViewData, setPatientOverViewData] = useState([]);
   const [patientOverViewModal, setPatientOverViewModal] = useState(false);
-  const [hasSelection, setHasSelection] = useState(false);
-  // console.log("clinicId", clinicId);
+  const [isLoading, setIsLoading] = useState(false);
+  const [globalTags, setGlobalTags] = useState([]);
+  const [tags, setTags] = useState([]);
+
+  const [search, setSearch] = useState("");
+  const [filters, setFilters] = useState({});
+  const [sort, setSort] = useState({ key: null, dir: "asc" });
+  const [selectedIds, setSelectedIds] = useState(() => new Set());
+
   const {
     startDate,
     endDate,
@@ -104,22 +133,23 @@ const BrokenAppmtModal = ({
     inputFieldsValue,
     setPatientInputFields,
   } = useContext(Context);
+
   const { AppmtBroken, isLoadingAppmtBroken } = useSelector(
     (state) => state.practiceIQData,
   );
 
-  const [isLoading, setIsLoading] = useState(false);
-  const [globalTags, setGlobalTags] = useState([]);
-  const [tags, setTags] = useState([]);
-  const originalDataRef = useRef([]);
-  const selectionTimeoutRef = useRef(null);
-  const [isGridReordering, setIsGridReordering] = useState(false);
+  const isAdminReport =
+    location.pathname.toLowerCase() === "/dashboard/admin-report";
 
-  // console.log("addTagData", addTagData);
-  // console.log("clinicId", clinicId);
+  const displayName = isAdminReport ? clinicName?.clinicName : inputFieldsValue;
 
-  // Helper function to filter valid tags
-  const filterValidTags = (tagData, clinicId) => {
+  const rows = useMemo(
+    () => (Array.isArray(AppmtBroken) ? AppmtBroken : []),
+    [AppmtBroken],
+  );
+
+  /* ---------- tags ---------- */
+  const filterValidTags = (tagData, cId) => {
     if (!Array.isArray(tagData)) return [];
 
     const seenTagNames = new Set();
@@ -127,45 +157,31 @@ const BrokenAppmtModal = ({
 
     for (const tag of tagData) {
       const isValidTag =
-        tag.isActive && (tag.clinicId === clinicId || tag.clinicId === 0);
+        tag.isActive && (tag.clinicId === cId || tag.clinicId === 0);
 
       if (isValidTag && !seenTagNames.has(tag.tagName)) {
         seenTagNames.add(tag.tagName);
         uniqueTags.push(tag);
       }
     }
-
     return uniqueTags;
   };
 
-  const getFullState = (stateValue) => {
-    if (stateValue) {
-      const matchingState = stateAbbreviation.find(
-        (state) => state.abbreviation === stateValue,
-      );
-      return matchingState ? matchingState.name : stateValue;
-    }
-    return stateValue;
-  };
-
-  // Set global tags from addTagData when component mounts or addTagData changes
   useEffect(() => {
     if (addTagData && clinicId) {
-      const filteredTags = filterValidTags(addTagData, clinicId);
-      setGlobalTags(filteredTags);
+      setGlobalTags(filterValidTags(addTagData, clinicId));
     }
   }, [addTagData, clinicId]);
 
+  /* ---------- fetch ---------- */
   useEffect(() => {
     if (brokenAppmtShow) {
-      const payload =
-        location.pathname === "/dashboard/admin-report"
-          ? { startDate, endDate, inputFields: clinicName?.id }
-          : { startDate, endDate, inputFields: inputFields };
+      const payload = isAdminReport
+        ? { startDate, endDate, inputFields: clinicName?.id }
+        : { startDate, endDate, inputFields: inputFields };
 
       dispatch(fetchAppmtBroken(payload));
     }
-
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     startDate,
@@ -176,168 +192,90 @@ const BrokenAppmtModal = ({
     clinicReport,
   ]);
 
-  const openPatientOverView = (params) => {
-    setPatientOverViewData(params?.data?.id);
-    setPatientInputFields(params?.data?.id);
+  /* ---------- filter + sort ---------- */
+  const visibleRows = useMemo(() => {
+    const q = search.trim().toLowerCase();
+
+    let out = rows.filter((r) => {
+      if (q && !COLUMNS.some((c) => cellText(c, r).toLowerCase().includes(q)))
+        return false;
+      for (const col of COLUMNS) {
+        const f = (filters[col.key] || "").trim().toLowerCase();
+        if (f && !cellText(col, r).toLowerCase().includes(f)) return false;
+      }
+      return true;
+    });
+
+    if (sort.key) {
+      const col = COLUMNS.find((c) => c.key === sort.key);
+      const dir = sort.dir === "asc" ? 1 : -1;
+      out = [...out].sort((a, b) => {
+        if (col.type === "date") {
+          return (
+            (moment(a[col.key]).valueOf() - moment(b[col.key]).valueOf()) * dir
+          );
+        }
+        return cellText(col, a).localeCompare(cellText(col, b)) * dir;
+      });
+    }
+    return out;
+  }, [rows, search, filters, sort]);
+
+  const toggleSort = (key) =>
+    setSort((prev) =>
+      prev.key === key
+        ? { key, dir: prev.dir === "asc" ? "desc" : "asc" }
+        : { key, dir: "asc" },
+    );
+
+  /* ---------- selection ---------- */
+  const hasSelection = selectedIds.size > 0;
+  const allVisibleSelected =
+    visibleRows.length > 0 && visibleRows.every((r) => selectedIds.has(r.id));
+  const someVisibleSelected =
+    visibleRows.some((r) => selectedIds.has(r.id)) && !allVisibleSelected;
+
+  const toggleRow = (id) =>
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
+  const toggleAllVisible = () =>
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (allVisibleSelected) visibleRows.forEach((r) => next.delete(r.id));
+      else visibleRows.forEach((r) => next.add(r.id));
+      return next;
+    });
+
+  const selectedRows = useMemo(
+    () => rows.filter((r) => selectedIds.has(r.id)),
+    [rows, selectedIds],
+  );
+
+  /* Small AG-Grid-like shim so BrokenApptTag (which receives gridRef) keeps working */
+  const gridRef = useRef({ api: {} });
+  useEffect(() => {
+    gridRef.current = {
+      api: {
+        getSelectedRows: () => selectedRows,
+        getSelectedNodes: () => selectedRows.map((data) => ({ data })),
+        deselectAll: () => setSelectedIds(new Set()),
+        paginationGoToPage: () => {},
+        refreshCells: () => {},
+      },
+    };
+  }, [selectedRows]);
+
+  /* ---------- actions ---------- */
+  const openPatientOverView = (row) => {
+    setPatientOverViewData(row?.id);
+    setPatientInputFields(row?.id);
     setPatientOverViewModal(true);
   };
-
-  const onSearch = (value) => console.log(value);
-
-  const [columnDefs] = useState([
-    {
-      headerName: "",
-      field: "checkbox",
-      checkboxSelection: true,
-      headerCheckboxSelection: true,
-      filter: false,
-      sortable: false,
-      floatingFilter: false,
-      resizable: false,
-      suppressMenu: true,
-      cellClass: "ag-center-cols-cell",
-      cellStyle: { cursor: "pointer" },
-    },
-
-    {
-      headerName: "Patient",
-      field: "patient",
-      floatingFilter: true,
-      width: 220,
-      minWidth: 250,
-      cellRenderer: function (params) {
-        return (
-          <p
-            className="ag_grid_caps cursors head_td "
-            onClick={() => openPatientOverView(params)}
-          >
-            {params.value}
-          </p>
-        );
-      },
-    },
-    {
-      headerName: "Added On",
-      field: "addedOn",
-      width: 120,
-      minWidth: 120,
-      cellRenderer: function (params) {
-        return (
-          <p className="  ">{moment(params.value).format("MM-DD-YYYY")}</p>
-        );
-      },
-    },
-    {
-      headerName: "Appmt Date",
-      field: "appmtdate",
-      width: 120,
-      minWidth: 120,
-      cellRenderer: function (params) {
-        return (
-          <p className="  ">{moment(params.value).format("MM-DD-YYYY")}</p>
-        );
-      },
-    },
-    {
-      headerName: "Phone No.",
-      field: "phonenumber",
-      width: 180,
-      minWidth: 130,
-      cellRenderer: function (params) {
-        return <p className=" ">{params.value}</p>;
-      },
-    },
-    {
-      headerName: "Email Address",
-      field: "email",
-      width: 250,
-      minWidth: 220,
-      cellRenderer: function (params) {
-        return <p className=" ">{params.value}</p>;
-      },
-    },
-    {
-      headerName: "Notes",
-      field: "howheard",
-      width: 350,
-      minWidth: 400,
-      cellRenderer: function (params) {
-        return <p className=" text-wrap ">{params.value}</p>;
-      },
-    },
-    {
-      headerName: "Address",
-      field: "address",
-      width: 250,
-      minWidth: 230,
-      cellRenderer: function (params) {
-        return <p className=" ">{params.value}</p>;
-      },
-    },
-    {
-      headerName: "State",
-      field: "state",
-      width: 150,
-      minWidth: 100,
-      cellRenderer: function (params) {
-        return <p className=" ">{getFullState(params.value)}</p>;
-      },
-    },
-    {
-      headerName: "City",
-      field: "city",
-      width: 150,
-      minWidth: 100,
-      cellRenderer: function (params) {
-        return <p className=" ">{params.value}</p>;
-      },
-    },
-    {
-      headerName: "Zip Code",
-      field: "zipCode",
-      width: 150,
-      minWidth: 100,
-      cellRenderer: function (params) {
-        return <p className=" ">{params.value}</p>;
-      },
-    },
-  ]);
-
-  const defaultColDef = {
-    filter: true,
-    sortable: true,
-    floatingFilter: true,
-    flex: 1,
-    resizable: true,
-    height: 100,
-    minWidth: 100,
-    suppressRowTransform: true,
-  };
-
-  const onGridReady = (params) => {
-    gridRef.current.api = params.api;
-    gridRef.current.columnApi = params.columnApi;
-    setRowData(AppmtBroken);
-  };
-
-  const onSelectionChanged = useCallback(() => {
-    const api = gridRef.current?.api;
-    if (!api) return;
-
-    const selectedNodes = api.getSelectedNodes();
-    setHasSelection(selectedNodes.length > 0);
-    api.refreshCells({ force: true });
-  }, []);
-
-  useEffect(() => {
-    if (Array.isArray(AppmtBroken)) {
-      setRowData(AppmtBroken);
-      originalDataRef.current = AppmtBroken;
-    } else {
-      setRowData([]);
-      originalDataRef.current = [];
-    }
-  }, [AppmtBroken]);
 
   const onBtnExport = useCallback(() => {
     dispatch(
@@ -346,15 +284,37 @@ const BrokenAppmtModal = ({
         comment: `Broken Appointment Excel exported : ${startDate} to ${endDate}`,
       }),
     );
-    const params = {
-      fileName: `${
-        location.pathname === "/dashboard/admin-report"
-          ? clinicReport.name
-          : inputFieldsValue
-      } Broken Appointments.csv`,
-    };
-    gridRef.current.api.exportDataAsCsv(params);
-  }, [clinicReport.name, inputFieldsValue, location.pathname]);
+
+    const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const header = COLUMNS.map((c) => esc(c.label)).join(",");
+    const body = visibleRows.map((r) =>
+      COLUMNS.map((c) => esc(cellText(c, r))).join(","),
+    );
+
+    const csv = [header, ...body].join("\n");
+    const fileName = `${
+      isAdminReport ? clinicReport.name : inputFieldsValue
+    } Broken Appointments.csv`;
+
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, [
+    dispatch,
+    inputFields,
+    startDate,
+    endDate,
+    visibleRows,
+    isAdminReport,
+    clinicReport.name,
+    inputFieldsValue,
+  ]);
 
   const handleClose = () => {
     setBrokenAppmtShow(false);
@@ -363,13 +323,15 @@ const BrokenAppmtModal = ({
       name: "",
     });
     setTags([]);
+    setSelectedIds(new Set());
     setIsLoading(false);
+    setSearch("");
+    setFilters({});
+    setSort({ key: null, dir: "asc" });
   };
 
   const handleAssignData = async () => {
-    const selectedRows = gridRef.current?.api?.getSelectedRows?.() || [];
     const patId = [...new Set(selectedRows.map((row) => row.id))];
-    // console.log("tags---------------->", tags);
 
     if (tags.length === 0) {
       toast.error("Please select at least one tag.", {
@@ -385,13 +347,10 @@ const BrokenAppmtModal = ({
       return;
     }
 
-    gridRef.current.api.paginationGoToPage(0);
     setIsLoading(true);
-    //https://api.dentalbookingonline.com/api/Patient/postassigntag/66/tag/{Id of tag}/{tagname}
     try {
       const response = await axiosInstance.post(
-        `/api/Patient/postassigntag/${clinicId}/tag/${tags[0]?.id}/${tags[0]?.name}
-`,
+        `/api/Patient/postassigntag/${clinicId}/tag/${tags[0]?.id}/${tags[0]?.name}`,
         patId,
       );
 
@@ -401,100 +360,226 @@ const BrokenAppmtModal = ({
         });
         setTags([]);
 
-        // Refresh tags from addTagData after successful assignment
         if (addTagData) {
-          const filteredTags = filterValidTags(addTagData, clinicId);
-          setGlobalTags(filteredTags);
+          setGlobalTags(filterValidTags(addTagData, clinicId));
         }
-
-        setIsLoading(false);
       } else {
         toast.error("Failed to Add Tag", { position: "top-right" });
-        setIsLoading(false);
       }
     } catch (error) {
       console.error("API Error:", error);
       toast.error("Something went wrong. Please try again.", {
         position: "top-right",
       });
+    } finally {
       setIsLoading(false);
     }
   };
 
+  /* ---------- render ---------- */
   return (
     <>
       <Modal
         size="xl"
         show={brokenAppmtShow}
         onHide={handleClose}
-        className=""
+        dialogClassName="ar-modal"
         aria-labelledby="contained-modal-title-vcenter"
       >
         <Modal.Header closeButton>
-          <Modal.Title>
-            Broken Appointments :{" "}
-            {location.pathname === "/dashboard/admin-report"
-              ? clinicName?.clinicName
-              : inputFieldsValue}
-          </Modal.Title>
-        </Modal.Header>
-        <div className="d-flex justify-content-end mr-3 mt-2">
-          <div className="d-flex align-items-start gap-4">
-            <BrokenApptTag
-              selectedTags={tags}
-              setSelectedTags={setTags}
-              clinicId={clinicId}
-              mergeTag={globalTags}
-              customStyle={{ marginTop: "0px" }}
-              gridRef={gridRef}
-              setRowData={setRowData}
-              disabled={!hasSelection}
-            />
-
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={handleAssignData}
-              disabled={isLoading || !hasSelection}
-              style={{ height: "40px", marginTop: "1px", marginRight: "14px" }}
-            >
-              {isLoading ? (
-                <span className="spinner-border spinner-border-sm"></span>
-              ) : (
-                "Assign Tag"
-              )}
-            </button>
-          </div>
           <div>
-            {rowData && rowData.length > 0 && (
-              <Button
-                onClick={onBtnExport}
-                className="d-flex exportBtn align-items-center "
-              >
-                Export
-                <FaFileDownload className="mx-1" />
-              </Button>
-            )}
+            <Modal.Title>Broken Appointments</Modal.Title>
+            {displayName && <div className="arm-subtitle">{displayName}</div>}
           </div>
-        </div>
-        <Modal.Body className="mb-1 pt-0  ">
-          <Grid
-            onGridReady={onGridReady}
-            onSearch={onSearch}
-            columnDefs={columnDefs}
-            rowData={rowData}
-            gridRef={gridRef}
-            defaultColDef={defaultColDef}
-            isLoading={isLoadingAppmtBroken}
-            rowSelection="multiple"
-            ref={gridRef}
-            onSelectionChanged={onSelectionChanged}
-            suppressRowClickSelection={true}
-            suppressRowTransform={true}
-            rowMultiSelectWithClick={true}
-          />
+        </Modal.Header>
+
+        <Modal.Body>
+          <div className="arm-card">
+            <div className="arm-bar arm-bar--wrap">
+              {/* <input
+                type="text"
+                className="arm-input arm-search"
+                placeholder="Search appointments..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              /> */}
+              <div></div>
+
+              <div className="arm-actions arm-actions--wrap">
+                <span className="arm-count">
+                     {visibleRows.length}{" "}
+                  {visibleRows.length === 1 ? "appointment" : "appointments"}
+                  {hasSelection && (
+                    <span className="arm-selected">
+                      {selectedIds.size} selected
+                    </span>
+                  )}
+               
+                </span>
+
+                <div className="arm-tag">
+                  <BrokenApptTag
+                    selectedTags={tags}
+                    setSelectedTags={setTags}
+                    clinicId={clinicId}
+                    mergeTag={globalTags}
+                    customStyle={{ marginTop: "25px" }}
+                    gridRef={gridRef}
+                    setRowData={() => {}}
+                    disabled={!hasSelection}
+                  />
+                </div>
+
+                <button
+                  type="button"
+                  className="arm-btn-primary"
+                  onClick={handleAssignData}
+                  disabled={isLoading || !hasSelection}
+                >
+                  {isLoading ? (
+                    <span className="spinner-border spinner-border-sm" />
+                  ) : (
+                    "Assign Tag"
+                  )}
+                </button>
+
+                {rows.length > 0 && (
+                  <button
+                    type="button"
+                    className="arm-export"
+                    onClick={onBtnExport}
+                  >
+                    Export
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div className="arm-scroll">
+              <table className="arm-table arm-table--select arm-table--wide">
+                <colgroup>
+                  <col style={{ width: "44px" }} />
+                  {COLUMNS.map((c) => (
+                    <col key={c.key} style={{ width: `${c.width}px` }} />
+                  ))}
+                </colgroup>
+                <thead>
+                  <tr className="arm-head-row">
+                    <th className="arm-check-cell">
+                      <input
+                        type="checkbox"
+                        className="arm-check"
+                        checked={allVisibleSelected}
+                        ref={(el) => {
+                          if (el) el.indeterminate = someVisibleSelected;
+                        }}
+                        onChange={toggleAllVisible}
+                        disabled={visibleRows.length === 0}
+                        aria-label="Select all appointments"
+                      />
+                    </th>
+                    {COLUMNS.map((col) => {
+                      const active = sort.key === col.key;
+                      return (
+                        <th
+                          key={col.key}
+                          className={active ? "is-active" : ""}
+                          onClick={() => toggleSort(col.key)}
+                        >
+                          {col.label}
+                          {active && (
+                            <span className="arm-sort">
+                              {sort.dir === "asc" ? "▲" : "▼"}
+                            </span>
+                          )}
+                        </th>
+                      );
+                    })}
+                  </tr>
+                  <tr className="arm-filter-row">
+                    <th />
+                    {COLUMNS.map((col) => (
+                      <th key={col.key}>
+                        <input
+                          type="text"
+                          className="arm-input arm-filter"
+                          placeholder="Search..."
+                          value={filters[col.key] || ""}
+                          onChange={(e) =>
+                            setFilters((prev) => ({
+                              ...prev,
+                              [col.key]: e.target.value,
+                            }))
+                          }
+                        />
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {isLoadingAppmtBroken ? (
+                    <tr>
+                      <td colSpan={COLUMNS.length + 1} className="arm-empty">
+                        Loading...
+                      </td>
+                    </tr>
+                  ) : visibleRows.length === 0 ? (
+                    <tr>
+                      <td colSpan={COLUMNS.length + 1} className="arm-empty">
+                        No broken appointments found
+                      </td>
+                    </tr>
+                  ) : (
+                    visibleRows.map((row, i) => {
+                      const checked = selectedIds.has(row.id);
+                      return (
+                        <tr
+                          key={row.id ?? i}
+                          className={checked ? "is-selected" : ""}
+                        >
+                          <td className="arm-check-cell">
+                            <input
+                              type="checkbox"
+                              className="arm-check"
+                              checked={checked}
+                              onChange={() => toggleRow(row.id)}
+                              aria-label={`Select ${row.patient}`}
+                            />
+                          </td>
+                          {COLUMNS.map((col) => {
+                            const text = cellText(col, row);
+                            return (
+                              <td
+                                key={col.key}
+                                className={col.wrap ? "arm-notes" : ""}
+                                title={col.wrap ? undefined : text}
+                              >
+                                {col.link ? (
+                                  <button
+                                    type="button"
+                                    className="arm-link"
+                                    onClick={() => openPatientOverView(row)}
+                                  >
+                                    {text}
+                                  </button>
+                                ) : (
+                                  text
+                                )}
+                              </td>
+                            );
+                          })}
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
         </Modal.Body>
       </Modal>
+
       <SelectedPatientOverview
         patientOverViewModal={patientOverViewModal}
         setPatientOverViewModal={setPatientOverViewModal}
