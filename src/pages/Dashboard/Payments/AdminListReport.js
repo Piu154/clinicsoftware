@@ -1,15 +1,17 @@
-import React, { useContext, useEffect, useState, useMemo } from "react";
-import FilterDashboard from "../dashboardHome/FilterDashboard";
+import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { Select } from "antd";
+import FilterDashboard from "../dashboardHome/FilterDashboard";
+import StandardDataModal from "../../../components/common/StandardDataModal";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
-import { Form, Button, Modal } from "react-bootstrap";
-import { Select, Table } from "antd";
 import {
   fetchAdminListReport,
   fetchAdminListReportDetail,
 } from "../../../redux/AdminReportSlice/AdminReportSlice";
 import SearchPatientOverview from "../../../components/PatientOverviews/SearchPatientOverview";
-import moment from "moment";
+
+
+const HOVER_DELAY = 250; // ms before the modal opens on hover
 
 const EMPTY_BUCKET = {
   totalPatients: 0,
@@ -34,20 +36,15 @@ const sumBuckets = (a = {}, b = {}) => ({
     (a.cancelledBrokenProcFee || 0) + (b.cancelledBrokenProcFee || 0),
 });
 
-// Maps a bucket's status key -> the API's status segment
+// status key -> API status segment
 const STATUS_API_MAP = {
   totalPatients: "total",
   scheduled: "scheduled",
   completed: "completed",
   cancelledBroken: "cancelled",
 };
-
-// Maps a row key -> the API's type segment
-const TYPE_API_MAP = {
-  new: "new",
-  existing: "existing",
-};
-
+// row key -> API type segment
+const TYPE_API_MAP = { new: "new", existing: "existing" };
 const STATUS_LABEL_MAP = {
   totalPatients: "Total",
   scheduled: "Scheduled",
@@ -55,18 +52,68 @@ const STATUS_LABEL_MAP = {
   cancelledBroken: "Cancelled",
 };
 
+const fmtMoney = (v) =>
+  `$${Number(v || 0).toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+
+/* count + fee cell. Opens on hover (with a short delay) or on click */
+const CountCell = ({ count, fee, onOpen }) => {
+  const timer = useRef(null);
+
+  const startHover = () => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(onOpen, HOVER_DELAY);
+  };
+  const cancelHover = () => clearTimeout(timer.current);
+
+  const openNow = () => {
+    cancelHover();
+    onOpen();
+  };
+
+  return (
+    <div className="alr-cell">
+      {onOpen && count ? (
+        <button
+          type="button"
+          className="alr-count"
+          onMouseEnter={startHover}
+          onMouseLeave={cancelHover}
+          onClick={openNow}
+        >
+          {count}
+        </button>
+      ) : (
+        <span
+          className={`alr-count ${onOpen ? "alr-count--zero" : "alr-count--static"}`}
+        >
+          {count || 0}
+        </span>
+      )}
+      <span className="alr-fee">{fmtMoney(fee)}</span>
+    </div>
+  );
+};
+
+const StatusBadge = ({ value }) => (
+  <span className={`alr-badge alr-badge--${String(value || "").toLowerCase()}`}>
+    {value}
+  </span>
+);
+
 const AdminListReport = () => {
   const dispatch = useDispatch();
+
   const [searchPatientOverviewModal, setSearchPatientOverviewModal] =
     useState(false);
-  const {
-    setPatientInputFields,
-    clinicId,
-    setClinicId,
-    inputFields,
-    startDate,
-    endDate,
-  } = useContext(Context);
+  const [activeTab, setActiveTab] = useState("Tab2");
+  const [showDetailModal, setShowDetailModal] = useState(false);
+  const [modalTitle, setModalTitle] = useState("");
+
+  const { setPatientInputFields, clinicId, setClinicId, startDate, endDate } =
+    useContext(Context);
   const {
     adminListReportData,
     isLoadingadminListReport,
@@ -74,45 +121,38 @@ const AdminListReport = () => {
     isLoadingadminListReportDetails,
   } = useSelector((state) => state.AdminReport);
   const { clinics } = useSelector((state) => state.clinics);
-  const [activeTab, setActiveTab] = useState("Tab2");
-  const [showDetailModal, setShowDetailModal] = useState(false);
-  const [modalTitle, setModalTitle] = useState("");
 
-  const options = [
-    { value: 0, label: "All Clinics" },
-    ...clinics?.map((el) => ({
-      value: el?.id,
-      label: el?.clinicName,
-    })),
-  ];
-
-  const handleChange = (value) => {
-    setClinicId(value);
-  };
+  const options = useMemo(
+    () => [
+      { value: 0, label: "All Clinics" },
+      ...(clinics || []).map((el) => ({
+        value: el?.id,
+        label: el?.clinicName,
+      })),
+    ],
+    [clinics],
+  );
 
   useEffect(() => {
     setClinicId(0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
   useEffect(() => {
     dispatch(
-      fetchAdminListReport({
-        // inputFields,
-        startDate,
-        endDate,
-        inputFields: clinicId,
-      }),
+      fetchAdminListReport({ startDate, endDate, inputFields: clinicId }),
     );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dispatch, clinicId]);
-  // console.log("clinicId", clinicId);
-  // console.log("inputFields", inputFields);
+
   const stats = useMemo(() => {
-    if (!adminListReportData || adminListReportData.length === 0) {
-      return {
-        total: { ...EMPTY_BUCKET },
-        newPatients: { ...EMPTY_BUCKET },
-        existingPatients: { ...EMPTY_BUCKET },
-      };
-    }
+    const empty = () => ({
+      total: { ...EMPTY_BUCKET },
+      newPatients: { ...EMPTY_BUCKET },
+      existingPatients: { ...EMPTY_BUCKET },
+    });
+    if (!adminListReportData || adminListReportData.length === 0)
+      return empty();
 
     if (clinicId === 0) {
       return adminListReportData.reduce(
@@ -124,11 +164,7 @@ const AdminListReport = () => {
             item.existingPatients,
           ),
         }),
-        {
-          total: { ...EMPTY_BUCKET },
-          newPatients: { ...EMPTY_BUCKET },
-          existingPatients: { ...EMPTY_BUCKET },
-        },
+        empty(),
       );
     }
 
@@ -140,386 +176,277 @@ const AdminListReport = () => {
     };
   }, [adminListReportData, clinicId]);
 
-  const fmtMoney = (v) =>
-    `$${Number(v || 0).toLocaleString(undefined, {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    })}`;
-
-  const fmtDate = (v) =>
-    v
-      ? new Date(v).toLocaleString(undefined, {
-          month: "short",
-          day: "numeric",
-          year: "numeric",
-          hour: "numeric",
-          minute: "2-digit",
-        })
-      : "";
-
   const openDetailModal = (rowKey, statusKey, label, count) => {
-    if (!count) return; // nothing to show for zero counts
-
-    const type = TYPE_API_MAP[rowKey];
-    const status = STATUS_API_MAP[statusKey];
-
+    if (!count || showDetailModal) return;
     setModalTitle(`${label} — ${STATUS_LABEL_MAP[statusKey]}`);
     setShowDetailModal(true);
-    // console.log("clinicId", clinicId);
     dispatch(
       fetchAdminListReportDetail({
         inputFields: clinicId,
-        type,
-        status,
+        type: TYPE_API_MAP[rowKey],
+        status: STATUS_API_MAP[statusKey],
         startDate,
         endDate,
       }),
     );
   };
 
-  const ClickableCount = ({ rowKey, statusKey, label, count, procFee }) => (
-    <div>
-      <div
-        onClick={() => openDetailModal(rowKey, statusKey, label, count)}
-        style={{
-          cursor: count ? "pointer" : "default",
-          color: count ? "#00cbe6" : "inherit",
-          fontWeight: 700,
-        }}
-      >
-        {count}
-      </div>
-      <div style={{ fontSize: 11, color: "#9ca3af" }}>{fmtMoney(procFee)}</div>
-    </div>
-  );
-  const SummaryCount = ({ count, procFee }) => (
-    <div>
-      <div
-        style={{
-          fontWeight: 700,
-          color: "#21252c",
-          cursor: "default",
-        }}
-      >
-        {count || 0}
-      </div>
+  const showPatient = (data) => {
+    setSearchPatientOverviewModal(true);
+    setPatientInputFields(data?.patientId || data?.id);
+    setActiveTab("Tab2");
+  };
 
-      <div
-        style={{
-          fontSize: 11,
-          color: "#9ca3af",
-        }}
-      >
-        {fmtMoney(procFee)}
-      </div>
-    </div>
-  );
-  const breakdownColumns = [
+  /* ---------- breakdown ---------- */
+  const statusCols = [
     {
-      title: "Patient Type",
-      dataIndex: "label",
-      key: "label",
-      render: (label, row) => (
-        <span>
-          {row.icon} <strong>{label}</strong>
-        </span>
-      ),
-    },
-    {
-      title: "Scheduled",
-      dataIndex: "scheduled",
       key: "scheduled",
-      align: "center",
-      render: (_, row) => (
-        <ClickableCount
-          rowKey={row.key}
-          statusKey="scheduled"
-          label={row.label}
-          count={row.bucket.scheduled}
-          procFee={row.bucket.scheduledProcFee}
-        />
-      ),
+      fee: "scheduledProcFee",
+      label: "Scheduled",
+      statusKey: "scheduled",
     },
     {
-      title: "Completed",
-      dataIndex: "completed",
       key: "completed",
-      align: "center",
-      render: (_, row) => (
-        <ClickableCount
-          rowKey={row.key}
-          statusKey="completed"
-          label={row.label}
-          count={row.bucket.completed}
-          procFee={row.bucket.completedProcFee}
-        />
-      ),
+      fee: "completedProcFee",
+      label: "Completed",
+      statusKey: "completed",
     },
     {
-      title: "Cancelled",
-      dataIndex: "cancelledBroken",
       key: "cancelledBroken",
-      align: "center",
-      render: (_, row) => (
-        <ClickableCount
-          rowKey={row.key}
-          statusKey="cancelledBroken"
-          label={row.label}
-          count={row.bucket.cancelledBroken}
-          procFee={row.bucket.cancelledBrokenProcFee}
-        />
-      ),
-    },
-    {
-      title: "Total",
-      dataIndex: "totalPatients",
-      key: "totalPatients",
-      align: "center",
-      render: (_, row) => (
-        <SummaryCount
-          count={row.bucket.totalPatients}
-          procFee={row.bucket.totalProcFee}
-        />
-      ),
+      fee: "cancelledBrokenProcFee",
+      label: "Cancelled",
+      statusKey: "cancelledBroken",
     },
   ];
 
   const breakdownRows = [
     {
       key: "new",
-      // icon: "🟢",
       label: "New Patients",
+      color: "#12b76a",
       bucket: stats.newPatients,
     },
     {
       key: "existing",
-      // icon: "🔵",
       label: "Existing Patients",
+      color: "#0d6efd",
       bucket: stats.existingPatients,
     },
   ];
 
-  const showModal = (data) => {
-    setSearchPatientOverviewModal(true);
-    setPatientInputFields(data?.patientId || data?.id);
-    setActiveTab("Tab2");
-  };
-
-  const detailColumns = [
+  const cards = [
     {
-      title: "Patient Name",
-      dataIndex: "patientName",
-      key: "patientName",
-      render: (name, record) => (
-        <span
-          className="cursors head_td"
-          style={{ color: "#00cbe6", fontWeight: 500, cursor: "pointer" }}
-          onClick={() => showModal(record)}
-        >
-          {name}
-        </span>
-      ),
+      label: "Total scheduled",
+      value: stats.total.scheduled,
+      fee: stats.total.scheduledProcFee,
+      accent: "#0d6efd",
     },
     {
-      title: "Appointment Date",
-      dataIndex: "startTime",
-      key: "startTime",
-      render: (v) => moment(v).format("MM/DD/YYYY"),
+      label: "Total completed",
+      value: stats.total.completed,
+      fee: stats.total.completedProcFee,
+      accent: "#12b76a",
     },
     {
-      title: "Status",
-      dataIndex: "status",
-      key: "status",
+      label: "Total cancelled",
+      value: stats.total.cancelledBroken,
+      fee: stats.total.cancelledBrokenProcFee,
+      accent: "#f04438",
     },
     {
-      title: "Procedure Fee",
-      dataIndex: "totalProcFee",
-      key: "totalProcFee",
-      align: "right",
-      render: (v) => fmtMoney(v),
+      label: "Total patients",
+      value: stats.total.totalPatients,
+      fee: stats.total.totalProcFee,
+      accent: "#0f2a3d",
     },
   ];
 
+  /* ---------- detail modal columns (StandardDataModal) ---------- */
+  const detailColumns = useMemo(
+    () => [
+      {
+        key: "patientName",
+        label: "Patient Name",
+        type: "text",
+        width: "35%",
+        onClick: showPatient,
+      },
+      {
+        key: "startTime",
+        label: "Appointment Date",
+        type: "date",
+        width: "22%",
+      },
+      {
+        key: "status",
+        label: "Status",
+        type: "text",
+        width: "23%",
+        render: (v) => <StatusBadge value={v} />,
+      },
+      {
+        key: "totalProcFee",
+        label: "Procedure Fee",
+        type: "currency",
+        width: "20%",
+      },
+    ],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
+
+  const clinicLabel = options.find((o) => o.value === clinicId)?.label;
+
   return (
-    <>
-      <div
-        className="my-2 d-flex align-items-center"
-        style={{ justifyContent: "space-between" }}
-      >
+    <div className="alr-page">
+      {/* toolbar */}
+      <div className="alr-toolbar">
         <FilterDashboard />
+        <div className="alr-clinic">
+          <label className="alr-clinic__label">Clinic</label>
+          <Select
+            value={clinicId}
+            style={{ width: 240 }}
+            onChange={setClinicId}
+            options={options}
+            popupMatchSelectWidth={false}
+            dropdownStyle={{ width: 290 }}
+            showSearch
+            optionFilterProp="label"
+          />
+        </div>
+      </div>
 
-        <div className="d-flex align-items-center">
-          <Form.Group
-            className="d-flex align-items-center filter-item"
-            style={{ marginRight: "px" }}
+      {/* summary cards */}
+      <div className="alr-cards">
+        {cards.map((c) => (
+          <div
+            key={c.label}
+            className="alr-card-stat"
+            style={{ "--accent": c.accent }}
           >
-            <Form.Label
-              style={{ marginRight: "10px", marginBottom: "2px" }}
-              className="form_select"
-            >
-              Select Clinic
-            </Form.Label>
+            <div className="alr-card-stat__label">{c.label}</div>
+            <div className="alr-card-stat__value">
+              {isLoadingadminListReport ? "…" : c.value}
+            </div>
+            <div className="alr-card-stat__fee">{fmtMoney(c.fee)}</div>
+          </div>
+        ))}
+      </div>
 
-            <Select
-              value={clinicId}
-              style={{ width: "217px", marginRight: "30px" }}
-              onChange={handleChange}
-              options={options}
-              dropdownClassName="custom-dropdown-style"
-              dropdownStyle={{ width: "290px" }}
-              popupMatchSelectWidth={false}
-              className="custom_dropdown"
-            />
-          </Form.Group>
+      {/* breakdown */}
+      <div className="alr-panel">
+        <div className="alr-panel__head">Patient breakdown</div>
+        <div className="alr-scroll">
+          <table className="alr-table">
+            <colgroup>
+              <col style={{ width: "26%" }} />
+              <col style={{ width: "18.5%" }} />
+              <col style={{ width: "18.5%" }} />
+              <col style={{ width: "18.5%" }} />
+              <col style={{ width: "18.5%" }} />
+            </colgroup>
+            <thead>
+              <tr>
+                <th>Patient type</th>
+                {statusCols.map((c) => (
+                  <th key={c.key}>{c.label}</th>
+                ))}
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              {isLoadingadminListReport ? (
+                <tr>
+                  <td colSpan={5} className="alr-empty">
+                    Loading...
+                  </td>
+                </tr>
+              ) : (
+                breakdownRows.map((row) => (
+                  <tr key={row.key}>
+                    <td>
+                      <span className="alr-type">
+                        <i className="alr-dot" style={{ "--dot": row.color }} />
+                        {row.label}
+                      </span>
+                    </td>
+                    {statusCols.map((c) => (
+                      <td key={c.key}>
+                        <CountCell
+                          count={row.bucket[c.key]}
+                          fee={row.bucket[c.fee]}
+                          onOpen={() =>
+                            openDetailModal(
+                              row.key,
+                              c.statusKey,
+                              row.label,
+                              row.bucket[c.key],
+                            )
+                          }
+                        />
+                      </td>
+                    ))}
+                    <td>
+                      <CountCell
+                        count={row.bucket.totalPatients}
+                        fee={row.bucket.totalProcFee}
+                      />
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+            {!isLoadingadminListReport && (
+              <tfoot>
+                <tr>
+                  <td>Total</td>
+                  {statusCols.map((c) => (
+                    <td key={c.key}>
+                      <CountCell
+                        count={stats.total[c.key]}
+                        fee={stats.total[c.fee]}
+                      />
+                    </td>
+                  ))}
+                  <td>
+                    <CountCell
+                      count={stats.total.totalPatients}
+                      fee={stats.total.totalProcFee}
+                    />
+                  </td>
+                </tr>
+              </tfoot>
+            )}
+          </table>
         </div>
       </div>
 
-      {/* Stats pill row */}
-
-      {/* Patient Breakdown grid */}
-      <div
-        style={{
-          background: "#fff",
-          border: "1px solid #e5e7eb",
-          borderRadius: "8px",
-          padding: "16px",
-        }}
-      >
-        <div
-          style={{
-            fontWeight: 600,
-            fontSize: "13px",
-            marginBottom: "10px",
-            color: "#374151",
-          }}
-        >
-          PATIENT BREAKDOWN
-        </div>
-
-        <Table
-          columns={breakdownColumns}
-          dataSource={breakdownRows}
-          pagination={false}
-          size="small"
-          bordered
-          loading={isLoadingadminListReport}
-        />
-      </div>
-      <div
-        className="d-flex align-items-center my-2"
-        style={{
-          justifyContent: "space-between",
-          background: "#fff",
-          border: "1px solid #e5e7eb",
-          borderRadius: "8px",
-          padding: "10px 16px",
-        }}
-      >
-        <div
-          className="d-flex align-items-center"
-          style={{ gap: "10px", marginLeft: "300px" }}
-        >
-          <StatPill
-            label="Total Scheduled"
-            value={stats.total.scheduled}
-            subValue={fmtMoney(stats.total.scheduledProcFee)}
-          />
-          <StatPill
-            label="Total Completed"
-            value={stats.total.completed}
-            subValue={fmtMoney(stats.total.completedProcFee)}
-          />
-          <StatPill
-            label="Total Cancelled"
-            value={stats.total.cancelledBroken}
-            subValue={fmtMoney(stats.total.cancelledBrokenProcFee)}
-          />
-          <StatPill
-            label="Total"
-            value={stats.total.totalPatients}
-            subValue={fmtMoney(stats.total.totalProcFee)}
-            padding="13px 14px"
-          />
-        </div>
-      </div>
-
-      <Modal
+      {/* detail modal: reusable component */}
+      <StandardDataModal
         show={showDetailModal}
         onHide={() => setShowDetailModal(false)}
-        size="lg"
-        centered
+        title={modalTitle}
+        subtitle={clinicLabel}
+        columns={detailColumns}
+        rows={adminListReportDetailsData || []}
+        loading={isLoadingadminListReportDetails}
+        dateFormat="MM/DD/YYYY"
+        countLabel={["patient", "patients"]}
+        emptyText="No patients found"
+        exportFileName={`${modalTitle}.csv`}
+        rowKey={(row, i) => row.id ?? i}
       >
-        <Modal.Header closeButton>
-          <Modal.Title style={{ fontSize: "16px" }}>{modalTitle}</Modal.Title>
-        </Modal.Header>
-
-        <Modal.Body>
-          <Table
-            columns={detailColumns}
-            dataSource={adminListReportDetailsData}
-            rowKey={(row, idx) => row.id ?? idx}
-            pagination={{
-              pageSize: 10,
-              showSizeChanger: false, // hides 10/20/50 page-size dropdown
-            }}
-            size="small"
-            bordered
-            loading={isLoadingadminListReportDetails}
-          />
-        </Modal.Body>
-      </Modal>
-
-      <SearchPatientOverview
-        searchPatientOverviewModal={searchPatientOverviewModal}
-        setSearchPatientOverviewModal={setSearchPatientOverviewModal}
-        isOpd={false}
-        activeTab={activeTab}
-        setActiveTab={setActiveTab}
-      />
-    </>
+        <SearchPatientOverview
+          searchPatientOverviewModal={searchPatientOverviewModal}
+          setSearchPatientOverviewModal={setSearchPatientOverviewModal}
+          isOpd={false}
+          activeTab={activeTab}
+          setActiveTab={setActiveTab}
+        />
+      </StandardDataModal>
+    </div>
   );
 };
 
-const StatPill = ({
-  label,
-  value,
-  subValue,
-  dotColor,
-  padding = "6px 14px",
-}) => (
-  <div
-    style={{
-      background: "#f3f4f6",
-      borderRadius: "20px",
-      padding,
-      fontSize: "13px",
-      color: "#374151",
-      display: "flex",
-      alignItems: "center",
-      gap: "20px",
-      width: subValue ? "auto" : "125px",
-    }}
-  >
-    {dotColor && (
-      <span
-        style={{
-          width: "8px",
-          height: "8px",
-          borderRadius: "50%",
-          background: dotColor,
-          display: "inline-block",
-        }}
-      />
-    )}
-    <span style={{ fontWeight: 500, fontSize: "14px" }}>{label}:</span>
-    <div style={{ display: "flex", flexDirection: "column", lineHeight: 1.2 }}>
-      <span style={{ fontWeight: 500, fontSize: "14px" }}>{value}</span>
-      {subValue && (
-        <span style={{ fontWeight: 500, fontSize: "11px", color: "#6b7280" }}>
-          {subValue}
-        </span>
-      )}
-    </div>
-  </div>
-);
 export default AdminListReport;

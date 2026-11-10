@@ -1,226 +1,143 @@
-import { AgGridReact } from "ag-grid-react";
-import { Button, Col, Row } from "react-bootstrap";
-import React, { useCallback, useContext, useEffect, useRef } from "react";
-import { useState } from "react";
-import Skeleton from "react-loading-skeleton";
+import React, { useContext, useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
-import { fetchPaymentDetails } from "../../../redux/paymentsSlice/paymentsSlice";
 import moment from "moment";
-import { FaFileDownload } from "react-icons/fa";
+import FilterDashboard from "../dashboardHome/FilterDashboard";
+import { fetchPaymentDetails } from "../../../redux/paymentsSlice/paymentsSlice";
+import StandardReportTable from "../../../components/common/StandardReportTable";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
-import SelectedPatientOverview from "../../../components/PatientOverviews/SelectedPatientOverview";
 import SearchPatientOverview from "../../../components/PatientOverviews/SearchPatientOverview";
 import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 
 const PaymentDetails = () => {
   const location = useLocation();
-  const navigation = useNavigate();
+  const navigate = useNavigate();
   const dispatch = useDispatch();
-  const gridRef = useRef();
-  const [rowData, setRowData] = useState([]);
-  // const { inputFields, setPatientInputFields } = useContext(Context);
-  // const [patientOverViewData, setPatientOverViewData] = useState([]);
-  const [patientOverViewModal, setPatientOverViewModal] = useState(false);
-  const { paymentDetailsList, paymentDetailsIsLoading } = useSelector(
-    (state) => state.paymentsList
-  );
-  const { setPatientInputFields, inputFields, startDate, endDate } =
-    useContext(Context);
+
   const [searchPatientOverviewModal, setSearchPatientOverviewModal] =
     useState(false);
   const [activeTab, setActiveTab] = useState("Tab1");
 
-  // console.log("paymentDetailsList", paymentDetailsList);
+  const { paymentDetailsList, paymentDetailsIsLoading } = useSelector(
+    (s) => s.paymentsList,
+  );
+  const { setPatientInputFields, inputFields, startDate, endDate } =
+    useContext(Context);
+
+  const clinicName = location?.state?.clinicName;
+  const paymentSource = location?.state?.paymentSource || null;
+
   useEffect(() => {
     if (location?.state) {
       dispatch(
         fetchPaymentDetails({
-          clinicID: location?.state?.clinicID,
-          startDate: startDate,
-          endDate: endDate,
-        })
+          clinicID: location.state.clinicID,
+          startDate,
+          endDate,
+        }),
       );
     } else {
-      PaymentsView();
+      navigate("/dashboard/payments");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [inputFields, location?.state]);
+  }, [inputFields, location?.state, startDate, endDate]);
 
-  // const openPatientOverView = (params) => {
-  //   setPatientOverViewData(params?.data?.patientId);
-  //   setPatientInputFields(params?.data?.patientId);
-  //   setPatientOverViewModal(true);
-  // };
-
-  const PaymentsView = () => {
-    navigation("/dashboard/payments");
-  };
-  const showModalPlan = (params) => {
-    setSearchPatientOverviewModal(true);
-    setPatientInputFields(params);
-    setActiveTab("Tab5");
-  };
-
-  const [columnDefs] = useState([
-    {
-      headerName: "Patient Name",
-      field: "patientName",
-      width: 800,
-      maxWidth: 860,
-      cellRenderer: function (params) {
-        // console.log('params xxxxx', params);
-        return (
-          <p
-            className="ag_grid_caps cursors head_td"
-            onClick={() => showModalPlan(params?.data?.patientId)}
-          >
-            {params.value}
-          </p>
-        );
-      },
-    },
-    {
-      headerName: "Date",
-      field: "date",
-      width: 360,
-      maxWidth: 420,
-      cellRenderer: function (params) {
-        return (
-          <p className=" ">
-            {moment(params.value).format("MM-DD-YYYY") || "..."}
-          </p>
-        );
-      },
-    },
-    {
-      headerName: "Amount",
-      field: "amount",
-      width: 280,
-      minWidth: 270,
-      cellRenderer: function (params) {
-        return (
-          <p className="  ">
-            {params.value?.toLocaleString("en-US", {
-              style: "currency",
-              currency: "USD",
-            })}
-          </p>
-        );
-      },
-    },
-    {
-      headerName: "Payment Source",
-      field: "paymentSource",
-      width: 280,
-      minWidth: 270,
-      cellRenderer: function (params) {
-        return (
-          <p className="ag_grid_caps ag-header-cell-text">{params.value}</p>
-        );
-      },
-    },
-  ]);
-
-  const gridOptions = {
-    columnDefs: columnDefs,
-    defaultColDef: {
-      filter: true,
-      flex: 1,
-      minWidth: 150,
-      resizable: true,
-      sortable: true,
-      floatingFilter: true,
-    },
-  };
-  const paymentSource = location.state?.paymentSource || null;
-  useEffect(() => {
-    if (paymentDetailsList && paymentSource) {
-      const filtered = paymentDetailsList.filter(
-        (x) => x.paymentSource?.toLowerCase() === paymentSource?.toLowerCase()
-      );
-      // console.log("filtered", filtered);
-      setRowData(filtered);
-    } else {
-      // If paymentSource is empty, show all
-      setRowData(paymentDetailsList || []);
-    }
+  const rows = useMemo(() => {
+    const list = paymentDetailsList || [];
+    if (!paymentSource) return list;
+    return list.filter(
+      (x) => x.paymentSource?.toLowerCase() === paymentSource.toLowerCase(),
+    );
   }, [paymentDetailsList, paymentSource]);
 
-  const onGridReady = (params) => {
-    // setRowData(paymentDetailsList);
-  };
+  const columns = useMemo(
+    () => [
+      {
+        key: "patientName",
+        label: "Patient Name",
+        type: "text",
+        width: "35%",
+        footer: "Total",
+        onClick: (row) => {
+          setPatientInputFields(row.patientId);
+          setActiveTab("Tab5");
+          setSearchPatientOverviewModal(true);
+        },
+      },
+      { key: "date", label: "Date", type: "date", width: "20%" },
+      {
+        key: "amount",
+        label: "Amount",
+        type: "currency",
+        width: "20%",
+        footer: "sum",
+      },
+      {
+        key: "paymentSource",
+        label: "Payment Source",
+        type: "text",
+        width: "25%",
+      },
+    ],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
 
-  const onBtnExport = useCallback(() => {
-    dispatch(
-      audittrial({
-        clinicId: inputFields,
-        comment: `Payment Details Excel exported : ${startDate} to ${endDate}`,
-      })
-    );
-    const params = {
-      fileName: `Payment Details ${location?.state?.clinicName}`, // Set your custom file name here
-    };
-    gridRef.current.api.exportDataAsCsv(params);
-  }, [location?.state?.clinicName]);
+  const kpis = useMemo(
+    () => [
+      {
+        label: "Total payments",
+        type: "currency",
+        value: (r, s) => s(r, "amount"),
+      },
+      {
+        label: "No. of payments",
+        type: "number",
+        value: (r) => r.length,
+      },
+    ],
+    [],
+  );
+
+  const lastSync = paymentDetailsList?.[0]?.lastSyncOn;
 
   return (
     <>
-      <Row className="my-3 align-items-center">
-        <Col lg={2} md={2} sm={2}></Col>
-        <Col lg={8} md={8} sm={8}>
-          <h6 className="text-center" style={{ color: "#6C757D" }}>
-            Payment Details For {location?.state?.clinicName}
-          </h6>
-        </Col>
-      </Row>
+      <StandardReportTable
+        columns={columns}
+        rows={rows}
+        loading={paymentDetailsIsLoading}
+        kpis={kpis}
+        leftAlign
+        defaultSort={{ key: "date", dir: "desc" }}
+        dateFormat="MM-DD-YYYY"
+        countLabel={["payment", "payments"]}
+        emptyText="No payments found"
+        exportFileName={`Payment Details ${clinicName || ""}.csv`}
+        onExport={() =>
+          dispatch(
+            audittrial({
+              clinicId: inputFields,
+              comment: `Payment Details Excel exported : ${startDate} to ${endDate}`,
+            }),
+          )
+        }
+        toolbar={<FilterDashboard />}
+        chips={
+          <>
+            {clinicName && (
+              <span className="ar-chip">Payment Details For {clinicName}</span>
+            )}
+            {lastSync && (
+              <span className="ar-chip">
+                <i className="ar-chip__dot" />
+                Last data update {moment(lastSync).format("MM-DD-YYYY h:mm A")}
+              </span>
+            )}
+          </>
+        }
+      />
 
-      <div className="d-flex justify-content-end gap-2 mb-2">
-        <Button onClick={PaymentsView} style={{ width: "94px" }}>
-          Go Back
-        </Button>
-
-        {rowData?.length > 0 && (
-          <Button
-            onClick={onBtnExport}
-            className="d-flex exportBtn align-items-center"
-          >
-            Export
-            <FaFileDownload className="mx-1" />
-          </Button>
-        )}
-      </div>
-      {paymentDetailsIsLoading ? (
-        <div className="mt-2" style={{ height: "80vh", width: "100%" }}>
-          <Skeleton
-            count={20}
-            style={{ height: "2rem" }}
-            baseColor="#f7f7f7"
-            highlightColor="#D4D4D8"
-            width="100%"
-          />
-        </div>
-      ) : (
-        <div
-          className="ag-theme-alpine mt-3"
-          style={{ height: "100vh", width: "100%" }}
-        >
-          <AgGridReact
-            ref={gridRef}
-            rowData={rowData}
-            columnDefs={columnDefs}
-            animateRows={true}
-            rowSelection="multiple"
-            onGridReady={onGridReady}
-            enableBrowserTooltips={true}
-            pagination={true}
-            paginationPageSize={50}
-            debounceVerticalScrollbar={true}
-            gridOptions={gridOptions}
-            // paginationAutoPageSize={true}
-          />
-        </div>
-      )}
       <SearchPatientOverview
         searchPatientOverviewModal={searchPatientOverviewModal}
         setSearchPatientOverviewModal={setSearchPatientOverviewModal}

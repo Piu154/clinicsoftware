@@ -1,198 +1,91 @@
-import React, {
-  useCallback,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
-import "ag-grid-community/styles/ag-grid.css";
-import "ag-grid-community/styles/ag-theme-alpine.css";
-import { AgGridReact } from "ag-grid-react";
-import moment from "moment";
+import React, { useContext, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import Skeleton from "react-loading-skeleton";
-import { Tooltip } from "antd";
 import { useNavigate } from "react-router-dom";
-import { BsCashCoin } from "react-icons/bs";
+import moment from "moment";
 import FilterDashboard from "../dashboardHome/FilterDashboard";
-import { FaFileDownload } from "react-icons/fa";
-import { Button } from "react-bootstrap";
+import StandardReportTable from "../../../components/common/StandardReportTable";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
 import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 
 const Payments = () => {
-  const navigation = useNavigate();
+  const navigate = useNavigate();
   const dispatch = useDispatch();
-  const [rowData, setRowData] = useState([]);
-  const gridRef = useRef();
-  const [accessPaymentsDetails, setAccessPaymentDetails] = useState();
-  const [allData, setAlldata] = useState([]);
+
   const { inputFieldsValue, inputFields, startDate, endDate } =
     useContext(Context);
-  const { paymentsList, isLoading } = useSelector(
-    (state) => state.paymentsList
+  const { paymentsList, isLoading } = useSelector((s) => s.paymentsList);
+
+  const columns = useMemo(
+    () => [
+      {
+        key: "clinicName",
+        label: "Clinic Name",
+        type: "text",
+        width: "45%",
+        footer: "Total",
+      },
+      {
+        key: "paymentSource",
+        label: "Payment Source",
+        type: "text",
+        width: "30%",
+        onClick: (row) =>
+          navigate("/dashboard/payments/payments-Details", { state: row }),
+      },
+      {
+        key: "amount",
+        label: "Total Amount",
+        type: "currency",
+        width: "25%",
+        footer: "sum",
+      },
+    ],
+    [navigate],
   );
-  // console.log("paymentsList", paymentsList);
-  const isMobile = window.innerWidth <= 768;
-  const { authData } = useSelector((state) => state.OtpSlices);
-  ///dashboard/payments/payments-Details
-  const getPaymentDetailsView = () => {
-    const matchPaymentDetailsUrl = authData.includes(
-      "/dashboard/paymentsdetails"
-    );
-    setAccessPaymentDetails(matchPaymentDetailsUrl);
-  };
 
-  const PaymentDetailsView = (params) => {
-    navigation("/dashboard/payments/payments-Details", { state: params.data });
-  };
-
-  useEffect(() => {
-    getPaymentDetailsView();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEffect(() => {
-    const options = paymentsList?.map((x) => {
-      return {
-        ...x,
-        accessPaymentsDetails: accessPaymentsDetails,
-      };
-    });
-    setAlldata(options);
-  }, [accessPaymentsDetails, paymentsList]);
-
-  const [columnDefs] = useState([
-    {
-      headerName: "Clinic Name",
-      field: "clinicName",
-      width: isMobile ? 250 : 300,
-      minWidth: isMobile ? 250 : 360,
-
-      cellRenderer: function (params) {
-        return <p className="ag_grid_cap ">{params.value}</p>;
+  const kpis = useMemo(
+    () => [
+      {
+        label: "Total payments",
+        type: "currency",
+        value: (r, s) => s(r, "amount"),
       },
-    },
-    {
-      headerName: "Payment Source",
-      field: "paymentSource",
-      width: isMobile ? 160 : 180,
-      minWidth: isMobile ? 160 : 180,
-      filter: false,
-      cellRenderer: function (params) {
-        return (
-          <p
-            className="ag_grid_cap edit_btn cursors"
-            onClick={() => {
-              PaymentDetailsView(params);
-            }}
-          >
-            {params.value}
-          </p>
-        );
-      },
-    },
-    {
-      headerName: "Total Amount",
-      field: "amount",
-      width: isMobile ? 160 : 180,
-      minWidth: isMobile ? 160 : 180,
+    ],
+    [],
+  );
 
-      cellRenderer: function (params) {
-        return (
-          <p className="  ">
-            {Number(params.value)?.toLocaleString("en-US", {
-              style: "currency",
-              currency: "USD",
-            })}
-          </p>
-        );
-      },
-    },
-  ]);
-
-  useEffect(() => {
-    setRowData(allData);
-  }, [allData]);
-
-  const gridOptions = {
-    columnDefs: columnDefs,
-    defaultColDef: {
-      filter: true,
-      flex: 1,
-      minWidth: 150,
-      resizable: true,
-      sortable: true,
-      floatingFilter: true,
-    },
-  };
-
-  const onBtnExport = useCallback(() => {
-    dispatch(
-      audittrial({
-        clinicId: inputFields,
-        comment: `Payment Report Excel exported : ${startDate} to ${endDate}`,
-      })
-    );
-
-    const params = {
-      fileName: `${inputFieldsValue} Payments.csv`, // Set your custom file name here
-    };
-    gridRef.current.api.exportDataAsCsv(params);
-  }, [inputFieldsValue]);
+  const lastSync = paymentsList?.[0]?.lastSyncOn;
 
   return (
-    <>
-      <div className="mt-3">
-        <FilterDashboard />
-        {rowData && rowData.length > 0 && (
-          <div className="mt-2 mt-md-0 w-100 d-flex justify-content-md-end justify-content-end">
-            <Button
-              onClick={onBtnExport}
-              className="d-flex exportBtn align-items-center"
-            >
-              Export
-              <FaFileDownload className="mx-1" />
-            </Button>
-          </div>
-        )}
-      </div>
-
-      {isLoading ? (
-        <div className="mt-2" style={{ height: "80vh", width: "100%" }}>
-          <Skeleton
-            count={20}
-            style={{ height: "3rem" }}
-            baseColor="#f7f7f7"
-            highlightColor="#D4D4D8"
-            width="100%"
-          />
-        </div>
-      ) : (
-        <div
-          className="ag-theme-alpine mt-1"
-          style={{ height: "100vh", width: "100%" }}
-        >
-          <AgGridReact
-            ref={gridRef}
-            rowData={rowData}
-            columnDefs={columnDefs}
-            // defaultColDef={paymentDefaultColDef}
-            animateRows={true}
-            rowSelection="multiple"
-            enableBrowserTooltips={true}
-            pagination={true}
-            paginationPageSize={50}
-            debounceVerticalScrollbar={true}
-            gridOptions={gridOptions}
-            // style={{
-            //   fontSize: window.innerWidth < 768 ? "12px" : "14px",
-            // }}
-            // paginationAutoPageSize={true}
-          />
-        </div>
-      )}
-    </>
+    <StandardReportTable
+      columns={columns}
+      rows={paymentsList || []}
+      loading={isLoading}
+      kpis={kpis}
+      leftAlign
+      countLabel={["payment", "payments"]}
+      emptyText="No payments found"
+      exportFileName={`${inputFieldsValue} Payments.csv`}
+      onExport={() =>
+        dispatch(
+          audittrial({
+            clinicId: inputFields,
+            comment: `Payment Report Excel exported : ${startDate} to ${endDate}`,
+          }),
+        )
+      }
+      toolbar={<FilterDashboard />}
+      chips={
+        <>
+          {lastSync && (
+            <span className="ar-chip">
+              <i className="ar-chip__dot" />
+              Last data update {moment(lastSync).format("MM-DD-YYYY h:mm A")}
+            </span>
+          )}
+        </>
+      }
+    />
   );
 };
 

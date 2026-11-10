@@ -89,6 +89,7 @@ import {
   fetchnewPatientScheduled,
 } from "../../../redux/HuddleSlice/HuddleSlice";
 import { fetchenterpriseView } from "../../../redux/EnterPriseViewReportSlice/EnterPriseViewReportSlice";
+import { FiCalendar, FiArrowRight } from "react-icons/fi";
 const { RangePicker } = DatePicker;
 // ];
 const dateFormat = "MM-DD-YYYY";
@@ -728,49 +729,34 @@ const FilterDashboard = ({
   };
 
   return (
-    <>
-      <div className="filter_dashboard d-flex align-items-center justify-content-between">
-        {/* {/ left side /} */}
-        <div className="filter_dashboard_left_side d-flex align-items-center mb-2">
-          <div className="m-2 filtered_date">
-            <RangePicker
-              onChange={DatePikerChange}
-              format={dateFormat}
-              value={
-                window.location.pathname ===
-                  "/dashboard/Enterprise-Dashboard" ||
-                window.location.pathname === "/dashboard/PracticeIQ" ||
-                window.location.pathname === "dashboard/Tag-Performance"
-                  ? defaultDate
-                  : defaultDate
-              }
-              className="rounded"
-              popupClassName="custom-range-picker"
-            />
-            <Button
-              className="ml-2 filter_button"
-              onClick={handleFilter}
-              disabled={loading || isDisabled}
-              style={{ borderRadius: "15px" }}
-            >
-              Search
-            </Button>
-            <GoSearch
-              className="ml-2 filter_icon d-none "
-              onClick={handleFilter}
-              size={24}
-              style={
-                {
-                  // marginBottom: "10px",
-                }
-              }
-            />
-          </div>
-        </div>
-        {/* {/ right Side  /} */}
-        <div className="filter_dashboard_right_side d-flex align-items-center"></div>
+    <div className="fd-wrap">
+      <div className="fd-field">
+        <FiCalendar className="fd-cal-icon" />
+        <RangePicker
+          onChange={DatePikerChange}
+          format={dateFormat}
+          value={defaultDate}
+          allowClear={false}
+          suffixIcon={null}
+          separator={<FiArrowRight />}
+          placeholder={["Start date", "End date"]}
+          className="fd-range"
+          popupClassName="custom-range-picker fd-range-popup"
+        />
       </div>
-    </>
+      <Button
+        className="fd-search"
+        onClick={handleFilter}
+        disabled={loading || isDisabled}
+      >
+        {loading ? (
+          <span className="fd-search__spinner" />
+        ) : (
+          <GoSearch size={14} />
+        )}
+        {loading ? "Searching..." : "Search"}
+      </Button>
+    </div>
   );
 };
 
