@@ -1,11 +1,7 @@
-import React, { useCallback, useContext, useRef, useState } from "react";
-import { Button, Modal } from "react-bootstrap";
+import React, { useContext, useMemo, useState } from "react";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
-import { AiOutlineAudit } from "react-icons/ai";
-import Grid from "../../../components/common/ModalGrid";
+import StandardDataModal from "../../../components/common/StandardDataModal";
 import SearchPatientOverview from "../../../components/PatientOverviews/SearchPatientOverview";
-import moment from "moment";
-import { FaFileDownload } from "react-icons/fa";
 
 const DetailedSaleseport = ({
   setShowModal,
@@ -14,15 +10,14 @@ const DetailedSaleseport = ({
   setSelectedRowData,
 }) => {
   const { setPatientInputFields, setInputFields } = useContext(Context);
+
   const [searchPatientOverviewModal, setSearchPatientOverviewModal] =
     useState(false);
-
-  const gridRef = useRef();
-  const [rowData, setRowData] = useState();
   const [activeTab, setActiveTab] = useState("Tab1");
-  const showModalPlan = (params) => {
+
+  const showPatientPlan = (row) => {
     setSearchPatientOverviewModal(true);
-    setPatientInputFields(params);
+    setPatientInputFields(row?.patientId);
     setActiveTab("Tab3");
   };
 
@@ -30,120 +25,37 @@ const DetailedSaleseport = ({
     setInputFields(66);
     setShowModal(false);
   };
-  const columnDefs = [
-    {
-      headerName: "Patient Name",
-      field: "patientName",
-      cellRenderer: function (params) {
-        return (
-          <p
-            className="ag_grid_caps cursors head_td"
-            style={{ cursor: "pointer" }}
-            onClick={() => showModalPlan(params.data.patientId)}
-          >
-            {params.value}
-          </p>
-        );
-      },
-    },
-    {
-      headerName: "Plan Name",
-      field: "plan",
-      // maxWidth: 200,
-      minWidth: 500,
-      cellRenderer: function (params) {
-        return <p className="ag_grid_caps cursors ">{params.value}</p>;
-      },
-    },
-    {
-      headerName: "$ Amount",
-      field: "amount",
-      cellRenderer: function (params) {
-        return (
-          <p className="ag_grid_caps cursors ">
-            {params.value.toLocaleString("en-US", {
-              style: "currency",
-              currency: "USD",
-            })}
-          </p>
-        );
-      },
-    },
-    {
-      headerName: "Created On",
-      field: "createdOn",
-      cellRenderer: function (params) {
-        return (
-          <p className="ag_grid_caps cursors ">
-            {moment(params.value).format("MM-DD-YYYY")}
-          </p>
-        );
-      },
-    },
-  ];
 
-  const defaultColDef = {
-    filter: true,
-    sortable: true,
-    flex: 1,
-    resizable: true,
-    minWidth: 150,
-    enableAutoSizeColumns: true,
-    suppressSizeToFit: true,
-  };
-  const onGridReady = (params) => {
-    setRowData(selectedRowData?.details);
-  };
-  const onBtnExport = useCallback(() => {
-    const params = {
-      fileName: "AssignedPlanInSalesReport.csv",
-    };
-    gridRef.current.api.exportDataAsCsv(params);
-  }, []);
+  const columns = useMemo(
+    () => [
+      {
+        key: "patientName",
+        label: "Patient Name",
+        type: "text",
+        width: "25%",
+        onClick: showPatientPlan,
+      },
+      { key: "plan", label: "Plan Name", type: "text", width: "40%" },
+      { key: "amount", label: "$ Amount", type: "currency", width: "17%" },
+      { key: "createdOn", label: "Created On", type: "date", width: "18%" },
+    ],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
 
   return (
-    <>
-      <Modal
-        size="xl"
-        show={showModal}
-        onHide={closeModal}
-        className="pr"
-        centered
-        aria-labelledby="contained-modal-title-vcenter"
-      >
-        <div className="d-flex justify-content-between align-items-center mt-4 px-4">
-          <Modal.Title className="mb-0">
-            {selectedRowData?.providerName} - Patient Treatment Plan
-          </Modal.Title>
-          <div className="d-flex align-items-center">
-            {rowData && rowData?.length > 0 && (
-              <Button
-                className="d-flex exportBtn align-items-center me-3 mt-2"
-                onClick={onBtnExport}
-              >
-                Export
-                <FaFileDownload className="mx-1" />
-              </Button>
-            )}
-            <Modal.Header closeButton className="p-0 border-0" />
-          </div>
-        </div>
-
-        <Modal.Body>
-          {selectedRowData?.details && selectedRowData?.details.length > 0 ? (
-            <Grid
-              onGridReady={onGridReady}
-              columnDefs={columnDefs}
-              rowData={selectedRowData?.details}
-              defaultColDef={defaultColDef}
-              isLoading={false}
-              gridRef={gridRef}
-            />
-          ) : (
-            <p>No details available for this provider.</p>
-          )}
-        </Modal.Body>
-      </Modal>
+    <StandardDataModal
+      show={showModal}
+      onHide={closeModal}
+      title={`${selectedRowData?.providerName || ""} - Patient Treatment Plan`}
+      columns={columns}
+      rows={selectedRowData?.details || []}
+      dateFormat="MM-DD-YYYY"
+      countLabel={["plan", "plans"]}
+      emptyText="No details available for this provider."
+      exportFileName="AssignedPlanInSalesReport.csv"
+      rowKey={(row, i) => row.id ?? i}
+    >
       <SearchPatientOverview
         searchPatientOverviewModal={searchPatientOverviewModal}
         setSearchPatientOverviewModal={setSearchPatientOverviewModal}
@@ -151,7 +63,7 @@ const DetailedSaleseport = ({
         setActiveTab={setActiveTab}
         isOpd={false}
       />
-    </>
+    </StandardDataModal>
   );
 };
 

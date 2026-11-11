@@ -1,313 +1,201 @@
-import React, {
-  useContext,
-  useEffect,
-  useState,
-  useRef,
-  useCallback,
-} from "react";
-import FilterDashboard from "../dashboardHome/FilterDashboard";
-import Grid from "../../../components/common/ModalGrid";
+import React, { useContext, useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Button, Form } from "react-bootstrap";
-import { FaFileDownload } from "react-icons/fa";
+import { Select } from "antd";
+import FilterDashboard from "../dashboardHome/FilterDashboard";
+import StandardReportTable from "../../../components/common/StandardReportTable";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
-import { fetchTccCollectionReportData } from "../../../redux/employeeprodvalueSlice/EmployeeProdValueSlice";
-import { Tooltip, Select } from "antd";
 import DetailedSaleseport from "./DetailedSaleseport";
 import DetailedCollectionReport from "./DetailedCollectionReport";
 import { fetchClinics } from "../../../redux/clinicsSlice/ClinicsSlice";
 import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 
+
+const staticText = (value) => <span className="">{value}</span>;
+
 const EmployeeProdVal = () => {
-  const gridRef = useRef();
   const dispatch = useDispatch();
 
   const { inputFields, setInputFields, startDate, endDate } =
     useContext(Context);
 
-  const [rowData, setRowData] = useState([]);
   const [clinicId, setClinicId] = useState(0);
-
-  const { tccCollectionReportsData, isTccReportDataLoading } = useSelector(
-    (state) => state.EmployeeProdValueSlices,
-  );
-  // console.log("tccCollectionReportsData", tccCollectionReportsData);
-  const { clinics } = useSelector((state) => state.clinics);
-
   const [showModal, setShowModal] = useState(false);
   const [showCollectionReport, setshowCollectionReport] = useState(false);
   const [selectedRowData, setSelectedRowData] = useState(null);
 
-  const isMobile = window.innerWidth <= 768;
+  const { tccCollectionReportsData, isTccReportDataLoading } = useSelector(
+    (state) => state.EmployeeProdValueSlices,
+  );
+  const { clinics } = useSelector((state) => state.clinics);
 
   useEffect(() => {
     dispatch(fetchClinics(true));
   }, [dispatch]);
 
-  const options = React.useMemo(() => {
-    return [
+  const options = useMemo(
+    () => [
       { value: 0, label: "All Clinics" },
       ...(clinics || []).map((el) => ({
         value: el?.id,
         label: el?.clinicName,
       })),
-    ];
-  }, [clinics]);
+    ],
+    [clinics],
+  );
 
-  const handleClinicChange = (value) => {
-    setClinicId(value);
-
-    const allData = tccCollectionReportsData?.data || [];
-
-    if (value === 0) {
-      setRowData(allData);
-    } else {
-      const filteredData = allData.filter(
-        (item) => Number(item.clinicId) === Number(value),
-      );
-
-      setRowData(filteredData);
-    }
-  };
-  useEffect(() => {
-    if (Array.isArray(tccCollectionReportsData?.data)) {
-      if (clinicId === 0) {
-        setRowData(tccCollectionReportsData.data);
-      } else {
-        const filtered = tccCollectionReportsData.data.filter(
-          (item) => Number(item.clinicId) === Number(clinicId),
-        );
-        setRowData(filtered);
-      }
-    } else {
-      setRowData([]);
-    }
+  const rows = useMemo(() => {
+    const all = Array.isArray(tccCollectionReportsData?.data)
+      ? tccCollectionReportsData.data
+      : [];
+    if (!clinicId) return all;
+    return all.filter((item) => Number(item.clinicId) === Number(clinicId));
   }, [tccCollectionReportsData, clinicId]);
 
-  const handleModalShow = (params) => {
-    setInputFields(params?.data?.clinicId);
-    setSelectedRowData(params.data);
+  const openProduction = (row) => {
+    setInputFields(row?.clinicId);
+    setSelectedRowData(row);
     setShowModal(true);
   };
 
-  const handleCollectrionReport = (params) => {
-    setInputFields(params?.data?.clinicId);
-    setSelectedRowData(params?.data);
+  const openCollections = (row) => {
+    setInputFields(row?.clinicId);
+    setSelectedRowData(row);
     setshowCollectionReport(true);
   };
 
-  const columnDefs = [
-    {
-      headerName: "TCC names",
-      field: "providerName",
-      floatingFilter: true,
-      width: isMobile ? 190 : 300,
-      minWidth: isMobile ? 190 : 230,
-      cellRenderer: (params) => (
-        <p className="ag_grid_caps cursors ag_grid_content_small">
-          {params.value}
-        </p>
-      ),
-    },
-    {
-      headerName: "Clinic Name",
-      field: "clinicName",
-      width: isMobile ? 260 : 400,
-      minWidth: isMobile ? 260 : 400,
-      cellRenderer: (params) => (
-        <p className="ag_grid_caps cursors ag_grid_content_small">
-          {params.value}
-        </p>
-      ),
-    },
-    {
-      headerName: "Production Value",
-      field: "totalAmt",
-      width: isMobile ? 160 : 200,
-      minWidth: isMobile ? 160 : 150,
-      filter: false,
-      floatingFilter: true,
-      cellRenderer: (params) => {
-        const isPinnedRow = params?.node?.rowPinned;
-        const isClickable = !isPinnedRow && params?.data?.totalAmt > 0;
-
-        return (
-          <Tooltip
-            placement="top"
-            title={isClickable ? "View assigned plans" : ""}
-          >
-            <p
-              className={`ag_grid_caps ${
-                isClickable ? "cursors head_td" : ""
-              } ag_grid_content_small`}
-              onClick={() => {
-                if (isClickable) handleModalShow(params);
-              }}
+  const columns = useMemo(
+    () => [
+      {
+        key: "providerName",
+        label: "TCC Names",
+        type: "text",
+        width: "30%",
+        footer: "Total",
+        render: (v) => staticText(v),
+      },
+      {
+        key: "clinicName",
+        label: "Clinic Name",
+        type: "text",
+        width: "35%",
+        render: (v) => staticText(v),
+      },
+      {
+        key: "totalAmt",
+        label: "Production Value",
+        type: "currency",
+        width: "17.5%",
+        footer: "sum",
+        // clickable only when there is something to show
+        render: (v, row) =>
+          row.totalAmt > 0 ? (
+            <button
+              type="button"
+              className="ar-num-link"
+              title="View assigned plans"
+              onClick={() => openProduction(row)}
             >
-              {params.value?.toLocaleString("en-US", {
+              {Number(v).toLocaleString("en-US", {
                 style: "currency",
                 currency: "USD",
               })}
-            </p>
-          </Tooltip>
-        );
+            </button>
+          ) : (
+            Number(v || 0).toLocaleString("en-US", {
+              style: "currency",
+              currency: "USD",
+            })
+          ),
       },
-    },
-    {
-      headerName: "Collection Value",
-      field: "totalcollections",
-      filter: false,
-      floatingFilter: true,
-      width: isMobile ? 140 : 200,
-      minWidth: isMobile ? 140 : 170,
-      cellRenderer: (params) => {
-        const isPinnedRow = params?.node?.rowPinned;
-        const isClickable = !isPinnedRow && params?.data?.totalcollections > 0;
-
-        return (
-          <Tooltip
-            placement="top"
-            title={isClickable ? "View collection details" : ""}
-          >
-            <p
-              className={`ag_grid_caps ${
-                isClickable ? "cursors head_td" : ""
-              } ag_grid_content_small`}
-              onClick={() => {
-                if (isClickable) handleCollectrionReport(params);
-              }}
+      {
+        key: "totalcollections",
+        label: "Collection Value",
+        type: "currency",
+        width: "17.5%",
+        footer: "sum",
+        render: (v, row) =>
+          row.totalcollections > 0 ? (
+            <button
+              type="button"
+              className="ar-num-link"
+              title="View collection details"
+              onClick={() => openCollections(row)}
             >
-              {params.value?.toLocaleString("en-US", {
+              {Number(v).toLocaleString("en-US", {
                 style: "currency",
                 currency: "USD",
               })}
-            </p>
-          </Tooltip>
-        );
+            </button>
+          ) : (
+            Number(v || 0).toLocaleString("en-US", {
+              style: "currency",
+              currency: "USD",
+            })
+          ),
       },
-    },
-  ];
+    ],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
 
-  const defaultColDef = {
-    filter: true,
-    sortable: true,
-    floatingFilter: true,
-    flex: 1,
-    resizable: true,
-    height: 100,
-    minWidth: 50,
-    enableAutoSizeColumns: true,
-    suppressSizeToFit: true,
-  };
-
-  const totalRow = (api, data) => {
-    let result = [{}];
-    const calcTotalCols = ["totalAmt", "totalcollections"];
-
-    calcTotalCols.forEach((column) => {
-      result[0][column] = 0;
-    });
-
-    result[0]["providerName"] = "TOTAL";
-    result[0]["clinicName"] = "";
-
-    calcTotalCols.forEach((column) => {
-      data.forEach((line) => {
-        result[0][column] += line[column] || 0;
-      });
-    });
-
-    api.setPinnedBottomRowData(result);
-  };
-
-  // useEffect(() => {
-  //   if (Array.isArray(tccCollectionReportsData?.data)) {
-  //     setRowData(tccCollectionReportsData.data);
-  //   } else {
-  //     setRowData([]);
-  //   }
-  // }, [tccCollectionReportsData]);
-
-  useEffect(() => {
-    if (gridRef.current && Array.isArray(rowData) && rowData.length > 0) {
-      totalRow(gridRef.current.api, rowData);
-    }
-  }, [rowData]);
-
-  const onGridReady = (params) => {
-    totalRow(params?.api, rowData);
-  };
-
-  const onBtnExport = useCallback(() => {
-    dispatch(
-      audittrial({
-        clinicId: inputFields,
-        comment: `Production Leaderbord Excel exported : ${startDate} to ${endDate}`,
-      }),
-    );
-
-    const params = {
-      fileName: "ProductionLeaderbordReport.csv",
-    };
-
-    gridRef.current.api.exportDataAsCsv(params);
-  }, [dispatch, inputFields, startDate, endDate]);
-
-  const gridOptions = {
-    groupTotalRow: "bottom",
-    getRowStyle: (params) => {
-      if (params.node.rowPinned) {
-        return {
-          fontWeight: 500,
-          background: "rgb(209 209 209)",
-          color: "black",
-        };
-      }
-    },
-  };
+  const kpis = useMemo(
+    () => [
+      {
+        label: "Total production",
+        type: "currency",
+        value: (r, s) => s(r, "totalAmt"),
+      },
+      {
+        label: "Total collections",
+        type: "currency",
+        value: (r, s) => s(r, "totalcollections"),
+      },
+      { label: "TCCs", type: "number", value: (r) => r.length },
+    ],
+    [],
+  );
 
   return (
-    <div className="my-2">
-      <FilterDashboard />
-      <div className="d-flex justify-content-end align-items-center mt-2">
-        <div className="d-flex align-items-center gap-3">
-          <Form.Group className="d-flex align-items-center filter-item mb-0">
-            <Form.Label
-              style={{ marginRight: "10px", marginBottom: "0px" }}
-              className="form_select"
-            >
-              Select Clinic
-            </Form.Label>
+    <>
+      <StandardReportTable
+        columns={columns}
+        rows={rows}
+        loading={isTccReportDataLoading}
+        kpis={kpis}
+        leftAlign
+        defaultSort={{ key: "totalAmt", dir: "desc" }}
+        countLabel={["TCC", "TCCs"]}
+        emptyText="No TCCs found"
+        exportFileName="ProductionLeaderbordReport.csv"
+        onExport={() =>
+          dispatch(
+            audittrial({
+              clinicId: inputFields,
+              comment: `Production Leaderbord Excel exported : ${startDate} to ${endDate}`,
+            }),
+          )
+        }
+        toolbar={
+          <div className="pl-bar">
+            <FilterDashboard />
 
-            <Select
-              value={clinicId}
-              style={{ width: "220px" }}
-              onChange={handleClinicChange}
-              options={options}
-              className="custom_dropdown"
-            />
-          </Form.Group>
-
-          {rowData && rowData.length > 0 && (
-            <Button
-              onClick={onBtnExport}
-              className="d-flex exportBtn align-items-center"
-            >
-              Export
-              <FaFileDownload className="mx-1" />
-            </Button>
-          )}
-        </div>
-      </div>
-      <Grid
-        onGridReady={onGridReady}
-        columnDefs={columnDefs}
-        rowData={rowData}
-        gridRef={gridRef}
-        defaultColDef={defaultColDef}
-        isLoading={isTccReportDataLoading}
-        setRowData={setRowData}
-        gridOptions={gridOptions}
+            <div className="pl-clinic">
+              <label className="pl-clinic__label">Clinic</label>
+              <span className="pl-clinic__divider" />
+              <Select
+                value={clinicId}
+                onChange={setClinicId}
+                options={options}
+                showSearch
+                optionFilterProp="label"
+                placeholder="Select clinic"
+                popupMatchSelectWidth={false}
+                dropdownStyle={{ width: 290 }}
+                popupClassName="pl-clinic-dropdown"
+              />
+            </div>
+          </div>
+        }
       />
 
       <DetailedSaleseport
@@ -323,7 +211,7 @@ const EmployeeProdVal = () => {
         setSelectedRowData={setSelectedRowData}
         selectedRowData={selectedRowData}
       />
-    </div>
+    </>
   );
 };
 

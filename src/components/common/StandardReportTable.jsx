@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import moment from "moment";
 
 /* ---------- helpers ---------- */
@@ -62,22 +62,21 @@ const format = (col, v, dateFormat) => {
 
 const isNumeric = (col) => ["number", "currency", "percent"].includes(col.type);
 
-/**
- * columns: [{
- *   key, label, type: "text"|"number"|"currency"|"percent"|"date",
- *   width: "12%", tip, placeholder,
- *   accessor: (row) => value            // computed column
- *   onClick: (row) => void              // renders value as link button
- *   linkClassName: "ar-num-link"        // default ar-clinic-link (text) / ar-num-link
- *   render: (value, row) => node        // custom cell
- *   sortable: false                     // disable header sort
- *   filterable: false                   // hide filter input
- *   footer: "Total" | "sum" | (visibleRows, sumOf) => value
- *   footerFormat: (value) => string
- * }]
- * kpis: [{ label, type, decimals, value: number | (allRows, sumOf) => number }]
- * leftAlign: true -> numbers are left aligned like text columns
- */
+// [1, "…", 4, 5, 6, "…", 20]
+const pageList = (current, total) => {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+  const pages = new Set([1, total, current - 1, current, current + 1]);
+  const sorted = [...pages]
+    .filter((p) => p >= 1 && p <= total)
+    .sort((a, b) => a - b);
+  const out = [];
+  sorted.forEach((p, i) => {
+    if (i > 0 && p - sorted[i - 1] > 1) out.push("…");
+    out.push(p);
+  });
+  return out;
+};
+
 const StandardReportTable = ({
   columns = [],
   rows = [],
@@ -89,6 +88,9 @@ const StandardReportTable = ({
   onExport, // () => void  (e.g. audit trail dispatch)
   showExport = true,
   leftAlign = false,
+  pagination = true,
+  pageSize = 50,
+  pageSizeOptions = [10, 25, 50, 100],
   countLabel = ["record", "records"],
   emptyText = "No records found",
   loadingText = "Loading...",
@@ -101,6 +103,8 @@ const StandardReportTable = ({
 }) => {
   const [filters, setFilters] = useState({});
   const [sort, setSort] = useState(defaultSort || { key: null, dir: "asc" });
+  const [page, setPage] = useState(1);
+  const [size, setSize] = useState(pageSize);
 
   const numClass = (col) => (isNumeric(col) && !leftAlign ? "is-num" : "");
 
@@ -141,6 +145,19 @@ const StandardReportTable = ({
     return out;
   }, [rows, columns, filters, sort, dateFormat]);
 
+  /* pagination */
+  const totalPages = Math.max(1, Math.ceil(visibleRows.length / size));
+  const safePage = Math.min(page, totalPages);
+  const startIdx = (safePage - 1) * size;
+  const pagedRows = pagination
+    ? visibleRows.slice(startIdx, startIdx + size)
+    : visibleRows;
+
+  // go back to page 1 when the data, sort or page size changes
+  useEffect(() => {
+    setPage(1);
+  }, [rows, sort, size]);
+
   const toggleSort = (col) =>
     setSort((prev) => {
       if (prev.key !== col.key)
@@ -148,7 +165,7 @@ const StandardReportTable = ({
       return { key: col.key, dir: prev.dir === "asc" ? "desc" : "asc" };
     });
 
-  /* KPI + footer */
+  /* KPI + footer (footer covers ALL filtered rows, not just the current page) */
   const kpiValues = useMemo(
     () =>
       kpis.map((k) => ({
@@ -184,7 +201,7 @@ const StandardReportTable = ({
     [columns, visibleRows, dateFormat],
   );
 
-  /* CSV export (filtered + sorted rows, with footer) */
+  /* CSV export (all filtered + sorted rows, with footer) */
   const handleExport = useCallback(() => {
     onExport && onExport();
 
@@ -258,6 +275,9 @@ const StandardReportTable = ({
     }
     return text;
   };
+
+  const showPager =
+    pagination && !loading && visibleRows.length > 0 && rows.length > 0;
 
   return (
     <div className="ar-page">
@@ -384,12 +404,13 @@ const StandardReportTable = ({
                           (isNumeric(col) ? ">100" : "Search...")
                         }
                         value={filters[col.key] || ""}
-                        onChange={(e) =>
+                        onChange={(e) => {
+                          setPage(1);
                           setFilters((prev) => ({
                             ...prev,
                             [col.key]: e.target.value,
-                          }))
-                        }
+                          }));
+                        }}
                       />
                     )}
                   </th>
@@ -411,8 +432,14 @@ const StandardReportTable = ({
                   </td>
                 </tr>
               ) : (
-                visibleRows.map((row, i) => (
-                  <tr key={rowKey ? rowKey(row, i) : row.id ?? i}>
+                pagedRows.map((row, i) => (
+                  <tr
+                    key={
+                      rowKey
+                        ? rowKey(row, startIdx + i)
+                        : (row.id ?? startIdx + i)
+                    }
+                  >
                     {columns.map((col) => (
                       <td key={col.key} className={numClass(col)}>
                         {renderCell(col, row)}
@@ -436,6 +463,67 @@ const StandardReportTable = ({
             )}
           </table>
         </div>
+
+        {showPager && (
+          <div className="ar-pager">
+            <div className="ar-pager__info">
+              Showing {startIdx + 1}–
+              {Math.min(startIdx + size, visibleRows.length)} of{" "}
+              {visibleRows.length}
+            </div>
+
+            <div className="ar-pager__right">
+              <label className="ar-pager__size">
+                Rows
+                <select
+                  value={size}
+                  onChange={(e) => setSize(Number(e.target.value))}
+                >
+                  {pageSizeOptions.map((o) => (
+                    <option key={o} value={o}>
+                      {o}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <div className="ar-pager__nav">
+                <button
+                  type="button"
+                  className="ar-pager__btn"
+                  disabled={safePage <= 1}
+                  onClick={() => setPage(safePage - 1)}
+                >
+                  ‹ Prev
+                </button>
+                {pageList(safePage, totalPages).map((p, i) =>
+                  p === "…" ? (
+                    <span key={`e${i}`} className="ar-pager__dots">
+                      …
+                    </span>
+                  ) : (
+                    <button
+                      key={p}
+                      type="button"
+                      className={`ar-pager__btn ${p === safePage ? "is-active" : ""}`}
+                      onClick={() => setPage(p)}
+                    >
+                      {p}
+                    </button>
+                  ),
+                )}
+                <button
+                  type="button"
+                  className="ar-pager__btn"
+                  disabled={safePage >= totalPages}
+                  onClick={() => setPage(safePage + 1)}
+                >
+                  Next ›
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

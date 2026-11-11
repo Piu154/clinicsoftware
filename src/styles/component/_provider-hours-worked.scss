@@ -63,3 +63,199 @@
     background-color: #4fd1c5;
   }
 }
+////////////ProductionLeaderBoard.css////////////
+
+.pl-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  width: 100%;
+}
+
+/* ---------- clinic picker: one pill with icon + label + select ---------- */
+.pl-clinic {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 6px 0 14px;
+  margin-left: auto;
+  background: #fff;
+  border: 1px solid #e4e7ec;
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.pl-clinic:hover {
+  border-color: #b2ccff;
+}
+.pl-clinic:focus-within {
+  border-color: #0d6efd;
+  box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.12);
+}
+.pl-clinic__icon {
+  flex: none;
+  font-size: 16px;
+  color: #0d6efd;
+}
+.pl-clinic__label {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #667085;
+  white-space: nowrap;
+}
+.pl-clinic__divider {
+  width: 1px;
+  height: 18px;
+  background: #e4e7ec;
+}
+.pl-clinic .ant-select {
+  width: 230px;
+}
+.pl-clinic .ant-select .ant-select-selector {
+  height: 32px !important;
+  align-items: center;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.pl-clinic .ant-select-selection-item,
+.pl-clinic .ant-select-selection-search-input {
+  font-weight: 600;
+  color: #101828;
+}
+.pl-clinic .ant-select-arrow {
+  color: #667085;
+}
+
+/* dropdown list */
+.pl-clinic-dropdown .ant-select-item {
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+.pl-clinic-dropdown .ant-select-item-option-selected {
+  background: #eaf2ff !important;
+  color: #0b5ed7;
+  font-weight: 600;
+}
+
+@media (max-width: 576px) {
+  .pl-clinic {
+    width: 100%;
+    margin-left: 0;
+  }
+  .pl-clinic .ant-select {
+    flex: 1;
+    width: auto;
+  }
+}
+.pl-static-text,
+.pl-static-text:hover,
+.pl-static-text:focus {
+  color: #0b6fa4; /* teal link colour */
+  font-weight: 500;
+  text-decoration: none;
+  cursor: default;
+  background: transparent;
+}
+///////////////////booking report///////////
+
+.br-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+/* ---------- row 1: dates | user | clinic (one line on desktop) ---------- */
+.br-row1 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+}
+.br-selects {
+  display: flex;
+  align-items: center;
+  flex: 0 1 auto;
+  margin-left: auto;
+  gap: 12px;
+}
+.br-selects .pl-clinic {
+  margin-left: 0;
+}
+/* smaller dropdowns */
+.br-selects .pl-clinic .ant-select {
+  width: 130px;
+}
+.br-selects .pl-clinic:last-child .ant-select {
+  width: 180px;
+}
+
+@media (min-width: 992px) {
+  .br-row1 {
+    flex-wrap: nowrap;
+  }
+}
+
+.br-note {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #3b5e8c;
+  background: #e3eefb;
+  border-radius: 999px;
+}
+/* ---------- row 2: note left | toggles right ---------- */
+.br-row2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+.br-note strong {
+  color: #101828;
+}
+.br-toggles {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px 20px;
+  margin-left: auto;
+}
+.br-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.br-toggle__label {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #667085;
+  white-space: nowrap;
+}
+
+@media (max-width: 576px) {
+  .br-selects,
+  .br-selects .pl-clinic {
+    width: 100%;
+  }
+  .br-toggles {
+    margin-left: 0;
+    justify-content: flex-start;
+  }
+}

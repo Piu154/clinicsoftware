@@ -1,32 +1,23 @@
-import { AgGridReact } from "ag-grid-react";
-import React, {
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
-import { Button } from "react-bootstrap";
-import { FaFileDownload } from "react-icons/fa";
-import Skeleton from "react-loading-skeleton";
+import React, { useContext, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
-import { Context } from "../../../components/common/AppCentralisedDataStore";
-import FilterDashboard from "../dashboardHome/FilterDashboard";
 import { Switch, Tooltip } from "antd";
+import moment from "moment";
+import FilterDashboard from "../dashboardHome/FilterDashboard";
+import StandardReportTable from "../../../components/common/StandardReportTable";
+import { Context } from "../../../components/common/AppCentralisedDataStore";
+import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 import { fetchenterPrisePaymentRepor } from "../../../redux/EnterprisePaymentReport/EnterprisePaymentReportSlice";
 
-const EnterprisePaymentReport = () => {
-  // const [groupByClinic, setGroupByClinic] = useState(false);
+const DETAILS_URL =
+  "/dashboard/Enterprise-Payment-Report/EnterPrise-Payment-Details";
+const BY_SOURCE_URL =
+  "/dashboard/Enterprise-Payment-Report/EnterPrise-Payment-Report-By-PaymentSource";
 
-  const navigation = useNavigate();
+const EnterprisePaymentReport = () => {
+  const navigate = useNavigate();
   const dispatch = useDispatch();
-  const [rowData, setRowData] = useState([]);
-  const gridRef = useRef();
-  const [accessPaymentsDetails, setAccessPaymentDetails] = useState();
-  const [allData, setAlldata] = useState([]);
+
   const {
     inputFieldsValue,
     inputFields,
@@ -37,141 +28,127 @@ const EnterprisePaymentReport = () => {
   } = useContext(Context);
   const { enterPrisePaymentReporData, isenterPrisePaymentReporLoading } =
     useSelector((state) => state.enterPrisePaymentReporSlices);
-  // console.log("enterPrisePaymentReporData", enterPrisePaymentReporData);
-  const isMobile = window.innerWidth <= 768;
-  const { authData } = useSelector((state) => state.OtpSlices);
-  // console.log("authData", authData);
-  const PaymentDetailsView = (params) => {
-    navigation(
-      "/dashboard/Enterprise-Payment-Report/EnterPrise-Payment-Details",
-      {
-        state: params.data,
-      }
-    );
-  };
 
-  const PaymentSourceReportView = (params) => {
-    navigation(
-      "/dashboard/Enterprise-Payment-Report/EnterPrise-Payment-Report-By-PaymentSource",
-      {
-        state: params.data,
-      }
-    );
-  };
+  const rows = enterPrisePaymentReporData || [];
 
-  const columnDefs = useMemo(() => {
+  const columns = useMemo(() => {
     if (groupByClinic) {
       return [
         {
-          headerName: "Payment Source",
-          field: "paymentSource",
-          width: 180,
-          sort: "asc",
-          cellRenderer: (params) => (
-            <p
-              className="ag_grid_cap edit_btn cursors"
-              onClick={() => PaymentSourceReportView(params)}
-            >
-              {params.value}
-            </p>
-          ),
+          key: "paymentSource",
+          label: "Payment Source",
+          type: "text",
+          width: "60%",
+          footer: "Total",
+          onClick: (row) => navigate(BY_SOURCE_URL, { state: row }),
         },
         {
-          headerName: "Total Amount",
-          field: "totalAmount",
-          width: 180,
-          cellRenderer: (params) => (
-            <p className="ag_grid_cap">
-              {Number(params.value)?.toLocaleString("en-US", {
-                style: "currency",
-                currency: "USD",
-              })}
-            </p>
-          ),
+          key: "totalAmount",
+          label: "Total Amount",
+          type: "currency",
+          width: "40%",
+          footer: "sum",
         },
       ];
     }
 
-    // Normal view
     return [
       {
-        headerName: "Clinic Name",
-        field: "clinicName",
-        width: isMobile ? 200 : 350,
+        key: "clinicName",
+        label: "Clinic Name",
+        type: "text",
+        width: "45%",
+        footer: "Total",
       },
       {
-        headerName: "Payment Source",
-        field: "paymentSource",
-        width: 180,
-        cellRenderer: (params) => (
-          <p
-            className="ag_grid_cap edit_btn cursors"
-            onClick={() => PaymentDetailsView(params)}
-          >
-            {params.value}
-          </p>
-        ),
+        key: "paymentSource",
+        label: "Payment Source",
+        type: "text",
+        width: "30%",
+        onClick: (row) => navigate(DETAILS_URL, { state: row }),
       },
       {
-        headerName: "Total Amount",
-        field: "amount",
-        width: 180,
+        key: "amount",
+        label: "Total Amount",
+        type: "currency",
+        width: "25%",
+        footer: "sum",
       },
     ];
-  }, [groupByClinic, isMobile]);
+  }, [groupByClinic, navigate]);
 
-  useEffect(() => {
-    setRowData(enterPrisePaymentReporData);
-  }, [enterPrisePaymentReporData]);
+  const amountKey = groupByClinic ? "totalAmount" : "amount";
 
-  const gridOptions = {
-    columnDefs: columnDefs,
-    defaultColDef: {
-      filter: true,
-      flex: 1,
-      minWidth: 150,
-      resizable: true,
-      sortable: true,
-      floatingFilter: true,
-    },
-  };
-
-  const onBtnExport = useCallback(() => {
-    dispatch(
-      audittrial({
-        clinicId: inputFields,
-        comment: `Payment Report Excel exported : ${startDate} to ${endDate}`,
-      })
-    );
-
-    const params = {
-      fileName: `${inputFieldsValue} Payments.csv`, // Set your custom file name here
-    };
-    gridRef.current.api.exportDataAsCsv(params);
-  }, [inputFieldsValue]);
   const handleGroupByClinicToggle = (checked) => {
-    // if (checked) {
-    //   setClinicId(0);
-    // }
     setGroupByClinic(checked);
     dispatch(
       fetchenterPrisePaymentRepor({
         startDate,
         endDate,
         groupByClinic: checked,
-      })
+      }),
     );
   };
-  return (
-    <>
-      <div className="mt-3">
-        <FilterDashboard />
-        {rowData && rowData.length > 0 && (
-          <div className="mt-2 mt-md-0 w-100 d-flex justify-content-end align-items-center gap-2">
-            <span className="group_by" style={{ marginRight: "4px" }}>
-              Group by Clinic:
-            </span>
 
+  const kpis = useMemo(
+    () => [
+      {
+        label: "Total payments",
+        type: "currency",
+        value: (r, s) => s(r, amountKey),
+      },
+      {
+        label: groupByClinic ? "Payment sources" : "Payments",
+        type: "number",
+        value: (r) => r.length,
+      },
+    ],
+    [amountKey, groupByClinic],
+  );
+
+  const lastSync = rows?.[0]?.lastSyncOn;
+
+  return (
+    <StandardReportTable
+      key={groupByClinic ? "grouped" : "normal"}
+      columns={columns}
+      rows={rows}
+      loading={isenterPrisePaymentReporLoading}
+      kpis={kpis}
+      leftAlign
+      defaultSort={groupByClinic ? { key: "paymentSource", dir: "asc" } : null}
+      countLabel={["payment", "payments"]}
+      emptyText="No payments found"
+      exportFileName={`${inputFieldsValue} Payments.csv`}
+      onExport={() =>
+        dispatch(
+          audittrial({
+            clinicId: inputFields,
+            comment: `Payment Report Excel exported : ${startDate} to ${endDate}`,
+          }),
+        )
+      }
+      toolbar={
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            flexWrap: "wrap",
+            gap: 12,
+            width: "100%",
+          }}
+        >
+          <FilterDashboard />
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 8,
+              marginLeft: "auto",
+            }}
+          >
+            <span className="group_by">Group by Clinic</span>
             <Tooltip
               placement="bottom"
               title={
@@ -187,53 +164,20 @@ const EnterprisePaymentReport = () => {
                 className="switch-btn"
               />
             </Tooltip>
-
-            <Button
-              onClick={onBtnExport}
-              className="d-flex exportBtn align-items-center ms-2"
-            >
-              Export
-              <FaFileDownload className="mx-1" />
-            </Button>
           </div>
-        )}
-      </div>
-
-      {isenterPrisePaymentReporLoading ? (
-        <div className="mt-2" style={{ height: "80vh", width: "100%" }}>
-          <Skeleton
-            count={20}
-            style={{ height: "3rem" }}
-            baseColor="#f7f7f7"
-            highlightColor="#D4D4D8"
-            width="100%"
-          />
         </div>
-      ) : (
-        <div
-          className="ag-theme-alpine mt-1"
-          style={{ height: "100vh", width: "100%" }}
-        >
-          <AgGridReact
-            ref={gridRef}
-            rowData={rowData}
-            columnDefs={columnDefs}
-            // defaultColDef={paymentDefaultColDef}
-            animateRows={true}
-            rowSelection="multiple"
-            enableBrowserTooltips={true}
-            pagination={true}
-            paginationPageSize={50}
-            debounceVerticalScrollbar={true}
-            gridOptions={gridOptions}
-            // style={{
-            //   fontSize: window.innerWidth < 768 ? "12px" : "14px",
-            // }}
-            // paginationAutoPageSize={true}
-          />
-        </div>
-      )}
-    </>
+      }
+      chips={
+        <>
+          {lastSync && (
+            <span className="ar-chip">
+              <i className="ar-chip__dot" />
+              Last data update {moment(lastSync).format("MM-DD-YYYY h:mm A")}
+            </span>
+          )}
+        </>
+      }
+    />
   );
 };
 

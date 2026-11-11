@@ -1,40 +1,26 @@
-import React, { useContext, useState, useMemo, useRef } from "react";
-import FilterDashboard from "../dashboardHome/FilterDashboard";
+import React, { useContext, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Context } from "../../../components/common/AppCentralisedDataStore";
-import {
-  Select,
-  Switch,
-  Checkbox,
-  Input,
-  Dropdown,
-  Menu,
-  Modal,
-  Spin,
-  Tooltip,
-} from "antd";
-import { Button } from "react-bootstrap";
-
+import { Select, Checkbox, Input, Dropdown, Modal, Spin, Tooltip } from "antd";
 import {
   DownloadOutlined,
   BellOutlined,
   CheckOutlined,
   CloseOutlined,
-  ClockCircleOutlined,
   SearchOutlined,
   DownOutlined,
   LoadingOutlined,
 } from "@ant-design/icons";
-import Grid from "../../../components/common/ModalGrid";
 import moment from "moment";
 import { toast } from "react-toastify";
-import { sendNotification } from "../../../redux/NotificationSlice/NotificationSlice";
-
+import FilterDashboard from "../dashboardHome/FilterDashboard";
+import StandardReportTable from "../../../components/common/StandardReportTable";
+import { Context } from "../../../components/common/AppCentralisedDataStore";
 import SearchPatientOverview from "../../../components/PatientOverviews/SearchPatientOverview";
+import { sendNotification } from "../../../redux/NotificationSlice/NotificationSlice";
 import { fetchFormDwnld } from "../../../redux/onlineFormSlice/onlineFormSlice";
 import axiosInstance from "../../../helper/axiosInstance/axiosInstance";
-
 import formIcon from "../../../assets/img/Form/form.svg";
+
 
 const { Option } = Select;
 
@@ -64,54 +50,36 @@ const base64ToBlob = (base64, contentType = "application/pdf") => {
   for (let i = 0; i < byteCharacters.length; i++) {
     byteNumbers[i] = byteCharacters.charCodeAt(i);
   }
-  const byteArray = new Uint8Array(byteNumbers);
-  return new Blob([byteArray], { type: contentType });
+  return new Blob([new Uint8Array(byteNumbers)], { type: contentType });
 };
 
-const formatDate = (value) => {
-  if (!value) return "-";
-  const d = new Date(value);
-  if (isNaN(d)) return "-";
-  return d.toLocaleString("en-US", {
-    month: "2-digit",
-    day: "2-digit",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-};
+const isCompleted = (form) =>
+  form.isReceived === true ||
+  form.isReceived === 1 ||
+  form.isReceived === "1" ||
+  String(form.isReceived).toLowerCase() === "true";
 
+/* ---------- forms multi select (pending) ---------- */
 const FormsMultiSelect = ({ selectedForms, setSelectedForms }) => {
   const [search, setSearch] = useState("");
 
   const filteredOptions = FORM_TYPE_OPTIONS.filter((f) =>
     f.toLowerCase().includes(search.toLowerCase()),
   );
-
   const allSelected = selectedForms.length === FORM_TYPE_OPTIONS.length;
 
-  const toggleAll = (checked) => {
+  const toggleAll = (checked) =>
     setSelectedForms(checked ? [...FORM_TYPE_OPTIONS] : []);
-  };
 
-  const toggleOne = (form, checked) => {
+  const toggleOne = (form, checked) =>
     setSelectedForms(
       checked
         ? [...selectedForms, form]
         : selectedForms.filter((f) => f !== form),
     );
-  };
 
   const menu = (
-    <div
-      className="bg-white p-2"
-      style={{
-        width: 260,
-        border: "1px solid #eee",
-        borderRadius: 8,
-        boxShadow: "0 4px 12px rgba(0,0,0,0.08)",
-      }}
-    >
+    <div className="of-menu">
       <Input
         prefix={<SearchOutlined />}
         placeholder="Search"
@@ -149,212 +117,91 @@ const FormsMultiSelect = ({ selectedForms, setSelectedForms }) => {
       ? "None"
       : selectedForms.length === FORM_TYPE_OPTIONS.length
         ? "All"
-        : `${selectedForms.length} selected`;
+        : null;
 
   return (
-    <div className="d-flex align-items-center gap-2">
-      <span className="text-secondary fw-semibold">Forms:</span>
-      <Dropdown overlay={menu} trigger={["click"]}>
-        <div
-          className="d-flex align-items-center gap-1 px-2 py-1"
-          style={{
-            border: "1px solid #d9d9d9",
-            borderRadius: 6,
-            cursor: "pointer",
-            background: "#fff",
-            minWidth: 100,
-          }}
-        >
-          {label} <DownOutlined style={{ fontSize: 10 }} />
+    <div className="of-field">
+      <label className="of-field__label">Forms</label>
+      <Dropdown dropdownRender={() => menu} trigger={["click"]}>
+        <div className="of-forms">
+          {label ?? (
+            <>
+              <span className="of-forms__count">{selectedForms.length}</span>
+              selected
+            </>
+          )}
+          <DownOutlined className="of-forms__arrow" />
         </div>
       </Dropdown>
       {selectedForms.length > 0 && (
         <CloseOutlined
-          style={{ cursor: "pointer", color: "#999" }}
+          className="of-forms__clear"
           onClick={() => setSelectedForms([])}
         />
       )}
     </div>
   );
 };
-const PatientCellRenderer = (params) => (
-  <div className="d-flex align-items-center h-100">
-    <span
-      className="cursors head_td"
-      style={{ color: "#00cbe6", fontWeight: 500, cursor: "pointer" }}
-      onClick={() => params.context?.onRemind?.(params.data)}
-    >
-      {params.data.name}
-    </span>
-  </div>
-);
-const StatusCellRenderer = (params) =>
-  params.data.isReceived ? (
-    <span className="badge bg-success">Completed</span>
-  ) : (
-    <span className="badge bg-warning text-dark">Pending</span>
-  );
 
-const actionBtnStyle = {
-  cursor: "pointer",
-  backgroundColor: "transparent",
-  border: "none",
-  padding: 0,
-  boxShadow: "none",
-};
-
-const CompletedActionsRenderer = (params) => {
-  const isDownloading = params.context?.downloadingIds?.has(params.data.id);
-
-  return (
-    <div className="d-flex gap-3 h-100 align-items-center">
-      {isDownloading ? (
-        <LoadingOutlined
-          spin
-          style={{
-            color: "#00cbe6",
-            fontSize: 16,
-            cursor: "default",
-          }}
-        />
-      ) : (
-        <Tooltip title="Download">
-          <Button
-            onClick={() => params.context?.onDownload?.(params.data)}
-            className="actions_ag_grid_btn shadow rounded align-items-center d-flexo-row forms action_button"
-            style={actionBtnStyle}
-          >
-            <DownloadOutlined style={{ color: "#555", fontSize: 16 }} />
-          </Button>
-        </Tooltip>
-      )}
-
-      <Tooltip title="Preview">
-        <Button
-          onClick={() => params.context?.onPreview?.(params.data)}
-          className="actions_ag_grid_btn shadow rounded align-items-center d-flexo-row forms action_button"
-          style={actionBtnStyle}
-        >
-          <img
-            src={formIcon}
-            alt="form"
-            className="form_icon"
-            style={{
-              width: "24px",
-              height: "24px",
-              marginBottom: "5px",
-            }}
-          />
-        </Button>
-      </Tooltip>
-    </div>
-  );
-};
-const PendingActionsRenderer = (params) => {
-  const isReminded = params.context?.remindedIds?.has(params.data.id);
-  const isSending = params.context?.sendingIds?.has(params.data.id);
-  const isClicked = params.context?.clickedIds?.has(params.data.id);
-
-  return (
-    <div className="d-flex gap-3 h-100 align-items-center">
-      <Tooltip title={isSending ? "Sending..." : "Send reminder"}>
-        <BellOutlined
-          style={{
-            cursor: isSending ? "default" : "pointer",
-            color: isSending ? "#aaa" : isClicked ? "#00cbe6" : "#555",
-            fontSize: isReminded ? 18 : 14,
-            transform: isClicked ? "scale(1.4)" : "scale(1)",
-            transition:
-              "transform 0.15s ease, color 0.15s ease, font-size 0.2s ease",
-          }}
-          onClick={() => !isSending && params.context?.onRemind?.(params.data)}
-        />
-      </Tooltip>
-    </div>
-  );
-};
-const AllActionsRenderer = (params) =>
-  params.data.isReceived ? (
-    <CompletedActionsRenderer {...params} />
-  ) : (
-    <PendingActionsRenderer {...params} />
-  );
-
+/* ---------- component ---------- */
 const OnlineForms = () => {
   const dispatch = useDispatch();
-  const gridRef = useRef();
+
   const [searchPatientOverviewModal, setSearchPatientOverviewModal] =
     useState(false);
-  const [status, setStatus] = useState("all"); // dropdown: all | completed | pending
+  const [status, setStatus] = useState("all"); // all | completed | pending
   const [searchText, setSearchText] = useState("");
-  const [selectedRows, setSelectedRows] = useState([]);
-
-  // Completed-only filters
-  const [hideSynced, setHideSynced] = useState(false);
-
-  // Pending-only filters
   const [selectedForms, setSelectedForms] = useState([]);
 
-  // Reminder send state (per form id)
+  // per-form-id state
   const [remindedIds, setRemindedIds] = useState(new Set());
   const [sendingIds, setSendingIds] = useState(new Set());
   const [clickedIds, setClickedIds] = useState(new Set());
-  const sendingRef = useRef(new Set());
-  // Download state (per form id)
   const [downloadingIds, setDownloadingIds] = useState(new Set());
+  const sendingRef = useRef(new Set());
   const downloadingRef = useRef(new Set());
 
-  // Preview modal state
+  // preview modal
   const [isPDFModalOpen, setIsPDFModalOpen] = useState(false);
   const [pdfLoading, setPdfLoading] = useState(false);
   const [pdfUrl, setPdfUrl] = useState(null);
   const [pdfName, setPdfName] = useState("");
-  const {
-    clinicId,
-    setClinicId,
-    inputFields,
-    startDate,
-    endDate,
-    setPatientInputFields,
-  } = useContext(Context);
+
+  const { startDate, endDate, setPatientInputFields } = useContext(Context);
   const { OnlineFormData = [], isLoadingOnlineForm } = useSelector(
     (state) => state.AdminReport,
   );
-  const { formDwnld, formDwnldLoading } = useSelector(
-    (state) => state.formDwnldSlices,
-  );
 
-  const showModal = (data) => {
+  const addId = (setter, id) => setter((prev) => new Set(prev).add(id));
+  const removeId = (setter, id) =>
+    setter((prev) => {
+      const next = new Set(prev);
+      next.delete(id);
+      return next;
+    });
+
+  const showPatient = (row) => {
     setSearchPatientOverviewModal(true);
-    setPatientInputFields(data?.patientId || data?.id);
+    setPatientInputFields(row?.patientId || row?.id);
   };
-  const rowData = useMemo(() => {
-    let data = [...OnlineFormData];
 
-    const isCompleted = (form) =>
-      form.isReceived === true ||
-      form.isReceived === 1 ||
-      form.isReceived === "1" ||
-      String(form.isReceived).toLowerCase() === "true";
+  /* ---------- rows ---------- */
+  const rows = useMemo(() => {
+    let data = (OnlineFormData || []).map((f) => ({
+      ...f,
+      isDone: isCompleted(f),
+    }));
 
-    if (status === "completed") {
-      data = data.filter((form) => isCompleted(form));
-    } else if (status === "pending") {
-      data = data.filter((form) => !isCompleted(form));
-    }
-
-    if (status === "completed" && hideSynced) {
-      data = data.filter((form) => !form.hasSynced);
-    }
+    if (status === "completed") data = data.filter((f) => f.isDone);
+    else if (status === "pending") data = data.filter((f) => !f.isDone);
 
     if (status === "pending" && selectedForms.length > 0) {
-      data = data.filter((form) => selectedForms.includes(form.formName));
+      data = data.filter((f) => selectedForms.includes(f.formName));
     }
 
     if (searchText.trim()) {
-      const search = searchText.toLowerCase().trim();
-
-      data = data.filter((form) => form.name?.toLowerCase().includes(search));
+      const q = searchText.toLowerCase().trim();
+      data = data.filter((f) => f.name?.toLowerCase().includes(q));
     }
 
     if (
@@ -363,158 +210,36 @@ const OnlineForms = () => {
       endDate
     ) {
       const dateField = status === "pending" ? "sentOn" : "receivedOn";
-
       const from = new Date(`${startDate}T00:00:00`);
       const to = new Date(`${endDate}T23:59:59.999`);
-
-      data = data.filter((form) => {
-        if (!form[dateField]) return false;
-
-        const date = new Date(form[dateField]);
-
-        return date >= from && date <= to;
+      data = data.filter((f) => {
+        if (!f[dateField]) return false;
+        const d = new Date(f[dateField]);
+        return d >= from && d <= to;
       });
     }
-
     return data;
-  }, [
-    OnlineFormData,
-    status,
-    hideSynced,
-    selectedForms,
-    searchText,
-    startDate,
-    endDate,
-  ]);
+  }, [OnlineFormData, status, selectedForms, searchText, startDate, endDate]);
 
-  const columnDefs = useMemo(() => {
-    const patientCol = {
-      headerName: "Patient",
-      field: "name",
-      cellRenderer: PatientCellRenderer,
-      // checkboxSelection: status === "pending",
-    };
-    const formCol = { headerName: "Form", field: "formName" };
-
-    if (status === "completed") {
-      return [
-        patientCol,
-        { ...formCol, headerName: "Forms" },
-        {
-          headerName: "Date Completed",
-          field: "receivedOn",
-          valueFormatter: (p) => moment(p.value).format("MM/DD/YYYY"),
-        },
-        {
-          headerName: "Actions",
-          colId: "actions",
-          cellRenderer: CompletedActionsRenderer,
-          sortable: false,
-          filter: false,
-        },
-      ];
-    }
-
-    if (status === "pending") {
-      return [
-        patientCol,
-        formCol,
-        {
-          headerName: "Sent",
-          field: "sentOn",
-          valueFormatter: (p) => moment(p.value).format("MM/DD/YYYY"),
-        },
-        // {
-        //   headerName: "Viewed",
-        //   field: "viewedOn",
-        //   valueFormatter: (p) => formatDate(p.value),
-        // },
-        {
-          headerName: "Actions",
-          colId: "actions",
-          cellRenderer: PendingActionsRenderer,
-          sortable: false,
-          filter: false,
-        },
-      ];
-    }
-
-    return [
-      patientCol,
-      formCol,
-      {
-        headerName: "Status",
-        field: "isReceived",
-        cellRenderer: StatusCellRenderer,
-      },
-      {
-        headerName: "Sent",
-        field: "sentOn",
-        valueFormatter: (p) => moment(p.value).format("MM/DD/YYYY"),
-      },
-      {
-        headerName: "Actions",
-        colId: "actions",
-        cellRenderer: AllActionsRenderer,
-        sortable: false,
-        filter: false,
-      },
-    ];
-  }, [status]);
-
-  const defaultColDef = {
-    filter: true,
-    sortable: true,
-    floatingFilter: true,
-    flex: 1,
-    resizable: true,
-    height: 100,
-    minWidth: 50,
-    enableAutoSizeColumns: true,
-    suppressSizeToFit: true,
-  };
-
-  const gridOptions = {
-    getRowId: (params) => params.data.id,
-    rowSelection: status === "pending" ? "multiple" : undefined,
-  };
-
+  /* ---------- actions ---------- */
   const handleRemind = async (row) => {
     const id = row.id;
-
-    // Guard using the ref, not stale state — prevents "stuck disabled" bug
     if (sendingRef.current.has(id)) return;
     sendingRef.current.add(id);
 
-    // instant "clicked" feedback (scale/color pulse)
-    setClickedIds((prev) => new Set(prev).add(id));
-    setTimeout(() => refreshActionsCell(id), 0);
-    setTimeout(() => {
-      setClickedIds((prev) => {
-        const next = new Set(prev);
-        next.delete(id);
-        return next;
-      });
-      refreshActionsCell(id);
-    }, 250);
-
-    setSendingIds((prev) => new Set(prev).add(id));
-    setTimeout(() => refreshActionsCell(id), 0);
+    addId(setClickedIds, id);
+    setTimeout(() => removeId(setClickedIds, id), 250);
+    addId(setSendingIds, id);
 
     try {
       await dispatch(sendNotification({ id })).unwrap();
       toast.success("Reminder sent successfully", { position: "top-right" });
-      setRemindedIds((prev) => new Set(prev).add(id));
+      addId(setRemindedIds, id);
     } catch (error) {
       toast.error("Failed to send reminder", { position: "top-right" });
     } finally {
-      sendingRef.current.delete(id); // <-- always release the lock
-      setSendingIds((prev) => {
-        const next = new Set(prev);
-        next.delete(id);
-        return next;
-      });
-      setTimeout(() => refreshActionsCell(id), 0);
+      sendingRef.current.delete(id);
+      removeId(setSendingIds, id);
     }
   };
 
@@ -529,76 +254,33 @@ const OnlineForms = () => {
     window.URL.revokeObjectURL(url);
   };
 
-  const refreshActionsCell = (id) => {
-    const api = gridRef.current;
-    const rowNode = api?.getRowNode?.(id);
-    if (rowNode) {
-      api.refreshCells({
-        rowNodes: [rowNode],
-        columns: ["actions"],
-        force: true,
-      });
-    }
-  };
-
   const handleDownload = async (row) => {
     const id = row.id;
-
-    // Stop multiple clicks immediately
-    if (downloadingRef.current.has(id)) {
-      return;
-    }
-
-    // Lock this download
+    if (downloadingRef.current.has(id)) return;
     downloadingRef.current.add(id);
-
-    // Show loading icon
-    setDownloadingIds((prev) => {
-      const next = new Set(prev);
-      next.add(id);
-      return next;
-    });
-
-    // Refresh this row so the spinner shows immediately
-    setTimeout(() => refreshActionsCell(id), 0);
+    addId(setDownloadingIds, id);
 
     try {
-      const result = await dispatch(fetchFormDwnld(id)).unwrap();
-
-      const { blob, filename, contentType } = result;
+      const { blob, filename, contentType } = await dispatch(
+        fetchFormDwnld(id),
+      ).unwrap();
 
       const typedBlob =
         blob instanceof Blob
           ? blob
-          : new Blob([blob], {
-              type: contentType || "application/pdf",
-            });
+          : new Blob([blob], { type: contentType || "application/pdf" });
 
-      const finalFilename =
-        filename || `${row.formName || "form"}-${row.name || id}.pdf`;
-
-      triggerBlobDownload(typedBlob, finalFilename);
-
-      toast.success("Downloaded successfully", {
-        position: "top-right",
-      });
+      triggerBlobDownload(
+        typedBlob,
+        filename || `${row.formName || "form"}-${row.name || id}.pdf`,
+      );
+      toast.success("Downloaded successfully", { position: "top-right" });
     } catch (error) {
       console.error("Download error:", error);
-
-      toast.error("Failed to download form", {
-        position: "top-right",
-      });
+      toast.error("Failed to download form", { position: "top-right" });
     } finally {
       downloadingRef.current.delete(id);
-
-      setDownloadingIds((prev) => {
-        const next = new Set(prev);
-        next.delete(id);
-        return next;
-      });
-
-      // Refresh row again to restore the download icon
-      setTimeout(() => refreshActionsCell(id), 0);
+      removeId(setDownloadingIds, id);
     }
   };
 
@@ -616,14 +298,11 @@ const OnlineForms = () => {
       const response = await axiosInstance.get(
         `/api/Patient/view-document/${row.id}`,
       );
-
       if (response?.data?.status?.isSuccess === false) {
         toast.error("An Error Occured");
         setIsPDFModalOpen(false);
       } else {
-        const blob = base64ToBlob(response?.data?.data);
-        const blobUrl = URL.createObjectURL(blob);
-        setPdfUrl(blobUrl);
+        setPdfUrl(URL.createObjectURL(base64ToBlob(response?.data?.data)));
       }
     } catch (error) {
       toast.error("An Error Occured");
@@ -634,127 +313,199 @@ const OnlineForms = () => {
   };
 
   const handleClosePDFModal = () => {
-    if (pdfUrl) {
-      URL.revokeObjectURL(pdfUrl);
-    }
+    if (pdfUrl) URL.revokeObjectURL(pdfUrl);
     setIsPDFModalOpen(false);
     setPdfUrl(null);
     setPdfName("");
   };
 
-  const gridContext = {
-    onDownload: handleDownload,
-    onPreview: handlePreview,
-    onRemind: handleRemind,
-    onCompleteInOffice: (row) => console.log("mark completed in office", row),
-    onCancelInvite: (row) => console.log("cancel invite", row),
-    onPatientClick: showModal,
-    remindedIds,
-    sendingIds,
-    clickedIds,
-    downloadingIds,
+  /* ---------- cell renderers ---------- */
+  const renderStatus = (_, row) =>
+    row.isDone ? (
+      <span className="of-pill of-pill--done">Completed</span>
+    ) : (
+      <span className="of-pill of-pill--pending">Pending</span>
+    );
+
+  const renderActions = (_, row) => {
+    if (row.isDone) {
+      const isDownloading = downloadingIds.has(row.id);
+      return (
+        <div className="of-actions">
+          <Tooltip title="Download">
+            <button
+              type="button"
+              className="of-icon-btn"
+              disabled={isDownloading}
+              onClick={() => handleDownload(row)}
+            >
+              {isDownloading ? (
+                <LoadingOutlined spin style={{ color: "#0d6efd" }} />
+              ) : (
+                <DownloadOutlined style={{ fontSize: 16 }} />
+              )}
+            </button>
+          </Tooltip>
+          <Tooltip title="Preview">
+            <button
+              type="button"
+              className="of-icon-btn"
+              onClick={() => handlePreview(row)}
+            >
+              <img src={formIcon} alt="form" />
+            </button>
+          </Tooltip>
+        </div>
+      );
+    }
+
+    const isSending = sendingIds.has(row.id);
+    const isClicked = clickedIds.has(row.id);
+    const isReminded = remindedIds.has(row.id);
+    return (
+      <div className="of-actions">
+        <Tooltip
+          title={
+            isSending
+              ? "Sending..."
+              : isReminded
+                ? "Reminder sent. Send again"
+                : "Send reminder"
+          }
+        >
+          <button
+            type="button"
+            disabled={isSending}
+            className={`of-icon-btn ${isReminded ? "of-bell--sent" : ""} ${
+              isClicked ? "of-bell--pulse" : ""
+            }`}
+            onClick={() => handleRemind(row)}
+          >
+            {isSending ? (
+              <LoadingOutlined spin />
+            ) : isReminded ? (
+              <CheckOutlined style={{ fontSize: 15 }} />
+            ) : (
+              <BellOutlined style={{ fontSize: 15 }} />
+            )}
+          </button>
+        </Tooltip>
+      </div>
+    );
   };
-  const onGridReady = (params) => {
-    gridRef.current = params.api;
-  };
+
+  /* ---------- columns (depend on status) ---------- */
+  const columns = useMemo(() => {
+    const patientCol = {
+      key: "name",
+      label: "Patient",
+      type: "text",
+      width: "26%",
+      filterable: false, // the outer search box handles patient name
+      onClick: showPatient,
+    };
+    const actionsCol = (width) => ({
+      key: "actions",
+      label: "Actions",
+      type: "text",
+      width,
+      sortable: false,
+      filterable: false,
+      render: renderActions,
+    });
+
+    if (status === "completed") {
+      return [
+        patientCol,
+        { key: "formName", label: "Forms", type: "text", width: "34%" },
+        {
+          key: "receivedOn",
+          label: "Date Completed",
+          type: "date",
+          width: "20%",
+        },
+        actionsCol("20%"),
+      ];
+    }
+    if (status === "pending") {
+      return [
+        patientCol,
+        { key: "formName", label: "Form", type: "text", width: "34%" },
+        { key: "sentOn", label: "Sent", type: "date", width: "20%" },
+        actionsCol("20%"),
+      ];
+    }
+    return [
+      { ...patientCol, width: "24%" },
+      { key: "formName", label: "Form", type: "text", width: "28%" },
+      {
+        key: "isDone",
+        label: "Status",
+        type: "text",
+        width: "14%",
+        accessor: (r) => (r.isDone ? "Completed" : "Pending"),
+        render: renderStatus,
+      },
+      { key: "sentOn", label: "Sent", type: "date", width: "16%" },
+      actionsCol("18%"),
+    ];
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [status, downloadingIds, sendingIds, clickedIds, remindedIds]);
 
   return (
     <>
-      {/* Title + status dropdown */}
-      <div
-        className="my-2 d-flex align-items-center"
-        style={{ justifyContent: "space-between" }}
-      >
-        <div className="d-flex align-items-center gap-3">
-          <FilterDashboard />
-        </div>
+      <StandardReportTable
+        key={status} /* resets column filters + sort when status changes */
+        columns={columns}
+        rows={rows}
+        loading={isLoadingOnlineForm}
+        showExport={false}
+        leftAlign
+        dateFormat="MM/DD/YYYY"
+        countLabel={["form", "forms"]}
+        emptyText="No forms found"
+               toolbar={
+          <div className="of-bar">
+            <FilterDashboard />
 
-        <Select
-          value={status}
-          onChange={(val) => {
-            setStatus(val);
-            setSelectedRows([]);
-          }}
-          style={{ width: 180 }}
-        >
-          {STATUS_OPTIONS.map((opt) => (
-            <Option key={opt.value} value={opt.value}>
-              {opt.label}
-            </Option>
-          ))}
-        </Select>
-      </div>
-
-      {/* COMPLETED toolbar */}
-      {status === "completed" && (
-        <div className="mb-3 p-2">
-          <div className="d-flex align-items-center flex-wrap gap-3">
-            <div className="d-flex align-items-center gap-2 ms-auto">
-              <span className="fw-semibold text-secondary">Search:</span>
-              <Input
-                placeholder="Search by Patient Name"
-                value={searchText}
-                onChange={(e) => setSearchText(e.target.value)}
-                style={{ width: 220 }}
-                allowClear
-              />
+            <div className="of-field">
+              <label className="of-field__label">Status</label>
+              <Select
+                className="of-status"
+                value={status}
+                onChange={(val) => {
+                  setStatus(val);
+                  setSelectedForms([]);
+                }}
+                style={{ width: 160 }}
+              >
+                {STATUS_OPTIONS.map((opt) => (
+                  <Option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </Option>
+                ))}
+              </Select>
             </div>
-          </div>
-        </div>
-      )}
 
-      {/* PENDING toolbar */}
-      {status === "pending" && (
-        <div className="mb-3 p-2">
-          <div className="d-flex align-items-center flex-wrap gap-3 mb-2">
-            <FormsMultiSelect
-              selectedForms={selectedForms}
-              setSelectedForms={setSelectedForms}
-            />
-          </div>
-          <div className="d-flex align-items-center flex-wrap gap-3">
-            <div className="d-flex align-items-center gap-2 ms-auto">
-              <span className="fw-semibold text-secondary">Search:</span>
-              <Input
-                placeholder="Search by Patient Name"
-                value={searchText}
-                onChange={(e) => setSearchText(e.target.value)}
-                style={{ width: 220 }}
-                allowClear
+            {status === "pending" && (
+              <FormsMultiSelect
+                selectedForms={selectedForms}
+                setSelectedForms={setSelectedForms}
               />
-            </div>
-          </div>
-        </div>
-      )}
+            )}
 
-      {/* ALL toolbar (simple search only) */}
-      {status === "all" && (
-        <div className="mb-3 p-2 d-flex justify-content-end">
-          <div className="d-flex align-items-center gap-2">
-            <span className="fw-semibold text-secondary">Search:</span>
             <Input
+              className="of-search of-search--right"
+              prefix={<SearchOutlined />}
               placeholder="Search by Patient Name"
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
-              style={{ width: 220 }}
               allowClear
             />
           </div>
-        </div>
-      )}
-
-      <Grid
-        key={status}
-        columnDefs={columnDefs}
-        rowData={rowData}
-        gridRef={gridRef}
-        defaultColDef={defaultColDef}
-        isLoading={isLoadingOnlineForm}
-        gridOptions={gridOptions}
-        onGridReady={onGridReady}
-        context={gridContext}
-        onSelectionChanged={(e) => setSelectedRows(e.api.getSelectedRows())}
+        }
       />
+
       <SearchPatientOverview
         searchPatientOverviewModal={searchPatientOverviewModal}
         setSearchPatientOverviewModal={setSearchPatientOverviewModal}

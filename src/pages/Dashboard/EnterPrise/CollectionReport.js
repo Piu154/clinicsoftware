@@ -1,190 +1,120 @@
-import React, {
-  useCallback,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
-import "ag-grid-community/styles/ag-grid.css";
-import "ag-grid-community/styles/ag-theme-alpine.css";
-import { AgGridReact } from "ag-grid-react";
-import moment from "moment";
+import React, { useContext, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import Skeleton from "react-loading-skeleton";
-import { Tooltip } from "antd";
 import { useNavigate } from "react-router-dom";
+import { Tooltip } from "antd";
 import { BsCashCoin } from "react-icons/bs";
+import moment from "moment";
 import FilterDashboard from "../dashboardHome/FilterDashboard";
-import { FaFileDownload } from "react-icons/fa";
-import { Button } from "react-bootstrap";
+import StandardReportTable from "../../../components/common/StandardReportTable";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
 import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 
 const CollectionReport = () => {
-  const navigation = useNavigate();
+  const navigate = useNavigate();
   const dispatch = useDispatch();
-  const [rowData, setRowData] = useState([]);
-  const gridRef = useRef();
-  const [accessPaymentsDetails, setAccessPaymentDetails] = useState();
-  const [allData, setAlldata] = useState([]);
+
   const { inputFieldsValue, inputFields, startDate, endDate } =
     useContext(Context);
   const { collectionReportData, isLoadingcollectionReport } = useSelector(
-    (state) => state.collectionreportSliceSlices
+    (state) => state.collectionreportSliceSlices,
   );
-  const isMobile = window.innerWidth <= 768;
-  const { authData } = useSelector((state) => state.OtpSlices);
 
-  const PaymentDetailsView = (params) => {
-    // console.log("Navigating with data:", params.data);
-    navigation("/dashboard/Collection-Report/Collection-Report-Details", {
-      state: params.data,
-    });
-  };
+  const rows = collectionReportData?.data || [];
 
-  const [columnDefs] = useState([
-    {
-      headerName: "Clinic Name",
-      field: "clinicName",
-      width: isMobile ? 250 : 400,
-      minWidth: isMobile ? 250 : 460,
-
-      cellRenderer: function (params) {
-        return <p className="ag_grid_cap ">{params.value}</p>;
+  const columns = useMemo(
+    () => [
+      {
+        key: "clinicName",
+        label: "Clinic Name",
+        type: "text",
+        width: "55%",
+        footer: "Total",
       },
-    },
-
-    {
-      headerName: "Total Amount",
-      field: "totalAmount",
-      width: isMobile ? 160 : 180,
-      minWidth: isMobile ? 160 : 180,
-
-      cellRenderer: function (params) {
-        return (
-          <p className="  ">
-            {Number(params.value)?.toLocaleString("en-US", {
-              style: "currency",
-              currency: "USD",
-            })}
-          </p>
-        );
+      {
+        key: "totalAmount",
+        label: "Total Amount",
+        type: "currency",
+        width: "25%",
+        footer: "sum",
       },
-      // cellRender: function (params) {
-      //   return <p className=' '>${params.value}</p>;
-      // },
-    },
-    {
-      headerName: "Actions",
-      width: isMobile ? 100 : 120,
-      minWidth: isMobile ? 150 : 290,
-
-      filter: false,
-      cellRenderer: function (params) {
-        return (
-          <div className="d-flex  mt-2 actions_ag_grid">
-            <Tooltip placement="right" title="Payment Details">
-              <BsCashCoin
-                className="mx-2 edit_btn"
-                onClick={() => {
-                  PaymentDetailsView(params);
-                }}
-                style={{
-                  fontSize: "1.4rem",
-                  cursor: "pointer",
-                }}
-              />
-            </Tooltip>
-          </div>
-        );
+      {
+        key: "actions",
+        label: "Actions",
+        type: "text",
+        width: "20%",
+        sortable: false,
+        filterable: false,
+        render: (_, row) => (
+          <Tooltip placement="right" title="Payment Details">
+            <button
+              type="button"
+              className="ar-clinic-link"
+              style={{ display: "inline-flex", alignItems: "center" }}
+              onClick={() =>
+                navigate(
+                  "/dashboard/Collection-Report/Collection-Report-Details",
+                  { state: row },
+                )
+              }
+            >
+              <BsCashCoin style={{ fontSize: "1.3rem" }} />
+            </button>
+          </Tooltip>
+        ),
       },
-    },
-  ]);
+    ],
+    [navigate],
+  );
 
-  useEffect(() => {
-    if (collectionReportData?.data) {
-      setRowData(collectionReportData.data); // only the array
-    }
-  }, [collectionReportData]);
+  const kpis = useMemo(
+    () => [
+      {
+        label: "Total collections",
+        type: "currency",
+        value: (r, s) => s(r, "totalAmount"),
+      },
+      {
+        label: "Clinics",
+        type: "number",
+        value: (r) => r.length,
+      },
+    ],
+    [],
+  );
 
-  const gridOptions = {
-    columnDefs: columnDefs,
-    defaultColDef: {
-      filter: true,
-      flex: 1,
-      minWidth: 150,
-      resizable: true,
-      sortable: true,
-      floatingFilter: true,
-    },
-  };
-
-  const onBtnExport = useCallback(() => {
-    dispatch(
-      audittrial({
-        clinicId: inputFields,
-        comment: `Collection Excel exported :  ${startDate} to ${endDate}`,
-      })
-    );
-
-    const params = {
-      fileName: `${inputFieldsValue}CollectionReport.csv`, // Set your custom file name here
-    };
-    gridRef.current.api.exportDataAsCsv(params);
-  }, [inputFieldsValue]);
+  const lastSync = rows?.[0]?.lastSyncOn;
 
   return (
-    <>
-      <div className="mt-3">
-        <FilterDashboard />
-        {rowData && rowData.length > 0 && (
-          <div className="mt-2 mt-md-0 w-100 d-flex justify-content-md-end justify-content-end">
-            <Button
-              onClick={onBtnExport}
-              className="d-flex exportBtn align-items-center"
-            >
-              Export
-              <FaFileDownload className="mx-1" />
-            </Button>
-          </div>
-        )}
-      </div>
-
-      {isLoadingcollectionReport ? (
-        <div className="mt-2" style={{ height: "80vh", width: "100%" }}>
-          <Skeleton
-            count={15}
-            style={{ height: "3rem" }}
-            baseColor="#f7f7f7"
-            highlightColor="#D4D4D8"
-            width="100%"
-          />
-        </div>
-      ) : (
-        <div
-          className="ag-theme-alpine mt-1"
-          style={{ height: "100vh", width: "100%" }}
-        >
-          <AgGridReact
-            ref={gridRef}
-            rowData={rowData}
-            columnDefs={columnDefs}
-            // defaultColDef={paymentDefaultColDef}
-            animateRows={true}
-            rowSelection="multiple"
-            enableBrowserTooltips={true}
-            pagination={true}
-            paginationPageSize={50}
-            debounceVerticalScrollbar={true}
-            gridOptions={gridOptions}
-            // style={{
-            //   fontSize: window.innerWidth < 768 ? "12px" : "14px",
-            // }}
-            // paginationAutoPageSize={true}
-          />
-        </div>
-      )}
-    </>
+    <StandardReportTable
+      columns={columns}
+      rows={rows}
+      loading={isLoadingcollectionReport}
+      kpis={kpis}
+      leftAlign
+      defaultSort={{ key: "totalAmount", dir: "desc" }}
+      countLabel={["clinic", "clinics"]}
+      emptyText="No clinics found"
+      exportFileName={`${inputFieldsValue}CollectionReport.csv`}
+      onExport={() =>
+        dispatch(
+          audittrial({
+            clinicId: inputFields,
+            comment: `Collection Excel exported :  ${startDate} to ${endDate}`,
+          }),
+        )
+      }
+      toolbar={<FilterDashboard />}
+      chips={
+        <>
+          {lastSync && (
+            <span className="ar-chip">
+              <i className="ar-chip__dot" />
+              Last data update {moment(lastSync).format("MM-DD-YYYY h:mm A")}
+            </span>
+          )}
+        </>
+      }
+    />
   );
 };
 

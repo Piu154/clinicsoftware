@@ -1,13 +1,9 @@
-import React, { useCallback, useContext, useRef, useState } from "react";
-import { Button, Modal } from "react-bootstrap";
-import { Context } from "../../../components/common/AppCentralisedDataStore";
-import { AiOutlineAudit } from "react-icons/ai";
-import Grid from "../../../components/common/ModalGrid";
-import SearchPatientOverview from "../../../components/PatientOverviews/SearchPatientOverview";
-import moment from "moment";
-import { FaFileDownload } from "react-icons/fa";
-import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
+import React, { useContext, useMemo, useState } from "react";
 import { useDispatch } from "react-redux";
+import { Context } from "../../../components/common/AppCentralisedDataStore";
+import StandardDataModal from "../../../components/common/StandardDataModal";
+import SearchPatientOverview from "../../../components/PatientOverviews/SearchPatientOverview";
+import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 
 const DetailedCollectionReport = ({
   setShowModal,
@@ -15,6 +11,7 @@ const DetailedCollectionReport = ({
   selectedRowData,
   setSelectedRowData,
 }) => {
+  const dispatch = useDispatch();
   const {
     setPatientInputFields,
     setInputFields,
@@ -22,141 +19,64 @@ const DetailedCollectionReport = ({
     endDate,
     inputFields,
   } = useContext(Context);
+
   const [searchPatientOverviewModal, setSearchPatientOverviewModal] =
     useState(false);
-  const dispatch = useDispatch();
-
-  // console.log('selectedRowData---->', selectedRowData);
-  const gridRef = useRef();
   const [activeTab, setActiveTab] = useState("Tab1");
-  const showModalPlan = (params) => {
+
+  const showPatient = (row) => {
     setSearchPatientOverviewModal(true);
-    setPatientInputFields(params);
+    setPatientInputFields(row?.patientId);
     setActiveTab("Tab5");
   };
-  const [rowData, setRowData] = useState();
+
   const closeModal = () => {
     setInputFields(66);
     setShowModal(false);
   };
 
-  const columnDefs = [
-    {
-      headerName: "Patient Name",
-      field: "patientName",
-      cellRenderer: function (params) {
-        // console.log('params xxxxx', params);
-        return (
-          <p
-            className="ag_grid_caps cursors head_td"
-            style={{ cursor: "pointer" }}
-            onClick={() => showModalPlan(params?.data?.patientId)}
-          >
-            {params?.data?.patientName}
-          </p>
-        );
+  const columns = useMemo(
+    () => [
+      {
+        key: "patientName",
+        label: "Patient Name",
+        type: "text",
+        width: "45%",
+        onClick: showPatient,
       },
-    },
+      {
+        key: "amount",
+        label: "Collection Amount",
+        type: "currency",
+        width: "30%",
+      },
+      { key: "createdOn", label: "Created On", type: "date", width: "25%" },
+    ],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
 
-    {
-      headerName: "Collection Amount",
-      field: "amount",
-      cellRenderer: function (params) {
-        return (
-          <p className="ag_grid_caps cursors ">
-            {" "}
-            {params?.data?.amount.toLocaleString("en-US", {
-              style: "currency",
-              currency: "USD",
-            })}
-          </p>
-        );
-      },
-    },
-    {
-      headerName: "Created On",
-      field: "createdOn",
-      cellRenderer: function (params) {
-        return (
-          <p className="ag_grid_caps cursors ">
-            {" "}
-            <p className="ag_grid_caps cursors ">
-              {moment(params?.data?.createdOn).format("MM-DD-YYYY")}
-            </p>
-          </p>
-        );
-      },
-    },
-  ];
-
-  const defaultColDef = {
-    filter: true,
-    sortable: true,
-    flex: 1,
-    resizable: true,
-    minWidth: 150,
-    enableAutoSizeColumns: true,
-    suppressSizeToFit: true,
-  };
-  const onGridReady = (params) => {
-    setRowData(selectedRowData?.totalcollectionsDetails);
-  };
-  const onBtnExport = useCallback(() => {
-    dispatch(
-      audittrial({
-        clinicId: inputFields,
-        comment: `Detailed Collection Excel exported :  ${startDate} to ${endDate}`,
-      })
-    );
-    const params = {
-      fileName: "AssignedollectionsInSalesReport.csv",
-    };
-    gridRef.current.api.exportDataAsCsv(params);
-  }, []);
-  // console.log('rowData->', rowData);
   return (
-    <>
-      <Modal
-        size="xl"
-        show={showModal}
-        onHide={closeModal}
-        className="pr"
-        centered
-        aria-labelledby="contained-modal-title-vcenter"
-      >
-        <div className="d-flex justify-content-between align-items-center mt-4 px-4">
-          <Modal.Title className="mb-0">
-            {selectedRowData?.providerName} - Collection Details
-          </Modal.Title>
-          <div className="d-flex align-items-center">
-            {rowData && rowData?.length > 0 && (
-              <Button
-                className="d-flex exportBtn align-items-center me-3 mt-2"
-                onClick={onBtnExport}
-              >
-                Export
-                <FaFileDownload className="mx-1" />
-              </Button>
-            )}
-
-            <Modal.Header closeButton className="p-0 border-0" />
-          </div>
-        </div>
-        <Modal.Body>
-          {selectedRowData?.totalcollectionsDetails?.length > 0 ? (
-            <Grid
-              onGridReady={onGridReady}
-              columnDefs={columnDefs}
-              rowData={selectedRowData?.totalcollectionsDetails}
-              defaultColDef={defaultColDef}
-              isLoading={false}
-              gridRef={gridRef}
-            />
-          ) : (
-            <p>No details available for this provider.</p>
-          )}
-        </Modal.Body>
-      </Modal>
+    <StandardDataModal
+      show={showModal}
+      onHide={closeModal}
+      title={`${selectedRowData?.providerName || ""} - Collection Details`}
+      columns={columns}
+      rows={selectedRowData?.totalcollectionsDetails || []}
+      dateFormat="MM-DD-YYYY"
+      countLabel={["collection", "collections"]}
+      emptyText="No details available for this provider."
+      exportFileName="AssignedollectionsInSalesReport.csv"
+      onExport={() =>
+        dispatch(
+          audittrial({
+            clinicId: inputFields,
+            comment: `Detailed Collection Excel exported :  ${startDate} to ${endDate}`,
+          }),
+        )
+      }
+      rowKey={(row, i) => row.id ?? i}
+    >
       <SearchPatientOverview
         searchPatientOverviewModal={searchPatientOverviewModal}
         setSearchPatientOverviewModal={setSearchPatientOverviewModal}
@@ -164,7 +84,7 @@ const DetailedCollectionReport = ({
         setActiveTab={setActiveTab}
         isOpd={false}
       />
-    </>
+    </StandardDataModal>
   );
 };
 
