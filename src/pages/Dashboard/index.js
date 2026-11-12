@@ -92,37 +92,62 @@ const Dashboard = () => {
   }, [inputFields, startDate, endDate]);
 
   useEffect(() => {
+    let cancelled = false;
+
+    const onReceived = (newNotification) => {
+      setNotifications((prev) => [
+        { ...newNotification, isRead: false },
+        ...prev,
+      ]);
+    };
+
+    const onRead = (notificationId) => {
+      if (isBulkMarkingRef.current) return;
+      setNotifications((prev) =>
+        prev.map((n) => (n.id === notificationId ? { ...n, isRead: true } : n)),
+      );
+    };
+
+    const onAllRead = () => {
+      setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+    };
+
+    // clear any stale/duplicate handlers first
+    connection.off("NotificationReceived");
+    connection.off("NotificationRead");
+    connection.off("AllNotificationsRead");
+
+    connection.on("NotificationReceived", onReceived);
+    connection.on("NotificationRead", onRead);
+    connection.on("AllNotificationsRead", onAllRead);
+
+    connection.onreconnecting((err) =>
+      console.warn("SignalR reconnecting:", err),
+    );
+    connection.onreconnected((id) => console.log("SignalR reconnected:", id));
+    connection.onclose((err) => console.warn("SignalR closed:", err));
+
     const startConnection = async () => {
-      try {
-        if (connection.state === "Disconnected") {
+      while (!cancelled && connection.state === "Disconnected") {
+        try {
           await connection.start();
-          // console.log("SignalR connected");
+          console.log("SignalR connected, id:", connection.connectionId);
+          return;
+        } catch (err) {
+          console.error("SignalR start failed, retrying in 5s:", err);
+          await new Promise((r) => setTimeout(r, 5000));
         }
-      } catch (err) {
-        console.error("SignalR connection error:", err);
       }
     };
 
     startConnection();
 
-    connection.on("NotificationReceived", (newNotification) => {
-      setNotifications((prev) => [
-        { ...newNotification, isRead: false },
-        ...prev,
-      ]);
-    });
-
-    connection.on("NotificationRead", (notificationId) => {
-      // ── Skip individual updates while bulk marking is in progress ──
-      if (isBulkMarkingRef.current) return;
-      setNotifications((prev) =>
-        prev.map((n) => (n.id === notificationId ? { ...n } : n)),
-      );
-    });
-
-    connection.on("AllNotificationsRead", () => {
-      setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
-    });
+    // return () => {
+    //   cancelled = true;
+    //   connection.off("NotificationReceived", onReceived);
+    //   connection.off("NotificationRead", onRead);
+    //   connection.off("AllNotificationsRead", onAllRead);
+    // };
   }, []);
 
   useEffect(() => {

@@ -1,54 +1,33 @@
-import React, {
-  useCallback,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
-import { Context } from "../../../components/common/AppCentralisedDataStore";
+import React, { useContext, useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import {
-  fetchPatientDetailstag,
-  fetchPatientDetailstagUser,
-} from "../../../redux/enterPriseslice/EnterPriseSlice";
-import { Button, Modal } from "react-bootstrap";
-import { FaFileDownload } from "react-icons/fa";
-import moment from "moment";
+import { Context } from "../../../components/common/AppCentralisedDataStore";
+import StandardDataModal from "../../../components/common/StandardDataModal";
 import SelectedPatientOverview from "../../../components/PatientOverviews/SelectedPatientOverview";
-import Grid from "../../../components/common/ModalGrid";
+import { fetchPatientDetailstagUser } from "../../../redux/enterPriseslice/EnterPriseSlice";
 import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 
 const TagPerformancePatientdetailsUser = ({
   userTagDetails,
   setuserTagDetails,
-  clinicData,
-  //   selectedClinicName,
   filteredClinicData,
-  setFilteredClinicData,
 }) => {
-  const {
-    UserlevelPatientDetailstagData,
-    isLoadingUserlevelPatientDetailstag,
-  } = useSelector((state) => state.enterPriseReportSlices);
-
-  //   console.log("UserlevelPatientDetailstagData", UserlevelPatientDetailstagData);
-
   const dispatch = useDispatch();
-  const gridRef = useRef();
-  const [rowData, setRowData] = useState([]);
-  const [patientOverViewData, setPatientOverViewData] = useState([]);
-  const [patientOverViewModal, setPatientOverViewModal] = useState(false);
-  const { inputFieldsValue, setPatientInputFields, startDate, endDate } =
+  const { inputFields, setPatientInputFields, startDate, endDate } =
     useContext(Context);
+
+  const [patientOverViewModal, setPatientOverViewModal] = useState(false);
+
+  const { UserlevelPatientDetailstagData, isLoadingUserlevelPatientDetailstag } =
+    useSelector((state) => state.enterPriseReportSlices);
 
   useEffect(() => {
     if (userTagDetails && filteredClinicData?.createdBy) {
       dispatch(
         fetchPatientDetailstagUser({
-          userId: filteredClinicData?.createdBy,
+          userId: filteredClinicData.createdBy,
           startDate,
           endDate,
-        })
+        }),
       );
     }
   }, [
@@ -58,160 +37,75 @@ const TagPerformancePatientdetailsUser = ({
     endDate,
     dispatch,
   ]);
-  useEffect(() => {
+
+  // only this clinic's rows
+  const rows = useMemo(() => {
     if (
-      Array.isArray(UserlevelPatientDetailstagData) &&
-      filteredClinicData?.clinicId
-    ) {
-      const filteredData = UserlevelPatientDetailstagData.filter(
-        (item) => item.clinicId === filteredClinicData.clinicId
-      );
-      setRowData(filteredData);
-    }
+      !Array.isArray(UserlevelPatientDetailstagData) ||
+      !filteredClinicData?.clinicId
+    )
+      return [];
+    return UserlevelPatientDetailstagData.filter(
+      (item) => item.clinicId === filteredClinicData.clinicId,
+    );
   }, [UserlevelPatientDetailstagData, filteredClinicData]);
 
-  const openPatientOverView = (params) => {
-    setPatientOverViewData(params?.data?.patientId);
-    setPatientOverViewModal(true);
-    setPatientInputFields(params?.data?.patientId);
-  };
-
-  const [columnDefs] = useState([
-    {
-      headerName: "Patient Name",
-      field: "name",
-      floatingFilter: true,
-      width: 80,
-      minWidth: 80,
-      cellRenderer: function (params) {
-        return (
-          <p
-            className="ag_grid_caps cursors head_td "
-            onClick={() => openPatientOverView(params)}
-          >
-            {params.value}
-          </p>
-        );
+  const columns = useMemo(
+    () => [
+      {
+        key: "name",
+        label: "Patient Name",
+        type: "text",
+        width: "30%",
+        onClick: (row) => {
+          setPatientInputFields(row?.patientId);
+          setPatientOverViewModal(true);
+        },
       },
-    },
+      { key: "userName", label: "Added by", type: "text", width: "25%" },
+      { key: "tagName", label: "Tag Name", type: "text", width: "25%" },
+      { key: "createdOn", label: "Added on", type: "date", width: "20%" },
+    ],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
 
-    {
-      headerName: "Added by",
-      field: "userName",
-      width: 80,
-      minWidth: 80,
-      cellRenderer: function (params) {
-        return <p className="">{params.value}</p>;
-      },
-    },
-    {
-      headerName: "Tag Name",
-      field: "tagName",
-      width: 80,
-      minWidth: 80,
-      cellRenderer: function (params) {
-        return <p className="">{params.value}</p>;
-      },
-    },
-    {
-      headerName: "Added on",
-      field: "createdOn",
-      width: 80,
-      minWidth: 80,
-      cellRenderer: function (params) {
-        return (
-          <p className=""> {moment(params.value).format("MM-DD-YYYY ")}</p>
-        );
-      },
-    },
-  ]);
-
-  const defaultColDef = {
-    filter: true,
-    sortable: true,
-    floatingFilter: true,
-    flex: 1,
-    resizable: true,
-    height: 100,
-    minWidth: 50,
-    enableAutoSizeColumns: true,
-    suppressSizeToFit: true,
-  };
-
-  const onGridReady = (params) => {
-    // Grid will use rowData from state
-  };
-
-  const handleClose = () => {
-    setuserTagDetails(false);
-  };
-
-  const getExportFileName = useCallback(() => {
-    const userName = rowData?.[0]?.userName || "User";
-    return `tag_perform_details_for_${userName.replace(/\s+/g, "_")}.csv`;
-  }, [rowData]);
-
-  const onBtnExport = useCallback(() => {
-    dispatch(
-      audittrial({
-        clinicId: inputFields,
-        comment: `Tag Performance Patient Details Excel exported : ${startDate} to ${endDate}`,
-      })
-    );
-    const params = {
-      fileName: getExportFileName(),
-    };
-    gridRef.current.api.exportDataAsCsv(params);
-  }, [getExportFileName]);
-
-  const getModalTitle = () => {
-    const userName = rowData?.[0]?.userName || "";
-    const clinicName = filteredClinicData?.clinicName || "";
-    return `Tag performance details-${userName}(${clinicName})`;
-  };
+  const userName = rows?.[0]?.userName || "";
+  const clinicName = filteredClinicData?.clinicName || "";
 
   return (
-    <>
-      <Modal
-        size="xl"
-        show={userTagDetails}
-        onHide={handleClose}
-        className=""
-        aria-labelledby="contained-modal-title-vcenter"
-      >
-        <Modal.Header closeButton>
-          <Modal.Title>{getModalTitle()}</Modal.Title>
-        </Modal.Header>
-        <div className="d-flex justify-content-end mt-2 mr-3">
-          {rowData && rowData.length > 0 && (
-            <Button
-              onClick={onBtnExport}
-              className="d-flex exportBtn align-items-center"
-            >
-              Export
-              <FaFileDownload className="mx-1" />
-            </Button>
-          )}
-        </div>
-        <Modal.Body className="mb-1 pt-0">
-          <Grid
-            onGridReady={onGridReady}
-            columnDefs={columnDefs}
-            rowData={rowData}
-            gridRef={gridRef}
-            defaultColDef={defaultColDef}
-            isLoading={isLoadingUserlevelPatientDetailstag}
-            setRowData={setRowData}
-          />
-        </Modal.Body>
-      </Modal>
+    <StandardDataModal
+      show={userTagDetails}
+      onHide={() => setuserTagDetails(false)}
+      title={`Tag performance details - ${userName}`}
+      subtitle={clinicName}
+      columns={columns}
+      rows={rows}
+      loading={isLoadingUserlevelPatientDetailstag}
+      dateFormat="MM-DD-YYYY"
+      countLabel={["tag", "tags"]}
+      emptyText="No tags found"
+      exportFileName={`tag_perform_details_for_${(userName || "User").replace(
+        /\s+/g,
+        "_",
+      )}.csv`}
+      onExport={() =>
+        dispatch(
+          audittrial({
+            clinicId: inputFields,
+            comment: `Tag Performance Patient Details Excel exported : ${startDate} to ${endDate}`,
+          }),
+        )
+      }
+      rowKey={(row, i) => row.id ?? i}
+    >
       <SelectedPatientOverview
         patientOverViewModal={patientOverViewModal}
         setPatientOverViewModal={setPatientOverViewModal}
-        patientOverViewData={patientOverViewData}
         isOpd={false}
       />
-    </>
+    </StandardDataModal>
   );
 };
+
 export default TagPerformancePatientdetailsUser;

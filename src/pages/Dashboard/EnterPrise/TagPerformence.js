@@ -6,36 +6,36 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { Button, Card, Col, Container, Form, Row } from "react-bootstrap";
+import { Select } from "antd";
 import { DownloadTableExcel } from "react-export-table-to-excel";
-import { FaFileDownload } from "react-icons/fa";
 import { useDispatch, useSelector } from "react-redux";
-import { fetchtagDetails } from "../../../redux/enterPriseslice/EnterPriseSlice";
 import Skeleton from "react-loading-skeleton";
+import { debounce } from "lodash";
+import moment from "moment-timezone";
+import { fetchtagDetails } from "../../../redux/enterPriseslice/EnterPriseSlice";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
 import FilterDashboard from "../dashboardHome/FilterDashboard";
-import moment from "moment";
-import { Select } from "antd";
-import { debounce } from "lodash";
 import TagPerformancePatientdetails from "./TagPerformencePatientDetails";
 import TagPerformancePatientdetailsUser from "./TagPerformancePatientdetailsUser";
 import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
+import { PRESETS, TZ } from "../../../pages/Dashboard/EnterPrise/enterprisePresets";
+
+
+const { Option } = Select;
+
+const lastDate = (v) => (v ? moment(v).format("MM-DD-YYYY") : "N/A");
+
 const TagPerformence = () => {
-  const [groupBy, setGroupBy] = useState("ClinicLevel");
+  const dispatch = useDispatch();
+  const tableRef = useRef(null);
+
+  const [groupBy, setGroupBy] = useState("ClinicLevel"); // ClinicLevel | UserLevel
   const [newPatientsAddedShow, setNewPatientsAddedShow] = useState(false);
   const [userTagDetails, setuserTagDetails] = useState(false);
   const [selectedClinicData, setSelectedClinicData] = useState(null);
   const [selectedClinicName, setSelectedClinicname] = useState(null);
-
-  // Separate refs for each table
-  const clinicTableRef = useRef(null);
-  const userTableRef = useRef(null);
-
-  const dispatch = useDispatch();
-  const [rowData, setRowData] = useState([]);
-  const [rowDataUser, setRowDataUser] = useState([]);
-  const [isDateSelectionDisabled, setIsDateSelectionDisabled] = useState(false);
   const [filteredClinicData, setFilteredClinicData] = useState([]);
+  const [isDateSelectionDisabled, setIsDateSelectionDisabled] = useState(false);
 
   const {
     startDate,
@@ -45,19 +45,14 @@ const TagPerformence = () => {
     setEndDate,
     inputFields,
   } = useContext(Context);
+
   const { tagDetailsData, isLoadingtagDetails } = useSelector(
-    (state) => state.enterPriseReportSlices
+    (state) => state.enterPriseReportSlices,
   );
-
-  // console.log("tagDetailsData", tagDetailsData);
-
-  const changeGroupByName = useCallback((type) => {
-    setGroupBy(type);
-  }, []);
 
   const [selectedValue, setSelectedValue] = useState(() => {
     try {
-      const today = moment().tz("America/Menominee").startOf("day");
+      const today = moment().tz(TZ).startOf("day");
       const isTodayRange =
         startDate &&
         endDate &&
@@ -69,309 +64,33 @@ const TagPerformence = () => {
     }
   });
 
-  useEffect(() => {
-    if (
-      tagDetailsData?.clinicWise &&
-      tagDetailsData?.userWise &&
-      Array.isArray(tagDetailsData?.clinicWise && tagDetailsData?.userWise)
-    ) {
-      setRowData(tagDetailsData?.clinicWise);
-      setRowDataUser(tagDetailsData?.userWise);
-    }
-  }, [tagDetailsData?.clinicWise]);
-
+  /* ---------- date preset ---------- */
   const debouncedFetchReport = useMemo(
     () =>
-      debounce((startDate, endDate) => {
-        if (startDate && endDate) {
-          dispatch(fetchtagDetails({ startDate, endDate })).finally(() => {
-            setIsDateSelectionDisabled(false);
-          });
+      debounce((s, e) => {
+        if (s && e) {
+          dispatch(fetchtagDetails({ startDate: s, endDate: e })).finally(() =>
+            setIsDateSelectionDisabled(false),
+          );
         }
       }, 500),
-    [dispatch]
+    [dispatch],
   );
 
-  useEffect(() => {
-    return () => {
-      debouncedFetchReport.cancel();
-    };
-  }, [debouncedFetchReport]);
+  useEffect(() => () => debouncedFetchReport.cancel(), [debouncedFetchReport]);
 
-  const hanleDateChange = useCallback(
+  const handleDateChange = useCallback(
     (value) => {
       if (value === selectedValue) return;
-
       setSelectedValue(value);
       setIsDateSelectionDisabled(true);
-      const now = moment().tz("America/Menominee");
-      let startDate, endDate;
-
       try {
-        switch (value) {
-          case "Today":
-            startDate = endDate = moment(new Date())
-              .tz("America/Menominee")
-              .format("YYYY-MM-DD");
-            break;
-          case "Yesterday":
-            startDate = endDate = moment
-              .tz("America/Menominee")
-              .subtract(1, "day")
-              .format("YYYY-MM-DD");
-            break;
-          case "Current Month":
-            startDate = now.clone().startOf("month").format("YYYY-MM-DD");
-            endDate = now.clone().endOf("month").format("YYYY-MM-DD");
-            break;
-          case "Month-to-Date":
-            startDate = moment
-              .tz("America/Menominee")
-              .startOf("month")
-              .format("YYYY-MM-DD");
-            endDate = moment.tz("America/Menominee").format("YYYY-MM-DD");
-            break;
-          case "Quarter-to-Date":
-            startDate = moment
-              .tz("America/Menominee")
-              .startOf("quarter")
-              .format("YYYY-MM-DD");
-            endDate = moment.tz("America/Menominee").format("YYYY-MM-DD");
-            break;
-          case "Rest of the Month":
-            startDate = moment.tz("America/Menominee").format("YYYY-MM-DD");
-            endDate = moment
-              .tz("America/Menominee")
-              .endOf("month")
-              .format("YYYY-MM-DD");
-            break;
-          case "Current Week":
-            startDate = moment
-              .tz("America/Menominee")
-              .startOf("isoWeek")
-              .format("YYYY-MM-DD");
-            endDate = moment
-              .tz("America/Menominee")
-              .endOf("isoWeek")
-              .format("YYYY-MM-DD");
-            break;
-          case "Current Year":
-            startDate = moment
-              .tz("America/Menominee")
-              .startOf("year")
-              .format("YYYY-MM-DD");
-            endDate = moment
-              .tz("America/Menominee")
-              .endOf("year")
-              .format("YYYY-MM-DD");
-            break;
-          case "Year-to-Date":
-            startDate = moment
-              .tz("America/Menominee")
-              .startOf("year")
-              .format("YYYY-MM-DD");
-            endDate = moment.tz("America/Menominee").format("YYYY-MM-DD");
-            break;
-          case "Last Month-to-Date":
-            startDate = moment
-              .tz("America/Menominee")
-              .subtract(1, "month")
-              .startOf("month")
-              .format("YYYY-MM-DD");
-            endDate = moment
-              .tz("America/Menominee")
-              .subtract(1, "month")
-              .format("YYYY-MM-DD");
-            break;
-          case "Last Month":
-            startDate = moment
-              .tz("America/Menominee")
-              .subtract(1, "month")
-              .startOf("month")
-              .format("YYYY-MM-DD");
-            endDate = moment
-              .tz("America/Menominee")
-              .subtract(1, "month")
-              .endOf("month")
-              .format("YYYY-MM-DD");
-            break;
-          case "Last Year-to-Date":
-            startDate = moment
-              .tz("America/Menominee")
-              .subtract(1, "year")
-              .startOf("year")
-              .format("YYYY-MM-DD");
-            endDate = moment
-              .tz("America/Menominee")
-              .subtract(1, "year")
-              .format("YYYY-MM-DD");
-            break;
-          case "Last Year":
-            startDate = moment
-              .tz("America/Menominee")
-              .subtract(1, "year")
-              .startOf("year")
-              .format("YYYY-MM-DD");
-            endDate = moment
-              .tz("America/Menominee")
-              .subtract(1, "year")
-              .endOf("year")
-              .format("YYYY-MM-DD");
-            break;
-          case "Last Year This Month":
-            startDate = now
-              .clone()
-              .subtract(1, "year")
-              .startOf("month")
-              .format("YYYY-MM-DD");
-            endDate = now
-              .clone()
-              .subtract(1, "year")
-              .endOf("month")
-              .format("YYYY-MM-DD");
-            break;
-          case "Last Year Month-to-Date":
-            startDate = now
-              .clone()
-              .subtract(1, "year")
-              .startOf("month")
-              .format("YYYY-MM-DD");
-            endDate = now.clone().subtract(1, "year").format("YYYY-MM-DD");
-            break;
-          case "Last 12 Complete Months":
-            startDate = now
-              .clone()
-              .subtract(12, "months")
-              .startOf("month")
-              .format("YYYY-MM-DD");
-            endDate = now
-              .clone()
-              .subtract(1, "month")
-              .endOf("month")
-              .format("YYYY-MM-DD");
-            break;
-          case "Last 18 Complete Months":
-            startDate = moment()
-              .subtract(18, "months")
-              .startOf("month")
-              .format("YYYY-MM-DD");
-            endDate = moment()
-              .subtract(1, "month")
-              .endOf("month")
-              .format("YYYY-MM-DD");
-            break;
-          case "Last 24 Complete Months":
-            startDate = moment()
-              .subtract(24, "months")
-              .startOf("month")
-              .format("YYYY-MM-DD");
-            endDate = moment()
-              .subtract(1, "month")
-              .endOf("month")
-              .format("YYYY-MM-DD");
-            break;
-          case "Last Quarter":
-            startDate = moment()
-              .subtract(1, "quarter")
-              .startOf("quarter")
-              .format("YYYY-MM-DD");
-            endDate = moment()
-              .subtract(1, "quarter")
-              .endOf("quarter")
-              .format("YYYY-MM-DD");
-            break;
-          case "Last Quarter to Date":
-            startDate = moment()
-              .subtract(1, "quarter")
-              .startOf("quarter")
-              .format("YYYY-MM-DD");
-            endDate = moment()
-              .subtract(1, "quarter")
-              .month(moment().month() % 3)
-              .format("YYYY-MM-DD");
-            break;
-          case "Last Year This Quarter":
-            startDate = now
-              .clone()
-              .subtract(1, "year")
-              .startOf("quarter")
-              .format("YYYY-MM-DD");
-            endDate = now
-              .clone()
-              .subtract(1, "year")
-              .endOf("quarter")
-              .format("YYYY-MM-DD");
-            break;
-          case "Last Year Quarter-to-Date":
-            startDate = moment()
-              .subtract(1, "year")
-              .startOf("quarter")
-              .format("YYYY-MM-DD");
-            endDate = moment().subtract(1, "year").format("YYYY-MM-DD");
-            break;
-          case "Last 30 Days":
-            startDate = moment().subtract(30, "days").format("YYYY-MM-DD");
-            endDate = moment().format("YYYY-MM-DD");
-            break;
-          case "Last 60 Days":
-            startDate = moment().subtract(60, "days").format("YYYY-MM-DD");
-            endDate = moment().format("YYYY-MM-DD");
-            break;
-          case "Last 90 Days":
-            startDate = moment().subtract(90, "days").format("YYYY-MM-DD");
-            endDate = moment().format("YYYY-MM-DD");
-            break;
-          case "Last 3 Months":
-            startDate = moment()
-              .subtract(3, "months")
-              .startOf("month")
-              .format("YYYY-MM-DD");
-            endDate = moment().endOf("month").format("YYYY-MM-DD");
-            break;
-          case "Last 12 Months":
-            startDate = moment()
-              .subtract(12, "months")
-              .startOf("month")
-              .format("YYYY-MM-DD");
-            endDate = moment().endOf("month").format("YYYY-MM-DD");
-            break;
-          case "Last 18 Months":
-            startDate = moment()
-              .subtract(18, "months")
-              .startOf("month")
-              .format("YYYY-MM-DD");
-            endDate = moment().endOf("month").format("YYYY-MM-DD");
-            break;
-          case "Next Week":
-            startDate = moment()
-              .add(1, "week")
-              .startOf("isoWeek")
-              .format("YYYY-MM-DD");
-            endDate = moment()
-              .add(1, "week")
-              .endOf("isoWeek")
-              .format("YYYY-MM-DD");
-            break;
-          case "Next Month":
-            startDate = moment()
-              .add(1, "month")
-              .startOf("month")
-              .format("YYYY-MM-DD");
-            endDate = moment()
-              .add(1, "month")
-              .endOf("month")
-              .format("YYYY-MM-DD");
-            break;
-          default:
-            startDate = "";
-            endDate = "";
-        }
-
-        if (startDate && endDate) {
-          setStartDate(startDate);
-          setEndDate(endDate);
-          setDefaultDate([moment(startDate), moment(endDate)]);
-          debouncedFetchReport(startDate, endDate);
+        const [s, e] = PRESETS[value] ? PRESETS[value]() : ["", ""];
+        if (s && e) {
+          setStartDate(s);
+          setEndDate(e);
+          setDefaultDate([moment(s), moment(e)]);
+          debouncedFetchReport(s, e);
         }
       } catch (error) {
         console.error("Error in date change handler:", error);
@@ -384,426 +103,248 @@ const TagPerformence = () => {
       setEndDate,
       setDefaultDate,
       debouncedFetchReport,
-    ]
+    ],
   );
 
-  const handleFilterChnage = useCallback(
+  const handleFilterChange = useCallback(
     (custom = true) => {
-      if (custom && selectedValue !== "Custom") {
-        setSelectedValue("Custom");
-      }
+      if (custom && selectedValue !== "Custom") setSelectedValue("Custom");
     },
-    [selectedValue]
+    [selectedValue],
   );
 
-  const renderEnterpriseTableHeader = () => {
-    return (
-      <tr>
-        <th className="text-white" style={{ padding: "10px 73px " }}>
-          User Name
-        </th>
-        <th className="text-white " style={{ padding: "10px 73px " }}>
-          # Tags Assigned
-        </th>
-        <th className=" text-white" style={{ padding: "10px 73px " }}>
-          Last Assigned On
-        </th>
-      </tr>
+  /* ---------- data (straight from the store) ---------- */
+  const clinicWise = useMemo(
+    () =>
+      Array.isArray(tagDetailsData?.clinicWise)
+        ? tagDetailsData.clinicWise
+        : [],
+    [tagDetailsData],
+  );
+  const userWise = useMemo(
+    () =>
+      Array.isArray(tagDetailsData?.userWise) ? tagDetailsData.userWise : [],
+    [tagDetailsData],
+  );
+
+  // clinic level: users grouped under each clinic
+  const clinicGroups = useMemo(() => {
+    const map = {};
+    clinicWise.forEach((item) => {
+      (map[item.clinicName] = map[item.clinicName] || []).push(item);
+    });
+    return Object.entries(map);
+  }, [clinicWise]);
+
+  // user level: clinics grouped under each user
+  const userGroups = useMemo(
+    () =>
+      userWise.map((user) => ({
+        ...user,
+        clinics: clinicWise.filter((c) => c.createdBy === user.createdBy),
+      })),
+    [userWise, clinicWise],
+  );
+
+  const isClinic = groupBy === "ClinicLevel";
+  const hasData = isClinic ? clinicWise.length > 0 : userWise.length > 0;
+
+  const handleExport = () => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: isClinic
+          ? `Tag Performance Clinic Level Excel exported: ${startDate} to ${endDate}`
+          : `Tag Performance User Level Excel exported: ${startDate} to ${endDate}`,
+      }),
     );
   };
 
-  const renderTagUselevelTableHeader = () => {
-    return (
-      <tr>
-        <th className="text-white" style={{ padding: "10px 73px " }}>
-          Clinic Name
-        </th>
-        <th className=" text-white" style={{ padding: "10px 73px " }}>
-          # Tags Assigned
-        </th>
-        <th className=" text-white" style={{ padding: "10px 73px " }}>
-          Last Assigned On
-        </th>
-      </tr>
-    );
-  };
+  /* ---------- render helpers ---------- */
+  const tagLink = (count, onClick) => (
+    <button
+      type="button"
+      className={`ep-link ${count ? "" : "ep-link--zero"}`}
+      onClick={onClick}
+    >
+      {count || 0}
+    </button>
+  );
 
-  const renderEnterpriseTableRows = () => {
-    const groupedData = rowData?.reduce((acc, item) => {
-      const { clinicName } = item;
-      if (!acc[clinicName]) acc[clinicName] = [];
-      acc[clinicName].push(item);
-      return acc;
-    }, {});
-
-    return Object.entries(groupedData)?.map(([clinicName, users]) => (
+  const renderClinicLevel = () =>
+    clinicGroups.map(([clinicName, users]) => (
       <React.Fragment key={clinicName}>
-        <tr>
-          <td
-            className=" fw-bold test-white"
-            colSpan={4}
-            style={{
-              color: "white",
-              padding: "4px ",
-              backgroundColor: "#0c4e99",
-            }}
-          >
-            {clinicName}
-          </td>
+        <tr className="ep-band">
+          <td>{clinicName}</td>
+          <td colSpan={2} />
         </tr>
-
-        {users.map((data, index) => (
-          <tr key={`${clinicName}-${index}`}>
-            <td className="">{data?.userName || ""}</td>
-
-            <td
-              className=""
-              style={{
-                cursor: "pointer",
-                color: "#1ba8bbff",
-                fontSize: "16px",
-                fontWeight: "500",
-              }}
-              onClick={() => {
+        {users.map((data, i) => (
+          <tr
+            key={`${clinicName}-${i}`}
+            className={`ep-row ${i % 2 ? "ep-row--alt" : ""}`}
+          >
+            <td>{data?.userName || ""}</td>
+            <td>
+              {tagLink(data?.totalTags, () => {
                 setNewPatientsAddedShow(true);
                 setSelectedClinicData(data?.clinicId);
                 setSelectedClinicname(data);
-              }}
-            >
-              {data?.totalTags || 0}
+              })}
             </td>
-
-            <td className="">
-              {data?.lastAssignedOn
-                ? moment(data?.lastAssignedOn).format("MM-DD-YYYY ")
-                : "N/A"}
-            </td>
+            <td>{lastDate(data?.lastAssignedOn)}</td>
           </tr>
         ))}
       </React.Fragment>
     ));
-  };
-  const groupedData = Array.isArray(tagDetailsData?.userWise)
-    ? tagDetailsData.userWise.map((user) => ({
-        ...user,
-        clinics: Array.isArray(tagDetailsData?.clinicWise)
-          ? tagDetailsData.clinicWise.filter(
-              (clinic) => clinic.createdBy === user.createdBy
-            )
-          : [],
-      }))
-    : [];
 
-  const rendertagUserTableRows = () => {
-    return groupedData?.map((user, userIndex) => (
-      <React.Fragment key={userIndex}>
-        {/* === User Header Row === */}
-        <tr>
-          <td
-            className="fw-bold text-white"
-            colSpan={3}
-            style={{
-              color: "white",
-              padding: "4px",
-              backgroundColor: "#0c4e99",
-            }}
-          >
-            {user.userName || "N/A"}
-          </td>
+  const renderUserLevel = () =>
+    userGroups.map((user, ui) => (
+      <React.Fragment key={ui}>
+        <tr className="ep-band">
+          <td>{user.userName || "N/A"}</td>
+          <td colSpan={2} />
         </tr>
-
-        {/* === Clinic Rows under each user === */}
-        {user.clinics?.length > 0 ? (
-          user.clinics.map((clinic, clinicIndex) => (
-            <tr key={`${userIndex}-${clinicIndex}`}>
-              <td className="">{clinic?.clinicName || "N/A"}</td>
-
-              <td
-                className=""
-                style={{
-                  cursor: "pointer",
-                  color: "#1ba8bbff",
-                  fontSize: "16px",
-                  fontWeight: "500",
-                }}
-                onClick={() => {
+        {user.clinics.length > 0 ? (
+          user.clinics.map((clinic, ci) => (
+            <tr
+              key={`${ui}-${ci}`}
+              className={`ep-row ${ci % 2 ? "ep-row--alt" : ""}`}
+            >
+              <td>{clinic?.clinicName || "N/A"}</td>
+              <td>
+                {tagLink(clinic?.totalTags, () => {
                   setuserTagDetails(true);
-
                   setFilteredClinicData(clinic);
-                }}
-              >
-                {clinic?.totalTags || 0}
+                })}
               </td>
-
-              <td className="">
-                {clinic?.lastAssignedOn
-                  ? moment(clinic?.lastAssignedOn).format("MM-DD-YYYY")
-                  : "N/A"}
-              </td>
+              <td>{lastDate(clinic?.lastAssignedOn)}</td>
             </tr>
           ))
         ) : (
-          <tr>
-            <td
-              style={{
-                paddingLeft: "40px",
-                color: "#999",
-              }}
-              colSpan={3}
-            >
+          <tr className="ep-row">
+            <td colSpan={3} style={{ color: "#98a2b3", textAlign: "left" }}>
               No clinics found for this user
             </td>
           </tr>
         )}
       </React.Fragment>
     ));
-  };
-  const handleExport = (type) => {
-    dispatch(
-      audittrial({
-        clinicId: inputFields,
-        comment:
-          type === "clinic"
-            ? `Tag Performance Clinic Level Excel exported: ${startDate} to ${endDate}`
-            : `Tag Performance User Level Excel exported: ${startDate} to ${endDate}`,
-      })
-    );
-  };
 
+  /* ---------- UI ---------- */
   return (
-    <Container
-      fluid
-      className="mt-md-2 mt-0 mt-0_9rem overflow-x-auto container-fluid"
-    >
-      <div className="px-1 py-2 mt-2 rounded position-relative">
-        <div className="m-2 d-flex flex-wrap flex-md-nowrap align-items-start flex-mobile-column">
-          <Form.Group
-            className="mx-3 date-select-group"
-            style={{ marginTop: "10px" }}
+    <div className="ep-page">
+      {/* toolbar */}
+      <div className="ep-toolbar">
+        <div className="ep-field">
+          <Select
+            className="ep-preset"
+            style={{ width: 200 }}
+            value={selectedValue === "Custom" ? null : selectedValue}
+            onChange={handleDateChange}
+            placeholder={
+              selectedValue === "Custom" ? "Custom" : "Select Date Range"
+            }
+            disabled={isLoadingtagDetails}
           >
-            <Select
-              style={{ width: 185, marginBottom: "6px" }}
-              value={selectedValue === "Custom" ? null : selectedValue}
-              onChange={hanleDateChange}
-              placeholder={
-                selectedValue === "Custom" ? "Custom" : "Select Date Range"
-              }
-              className="date-range-select"
-              disabled={isLoadingtagDetails}
-            >
-              <Option value="Today">Today</Option>
-              <Option value="Yesterday">Yesterday</Option>
-              <Option value="Month-to-Date">Month-to-Date</Option>
-              <Option value="Current Month">Current Month</Option>
-              <Option value="Quarter-to-Date">Quarter-to-Date</Option>
-              <Option value="Rest of the Month">Rest of the Month</Option>
-              <Option value="Current Week">Current Week</Option>
-              <Option value="Current Year">Current Year</Option>
-              <Option value="Year-to-Date">Year-to-Date</Option>
-              <Option value="Last Month-to-Date">Last Month-to-Date</Option>
-              <Option value="Last Month">Last Month</Option>
-              <Option value="Last Year-to-Date">Last Year-to-Date</Option>
-              <Option value="Last Year">Last Year</Option>
-              <Option value="Last Year This Month">Last Year This Month</Option>
-              <Option value="Last Year Month-to-Date">
-                Last Year Month-to-Date
+            {Object.keys(PRESETS).map((name) => (
+              <Option key={name} value={name}>
+                {name}
               </Option>
-              <Option value="Last 12 Complete Months">
-                Last 12 Complete Months
-              </Option>
-              <Option value="Last 18 Complete Months">
-                Last 18 Complete Months
-              </Option>
-              <Option value="Last 24 Complete Months">
-                Last 24 Complete Months
-              </Option>
-              <Option value="Last Quarter">Last Quarter</Option>
-              <Option value="Last Quarter to Date">Last Quarter to Date</Option>
-              <Option value="Last Year This Quarter">
-                Last Year This Quarter
-              </Option>
-              <Option value="Last Year Quarter-to-Date">
-                Last Year Quarter-to-Date
-              </Option>
-              <Option value="Last 30 Days">Last 30 Days</Option>
-              <Option value="Last 60 Days">Last 60 Days</Option>
-              <Option value="Last 90 Days">Last 90 Days</Option>
-              <Option value="Last 3 Months">Last 3 Months</Option>
-              <Option value="Last 12 Months">Last 12 Months</Option>
-              <Option value="Last 18 Months">Last 18 Months</Option>
-              <Option value="Next Week">Next Week</Option>
-              <Option value="Next Month">Next Month</Option>
-            </Select>
-          </Form.Group>
-          <FilterDashboard
-            onFilterChange={handleFilterChnage}
-            isDisabled={isDateSelectionDisabled}
-          />
+            ))}
+          </Select>
         </div>
+
+        <FilterDashboard
+          onFilterChange={handleFilterChange}
+          isDisabled={isDateSelectionDisabled}
+        />
       </div>
 
-      <Card className="mt-3 p-3 rounded_md shadow-md enterprise_card">
-        <Row>
-          <Col>
-            <div className="d-flex align-items-center justify-content-between flex-wrap flex-md-nowrap">
-              <div
-                className="w-100 text-md-start  mb-md-0"
-                style={{
-                  marginLeft: "15px",
-                  marginTop: "13px",
-                }}
+      {/* card */}
+      <div className="ep-card">
+        <div className="ep-card__bar">
+          <h6 className="ep-card__title">Tag Performance - Enterprise</h6>
+          {hasData && (
+            <DownloadTableExcel
+              filename={
+                isClinic
+                  ? "TagPerformance_ClinicLevel"
+                  : "TagPerformance_UserLevel"
+              }
+              sheet={isClinic ? "ClinicLevel" : "UserLevel"}
+              currentTableRef={tableRef.current}
+            >
+              <button
+                type="button"
+                className="ep-export"
+                onClick={handleExport}
               >
-                <h6> Tag Performance - Enterprise</h6>
-              </div>
-              <div
-                className="w-100 d-flex justify-content-end export-btn-wrapper"
-                style={{
-                  marginTop: "10px",
-                  marginRight: "18px",
-                }}
+                Export
+              </button>
+            </DownloadTableExcel>
+          )}
+        </div>
+
+        <div className="ep-filterbar">
+          <div className="ep-field">
+            <label className="ep-field__label">Group by</label>
+            <div className="ep-seg">
+              <button
+                type="button"
+                className={isClinic ? "is-active" : ""}
+                onClick={() => setGroupBy("ClinicLevel")}
               >
-                {/* Conditional Export Button based on groupBy */}
-                {groupBy === "ClinicLevel" && rowData.length > 0 && (
-                  <DownloadTableExcel
-                    filename="TagPerformance_ClinicLevel"
-                    sheet="ClinicLevel"
-                    currentTableRef={clinicTableRef.current}
-                  >
-                    <Button
-                      className="export-btn-responsive export-btn-mobile-mb"
-                      onClick={() => handleExport("clinic")}
-                    >
-                      Export <FaFileDownload className="mx-1" />
-                    </Button>
-                  </DownloadTableExcel>
-                )}
-
-                {groupBy === "UserLevel" && rowDataUser.length > 0 && (
-                  <DownloadTableExcel
-                    filename="TagPerformance_UserLevel"
-                    sheet="UserLevel"
-                    currentTableRef={userTableRef.current}
-                  >
-                    <Button
-                      className="export-btn-responsive export-btn-mobile-mb"
-                      onClick={() => handleExport("user")}
-                    >
-                      Export <FaFileDownload className="mx-1" />
-                    </Button>
-                  </DownloadTableExcel>
-                )}
-              </div>
-            </div>
-
-            <div className="d-flex filter_enterPrice mt-3 ">
-              <div
-                className="d-flex enterprise_filter"
-                style={{
-                  marginLeft: "14px",
-                }}
+                Clinic Level
+              </button>
+              <button
+                type="button"
+                className={!isClinic ? "is-active" : ""}
+                onClick={() => setGroupBy("UserLevel")}
               >
-                <p className="filter_enterPrice_title">Group by</p>
-                <div className="filter_enterPrice_btnContainer  mb-1">
-                  <div
-                    onClick={() => changeGroupByName("ClinicLevel")}
-                    className={`filter_enterPrice_btnContainer_left ${
-                      groupBy === "ClinicLevel" ? "active" : ""
-                    } `}
-                  >
-                    <p className="m-0 p-0">Clinic Level</p>
-                  </div>
-                  <div
-                    onClick={() => changeGroupByName("UserLevel")}
-                    className={`filter_enterPrice_btnContainer_right ${
-                      groupBy === "UserLevel" ? "active" : ""
-                    } `}
-                  >
-                    <p className="m-0 p-0">User Level</p>
-                  </div>
-                </div>
-              </div>
+                User Level
+              </button>
             </div>
-          </Col>
-        </Row>
-
-        <Row>
-          <Col>
-            <div className="d-flex align-items-center justify-content-between flex-wrap flex-md-nowrap">
-              <div className="w-100  text-md-start mb-2 mb-md-0">
-                <h6 className="text-secondary m-0"></h6>
-              </div>
-            </div>
-          </Col>
-        </Row>
+          </div>
+        </div>
 
         {isLoadingtagDetails ? (
-          <Skeleton
-            count={12}
-            style={{ height: "3rem" }}
-            baseColor="#f7f7f7"
-            highlightColor="#D4D4D8"
-            width="100%"
-          />
+          <div style={{ padding: 16 }}>
+            <Skeleton
+              count={12}
+              style={{ height: "2.2rem" }}
+              baseColor="#f7f7f7"
+              highlightColor="#D4D4D8"
+            />
+          </div>
         ) : (
-          <div
-            style={{
-              width: "97%",
-              whiteSpace: "nowrap",
-              overflow: "hidden",
-              overflowX: "scroll",
-              marginLeft: "14px",
-            }}
-          >
-            {groupBy === "ClinicLevel" ? (
-              <div className="table-container">
-                {" "}
-                <table
-                  className="table table-bordered mt-md-3 mt-0 p-3 w-20"
-                  ref={clinicTableRef}
-                >
-                  <thead style={{ backgroundColor: "#0c4e99" }}>
-                    {renderEnterpriseTableHeader()}
-                  </thead>
-                  <tbody>
-                    {!tagDetailsData || tagDetailsData.length === 0 ? (
-                      <tr>
-                        <td colSpan="4" className="text-center">
-                          No data present here
-                        </td>
-                      </tr>
-                    ) : (
-                      <>{renderEnterpriseTableRows()}</>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              <div className="table-container">
-                {" "}
-                <table
-                  className="table table-bordered mt-md-3 mt-0 p-3 w-20"
-                  ref={userTableRef}
-                >
-                  <thead style={{ backgroundColor: "#0c4e99" }}>
-                    {renderTagUselevelTableHeader()}
-                  </thead>
-                  <tbody>
-                    {!tagDetailsData || tagDetailsData.length === 0 ? (
-                      <tr>
-                        <td colSpan="4" className="text-center">
-                          No data present here
-                        </td>
-                      </tr>
-                    ) : (
-                      <>{rendertagUserTableRows()}</>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            )}
+          <div className="ep-scroll">
+            <table className="ep-table ep-table--left" ref={tableRef}>
+              <thead>
+                <tr>
+                  <th style={{ cursor: "default" }}>
+                    {isClinic ? "User Name" : "Clinic Name"}
+                  </th>
+                  <th style={{ cursor: "default" }}># Tags Assigned</th>
+                  <th style={{ cursor: "default" }}>Last Assigned On</th>
+                </tr>
+              </thead>
+              <tbody>
+                {!hasData ? (
+                  <tr>
+                    <td colSpan={3} className="ep-empty">
+                      No data present here
+                    </td>
+                  </tr>
+                ) : isClinic ? (
+                  renderClinicLevel()
+                ) : (
+                  renderUserLevel()
+                )}
+              </tbody>
+            </table>
           </div>
         )}
-      </Card>
+      </div>
 
       <TagPerformancePatientdetails
         newPatientsAddedShow={newPatientsAddedShow}
@@ -817,7 +358,7 @@ const TagPerformence = () => {
         setFilteredClinicData={setFilteredClinicData}
         filteredClinicData={filteredClinicData}
       />
-    </Container>
+    </div>
   );
 };
 

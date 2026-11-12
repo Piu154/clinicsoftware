@@ -1188,7 +1188,7 @@ $ar-stripe: #f7f9fb;
 }
 .ep-clinics {
   flex: 0 1 15rem;
-  min-width: 12rem;
+  min-width: 14rem;
   max-width: 100%;
 }
 .ep-clinics > * {
@@ -1451,7 +1451,7 @@ $ar-stripe: #f7f9fb;
 }
 .ep-clinics {
   flex: 0 1 15rem;
-  min-width: 11rem;
+  // min-width: 11rem;
 }
 .ep-clinics > * {
   max-width: 100%;
@@ -1466,4 +1466,71 @@ $ar-stripe: #f7f9fb;
   .ep-clinics {
     flex: 1 1 100%;
   }
+}
+.ep-filterbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  padding: 12px 16px;
+  border-bottom: 1px solid #eef0f4;
+}
+.ep-field__label {
+  white-space: nowrap;
+}
+.ep-clinics {
+  flex: 0 1 16rem;
+  min-width: 12rem;
+  max-width: 100%;
+}
+.ep-clinics > * {
+  max-width: 100%;
+}
+
+@media (max-width: 576px) {
+  .ep-clinics {
+    flex: 1 1 100%;
+  }
+}
+/////////enterprise AR////////
+
+
+.ep-link {
+  padding: 0;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  color: #0b6fa4;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+.ep-link:hover {
+  text-decoration: underline;
+}
+.ep-link--zero {
+  color: #98a2b3;
+  cursor: default;
+}
+.ep-link--zero:hover {
+  text-decoration: none;
+}
+.ep-table td.ep-name {
+  font-weight: 600;
+}
+.ep-table--left th,
+.ep-table--left td {
+  text-align: left;
+}
+//////////docttor dashboard css/////////
+.ep-band--sub td,
+.ep-band--sub td:first-child {
+  background: #f5f9ff;
+  color: #0b3d7a;
+  font-weight: 600;
+  padding-left: 28px;
+}
+.ep-table--left th,
+.ep-table--left td {
+  text-align: left;
 }

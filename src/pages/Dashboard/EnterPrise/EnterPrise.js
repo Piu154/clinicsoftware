@@ -552,34 +552,36 @@ const Dashboard = () => {
             </DownloadTableExcel>
           )}
         </div>
-        <div className="ep-field">
-          <label className="ep-field__label">Group by</label>
-          <div className="ep-seg">
-            <button
-              type="button"
-              className={groupBy === "Practice" ? "is-active" : ""}
-              onClick={() => setGroupBy("Practice")}
-            >
-              Practices
-            </button>
-            <button
-              type="button"
-              className={groupBy === "KPI" ? "is-active" : ""}
-              onClick={() => setGroupBy("KPI")}
-            >
-              KPI
-            </button>
+        <div className="ep-filterbar">
+          <div className="ep-field">
+            <label className="ep-field__label">Group by</label>
+            <div className="ep-seg">
+              <button
+                type="button"
+                className={groupBy === "Practice" ? "is-active" : ""}
+                onClick={() => setGroupBy("Practice")}
+              >
+                Practices
+              </button>
+              <button
+                type="button"
+                className={groupBy === "KPI" ? "is-active" : ""}
+                onClick={() => setGroupBy("KPI")}
+              >
+                KPI
+              </button>
+            </div>
           </div>
-              <div className="ep-clinics filter_enterprise">
-          <FilterEnterPrise
-            clinics={clinics}
-            enterPriseReportData={enterPriseReportData}
-            onFilter={handleFilteredData}
-          />
-        </div>
+
+          <div className="ep-clinics filter_enterprise">
+            <FilterEnterPrise
+              clinics={clinics}
+              enterPriseReportData={enterPriseReportData}
+              onFilter={handleFilteredData}
+            />
+          </div>
         </div>
 
-    
         {isLoadingEnterPrise ? (
           <div style={{ padding: 16 }}>
             <Skeleton
@@ -591,7 +593,7 @@ const Dashboard = () => {
           </div>
         ) : (
           <div className="ep-scroll">
-            <table className="ep-table" ref={tableRef}>
+            <table className="ep-table ep-table--left" ref={tableRef}>
               <thead>
                 <tr>
                   <th

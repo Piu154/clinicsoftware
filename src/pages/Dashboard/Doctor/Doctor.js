@@ -1,357 +1,151 @@
-import React, { useContext, useEffect, useRef, useState } from "react";
-import { Card, Col, Container, Row, Button } from "react-bootstrap";
-import FilterDashboard from "../dashboardHome/FilterDashboard";
-import { FaFileDownload } from "react-icons/fa";
+import React, { useContext, useMemo, useRef, useState } from "react";
 import { DownloadTableExcel } from "react-export-table-to-excel";
 import Skeleton from "react-loading-skeleton";
 import { useDispatch, useSelector } from "react-redux";
-import { AlertTitle } from "@mui/material";
+import FilterDashboard from "../dashboardHome/FilterDashboard";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
 import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 
+const METRICS = [
+  { key: "avgCollections", label: "Avg Collections", kind: "mean" },
+  { key: "collections", label: "Collections", kind: "sum" },
+  { key: "grossAmount", label: "Production", kind: "sum" },
+];
+
+const money = (v) =>
+  new Intl.NumberFormat("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+    style: "currency",
+    currency: "USD",
+  }).format(Number(v) || 0);
+
 const Dashboard = () => {
   const tableRef = useRef(null);
-  const [rowData, setRowData] = useState([]);
-  const [groupBy, setGroupBy] = useState("Practice");
+  const dispatch = useDispatch();
+  const [groupBy, setGroupBy] = useState("Practice"); // Practice | KPI | Provider
+
+  const { inputFields, startDate, endDate } = useContext(Context);
   const { doctorDashboardData, isLoadingDocotrDashboard } = useSelector(
     (state) => state.doctorDashboardtSlices,
   );
-  // console.log("doctorDashboardData", doctorDashboardData);
-  const dispatch = useDispatch();
-  const changeGroupByName = (type) => {
-    setGroupBy(type);
-  };
-  const { inputFields, startDate, endDate } = useContext(Context);
-  useEffect(() => {
-    if (doctorDashboardData && doctorDashboardData.length > 0) {
-      setRowData(doctorDashboardData);
-    } else {
-      setRowData([]);
-    }
-  }, [doctorDashboardData]);
-  const renderTableHeader = () => {
-    if (!rowData || rowData.length === 0) {
-      return (
-        <tr>
-          <th className="text-center text-white">KPI</th>
-          <th className="text-center text-white">Total</th>
-          <th className="text-center text-white">Average</th>
-        </tr>
-      );
-    }
 
-    const clinicWithMaxMonths = rowData.reduce((maxClinic, clinic) => {
-      return clinic.months.length > maxClinic.months.length
-        ? clinic
-        : maxClinic;
-    }, rowData[0]);
+  /* ---------- derived data ---------- */
+  const clinics = useMemo(
+    () =>
+      (Array.isArray(doctorDashboardData) ? doctorDashboardData : [])
+        .filter((c) => c && Array.isArray(c.months))
+        .map((c) => {
+          // providers across ALL months, not just the first one
+          const providers = [];
+          c.months.forEach((m) =>
+            (m.details || []).forEach((d) => {
+              if (!providers.includes(d.provName)) providers.push(d.provName);
+            }),
+          );
+          return { ...c, providers };
+        }),
+    [doctorDashboardData],
+  );
 
-    const headers = clinicWithMaxMonths.months?.map((month, index) => {
-      return month.monthName || "";
-    });
+  const months = useMemo(
+    () => [
+      ...new Set(clinics.flatMap((c) => c.months.map((m) => m.monthName))),
+    ],
+    [clinics],
+  );
 
-    return (
-      <tr style={{ backgroundColor: "gray" }}>
-        <th className="text-center" style={{ color: "white" }}>
-          KPI
-        </th>
-        {headers?.map((month, index) => (
-          <th
-            style={{ padding: "10px 50px", color: "white" }}
-            className="text-center"
-            key={index}
-          >
-            {month || ""}
-          </th>
-        ))}
-        <th className="text-center" style={{ color: "white" }}>
-          Total
-        </th>
-        <th className="text-center" style={{ color: "white" }}>
-          Average
-        </th>
-      </tr>
-    );
+  const value = (clinic, month, prov, key) => {
+    const m = clinic.months.find((x) => x.monthName === month);
+    const d = m?.details?.find((x) => x.provName === prov);
+    return Number(d?.[key]) || 0;
   };
 
-  const formatNumber = (amount) => {
-    return new Intl.NumberFormat("en-US", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-      style: "currency",
-      currency: "USD",
-    }).format(amount);
-  };
-
-  // Practice Table body***********************************************************************************
-  const renderTableRows = () => {
-    const clinicWithMaxMonths = rowData.reduce((maxClinic, clinic) => {
-      return clinic.months.length > maxClinic.months.length
-        ? clinic
-        : maxClinic;
-    }, rowData[0]);
-
-    const maxMonths = clinicWithMaxMonths.months?.map((m) => m.monthName);
-
-    return rowData?.map((clinic, clinicIndex) => {
-      return (
-        <React.Fragment key={clinicIndex}>
-          {/* Clinic Row */}
-          {groupBy === "Practice" && (
-            <tr className="clinic-row">
-              <td
-                colSpan={maxMonths.length + 3}
-                className=""
-                style={{
-                  backgroundColor: "#002F6C",
-                  color: "white",
-                }}
-              >
-                {clinic.clinicName}
-              </td>
-            </tr>
-          )}
-
-          {clinic.months.length > 0 &&
-            clinic.months[0].details?.map((provider, providerIndex) => {
-              let totalCollections = 0;
-              let totalProduction = 0;
-              let totalAvgCollections = 0;
-              let monthCount = maxMonths.length;
-
-              const monthlyValues = maxMonths?.map((month, i) => {
-                const matchedMonth = clinic.months.find(
-                  (m) => m.monthName === month,
-                );
-                const matchedProvider = matchedMonth
-                  ? matchedMonth.details.find(
-                      (d) => d.provName === provider.provName,
-                    )
-                  : null;
-
-                const collection = matchedProvider
-                  ? matchedProvider.collections
-                  : 0;
-
-                const production = matchedProvider
-                  ? matchedProvider.grossAmount
-                  : 0;
-
-                const avgCollection = matchedProvider
-                  ? matchedProvider.avgCollections
-                  : 0;
-
-                totalCollections += collection;
-                totalProduction += production;
-                totalAvgCollections += avgCollection;
-
-                return {
-                  collection,
-                  production,
-                  avgCollection,
-                };
-              });
-
-              const avgCollections = (totalCollections / monthCount).toFixed(2);
-              const avgProduction = (totalProduction / monthCount).toFixed(2);
-
-              return (
-                <React.Fragment key={providerIndex}>
-                  {/* Provider Row */}
-                  <tr>
-                    <td
-                      colSpan={maxMonths.length + 3}
-                      style={{
-                        backgroundColor: "#0c4e99",
-                        color: "white",
-                      }}
-                    >
-                      {provider.provName}
-                    </td>
-                  </tr>
-
-                  {/* Production KPI */}
-                  <tr>
-                    <td>Avg Collections</td>
-                    {monthlyValues?.map((data, i) => (
-                      <td key={i} className="text-right">
-                        {formatNumber(data.avgCollection)}
-                      </td>
-                    ))}
-                    <td className="text-right">
-                      {formatNumber(totalAvgCollections)}
-                    </td>
-                    <td className="text-right">
-                      {formatNumber(
-                        (totalAvgCollections / monthCount).toFixed(2),
-                      )}
-                    </td>
-                  </tr>
-
-                  {/* Collections KPI */}
-                  <tr>
-                    <td>Collections</td>
-                    {monthlyValues?.map((data, i) => (
-                      <td key={i} className="text-right">
-                        {formatNumber(data.collection)}
-                      </td>
-                    ))}
-                    <td className="text-right">
-                      {formatNumber(totalCollections)}
-                    </td>
-                    <td className="text-right">
-                      {formatNumber(avgCollections)}
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>Production</td>
-                    {monthlyValues?.map((data, i) => (
-                      <td key={i} className="text-right">
-                        {formatNumber(data.production)}
-                      </td>
-                    ))}
-                    <td className="text-right">
-                      {formatNumber(totalProduction)}
-                    </td>
-                    <td className="text-right">
-                      {formatNumber(avgProduction)}
-                    </td>
-                  </tr>
-                  {/* Avg Collections KPI */}
-                </React.Fragment>
-              );
-            })}
-        </React.Fragment>
-      );
-    });
-  };
-
-  const months = [
-    ...new Set(
-      rowData?.flatMap((clinic) => clinic.months?.map((m) => m.monthName)),
-    ),
-  ];
-
-  const transformData = (rowData) => {
-    const mapDetails = (key) => {
-      return rowData?.map((clinic) => {
-        const childData = clinic.months.flatMap((month) =>
-          month.details?.map((detail) => ({
-            provName: detail.provName,
-            monthName: month.monthName,
-            [key]: detail[key],
-          })),
-        );
-
-        return {
-          clinicName: clinic.clinicName,
-          childData,
-        };
-      });
+  const series = (clinic, prov, metric) => {
+    const vals = months.map((mo) => value(clinic, mo, prov, metric.key));
+    const sum = vals.reduce((s, x) => s + x, 0);
+    const avg = months.length ? sum / months.length : 0;
+    return {
+      vals,
+      total: metric.kind === "sum" ? sum : null, // a sum of averages is meaningless
+      average: avg,
     };
-
-    const demoData = [
-      {
-        title1: "Avg Collections",
-        title: "avgCollections",
-        data: mapDetails("avgCollections"),
-      },
-      {
-        title1: "Collections",
-        title: "collections",
-        data: mapDetails("collections"),
-      },
-
-      {
-        title1: "Production",
-        title: "grossAmount",
-        data: mapDetails("grossAmount"),
-      },
-    ];
-
-    return demoData;
   };
 
-  //*********************************************************************************** KPI Table body
-  const renderTableKPI = () => {
-    const formattedData = transformData(rowData);
+  /* ---------- render helpers ---------- */
+  const row = (key, cls, label, s) => (
+    <tr key={key} className={cls}>
+      <td>{label}</td>
+      {s.vals.map((v, i) => (
+        <td key={i}>{money(v)}</td>
+      ))}
+      <td>{s.total === null ? "—" : money(s.total)}</td>
+      <td>{money(s.average)}</td>
+    </tr>
+  );
 
-    return formattedData?.map((metric, metricIndex) => (
-      <React.Fragment key={metricIndex}>
-        {/* Metric Title Row */}
-        <tr className="header-row">
-          <td
-            colSpan={months.length + 3}
-            style={{ backgroundColor: "#002F6C", color: "white" }}
-          >
-            {metric.title1.charAt(0).toUpperCase() + metric.title1.slice(1)}
-          </td>
-        </tr>
+  const band = (key, label, extra = "") => (
+    <tr key={key} className={`ep-band ${extra}`}>
+      <td>{label}</td>
+      <td colSpan={months.length + 2} />
+    </tr>
+  );
 
-        {metric.data?.map((clinic, clinicIndex) => (
-          <React.Fragment key={clinicIndex}>
-            {/* Clinic Row */}
-            <tr>
-              <td
-                colSpan={months.length + 3}
-                style={{ backgroundColor: "#0c4e99", color: "white" }}
-              >
-                {clinic.clinicName}
-              </td>
-            </tr>
+  const providerBlock = (clinic, prov, keyBase, label) => (
+    <React.Fragment key={keyBase}>
+      {band(`${keyBase}-b`, label, "ep-band--sub")}
+      {METRICS.map((m, i) =>
+        row(
+          `${keyBase}-${m.key}`,
+          `ep-row ${i % 2 ? "ep-row--alt" : ""}`,
+          m.label,
+          series(clinic, prov, m),
+        ),
+      )}
+    </React.Fragment>
+  );
 
-            {clinic?.childData?.map((provider, providerIndex) => {
-              let totalValue = 0;
-              let monthCount = months.length;
+  const renderPractice = () =>
+    clinics.map((clinic, ci) => (
+      <React.Fragment key={ci}>
+        {band(`c${ci}`, clinic.clinicName)}
+        {clinic.providers.map((prov, pi) =>
+          providerBlock(clinic, prov, `${ci}-${pi}`, prov),
+        )}
+      </React.Fragment>
+    ));
 
-              // Calculate total and average for the provider
-              months.forEach((month) => {
-                const providerMonthData = clinic.childData.find(
-                  (d) =>
-                    d.provName === provider.provName && d.monthName === month,
-                );
-                if (providerMonthData) {
-                  totalValue += providerMonthData[metric.title] || 0;
-                }
-              });
+  const renderProvider = () =>
+    clinics.flatMap((clinic, ci) =>
+      clinic.providers.map((prov, pi) =>
+        providerBlock(
+          clinic,
+          prov,
+          `${ci}-${pi}`,
+          `${prov} (${clinic.clinicName})`,
+        ),
+      ),
+    );
 
-              const avgValue = (totalValue / monthCount).toFixed(2);
-
-              return (
-                <React.Fragment key={providerIndex}>
-                  <tr>
-                    <td style={{ color: "#4C5C68", fontWeight: "600" }}>
-                      {provider.provName}
-                    </td>
-
-                    {months?.map((month, i) => {
-                      const providerMonthData = clinic.childData.find(
-                        (d) =>
-                          d.provName === provider.provName &&
-                          d.monthName === month,
-                      );
-                      const value = providerMonthData
-                        ? providerMonthData[metric.title]
-                        : 0;
-                      return (
-                        <td key={i} className="text-right">
-                          {formatNumber(value)}
-                        </td>
-                      );
-                    })}
-
-                    <td className="text-right">{formatNumber(totalValue)}</td>
-
-                    <td className="text-right">{formatNumber(avgValue)}</td>
-                  </tr>
-                </React.Fragment>
-              );
-            })}
+  const renderKpi = () =>
+    METRICS.map((m) => (
+      <React.Fragment key={m.key}>
+        {band(`k-${m.key}`, m.label)}
+        {clinics.map((clinic, ci) => (
+          <React.Fragment key={ci}>
+            {band(`k-${m.key}-${ci}`, clinic.clinicName, "ep-band--sub")}
+            {clinic.providers.map((prov, pi) =>
+              row(
+                `k-${m.key}-${ci}-${pi}`,
+                `ep-row ${pi % 2 ? "ep-row--alt" : ""}`,
+                prov,
+                series(clinic, prov, m),
+              ),
+            )}
           </React.Fragment>
         ))}
       </React.Fragment>
     ));
-  };
 
   const handleExport = () => {
     dispatch(
@@ -362,141 +156,97 @@ const Dashboard = () => {
     );
   };
 
+  /* ---------- UI ---------- */
   return (
-    <Container fluid className="mt-2">
-      <div className="filter_dashboard_left_side d-flex align-items-center mb-2">
-        <div className="mx-2">
-          <FilterDashboard />
-        </div>
+    <div className="ep-page">
+      <div className="ep-toolbar">
+        <FilterDashboard />
       </div>
-      <Card className="mt-3 p-3 rounded_md shadow-md">
-        <Row>
-          <Col>
-            <div className="d-flex align-items-center justify-content-between">
-              <div className="d-flex">
-                <h6 className="text-secondary">Doctors</h6>
-              </div>
-              <div className="w-100 d-flex justify-content-end export-btn-wrapper">
-                {rowData.length > 0 && (
-                  <DownloadTableExcel
-                    filename="DoctorReport"
-                    sheet="ReportSheet"
-                    currentTableRef={tableRef.current}
-                  >
-                    <Button
-                      className="export-btn-responsive"
-                      onClick={handleExport}
-                    >
-                      Export <FaFileDownload className="mx-1" />
-                    </Button>
-                  </DownloadTableExcel>
-                )}
-              </div>
+
+      <div className="ep-card">
+        <div className="ep-card__bar">
+          <h6 className="ep-card__title">Doctors</h6>
+          {clinics.length > 0 && (
+            <DownloadTableExcel
+              filename="DoctorReport"
+              sheet="ReportSheet"
+              currentTableRef={tableRef.current}
+            >
+              <button
+                type="button"
+                className="ep-export"
+                onClick={handleExport}
+              >
+                Export
+              </button>
+            </DownloadTableExcel>
+          )}
+        </div>
+
+        <div className="ep-filterbar">
+          <div className="ep-field">
+            <label className="ep-field__label">Group by</label>
+            <div className="ep-seg">
+              {["Practice", "KPI", "Provider"].map((g) => (
+                <button
+                  key={g}
+                  type="button"
+                  className={groupBy === g ? "is-active" : ""}
+                  onClick={() => setGroupBy(g)}
+                >
+                  {g}
+                </button>
+              ))}
             </div>
-            <div className="d-flex filter_doctor">
-              <p className="filter_doctor_title">Group by</p>
-              <div className="filter_doctor_btnContainer">
-                <div
-                  onClick={() => changeGroupByName("Practice")}
-                  className={`filter_doctor_btnContainer_left ${
-                    groupBy === "Practice" ? "active" : ""
-                  }`}
-                >
-                  <p className="m-0 p-0">Practice</p>
-                </div>
-                <div
-                  onClick={() => changeGroupByName("KPI")}
-                  className={`filter_doctor_btnContainer_middle ${
-                    groupBy === "KPI" ? "active" : ""
-                  }`}
-                >
-                  <p className="m-0 p-0">KPI</p>
-                </div>
-                <div
-                  onClick={() => changeGroupByName("Provider")}
-                  className={`filter_doctor_btnContainer_right ${
-                    groupBy === "Provider" ? "active" : ""
-                  }`}
-                >
-                  <p className="m-0 p-0">Provider</p>
-                </div>
-              </div>
-            </div>
-          </Col>
-        </Row>
+          </div>
+        </div>
+
         {isLoadingDocotrDashboard ? (
-          <Skeleton
-            count={12}
-            style={{ height: "3rem" }}
-            baseColor="#f7f7f7"
-            highlightColor="#D4D4D8"
-            width="100%"
-          />
+          <div style={{ padding: 16 }}>
+            <Skeleton
+              count={12}
+              style={{ height: "2.2rem" }}
+              baseColor="#f7f7f7"
+              highlightColor="#D4D4D8"
+            />
+          </div>
         ) : (
-          <div
-            style={{
-              width: "100%",
-              whiteSpace: "nowrap",
-              overflow: "hidden",
-              overflowX: "scroll",
-            }}
-          >
-            {groupBy === "Practice" ? (
-              <div className="table-container">
-                <table className="table table-bordered mt-3" ref={tableRef}>
-                  <thead>{renderTableHeader()}</thead>
-                  <tbody>
-                    {rowData?.length === 0 ? (
-                      <tr>
-                        <td colSpan={months.length + 3} className="text-center">
-                          No data present here
-                        </td>
-                      </tr>
-                    ) : (
-                      renderTableRows()
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            ) : groupBy === "KPI" ? (
-              <div className="table-container">
-                <table className="table table-bordered mt-3" ref={tableRef}>
-                  <thead>{renderTableHeader()}</thead>
-                  <tbody>
-                    {transformData?.length === 0 ? (
-                      <tr>
-                        <td colSpan={months.length + 3} className="text-center">
-                          No data present here
-                        </td>
-                      </tr>
-                    ) : (
-                      renderTableKPI()
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            ) : groupBy === "Provider" ? (
-              <div className="table-container">
-                <table className="table table-bordered mt-3" ref={tableRef}>
-                  <thead>{renderTableHeader()}</thead>
-                  <tbody>
-                    {rowData?.length === 0 ? (
-                      <tr>
-                        <td colSpan={months.length + 3} className="text-center">
-                          No data present here
-                        </td>
-                      </tr>
-                    ) : (
-                      renderTableRows()
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            ) : null}
+          <div className="ep-scroll">
+            <table className="ep-table ep-table--left" ref={tableRef}>
+              <thead>
+                <tr>
+                  <th style={{ cursor: "default" }}>
+                    {groupBy === "KPI" ? "Provider" : "KPI"}
+                  </th>
+                  {months.map((mo) => (
+                    <th key={mo} style={{ cursor: "default" }}>
+                      {mo}
+                    </th>
+                  ))}
+                  <th style={{ cursor: "default" }}>Total</th>
+                  <th style={{ cursor: "default" }}>Average</th>
+                </tr>
+              </thead>
+              <tbody>
+                {clinics.length === 0 ? (
+                  <tr>
+                    <td colSpan={months.length + 3} className="ep-empty">
+                      No data present here
+                    </td>
+                  </tr>
+                ) : groupBy === "Practice" ? (
+                  renderPractice()
+                ) : groupBy === "KPI" ? (
+                  renderKpi()
+                ) : (
+                  renderProvider()
+                )}
+              </tbody>
+            </table>
           </div>
         )}
-      </Card>
-    </Container>
+      </div>
+    </div>
   );
 };
 

@@ -55,12 +55,12 @@ const ClinicSearch = () => {
   // ── SignalR: Connect + Join Clinic Group ────────────────────────────────────
   useEffect(() => {
     // Guard: if import failed for any reason, bail out safely
-    if (!connection) {
-      console.error(
-        "SignalR connection object is undefined. Check signalrService.js export.",
-      );
-      return;
-    }
+    // if (!connection) {
+    //   console.error(
+    //     "SignalR connection object is undefined. Check signalrService.js export.",
+    //   );
+    //   return;
+    // }
 
     async function connectSignalR() {
       try {
@@ -94,7 +94,7 @@ const ClinicSearch = () => {
   const prevClinicRef = useRef(null);
 
   useEffect(() => {
-    if (!connection || !inputFields) return;
+    // if (!connection || !inputFields) return;
 
     async function switchClinicGroup() {
       try {

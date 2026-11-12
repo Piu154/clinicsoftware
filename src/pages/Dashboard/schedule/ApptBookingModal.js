@@ -284,9 +284,9 @@ const ApptBookingModal = ({ isApptBookOpen, setIsApptBookOpen, slotInfo }) => {
                   currentDate: moment(slotInfo.start).format("YYYY-MM-DD"),
                 }),
               );
-              // toast.success(`${res?.data?.data}`, {
-              //   position: "top-right",
-              // });
+              toast.success(`${res?.data?.data}`, {
+                position: "top-right",
+              });
               setPatientSearch("");
               setFormData({
                 firstName: "",

@@ -128,8 +128,8 @@ const FilterEnterPrise = ({ clinics, enterPriseReportData, onFilter }) => {
       style={{
         overflow: "auto",
         width: "125%",
-        margin: "0 auto",
-        marginLeft: "1.2rem",
+        // margin: "0 auto",
+        // marginLeft: "1.2rem",
       }}
       className="filter_popover"
       placeholder="Select Clinics"
