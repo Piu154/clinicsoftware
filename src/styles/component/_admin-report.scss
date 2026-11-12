@@ -1534,3 +1534,71 @@ $ar-stripe: #f7f9fb;
 .ep-table--left td {
   text-align: left;
 }
+//////////overview/
+.po-title {
+  margin: 0 0 14px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #101828;
+}
+.po-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.po-card {
+  position: relative;
+  padding: 14px 16px 14px 20px;
+  background: #fff;
+  border: 1px solid #e4e7ec;
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+  overflow: hidden;
+}
+.po-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--accent, #0d6efd);
+}
+.po-card__label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #667085;
+}
+.po-card__value {
+  margin-top: 6px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #101828;
+  font-variant-numeric: tabular-nums;
+}
+.po-card__value--empty {
+  color: #98a2b3;
+  font-weight: 500;
+}
+.po-card--danger {
+  --accent: #f04438;
+  background: #fff6f5;
+  border-color: #fecdca;
+}
+.po-card--danger .po-card__label,
+.po-card--danger .po-card__value {
+  color: #b42318;
+}
+
+@media (max-width: 768px) {
+  .po-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 480px) {
+  .po-grid {
+    grid-template-columns: 1fr;
+  }
+}

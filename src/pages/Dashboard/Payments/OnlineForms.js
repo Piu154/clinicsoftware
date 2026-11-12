@@ -461,7 +461,7 @@ const OnlineForms = () => {
         loading={isLoadingOnlineForm}
         showExport={false}
         leftAlign
-        dateFormat="MM/DD/YYYY"
+        dateFormat="MM-DD-YYYY"
         countLabel={["form", "forms"]}
         emptyText="No forms found"
                toolbar={
