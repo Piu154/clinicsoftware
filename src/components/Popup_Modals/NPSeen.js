@@ -1,22 +1,44 @@
-import React, { useCallback, useContext, useEffect } from "react";
-import { Button, Modal } from "react-bootstrap";
-import Grid from "../common/ModalGrid";
-import { useRef } from "react";
-import { useState } from "react";
-import { useSelector, useDispatch } from "react-redux";
-import { Context } from "../common/AppCentralisedDataStore";
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { Modal } from "react-bootstrap";
+import { useDispatch, useSelector } from "react-redux";
 import moment from "moment";
-import SelectedPatientOverview from "../PatientOverviews/SelectedPatientOverview";
-import { FaFileDownload } from "react-icons/fa";
-import { fetchTreatmentPlan } from "../../redux/PracticeIQSlice/PracticeIQSlice";
-import { fetchNPSeen } from "../../redux/PracticeIQSlice/DashboardDataSlice";
-import NPSeenTag from "./NPSeenTag";
 import { toast } from "react-toastify";
-import axiosInstance from "../../helper/axiosInstance/axiosInstance";
-import { audittrial } from "../../redux/AudittrailSlice/AudittrailSlice";
 import { SiGoogleforms } from "react-icons/si";
-import ClinicFormsModalSchedule from "../../pages/Dashboard/AppointmentList/ClinicFormsModalSchedular";
+import { Context } from "../common/AppCentralisedDataStore";
+import SelectedPatientOverview from "../PatientOverviews/SelectedPatientOverview";
+import axiosInstance from "../../helper/axiosInstance/axiosInstance";
+import { fetchNPSeen } from "../../redux/PracticeIQSlice/DashboardDataSlice";
+import { audittrial } from "../../redux/AudittrailSlice/AudittrailSlice";
+import NPSeenTag from "./NPSeenTag";
 import NpSeenClinicFormsModalSchedule from "../../pages/Dashboard/AppointmentList/NpSeenClinicFormsModalSchedule";
+
+const fmtDate = (v) => (v ? moment(v).format("MM-DD-YYYY") : "");
+const fmtServices = (v) => (v ? String(v).replace(/,/g, ", ") : "");
+const PAGE_SIZES = [10, 25, 50, 100];
+
+const COLUMNS = [
+  { key: "patient", label: "Patient", width: 220, link: true },
+  { key: "phonenumber", label: "Phone No.", width: 140, link: true },
+  { key: "firstseen", label: "First Seen", width: 120, type: "date" },
+  { key: "services", label: "Service", width: 340, wrap: true, format: fmtServices },
+  { key: "procfee", label: "$ Amount", width: 110 },
+  { key: "provAbbr", label: "Provider", width: 200 },
+  { key: "formsSent", label: "Forms Send", width: 120 },
+  { key: "formsFilled", label: "Forms Filled", width: 120 },
+];
+
+const cellText = (col, r) => {
+  if (col.type === "date") return fmtDate(r[col.key]);
+  if (col.format) return String(col.format(r[col.key]) ?? "");
+  return String(r[col.key] ?? "");
+};
 
 const NPSeen = ({
   showModal,
@@ -25,94 +47,213 @@ const NPSeen = ({
   clinicId,
   isopd = false,
 }) => {
-  const [selectedCount, setSelectedCount] = useState(0);
-  const [globalTags, setGlobalTags] = useState([]);
-  const [tags, setTags] = useState([]);
-  const { practiceIQTxPatientOverview, isLoadingPatientOverview } = useSelector(
-    (state) => state.practiceIQList,
-  );
-  const [paramsData, setParamsdata] = useState([]);
   const dispatch = useDispatch();
-  const gridRef = useRef();
-  const [rowData, setRowData] = useState([]);
+
   const [patientOverViewData, setPatientOverViewData] = useState([]);
   const [patientOverViewModal, setPatientOverViewModal] = useState(false);
-  const [hasSelection, setHasSelection] = useState(false);
-  const filterIcons = {
-    Forms: <SiGoogleforms />,
-  };
-  const [selectedFilters, setSelectedFilters] = useState({
-    Forms: true,
-  });
+  const [showFormsModal, setShowFormsModal] = useState(false);
+  const [paramsData, setParamsdata] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
-  const {
-    inputFieldsValue,
-    setPatientInputFields,
-    startDate,
-    endDate,
-    inputFields,
-  } = useContext(Context);
+  const [globalTags, setGlobalTags] = useState([]);
+  const [tags, setTags] = useState([]);
+
+  const [filters, setFilters] = useState({});
+  const [sort, setSort] = useState({ key: null, dir: "asc" });
+  const [selectedIds, setSelectedIds] = useState(() => new Set());
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+
+  const { inputFieldsValue, setPatientInputFields, startDate, endDate, inputFields } =
+    useContext(Context);
+
+  const { NPSeenList, isLoadingNPSeen } = useSelector(
+    (state) => state.practiceIQData,
+  );
+
+  const rows = useMemo(
+    () =>
+      Array.isArray(NPSeenList) ? NPSeenList.filter((r) => r?.id !== 0) : [],
+    [NPSeenList],
+  );
+
+  /* ---------- tags ---------- */
+  const filterValidTags = (tagData, cId) => {
+    if (!Array.isArray(tagData)) return [];
+    const seen = new Set();
+    const unique = [];
+    for (const tag of tagData) {
+      const ok = tag.isActive && (tag.clinicId === cId || tag.clinicId === 0);
+      if (ok && !seen.has(tag.tagName)) {
+        seen.add(tag.tagName);
+        unique.push(tag);
+      }
+    }
+    return unique;
+  };
+
+  useEffect(() => {
+    if (addTagData && clinicId) {
+      setGlobalTags(filterValidTags(addTagData, clinicId));
+    }
+  }, [addTagData, clinicId]);
+
+  /* ---------- fetch ---------- */
   useEffect(() => {
     if (showModal) {
       dispatch(fetchNPSeen({ startDate, endDate, inputFields }));
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [startDate, endDate, inputFields, showModal]);
-  const { NPSeenList, isLoadingNPSeen } = useSelector(
-    (state) => state.practiceIQData,
-  );
-  // console.log("NPSeenList", NPSeenList);
-  const [showFormsModal, setShowFormsModal] = useState(false);
-  const openPatientOverView = (params) => {
-    const patientId = params?.data?.patientId;
-    // console.log('patientId :>> ', patientId);
-    setPatientOverViewData(patientId);
-    setPatientOverViewModal(true);
-    setPatientInputFields(patientId);
-    // console.log("patientOverViewData", patientOverViewData);
-  };
-  const onSelectionChanged = () => {
-    const selectedRows = gridRef.current?.api?.getSelectedRows?.() || [];
-    setHasSelection(selectedRows.length > 0);
-    setSelectedCount(selectedRows.length);
-  };
-  const filterValidTags = (tagData, clinicId) => {
-    if (!Array.isArray(tagData)) return [];
 
-    const seenTagNames = new Set();
-    const uniqueTags = [];
-
-    for (const tag of tagData) {
-      const isValidTag =
-        tag.isActive && (tag.clinicId === clinicId || tag.clinicId === 0);
-
-      if (isValidTag && !seenTagNames.has(tag.tagName)) {
-        seenTagNames.add(tag.tagName);
-        uniqueTags.push(tag);
+  /* ---------- filter + sort ---------- */
+  const visibleRows = useMemo(() => {
+    let out = rows.filter((r) => {
+      for (const col of COLUMNS) {
+        const f = (filters[col.key] || "").trim().toLowerCase();
+        if (f && !cellText(col, r).toLowerCase().includes(f)) return false;
       }
-    }
+      return true;
+    });
 
-    return uniqueTags;
-  };
-  useEffect(() => {
-    if (addTagData && clinicId) {
-      const filteredTags = filterValidTags(addTagData, clinicId);
-      setGlobalTags(filteredTags);
+    if (sort.key) {
+      const col = COLUMNS.find((c) => c.key === sort.key);
+      const dir = sort.dir === "asc" ? 1 : -1;
+      out = [...out].sort((a, b) => {
+        if (col.type === "date") {
+          return (
+            (moment(a[col.key]).valueOf() - moment(b[col.key]).valueOf()) * dir
+          );
+        }
+        return cellText(col, a).localeCompare(cellText(col, b)) * dir;
+      });
     }
-  }, [addTagData, clinicId]);
+    return out;
+  }, [rows, filters, sort]);
+
+  const toggleSort = (key) =>
+    setSort((prev) =>
+      prev.key === key
+        ? { key, dir: prev.dir === "asc" ? "desc" : "asc" }
+        : { key, dir: "asc" },
+    );
+
+  /* ---------- pagination ---------- */
+  useEffect(() => {
+    setPage(1);
+  }, [filters, sort, pageSize]);
+
+  const totalRows = visibleRows.length;
+  const totalPages = Math.max(1, Math.ceil(totalRows / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const startIdx = (safePage - 1) * pageSize;
+  const pagedRows = visibleRows.slice(startIdx, startIdx + pageSize);
+
+  const pageNumbers = useMemo(() => {
+    const maxBtns = 5;
+    let start = Math.max(1, safePage - Math.floor(maxBtns / 2));
+    const end = Math.min(totalPages, start + maxBtns - 1);
+    start = Math.max(1, end - maxBtns + 1);
+    const list = [];
+    for (let i = start; i <= end; i++) list.push(i);
+    return list;
+  }, [safePage, totalPages]);
+
+  /* ---------- selection (select-all = current page) ---------- */
+  const hasSelection = selectedIds.size > 0;
+  const allPageSelected =
+    pagedRows.length > 0 && pagedRows.every((r) => selectedIds.has(r.patientId));
+  const somePageSelected =
+    pagedRows.some((r) => selectedIds.has(r.patientId)) && !allPageSelected;
+
+  const toggleRow = (id) =>
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
+  const toggleAllPage = () =>
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (allPageSelected) pagedRows.forEach((r) => next.delete(r.patientId));
+      else pagedRows.forEach((r) => next.add(r.patientId));
+      return next;
+    });
+
+  const selectedRows = useMemo(
+    () => rows.filter((r) => selectedIds.has(r.patientId)),
+    [rows, selectedIds],
+  );
+
+  /* AG-Grid-like shim so NPSeenTag / NpSeenClinicFormsModalSchedule (which receive gridRef) keep working */
+  const gridRef = useRef({ api: {} });
+  useEffect(() => {
+    gridRef.current = {
+      api: {
+        getSelectedRows: () => selectedRows,
+        getSelectedNodes: () => selectedRows.map((data) => ({ data })),
+        deselectAll: () => setSelectedIds(new Set()),
+        paginationGoToPage: () => setPage(1),
+        refreshCells: () => {},
+      },
+    };
+  }, [selectedRows]);
+
+  /* ---------- actions ---------- */
+  const openPatientOverView = (row) => {
+    const patientId = row?.patientId;
+    setPatientOverViewData(patientId);
+    setPatientInputFields(patientId);
+    setPatientOverViewModal(true);
+  };
+
+  const onBtnExport = useCallback(() => {
+    dispatch(
+      audittrial({
+        clinicId: inputFields,
+        comment: `NP Seen Excel exported : ${startDate} to ${endDate}`,
+      }),
+    );
+
+    const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const header = COLUMNS.map((c) => esc(c.label)).join(",");
+    // exports ALL filtered rows, not just the current page
+    const body = visibleRows.map((r) =>
+      COLUMNS.map((c) => esc(cellText(c, r))).join(","),
+    );
+
+    const blob = new Blob([[header, ...body].join("\n")], {
+      type: "text/csv;charset=utf-8;",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${inputFieldsValue} NP Seen.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, [dispatch, inputFields, startDate, endDate, visibleRows, inputFieldsValue]);
+
+  const handleClose = () => {
+    setShowModal(false);
+    setTags([]);
+    setSelectedIds(new Set());
+    setIsLoading(false);
+    setFilters({});
+    setSort({ key: null, dir: "asc" });
+    setPage(1);
+    setPageSize(10);
+  };
 
   const handleAssignData = async () => {
-    const selectedRows = gridRef.current?.api?.getSelectedRows?.() || [];
     const patId = [...new Set(selectedRows.map((row) => row.patientId))];
-    // console.log("patId", patId);
-    // console.log("selectedRows", selectedRows);
 
     if (tags.length === 0) {
-      toast.error("Please select at least one tag.", {
-        position: "top-right",
-      });
+      toast.error("Please select at least one tag.", { position: "top-right" });
       return;
     }
-
     if (patId.length === 0) {
       toast.error("Please select at least one patient.", {
         position: "top-right",
@@ -120,9 +261,7 @@ const NPSeen = ({
       return;
     }
 
-    gridRef.current.api.paginationGoToPage(0);
     setIsLoading(true);
-
     try {
       const response = await axiosInstance.post(
         `/api/Patient/postassigntag/${clinicId}/tag/${tags[0]?.id}/${tags[0]?.name}`,
@@ -133,180 +272,25 @@ const NPSeen = ({
         toast.success("Tag Added Successfully for all patient", {
           position: "top-right",
         });
-        if (gridRef?.current?.api) {
-          gridRef.current.api.deselectAll();
-        }
+        setSelectedIds(new Set());
         setTags([]);
-
-        // Refresh tags from addTagData after successful assignment
         if (addTagData) {
-          const filteredTags = filterValidTags(addTagData, clinicId);
-          setGlobalTags(filteredTags);
+          setGlobalTags(filterValidTags(addTagData, clinicId));
         }
-
-        setIsLoading(false);
       } else {
         toast.error("Failed to Add Tag", { position: "top-right" });
-        setIsLoading(false);
       }
     } catch (error) {
       console.error("API Error:", error);
       toast.error("Something went wrong. Please try again.", {
         position: "top-right",
       });
+    } finally {
       setIsLoading(false);
     }
   };
-  // console.log("globalTags", globalTags);
-  const [columnDefs] = useState([
-    {
-      headerName: "",
-      field: "checkbox",
-      checkboxSelection: true,
-      headerCheckboxSelection: true,
-      filter: false,
-      sortable: false,
-      floatingFilter: false,
-      resizable: false,
-      suppressMenu: true,
-      cellClass: "ag-center-cols-cell",
-      cellStyle: { cursor: "pointer" },
-    },
 
-    {
-      headerName: "Patient",
-      field: "patient",
-      floatingFilter: true,
-      width: 300,
-      minWidth: 250,
-      cellRenderer: function (params) {
-        return (
-          <p
-            className="ag_grid_caps cursors head_td "
-            onClick={() => openPatientOverView(params)}
-          >
-            {params.value}
-          </p>
-        );
-      },
-    },
-    {
-      headerName: "Phone No.",
-      field: "phonenumber",
-      floatingFilter: true,
-      width: 150,
-      minWidth: 150,
-
-      cellRenderer: function (params) {
-        return (
-          <p
-            className="ag_grid_caps cursors head_td "
-            onClick={() => openPatientOverView(params)}
-          >
-            {params.value}
-          </p>
-        );
-      },
-    },
-    {
-      headerName: "First Seen",
-      field: "firstseen",
-      width: 100,
-      minWidth: 120,
-      cellRenderer: (params) => (
-        <p>{params.value ? moment(params.value).format("MM-DD-YYYY") : ""}</p>
-      ),
-    },
-
-    {
-      headerName: "Service",
-      field: "services",
-      width: 370,
-      minWidth: 370,
-      cellRenderer: function (params) {
-        // console.log("params.value", params.value);
-        const services = params.value?.replace(/,/g, ", ") || "";
-
-        // console.log("services", services);
-        return <p className="ag_grid_caps cursors">{services}</p>;
-      },
-    },
-
-    {
-      headerName: "$ Amount ",
-      field: "procfee",
-      width: 100,
-      minWidth: 120,
-      cellRenderer: function (params) {
-        return <p className="ag_grid_caps cursors ">{params.value}</p>;
-      },
-    },
-    {
-      headerName: "Provider ",
-      field: "provAbbr",
-      width: 450,
-      minWidth: 450,
-      cellRenderer: function (params) {
-        return <p className="ag_grid_caps cursors ">{params.value}</p>;
-      },
-    },
-    {
-      headerName: "Forms Send",
-      field: "formsSent",
-      width: 200,
-      minWidth: 200,
-      cellRenderer: function (params) {
-        return <p className="ag_grid_caps cursors ">{params.value}</p>;
-      },
-    },
-    {
-      headerName: "Forms Filled ",
-      field: "formsFilled",
-      width: 200,
-      minWidth: 200,
-      cellRenderer: function (params) {
-        return <p className="ag_grid_caps cursors ">{params.value}</p>;
-      },
-    },
-  ]);
-  const defaultColDef = {
-    filter: true,
-    sortable: true,
-    floatingFilter: true,
-    flex: 1,
-    resizable: true,
-    height: 100,
-    minWidth: 50,
-    enableAutoSizeColumns: true,
-    suppressSizeToFit: true,
-  };
-
-  const onGridReady = (params) => {
-    const validRows = NPSeenList?.filter((row) => row?.id !== 0) || [];
-    setRowData(validRows);
-  };
-
-  const handleClose = () => {
-    setShowModal(false);
-    setTags([]);
-    setIsLoading(false);
-  };
-
-  const onBtnExport = useCallback(() => {
-    dispatch(
-      audittrial({
-        clinicId: inputFields,
-        comment: `NP Seen Excel exported :  ${startDate} to ${endDate}`,
-      }),
-    );
-    const params = {
-      fileName: `${inputFieldsValue} NP Seen.csv`, // Set your custom file name here
-    };
-    gridRef.current.api.exportDataAsCsv(params);
-  }, [inputFieldsValue]);
-  const openModal = () => {
-    const selectedRows = gridRef.current?.api?.getSelectedRows?.() || [];
-
+  const openFormsModal = () => {
     if (selectedRows.length === 0) {
       toast.error("Please select at least one patient", {
         position: "top-right",
@@ -314,147 +298,291 @@ const NPSeen = ({
       return;
     }
 
-    // Separate patients with and without email
-    const patientsWithEmail = selectedRows.filter(
-      (row) => row.email && row.email.trim() !== "",
-    );
-    const patientsWithoutEmail = selectedRows.filter(
-      (row) => !row.email || row.email.trim() === "",
+    const withEmail = selectedRows.filter((r) => r.email && r.email.trim() !== "");
+    const withoutEmail = selectedRows.filter(
+      (r) => !r.email || r.email.trim() === "",
     );
 
-    // Warn about patients without email
-    if (patientsWithoutEmail.length > 0) {
-      const names = patientsWithoutEmail.map((row) => row.patient).join(", ");
+    if (withoutEmail.length > 0) {
       toast.error(
-        `The following patients have no email and will be excluded: ${names}`,
-        {
-          position: "top-right",
-          autoClose: 3000,
-        },
+        `The following patients have no email and will be excluded: ${withoutEmail
+          .map((r) => r.patient)
+          .join(", ")}`,
+        { position: "top-right", autoClose: 3000 },
       );
     }
 
-    // Only proceed if there are patients with email
-    if (patientsWithEmail.length === 0) {
+    if (withEmail.length === 0) {
       toast.error("No selected patients have an email address.", {
         position: "top-right",
       });
       return;
     }
 
-    const patientIds = patientsWithEmail.map((row) => row.patientId);
-    setParamsdata(patientIds);
+    setParamsdata(withEmail.map((r) => r.patientId));
     setShowFormsModal(true);
   };
+
+  /* ---------- render ---------- */
   return (
     <>
       <Modal
         size="xl"
         show={showModal}
         onHide={handleClose}
-        className=""
+        dialogClassName="ar-modal"
         aria-labelledby="contained-modal-title-vcenter"
       >
         <Modal.Header closeButton>
-          <Modal.Title> NP Seen</Modal.Title>
-        </Modal.Header>
-        <div className="d-flex justify-content-end mt-2 mr-3">
-          <div className="d-flex align-items-start" style={{ gap: "0.6rem" }}>
-            <NPSeenTag
-              selectedTags={tags}
-              setSelectedTags={setTags}
-              clinicId={clinicId}
-              mergeTag={globalTags}
-              customStyle={{ marginTop: "0px" }}
-              gridRef={gridRef}
-              setRowData={setRowData}
-              NPSeenList={NPSeenList}
-              // gridRef={gridRef}
-              disabled={!hasSelection}
-            />
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={handleAssignData}
-              disabled={isLoading || !hasSelection}
-              style={{
-                height: "40px",
-                marginTop: "1px",
-                marginRight: "-9px",
-              }}
-            >
-              {isLoading ? (
-                <span className="spinner-border spinner-border-sm"></span>
-              ) : (
-                "Assign Tag"
-              )}
-            </button>
-            {Object.keys(filterIcons)?.map((filter) => (
-              <span
-                key={filter}
-                onClick={() => openModal()}
-                className={`log_filters_btn d-inline-flex align-items-center ${
-                  selectedFilters[filter] ? "bg-primary" : "bg-secondary"
-                } mx-2 px-3  mobile-filter-btn`}
-                style={{
-                  cursor: "pointer",
-                  borderRadius: "6px",
-                  color: "white",
-                  // fontWeight: "bold",
-                  paddingTop: "0.55rem",
-                  paddingBottom: "0.55rem",
-                }}
-              >
-                <span className="d-flex align-items-center">
-                  <span
-                    className="ml-1 filter-label-text"
-                    style={{
-                      fontSize: "16px",
-                    }}
-                  >
-                    {filter.split("_").join(" ")}
-                  </span>
-                  {filterIcons[filter]}
-                </span>
-              </span>
-            ))}
-          </div>
-
           <div>
-            {rowData && rowData.length > 0 && (
-              <Button
-                onClick={onBtnExport}
-                className="d-flex exportBtn align-items-center "
-              >
-                Export
-                <FaFileDownload className="mx-1" />
-              </Button>
+            <Modal.Title>NP Seen</Modal.Title>
+            {inputFieldsValue && (
+              <div className="arm-subtitle">{inputFieldsValue}</div>
             )}
           </div>
-        </div>
-        <Modal.Body className="mb-1 pt-0  ">
-          <Grid
-            onGridReady={onGridReady}
-            columnDefs={columnDefs}
-            rowData={rowData}
-            gridRef={gridRef}
-            defaultColDef={defaultColDef}
-            isLoading={isLoadingNPSeen}
-            setRowData={setRowData}
-            rowSelection="multiple"
-            onSelectionChanged={onSelectionChanged}
-            getRowId={(params) => params.data.patientId}
-            rowMultiSelectWithClick={true}
-            suppressRowTransform={true}
-          />
+        </Modal.Header>
+
+        <Modal.Body>
+          <div className="arm-card">
+            <div className="arm-bar arm-bar--wrap">
+              <div></div>
+
+              <div className="arm-actions arm-actions--wrap">
+                <span className="arm-count">
+                  {totalRows} {totalRows === 1 ? "patient" : "patients"}
+                  {hasSelection && (
+                    <span className="arm-selected">
+                      {selectedIds.size} selected
+                    </span>
+                  )}
+                </span>
+
+                <div className="arm-tag">
+                  <NPSeenTag
+                    selectedTags={tags}
+                    setSelectedTags={setTags}
+                    clinicId={clinicId}
+                    mergeTag={globalTags}
+                    customStyle={{ marginTop: "25px" }}
+                    gridRef={gridRef}
+                    setRowData={() => {}}
+                    NPSeenList={NPSeenList}
+                    disabled={!hasSelection}
+                  />
+                </div>
+
+                <button
+                  type="button"
+                  className="arm-btn-primary"
+                  onClick={handleAssignData}
+                  disabled={isLoading || !hasSelection}
+                >
+                  {isLoading ? (
+                    <span className="spinner-border spinner-border-sm" />
+                  ) : (
+                    "Assign Tag"
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  className="arm-btn-primary"
+                  onClick={openFormsModal}
+                >
+                  Forms <SiGoogleforms style={{ marginLeft: 6 }} />
+                </button>
+
+                {rows.length > 0 && (
+                  <button type="button" className="arm-export" onClick={onBtnExport}>
+                    Export
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div className="arm-scroll">
+              <table className="arm-table arm-table--select arm-table--wide">
+                <colgroup>
+                  <col style={{ width: "44px" }} />
+                  {COLUMNS.map((c) => (
+                    <col key={c.key} style={{ width: `${c.width}px` }} />
+                  ))}
+                </colgroup>
+                <thead>
+                  <tr className="arm-head-row">
+                    <th className="arm-check-cell">
+                      <input
+                        type="checkbox"
+                        className="arm-check"
+                        checked={allPageSelected}
+                        ref={(el) => {
+                          if (el) el.indeterminate = somePageSelected;
+                        }}
+                        onChange={toggleAllPage}
+                        disabled={pagedRows.length === 0}
+                        aria-label="Select all patients on this page"
+                      />
+                    </th>
+                    {COLUMNS.map((col) => {
+                      const active = sort.key === col.key;
+                      return (
+                        <th
+                          key={col.key}
+                          className={active ? "is-active" : ""}
+                          onClick={() => toggleSort(col.key)}
+                        >
+                          {col.label}
+                          {active && (
+                            <span className="arm-sort">
+                              {sort.dir === "asc" ? "▲" : "▼"}
+                            </span>
+                          )}
+                        </th>
+                      );
+                    })}
+                  </tr>
+                  <tr className="arm-filter-row">
+                    <th />
+                    {COLUMNS.map((col) => (
+                      <th key={col.key}>
+                        <input
+                          type="text"
+                          className="arm-input arm-filter"
+                          placeholder="Search..."
+                          value={filters[col.key] || ""}
+                          onChange={(e) =>
+                            setFilters((prev) => ({
+                              ...prev,
+                              [col.key]: e.target.value,
+                            }))
+                          }
+                        />
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {isLoadingNPSeen ? (
+                    <tr>
+                      <td colSpan={COLUMNS.length + 1} className="arm-empty">
+                        Loading...
+                      </td>
+                    </tr>
+                  ) : pagedRows.length === 0 ? (
+                    <tr>
+                      <td colSpan={COLUMNS.length + 1} className="arm-empty">
+                        No patients found
+                      </td>
+                    </tr>
+                  ) : (
+                    pagedRows.map((row, i) => {
+                      const checked = selectedIds.has(row.patientId);
+                      return (
+                        <tr
+                          key={row.patientId ?? startIdx + i}
+                          className={checked ? "is-selected" : ""}
+                        >
+                          <td className="arm-check-cell">
+                            <input
+                              type="checkbox"
+                              className="arm-check"
+                              checked={checked}
+                              onChange={() => toggleRow(row.patientId)}
+                              aria-label={`Select ${row.patient}`}
+                            />
+                          </td>
+                          {COLUMNS.map((col) => {
+                            const text = cellText(col, row);
+                            return (
+                              <td
+                                key={col.key}
+                                className={col.wrap ? "arm-notes" : ""}
+                                title={col.wrap ? undefined : text}
+                              >
+                                {col.link ? (
+                                  <button
+                                    type="button"
+                                    className="arm-link"
+                                    onClick={() => openPatientOverView(row)}
+                                  >
+                                    {text}
+                                  </button>
+                                ) : (
+                                  text
+                                )}
+                              </td>
+                            );
+                          })}
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* pagination */}
+          {!isLoadingNPSeen && totalRows > 0 && (
+            <div className="arm-pager">
+              <span className="arm-pager-info">
+                Showing {startIdx + 1}–{Math.min(startIdx + pageSize, totalRows)} of{" "}
+                {totalRows}
+              </span>
+
+              <div className="arm-pager-right">
+                <select
+                  className="arm-page-size"
+                  value={pageSize}
+                  onChange={(e) => setPageSize(Number(e.target.value))}
+                >
+                  {PAGE_SIZES.map((s) => (
+                    <option key={s} value={s}>
+                      {s} / page
+                    </option>
+                  ))}
+                </select>
+
+                <div className="arm-pages">
+                  <button
+                    type="button"
+                    disabled={safePage === 1}
+                    onClick={() => setPage(safePage - 1)}
+                  >
+                    Prev
+                  </button>
+                  {pageNumbers.map((p) => (
+                    <button
+                      key={p}
+                      type="button"
+                      className={p === safePage ? "is-active" : ""}
+                      onClick={() => setPage(p)}
+                    >
+                      {p}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    disabled={safePage === totalPages}
+                    onClick={() => setPage(safePage + 1)}
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
         </Modal.Body>
       </Modal>
+
       <SelectedPatientOverview
         patientOverViewModal={patientOverViewModal}
         setPatientOverViewModal={setPatientOverViewModal}
         patientOverViewData={patientOverViewData}
         isOpd={false}
       />
+
       <NpSeenClinicFormsModalSchedule
         setShowFormsModal={setShowFormsModal}
         showFormsModal={showFormsModal}

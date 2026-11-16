@@ -1,15 +1,11 @@
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Modal } from "react-bootstrap";
 import moment from "moment";
 
-/* ---------- helpers ---------- */
-const usd = (n) =>
-  (Number(n) || 0).toLocaleString("en-US", {
-    style: "currency",
-    currency: "USD",
-  });
-const num = (n) => (Number(n) || 0).toLocaleString("en-US");
 
+const usd = (n) =>
+  (Number(n) || 0).toLocaleString("en-US", { style: "currency", currency: "USD" });
+const num = (n) => (Number(n) || 0).toLocaleString("en-US");
 const isNumeric = (col) => ["number", "currency", "percent"].includes(col.type);
 
 const parseNumFilter = (str) => {
@@ -21,52 +17,60 @@ const parseNumFilter = (str) => {
   const n = parseFloat(m[2].replace(/,/g, ""));
   return (v) => {
     switch (op) {
-      case ">":
-        return v > n;
-      case ">=":
-        return v >= n;
-      case "<":
-        return v < n;
-      case "<=":
-        return v <= n;
-      default:
-        return v === n;
+      case ">": return v > n;
+      case ">=": return v >= n;
+      case "<": return v < n;
+      case "<=": return v <= n;
+      default: return v === n;
     }
   };
 };
 
 const getVal = (col, row) => (col.accessor ? col.accessor(row) : row[col.key]);
+const PAGE_SIZES = [10, 25, 50, 100];
 
-/**
- * columns: [{
- *   key, label, type: "text"|"date"|"number"|"currency"|"percent",
- *   width: "28%", placeholder, className,
- *   accessor: (row) => value,
- *   onClick: (row) => void,          // renders as link button (arm-link)
- *   render: (value, row) => node
- * }]
- */
 const StandardDataModal = ({
-  show,
+  show = false,
   onHide,
-  title,
-  subtitle,
-  columns = [],
-  rows = [],
-  loading = false,
+  title = "",
+  topContent = null,
   size = "xl",
-  dialogClassName = "ar-modal",
+  columns: columnsProp = [],
+  rows: rowsProp = [],
+  loading = false,
   dateFormat = "MM-DD-YYYY",
   countLabel = ["record", "records"],
   emptyText = "No records found",
   loadingText = "Loading...",
   exportFileName = "Export.csv",
-  onExport, // () => void  (audit trail)
+  onExport,
+  showExport = true,
+  extraActions,
   rowKey,
-  children, // extra nodes rendered after modal (e.g. nested modals)
+  defaultPageSize = 10,
 }) => {
+  const rows = Array.isArray(rowsProp) ? rowsProp : [];
+  const columns = Array.isArray(columnsProp) ? columnsProp : [];
+
   const [filters, setFilters] = useState({});
   const [sort, setSort] = useState({ key: null, dir: "asc" });
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(defaultPageSize);
+
+  // reset everything when the modal closes
+  useEffect(() => {
+    if (!show) {
+      setFilters({});
+      setSort({ key: null, dir: "asc" });
+      setPage(1);
+      setPageSize(defaultPageSize);
+    }
+  }, [show, defaultPageSize]);
+
+  // back to page 1 when filters / sort / page size change
+  useEffect(() => {
+    setPage(1);
+  }, [filters, sort, pageSize]);
 
   const fmtDate = useCallback(
     (v) => (v ? moment(v).format(dateFormat) : ""),
@@ -85,7 +89,6 @@ const StandardDataModal = ({
     [fmtDate],
   );
 
-  /* filter + sort */
   const visibleRows = useMemo(() => {
     let out = rows.filter((r) => {
       for (const col of columns) {
@@ -119,6 +122,23 @@ const StandardDataModal = ({
     return out;
   }, [rows, columns, filters, sort, cellText]);
 
+  /* ---------- pagination ---------- */
+  const totalRows = visibleRows.length;
+  const totalPages = Math.max(1, Math.ceil(totalRows / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const startIdx = (safePage - 1) * pageSize;
+  const pagedRows = visibleRows.slice(startIdx, startIdx + pageSize);
+
+  const pageNumbers = useMemo(() => {
+    const maxBtns = 5;
+    let start = Math.max(1, safePage - Math.floor(maxBtns / 2));
+    let end = Math.min(totalPages, start + maxBtns - 1);
+    start = Math.max(1, end - maxBtns + 1);
+    const list = [];
+    for (let i = start; i <= end; i++) list.push(i);
+    return list;
+  }, [safePage, totalPages]);
+
   const toggleSort = (key) =>
     setSort((prev) =>
       prev.key === key
@@ -126,24 +146,28 @@ const StandardDataModal = ({
         : { key, dir: "asc" },
     );
 
-  /* export (filtered + sorted rows) */
+  const hasFooter = columns.some((c) => c.footer !== undefined);
+  const footerCell = (col) => {
+    if (col.footer === undefined) return "";
+    if (col.footer === "sum") {
+      // total covers ALL filtered rows, not just the current page
+      const v = visibleRows.reduce((s, r) => s + (Number(getVal(col, r)) || 0), 0);
+      return col.type === "currency" ? usd(v) : num(v);
+    }
+    return col.footer;
+  };
+
   const handleExport = useCallback(() => {
     onExport && onExport();
-
     const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
     const header = columns.map((c) => esc(c.label)).join(",");
     const body = visibleRows.map((r) =>
       columns
         .map((c) =>
-          esc(
-            c.type === "date" || c.type === "percent"
-              ? cellText(c, r)
-              : getVal(c, r),
-          ),
+          esc(c.type === "date" || c.type === "percent" ? cellText(c, r) : getVal(c, r)),
         )
         .join(","),
     );
-
     const blob = new Blob([[header, ...body].join("\n")], {
       type: "text/csv;charset=utf-8;",
     });
@@ -157,23 +181,13 @@ const StandardDataModal = ({
     URL.revokeObjectURL(url);
   }, [onExport, columns, visibleRows, cellText, exportFileName]);
 
-  const handleClose = () => {
-    setFilters({});
-    setSort({ key: null, dir: "asc" });
-    onHide && onHide();
-  };
-
   const renderCell = (col, row) => {
     const value = getVal(col, row);
     if (col.render) return col.render(value, row);
     const text = cellText(col, row);
     if (col.onClick) {
       return (
-        <button
-          type="button"
-          className="arm-link"
-          onClick={() => col.onClick(row)}
-        >
+        <button type="button" className="arm-link" onClick={() => col.onClick(row)}>
           {text}
         </button>
       );
@@ -181,129 +195,162 @@ const StandardDataModal = ({
     return text;
   };
 
+  const numCls = (col) => (isNumeric(col) ? "is-num" : "");
+
   return (
-    <>
-      <Modal
-        size={size}
-        show={show}
-        onHide={handleClose}
-        dialogClassName={dialogClassName}
-        aria-labelledby="contained-modal-title-vcenter"
-      >
-        <Modal.Header closeButton>
-          <div>
-            <Modal.Title>{title}</Modal.Title>
-            {subtitle && <div className="arm-subtitle">{subtitle}</div>}
-          </div>
-        </Modal.Header>
+    <Modal show={show} onHide={onHide} size={size} centered scrollable>
+      <Modal.Header closeButton>
+        <Modal.Title>{title}</Modal.Title>
+      </Modal.Header>
 
-        <Modal.Body>
-          <div className="arm-card">
-            <div className="arm-bar">
-              <div></div>
-              <div className="arm-actions">
-                <span className="arm-count">
-                  {visibleRows.length}{" "}
-                  {visibleRows.length === 1 ? countLabel[0] : countLabel[1]}
-                </span>
-                {rows.length > 0 && (
-                  <button
-                    type="button"
-                    className="arm-export"
-                    onClick={handleExport}
-                  >
-                    Export
-                  </button>
-                )}
-              </div>
+      <Modal.Body>
+        {topContent}
+
+        <div className="arm-card">
+          <div className="arm-bar">
+            <div>{extraActions}</div>
+            <div className="arm-actions">
+              <span className="arm-count">
+                {totalRows} {totalRows === 1 ? countLabel[0] : countLabel[1]}
+              </span>
+              {showExport && rows.length > 0 && (
+                <button type="button" className="arm-export" onClick={handleExport}>
+                  Export
+                </button>
+              )}
             </div>
+          </div>
 
-            <div className="arm-scroll">
-              <table className="arm-table">
-                <colgroup>
-                  {columns.map((col) => (
-                    <col
-                      key={col.key}
-                      style={col.width ? { width: col.width } : undefined}
-                    />
-                  ))}
-                </colgroup>
-                <thead>
-                  <tr className="arm-head-row">
-                    {columns.map((col) => {
-                      const active = sort.key === col.key;
-                      return (
-                        <th
-                          key={col.key}
-                          className={active ? "is-active" : ""}
-                          onClick={() => toggleSort(col.key)}
-                        >
-                          {col.label}
-                          {active && (
-                            <span className="arm-sort">
-                              {sort.dir === "asc" ? "▲" : "▼"}
-                            </span>
-                          )}
-                        </th>
-                      );
-                    })}
-                  </tr>
-                  <tr className="arm-filter-row">
-                    {columns.map((col) => (
-                      <th key={col.key}>
-                        <input
-                          type="text"
-                          className="arm-input arm-filter"
-                          placeholder={
-                            col.placeholder ||
-                            (isNumeric(col) ? ">100" : "Search...")
-                          }
-                          value={filters[col.key] || ""}
-                          onChange={(e) =>
-                            setFilters((prev) => ({
-                              ...prev,
-                              [col.key]: e.target.value,
-                            }))
-                          }
-                        />
+          <div className="arm-scroll">
+            <table className="arm-table">
+              <colgroup>
+                {columns.map((col) => (
+                  <col key={col.key} style={col.width ? { width: col.width } : undefined} />
+                ))}
+              </colgroup>
+              <thead>
+                <tr className="arm-head-row">
+                  {columns.map((col) => {
+                    const active = sort.key === col.key;
+                    return (
+                      <th
+                        key={col.key}
+                        className={`${active ? "is-active" : ""} ${numCls(col)}`}
+                        onClick={() => toggleSort(col.key)}
+                      >
+                        {col.label}
+                        {active && (
+                          <span className="arm-sort">{sort.dir === "asc" ? "▲" : "▼"}</span>
+                        )}
                       </th>
+                    );
+                  })}
+                </tr>
+                <tr className="arm-filter-row">
+                  {columns.map((col) => (
+                    <th key={col.key} className={numCls(col)}>
+                      <input
+                        type="text"
+                        className="arm-input arm-filter"
+                        placeholder={col.placeholder || (isNumeric(col) ? ">100" : "Search...")}
+                        value={filters[col.key] || ""}
+                        onChange={(e) =>
+                          setFilters((prev) => ({ ...prev, [col.key]: e.target.value }))
+                        }
+                      />
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+
+              <tbody>
+                {loading ? (
+                  <tr>
+                    <td colSpan={columns.length} className="arm-empty">{loadingText}</td>
+                  </tr>
+                ) : pagedRows.length === 0 ? (
+                  <tr>
+                    <td colSpan={columns.length} className="arm-empty">{emptyText}</td>
+                  </tr>
+                ) : (
+                  pagedRows.map((row, i) => (
+                    <tr key={rowKey ? rowKey(row, startIdx + i) : (row.id ?? startIdx + i)}>
+                      {columns.map((col) => (
+                        <td key={col.key} className={`${numCls(col)} ${col.className || ""}`}>
+                          {renderCell(col, row)}
+                        </td>
+                      ))}
+                    </tr>
+                  ))
+                )}
+              </tbody>
+
+              {hasFooter && !loading && totalRows > 0 && (
+                <tfoot>
+                  <tr>
+                    {columns.map((col) => (
+                      <td key={col.key} className={numCls(col)}>
+                        {footerCell(col)}
+                      </td>
                     ))}
                   </tr>
-                </thead>
+                </tfoot>
+              )}
+            </table>
+          </div>
+        </div>
 
-                <tbody>
-                  {loading ? (
-                    <tr>
-                      <td colSpan={columns.length} className="arm-empty">
-                        {loadingText}
-                      </td>
-                    </tr>
-                  ) : visibleRows.length === 0 ? (
-                    <tr>
-                      <td colSpan={columns.length} className="arm-empty">
-                        {emptyText}
-                      </td>
-                    </tr>
-                  ) : (
-                    visibleRows.map((row, i) => (
-                      <tr key={rowKey ? rowKey(row, i) : (row.id ?? i)}>
-                        {columns.map((col) => (
-                          <td key={col.key} className={col.className || ""}>
-                            {renderCell(col, row)}
-                          </td>
-                        ))}
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
+        {/* pagination */}
+        {!loading && totalRows > 0 && (
+          <div className="arm-pager">
+            <span className="arm-pager-info">
+              Showing {startIdx + 1}–{Math.min(startIdx + pageSize, totalRows)} of {totalRows}
+            </span>
+
+            <div className="arm-pager-right">
+              <select
+                className="arm-page-size"
+                value={pageSize}
+                onChange={(e) => setPageSize(Number(e.target.value))}
+              >
+                {PAGE_SIZES.map((s) => (
+                  <option key={s} value={s}>
+                    {s} / page
+                  </option>
+                ))}
+              </select>
+
+              <div className="arm-pages">
+                <button
+                  type="button"
+                  disabled={safePage === 1}
+                  onClick={() => setPage(safePage - 1)}
+                >
+                  Prev
+                </button>
+                {pageNumbers.map((p) => (
+                  <button
+                    key={p}
+                    type="button"
+                    className={p === safePage ? "is-active" : ""}
+                    onClick={() => setPage(p)}
+                  >
+                    {p}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  disabled={safePage === totalPages}
+                  onClick={() => setPage(safePage + 1)}
+                >
+                  Next
+                </button>
+              </div>
             </div>
           </div>
-        </Modal.Body>
-      </Modal>
-
-      {children}
-    </>
+        )}
+      </Modal.Body>
+    </Modal>
   );
 };
 

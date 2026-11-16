@@ -13,9 +13,16 @@ const Adjusted = ({ adjustedOpen, setAdjustedOpen }) => {
     (state) => state.doctorSlice,
   );
 
+  // fetch + audit trail when the modal opens
   useEffect(() => {
     if (adjustedOpen) {
       dispatch(fetchDoctorDashBoard({ inputFields, startDate, endDate }));
+      dispatch(
+        audittrial({
+          clinicId: inputFields,
+          comment: `Details of Adjusted on Doctor page for ${startDate} to ${endDate}`,
+        }),
+      );
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [adjustedOpen]);
@@ -27,8 +34,20 @@ const Adjusted = ({ adjustedOpen, setAdjustedOpen }) => {
 
   const columns = useMemo(
     () => [
-      { key: "providerName", label: "Provider Name", type: "text", width: "60%" },
-      { key: "total", label: "Total", type: "currency", width: "40%" },
+      {
+        key: "providerName",
+        label: "Provider Name",
+        type: "text",
+        width: "60%",
+        footer: "Total",
+      },
+      {
+        key: "total",
+        label: "Total",
+        type: "currency",
+        width: "40%",
+        footer: "sum",
+      },
     ],
     [],
   );
@@ -37,18 +56,18 @@ const Adjusted = ({ adjustedOpen, setAdjustedOpen }) => {
     <StandardDataModal
       show={adjustedOpen}
       onHide={() => setAdjustedOpen(false)}
-      title="Production Leaderboard"
+      title="Adjusted"
       columns={columns}
       rows={rows}
       loading={isLoadingdoctorDashBoard}
       countLabel={["provider", "providers"]}
       emptyText="No providers found"
-      exportFileName={`${inputFieldsValue} Gross.csv`}
+      exportFileName={`${inputFieldsValue} Adjusted.csv`}
       onExport={() =>
         dispatch(
           audittrial({
             clinicId: inputFields,
-            comment: `Adjusted Excel exported : ${startDate} to ${endDate}`,
+            comment: `Adjusted Excel exported: ${startDate} to ${endDate}`,
           }),
         )
       }

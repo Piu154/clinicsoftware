@@ -1,203 +1,106 @@
-import React, { useCallback, useContext, useEffect } from "react";
-import { Button, Modal } from "react-bootstrap";
-import Grid from "../common/ModalGrid";
-import { useRef } from "react";
-import { useState } from "react";
+import React, { useContext, useEffect, useMemo, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { Context } from "../common/AppCentralisedDataStore";
-import moment from "moment";
+import StandardDataModal from "../common/StandardDataModal";
 import SelectedPatientOverview from "../PatientOverviews/SelectedPatientOverview";
-import { FaFileDownload } from "react-icons/fa";
-import {
-  fetchpracticeIQSchedule,
-  fetchTreatmentPlan,
-} from "../../redux/PracticeIQSlice/PracticeIQSlice";
+import { fetchpracticeIQSchedule } from "../../redux/PracticeIQSlice/PracticeIQSlice";
 import { audittrial } from "../../redux/AudittrailSlice/AudittrailSlice";
 
 const ScheduledModal = ({ schedeuledModal, setIsScheduledModal }) => {
+  const dispatch = useDispatch();
   const { practiceIQBasiconSchedule, isLoadingPracticeIQBasiconSchedule } =
     useSelector((state) => state.practiceIQList);
-  const dispatch = useDispatch();
-  const gridRef = useRef();
-  const [rowData, setRowData] = useState([]);
+
+  const { setPatientInputFields, inputFields, startDate, endDate } =
+    useContext(Context);
+
   const [patientOverViewData, setPatientOverViewData] = useState([]);
   const [patientOverViewModal, setPatientOverViewModal] = useState(false);
-  const {
-    inputFieldsValue,
-    setPatientInputFields,
-    inputFields,
-    startDate,
-    endDate,
-  } = useContext(Context);
+
+  // fetch + audit trail when the modal opens
   useEffect(() => {
     if (schedeuledModal) {
       dispatch(fetchpracticeIQSchedule({ inputFields, startDate, endDate }));
-
       dispatch(
         audittrial({
-          clinicId: inputFields, // if you need clinic id
+          clinicId: inputFields,
           comment: `Details of On Schedule on PracticeIQ page for ${startDate} to ${endDate}`,
-        })
+        }),
       );
     }
   }, [schedeuledModal, inputFields, startDate, endDate, dispatch]);
 
-  // console.log("NPSeenList", NPSeenList);
-  const scheduledItems = practiceIQBasiconSchedule?.filter(
-    (item) => item.source === "On Schedule"
+  const rows = useMemo(
+    () =>
+      Array.isArray(practiceIQBasiconSchedule)
+        ? practiceIQBasiconSchedule.filter(
+            (item) => item.source === "On Schedule",
+          )
+        : [],
+    [practiceIQBasiconSchedule],
   );
-  const openPatientOverView = (params) => {
-    const patientId = params?.data?.patientId;
-    // console.log('patientId :>> ', patientId);
+
+  const openPatientOverView = (row) => {
+    const patientId = row?.patientId;
     setPatientOverViewData(patientId);
-    setPatientOverViewModal(true);
     setPatientInputFields(patientId);
-    const payload = { patientOverViewData: patientId };
-  };
-  // console.log("scheduledItems", scheduledItems);
-  const [columnDefs] = useState([
-    {
-      headerName: "Patient",
-      field: "name",
-      floatingFilter: true,
-      width: 300,
-      minWidth: 250,
-      cellRenderer: function (params) {
-        return (
-          <p
-            className="ag_grid_caps cursors head_td "
-            onClick={() => openPatientOverView(params)}
-          >
-            {params.value}
-          </p>
-        );
-      },
-    },
-    {
-      headerName: "Appointment Datetime",
-      field: "startTime",
-      width: 200,
-      minWidth: 200,
-      cellRenderer: function (params) {
-        return (
-          <p className="  ">
-            {/* {params.value} */}
-            {moment(params.value).format("MM-DD-YYYY")}
-          </p>
-        );
-      },
-    },
-
-    {
-      headerName: "Services",
-      field: "procCodes",
-      width: 370,
-      minWidth: 370,
-      cellRenderer: function (params) {
-        return <p className="ag_grid_caps cursors ">{params.value}</p>;
-      },
-    },
-    {
-      headerName: "$ Amount ",
-      field: "totalProcFee",
-      width: 100,
-      minWidth: 120,
-      cellRenderer: function (params) {
-        return <p className="ag_grid_caps cursors ">{params.value}</p>;
-      },
-    },
-    {
-      headerName: "Notes ",
-      field: "howHeard",
-      width: 500,
-      minWidth: 500,
-      cellRenderer: function (params) {
-        return <p className="ag_grid_caps cursors ">{params.value}</p>;
-      },
-    },
-    {
-      headerName: "Added On ",
-      field: "addedOn",
-      width: 250,
-      minWidth: 250,
-      cellRenderer: function (params) {
-        return (
-          <p className="ag_grid_caps cursors ">
-            {" "}
-            {moment(params.value).format("MM-DD-YYYY")}
-          </p>
-        );
-      },
-    },
-  ]);
-  const defaultColDef = {
-    filter: true,
-    sortable: true,
-    floatingFilter: true,
-    flex: 1,
-    resizable: true,
-    height: 100,
-    minWidth: 50,
-    enableAutoSizeColumns: true,
-    suppressSizeToFit: true,
+    setPatientOverViewModal(true);
   };
 
-  const onGridReady = (params) => {
-    setRowData(scheduledItems || []);
-  };
-
-  const handleClose = () => {
-    setIsScheduledModal(false);
-  };
-
-  const onBtnExport = useCallback(() => {
-    dispatch(
-      audittrial({
-        clinicId: inputFields,
-        comment: `Schedule Modal Excel exported : ${startDate} to ${endDate}`,
-      })
-    );
-    const params = {
-      fileName: `On Schedule.csv`, // Set your custom file name here
-    };
-    gridRef.current.api.exportDataAsCsv(params);
-  }, [inputFieldsValue]);
+  const columns = useMemo(
+    () => [
+      {
+        key: "name",
+        label: "Patient",
+        type: "text",
+        width: "18%",
+        footer: "Total",
+        onClick: openPatientOverView,
+      },
+      {
+        key: "startTime",
+        label: "Appointment Datetime",
+        type: "date",
+        width: "14%",
+      },
+      { key: "procCodes", label: "Services", type: "text", width: "22%" },
+      {
+        key: "totalProcFee",
+        label: "$ Amount",
+        type: "currency",
+        width: "12%",
+        footer: "sum",
+      },
+      { key: "howHeard", label: "Notes", type: "text", width: "22%" },
+      { key: "addedOn", label: "Added On", type: "date", width: "12%" },
+    ],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
 
   return (
     <>
-      <Modal
-        size="xl"
+      <StandardDataModal
         show={schedeuledModal}
-        onHide={handleClose}
-        className=""
-        aria-labelledby="contained-modal-title-vcenter"
-      >
-        <Modal.Header closeButton>
-          <Modal.Title> On Schedule</Modal.Title>
-        </Modal.Header>
-        <div className="d-flex justify-content-end mt-2 mr-3">
-          {rowData && rowData.length > 0 && (
-            <Button
-              onClick={onBtnExport}
-              className="d-flex exportBtn align-items-center "
-            >
-              Export
-              <FaFileDownload className="mx-1" />
-            </Button>
-          )}
-        </div>
-        <Modal.Body className="mb-1 pt-0  ">
-          <Grid
-            onGridReady={onGridReady}
-            columnDefs={columnDefs}
-            rowData={rowData}
-            gridRef={gridRef}
-            defaultColDef={defaultColDef}
-            isLoading={isLoadingPracticeIQBasiconSchedule}
-            setRowData={setRowData}
-          />
-        </Modal.Body>
-      </Modal>
+        onHide={() => setIsScheduledModal(false)}
+        title="On Schedule"
+        columns={columns}
+        rows={rows}
+        loading={isLoadingPracticeIQBasiconSchedule}
+        countLabel={["record", "records"]}
+        emptyText="No records found"
+        exportFileName="On Schedule.csv"
+        onExport={() =>
+          dispatch(
+            audittrial({
+              clinicId: inputFields,
+              comment: `Schedule Modal Excel exported: ${startDate} to ${endDate}`,
+            }),
+          )
+        }
+        rowKey={(row, i) => `${row.patientId ?? row.name}-${i}`}
+      />
+
       <SelectedPatientOverview
         patientOverViewModal={patientOverViewModal}
         setPatientOverViewModal={setPatientOverViewModal}
