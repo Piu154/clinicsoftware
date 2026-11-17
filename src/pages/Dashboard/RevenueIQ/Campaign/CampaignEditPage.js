@@ -1,13 +1,5 @@
-import React, { useEffect, useMemo, useState } from "react";
-import {
-  Button,
-  Card,
-  Col,
-  Container,
-  Form,
-  Modal,
-  Row,
-} from "react-bootstrap";
+import React, { useContext, useEffect, useMemo, useState } from "react";
+import { Button, Modal } from "react-bootstrap";
 import { useLocation, useNavigate } from "react-router-dom";
 import { DatePicker, Select, Switch } from "antd";
 import { useDispatch, useSelector } from "react-redux";
@@ -18,7 +10,6 @@ import {
   fetchUpdateCampStatus,
 } from "../../../../redux/RevenueIQSlice/FollowUpCampaignsSlice";
 import { Context } from "../../../../components/common/AppCentralisedDataStore";
-import { useContext } from "react";
 import { toast } from "react-toastify";
 import Skeleton from "react-loading-skeleton";
 import RunningLoader from "../../../../UI/Loader/RunningLoader";
@@ -64,6 +55,9 @@ const providers = [
   { id: 155922, firstName: "Yailene", lastName: "Perez", active: true },
 ];
 
+/* ------------------------------------------------------------------ */
+/* Help content (unchanged)                                            */
+/* ------------------------------------------------------------------ */
 const campaignFeatureHelpText = (
   <>
     <h5>Campaign Feature Details</h5>
@@ -71,11 +65,9 @@ const campaignFeatureHelpText = (
     <div style={{ marginTop: "8px" }}>
       <strong>1. Run for Today Only</strong>
     </div>
-
     <div style={{ marginTop: "8px" }}>
       Determines the date range used for the campaign.
     </div>
-
     <div style={{ marginTop: "8px" }}>
       <ul style={{ marginLeft: "16px" }}>
         <li>
@@ -92,12 +84,10 @@ const campaignFeatureHelpText = (
     <div style={{ marginTop: "8px" }}>
       <strong>2. Tag to be Used in GHL</strong>
     </div>
-
     <div style={{ marginTop: "8px" }}>
       Select the GoHighLevel (GHL) tag that will be applied to all contacts
       returned by the campaign.
     </div>
-
     <div style={{ marginTop: "8px" }}>
       This tag is added before sending the contacts to GHL and can be used to
       trigger workflows, automations, or identify campaign members.
@@ -106,11 +96,9 @@ const campaignFeatureHelpText = (
     <div style={{ marginTop: "8px" }}>
       <strong>3. Appointment Status</strong>
     </div>
-
     <div style={{ marginTop: "8px" }}>
       Filters contacts based on their appointment status.
     </div>
-
     <div style={{ marginTop: "8px" }}>
       <ul style={{ marginLeft: "16px" }}>
         <li>
@@ -146,11 +134,9 @@ const campaignFeatureHelpText = (
     <div style={{ marginTop: "8px" }}>
       <strong>4. Treatment Planned</strong>
     </div>
-
     <div style={{ marginTop: "8px" }}>
       Select one or more Treatment Planned (TP) procedure codes.
     </div>
-
     <div style={{ marginTop: "8px" }}>
       Patients having these planned treatment codes are evaluated according to
       the selected OR/AND condition.
@@ -159,12 +145,10 @@ const campaignFeatureHelpText = (
     <div style={{ marginTop: "8px" }}>
       <strong>5. Schedule Closure Tag</strong>
     </div>
-
     <div style={{ marginTop: "8px" }}>
       Specify the GoHighLevel tag that should be applied when the campaign is
       automatically closed.
     </div>
-
     <div style={{ marginTop: "8px" }}>
       Required only when the Scheduled Closure Rule is set to “Treatment
       Specific Appointment Scheduled.”
@@ -173,12 +157,10 @@ const campaignFeatureHelpText = (
     <div style={{ marginTop: "8px" }}>
       <strong>6. Choose Any (OR / AND)</strong>
     </div>
-
     <div style={{ marginTop: "8px" }}>
       Defines how Treatment Planned and Treatment Completed conditions are
       evaluated.
     </div>
-
     <div style={{ marginTop: "8px" }}>
       <ul style={{ marginLeft: "16px" }}>
         <li>
@@ -195,11 +177,9 @@ const campaignFeatureHelpText = (
     <div style={{ marginTop: "8px" }}>
       <strong>7. Treatment Completed</strong>
     </div>
-
     <div style={{ marginTop: "8px" }}>
       Select one or more completed procedure codes.
     </div>
-
     <div style={{ marginTop: "8px" }}>
       Patients who have completed these procedures are included according to the
       selected OR/AND condition.
@@ -208,11 +188,9 @@ const campaignFeatureHelpText = (
     <div style={{ marginTop: "8px" }}>
       <strong>8. Future Appointment</strong>
     </div>
-
     <div style={{ marginTop: "8px" }}>
       Determines whether patients must have an upcoming appointment.
     </div>
-
     <div style={{ marginTop: "8px" }}>
       <ul style={{ marginLeft: "16px" }}>
         <li>
@@ -229,9 +207,7 @@ const campaignFeatureHelpText = (
     <div style={{ marginTop: "8px" }}>
       <strong>9. Patient Status</strong>
     </div>
-
     <div style={{ marginTop: "8px" }}>Filters patients by their status.</div>
-
     <div style={{ marginTop: "8px" }}>
       Currently, only Active patients are included in campaign processing.
     </div>
@@ -239,22 +215,18 @@ const campaignFeatureHelpText = (
     <div style={{ marginTop: "8px" }}>
       <strong>10. Scheduled Closure Rules</strong>
     </div>
-
     <div style={{ marginTop: "8px" }}>
       <strong>Any Appointment Scheduled</strong>
     </div>
-
     <div style={{ marginTop: "8px" }}>
       <ul style={{ marginLeft: "16px" }}>
         <li>The campaign closes when any future appointment is scheduled.</li>
         <li>Schedule Closure Tag is not required.</li>
       </ul>
     </div>
-
     <div style={{ marginTop: "8px" }}>
       <strong>Treatment Specific Appointment Scheduled</strong>
     </div>
-
     <div style={{ marginTop: "8px" }}>
       <ul style={{ marginLeft: "16px" }}>
         <li>
@@ -270,7 +242,6 @@ const campaignFeatureHelpText = (
         11. Skip if One or More Planned Services Are Scheduled but Not Completed
       </strong>
     </div>
-
     <div style={{ marginTop: "8px" }}>
       <ul style={{ marginLeft: "16px" }}>
         <li>
@@ -284,7 +255,6 @@ const campaignFeatureHelpText = (
         </li>
       </ul>
     </div>
-
     <div style={{ marginTop: "8px" }}>
       This prevents sending reminders to patients who have already scheduled the
       required treatment.
@@ -292,42 +262,66 @@ const campaignFeatureHelpText = (
   </>
 );
 
-// Small reusable circular "?" icon that opens the help modal on click.
-const HelpIcon = ({ onClick, title = "Help" }) => (
-  <span
-    role="button"
-    tabIndex={0}
-    onClick={onClick}
-    onKeyDown={(e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        onClick();
-      }
-    }}
-    title={title}
-    aria-label={title}
-    style={{
-      display: "inline-flex",
-      alignItems: "center",
-      justifyContent: "center",
-      width: "18px",
-      height: "18px",
-      borderRadius: "50%",
-      border: "1px solid #6c757d",
-      color: "#6c757d",
-      fontSize: "12px",
-      lineHeight: 1,
-      fontWeight: 700,
-      cursor: "pointer",
-      marginLeft: "6px",
-      marginRight: "8px",
-      userSelect: "none",
-      flexShrink: 0,
-    }}
-  >
-    ?
-  </span>
+/* ------------------------------------------------------------------ */
+/* Scoped styles – same visual language as the Follow-up Campaigns list */
+/* ------------------------------------------------------------------ */
+const styles = `
+.ce-page{--ce-border:#eaecf0;--ce-text:#101828;--ce-muted:#475467;--ce-soft:#f9fafb;--ce-primary:var(--bs-primary,#0d6efd);
+  max-width:1200px;margin:0 auto;padding:16px 12px 32px;color:var(--ce-text)}
+.ce-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+.ce-title{margin:0;font-size:1.15rem;font-weight:600;color:var(--ce-text)}
+.ce-sub{margin:2px 0 0;font-size:.85rem;color:var(--ce-muted)}
+.ce-back{border:1px solid var(--ce-border);background:#fff;color:var(--ce-muted);border-radius:8px;padding:7px 14px;font-weight:500;font-size:.875rem;transition:background .15s}
+.ce-back:hover{background:var(--ce-soft)}
+.ce-card{background:#fff;border:1px solid var(--ce-border);border-radius:12px;box-shadow:0 1px 2px rgba(16,24,40,.05);margin-bottom:16px;overflow:hidden}
+.ce-card__head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;border-bottom:1px solid var(--ce-border);background:var(--ce-soft)}
+.ce-card__title{margin:0;font-size:.95rem;font-weight:600;color:var(--ce-muted)}
+.ce-card__body{padding:20px}
+.ce-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px 24px}
+.ce-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ce-label{font-size:.8rem;font-weight:600;color:var(--ce-muted);margin:0}
+.ce-label .req{color:#d92d20;margin-left:2px}
+.ce-input{width:100%;border:1px solid #d0d5dd;border-radius:8px;padding:7px 12px;font-size:.9rem;background:#fff;outline:none;transition:border-color .15s,box-shadow .15s}
+.ce-input:focus{border-color:var(--ce-primary);box-shadow:0 0 0 3px rgba(13,110,253,.12)}
+.ce-toggles{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px;padding-top:16px;border-top:1px dashed var(--ce-border)}
+.ce-pill{display:inline-flex;align-items:center;gap:8px;margin:0;padding:6px 14px;border:1px solid var(--ce-border);border-radius:999px;background:#fff;font-size:.85rem;font-weight:500;color:var(--ce-text);cursor:pointer;transition:all .15s;user-select:none}
+.ce-pill input{accent-color:var(--ce-primary)}
+.ce-pill.is-on{border-color:var(--ce-primary);background:rgba(13,110,253,.06);color:var(--ce-primary)}
+.ce-pill.is-disabled{opacity:.5;cursor:not-allowed}
+.ce-spacer{flex:1}
+.ce-status{display:flex;align-items:center;gap:8px;font-size:.85rem;font-weight:600;color:var(--ce-muted)}
+.ce-help{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;border:1px solid #d0d5dd;background:#fff;color:var(--ce-muted);font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0;transition:all .15s}
+.ce-help:hover{background:var(--ce-primary);border-color:var(--ce-primary);color:#fff}
+.ce-summary{display:flex;flex-direction:column;gap:6px;padding:12px 14px;margin-bottom:20px;border:1px solid var(--ce-border);border-left:3px solid var(--ce-primary);border-radius:8px;background:var(--ce-soft);font-size:.875rem;color:var(--ce-muted)}
+.ce-summary strong{color:var(--ce-text);font-weight:600}
+.ce-hint{margin-top:2px;font-size:.78rem;color:#98a2b3}
+.ce-error{margin-top:2px;font-size:.8rem;color:#d92d20}
+.ce-chip-active{display:inline-block;width:fit-content;padding:3px 12px;border-radius:999px;background:#ecfdf3;color:#067647;font-size:.8rem;font-weight:600}
+.ce-section-divider{grid-column:1/-1;height:1px;background:var(--ce-border);margin:4px 0}
+.ce-full{grid-column:1/-1}
+.ce-actions{position:sticky;bottom:0;display:flex;justify-content:flex-end;flex-wrap:wrap;gap:10px;padding:12px 16px;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);border:1px solid var(--ce-border);border-radius:12px;box-shadow:0 -2px 12px rgba(16,24,40,.06)}
+.ce-btn-ghost{border:1px solid #d0d5dd !important;background:#fff !important;color:var(--ce-text) !important;border-radius:8px !important;font-weight:500}
+.ce-btn-ghost:hover{background:var(--ce-soft) !important}
+.ce-btn-primary{border-radius:8px !important;font-weight:500}
+.ce-page .ant-select-selector,.ce-page .ant-picker{border-radius:8px !important}
+@media (max-width:576px){.ce-spacer{display:none}.ce-actions{justify-content:stretch}.ce-actions .btn{flex:1}}
+`;
+
+const Field = ({ label, required, hint, error, full, children }) => (
+  <div className={`ce-field ${full ? "ce-full" : ""}`}>
+    <label className="ce-label">
+      {label}
+      {required && <span className="req">*</span>}
+    </label>
+    {children}
+    {error ? <div className="ce-error">{error}</div> : hint ? <div className="ce-hint">{hint}</div> : null}
+  </div>
 );
+
+const formatList = (list) =>
+  list.length > 1
+    ? list.slice(0, -1).join(", ") + " & " + list[list.length - 1]
+    : list[0];
 
 const CampaignEdit = () => {
   const [originalStartDate, setOriginalStartDate] = useState(null);
@@ -358,27 +352,16 @@ const CampaignEdit = () => {
   const [isLoadingSaveAndView, setIsLoadingSaveAndView] = useState(false);
   const [campData, setCampData] = useState({});
   const [restrict, setRestrict] = useState(null);
-  // Controls visibility of the "Campaign Feature Details" help modal.
   const [showHelp, setShowHelp] = useState(false);
   const [data, setData] = useState({
     tagUsedGHL: "",
     tagId: 0,
-
     appmtStatus: "",
     campName: "",
     CampStatus: null,
-
     scheduleClosureTag: "",
     scheduleClosureTagId: 0,
-
     futureAppmt: false,
-    // "Run for Today only" is now the default state — previously both
-    // isToday and isNeverEnding defaulted to false, so a brand-new/
-    // not-yet-hydrated form showed neither toggle checked. This only
-    // controls the *default* before data loads: the hydration effect
-    // below (keyed on campData.id) still overwrites both isToday and
-    // isNeverEnding with whatever the saved campaign actually has, so
-    // existing campaigns keep displaying their real saved state.
     isNeverEnding: false,
     scheduleClosureRules: "",
     optional: "",
@@ -386,9 +369,6 @@ const CampaignEdit = () => {
     isToday: true,
   });
 
-  // Treatment-specific: Schedule Closure Tag is only relevant/enabled
-  // when Scheduled Closure Rules === "Treatment specific appointment scheduled" (closeCamp === 2).
-  // It should also be disabled whenever Appointment Status has locked the rest of the form (restrict).
   const isScheduleClosureTagDisabled = !!restrict || closeCamp !== 2;
 
   const tagOptions = useMemo(() => {
@@ -404,14 +384,9 @@ const CampaignEdit = () => {
         }
         return false;
       })
-      .map((tag) => ({
-        label: tag.tagName,
-        value: tag.tagName,
-        id: tag.id,
-      }));
+      .map((tag) => ({ label: tag.tagName, value: tag.tagName, id: tag.id }));
   }, [addTagData, inputFields]);
 
-  // Fetch tags when clinic changes
   useEffect(() => {
     if (inputFields) {
       dispatch(fetchAddTag({ clinicId: inputFields, Inactive: false }));
@@ -429,10 +404,7 @@ const CampaignEdit = () => {
   useEffect(() => {
     if (location?.state) {
       dispatch(
-        fetchFollowUpServices({
-          inputFields: inputFields,
-          id: location?.state,
-        }),
+        fetchFollowUpServices({ inputFields: inputFields, id: location?.state }),
       );
       dispatch(fetchFollowUpCampData(location?.state));
     } else {
@@ -440,10 +412,6 @@ const CampaignEdit = () => {
     }
   }, [inputFields, location?.state]);
 
-  // Single source of truth for hydrating the form from the saved campaign.
-  // This always runs when a saved campaign loads, so the isToday: true
-  // default above only shows briefly before real data (or a fresh form)
-  // takes over — it never overrides a saved campaign's actual values.
   useEffect(() => {
     if (campData?.id) {
       const startDate = campData.startDate || null;
@@ -451,10 +419,8 @@ const CampaignEdit = () => {
 
       setOriginalStartDate(startDate);
       setOriginalEndDate(endDate);
-
       setSelectedStartDate(startDate);
       setSelectedEndDate(endDate);
-
       setCloseCamp(campData.closeCamp);
 
       setData((prev) => ({
@@ -471,9 +437,6 @@ const CampaignEdit = () => {
         isNeverEnding: !!campData.isNeverEnding,
       }));
 
-      // If the saved campaign already has an Appointment Status, the rest
-      // of the audience filters were locked when it was saved — restore
-      // that same locked state on load instead of defaulting to unlocked.
       setRestrict(
         !!(campData.appointmentStatus && campData.appointmentStatus !== ""),
       );
@@ -482,13 +445,11 @@ const CampaignEdit = () => {
 
   useEffect(() => {
     if (!tagOptions.length) return;
-
     setData((prev) => {
       const selectedTag = tagOptions.find((x) => x.value === prev.tagUsedGHL);
       const selectedScheduleTag = tagOptions.find(
         (x) => x.value === prev.scheduleClosureTag,
       );
-
       return {
         ...prev,
         tagId: selectedTag?.id ?? prev.tagId ?? 0,
@@ -517,21 +478,16 @@ const CampaignEdit = () => {
 
   const handleDateChange = (date, dateString) => {
     setSelectedStartDate(dateString?.[0] || null);
-
     if (data.isNeverEnding) {
       setSelectedEndDate(null);
     } else {
       setSelectedEndDate(dateString?.[1] || null);
     }
   };
+
   const handleDataChange = (name, value) => {
     if (name === "appmtStatus") {
-      // Only lock the rest of the form when an actual status is selected.
-      // Re-selecting/clearing back to empty (falsy) re-enables everything.
       setRestrict(!!value);
-    } else {
-      setData((prev) => ({ ...prev, [name]: value }));
-      return;
     }
     setData((prev) => ({ ...prev, [name]: value }));
   };
@@ -539,20 +495,14 @@ const CampaignEdit = () => {
   const buildFinalValues = () => ({
     id: campData?.id,
     name: data.campName,
-
     StartDate: selectedStartDate,
-
-    // Never Ending means EndDate must be null
     EndDate: data.isNeverEnding ? null : selectedEndDate,
-
     isToday: !!data.isToday,
     IsNeverEnding: !!data.isNeverEnding,
-
     isActive: data.CampStatus,
     Tags: data.tagUsedGHL,
     TagId: data.tagId || 0,
     appointmentStatus: data.appmtStatus,
-
     ...(restrict
       ? {}
       : {
@@ -563,22 +513,17 @@ const CampaignEdit = () => {
           CompleteServices: completed,
           ScheduleClosureTags: data.scheduleClosureTag,
           ScheduleClosureTagId: data.scheduleClosureTagId || 0,
-
-          // Future Appointment
           IsNextApt: !!data.futureAppmt,
         }),
   });
 
   const handleSave = async () => {
     if (!data.tagUsedGHL?.trim()) {
-      toast.error("Tag to be Used in GHL is required", {
-        position: "top-right",
-      });
+      toast.error("Tag to be Used in GHL is required", { position: "top-right" });
       return;
     }
     if (closeCamp === 2 && !data.scheduleClosureTag?.trim()) {
       setScheduleClosureTagError(true);
-
       return;
     }
     setScheduleClosureTagError(false);
@@ -590,9 +535,7 @@ const CampaignEdit = () => {
       setTreatmentPlannedError(false);
       setIsLoadingSave(true);
 
-      const res = await dispatch(
-        fetchAddEditCampaign(buildFinalValues()),
-      ).unwrap();
+      const res = await dispatch(fetchAddEditCampaign(buildFinalValues())).unwrap();
 
       if (res?.status == 200) {
         toast.success("Campaign Edit successfully", { position: "top-right" });
@@ -622,7 +565,6 @@ const CampaignEdit = () => {
       );
       return;
     }
-
     try {
       if (!restrict && planned.length === 0 && !data.appmtStatus?.trim()) {
         setTreatmentPlannedError(true);
@@ -631,9 +573,7 @@ const CampaignEdit = () => {
       setTreatmentPlannedError(false);
       setIsLoadingSaveAndView(true);
 
-      const res = await dispatch(
-        fetchAddEditCampaign(buildFinalValues()),
-      ).unwrap();
+      const res = await dispatch(fetchAddEditCampaign(buildFinalValues())).unwrap();
 
       if (res?.status == 200) {
         toast.success("Campaign Edit successfully", { position: "top-right" });
@@ -657,322 +597,240 @@ const CampaignEdit = () => {
   const SettingsView = () => {
     navigation("/dashboard/campaigns");
   };
+
   const handleStatusChange = async (value) => {
     handleDataChange("CampStatus", value);
-
     try {
       await dispatch(
-        fetchUpdateCampStatus({
-          id: campData?.id,
-          status: value === "Active",
-        }),
+        fetchUpdateCampStatus({ id: campData?.id, status: value === "Active" }),
       ).unwrap();
-
       toast.success("Campaign Status Changed Successfully", {
         position: "top-right",
       });
     } catch (error) {
-      toast.error("Something went wrong", {
-        position: "top-right",
-      });
+      toast.error("Something went wrong", { position: "top-right" });
     }
   };
 
-  // When Scheduled Closure Rules switches away from "Treatment specific
-  // appointment scheduled" (closeCamp === 2), Schedule Closure Tag becomes
-  // disabled — clear any leftover validation error so it doesn't stick around.
   useEffect(() => {
     if (closeCamp !== 2 && scheduleClosureTagError) {
       setScheduleClosureTagError(false);
     }
   }, [closeCamp]);
 
+  const tagSelectHandler = (idKey, valueKey) => (values) => {
+    const value = values?.[0] || "";
+    const selectedTag = tagOptions.find((tag) => tag.value === value);
+    setData((prev) => ({
+      ...prev,
+      [valueKey]: value,
+      [idKey]: selectedTag?.id || 0,
+    }));
+    return value;
+  };
+
+  const fullWidthSelect = { width: "100%" };
+
   return (
-    <>
-      <div className="d-flex justify-content-end mt-4 mb-2 px-2 px-md-0">
-        <Button onClick={SettingsView}>Go Back</Button>
+    <div className="ce-page">
+      <style>{styles}</style>
+
+      {/* ── Page header ── */}
+      <div className="ce-header">
+        <div>
+          <h5 className="ce-title">Edit Campaign</h5>
+          <p className="ce-sub">
+            {data.campName
+              ? `Update the audience, schedule and closure rules for “${data.campName}”.`
+              : "Update the audience, schedule and closure rules."}
+          </p>
+        </div>
+        <button type="button" className="ce-back" onClick={SettingsView}>
+          ‹ Go Back
+        </button>
       </div>
 
-      <Container fluid="lg">
-        {/* ── Top header row: Name / Date ── */}
-        <Row className="patient_basic_details mb-3">
-          <Col
-            xs={12}
-            md={6}
-            lg={4}
-            className="d-flex align-items-center mb-3 flex-wrap"
-            style={{ height: "minContent" }}
-          >
-            <h6 className="mb-0">Name</h6>&nbsp;&nbsp;
+      {/* ── Campaign details ── */}
+      <div className="ce-card">
+        <div className="ce-card__head">
+          <h6 className="ce-card__title">Campaign details</h6>
+          <div className="ce-status">
+            Status
             {!isLoadingFollowUpCampData && (
-              <div
-                className="campName_input_wrapper"
-                style={{ flex: "1 1 auto", minWidth: 0 }}
+              <select
+                name="campStatus"
+                className={`${
+                  data.CampStatus === "Active" ? "status_complete" : "status_broken"
+                } selectTime`}
+                value={data.CampStatus || "Active"}
+                onChange={(e) => handleStatusChange(e.target.value)}
               >
-                <Form.Control
+                {CampStatusList.map((x) => (
+                  <option key={x.value} value={x.value} style={{ color: "#212529" }}>
+                    {x.title}
+                  </option>
+                ))}
+              </select>
+            )}
+            <span
+              role="button"
+              tabIndex={0}
+              className="ce-help"
+              title="Help"
+              aria-label="Help"
+              onClick={() => setShowHelp(true)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  setShowHelp(true);
+                }
+              }}
+            >
+              ?
+            </span>
+          </div>
+        </div>
+
+        <div className="ce-card__body">
+          <div className="ce-grid">
+            <Field label="Name">
+              {!isLoadingFollowUpCampData && (
+                <input
                   name="campName"
                   type="text"
+                  className="ce-input"
                   placeholder="Campaign Name"
-                  className="fit"
                   value={data.campName}
                   onChange={(e) => handleDataChange("campName", e.target.value)}
                 />
-              </div>
-            )}
-          </Col>
+              )}
+            </Field>
 
-          <Col
-            xs={12}
-            md={6}
-            lg={4}
-            className="d-flex align-items-center mb-3 flex-wrap"
-          >
-            <h6 className="mb-0">Campaign Date</h6>&nbsp;&nbsp;
-            {!isLoadingFollowUpCampData && (
-              <div
-                className="campName_Date_wrapper"
-                style={{ flex: "1 1 auto", minWidth: 0 }}
-              >
+            <Field label="Campaign Date">
+              {!isLoadingFollowUpCampData && (
                 <DatePicker.RangePicker
                   format="MM-DD-YYYY"
-                  style={{ width: "100%" }}
+                  style={fullWidthSelect}
                   value={[
-                    selectedStartDate
-                      ? moment(selectedStartDate, "MM-DD-YYYY")
-                      : null,
-                    selectedEndDate
-                      ? moment(selectedEndDate, "MM-DD-YYYY")
-                      : null,
+                    selectedStartDate ? moment(selectedStartDate, "MM-DD-YYYY") : null,
+                    selectedEndDate ? moment(selectedEndDate, "MM-DD-YYYY") : null,
                   ]}
                   onChange={handleDateChange}
                   allowClear={!data.isToday}
-                  disabled={[
-                    !!data.isToday,
-                    !!data.isToday || !!data.isNeverEnding,
-                  ]}
-                  disabledDate={(current, info) => {
-                    // Never Ending: don't allow selecting End Date
-                    if (data.isNeverEnding && info?.type === "end") {
-                      return true;
-                    }
-
-                    return false;
-                  }}
+                  disabled={[!!data.isToday, !!data.isToday || !!data.isNeverEnding]}
+                  disabledDate={(current, info) =>
+                    data.isNeverEnding && info?.type === "end"
+                  }
                 />
-              </div>
-            )}
-          </Col>
-        </Row>
+              )}
+            </Field>
+          </div>
 
-        <Row className="patient_basic_details mb-3">
-          <Col
-            xs={12}
-            className="d-flex flex-column flex-lg-row align-items-start align-items-lg-center justify-content-lg-between gap-2 gap-lg-3 header_toggles_row"
-          >
+          <div className="ce-toggles">
             <label
-              className="d-flex align-items-center mb-0"
-              style={{
-                cursor: data.isNeverEnding ? "not-allowed" : "pointer",
-                gap: "0.4rem",
-                whiteSpace: "nowrap",
-              }}
+              className={`ce-pill ${data.isToday ? "is-on" : ""} ${
+                data.isNeverEnding ? "is-disabled" : ""
+              }`}
             >
               <input
                 type="checkbox"
                 checked={!!data.isToday}
                 name="isToday"
                 disabled={!!data.isNeverEnding}
-                onChange={() => {
+                onChange={() =>
                   setData((prev) => ({
                     ...prev,
                     isToday: !prev.isToday,
                     isNeverEnding: false,
-                  }));
-                }}
+                  }))
+                }
               />
-
-              <h6 className="mb-0">Run for Today only</h6>
+              Run for Today only
             </label>
 
             <label
-              className="d-flex align-items-center mb-0 mb-md-0 custom-label"
-              style={{
-                cursor: data.isToday ? "not-allowed" : "pointer",
-                gap: "0.4rem",
-                whiteSpace: "nowrap",
-              }}
+              className={`ce-pill ${data.isNeverEnding ? "is-on" : ""} ${
+                data.isToday ? "is-disabled" : ""
+              }`}
             >
               <input
                 type="checkbox"
                 checked={!!data.isNeverEnding}
                 name="isNeverEnding"
                 disabled={!!data.isToday}
-                onChange={() => {
+                onChange={() =>
                   setData((prev) => ({
                     ...prev,
                     isNeverEnding: !prev.isNeverEnding,
                     isToday: false,
-                  }));
-                }}
+                  }))
+                }
               />
-
-              <h6 className="mb-0">Never Ending</h6>
+              Never Ending
             </label>
-
-            <div
-              className="d-flex align-items-center status_mobile_wrap mb-0"
-              style={{ whiteSpace: "nowrap" }}
-            >
-              <h6 className="mb-0">Status</h6>&nbsp;&nbsp;
-              {!isLoadingFollowUpCampData && (
-                <select
-                  name="campStatus"
-                  className={`${
-                    data.CampStatus === "Active"
-                      ? "status_complete"
-                      : "status_broken"
-                  } selectTime`}
-                  value={data.CampStatus}
-                  onChange={(e) => handleStatusChange(e.target.value)}
-                >
-                  {CampStatusList.map((x, id) => (
-                    <option
-                      key={id}
-                      value={x.value}
-                      style={{ color: "#212529" }}
-                    >
-                      {x.title}
-                    </option>
-                  ))}
-                </select>
-              )}
-              <HelpIcon onClick={() => setShowHelp(true)} />
-            </div>
-          </Col>
-        </Row>
-        {/* ── Audience section ── */}
-        <div className="bg-primary rounded-top p-2">
-          <h5 className="text-white bg-primary mb-0 ml-2">Audience</h5>
+          </div>
         </div>
-        <Card className="rounded-0 p-3">
-          <div>
-            <Row>
-              <Col lg={9} md={9} sm={12} className="mb-2">
-                <h6>Patient is Active</h6>
-                {isLoadingFollowUpServices ? (
-                  <RunningLoader fontSize="1.25rem" width="1.75rem" />
-                ) : (
-                  <>
-                    {planned.length === 0 ? (
-                      <h6>Any planned Services by any provider</h6>
-                    ) : (
-                      <h6>
-                        {planned.length > 1
-                          ? "Planned Services"
-                          : "Planned Service"}
-                        &nbsp;[
-                        {planned.length > 1
-                          ? planned.slice(0, -1).join(", ") +
-                            " & " +
-                            planned[planned.length - 1]
-                          : planned[0]}
-                        ] planned by any provider
-                      </h6>
-                    )}
-                    {completed.length === 0 ? (
-                      <h6>Any Completed Services by any provider</h6>
-                    ) : (
-                      <h6>
-                        {completed.length > 1
-                          ? "Completed Services"
-                          : "Completed Service"}
-                        &nbsp;[
-                        {completed.length > 1
-                          ? completed.slice(0, -1).join(", ") +
-                            " & " +
-                            completed[completed.length - 1]
-                          : completed[0]}
-                        ] planned by any provider
-                      </h6>
-                    )}
-                  </>
-                )}
-              </Col>
-            </Row>
+      </div>
 
-            {isLoadingFollowUpServices ? (
-              <div
-                className="mt-0"
-                style={{ height: "30vh !important", width: "100%" }}
-              >
-                <Skeleton
-                  count={13}
-                  height={30}
-                  baseColor="#f7f7f7"
-                  highlightColor="#D4D4D8"
-                  width="100%"
-                />
+      {/* ── Audience ── */}
+      <div className="ce-card">
+        <div className="ce-card__head">
+          <h6 className="ce-card__title">Audience</h6>
+        </div>
+        <div className="ce-card__body">
+          {isLoadingFollowUpServices ? (
+            <Skeleton
+              count={8}
+              height={32}
+              baseColor="#f7f7f7"
+              highlightColor="#D4D4D8"
+              width="100%"
+            />
+          ) : (
+            <>
+              <div className="ce-summary">
+                <div>
+                  <strong>Patient is Active</strong>
+                </div>
+                <div>
+                  {planned.length === 0
+                    ? "Any planned services by any provider"
+                    : `${planned.length > 1 ? "Planned services" : "Planned service"} [${formatList(planned)}] planned by any provider`}
+                </div>
+                <div>
+                  {completed.length === 0
+                    ? "Any completed services by any provider"
+                    : `${completed.length > 1 ? "Completed services" : "Completed service"} [${formatList(completed)}] completed by any provider`}
+                </div>
               </div>
-            ) : (
-              <Row className="mb-3">
-                {/* ── Tag to be Used in GHL ── */}
-                <Col
-                  lg={2}
-                  md={3}
-                  sm={12}
-                  className="d-flex align-items-center mb-3"
-                >
-                  <Form.Label className="mb-0">
-                    <h6>Tag to be Used in GHL</h6>
-                  </Form.Label>
-                </Col>
-                <Col lg={6} md={9} sm={12} className="mb-3">
+
+              <div className="ce-grid">
+                <Field label="Tag to be Used in GHL" required>
                   <Select
                     mode="tags"
                     allowClear
-                    style={{ width: "100%" }}
-                    placeholder="Select or Type Tag to be Used in GHL"
+                    style={fullWidthSelect}
+                    placeholder="Select or type a tag"
                     value={data.tagUsedGHL ? [data.tagUsedGHL] : []}
                     options={tagOptions}
-                    onChange={(values) => {
-                      const value = values?.[0] || "";
-                      const selectedTag = tagOptions.find(
-                        (tag) => tag.value === value,
-                      );
-
-                      setData((prev) => ({
-                        ...prev,
-                        tagUsedGHL: value,
-                        tagId: selectedTag?.id || 0,
-                      }));
-                    }}
+                    onChange={tagSelectHandler("tagId", "tagUsedGHL")}
                     maxTagCount={1}
                   />
-                </Col>
-                <Col lg={4} md={0} sm={0} className="d-none d-lg-block"></Col>
+                </Field>
 
-                {/* ── Appointment Status ── */}
-                <Col
-                  lg={2}
-                  md={3}
-                  sm={12}
-                  className="d-flex align-items-center mb-3"
+                <Field
+                  label="Appointment Status"
+                  hint={
+                    restrict
+                      ? "Other audience filters are locked while a status is selected."
+                      : undefined
+                  }
                 >
-                  <Form.Label className="d-flex align-items-center">
-                    <h6 className="mb-0">Appointment Status</h6>
-                  </Form.Label>
-                </Col>
-                <Col lg={10} md={9} sm={12} className="mb-3">
                   <Select
                     className="selectTime"
                     name="appmtStatus"
                     allowClear
-                    style={{
-                      fontSize: "medium",
-                      fontWeight: "600",
-                      width: "200px",
-                      maxWidth: "100%",
-                    }}
+                    style={{ fontWeight: 600, width: "100%" }}
                     value={data.appmtStatus}
                     onChange={(e) => handleDataChange("appmtStatus", e || "")}
                   >
@@ -982,32 +840,22 @@ const CampaignEdit = () => {
                       </Select.Option>
                     ))}
                   </Select>
-                </Col>
+                </Field>
 
-                {/* ── Treatment Planned ── */}
-                <Col
-                  lg={2}
-                  md={3}
-                  sm={12}
-                  className="d-flex align-items-center mb-3"
+                <div className="ce-section-divider" />
+
+                <Field
+                  label="Treatment Planned"
+                  error={treatmentPlannedError && "Please select at least one service"}
                 >
-                  <Form.Label className="mb-0">
-                    <h6>Treatment Planned</h6>
-                  </Form.Label>
-                </Col>
-                <Col lg={6} md={9} sm={12} className="mb-3">
                   <Select
                     mode="multiple"
-                    style={{ width: "99%" }}
+                    style={fullWidthSelect}
                     placeholder="Any Services"
+                    status={treatmentPlannedError ? "error" : ""}
                     disabled={restrict}
                     value={planned}
-                    onChange={(selectedOptions) => setPlanned(selectedOptions)}
-                    validatestatus={treatmentPlannedError ? "error" : ""}
-                    help={
-                      treatmentPlannedError &&
-                      "Please select at least one service"
-                    }
+                    onChange={(v) => setPlanned(v)}
                   >
                     {FollowUpServices?.map((option) => (
                       <Select.Option key={option.id} value={option.procCode}>
@@ -1015,18 +863,14 @@ const CampaignEdit = () => {
                       </Select.Option>
                     ))}
                   </Select>
-                  {treatmentPlannedError && (
-                    <div className="text-danger">
-                      Please select at least one service
-                    </div>
-                  )}
-                </Col>
-                <Col lg={4} md={12} sm={12} className="mb-3">
+                </Field>
+
+                <Field label="Providers">
                   <Select
                     mode="multiple"
-                    style={{ width: "99%" }}
+                    style={fullWidthSelect}
                     placeholder="Any Providers"
-                    disabled={true}
+                    disabled
                   >
                     {providers.map((provider) => (
                       <Select.Option key={provider.id} value={provider.id}>
@@ -1034,84 +878,42 @@ const CampaignEdit = () => {
                       </Select.Option>
                     ))}
                   </Select>
-                </Col>
+                </Field>
 
-                {/* ── Schedule Closure Tag ── */}
-                <Col
-                  lg={2}
-                  md={3}
-                  sm={12}
-                  className="d-flex align-items-center mb-3"
+                <Field
+                  label="Schedule Closure Tag"
+                  required={closeCamp === 2}
+                  error={
+                    scheduleClosureTagError &&
+                    "Schedule Closure Tag is required for Treatment specific appointment scheduled"
+                  }
                 >
-                  <Form.Label className="mb-0">
-                    <h6>
-                      Schedule Closure Tag
-                      {closeCamp === 2 && (
-                        <span className="text-danger"> *</span>
-                      )}
-                    </h6>
-                  </Form.Label>
-                </Col>
-                <Col lg={6} md={9} sm={12} className="mb-3">
                   <Select
                     mode="tags"
                     allowClear
-                    style={{ width: "100%" }}
-                    placeholder="Select or Type Schedule Closure Tag"
+                    style={fullWidthSelect}
+                    placeholder="Select or type Schedule Closure Tag"
                     disabled={isScheduleClosureTagDisabled}
-                    value={
-                      data.scheduleClosureTag ? [data.scheduleClosureTag] : []
-                    }
+                    value={data.scheduleClosureTag ? [data.scheduleClosureTag] : []}
                     options={tagOptions}
                     status={scheduleClosureTagError ? "error" : ""}
                     onChange={(values) => {
-                      const value = values?.[0] || "";
-                      const selectedTag = tagOptions.find(
-                        (tag) => tag.value === value,
-                      );
-
-                      setData((prev) => ({
-                        ...prev,
-                        scheduleClosureTag: value,
-                        scheduleClosureTagId: selectedTag?.id || 0,
-                      }));
-
-                      if (value?.trim()) {
-                        setScheduleClosureTagError(false);
-                      }
+                      const value = tagSelectHandler(
+                        "scheduleClosureTagId",
+                        "scheduleClosureTag",
+                      )(values);
+                      if (value?.trim()) setScheduleClosureTagError(false);
                     }}
                     maxTagCount={1}
                   />
-                  {scheduleClosureTagError && (
-                    <div className="text-danger">
-                      Schedule Closure Tag is required for Treatment specific
-                      appointment scheduled
-                    </div>
-                  )}
-                </Col>
-                <Col lg={4} md={0} sm={0} className="d-none d-lg-block"></Col>
-                {/* ── Choose Any ── */}
-                <Col
-                  lg={2}
-                  md={3}
-                  sm={12}
-                  className="d-flex align-items-center mb-3"
-                >
-                  <Form.Label className="mb-0">
-                    <h6>Choose Any</h6>
-                  </Form.Label>
-                </Col>
-                <Col lg={10} md={9} sm={12} className="mb-3">
+                </Field>
+
+                <Field label="Choose Any">
                   <Select
                     className="selectTime"
                     name="optional"
                     disabled={restrict}
-                    style={{
-                      fontSize: "medium",
-                      fontWeight: "600",
-                      width: "200px",
-                      maxWidth: "100%",
-                    }}
+                    style={{ fontWeight: 600, width: "100%" }}
                     value={data.optional}
                     onChange={(e) => handleDataChange("optional", e || "")}
                   >
@@ -1121,29 +923,16 @@ const CampaignEdit = () => {
                       </Select.Option>
                     ))}
                   </Select>
-                </Col>
+                </Field>
 
-                {/* ── Treatment Completed ── */}
-                <Col
-                  lg={2}
-                  md={3}
-                  sm={12}
-                  className="d-flex align-items-center mb-3"
-                >
-                  <Form.Label className="mb-0">
-                    <h6>Treatment Completed</h6>
-                  </Form.Label>
-                </Col>
-                <Col lg={10} md={9} sm={12} className="mb-3">
+                <Field label="Treatment Completed">
                   <Select
                     mode="multiple"
-                    style={{ width: "100%", maxWidth: 600 }}
+                    style={fullWidthSelect}
                     placeholder="Any Services"
                     disabled={restrict}
                     value={completed}
-                    onChange={(selectedOptions) =>
-                      setCompleted(selectedOptions)
-                    }
+                    onChange={(v) => setCompleted(v)}
                   >
                     {FollowUpServices?.map((option) => (
                       <Select.Option key={option.id} value={option.procCode}>
@@ -1151,86 +940,53 @@ const CampaignEdit = () => {
                       </Select.Option>
                     ))}
                   </Select>
-                </Col>
+                </Field>
 
-                {/* ── Future Appointment ── */}
-                <Col
-                  lg={2}
-                  md={3}
-                  sm={12}
-                  className="d-flex align-items-center mb-3"
-                >
-                  <Form.Label className="mb-0">
-                    <h6>Future Appointment</h6>
-                  </Form.Label>
-                </Col>
-                <Col lg={10} md={9} sm={12} className="mb-3">
-                  <Switch
-                    size="small"
-                    name="futureAppmt"
-                    disabled={restrict}
-                    checked={data.futureAppmt}
-                    onChange={(e) => handleDataChange("futureAppmt", e)}
-                  />
-                </Col>
+                <div className="ce-section-divider" />
 
-                {/* ── Patient Status ── */}
-                <Col
-                  lg={2}
-                  md={3}
-                  sm={12}
-                  className="d-flex align-items-center"
-                >
-                  <Form.Label className="mb-0">
-                    <h6>Patient Status</h6>
-                  </Form.Label>
-                </Col>
-                <Col lg={10} md={9} sm={12}>
-                  <span className="status_complete">Active</span>
-                </Col>
-              </Row>
-            )}
-          </div>
-        </Card>
+                <Field label="Future Appointment">
+                  <div>
+                    <Switch
+                      size="small"
+                      name="futureAppmt"
+                      disabled={restrict}
+                      checked={data.futureAppmt}
+                      onChange={(e) => handleDataChange("futureAppmt", e)}
+                    />
+                  </div>
+                </Field>
 
-        {/* ── Owner, Closure and Expiration section ── */}
-        <div className="bg-primary rounded-top p-2 mt-4">
-          <h5 className="text-white bg-primary mb-0 ml-2">
-            Owner, Closure and Expiration
-          </h5>
+                <Field label="Patient Status">
+                  <span className="ce-chip-active">Active</span>
+                </Field>
+              </div>
+            </>
+          )}
         </div>
-        <Card className="rounded-0 p-3">
+      </div>
+
+      {/* ── Closure & expiration ── */}
+      <div className="ce-card">
+        <div className="ce-card__head">
+          <h6 className="ce-card__title">Owner, Closure and Expiration</h6>
+        </div>
+        <div className="ce-card__body">
           {isLoadingFollowUpServices ? (
-            <div
-              className="mt-0"
-              style={{ height: "30vh !important", width: "100%" }}
-            >
-              <Skeleton
-                count={5}
-                style={{ height: "2rem" }}
-                baseColor="#f7f7f7"
-                highlightColor="#D4D4D8"
-                width="100%"
-              />
-            </div>
+            <Skeleton
+              count={3}
+              height={32}
+              baseColor="#f7f7f7"
+              highlightColor="#D4D4D8"
+              width="100%"
+            />
           ) : (
-            <Row>
-              <Col
-                lg={2}
-                md={4}
-                sm={12}
-                className="d-flex align-items-center mb-2"
-              >
-                <Form.Label className="d-flex align-items-center mb-3">
-                  <h6 className="mb-0">Scheduled Closure Rules</h6>
-                </Form.Label>
-              </Col>
-              <Col lg={10} md={8} sm={12} className="mb-3">
+            <div className="ce-grid">
+              <Field label="Scheduled Closure Rules">
                 <Select
                   name="scheduleClosureRules"
                   value={closeCamp}
                   disabled={restrict}
-                  style={{ width: "100%", maxWidth: 400 }}
+                  style={fullWidthSelect}
                   onChange={(value) => setCloseCamp(value)}
                 >
                   {SchedulesCloser.map((x) => (
@@ -1239,21 +995,13 @@ const CampaignEdit = () => {
                     </Select.Option>
                   ))}
                 </Select>
-              </Col>
+              </Field>
 
-              <Col
-                lg={2}
-                md={2}
-                sm={2}
-                className="mb-3 d-none d-md-block"
-              ></Col>
-              <Col lg={10} md={10} sm={12}>
+              <div className="ce-full">
                 <label
-                  style={{
-                    cursor: restrict ? "not-allowed" : "pointer",
-                    display: "inline-flex",
-                    alignItems: "center",
-                  }}
+                  className={`ce-pill ${data.isCheckedSkip ? "is-on" : ""} ${
+                    restrict ? "is-disabled" : ""
+                  }`}
                 >
                   <input
                     type="checkbox"
@@ -1264,66 +1012,48 @@ const CampaignEdit = () => {
                       handleDataChange("isCheckedSkip", !data.isCheckedSkip)
                     }
                   />
-                  &nbsp;&nbsp;
-                  <span style={{ fontWeight: "600" }}>
-                    Skip if one or more planned services are scheduled but not
-                    completed
-                  </span>
+                  Skip if one or more planned services are scheduled but not completed
                 </label>
-              </Col>
-            </Row>
+              </div>
+            </div>
           )}
-        </Card>
+        </div>
+      </div>
 
-        {/* ── Save buttons ── */}
-        <Row className="my-3">
-          <Col
-            lg={12}
-            md={12}
-            sm={12}
-            className="d-flex justify-content-center flex-wrap gap-2"
-          >
-            <Button
-              className="btn btn-primary"
-              style={{ height: "max-content" }}
-              onClick={handleSave}
-              disabled={isLoadingSave}
-            >
-              {isLoadingSave ? (
-                <>
-                  Saving
-                  <RunningLoader fontSize="1rem" width="1.75rem" />
-                </>
-              ) : (
-                "Save"
-              )}
-            </Button>
-            <Button
-              className="btn btn-primary"
-              style={{ height: "max-content" }}
-              onClick={saveView}
-              disabled={isLoadingSaveAndView}
-            >
-              {isLoadingSaveAndView ? (
-                <>
-                  Saving
-                  <RunningLoader fontSize="1rem" width="1.75rem" />
-                </>
-              ) : (
-                "Save & View Patients"
-              )}
-            </Button>
-          </Col>
-        </Row>
-      </Container>
+      {/* ── Sticky action bar ── */}
+      <div className="ce-actions">
+        <Button
+          className="ce-btn-ghost"
+          onClick={handleSave}
+          disabled={isLoadingSave || isLoadingSaveAndView}
+        >
+          {isLoadingSave ? (
+            <>
+              Saving
+              <RunningLoader fontSize="1rem" width="1.75rem" />
+            </>
+          ) : (
+            "Save"
+          )}
+        </Button>
+        <Button
+          className="ce-btn-primary"
+          onClick={saveView}
+          disabled={isLoadingSaveAndView || isLoadingSave}
+        >
+          {isLoadingSaveAndView ? (
+            <>
+              Saving
+              <RunningLoader fontSize="1rem" width="1.75rem" />
+            </>
+          ) : (
+            "Save & View Patients"
+          )}
+        </Button>
+      </div>
 
-      {/* ── Help modal: shows the Campaign Feature Details content ── */}
-      <Modal
-        show={showHelp}
-        onHide={() => setShowHelp(false)}
-        size="lg"
-        scrollable
-      >
+      {/* ── Help modal ── */}
+      <Modal show={showHelp} onHide={() => setShowHelp(false)} size="lg" scrollable>
         <Modal.Header closeButton>
           <Modal.Title>Help</Modal.Title>
         </Modal.Header>
@@ -1340,7 +1070,7 @@ const CampaignEdit = () => {
         setIsCampPatientOpen={setIsCampPatientOpen}
         data={{ camp: data.campName, id: location?.state }}
       />
-    </>
+    </div>
   );
 };
 

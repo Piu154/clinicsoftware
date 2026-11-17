@@ -14,7 +14,6 @@ import {
 import { Context } from "../../../components/common/AppCentralisedDataStore";
 import SearchPatientOverview from "../../../components/PatientOverviews/SearchPatientOverview";
 import { Button } from "react-bootstrap";
-import { FaFileDownload } from "react-icons/fa";
 import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 import * as XLSX from "xlsx";
 import { fetchAddTag } from "../../../redux/tagSlice/AddTagSlice";
@@ -25,8 +24,6 @@ import axiosInstance from "../../../helper/axiosInstance/axiosInstance";
 import { DateShortcutDropdown } from "./DateShortcutDropdown";
 import moment from "moment";
 import HelpMessage from "../../../components/common/HelpMessage";
-import { Menu, Dropdown } from "antd";
-import { BsThreeDots } from "react-icons/bs";
 
 // ─── Patient Status Multi-Select Dropdown ────────────────────────────────────
 const STATUS_OPTIONS = [
@@ -34,6 +31,32 @@ const STATUS_OPTIONS = [
   { label: "Inactive", value: 2 },
   { label: "NonPatient", value: 1 },
 ];
+
+const SearchIcon = () => (
+  <svg viewBox="0 0 16 16" width="14" height="14" style={{ flexShrink: 0 }}>
+    <circle cx="6" cy="6" r="4.5" fill="none" stroke="#98a2b3" strokeWidth="1.5" />
+    <line
+      x1="9.5"
+      y1="9.5"
+      x2="14"
+      y2="14"
+      stroke="#98a2b3"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+    />
+  </svg>
+);
+
+const Chevron = ({ open }) => (
+  <svg
+    className={`ps-chevron ${open ? "up" : ""}`}
+    viewBox="0 0 10 6"
+    width="10"
+    height="6"
+  >
+    <path d="M0 0L5 6L10 0" fill="none" stroke="currentColor" strokeWidth="1.5" />
+  </svg>
+);
 
 function PatientStatusDropdown({ selected, onChange }) {
   const [open, setOpen] = useState(false);
@@ -79,19 +102,7 @@ function PatientStatusDropdown({ selected, onChange }) {
           onClick={() => setOpen((v) => !v)}
         >
           <span className="ps-pill-label">{displayLabel}</span>
-          <svg
-            className={`ps-chevron ${open ? "up" : ""}`}
-            viewBox="0 0 10 6"
-            width="10"
-            height="6"
-          >
-            <path
-              d="M0 0L5 6L10 0"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-            />
-          </svg>
+          <Chevron open={open} />
         </div>
         {selected.length > 0 && (
           <button className="ps-clear-btn" onClick={() => onChange([])}>
@@ -102,25 +113,7 @@ function PatientStatusDropdown({ selected, onChange }) {
       {open && (
         <div className="ps-dropdown-panel">
           <div className="ps-search-row">
-            <svg viewBox="0 0 16 16" width="14" height="14">
-              <circle
-                cx="6"
-                cy="6"
-                r="4.5"
-                fill="none"
-                stroke="#aaa"
-                strokeWidth="1.5"
-              />
-              <line
-                x1="9.5"
-                y1="9.5"
-                x2="14"
-                y2="14"
-                stroke="#aaa"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-              />
-            </svg>
+            <SearchIcon />
             <input
               className="ps-search-input"
               placeholder="Search"
@@ -217,19 +210,7 @@ function ProcCodesDropdown({ options, selected, onChange }) {
           style={{ minWidth: 180 }}
         >
           <span className="ps-pill-label">{displayLabel}</span>
-          <svg
-            className={`ps-chevron ${open ? "up" : ""}`}
-            viewBox="0 0 10 6"
-            width="10"
-            height="6"
-          >
-            <path
-              d="M0 0L5 6L10 0"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-            />
-          </svg>
+          <Chevron open={open} />
         </div>
         {selected.length > 0 && (
           <button
@@ -247,32 +228,8 @@ function ProcCodesDropdown({ options, selected, onChange }) {
 
       {open && (
         <div className="ps-dropdown-panel">
-          {/* Search */}
           <div className="ps-search-row">
-            <svg
-              viewBox="0 0 16 16"
-              width="14"
-              height="14"
-              style={{ flexShrink: 0 }}
-            >
-              <circle
-                cx="6"
-                cy="6"
-                r="4.5"
-                fill="none"
-                stroke="#aaa"
-                strokeWidth="1.5"
-              />
-              <line
-                x1="9.5"
-                y1="9.5"
-                x2="14"
-                y2="14"
-                stroke="#aaa"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-              />
-            </svg>
+            <SearchIcon />
             <input
               className="ps-search-input"
               placeholder="Search code or description…"
@@ -287,7 +244,6 @@ function ProcCodesDropdown({ options, selected, onChange }) {
             )}
           </div>
 
-          {/* Select all — only when not searching */}
           {!search && (
             <div className="ps-option" onClick={toggleAll}>
               <input
@@ -302,30 +258,21 @@ function ProcCodesDropdown({ options, selected, onChange }) {
                 }}
               />
               <span style={{ fontWeight: 500 }}>
-                {selected.length === options.length
-                  ? "Deselect all"
-                  : "Select all"}
+                {selected.length === options.length ? "Deselect all" : "Select all"}
               </span>
-              <span
-                style={{
-                  marginLeft: "auto",
-                  fontSize: 11,
-                  color: "#9ca3af",
-                }}
-              >
+              <span style={{ marginLeft: "auto", fontSize: 11, color: "#98a2b3" }}>
                 {options.length} codes
               </span>
             </div>
           )}
 
-          {/* Options list */}
           <div ref={listRef} style={{ maxHeight: 240, overflowY: "auto" }}>
             {filtered.length === 0 ? (
               <div
                 style={{
                   padding: "12px 14px",
                   fontSize: 12,
-                  color: "#9ca3af",
+                  color: "#98a2b3",
                   textAlign: "center",
                 }}
               >
@@ -357,9 +304,7 @@ function ProcCodesDropdown({ options, selected, onChange }) {
                   <span
                     style={{
                       fontSize: 11,
-                      color: selected.includes(opt.procCode)
-                        ? "#1d4ed8"
-                        : "#6b7280",
+                      color: selected.includes(opt.procCode) ? "#1d4ed8" : "#667085",
                       overflow: "hidden",
                       textOverflow: "ellipsis",
                       whiteSpace: "nowrap",
@@ -372,24 +317,21 @@ function ProcCodesDropdown({ options, selected, onChange }) {
             )}
           </div>
 
-          {/* Footer */}
           <div
             style={{
-              padding: "7px 12px",
-              borderTop: "1px solid #f3f4f6",
+              padding: "8px 12px",
+              borderTop: "1px solid #eaecf0",
               display: "flex",
               justifyContent: "space-between",
               alignItems: "center",
               fontSize: 11,
-              color: "#6b7280",
+              color: "#667085",
             }}
           >
             <span>
               {selected.length > 0 ? (
                 <>
-                  <strong style={{ color: "#1d4ed8" }}>
-                    {selected.length}
-                  </strong>{" "}
+                  <strong style={{ color: "#1d4ed8" }}>{selected.length}</strong>{" "}
                   selected
                 </>
               ) : (
@@ -402,7 +344,7 @@ function ProcCodesDropdown({ options, selected, onChange }) {
                 style={{
                   border: "none",
                   background: "none",
-                  color: "#ef4444",
+                  color: "#d92d20",
                   fontSize: 11,
                   cursor: "pointer",
                   padding: 0,
@@ -432,7 +374,10 @@ function TpStatusGroup({ value, onChange }) {
   return (
     <div className="tp-group">
       {options.map((opt) => (
-        <label key={opt.value} className="tp-radio-label">
+        <label
+          key={opt.value}
+          className={`tp-radio-label ${value === opt.value ? "is-on" : ""}`}
+        >
           <input
             type="radio"
             name="tpStatus"
@@ -486,24 +431,20 @@ function DateRangeFilter({
     if (m.isValid()) onEndChange(m.format("MM-DD-YYYY"));
   };
 
+  const hiddenPicker = (enabled) => ({
+    position: "absolute",
+    right: 0,
+    width: 22,
+    opacity: 0,
+    pointerEvents: enabled ? "all" : "none",
+    cursor: "pointer",
+    border: "none",
+    outline: "none",
+  });
+
   return (
     <div className={`date-range-wrapper ${!enabled ? "disabled" : ""}`}>
-      {/* <input
-        type="checkbox"
-        checked={enabled}
-        onChange={(e) => onToggle(e.target.checked)}
-        className="date-range-checkbox"
-      /> */}
-
-      {/* ── Start Date ── */}
-      <div
-        style={{
-          position: "relative",
-          display: "inline-flex",
-          alignItems: "center",
-        }}
-      >
-        {/* Visible MM-DD-YYYY label */}
+      <div style={{ position: "relative", display: "inline-flex", alignItems: "center" }}>
         <span
           className="date-input"
           style={{ cursor: enabled ? "pointer" : "default", minWidth: 90 }}
@@ -511,36 +452,19 @@ function DateRangeFilter({
         >
           {toDisplay(startDate) || "MM-DD-YYYY"}
         </span>
-        {/* Hidden native picker — only the calendar icon shows */}
         <input
           ref={startPickerRef}
           type="date"
           value={toInputValue(startDate)}
           onChange={(e) => handleStartChange(e.target.value)}
           disabled={!enabled}
-          style={{
-            position: "absolute",
-            right: 0,
-            width: 22,
-            opacity: 0,
-            pointerEvents: enabled ? "all" : "none",
-            cursor: "pointer",
-            border: "none", // ← add this
-            outline: "none",
-          }}
+          style={hiddenPicker(enabled)}
         />
       </div>
 
       <span className="date-to">to</span>
 
-      {/* ── End Date ── */}
-      <div
-        style={{
-          position: "relative",
-          display: "inline-flex",
-          alignItems: "center",
-        }}
-      >
+      <div style={{ position: "relative", display: "inline-flex", alignItems: "center" }}>
         <span
           className="date-input"
           style={{ cursor: enabled ? "pointer" : "default", minWidth: 90 }}
@@ -554,16 +478,7 @@ function DateRangeFilter({
           value={toInputValue(endDate)}
           onChange={(e) => handleEndChange(e.target.value)}
           disabled={!enabled}
-          style={{
-            position: "absolute",
-            right: 0,
-            width: 22,
-            opacity: 0,
-            pointerEvents: enabled ? "all" : "none",
-            cursor: "pointer",
-            border: "none", // ← add this
-            outline: "none",
-          }}
+          style={hiddenPicker(enabled)}
         />
       </div>
 
@@ -571,6 +486,7 @@ function DateRangeFilter({
     </div>
   );
 }
+
 const PAGE_SIZE = 10;
 
 function Pagination({ total, currentPage, onPageChange }) {
@@ -667,7 +583,7 @@ function ResultsTable({
   const { inputFields, startDate, endDate } = useContext(Context);
   const [selectedRows, setSelectedRows] = useState([]);
   const [tags, setTags] = useState([]);
-  const [hasSelection, setHasSelection] = useState(false); // ← ADD
+  const [hasSelection, setHasSelection] = useState(false);
 
   const filtered = data.filter((r) => {
     const q = filter.toLowerCase();
@@ -723,7 +639,7 @@ function ResultsTable({
         });
         setSelectedRows([]);
         setTags([]);
-        setHasSelection(false); // ← RESET
+        setHasSelection(false);
       } else {
         toast.error("Failed to Add Tag", { position: "top-right" });
       }
@@ -735,13 +651,12 @@ function ResultsTable({
     }
   };
 
-  // ── row checkbox toggle — also updates hasSelection ───────────────────────
   const toggleRow = (row) => {
     setSelectedRows((prev) => {
       const next = prev.find((r) => r.id === row.id)
         ? prev.filter((r) => r.id !== row.id)
         : [...prev, row];
-      setHasSelection(next.length > 0); // ← SYNC
+      setHasSelection(next.length > 0);
       return next;
     });
   };
@@ -753,11 +668,8 @@ function ResultsTable({
     setSelectedRows((prev) => {
       const next = allSelected
         ? prev.filter((r) => !pageRows.find((p) => p.id === r.id))
-        : [
-            ...prev,
-            ...pageRows.filter((r) => !prev.find((s) => s.id === r.id)),
-          ];
-      setHasSelection(next.length > 0); // ← SYNC
+        : [...prev, ...pageRows.filter((r) => !prev.find((s) => s.id === r.id))];
+      setHasSelection(next.length > 0);
       return next;
     });
   };
@@ -792,31 +704,39 @@ function ResultsTable({
     <div className="results-section">
       <div className="results-actions-bar">
         <div className="results-search-row">
-          <span className="results-search-label">Search:</span>
-          <input
-            className="results-search-input"
-            value={filter}
-            onChange={(e) => setFilter(e.target.value)}
-            placeholder="Filter results…"
-          />
+          <div className="results-search-box">
+            <SearchIcon />
+            <input
+              className="results-search-input"
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+              placeholder="Filter results…"
+            />
+          </div>
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          {/* Always visible, disabled prop controls interactivity — mirrors BrokenAppmtModal */}
-          <NPSeenTag
-            selectedTags={tags}
-            setSelectedTags={setTags}
-            clinicId={clinicId}
-            mergeTag={globalTags}
-            customStyle={{ marginTop: "0px" }}
-            disabled={!hasSelection} // ← same as BrokenApptTag
-          />
+        <div className="results-tools">
+          <span className="results-count">
+            {filtered.length} {filtered.length === 1 ? "patient" : "patients"}
+          </span>
+          {selectedRows.length > 0 && (
+            <span className="results-chip">{selectedRows.length} selected</span>
+          )}
+          <div className="tag-select-wrap">
+            <NPSeenTag
+              selectedTags={tags}
+              setSelectedTags={setTags}
+              clinicId={clinicId}
+              mergeTag={globalTags}
+              customStyle={{ marginTop: "0px" }}
+              disabled={!hasSelection}
+            />
+          </div>
           <button
             type="button"
-            className="btn btn-primary"
+            className="btn btn-primary tiq-btn"
             onClick={handleAssignData}
-            disabled={isLoadingLocal || !hasSelection} // ← same as BrokenAppmtModal
-            style={{ height: "40px" }}
+            disabled={isLoadingLocal || !hasSelection}
           >
             {isLoadingLocal ? (
               <span className="spinner-border spinner-border-sm" />
@@ -825,51 +745,45 @@ function ResultsTable({
             )}
           </button>
 
-          <Button
-            onClick={onBtnExport}
-            className="d-flex exportBtn align-items-center"
-          >
-            Export <FaFileDownload className="mx-1" />
+          <Button onClick={onBtnExport} className="tiq-btn tiq-btn-outline">
+            Export
           </Button>
         </div>
       </div>
 
-      {/* table, pagination — unchanged */}
       <div className="table-wrapper">
         <table className="results-table">
           <thead>
             <tr>
-              <th style={{ width: 36 }}>
+              <th style={{ width: 40 }}>
                 <input
                   type="checkbox"
+                  className="tiq-check"
                   checked={
                     pageRows.length > 0 &&
-                    pageRows.every((r) =>
-                      selectedRows.some((s) => s.id === r.id),
-                    )
+                    pageRows.every((r) => selectedRows.some((s) => s.id === r.id))
                   }
                   onChange={() => toggleAll(pageRows)}
                 />
               </th>
-              <th>NAME</th>
-              <th>DATE</th>
-              <th>SERVICE: TOOTH / SURFACE</th>
-              <th style={{ textAlign: "right" }}>AMOUNT</th>
-              <th></th>
+              <th>Name</th>
+              <th>Date</th>
+              <th>Service: Tooth / Surface</th>
+              <th style={{ textAlign: "right" }}>Amount</th>
             </tr>
           </thead>
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={8} className="state-cell">
+                <td colSpan={5} className="state-cell">
                   <div className="spinner" />
                   <span>Searching patients…</span>
-                </td>
+                </td> 
               </tr>
             ) : pageRows.length === 0 ? (
               <tr>
-                <td colSpan={8} className="state-cell">
-                  No results found.
+                <td colSpan={5} className="state-cell">
+                  No patients match these filters. Try widening the date range or clearing services.
                 </td>
               </tr>
             ) : (
@@ -884,34 +798,33 @@ function ResultsTable({
                   .join("")
                   .slice(0, 2)
                   .toUpperCase();
+                const isSel = selectedRows.some((r) => r.id === row.id);
                 return (
-                  <tr key={row.id ?? startIdx + idx} className="result-row">
+                  <tr
+                    key={row.id ?? startIdx + idx}
+                    className={`result-row ${isSel ? "is-selected" : ""}`}
+                  >
                     <td>
                       <input
                         type="checkbox"
-                        checked={selectedRows.some((r) => r.id === row.id)}
+                        className="tiq-check"
+                        checked={isSel}
                         onChange={() => toggleRow(row)}
                       />
                     </td>
-                    <td style={{ maxWidth: 130 }}>
+                    <td style={{ maxWidth: 220 }}>
                       <div className="patient-name-cell">
                         <div className="patient-avatar">{initials}</div>
-                        <span
-                          className="patient-name"
-                          style={{ cursor: "pointer", color: "#007bff" }}
-                          onClick={() => onRowAction(row)}
-                        >
+                        <span className="patient-name" onClick={() => onRowAction(row)}>
                           {name}
                         </span>
                       </div>
                     </td>
                     <td className="date-cell">{date}</td>
-                    <td className="services-cell" style={{ maxWidth: 180 }}>
+                    <td className="services-cell" style={{ maxWidth: 220 }}>
                       {services}
                     </td>
-                    <td className="amount-cell">
-                      ${Number(amount).toLocaleString()}
-                    </td>
+                    <td className="amount-cell">${Number(amount).toLocaleString()}</td>
                   </tr>
                 );
               })
@@ -940,7 +853,7 @@ const TreatmentIQSearch = () => {
     setStartDate,
     endDate,
     setEndDate,
-    setPsetPatientInputFieldsatientInputFields,
+    setPatientInputFields,
     isModalOpen,
     setIsModalOpen,
     msg,
@@ -954,8 +867,7 @@ const TreatmentIQSearch = () => {
   const sliceState = useSelector((state) => state.treatMentRevenIQSlices);
   const treatMentIQData = sliceState?.treatMentIQData ?? [];
   const ProcCodeData = sliceState?.ProcCodeData ?? [];
-  const isLoadingTreatMentIQData =
-    sliceState?.isLoadingTreatMentIQData ?? false;
+  const isLoadingTreatMentIQData = sliceState?.isLoadingTreatMentIQData ?? false;
   const isErrorTreatMentIQData = sliceState?.isErrorTreatMentIQData ?? null;
 
   const [patStatus, setPatStatus] = useState([0]);
@@ -978,12 +890,7 @@ const TreatmentIQSearch = () => {
   }, [clinicId]);
   useEffect(() => {
     if (clinicId) {
-      dispatch(
-        fetchAddTag({
-          clinicId,
-          Inactive: false,
-        }),
-      );
+      dispatch(fetchAddTag({ clinicId, Inactive: false }));
     }
   }, [clinicId, dispatch]);
 
@@ -1071,12 +978,10 @@ const TreatmentIQSearch = () => {
           <strong>Active Treatment Plan:</strong> Returns procedures currently
           assigned to the patient&apos;s active treatment plan.
         </li>
-
         <li>
           <strong>Saved Treatment Plans:</strong> Returns procedures saved in
           inactive or previously saved treatment plans.
         </li>
-
         <li>
           <strong>Both Active And Saved Treatment Plans:</strong> Includes
           procedures from both active and saved treatment plans.
@@ -1098,16 +1003,13 @@ const TreatmentIQSearch = () => {
         <li>
           <strong>Name:</strong> Displays the patient name.
         </li>
-
         <li>
           <strong>Date:</strong> Displays the treatment plan or procedure date.
         </li>
-
         <li>
           <strong>Service: Tooth / Surface:</strong> Shows the procedure codes
           and associated tooth or surface information when available.
         </li>
-
         <li>
           <strong>Amount:</strong> Displays the estimated production amount
           associated with the unfinished treatment.
@@ -1122,11 +1024,7 @@ const TreatmentIQSearch = () => {
       setSearched(true);
 
       const toApiDate = (date) => {
-        const m = moment(
-          date,
-          ["MM-DD-YYYY", "YYYY-MM-DD", moment.ISO_8601],
-          true,
-        );
+        const m = moment(date, ["MM-DD-YYYY", "YYYY-MM-DD", moment.ISO_8601], true);
         return m.isValid() ? m.format("YYYY-MM-DD") : "";
       };
 
@@ -1160,171 +1058,208 @@ const TreatmentIQSearch = () => {
     <div className="tiq-root">
       <style>{`
         .tiq-root {
-          font-family: 'Segoe UI', -apple-system, sans-serif;
-          font-size: 13px; color: #007bff; background: #f4f6fb;
-          min-height: 100vh; padding: 20px; box-sizing: border-box;
+          --tiq-border:#eaecf0; --tiq-text:#101828; --tiq-muted:#475467; --tiq-soft:#f9fafb;
+          --tiq-primary:var(--bs-primary,#0d6efd);
+          font-family:'Segoe UI',-apple-system,sans-serif; font-size:13px; color:var(--tiq-text);
+          max-width:1280px; margin:0 auto; padding:16px 12px 32px; box-sizing:border-box;
         }
-        .search-card {
-          background: #fff; border-radius: 10px;
-          box-shadow: 0 2px 12px rgba(0,0,0,0.08); margin-bottom: 16px;
-        }
-        .search-card-header {
-          display: flex; align-items: center; justify-content: space-between;
-          padding: 14px 20px 12px; border-bottom: 1px solid #eef0f5;
-        }
-        .search-card-title { font-size: 16px; font-weight: 700; margin: 0; }
-        .help-btn {
-          background: #007bff; border: none; border-radius: 50%;
-          width: 28px; height: 28px; color: white; font-weight: bold;
-          font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center;
-        }
-        .search-card-body { padding: 16px 20px 20px; }
-        .section-label {
-          font-size: 11px; font-weight: 700; color: #6b7280; text-transform: uppercase;
-          letter-spacing: 0.06em; margin-bottom: 12px; padding-bottom: 4px;
-          border-bottom: 1px solid #f0f2f7;
-        }
-        .filter-row { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 16px; align-items: flex-start; }
-        .filter-block { display: flex; flex-direction: column; gap: 6px; }
-        .filter-block-label { font-size: 12px; font-weight: 600; color: #374151; }
 
-        /* Patient Status / Proc Codes shared dropdown styles */
-        .ps-dropdown-wrapper { position: relative; }
-        .ps-pill-row { display: flex; align-items: center; gap: 6px; }
-        .ps-pill {
-          display: flex; align-items: center; gap: 8px;
-          border: 1.5px solid #d1d5db; border-radius: 20px; padding: 5px 14px;
-          cursor: pointer; background: #fff; font-size: 13px; color: #374151;
-          user-select: none; transition: border-color 0.15s; min-width: 150px;
+        /* Cards */
+        .search-card, .results-section {
+          background:#fff; border:1px solid var(--tiq-border); border-radius:12px;
+          box-shadow:0 1px 2px rgba(16,24,40,.05); margin-bottom:16px;
         }
-        .ps-pill.active { border-color: #007bff; }
-        .ps-pill-label { flex: 1; }
-        .ps-chevron { transition: transform 0.2s; flex-shrink: 0; }
-        .ps-chevron.up { transform: rotate(180deg); }
-        .ps-clear-btn { border: none; background: none; color: #9ca3af; cursor: pointer; font-size: 12px; }
+        .results-section { overflow:hidden; }
+        .search-card-header {
+          display:flex; align-items:center; justify-content:space-between; gap:12px;
+          padding:14px 20px; border-bottom:1px solid var(--tiq-border); background:var(--tiq-soft);
+          border-radius:12px 12px 0 0;
+        }
+        .search-card-title { font-size:1.05rem; font-weight:600; margin:0; color:var(--tiq-text); }
+        .search-card-sub { margin:2px 0 0; font-size:.82rem; color:var(--tiq-muted); }
+        .help-btn {
+          width:24px; height:24px; border-radius:50%; border:1px solid #d0d5dd; background:#fff;
+          color:var(--tiq-muted); font-weight:700; font-size:12px; cursor:pointer;
+          display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:all .15s;
+        }
+        .help-btn:hover { background:var(--tiq-primary); border-color:var(--tiq-primary); color:#fff; }
+        .search-card-body { padding:20px; }
+
+        /* Filters */
+        .filter-row { display:flex; gap:20px 28px; flex-wrap:wrap; margin-bottom:20px; align-items:flex-start; }
+        .filter-block { display:flex; flex-direction:column; gap:6px; }
+        .filter-block-label { font-size:.8rem; font-weight:600; color:var(--tiq-muted); }
+
+        /* Dropdowns */
+        .ps-dropdown-wrapper { position:relative; }
+        .ps-pill-row { display:flex; align-items:center; gap:6px; }
+        .ps-pill {
+          display:flex; align-items:center; gap:8px; border:1px solid #d0d5dd; border-radius:8px;
+          padding:7px 12px; cursor:pointer; background:#fff; font-size:13px; color:var(--tiq-text);
+          user-select:none; transition:border-color .15s, box-shadow .15s; min-width:160px; height:38px;
+        }
+        .ps-pill:hover { border-color:#98a2b3; }
+        .ps-pill.active { border-color:var(--tiq-primary); box-shadow:0 0 0 3px rgba(13,110,253,.12); }
+        .ps-pill-label { flex:1; }
+        .ps-chevron { transition:transform .2s; flex-shrink:0; color:#98a2b3; }
+        .ps-chevron.up { transform:rotate(180deg); }
+        .ps-clear-btn { border:none; background:none; color:#98a2b3; cursor:pointer; font-size:12px; }
+        .ps-clear-btn:hover { color:#d92d20; }
         .ps-dropdown-panel {
-          position: absolute; top: calc(100% + 6px); left: 0; z-index: 999;
-          background: #fff; border: 1.5px solid #e5e7eb; border-radius: 8px;
-          box-shadow: 0 8px 24px rgba(0,0,0,0.12); min-width: 210px;
-          animation: dropIn 0.15s ease;
+          position:absolute; top:calc(100% + 6px); left:0; z-index:999; background:#fff;
+          border:1px solid var(--tiq-border); border-radius:10px; box-shadow:0 12px 28px rgba(16,24,40,.14);
+          min-width:230px; overflow:hidden; animation:dropIn .15s ease;
         }
         @keyframes dropIn { from{opacity:0;transform:translateY(-5px)} to{opacity:1;transform:translateY(0)} }
-        .ps-search-row { display:flex; align-items:center; gap:6px; padding:8px 10px; border-bottom:1px solid #f3f4f6; }
-        .ps-search-input { border:none; outline:none; font-size:13px; flex:1; background:transparent; color:#374151; }
-        .ps-search-clear { border:none; background:none; color:#9ca3af; cursor:pointer; font-size:11px; }
-        .ps-option { display:flex; align-items:center; gap:8px; padding:8px 12px; cursor:pointer; font-size:13px; color:#374151; transition:background 0.1s; }
-        .ps-option:hover { background:#f9fafb; }
-        .ps-option.selected { background:#eff6ff; color:#1d4ed8; font-weight:500; }
-        .ps-checkbox { accent-color:#2563eb; width:14px; height:14px; cursor:pointer; }
+        .ps-search-row { display:flex; align-items:center; gap:6px; padding:9px 12px; border-bottom:1px solid var(--tiq-border); }
+        .ps-search-input { border:none; outline:none; font-size:13px; flex:1; background:transparent; color:var(--tiq-text); }
+        .ps-search-clear { border:none; background:none; color:#98a2b3; cursor:pointer; font-size:11px; }
+        .ps-option { display:flex; align-items:center; gap:8px; padding:8px 12px; cursor:pointer; font-size:13px; color:var(--tiq-text); transition:background .1s; }
+        .ps-option:hover { background:var(--tiq-soft); }
+        .ps-option.selected { background:rgba(13,110,253,.07); color:#1d4ed8; font-weight:500; }
+        .ps-checkbox, .tiq-check { accent-color:var(--tiq-primary); width:14px; height:14px; cursor:pointer; }
 
-        /* Date Range */
+        /* Date range */
         .date-range-wrapper {
-          display:flex; align-items:center; gap:8px;
-          border:1.5px solid #d1d5db; border-radius:8px;
-          padding:7px 12px; background:#fff; flex-wrap:wrap;
+          display:flex; align-items:center; gap:8px; border:1px solid #d0d5dd; border-radius:8px;
+          padding:0 12px; height:38px; background:#fff; flex-wrap:nowrap;
         }
-        .date-range-wrapper.disabled { background:#f9fafb; }
-        .date-range-checkbox { accent-color:#2563eb; cursor:pointer; }
-        .date-input { border:none; outline:none; font-size:13px; color:#374151; background:transparent; cursor:pointer; }
-        .date-input:disabled { color:#9ca3af; cursor:default; }
-        .date-to { color:#9ca3af; font-size:12px; }
+        .date-range-wrapper.disabled { background:var(--tiq-soft); }
+        .date-input { border:none; outline:none; font-size:13px; color:var(--tiq-text); background:transparent; }
+        .date-to { color:#98a2b3; font-size:12px; }
 
-        /* TP Status */
-        .tp-group { display:flex; flex-direction:column; gap:7px; border:1.5px solid #e5e7eb; border-radius:8px; padding:12px 16px; background:#fafbff; }
-        .tp-radio-label { display:flex; align-items:flex-start; gap:8px; cursor:pointer; font-size:13px; color:#374151; }
-        .tp-radio { accent-color:#2563eb; margin-top:2px; cursor:pointer; }
-        .tp-radio-text { display:flex; flex-direction:column; gap:2px; }
-        .tp-sub-text { font-size:11px; color:#9ca3af; }
+        /* Unfinished treatment — segmented cards */
+        .tp-group { display:flex; flex-wrap:wrap; gap:10px; }
+        .tp-radio-label {
+          display:flex; align-items:flex-start; gap:8px; cursor:pointer; font-size:13px; color:var(--tiq-text);
+          padding:10px 14px; border:1px solid var(--tiq-border); border-radius:10px; background:#fff;
+          transition:all .15s; margin:0; max-width:320px;
+        }
+        .tp-radio-label:hover { background:var(--tiq-soft); }
+        .tp-radio-label.is-on { border-color:var(--tiq-primary); background:rgba(13,110,253,.05); }
+        .tp-radio { accent-color:var(--tiq-primary); margin-top:3px; cursor:pointer; }
+        .tp-radio-text { display:flex; flex-direction:column; gap:2px; font-weight:500; }
+        .tp-sub-text { font-size:11px; color:#98a2b3; font-weight:400; }
         .tp-gear { cursor:pointer; }
 
         /* Footer */
-        .search-footer { display:flex; justify-content:space-between; align-items:center; margin-top:16px; padding-top:12px; border-top:1px solid #f0f2f7; }
-        .patients-found { font-size:13px; color:#6b7280; }
-        .patients-found strong { color:#1a1a2e; font-weight:700; }
+        .search-footer { display:flex; justify-content:space-between; align-items:center; margin-top:20px; padding-top:16px; border-top:1px dashed var(--tiq-border); }
+        .patients-found { font-size:13px; color:var(--tiq-muted); }
+        .patients-found strong { color:var(--tiq-text); font-weight:700; }
         .search-btn {
-          background:#007bff; color:#fff; border:none; border-radius:6px;
-          padding:9px 32px; font-size:14px; font-weight:600; cursor:pointer;
-          transition:background 0.15s, transform 0.1s;
+          background:var(--tiq-primary); color:#fff; border:none; border-radius:8px; padding:9px 28px;
+          font-size:14px; font-weight:500; cursor:pointer; transition:filter .15s, transform .1s;
         }
-        .search-btn:hover:not(:disabled) { background:#0056cc; }
-        .search-btn:active:not(:disabled) { transform:scale(0.98); }
-        .search-btn:disabled { background:#9ca3af; cursor:not-allowed; }
+        .search-btn:hover:not(:disabled) { filter:brightness(.92); }
+        .search-btn:active:not(:disabled) { transform:scale(.98); }
+        .search-btn:disabled { background:#98a2b3; cursor:not-allowed; }
 
-        /* Error */
-        .error-banner { background:#fef2f2; border:1px solid #fecaca; border-radius:6px; padding:10px 14px; margin-bottom:12px; color:#dc2626; font-size:13px; }
+        .error-banner { background:#fef3f2; border:1px solid #fecdca; border-radius:8px; padding:10px 14px; margin-bottom:16px; color:#b42318; font-size:13px; }
 
-        /* Results */
-        .results-section { background:#fff; border-radius:10px; box-shadow:0 2px 12px rgba(0,0,0,0.08); overflow:hidden; }
-        .results-actions-bar { display:flex; justify-content:space-between; align-items:center; padding:12px 16px; border-bottom:1px solid #eef0f5; flex-wrap:wrap; gap:10px; }
-        .results-count { font-size:12px; color:#6b7280; font-weight:500; }
-        .results-search-row { display:flex; align-items:center; gap:8px; }
-        .results-search-label { font-size:13px; color:#6b7280; }
-        .results-search-input { border:1.5px solid #e5e7eb; border-radius:6px; padding:5px 10px; font-size:13px; outline:none; transition:border-color 0.15s; width:160px; }
-        .results-search-input:focus { border-color:#2563eb; }
+        /* Results toolbar */
+        .results-actions-bar { display:flex; justify-content:space-between; align-items:center; padding:12px 16px; border-bottom:1px solid var(--tiq-border); flex-wrap:wrap; gap:10px; }
+        .results-search-row { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+        .results-search-box { display:flex; align-items:center; gap:8px; border:1px solid #d0d5dd; border-radius:8px; padding:0 10px; height:38px; background:#fff; transition:border-color .15s, box-shadow .15s; }
+        .results-search-box:focus-within { border-color:var(--tiq-primary); box-shadow:0 0 0 3px rgba(13,110,253,.12); }
+        .results-search-input { border:none; outline:none; font-size:13px; width:180px; background:transparent; }
+        .results-count { font-size:12px; color:var(--tiq-muted); font-weight:500; }
+        .results-tools { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+        .results-count { font-size:12px; color:var(--tiq-muted); }
+        .results-chip { display:inline-flex; align-items:center; padding:3px 12px; border-radius:999px; background:#e0f0fb; color:#0b5f8a; font-size:12px; font-weight:600; }
+
+        /* Action buttons — compact, same height as the tag picker */
+        .results-tools .tiq-btn {
+          height:36px; padding:0 16px; border-radius:6px !important; font-size:13px; font-weight:600;
+          display:inline-flex; align-items:center; justify-content:center; line-height:1; box-shadow:none !important;
+        }
+        .results-tools .btn-primary.tiq-btn { background:var(--tiq-primary) !important; border:1px solid var(--tiq-primary) !important; color:#fff !important; }
+        .results-tools .btn-primary.tiq-btn:disabled { opacity:.5; }
+        .results-tools .tiq-btn-outline { background:#fff !important; border:1px solid var(--tiq-primary) !important; color:var(--tiq-primary) !important; }
+        .results-tools .tiq-btn-outline:hover { background:rgba(13,110,253,.06) !important; }
+
+        /* Tag picker — rounded pill, same height as the buttons */
+        .tag-select-wrap { display:flex; align-items:center; height:36px; width:200px; }
+        .tag-select-wrap > * { margin:0 !important; width:100%; }
+        .tag-select-wrap .ant-select { width:100% !important; height:36px; }
+        .tag-select-wrap .ant-select-selector,
+        .tag-select-wrap .select__control,
+        .tag-select-wrap select,
+        .tag-select-wrap input[type="text"] {
+          min-height:36px !important; height:36px !important;
+          border:1px solid #d0d5dd !important; border-radius:999px !important;
+          background:#fff !important; box-shadow:none !important;
+          display:flex; align-items:center; padding-left:14px !important;
+        }
+        .tag-select-wrap .ant-select-selection-placeholder,
+        .tag-select-wrap .ant-select-selection-item { line-height:34px !important; font-size:13px; color:#98a2b3; }
+        .tag-select-wrap .ant-select-selection-item { color:var(--tiq-text); }
+        .tag-select-wrap .ant-select-focused .ant-select-selector,
+        .tag-select-wrap .ant-select-open .ant-select-selector {
+          border-color:var(--tiq-primary) !important; box-shadow:0 0 0 3px rgba(13,110,253,.12) !important;
+        }
+        .tag-select-wrap .ant-select-disabled .ant-select-selector { background:#fff !important; opacity:.7; }
 
         /* Table */
         .table-wrapper { overflow-x:auto; }
         .results-table { width:100%; border-collapse:collapse; font-size:13px; }
-        .results-table thead tr { background:#f8f9fc; }
-        .results-table th { padding:10px 14px; text-align:left; font-size:11px; font-weight:700; color:#6b7280; text-transform:uppercase; letter-spacing:0.05em; white-space:nowrap; border-bottom:2px solid #eef0f5; }
-        .results-table td { padding:11px 14px; border-bottom:1px solid #f3f4f6; color:#374151; vertical-align:middle; }
+        .results-table thead tr { background:var(--tiq-soft); }
+        .results-table th { padding:10px 14px; text-align:left; font-size:12px; font-weight:600; color:var(--tiq-muted); white-space:nowrap; border-bottom:1px solid var(--tiq-border); }
+        .results-table td { padding:11px 14px; border-bottom:1px solid #f2f4f7; color:var(--tiq-text); vertical-align:middle; }
         .result-row:last-child td { border-bottom:none; }
-        .result-row:hover { background:#f9fafb; }
-        .patient-name-cell { display:flex; align-items:center; gap:9px; }
-        .patient-avatar { width:30px; height:30px; border-radius:50%; background:#dbeafe; color:#1d4ed8; font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0; text-transform:uppercase; }
-        .patient-name { font-weight:500; color:#1a1a2e; }
-        .date-cell { color:#6b7280; white-space:nowrap; }
-        .services-cell { color:#374151; }
-        .amount-cell { font-weight:600; color:#1a1a2e; text-align:right; }
-        .undo-btn { border:none; background:#f3f4f6; border-radius:50%; width:28px; height:28px; cursor:pointer; font-size:14px; display:flex; align-items:center; justify-content:center; transition:background 0.15s; }
-        .undo-btn:hover { background:#e5e7eb; }
-        .state-cell { text-align:center; padding:40px 0; color:#9ca3af; font-size:14px; }
-        .spinner { display:inline-block; width:18px; height:18px; border:2px solid #e5e7eb; border-top-color:#2563eb; border-radius:50%; animation:spin 0.7s linear infinite; vertical-align:middle; margin-right:8px; }
+        .result-row:hover { background:var(--tiq-soft); }
+        .result-row.is-selected { background:rgba(13,110,253,.05); }
+        .patient-name-cell { display:flex; align-items:center; gap:10px; }
+        .patient-avatar { width:30px; height:30px; border-radius:50%; background:#eff4ff; color:#3538cd; font-size:11px; font-weight:600; display:flex; align-items:center; justify-content:center; flex-shrink:0; text-transform:uppercase; }
+        .patient-name { font-weight:500; color:var(--tiq-primary); cursor:pointer; }
+        .patient-name:hover { text-decoration:underline; }
+        .date-cell { color:var(--tiq-muted); white-space:nowrap; }
+        .services-cell { color:var(--tiq-text); }
+        .amount-cell { font-weight:600; text-align:right; font-variant-numeric:tabular-nums; }
+        .state-cell { text-align:center; padding:40px 16px; color:#98a2b3; font-size:14px; }
+        .spinner { display:inline-block; width:18px; height:18px; border:2px solid var(--tiq-border); border-top-color:var(--tiq-primary); border-radius:50%; animation:spin .7s linear infinite; vertical-align:middle; margin-right:8px; }
         @keyframes spin { to { transform:rotate(360deg); } }
 
         /* Pagination */
-        .pagination-bar {
-          display: flex; align-items: center; justify-content: space-between;
-          padding: 12px 16px; border-top: 1px solid #eef0f5;
-          flex-wrap: wrap; gap: 10px;
+        .pagination-bar { display:flex; align-items:center; justify-content:space-between; padding:12px 16px; border-top:1px solid var(--tiq-border); flex-wrap:wrap; gap:10px; }
+        .pagination-info { font-size:12px; color:var(--tiq-muted); }
+        .pagination-controls { display:flex; align-items:center; gap:4px; }
+        .page-btn { min-width:32px; height:32px; padding:0 8px; border:1px solid var(--tiq-border); border-radius:8px; background:#fff; color:var(--tiq-muted); font-size:13px; cursor:pointer; transition:all .15s; display:flex; align-items:center; justify-content:center; }
+        .page-btn:hover:not(:disabled) { background:var(--tiq-soft); color:var(--tiq-text); }
+        .page-btn.active { background:var(--tiq-primary); color:#fff; border-color:var(--tiq-primary); font-weight:600; }
+        .page-btn:disabled { opacity:.4; cursor:not-allowed; }
+        .page-ellipsis { color:#98a2b3; font-size:13px; padding:0 4px; }
+
+        @media (max-width:640px) {
+          .date-range-wrapper { flex-wrap:wrap; height:auto; padding:8px 12px; }
+          .search-footer { flex-direction:column-reverse; align-items:stretch; gap:12px; }
+          .search-btn { width:100%; }
         }
-        .pagination-info { font-size: 12px; color: #6b7280; }
-        .pagination-controls { display: flex; align-items: center; gap: 4px; }
-        .page-btn {
-          min-width: 30px; height: 30px; padding: 0 6px;
-          border: 1.5px solid #e5e7eb; border-radius: 6px;
-          background: #fff; color: #374151; font-size: 13px;
-          cursor: pointer; transition: all 0.15s; display: flex;
-          align-items: center; justify-content: center;
-        }
-        .page-btn:hover:not(:disabled) { border-color: #007bff; color: #007bff; background: #eff6ff; }
-        .page-btn.active { background: #007bff; color: #fff; border-color: #007bff; font-weight: 700; }
-        .page-btn:disabled { opacity: 0.35; cursor: not-allowed; }
-        .page-ellipsis { color: #9ca3af; font-size: 13px; padding: 0 4px; }
       `}</style>
 
       {/* SEARCH CARD */}
       <div className="search-card">
         <div className="search-card-header">
-          <h2 className="search-card-title">Search</h2>
-
+          <div>
+            <h2 className="search-card-title">TreatmentIQ</h2>
+            <p className="search-card-sub">
+              Find patients with unfinished treatment plans.
+            </p>
+          </div>
           <div
             className="help-btn"
             title="Help"
+            role="button"
+            tabIndex={0}
             onClick={() => helpMsg(treatmentIQHelpText)}
           >
             ?
           </div>
         </div>
         <div className="search-card-body">
-          <div className="section-label">Treatment</div>
           <div className="filter-row">
             <div className="filter-block">
               <span className="filter-block-label">Patient Status</span>
-              <PatientStatusDropdown
-                selected={patStatus}
-                onChange={setPatStatus}
-              />
+              <PatientStatusDropdown selected={patStatus} onChange={setPatStatus} />
             </div>
             <div className="filter-block">
               <span className="filter-block-label">Date Range</span>
@@ -1339,7 +1274,7 @@ const TreatmentIQSearch = () => {
                   setDateEnabled(true);
                   setStartDate(start);
                   setEndDate(end);
-                  handleSearch(start, end); // ← fires API immediately with new dates
+                  handleSearch(start, end);
                 }}
               />
             </div>
@@ -1353,9 +1288,7 @@ const TreatmentIQSearch = () => {
             </div>
           </div>
           <div className="filter-block">
-            <span className="filter-block-label" style={{ marginBottom: 6 }}>
-              Unfinished Treatment
-            </span>
+            <span className="filter-block-label">Unfinished Treatment</span>
             <TpStatusGroup value={tpStatus} onChange={setTpStatus} />
           </div>
           <div className="search-footer">
@@ -1377,18 +1310,16 @@ const TreatmentIQSearch = () => {
         </div>
       </div>
 
-      {/* ERROR BANNER */}
       {isErrorTreatMentIQData && (
         <div className="error-banner">⚠ {isErrorTreatMentIQData}</div>
       )}
 
-      {/* RESULTS TABLE */}
       {searched && (
         <ResultsTable
           addTagData={addTagData}
           data={rows}
           loading={isLoading}
-          isLoading={isLoadingTreatMentIQData} // ADD THIS
+          isLoading={isLoadingTreatMentIQData}
           onRowAction={(row) => {
             setPatientInputFields(row.id);
             setSearchPatientOverviewModal(true);

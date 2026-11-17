@@ -1,12 +1,8 @@
-import React, { useEffect, useMemo } from "react";
+import React, { useContext, useEffect, useMemo } from "react";
 import { Formik } from "formik";
-import { Button, Col, Form, Modal, Row } from "react-bootstrap";
+import { Button, Form, Modal } from "react-bootstrap";
 import { useDispatch, useSelector } from "react-redux";
 import { Select } from "antd";
-import {
-  SelectTextInput,
-  TextInput,
-} from "../../../../components/common/inputField";
 import {
   initialValues,
   validationSchema,
@@ -17,7 +13,6 @@ import {
 } from "../../../../redux/RevenueIQSlice/FollowUpCampaignsSlice";
 import { fetchAddTag } from "../../../../redux/tagSlice/AddTagSlice";
 import { toast } from "react-toastify";
-import { useContext } from "react";
 import { Context } from "../../../../components/common/AppCentralisedDataStore";
 import RunningLoader from "../../../../UI/Loader/RunningLoader";
 
@@ -28,6 +23,44 @@ const selectOptions = [
   { value: "Holiday", title: "Holiday" },
   { value: "Post-op", title: "Post-op" },
 ];
+
+/* Same visual language as the Campaign Edit page / Follow-up Campaigns list */
+const styles = `
+.cm-modal{--cm-border:#eaecf0;--cm-text:#101828;--cm-muted:#475467;--cm-soft:#f9fafb;--cm-primary:var(--bs-primary,#0d6efd)}
+.cm-modal .modal-content{border:1px solid var(--cm-border);border-radius:14px;box-shadow:0 12px 32px rgba(16,24,40,.14);overflow:hidden}
+.cm-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 20px;background:var(--cm-soft);border-bottom:1px solid var(--cm-border)}
+.cm-head h5{margin:0;font-size:1.05rem;font-weight:600;color:var(--cm-text)}
+.cm-head p{margin:2px 0 0;font-size:.82rem;color:var(--cm-muted)}
+.cm-close{border:0;background:transparent;font-size:1.4rem;line-height:1;color:#98a2b3;padding:0 4px;cursor:pointer;border-radius:6px}
+.cm-close:hover{color:var(--cm-text);background:#f2f4f7}
+.cm-body{padding:20px;display:flex;flex-direction:column;gap:16px}
+.cm-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.cm-label{margin:0;font-size:.8rem;font-weight:600;color:var(--cm-muted)}
+.cm-label .req{color:#d92d20;margin-left:2px}
+.cm-input{width:100%;border:1px solid #d0d5dd;border-radius:8px;padding:8px 12px;font-size:.9rem;background:#fff;color:var(--cm-text);outline:none;transition:border-color .15s,box-shadow .15s}
+.cm-input:focus{border-color:var(--cm-primary);box-shadow:0 0 0 3px rgba(13,110,253,.12)}
+.cm-input.is-error{border-color:#d92d20}
+.cm-input.is-error:focus{box-shadow:0 0 0 3px rgba(217,45,32,.12)}
+.cm-error{font-size:.8rem;color:#d92d20}
+.cm-hint{font-size:.78rem;color:#98a2b3}
+.cm-foot{display:flex;justify-content:flex-end;gap:10px;padding:14px 20px;border-top:1px solid var(--cm-border);background:#fff}
+.cm-btn-ghost{border:1px solid #d0d5dd !important;background:#fff !important;color:var(--cm-text) !important;border-radius:8px !important;font-weight:500}
+.cm-btn-ghost:hover{background:var(--cm-soft) !important}
+.cm-btn-primary{border-radius:8px !important;font-weight:500;min-width:7.5rem}
+.cm-modal .ant-select-selector{border-radius:8px !important}
+@media (max-width:576px){.cm-foot .btn{flex:1}}
+`;
+
+const FieldWrap = ({ label, required, error, hint, children }) => (
+  <div className="cm-field">
+    <label className="cm-label">
+      {label}
+      {required && <span className="req">*</span>}
+    </label>
+    {children}
+    {error ? <div className="cm-error">{error}</div> : hint ? <div className="cm-hint">{hint}</div> : null}
+  </div>
+);
 
 const AddFollowUpCampaign = ({
   showFollowUpCampaign,
@@ -40,14 +73,12 @@ const AddFollowUpCampaign = ({
   );
   const { addTagData } = useSelector((state) => state.addTagSlices);
 
-  // Fetch tags for the current clinic whenever it changes
   useEffect(() => {
     if (inputFields) {
       dispatch(fetchAddTag({ clinicId: inputFields, Inactive: false }));
     }
   }, [inputFields]);
 
-  // Build tag dropdown options filtered to current clinic — same pattern as CampaignEdit
   const tagOptions = useMemo(() => {
     if (!Array.isArray(addTagData)) return [];
     const seen = new Set();
@@ -61,13 +92,8 @@ const AddFollowUpCampaign = ({
         }
         return false;
       })
-      .map((tag) => ({
-        label: tag.tagName,
-        value: tag.tagName,
-        id: tag.id,
-      }));
+      .map((tag) => ({ label: tag.tagName, value: tag.tagName, id: tag.id }));
   }, [addTagData, inputFields]);
-  // console.log("tagOptions", tagOptions);
 
   const handleSubmit = (values, { resetForm }) => {
     const finalValues = {
@@ -75,145 +101,152 @@ const AddFollowUpCampaign = ({
       CampaignRemarks: values.selectCampaign,
       clinicid: inputFields,
       Tags: values.tag,
-      // StartDate: selectedStartDate,
-      // EndDate: selectedEndDate,
     };
 
     dispatch(fetchAddEditCampaign(finalValues))
       .unwrap()
       .then(() => {
         resetForm();
-        toast.success("Campaign successfully", {
-          position: "top-right",
-        });
+        toast.success("Campaign successfully", { position: "top-right" });
         dispatch(fetchPatientFollowUp(inputFields));
-        resetForm();
         setShowFollowUpCampaign(false);
       })
       .catch(() => {
-        toast.error("Some thing is wrong", {
-          position: "top-right",
-        });
+        toast.error("Some thing is wrong", { position: "top-right" });
       });
   };
 
   return (
-    <>
-      <Modal
-        size="md"
-        show={showFollowUpCampaign}
-        onHide={() => setShowFollowUpCampaign(false)}
-        className=""
-        centered
-        aria-labelledby="contained-modal-title-vcenter"
+    <Modal
+      size="md"
+      show={showFollowUpCampaign}
+      onHide={() => setShowFollowUpCampaign(false)}
+      dialogClassName="cm-modal"
+      centered
+      aria-labelledby="add-campaign-title"
+    >
+      <style>{styles}</style>
+
+      <div className="cm-head">
+        <div>
+          <h5 id="add-campaign-title">Add New Campaign</h5>
+          {/* <p>Name it, pick a type and choose the tag to apply.</p> */}
+        </div>
+        <button
+          type="button"
+          className="cm-close"
+          aria-label="Close"
+          onClick={() => setShowFollowUpCampaign(false)}
+        >
+          ×
+        </button>
+      </div>
+
+      <Formik
+        initialValues={initialValues}
+        validationSchema={validationSchema}
+        onSubmit={handleSubmit}
       >
-        <Modal.Header closeButton>
-          <Modal.Title>Add New Campaign</Modal.Title>
-        </Modal.Header>
-        <Modal.Body>
-          <Formik
-            initialValues={initialValues}
-            validationSchema={validationSchema}
-            onSubmit={handleSubmit}
-          >
-            {({
-              values,
-              errors,
-              touched,
-              handleChange,
-              handleBlur,
-              handleSubmit,
-              setFieldValue,
-              isSubmitting,
-            }) => (
-              <Form onSubmit={handleSubmit}>
-                <Row className="my-2">
-                  <Col lg={12} md={12} sm={12}>
-                    <TextInput
-                      name="campaignName"
-                      type="text"
-                      placeholder="New Campaign Name"
-                      display="New Campaign Name"
-                      onChange={handleChange}
-                      onBlur={handleBlur}
-                      value={values.campaignName}
-                      error={errors.campaignName}
-                      touched={touched.campaignName}
-                      required
-                    />
-                  </Col>
-                  <Col lg={12} md={12} sm={12}>
-                    <SelectTextInput
-                      name="selectCampaign"
-                      type="text"
-                      placeholder="Select Any"
-                      display="Select a Campaign to create from"
-                      onChange={handleChange}
-                      onBlur={handleBlur}
-                      value={values.selectCampaign}
-                      error={errors.selectCampaign}
-                      touched={touched.selectCampaign}
-                      required
-                      list={selectOptions}
-                    />
-                  </Col>
-                  <Col lg={12} md={12} sm={12} className="mb-3">
-                    <Form.Label className="mb-1">
-                      Tag <span className="text-danger">*</span>
-                    </Form.Label>
-                    <Select
-                      mode="tags"
-                      allowClear
-                      style={{ width: "100%" }}
-                      placeholder="Select or Type Tag"
-                      value={values.tag ? [values.tag] : []}
-                      options={tagOptions}
-                      status={touched.tag && errors.tag ? "error" : ""}
-                      onChange={(vals) => {
-                        setFieldValue("tag", vals?.[0] || "");
-                      }}
-                      onBlur={handleBlur}
-                      maxTagCount={1}
-                    />
-                    {touched.tag && errors.tag && (
-                      <div
-                        className="text-danger"
-                        style={{ fontSize: "0.85rem" }}
-                      >
-                        {errors.tag}
-                      </div>
-                    )}
-                  </Col>
-                </Row>
-                <Row className="">
-                  <Col lg={12} className="d-flex justify-content-center">
-                    <Button
-                      onClick={(e) => {
-                        if (isLoadingAddEditCampaign) {
-                          e.preventDefault();
-                        }
-                      }}
-                      type="submit"
-                      className="ne_btn ne_btn_primary"
-                      style={{ width: "12rem" }}
-                    >
-                      {isLoadingAddEditCampaign ? (
-                        <>
-                          Submitting
-                          <RunningLoader fontSize={"1rem"} width={"1.35rem"} />
-                        </>
-                      ) : (
-                        "Submit"
-                      )}
-                    </Button>
-                  </Col>
-                </Row>
-              </Form>
-            )}
-          </Formik>
-        </Modal.Body>
-      </Modal>
-    </>
+        {({
+          values,
+          errors,
+          touched,
+          handleChange,
+          handleBlur,
+          handleSubmit,
+          setFieldValue,
+        }) => (
+          <Form onSubmit={handleSubmit} noValidate>
+            <div className="cm-body">
+              <FieldWrap
+                label="New Campaign Name"
+                required
+                error={touched.campaignName && errors.campaignName}
+              >
+                <input
+                  name="campaignName"
+                  type="text"
+                  className={`cm-input ${
+                    touched.campaignName && errors.campaignName ? "is-error" : ""
+                  }`}
+                  placeholder="e.g. Spring recall"
+                  onChange={handleChange}
+                  onBlur={handleBlur}
+                  value={values.campaignName}
+                  autoFocus
+                />
+              </FieldWrap>
+
+              <FieldWrap
+                label="Select a Campaign to create from"
+                required
+                error={touched.selectCampaign && errors.selectCampaign}
+              >
+                <select
+                  name="selectCampaign"
+                  className={`cm-input ${
+                    touched.selectCampaign && errors.selectCampaign ? "is-error" : ""
+                  }`}
+                  onChange={handleChange}
+                  onBlur={handleBlur}
+                  value={values.selectCampaign}
+                >
+                  {selectOptions.map((o) => (
+                    <option key={o.title} value={o.value}>
+                      {o.title}
+                    </option>
+                  ))}
+                </select>
+              </FieldWrap>
+
+              <FieldWrap
+                label="Tag"
+                required
+                error={touched.tag && errors.tag}
+                // hint="Applied to every contact this campaign sends to GHL."
+              >
+                <Select
+                  mode="tags"
+                  allowClear
+                  style={{ width: "100%" }}
+                  placeholder="Select or type a tag"
+                  value={values.tag ? [values.tag] : []}
+                  options={tagOptions}
+                  status={touched.tag && errors.tag ? "error" : ""}
+                  onChange={(vals) => setFieldValue("tag", vals?.[0] || "")}
+                  onBlur={handleBlur}
+                  maxTagCount={1}
+                />
+              </FieldWrap>
+            </div>
+
+            <div className="cm-foot">
+              <Button
+                type="button"
+                className="cm-btn-ghost"
+                onClick={() => setShowFollowUpCampaign(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                className="cm-btn-primary"
+                disabled={isLoadingAddEditCampaign}
+              >
+                {isLoadingAddEditCampaign ? (
+                  <>
+                    Submitting
+                    <RunningLoader fontSize={"1rem"} width={"1.35rem"} />
+                  </>
+                ) : (
+                  "Submit"
+                )}
+              </Button>
+            </div>
+          </Form>
+        )}
+      </Formik>
+    </Modal>
   );
 };
 
