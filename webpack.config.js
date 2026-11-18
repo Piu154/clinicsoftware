@@ -12,19 +12,19 @@ module.exports = {
     main: "./src/index.js",
   },
 
-  output: {
-    path: path.resolve(__dirname, `dist/builds/${version}`),
+  
+output: {
+  path: path.resolve(__dirname, `dist/builds/${version}`),
 
-    filename: isDev ? "bundle.[name].js" : "bundle.[contenthash].js",
+  filename: isDev ? "bundle.[name].js" : "bundle.[contenthash].js",
 
-    chunkFilename: isDev ? "chunk.[name].js" : "chunk.[contenthash].js",
+  chunkFilename: isDev ? "chunk.[name].js" : "chunk.[contenthash].js",
 
-    publicPath: isDev ? "/" : `/builds/${version}/`,
+  publicPath: isDev ? "/" : `/builds/${version}/`,
 
-    clean: false,
-    chunkLoadTimeout: 30000,
-  },
-
+  clean: false,
+  chunkLoadTimeout: 30000,
+},
   devServer: {
     static: {
       directory: path.resolve(__dirname, "public"),
