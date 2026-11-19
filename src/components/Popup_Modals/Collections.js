@@ -59,7 +59,7 @@ const COLUMNS = [
     key: "amount",
     label: "Total Amount",
     type: "currency",
-    placeholder: ">100",
+    placeholder: "Search...",
   },
 ];
 
@@ -136,17 +136,14 @@ const CollectionModal = ({
         return false;
 
       for (const col of COLUMNS) {
-        const f = (filters[col.key] || "").trim();
+        const f = (filters[col.key] || "").trim().toLowerCase();
         if (!f) continue;
 
-        if (col.type === "currency") {
-          const test = parseNumFilter(f);
-          if (test) {
-            if (!test(Number(r[col.key]) || 0)) return false;
-          } else if (!cellText(col, r).toLowerCase().includes(f.toLowerCase())) {
-            return false;
-          }
-        } else if (!cellText(col, r).toLowerCase().includes(f.toLowerCase())) {
+        const text = cellText(col, r).toLowerCase(); 
+        const plain = text.replace(/[$,%\s]/g, ""); 
+        const fPlain = f.replace(/[$,%\s]/g, ""); 
+
+        if (!(text.includes(f) || (fPlain !== "" && plain.includes(fPlain)))) {
           return false;
         }
       }
@@ -265,7 +262,7 @@ const CollectionModal = ({
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               /> */}
-            <div></div>
+              <div></div>
               <div className="arm-actions">
                 <span className="arm-count">
                   {visibleRows.length}{" "}

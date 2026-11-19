@@ -90,19 +90,22 @@ const StandardDataModal = ({
   );
 
   const visibleRows = useMemo(() => {
-    let out = rows.filter((r) => {
-      for (const col of columns) {
-        const f = (filters[col.key] || "").trim();
-        if (!f) continue;
-        if (isNumeric(col)) {
-          const test = parseNumFilter(f);
-          if (test && !test(Number(getVal(col, r)) || 0)) return false;
-        } else if (!cellText(col, r).toLowerCase().includes(f.toLowerCase())) {
-          return false;
-        }
-      }
-      return true;
-    });
+  let out = rows.filter((r) => {
+    for (const col of columns) {
+      const f = (filters[col.key] || "").trim().toLowerCase();
+      if (!f) continue;
+
+      const text = cellText(col, r).toLowerCase();       // e.g. "$1,234.50"
+      const plain = text.replace(/[$,%\s,]/g, "");        // e.g. "1234.50"
+      const fPlain = f.replace(/[$,%\s,]/g, "");          // lets "1234" match "$1,234.50"
+
+      const match =
+        text.includes(f) || (fPlain !== "" && plain.includes(fPlain));
+
+      if (!match) return false;
+    }
+    return true;
+  });
 
     if (sort.key) {
       const col = columns.find((c) => c.key === sort.key);
@@ -249,15 +252,15 @@ const StandardDataModal = ({
                 <tr className="arm-filter-row">
                   {columns.map((col) => (
                     <th key={col.key} className={numCls(col)}>
-                      <input
-                        type="text"
-                        className="arm-input arm-filter"
-                        placeholder={col.placeholder || (isNumeric(col) ? ">100" : "Search...")}
-                        value={filters[col.key] || ""}
-                        onChange={(e) =>
-                          setFilters((prev) => ({ ...prev, [col.key]: e.target.value }))
-                        }
-                      />
+               <input
+  type="text"
+  className="arm-input arm-filter"
+  placeholder={col.placeholder || "Search..."}
+  value={filters[col.key] || ""}
+  onChange={(e) =>
+    setFilters((prev) => ({ ...prev, [col.key]: e.target.value }))
+  }
+/>
                     </th>
                   ))}
                 </tr>
