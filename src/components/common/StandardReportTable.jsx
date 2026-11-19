@@ -110,19 +110,24 @@ const StandardReportTable = ({
 
   /* filter + sort */
   const visibleRows = useMemo(() => {
-    let out = rows.filter((r) => {
+       let out = rows.filter((r) => {
       for (const col of columns) {
-        const f = (filters[col.key] || "").trim();
+        const f = (filters[col.key] || "").trim().toLowerCase();
         if (!f) continue;
         const v = getVal(col, r);
-        if (isNumeric(col)) {
-          const test = parseNumFilter(f);
-          if (test && !test(Number(v) || 0)) return false;
+
+        let txt;
+        if (col.type === "date") {
+          txt = fmtDate(v, dateFormat);
+        } else if (isNumeric(col)) {
+          // match the formatted value ("$1,028.00") and the plain one ("1028.00")
+          const shown = String(format(col, v, dateFormat));
+          txt = `${shown} ${shown.replace(/[$,%\s,]/g, "")} ${v ?? ""}`;
         } else {
-          const txt =
-            col.type === "date" ? fmtDate(v, dateFormat) : String(v ?? "");
-          if (!txt.toLowerCase().includes(f.toLowerCase())) return false;
+          txt = String(v ?? "");
         }
+
+        if (!txt.toLowerCase().includes(f)) return false;
       }
       return true;
     });
@@ -400,8 +405,7 @@ const StandardReportTable = ({
                         type="text"
                         className="ar-input ar-filter"
                         placeholder={
-                          col.placeholder ||
-                          (isNumeric(col) ? ">100" : "Search...")
+                          col.placeholder || "Search..."
                         }
                         value={filters[col.key] || ""}
                         onChange={(e) => {
