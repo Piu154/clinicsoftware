@@ -176,7 +176,7 @@ export default function MapRoute({ locationList }) {
                   lat={lat}
                   lng={lng}
                   title={title}
-                  isSelected={isSelected}
+                  isSelected={isSelected} 
                   activeLocation={activeLocation}
                   handleClick={() => handleClick(id)}
                   isEditable={isEditable}

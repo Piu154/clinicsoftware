@@ -1,3 +1,4 @@
+
 import React, { useEffect } from "react";
 import { defaultLogOut } from "../../services";
 import { Button } from "react-bootstrap";
@@ -6,8 +7,8 @@ import { submitException } from "../../redux/exceptionFESlice/ErrorBoundarySlice
 
 import imgOne from "../../assets/img/oops.png";
 import imgTow from "../../assets/img/404page.png";
-import imgThree from "../../assets/img/logo/logo-1.png";
 
+// Build exception payload
 const buildExceptionPayload = (error) => {
   if (error instanceof Error) {
     return {
@@ -27,11 +28,45 @@ const buildExceptionPayload = (error) => {
     message: JSON.stringify(error),
   };
 };
+
+// Identify ChunkLoadError using keyword
+const isChunkLoadingError = (error) => {
+  if (!error) return false;
+
+  let errorText = "";
+
+  try {
+    if (typeof error === "string") {
+      errorText = error;
+    } else {
+      errorText = JSON.stringify(error);
+    }
+  } catch (e) {
+    errorText = String(error);
+  }
+
+  // Check the complete error content for ChunkLoadError
+  return errorText.toLowerCase().includes("chunkloaderror") ||
+    String(error?.message || "").toLowerCase().includes("chunkloaderror") ||
+    String(error?.stack || "").toLowerCase().includes("chunkloaderror") ||
+    String(error?.name || "").toLowerCase().includes("chunkloaderror");
+};
+
 const ErrorFound = ({ error }) => {
   const dispatch = useDispatch();
 
   useEffect(() => {
     if (!error) return;
+
+    // Skip API call if error contains ChunkLoadError
+    if (isChunkLoadingError(error)) {
+      console.warn(
+        "ChunkLoadError detected. Exception API call skipped.",
+        error
+      );
+
+      return;
+    }
 
     const url = window.location.host;
     const currentPage = window.location.pathname;
@@ -39,9 +74,14 @@ const ErrorFound = ({ error }) => {
     const timestamp = new Date().toISOString();
 
     const stackLines =
-      error instanceof Error && error.stack ? error.stack.split("\n") : [];
+      error instanceof Error && error.stack
+        ? error.stack.split("\n")
+        : [];
 
-    const errorLocation = stackLines.length > 1 ? stackLines[1].trim() : "N/A";
+    const errorLocation =
+      stackLines.length > 1
+        ? stackLines[1].trim()
+        : "N/A";
 
     const normalizedError = buildExceptionPayload(error);
 
@@ -51,22 +91,25 @@ const ErrorFound = ({ error }) => {
       location: errorLocation,
       userAgent,
       time: timestamp,
-      isChunkLoadError:
-        error?.name === "ChunkLoadError" ||
-        error?.message?.includes("Loading chunk"),
+      isChunkLoadError: false,
     };
-    const exceptionParam = encodeURIComponent(JSON.stringify(exceptionObject));
+
+    const exceptionParam = encodeURIComponent(
+      JSON.stringify(exceptionObject)
+    );
 
     const isLocalhost =
       url === "localhost:3000" ||
       url === "localhost" ||
       url.startsWith("127.0.0.1");
 
+    // Send only genuine application exceptions
     if (!isLocalhost) {
       dispatch(submitException(exceptionParam));
     }
   }, [error, dispatch]);
 
+  // Existing refresh functionality
   const resetErrorBoundary = () => {
     defaultLogOut();
     window.location.reload();
@@ -98,13 +141,25 @@ const ErrorFound = ({ error }) => {
           margin: "auto",
         }}
       >
-        <div style={{ position: "absolute", top: "8%", left: "27%" }}>
+        <div
+          style={{
+            position: "absolute",
+            top: "8%",
+            left: "27%",
+          }}
+        >
           <img src={imgOne} alt="OOPS" width="150px" />
         </div>
 
         <img src={imgTow} alt="404" width="100%" />
 
-        <h2 style={{ fontSize: "27px", fontWeight: "600", color: "#000000" }}>
+        <h2
+          style={{
+            fontSize: "27px",
+            fontWeight: "600",
+            color: "#000000",
+          }}
+        >
           Something went wrong.
         </h2>
 
