@@ -160,8 +160,9 @@ export default function MapRoute({ locationList }) {
         <div style={{ height: "99.9vh", width: "100%" }}>
           <GoogleMapReact
             bootstrapURLKeys={{
-              key: "AIzaSyAmazkVmPUkTLm9wTkVqwlu7djNmQXQJiU",
-            
+              key: "AIzaSyBL2F5xZ4UkjJQwWqNyQrCIk_m2RfefIdQ",
+              //AIzaSyBL2F5xZ4UkjJQwWqNyQrCIk_m2RfefIdQ
+              //AIzaSyAmazkVmPUkTLm9wTkVqwlu7djNmQXQJiU --admybin
             }}
             // defaultCenter={config.center}
             defaultZoom={config.zoom}
