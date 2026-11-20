@@ -1,32 +1,32 @@
-import GoogleMapReact from 'google-map-react';
-import React, { useContext, useEffect, useState } from 'react';
+import GoogleMapReact from "google-map-react";
+import React, { useContext, useEffect, useState } from "react";
 // import { useSelector } from "react-redux";
-import { useLocation, useNavigate } from 'react-router-dom';
-import { AppointmentContext } from '../../../context/AppointmentBook/AppointmentBook';
-import { appointmentData } from '../../../data/appointmentData/appointmentData';
-import { timeListData } from '../../../data/doctorListData/doctorListData';
-import { avlLoc } from '../../../pages/MapLocation/MapLocation';
-import MyMarker from './MyMarker';
+import { useLocation, useNavigate } from "react-router-dom";
+import { AppointmentContext } from "../../../context/AppointmentBook/AppointmentBook";
+import { appointmentData } from "../../../data/appointmentData/appointmentData";
+import { timeListData } from "../../../data/doctorListData/doctorListData";
+import { avlLoc } from "../../../pages/MapLocation/MapLocation";
+import MyMarker from "./MyMarker";
 
 const points = [
   {
     id: 1234,
-    title: 'Affordable Dentist Near Me - Crowley',
-    subTitle: '',
+    title: "Affordable Dentist Near Me - Crowley",
+    subTitle: "",
     lat: 32.578079,
     lng: -97.358253,
-    address: '200 E Main St Crowley, TX 76036',
-    mob: '+682-708-6046',
+    address: "200 E Main St Crowley, TX 76036",
+    mob: "+682-708-6046",
     isSelected: false,
   },
   {
     id: 1235,
-    title: 'Affordable Dentist Near Me - Grand Prairie',
-    subTitle: '',
+    title: "Affordable Dentist Near Me - Grand Prairie",
+    subTitle: "",
     lat: 32.6754,
     lng: -97.04165,
-    mob: '+1-817-200-7086',
-    address: '2501 I-20 Grand Prairie, TX 75052',
+    mob: "+1-817-200-7086",
+    address: "2501 I-20 Grand Prairie, TX 75052",
     isSelected: false,
   },
 ];
@@ -61,20 +61,20 @@ export default function MapRoute({ locationList }) {
   const navigate = useNavigate();
   const location = useLocation();
   const query = new URLSearchParams(location.search);
-  const locationId = query.get('lid');
+  const locationId = query.get("lid");
 
   useEffect(() => {
-    document.title = 'Dental - Dental Booking Online';
+    document.title = "Dental - Dental Booking Online";
   }, []);
 
   useEffect(() => {
     if (locationList.length > 0) {
-      if (location.pathname === '/') {
+      if (location.pathname === "/") {
         setIsEditable(true);
         setPointsData(avlLoc(locationList));
       } else {
         const queryLocation = avlLoc(locationList).filter(
-          (item) => item.id === Number(locationId)
+          (item) => item.id === Number(locationId),
         );
 
         if (queryLocation?.length > 0) {
@@ -90,7 +90,7 @@ export default function MapRoute({ locationList }) {
             zoom: 15,
           });
         } else {
-          navigate('/');
+          navigate("/");
         }
       }
     }
@@ -137,7 +137,7 @@ export default function MapRoute({ locationList }) {
 
     tempTimeSlotData?.map((timeItem, acIdx) => {
       timeItem.timeList?.map(
-        (timeSlotItem, sbIdx) => (timeSlotItem.isSelect = false)
+        (timeSlotItem, sbIdx) => (timeSlotItem.isSelect = false),
       );
     });
 
@@ -157,10 +157,11 @@ export default function MapRoute({ locationList }) {
     // Important! Always set the container height explicitly
     <>
       {updateDom && (
-        <div style={{ height: '99.9vh', width: '100%' }}>
+        <div style={{ height: "99.9vh", width: "100%" }}>
           <GoogleMapReact
             bootstrapURLKeys={{
-              key: 'AIzaSyBL2F5xZ4UkjJQwWqNyQrCIk_m2RfefIdQ',
+              key: "AIzaSyAmazkVmPUkTLm9wTkVqwlu7djNmQXQJiU",
+            
             }}
             // defaultCenter={config.center}
             defaultZoom={config.zoom}
