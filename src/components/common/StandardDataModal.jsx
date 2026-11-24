@@ -34,6 +34,38 @@ const parseNumFilter = (str) => {
 };
 
 const getVal = (col, row) => (col.accessor ? col.accessor(row) : row[col.key]);
+
+const getPatientSearchText = (row) => {
+  const patient =
+    row?.patient ??
+    row?.patientName ??
+    row?.PatientName ??
+    row?.name ??
+    row?.Name ??
+    row?.patientDetails ??
+    row?.PatientDetails;
+
+  if (typeof patient === "string" || typeof patient === "number") {
+    return String(patient);
+  }
+
+  if (patient && typeof patient === "object") {
+    return [
+      patient.patientName,
+      patient.PatientName,
+      patient.name,
+      patient.Name,
+      patient.firstName,
+      patient.lastName,
+      patient.FirstName,
+      patient.LastName,
+    ]
+      .filter(Boolean)
+      .join(" ");
+  }
+
+  return "";
+};
 const PAGE_SIZES = [10, 25, 50, 100];
 
 const StandardDataModal = ({
@@ -107,38 +139,49 @@ const StandardDataModal = ({
     let out = rows.filter((r) => {
       for (const col of columns) {
         const f = (filters[col.key] || "").trim().toLowerCase();
+
         if (!f) continue;
 
-        const text = cellText(col, r).toLowerCase(); // e.g. "$1,234.50"
-        const plain = text.replace(/[$,%\s,]/g, ""); // e.g. "1234.50"
-        const fPlain = f.replace(/[$,%\s,]/g, ""); // lets "1234" match "$1,234.50"
+        const text = cellText(col, r).trim().toLowerCase();
 
-        const match =
-          text.includes(f) || (fPlain !== "" && plain.includes(fPlain));
+        const plain = text.replace(/[$,%\s,]/g, "");
+        const fPlain = f.replace(/[$,%\s,]/g, "");
+
+        const match = isNumeric(col)
+          ? text.includes(f) || (fPlain !== "" && plain.includes(fPlain))
+          : text.includes(f);
 
         if (!match) return false;
       }
+
       return true;
     });
 
     if (sort.key) {
       const col = columns.find((c) => c.key === sort.key);
+
       if (col) {
         const dir = sort.dir === "asc" ? 1 : -1;
+
         out = [...out].sort((a, b) => {
           const av = getVal(col, a);
           const bv = getVal(col, b);
-          if (col.type === "date")
+
+          if (col.type === "date") {
             return (moment(av).valueOf() - moment(bv).valueOf()) * dir;
-          if (isNumeric(col))
+          }
+
+          if (isNumeric(col)) {
             return ((Number(av) || 0) - (Number(bv) || 0)) * dir;
+          }
+
           return String(av ?? "").localeCompare(String(bv ?? "")) * dir;
         });
       }
     }
+
     return out;
   }, [rows, columns, filters, sort, cellText]);
-
   /* ---------- pagination ---------- */
   const totalRows = visibleRows.length;
   const totalPages = Math.max(1, Math.ceil(totalRows / pageSize));

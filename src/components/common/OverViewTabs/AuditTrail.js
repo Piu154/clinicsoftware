@@ -10,21 +10,20 @@ import moment from "moment";
 import { fetchAudittrailData } from "../../../redux/PracticeIQSlice/PracticeIQSlice";
 import Grid from "../ModalGrid";
 
-
 const AuditTrail = ({ patientOverViewData }) => {
   const dispatch = useDispatch();
   const gridRef = useRef();
   const [rowData, setRowData] = useState([]);
 
   const { audittrailData, isLoadingaudittrail } = useSelector(
-    (state) => state.practiceIQList
+    (state) => state.practiceIQList,
   );
   // console.log("audittrailData", audittrailData);
   useEffect(() => {
     dispatch(
       fetchAudittrailData({
         patientOverViewData: patientOverViewData,
-      })
+      }),
     );
   }, [patientOverViewData]);
 
@@ -136,18 +135,16 @@ const AuditTrail = ({ patientOverViewData }) => {
         </div>
       ) : (
         <div
-          className="ag-theme-alpine"
-          style={{ height: "100vh", width: "100%" }}
+          className="ag-theme-alpine audit-trail-grid"
+          style={{ width: "100%" }}
         >
           <Grid
             onGridReady={onGridReady}
-            
             columnDefs={columnDefs}
             rowData={rowData}
             gridRef={gridRef}
             defaultColDef={defaultColDef}
-            isLoading={ isLoadingaudittrail
-            }
+            isLoading={isLoadingaudittrail}
             rowSelection="multiple"
             ref={gridRef}
             onSelectionChanged={onSelectionChanged}

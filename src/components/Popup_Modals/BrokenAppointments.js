@@ -82,7 +82,18 @@ const STATE_NAMES = {
 
 const getFullState = (v) => (v ? STATE_NAMES[v] || v : v);
 const fmtDate = (v) => (v ? moment(v).format("MM-DD-YYYY") : "");
-
+const getPatientName = (row) => {
+  return (
+    row?.patient ??
+    row?.patientName ??
+    row?.PatientName ??
+    row?.name ??
+    row?.Name ??
+    row?.patientDetails?.patientName ??
+    row?.PatientDetails?.PatientName ??
+    ""
+  );
+};
 // text(r) = what is shown, filtered, sorted and exported
 const COLUMNS = [
   { key: "patient", label: "Patient", width: 200, link: true },
@@ -98,8 +109,18 @@ const COLUMNS = [
 ];
 
 const cellText = (col, r) => {
-  if (col.type === "date") return fmtDate(r[col.key]);
-  if (col.format) return String(col.format(r[col.key]) ?? "");
+  if (col.key === "patient") {
+    return String(getPatientName(r));
+  }
+
+  if (col.type === "date") {
+    return fmtDate(r[col.key]);
+  }
+
+  if (col.format) {
+    return String(col.format(r[col.key]) ?? "");
+  }
+
   return String(r[col.key] ?? "");
 };
 
@@ -407,14 +428,13 @@ const BrokenAppmtModal = ({
 
               <div className="arm-actions arm-actions--wrap">
                 <span className="arm-count">
-                     {visibleRows.length}{" "}
+                  {visibleRows.length}{" "}
                   {visibleRows.length === 1 ? "appointment" : "appointments"}
                   {hasSelection && (
                     <span className="arm-selected">
                       {selectedIds.size} selected
                     </span>
                   )}
-               
                 </span>
 
                 <div className="arm-tag">
