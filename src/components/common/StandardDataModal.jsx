@@ -2,9 +2,11 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Modal } from "react-bootstrap";
 import moment from "moment";
 
-
 const usd = (n) =>
-  (Number(n) || 0).toLocaleString("en-US", { style: "currency", currency: "USD" });
+  (Number(n) || 0).toLocaleString("en-US", {
+    style: "currency",
+    currency: "USD",
+  });
 const num = (n) => (Number(n) || 0).toLocaleString("en-US");
 const isNumeric = (col) => ["number", "currency", "percent"].includes(col.type);
 
@@ -17,11 +19,16 @@ const parseNumFilter = (str) => {
   const n = parseFloat(m[2].replace(/,/g, ""));
   return (v) => {
     switch (op) {
-      case ">": return v > n;
-      case ">=": return v >= n;
-      case "<": return v < n;
-      case "<=": return v <= n;
-      default: return v === n;
+      case ">":
+        return v > n;
+      case ">=":
+        return v >= n;
+      case "<":
+        return v < n;
+      case "<=":
+        return v <= n;
+      default:
+        return v === n;
     }
   };
 };
@@ -48,6 +55,7 @@ const StandardDataModal = ({
   extraActions,
   rowKey,
   defaultPageSize = 10,
+  children,
 }) => {
   const rows = Array.isArray(rowsProp) ? rowsProp : [];
   const columns = Array.isArray(columnsProp) ? columnsProp : [];
@@ -56,7 +64,13 @@ const StandardDataModal = ({
   const [sort, setSort] = useState({ key: null, dir: "asc" });
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(defaultPageSize);
+  const [columnWidths, setColumnWidths] = useState(() =>
+    Object.fromEntries(
+      columns.map((col) => [col.key, Number.parseFloat(col.width) || 180]),
+    ),
+  );
 
+  const resizeRef = React.useRef(null);
   // reset everything when the modal closes
   useEffect(() => {
     if (!show) {
@@ -90,22 +104,22 @@ const StandardDataModal = ({
   );
 
   const visibleRows = useMemo(() => {
-  let out = rows.filter((r) => {
-    for (const col of columns) {
-      const f = (filters[col.key] || "").trim().toLowerCase();
-      if (!f) continue;
+    let out = rows.filter((r) => {
+      for (const col of columns) {
+        const f = (filters[col.key] || "").trim().toLowerCase();
+        if (!f) continue;
 
-      const text = cellText(col, r).toLowerCase();       // e.g. "$1,234.50"
-      const plain = text.replace(/[$,%\s,]/g, "");        // e.g. "1234.50"
-      const fPlain = f.replace(/[$,%\s,]/g, "");          // lets "1234" match "$1,234.50"
+        const text = cellText(col, r).toLowerCase(); // e.g. "$1,234.50"
+        const plain = text.replace(/[$,%\s,]/g, ""); // e.g. "1234.50"
+        const fPlain = f.replace(/[$,%\s,]/g, ""); // lets "1234" match "$1,234.50"
 
-      const match =
-        text.includes(f) || (fPlain !== "" && plain.includes(fPlain));
+        const match =
+          text.includes(f) || (fPlain !== "" && plain.includes(fPlain));
 
-      if (!match) return false;
-    }
-    return true;
-  });
+        if (!match) return false;
+      }
+      return true;
+    });
 
     if (sort.key) {
       const col = columns.find((c) => c.key === sort.key);
@@ -154,7 +168,10 @@ const StandardDataModal = ({
     if (col.footer === undefined) return "";
     if (col.footer === "sum") {
       // total covers ALL filtered rows, not just the current page
-      const v = visibleRows.reduce((s, r) => s + (Number(getVal(col, r)) || 0), 0);
+      const v = visibleRows.reduce(
+        (s, r) => s + (Number(getVal(col, r)) || 0),
+        0,
+      );
       return col.type === "currency" ? usd(v) : num(v);
     }
     return col.footer;
@@ -167,7 +184,11 @@ const StandardDataModal = ({
     const body = visibleRows.map((r) =>
       columns
         .map((c) =>
-          esc(c.type === "date" || c.type === "percent" ? cellText(c, r) : getVal(c, r)),
+          esc(
+            c.type === "date" || c.type === "percent"
+              ? cellText(c, r)
+              : getVal(c, r),
+          ),
         )
         .join(","),
     );
@@ -186,20 +207,71 @@ const StandardDataModal = ({
 
   const renderCell = (col, row) => {
     const value = getVal(col, row);
+
     if (col.render) return col.render(value, row);
+
     const text = cellText(col, row);
-    if (col.onClick) {
+
+    if (col.onClick || col.link) {
       return (
-        <button type="button" className="arm-link" onClick={() => col.onClick(row)}>
+        <button
+          type="button"
+          className="arm-link"
+          onClick={() => col.onClick?.(row)}
+        >
           {text}
         </button>
       );
     }
+
     return text;
   };
 
   const numCls = (col) => (isNumeric(col) ? "is-num" : "");
+  // Start resizing a column
+  const startResize = (e, key) => {
+    e.preventDefault();
+    e.stopPropagation();
 
+    resizeRef.current = {
+      key,
+      startX: e.clientX,
+      startWidth: columnWidths[key] || 180,
+    };
+  };
+
+  // Handle column resizing
+  useEffect(() => {
+    const handlePointerMove = (e) => {
+      if (!resizeRef.current) return;
+
+      const { key, startX, startWidth } = resizeRef.current;
+
+      const newWidth = Math.max(
+        100,
+        Math.min(700, startWidth + (e.clientX - startX)),
+      );
+
+      setColumnWidths((prev) => ({
+        ...prev,
+        [key]: newWidth,
+      }));
+    };
+
+    const handlePointerUp = () => {
+      resizeRef.current = null;
+    };
+
+    window.addEventListener("pointermove", handlePointerMove);
+    window.addEventListener("pointerup", handlePointerUp);
+    window.addEventListener("pointercancel", handlePointerUp);
+
+    return () => {
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", handlePointerUp);
+      window.removeEventListener("pointercancel", handlePointerUp);
+    };
+  }, []);
   return (
     <Modal show={show} onHide={onHide} size={size} centered scrollable>
       <Modal.Header closeButton>
@@ -209,6 +281,8 @@ const StandardDataModal = ({
       <Modal.Body>
         {topContent}
 
+        {children}
+
         <div className="arm-card">
           <div className="arm-bar">
             <div>{extraActions}</div>
@@ -217,7 +291,11 @@ const StandardDataModal = ({
                 {totalRows} {totalRows === 1 ? countLabel[0] : countLabel[1]}
               </span>
               {showExport && rows.length > 0 && (
-                <button type="button" className="arm-export" onClick={handleExport}>
+                <button
+                  type="button"
+                  className="arm-export"
+                  onClick={handleExport}
+                >
                   Export
                 </button>
               )}
@@ -228,23 +306,44 @@ const StandardDataModal = ({
             <table className="arm-table">
               <colgroup>
                 {columns.map((col) => (
-                  <col key={col.key} style={col.width ? { width: col.width } : undefined} />
+                  <col
+                    key={col.key}
+                    style={{
+                      width: `${columnWidths[col.key] || 180}px`,
+                    }}
+                  />
                 ))}
               </colgroup>
               <thead>
                 <tr className="arm-head-row">
                   {columns.map((col) => {
                     const active = sort.key === col.key;
+
                     return (
                       <th
                         key={col.key}
                         className={`${active ? "is-active" : ""} ${numCls(col)}`}
                         onClick={() => toggleSort(col.key)}
+                        style={{
+                          width: `${columnWidths[col.key] || 180}px`,
+                          position: "relative",
+                        }}
                       >
                         {col.label}
+
                         {active && (
-                          <span className="arm-sort">{sort.dir === "asc" ? "▲" : "▼"}</span>
+                          <span className="arm-sort">
+                            {sort.dir === "asc" ? "▲" : "▼"}
+                          </span>
                         )}
+
+                        {/* Column resize handle */}
+                        <div
+                          className="arm-resize-handle"
+                          onPointerDown={(e) => startResize(e, col.key)}
+                          onClick={(e) => e.stopPropagation()}
+                          title="Drag to resize column"
+                        />
                       </th>
                     );
                   })}
@@ -252,15 +351,18 @@ const StandardDataModal = ({
                 <tr className="arm-filter-row">
                   {columns.map((col) => (
                     <th key={col.key} className={numCls(col)}>
-               <input
-  type="text"
-  className="arm-input arm-filter"
-  placeholder={col.placeholder || "Search..."}
-  value={filters[col.key] || ""}
-  onChange={(e) =>
-    setFilters((prev) => ({ ...prev, [col.key]: e.target.value }))
-  }
-/>
+                      <input
+                        type="text"
+                        className="arm-input arm-filter"
+                        placeholder={col.placeholder || "Search..."}
+                        value={filters[col.key] || ""}
+                        onChange={(e) =>
+                          setFilters((prev) => ({
+                            ...prev,
+                            [col.key]: e.target.value,
+                          }))
+                        }
+                      />
                     </th>
                   ))}
                 </tr>
@@ -269,17 +371,30 @@ const StandardDataModal = ({
               <tbody>
                 {loading ? (
                   <tr>
-                    <td colSpan={columns.length} className="arm-empty">{loadingText}</td>
+                    <td colSpan={columns.length} className="arm-empty">
+                      {loadingText}
+                    </td>
                   </tr>
                 ) : pagedRows.length === 0 ? (
                   <tr>
-                    <td colSpan={columns.length} className="arm-empty">{emptyText}</td>
+                    <td colSpan={columns.length} className="arm-empty">
+                      {emptyText}
+                    </td>
                   </tr>
                 ) : (
                   pagedRows.map((row, i) => (
-                    <tr key={rowKey ? rowKey(row, startIdx + i) : (row.id ?? startIdx + i)}>
+                    <tr
+                      key={
+                        rowKey
+                          ? rowKey(row, startIdx + i)
+                          : (row.id ?? startIdx + i)
+                      }
+                    >
                       {columns.map((col) => (
-                        <td key={col.key} className={`${numCls(col)} ${col.className || ""}`}>
+                        <td
+                          key={col.key}
+                          className={`${numCls(col)} ${col.className || ""}`}
+                        >
                           {renderCell(col, row)}
                         </td>
                       ))}
@@ -307,7 +422,8 @@ const StandardDataModal = ({
         {!loading && totalRows > 0 && (
           <div className="arm-pager">
             <span className="arm-pager-info">
-              Showing {startIdx + 1}–{Math.min(startIdx + pageSize, totalRows)} of {totalRows}
+              Showing {startIdx + 1}–{Math.min(startIdx + pageSize, totalRows)}{" "}
+              of {totalRows}
             </span>
 
             <div className="arm-pager-right">

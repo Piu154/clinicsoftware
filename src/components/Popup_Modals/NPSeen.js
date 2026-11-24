@@ -22,18 +22,22 @@ import NpSeenClinicFormsModalSchedule from "../../pages/Dashboard/AppointmentLis
 const fmtDate = (v) => (v ? moment(v).format("MM-DD-YYYY") : "");
 const fmtServices = (v) => (v ? String(v).replace(/,/g, ", ") : "");
 const PAGE_SIZES = [10, 25, 50, 100];
-
 const COLUMNS = [
-  { key: "patient", label: "Patient", width: 220, link: true },
-  { key: "phonenumber", label: "Phone No.", width: 140, link: true },
-  { key: "firstseen", label: "First Seen", width: 120, type: "date" },
-  { key: "services", label: "Service", width: 340, wrap: true, format: fmtServices },
-  { key: "procfee", label: "$ Amount", width: 110 },
-  { key: "provAbbr", label: "Provider", width: 200 },
-  { key: "formsSent", label: "Forms Send", width: 120 },
-  { key: "formsFilled", label: "Forms Filled", width: 120 },
+  { key: "patient", label: "Patient", width: 250, link: true },
+  { key: "phonenumber", label: "Phone No.", width: 170, link: true },
+  { key: "firstseen", label: "First Seen", width: 150, type: "date" },
+  {
+    key: "services",
+    label: "Service",
+    width: 390,
+    wrap: true,
+    format: fmtServices,
+  },
+  { key: "procfee", label: "$ Amount", width: 130 },
+  { key: "provAbbr", label: "Provider", width: 350 },
+  { key: "formsSent", label: "Forms Sent", width: 150 },
+  { key: "formsFilled", label: "Forms Filled", width: 155 },
 ];
-
 const cellText = (col, r) => {
   if (col.type === "date") return fmtDate(r[col.key]);
   if (col.format) return String(col.format(r[col.key]) ?? "");
@@ -62,9 +66,18 @@ const NPSeen = ({
   const [selectedIds, setSelectedIds] = useState(() => new Set());
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [columnWidths, setColumnWidths] = useState(() =>
+    Object.fromEntries(COLUMNS.map((col) => [col.key, col.width])),
+  );
 
-  const { inputFieldsValue, setPatientInputFields, startDate, endDate, inputFields } =
-    useContext(Context);
+  const resizeRef = useRef(null);
+  const {
+    inputFieldsValue,
+    setPatientInputFields,
+    startDate,
+    endDate,
+    inputFields,
+  } = useContext(Context);
 
   const { NPSeenList, isLoadingNPSeen } = useSelector(
     (state) => state.practiceIQData,
@@ -161,7 +174,8 @@ const NPSeen = ({
   /* ---------- selection (select-all = current page) ---------- */
   const hasSelection = selectedIds.size > 0;
   const allPageSelected =
-    pagedRows.length > 0 && pagedRows.every((r) => selectedIds.has(r.patientId));
+    pagedRows.length > 0 &&
+    pagedRows.every((r) => selectedIds.has(r.patientId));
   const somePageSelected =
     pagedRows.some((r) => selectedIds.has(r.patientId)) && !allPageSelected;
 
@@ -234,7 +248,14 @@ const NPSeen = ({
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-  }, [dispatch, inputFields, startDate, endDate, visibleRows, inputFieldsValue]);
+  }, [
+    dispatch,
+    inputFields,
+    startDate,
+    endDate,
+    visibleRows,
+    inputFieldsValue,
+  ]);
 
   const handleClose = () => {
     setShowModal(false);
@@ -298,7 +319,9 @@ const NPSeen = ({
       return;
     }
 
-    const withEmail = selectedRows.filter((r) => r.email && r.email.trim() !== "");
+    const withEmail = selectedRows.filter(
+      (r) => r.email && r.email.trim() !== "",
+    );
     const withoutEmail = selectedRows.filter(
       (r) => !r.email || r.email.trim() === "",
     );
@@ -322,7 +345,50 @@ const NPSeen = ({
     setParamsdata(withEmail.map((r) => r.patientId));
     setShowFormsModal(true);
   };
+  /* ---------- column resizing ---------- */
 
+  const startResize = (e, key) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    resizeRef.current = {
+      key,
+      startX: e.clientX,
+      startWidth: columnWidths[key],
+    };
+  };
+
+  useEffect(() => {
+    const handlePointerMove = (e) => {
+      if (!resizeRef.current) return;
+
+      const { key, startX, startWidth } = resizeRef.current;
+
+      const newWidth = Math.max(
+        100,
+        Math.min(700, startWidth + (e.clientX - startX)),
+      );
+
+      setColumnWidths((prev) => ({
+        ...prev,
+        [key]: newWidth,
+      }));
+    };
+
+    const handlePointerUp = () => {
+      resizeRef.current = null;
+    };
+
+    window.addEventListener("pointermove", handlePointerMove);
+    window.addEventListener("pointerup", handlePointerUp);
+    window.addEventListener("pointercancel", handlePointerUp);
+
+    return () => {
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", handlePointerUp);
+      window.removeEventListener("pointercancel", handlePointerUp);
+    };
+  }, []);
   /* ---------- render ---------- */
   return (
     <>
@@ -393,7 +459,11 @@ const NPSeen = ({
                 </button>
 
                 {rows.length > 0 && (
-                  <button type="button" className="arm-export" onClick={onBtnExport}>
+                  <button
+                    type="button"
+                    className="arm-export"
+                    onClick={onBtnExport}
+                  >
                     Export
                   </button>
                 )}
@@ -404,8 +474,12 @@ const NPSeen = ({
               <table className="arm-table arm-table--select arm-table--wide">
                 <colgroup>
                   <col style={{ width: "44px" }} />
+
                   {COLUMNS.map((c) => (
-                    <col key={c.key} style={{ width: `${c.width}px` }} />
+                    <col
+                      key={c.key}
+                      style={{ width: `${columnWidths[c.key]}px` }}
+                    />
                   ))}
                 </colgroup>
                 <thead>
@@ -425,18 +499,31 @@ const NPSeen = ({
                     </th>
                     {COLUMNS.map((col) => {
                       const active = sort.key === col.key;
+
                       return (
                         <th
                           key={col.key}
                           className={active ? "is-active" : ""}
                           onClick={() => toggleSort(col.key)}
+                          style={{
+                            width: `${columnWidths[col.key]}px`,
+                            position: "relative",
+                          }}
                         >
                           {col.label}
+
                           {active && (
                             <span className="arm-sort">
                               {sort.dir === "asc" ? "▲" : "▼"}
                             </span>
                           )}
+
+                          <div
+                            className="arm-resize-handle"
+                            onPointerDown={(e) => startResize(e, col.key)}
+                            onClick={(e) => e.stopPropagation()}
+                            title="Drag to resize column"
+                          />
                         </th>
                       );
                     })}
@@ -527,8 +614,8 @@ const NPSeen = ({
           {!isLoadingNPSeen && totalRows > 0 && (
             <div className="arm-pager">
               <span className="arm-pager-info">
-                Showing {startIdx + 1}–{Math.min(startIdx + pageSize, totalRows)} of{" "}
-                {totalRows}
+                Showing {startIdx + 1}–
+                {Math.min(startIdx + pageSize, totalRows)} of {totalRows}
               </span>
 
               <div className="arm-pager-right">

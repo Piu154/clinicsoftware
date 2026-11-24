@@ -468,7 +468,12 @@ const DashboardHome = () => {
           </div>
         </div>
         <div className="m-2 d-flex flex-wrap flex-md-nowrap align-items-start flex-mobile-column">
-          <Form.Group className="mx-3 mt-md-2 mt-0 date-select-group">
+          <Form.Group
+            className="mr-3 mt-md-1 mt-0 date-select-group"
+            style={{
+              marginLeft: "-7px",
+            }}
+          >
             <Select
               style={{ width: 185, marginBottom: "6px" }}
               className="date-range-select"

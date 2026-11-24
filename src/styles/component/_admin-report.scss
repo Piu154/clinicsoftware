@@ -1495,7 +1495,6 @@ $ar-stripe: #f7f9fb;
 }
 /////////enterprise AR////////
 
-
 .ep-link {
   padding: 0;
   font: inherit;
@@ -1603,9 +1602,13 @@ $ar-stripe: #f7f9fb;
   }
 }
 ///////providergrossdonut
-.pgd { padding: 4px 4px 8px; }
+.pgd {
+  padding: 4px 4px 8px;
+}
 
-.pgd-chart { position: relative; }
+.pgd-chart {
+  position: relative;
+}
 .pgd-center {
   position: absolute;
   inset: 0;
@@ -1615,13 +1618,37 @@ $ar-stripe: #f7f9fb;
   justify-content: center;
   pointer-events: none;
 }
-.pgd-center-label { font-size: 11px; color: #667085; }
-.pgd-center-value { font-size: 20px; font-weight: 700; color: #0f2a3d; line-height: 1.2; }
+.pgd-center-label {
+  font-size: 11px;
+  color: #667085;
+}
+.pgd-center-value {
+  font-size: 20px;
+  font-weight: 700;
+  color: #0f2a3d;
+  line-height: 1.2;
+}
 
-.pgd-list { list-style: none; margin: 10px 0 0; padding: 0; }
-.pgd-list li { padding: 6px 0; }
-.pgd-row { display: flex; align-items: center; gap: 8px; font-size: 13px; }
-.pgd-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.pgd-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+}
+.pgd-list li {
+  padding: 6px 0;
+}
+.pgd-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.pgd-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: none;
+}
 .pgd-name {
   flex: 1;
   min-width: 0;
@@ -1630,15 +1657,27 @@ $ar-stripe: #f7f9fb;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.pgd-amt { font-weight: 600; color: #101828; }
-.pgd-pct { width: 36px; text-align: right; color: #667085; font-size: 12px; }
+.pgd-amt {
+  font-weight: 600;
+  color: #101828;
+}
+.pgd-pct {
+  width: 36px;
+  text-align: right;
+  color: #667085;
+  font-size: 12px;
+}
 .pgd-bar {
   height: 4px;
   margin-top: 5px;
   background: #f2f4f7;
   border-radius: 4px;
   overflow: hidden;
-  > div { height: 100%; border-radius: 4px; transition: width .4s ease; }
+  > div {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.4s ease;
+  }
 }
 
 .pgd-empty {
@@ -1648,4 +1687,11 @@ $ar-stripe: #f7f9fb;
   justify-content: center;
   color: #98a2b3;
   font-size: 13px;
+}
+///////////////////
+.modal.show:last-of-type {
+  z-index: 1065;
+}
+.modal-backdrop + .modal-backdrop {
+  z-index: 1060;
 }

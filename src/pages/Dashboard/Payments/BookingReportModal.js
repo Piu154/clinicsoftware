@@ -5,7 +5,10 @@ import StandardDataModal from "../../../components/common/StandardDataModal";
 import SelectedPatientOverview from "../../../components/PatientOverviews/SelectedPatientOverview";
 import { audittrial } from "../../../redux/AudittrailSlice/AudittrailSlice";
 
-const slug = (s) => String(s || "").replace(/\s+/g, "-").toLowerCase();
+const slug = (s) =>
+  String(s || "")
+    .replace(/\s+/g, "-")
+    .toLowerCase();
 
 const BookingReportModal = ({
   bookingReportDetailsData,
@@ -20,9 +23,13 @@ const BookingReportModal = ({
     useContext(Context);
 
   const [patientOverViewModal, setPatientOverViewModal] = useState(false);
+  const [patientId, setPatientId] = useState(null);
 
   const openPatient = (row) => {
-    setPatientInputFields(row?.id);
+    // prefer the patient id; fall back to id (as the old grid used)
+    const id = row?.patientId ?? row?.id;
+    setPatientId(id);
+    setPatientInputFields(id);
     setPatientOverViewModal(true);
   };
 
@@ -78,6 +85,7 @@ const BookingReportModal = ({
       <SelectedPatientOverview
         patientOverViewModal={patientOverViewModal}
         setPatientOverViewModal={setPatientOverViewModal}
+        patientOverViewData={patientId}
         isOpd={false}
       />
     </StandardDataModal>
