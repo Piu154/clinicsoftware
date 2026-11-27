@@ -27,6 +27,12 @@ import {
   fetchAddTag,
   fetchAddTagPracticeIQ,
 } from "../../../redux/tagSlice/AddTagSlice";
+import PatientFollowUp from "./PatientFollowUp";
+import {
+  CampaignResultData,
+  fetchFormsSummary,
+  PatientsNoNtAppData,
+} from "./PatientFormsSlice";
 
 const DashboardHome = () => {
   const { SwitchDashHome } = useSelector((state) => state.dashboard);
@@ -385,6 +391,9 @@ const DashboardHome = () => {
     dispatch(fetchRevenueLostData({ inputFields, startDate, endDate }));
     dispatch(fetchHygNotReappntd({ inputFields, startDate, endDate }));
     dispatch(fetcPatientRetentionBasic({ startDate, endDate, inputFields }));
+    dispatch(CampaignResultData({ startDate, endDate, inputFields }));
+    (dispatch(fetchFormsSummary({ clinicId: inputFields, startDate, endDate })),
+      dispatch(PatientsNoNtAppData({ startDate, endDate, inputFields })));
   };
 
   // useEffect(() => {
@@ -531,9 +540,15 @@ const DashboardHome = () => {
         </div>
 
         {SwitchDashHome ? (
-          <DetailedView addTagData={addTagDataPracticeIq} />
+          <>
+            {/* <PatientFollowUp />  */}
+            <DetailedView addTagData={addTagDataPracticeIq} />
+          </>
         ) : (
-          <BasicView addTagData={addTagDataPracticeIq} />
+          <>
+            {/* <PatientFollowUp />  */}
+            <BasicView addTagData={addTagDataPracticeIq} />
+          </>
         )}
       </Container>
     </div>

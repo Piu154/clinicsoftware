@@ -650,6 +650,13 @@ const Sidebar = ({ toggle, setToggle }) => {
           // role: pageVisibility.adminlistreport,
         },
         {
+          display: "Critical Action Dashboard",
+          target: "_self",
+          link: "critical-action-dashboard",
+          role: true,
+          // role: pageVisibility.adminlistreport,
+        },
+        {
           display: "Enterprise",
           role: true,
           items: [

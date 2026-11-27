@@ -1,0 +1,240 @@
+import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import axiosInstance from "../../../helper/axiosInstance/axiosInstance";
+
+const LOGIN_ROUTE = "/login"; // TODO: your login route
+
+const summaryError = (msg) => {
+  if (!msg) return "Something went wrong.";
+  if (msg.startsWith("Please send a valid startDate"))
+    return "Check the dates.";
+  if (msg.startsWith("You do not have access"))
+    return "You don't have access to this clinic.";
+  if (msg.startsWith("Please send a valid clinicId"))
+    return "Clinic not found.";
+  return msg;
+};
+
+const handle401 = (e) => {
+  if (e?.response?.status === 401) {
+    window.location.href = LOGIN_ROUTE;
+    return true;
+  }
+  return false;
+};
+
+// A. forms the clinic can send
+export const fetchClinicForms = createAsyncThunk(
+  "patientForms/fetchClinicForms",
+  async (clinicId, { rejectWithValue }) => {
+    try {
+      const res = await axiosInstance.get(`/api/Clinic/show-forms/${clinicId}`);
+      const { data, status } = res.data || {};
+      if (!status?.isSuccess)
+        return rejectWithValue(summaryError(status?.errorMessage));
+      return data || [];
+    } catch (e) {
+      if (handle401(e)) return rejectWithValue("Session expired");
+      return rejectWithValue("Network or server error");
+    }
+  },
+);
+
+// B. KPIs + patient list
+export const fetchFormsSummary = createAsyncThunk(
+  "patientForms/fetchFormsSummary",
+  async ({ clinicId, startDate, endDate }, { rejectWithValue }) => {
+    try {
+      const res = await axiosInstance.get(
+        "/api/Dashboard/AppointmentFormsSummary",
+        {
+          params: { clinicId, startDate, endDate },
+        },
+      );
+      const { data, status } = res.data || {};
+      if (!status?.isSuccess)
+        return rejectWithValue(summaryError(status?.errorMessage));
+      return data;
+    } catch (e) {
+      if (handle401(e)) return rejectWithValue("Session expired");
+      return rejectWithValue("Network or server error");
+    }
+  },
+);
+
+// C. send forms, ONE patient per call. Never rejects; always resolves { ok, message?, unauthorized? }
+export const sendFormsToPatient = createAsyncThunk(
+  "patientForms/sendFormsToPatient",
+  async ({ clinicId, formIds, patientId }) => {
+    try {
+      const res = await axiosInstance.post(
+        `/api/Notification/postsendforms/${clinicId}`,
+        {
+          formIds,
+          patientIds: [patientId],
+        },
+      );
+      const status = res.data?.status;
+      return status?.isSuccess
+        ? { ok: true }
+        : { ok: false, message: status?.errorMessage || "Unknown error" };
+    } catch (e) {
+      if (e?.response?.status === 401)
+        return { ok: false, unauthorized: true, message: "Session expired" };
+      return { ok: false, message: "Network or server error" };
+    }
+  },
+);
+
+const initialState = {
+  forms: [],
+  isLoadingForms: false,
+  formsError: null,
+  formsRequestId: null,
+  summary: null,
+  isLoadingSummary: false,
+  summaryError: null,
+  summaryRequestId: null,
+  /////////////////////
+  PatientsNoNtApp: [],
+  statusPatientsNoNtApp: "",
+  isErrorPatientsNoNtApp: null,
+  isLoadingPatientsNoNtApp: false,
+  /////////////////////
+  CampaignResult: [],
+  statusCampaignResult: "",
+  isErrorCampaignResult: null,
+  isLoadingCampaignResult: false,
+};
+
+/////////////////////
+
+//GET {API_BASE_URL}/api/Dashboard/CampaignResults?clinicId={id}&startDate={yyyy-MM-dd}&endDate={yyyy-MM-dd}
+
+export const CampaignResultData = createAsyncThunk(
+  "CampaignResult/CampaignResultList",
+  async ({ inputFields, startDate, endDate }, { rejectWithValue }) => {
+    // console.log("clinicId,Inactive", clinicId, Inactive);
+    // Bseurl/api/clinic/GetTags/{clinicid]
+    try {
+      const { data } = await axiosInstance.get(
+        `/api/Dashboard/CampaignResults?clinicId=${inputFields}&startDate=${startDate}&endDate=${endDate}`,
+      );
+      return data;
+    } catch (error) {
+      return rejectWithValue("data Not Found");
+    }
+  },
+);
+/////////////////////
+
+//GET {API_BASE_URL}/api/Dashboard/NoNextAppointment?clinicId={id}&startDate={yyyy-MM-dd}&endDate={yyyy-MM-dd}
+
+export const PatientsNoNtAppData = createAsyncThunk(
+  "PatientsNoNtApp/PatientsNoNtAppList",
+  async ({ inputFields, startDate, endDate }, { rejectWithValue }) => {
+    // console.log("clinicId,Inactive", clinicId, Inactive);
+    // Bseurl/api/clinic/GetTags/{clinicid]
+    try {
+      const { data } = await axiosInstance.get(
+        `/api/Dashboard/NoNextAppointment?clinicId=${inputFields}&startDate=${startDate}&endDate=${endDate}`,
+      );
+      return data;
+    } catch (error) {
+      return rejectWithValue("data Not Found");
+    }
+  },
+);
+
+const patientFormsSlice = createSlice({
+  name: "patientForms",
+  initialState,
+  reducers: {
+    resetPatientForms: () => initialState,
+  },
+  extraReducers: (builder) => {
+    builder
+      .addCase(fetchClinicForms.pending, (s, a) => {
+        s.isLoadingForms = true;
+        s.formsError = null;
+        s.formsRequestId = a.meta.requestId;
+      })
+      .addCase(fetchClinicForms.fulfilled, (s, a) => {
+        if (s.formsRequestId !== a.meta.requestId) return;
+        s.isLoadingForms = false;
+        s.forms = a.payload;
+      })
+      .addCase(fetchClinicForms.rejected, (s, a) => {
+        if (s.formsRequestId !== a.meta.requestId) return;
+        s.isLoadingForms = false;
+        s.forms = [];
+        s.formsError = a.payload || "Could not load forms.";
+      })
+      .addCase(fetchFormsSummary.pending, (s, a) => {
+        s.isLoadingSummary = true;
+        s.summaryError = null;
+        s.summaryRequestId = a.meta.requestId;
+      })
+      .addCase(fetchFormsSummary.fulfilled, (s, a) => {
+        if (s.summaryRequestId !== a.meta.requestId) return; // stale response
+        s.isLoadingSummary = false;
+        s.summary = a.payload;
+      })
+      .addCase(fetchFormsSummary.rejected, (s, a) => {
+        if (s.summaryRequestId !== a.meta.requestId) return;
+        s.isLoadingSummary = false;
+        s.summary = null;
+        s.summaryError = a.payload || "Something went wrong.";
+      });
+    ////////////////////////////////////
+    builder
+      .addCase(PatientsNoNtAppData.fulfilled, (state, { payload }) => {
+        if (payload.status.isSuccess === true) {
+          state.PatientsNoNtApp = payload.data;
+        } else {
+          state.PatientsNoNtApp = [];
+        }
+        state.isLoadingPatientsNoNtApp = false;
+        state.statusPatientsNoNtApp = "Success";
+        state.isErrorPatientsNoNtApp = false;
+      })
+      .addCase(PatientsNoNtAppData.pending, (state) => {
+        state.PatientsNoNtApp = [];
+        state.isLoadingPatientsNoNtApp = true;
+        state.statusPatientsNoNtApp = "";
+        state.isErrorPatientsNoNtApp = false;
+      })
+      .addCase(PatientsNoNtAppData.rejected, (state) => {
+        state.PatientsNoNtApp = [];
+        state.isLoadingPatientsNoNtApp = false;
+        state.isErrorPatientsNoNtApp = true;
+        state.statusPatientsNoNtApp = "Rejected";
+      });
+    ////////////////////////////////////
+    builder
+      .addCase(CampaignResultData.fulfilled, (state, { payload }) => {
+        if (payload.status.isSuccess === true) {
+          state.CampaignResult = payload.data;
+        } else {
+          state.CampaignResult = [];
+        }
+        state.isLoadingCampaignResult = false;
+        state.statusCampaignResult = "Success";
+        state.isErrorCampaignResult = false;
+      })
+      .addCase(CampaignResultData.pending, (state) => {
+        state.CampaignResult = [];
+        state.isLoadingCampaignResult = true;
+        state.statusCampaignResult = "";
+        state.isErrorCampaignResult = false;
+      })
+      .addCase(CampaignResultData.rejected, (state) => {
+        state.CampaignResult = [];
+        state.isLoadingCampaignResult = false;
+        state.isErrorCampaignResult = true;
+        state.statusCampaignResult = "Rejected";
+      });
+  },
+});
+
+export const { resetPatientForms } = patientFormsSlice.actions;
+export default patientFormsSlice.reducer;

@@ -17,6 +17,7 @@ import Patient_Mix from "../../components/appt/Insurance/Patient_Mix";
 import AdminListReport from "./Payments/AdminListReport";
 import EnterPriseViewReport from "./Payments/EnterpriseView";
 import OnlineForms from "./Payments/OnlineForms";
+import PatientFollowUp from "./PracticeIQ/PatientFollowUp";
 
 const TraetmentCoordinator = lazyWithTracking(
   () =>
@@ -1311,6 +1312,21 @@ const PagesRoutes = () => {
               }
             >
               <AdminReport />
+            </Suspense>
+          }
+        />
+          <Route
+          exact
+          path="/critical-action-dashboard"
+          element={
+            <Suspense
+              fallback={
+                <div>
+                  <Loader />
+                </div>
+              }
+            >
+              <PatientFollowUp />
             </Suspense>
           }
         />

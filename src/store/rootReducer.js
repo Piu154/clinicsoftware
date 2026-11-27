@@ -79,7 +79,8 @@ import TestSmSSlice from "../redux/TestSmSSlice/TestSmsSlice";
 import huddleSlice from "../redux/HuddleSlice/HuddleSlice";
 import NotificationtSlice from "../redux/NotificationSlice/NotificationSlice";
 import formDwnldSlice from "../redux/onlineFormSlice/onlineFormSlice";
-import enterpriseViewSlice from "../redux/EnterPriseViewReportSlice/EnterPriseViewReportSlice"
+import enterpriseViewSlice from "../redux/EnterPriseViewReportSlice/EnterPriseViewReportSlice";
+import patientFormsSlice from "../../src/pages/Dashboard/PracticeIQ/PatientFormsSlice"
 const rootReducer = combineReducers({
   insuranceCareerList: insuranceCareerListSlice,
   insurancePlanList: insurancePlanSlice,
@@ -160,9 +161,10 @@ const rootReducer = combineReducers({
   treatMentRevenIQSlices: treatMentRevenIQSlice,
   TestSmSSlices: TestSmSSlice,
   huddleSlices: huddleSlice,
-  NotificationtSlices:NotificationtSlice,
-  formDwnldSlices:formDwnldSlice,
-  enterpriseViewSlices:enterpriseViewSlice
+  NotificationtSlices: NotificationtSlice,
+  formDwnldSlices: formDwnldSlice,
+  enterpriseViewSlices: enterpriseViewSlice,
+  patientFormsSlices: patientFormsSlice,
 });
 
 export default rootReducer;

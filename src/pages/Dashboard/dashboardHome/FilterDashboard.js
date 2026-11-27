@@ -90,6 +90,11 @@ import {
 } from "../../../redux/HuddleSlice/HuddleSlice";
 import { fetchenterpriseView } from "../../../redux/EnterPriseViewReportSlice/EnterPriseViewReportSlice";
 import { FiCalendar, FiArrowRight } from "react-icons/fi";
+import {
+  CampaignResultData,
+  fetchFormsSummary,
+  PatientsNoNtAppData,
+} from "../PracticeIQ/PatientFormsSlice";
 const { RangePicker } = DatePicker;
 // ];
 const dateFormat = "MM-DD-YYYY";
@@ -152,6 +157,7 @@ const FilterDashboard = ({
         // promises.push(
         dispatch(fetchPracticeIQBasic({ startDate, endDate, inputFields }));
         // );
+
         dispatch(fetchpracticeIQSchedule({ inputFields, startDate, endDate }));
         promises.push(
           dispatch(fetchPtAccept({ startDate, endDate, inputFields })),
@@ -187,6 +193,21 @@ const FilterDashboard = ({
       } else if (path === "/dashboard/appointments") {
         promises.push(
           dispatch(fetchAppointment({ inputFields, startDate, endDate })),
+        );
+      }
+
+      //            promises.push(
+      //   dispatch(PatientsNoNtAppData({ startDate, endDate, inputFields }))
+      // );
+      else if (path === "/dashboard/critical-action-dashboard") {
+        promises.push(
+          dispatch(PatientsNoNtAppData({ inputFields, startDate, endDate })),
+        );
+        dispatch(CampaignResultData({ startDate, endDate, inputFields }));
+        promises.push(
+          dispatch(
+            fetchFormsSummary({ clinicId: inputFields, startDate, endDate }),
+          ),
         );
       } else if (path === "/dashboard/marketing") {
         promises.push(
@@ -417,6 +438,15 @@ const FilterDashboard = ({
         );
         promises.push(
           dispatch(
+            fetchFormsSummary({ clinicId: inputFields, startDate, endDate }),
+          ),
+        );
+
+        promises.push(
+          dispatch(CampaignResultData({ startDate, endDate, inputFields })),
+        );
+        promises.push(
+          dispatch(
             fetcPatientRetentionBasic({ startDate, endDate, inputFields }),
           ),
         );
@@ -450,6 +480,17 @@ const FilterDashboard = ({
         );
         promises.push(
           dispatch(fetchNPSeen({ startDate, endDate, inputFields })),
+        );
+      }
+      if (path === "/dashboard/critical-action-dashboard") {
+        promises.push(
+          dispatch(PatientsNoNtAppData({ inputFields, startDate, endDate })),
+        );
+        dispatch(CampaignResultData({ startDate, endDate, inputFields }));
+        promises.push(
+          dispatch(
+            fetchFormsSummary({ clinicId: inputFields, startDate, endDate }),
+          ),
         );
       }
       if (path === "/dashboard/Finance") {
