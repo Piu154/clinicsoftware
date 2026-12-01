@@ -31,18 +31,165 @@ const FMT = "YYYY-MM-DD";
 const APPT_FMT = "MM-DD-YYYY HH:mm"; // use "MM-DD-YYYY" for date only
 const PAGE_SIZES = [10, 25, 50];
 
-/* ---------- help text (copied from the design doc) ---------- */
+/* ---------- help text (Critical Action Dashboard help doc: Guide 1, 1.1 - 1.8) ---------- */
 const HELP = {
   subtitle: "",
-  page: "This page shows the appointments in the selected dates and whether each patient has been sent their patient forms and sent them back. Select patients who have not received forms (or have not returned them) and send the forms by SMS and email in one click. Forms the patient fills in show up here automatically.",
-  dates:
-    "Choose the appointment dates to look at. Forms count as sent or received on the day it happened, so pick a range that includes today to see forms you just sent.",
-  table:
-    "Each row is a form status and each column is when the patient's appointment is. Click any number to see the patients behind it. Overdue means the appointment date is before today.",
+  // Guide 0 line for this tab
+  tabLine:
+    "Dates = appointment date: appointments in the selected dates and whether each patient has been sent their forms and sent them back.",
+
+  // Guide 1
+  page: "This tab tracks whether patients with an appointment in the selected dates have been sent their patient forms (patient information, health history, arbitration agreement) and whether they have filled them in. Forms can be sent from this screen by SMS and email.",
+  kpis: [
+    [
+      "Appointments",
+      "Scheduled and completed appointments in the selected dates.",
+    ],
+    ["Patients", "different patients with those appointments."],
+    [
+      "Forms Sent",
+      "forms sent to patients in the selected dates. A form sent again to the same patient counts once.",
+    ],
+    [
+      "Forms Submitted",
+      "forms patients filled in and returned in the selected dates.",
+    ],
+    [
+      "Forms Pending",
+      "forms sent in the selected dates that the patient has not returned yet.",
+    ],
+    [
+      "Form Coverage",
+      "share of patients with an appointment who were sent at least one form.",
+    ],
+  ],
+  formula:
+    "Form Coverage % = Patients sent at least one form ÷ Patients with an appointment × 100",
+  example: [
+    "Patients with an appointment = 440",
+    "Patients sent at least one form = 396",
+    ["Form Coverage = 396 ÷ 440 × 100 =", "90%"],
+  ],
+  purpose:
+    "Patients who complete forms before they arrive check in faster, keep the schedule on time and give the dentist an up-to-date health history. This tab shows who still needs forms so the front desk can send them in one click.",
+
+  // Guides 1.1 - 1.6
+  guides: [
+    {
+      id: "1.1",
+      title: "1.1 Appointments",
+      text: "Total Scheduled and completed appointments in the selected dates.",
+      formula:
+        "Appointments = count of Scheduled + Complete appointments in the date range",
+      example: ["499 Scheduled + 2 Complete =", "501", "appointments"],
+      purpose: "Shows how many visits need forms in the period.",
+    },
+    {
+      id: "1.2",
+      title: "1.2 Patients",
+      text: "Number of different patients with an appointment in the selected dates. A patient with two appointments counts once.",
+      formula:
+        "Patients = distinct patients with an appointment in the date range",
+      example: ["501 appointments for", "440", "different patients"],
+      purpose: "The number of patients who should receive forms.",
+    },
+    {
+      id: "1.3",
+      title: "1.3 Forms Sent",
+      text: "Forms sent to patients in the selected dates, counted once per patient and form, even if the form was sent again.",
+      formula:
+        "Forms Sent = distinct (patient, form) pairs with a send in the date range",
+      example: [
+        "Health History sent to 120 patients + Patient Information sent to 80 patients =",
+        "200",
+        "forms sent",
+      ],
+      purpose: "Shows how much of the paperwork has been requested.",
+    },
+    {
+      id: "1.4",
+      title: "1.4 Forms Submitted",
+      text: "Forms that patients filled in and returned in the selected dates, including forms returned through a link shared another way.",
+      formula:
+        "Forms Submitted = distinct (patient, form) pairs returned in the date range",
+      example: ["200 forms sent,", "150", "returned"],
+      purpose: "Shows how much paperwork is already done before the visit.",
+    },
+    {
+      id: "1.5",
+      title: "1.5 Forms Pending",
+      text: "Forms sent in the selected dates that the patient has not returned yet.",
+      formula:
+        "Forms Pending = Forms Sent in the range − forms from those sends that were returned",
+      example: ["200 sent − 150 returned =", "50", "pending"],
+      purpose:
+        "The list to remind. Select these patients and send the form again.",
+    },
+    {
+      id: "1.6",
+      title: "1.6 Form Coverage",
+      text: "Share of patients with an appointment who have been sent at least one form. Goal: 90%.",
+      formula:
+        "Form Coverage % = Patients sent at least one form ÷ Patients with an appointment × 100",
+      example: ["396 ÷ 440 × 100 =", "90%"],
+      purpose:
+        "One number that shows whether every patient is getting their forms before the visit.",
+    },
+  ],
+
+  // Guide 1.7
+  actions: {
+    title:
+      "1.7 Forms To Be Sent / Forms Pending (Not Returned) / Forms Submitted (Critical Actions table)",
+    items: [
+      [
+        "Forms To Be Sent",
+        "patients with an appointment in the selected dates who have not been sent any form yet.",
+        "Action: select them and send forms.",
+      ],
+      [
+        "Forms Pending (Not Returned)",
+        "forms that were sent but not filled in yet.",
+        "Action: send the form again or call the patient.",
+      ],
+      [
+        "Forms Submitted",
+        "forms the patient filled in and returned.",
+        "No action needed.",
+      ],
+    ],
+    formula: "Total = Forms To Be Sent + Forms Pending + Forms Submitted",
+    example: ["300 to be sent + 50 pending + 150 submitted =", "500"],
+    purpose:
+      "Shows the remaining paperwork work at a glance, from most to least urgent.",
+  },
+
+  // Guide 1.8
+  badges: [
+    ["red", "Not sent", "no form has been sent to this patient yet."],
+    [
+      "amber",
+      "Pending (n days)",
+      "sent n days ago and waiting for the patient to fill it in.",
+    ],
+    [
+      "green",
+      "Submitted (date)",
+      "the patient filled in this form on that date.",
+    ],
+    [
+      "gray",
+      "Received (date)",
+      "the patient filled in this form without a send being recorded (for example, a link shared another way).",
+    ],
+  ],
+
+  // send dialog / operational help (not part of the help doc)
   dialog:
     "Choose which forms to send. Each patient gets a personal link by SMS and email.",
   todayNote: "Sent forms will appear in a date range that includes today.",
   goodToKnow: [
+    "Columns show Today, Tomorrow, This Week, Next Week and Later This Month. Overdue counts every appointment before today in the previous and current month, whatever dates are selected (it is loaded separately).",
     "A patient needs a valid email address to receive forms (SMS is extra, when there is a phone number).",
     "Each form is sent separately; sending again creates a new link, and old links keep working.",
     "Forms are linked to the patient, not to one specific appointment.",
@@ -60,37 +207,35 @@ const HELP = {
     ["Anything else", "The text as is"],
   ],
 };
+
 const BUCKETS = [
-  { key: "today", label: "Today" },
-  { key: "yesterday", label: "Yesterday" },
-  { key: "d2to7", label: "2-7 Days Ago" },
-  { key: "d8to14", label: "8-14 Days Ago" },
-  { key: "d15plus", label: "15+ Days Ago" },
+  { key: "today", label: "Today", cls: "today" },
+  { key: "tomorrow", label: "Tomorrow", cls: "yesterday" },
+  { key: "thisWeek", label: "This Week", cls: "d2to7" },
+  { key: "nextWeek", label: "Next Week", cls: "d8to14" },
+  { key: "thisMonth", label: "Later This Month", cls: "d15plus" },
+  { key: "overdue", label: "Overdue", cls: "overdue" },
 ];
-const COLS = [
-  ...BUCKETS,
-  { key: "overdue", label: "Overdue" },
-  // { key: "all", label: "Total" },
-];
+
 const ROWS = [
   {
     key: "notSent",
     label: "Forms To Be Sent",
-    help: "Patients with an appointment who have not been sent any form. Select them and send forms.",
+    help: "Patients with an appointment in the selected dates who have not been sent any form yet. Action: select them and send forms.",
     match: (s) => s === "NotSent",
     selectable: true,
   },
   {
     key: "pending",
     label: "Forms Pending (Not Returned)",
-    help: "Forms were sent but the patient has not filled them in yet. You can send them again.",
+    help: "Forms that were sent but not filled in yet. Action: send the form again or call the patient.",
     match: (s) => s === "Pending",
     selectable: true,
   },
   {
     key: "submitted",
     label: "Forms Submitted",
-    help: "Forms the patient filled in and sent back. No action needed.",
+    help: "Forms the patient filled in and returned. No action needed.",
     match: (s) => s === "Submitted" || s === "SubmittedUnsolicited",
     selectable: false,
   },
@@ -102,17 +247,22 @@ const todayStr = () => moment.tz(TZ).format(FMT);
 const fmtAppt = (v) => (v ? moment(v).format(APPT_FMT) : "—");
 const fmtDate = (v) => (v ? moment(v).format("MMM D") : "");
 
+const labelOf = (b) => b.label;
+
+// which column an appointment belongs to (null = beyond this month, not shown)
 const bucketOf = (apptStr) => {
-  const d = moment(apptStr).startOf("day");
   const t = moment(todayStr());
-  const ago = t.diff(d, "days"); // 0 = today, positive = past
-  if (ago < 0) return null; // future: not shown
-  if (ago === 0) return "today";
-  if (ago === 1) return "yesterday";
-  if (ago <= 7) return "d2to7";
-  if (ago <= 14) return "d8to14";
-  return "d15plus";
+  const d = moment(apptStr).startOf("day");
+  const ahead = d.diff(t, "days"); // 0 = today, negative = past
+  if (ahead < 0) return "overdue";
+  if (ahead === 0) return "today";
+  if (ahead === 1) return "tomorrow";
+  if (d.isSame(t, "isoWeek")) return "thisWeek";
+  if (d.isSame(t.clone().add(1, "week"), "isoWeek")) return "nextWeek";
+  if (d.isSame(t, "month")) return "thisMonth";
+  return null;
 };
+
 const statusText = (r) => {
   if (r.formStatus === "NotSent") return "Not sent";
   if (r.formStatus === "Pending") {
@@ -130,12 +280,17 @@ const statusTip = (r) => {
   switch (r.formStatus) {
     case "NotSent":
       return "No form has been sent to this patient yet.";
-    case "Pending":
-      return `Sent ${fmtDate(r.createdOn)}. Waiting for the patient to fill it in.`;
+    case "Pending": {
+      const days = moment(todayStr()).diff(
+        moment(r.createdOn).startOf("day"),
+        "days",
+      );
+      return `Sent ${days >= 1 ? `${days} day${days === 1 ? "" : "s"} ago` : "today"} (${fmtDate(r.createdOn)}) and waiting for the patient to fill it in.`;
+    }
     case "Submitted":
       return `The patient filled in this form on ${fmtDate(r.modifiedOn)}.`;
     default:
-      return "The patient filled in this form without a send being recorded (for example, a link shared another way).";
+      return `The patient filled in this form${r.modifiedOn ? ` on ${fmtDate(r.modifiedOn)}` : ""} without a send being recorded (for example, a link shared another way).`;
   }
 };
 
@@ -238,15 +393,56 @@ const Pager = ({ page, pageSize, total, onPage, onSize }) => {
   );
 };
 
+/* ---------- help modal pieces ---------- */
+
+// example: array of strings; a nested array is [text, boldResult, suffix?]
+const ExampleLines = ({ lines }) => (
+  <>
+    {lines.map((l, i) =>
+      Array.isArray(l) ? (
+        <p key={i} className="mb-1">
+          {l[0]} <strong>{l[1]}</strong>
+          {l[2] ? ` ${l[2]}` : ""}
+        </p>
+      ) : (
+        <p key={i} className="mb-1">
+          {l}
+        </p>
+      ),
+    )}
+  </>
+);
+
+const Formula = ({ text }) => (
+  <>
+    <h6>Formula</h6>
+    <p>{text}</p>
+  </>
+);
+
+const Example = ({ lines }) => (
+  <>
+    <h6>Example</h6>
+    <ExampleLines lines={lines} />
+  </>
+);
+
+const Purpose = ({ text }) => (
+  <>
+    <h6>Purpose</h6>
+    <p>{text}</p>
+  </>
+);
+
 const HelpModal = ({ open, onClose }) => (
   <Modal
     open={open}
     onCancel={onClose}
     centered
-    width={680}
+    width={720}
     className="pf-modal"
     zIndex={2200}
-    title="Patient Forms: Help"
+    title="Patient Forms: Help Guide"
     footer={
       <Button type="primary" onClick={onClose}>
         Got it
@@ -254,41 +450,59 @@ const HelpModal = ({ open, onClose }) => (
     }
   >
     <div className="pf-help">
+      {/* Guide 1 */}
       <p>{HELP.page}</p>
+      <p>{HELP.tabLine}</p>
 
-      <h6>Dates</h6>
-      <p>{HELP.dates}</p>
-
-      <h6>Reading the table</h6>
-      <p>{HELP.table}</p>
+      <h6>KPI Calculation Explanation</h6>
       <ul>
-        {ROWS.map((r) => (
-          <li key={r.key}>
-            <strong>{r.label}:</strong> {r.help}
+        {HELP.kpis.map(([k, t]) => (
+          <li key={k}>
+            <strong>{k}</strong>: {t}
           </li>
         ))}
       </ul>
 
-      <h6>Status badges</h6>
+      <Formula text={HELP.formula} />
+      <Example lines={HELP.example} />
+      <Purpose text={HELP.purpose} />
+
+      {/* Guides 1.1 - 1.6 */}
+      <h6>KPI guides</h6>
+      {HELP.guides.map((g) => (
+        <details key={g.id} className="mb-2">
+          <summary>
+            <strong>{g.title}</strong>
+          </summary>
+          <p>{g.text}</p>
+          <Formula text={g.formula} />
+          <Example lines={[g.example]} />
+          <Purpose text={g.purpose} />
+        </details>
+      ))}
+
+      {/* Guide 1.7 */}
+      <h6>{HELP.actions.title}</h6>
+      <ul>
+        {HELP.actions.items.map(([name, text, action]) => (
+          <li key={name}>
+            <strong>{name}</strong>: {text} <strong>{action}</strong>
+          </li>
+        ))}
+      </ul>
+      <Formula text={HELP.actions.formula} />
+      <Example lines={[HELP.actions.example]} />
+      <Purpose text={HELP.actions.purpose} />
+
+      {/* Guide 1.8 */}
+      <h6>1.8 Status badges</h6>
       <ul className="pf-help-badges">
-        <li>
-          <span className="pf-badge red">Not sent</span>
-          No form has been sent to this patient yet.
-        </li>
-        <li>
-          <span className="pf-badge amber">Pending 3d</span>
-          Sent (date). Waiting for the patient to fill it in. The number is the
-          days since it was sent.
-        </li>
-        <li>
-          <span className="pf-badge green">Submitted</span>
-          The patient filled in this form (date shown).
-        </li>
-        <li>
-          <span className="pf-badge gray">Received</span>
-          The patient filled in this form without a send being recorded (for
-          example, a link shared another way).
-        </li>
+        {HELP.badges.map(([cls, name, text]) => (
+          <li key={name}>
+            <span className={`pf-badge ${cls}`}>{name}</span>
+            {text}
+          </li>
+        ))}
       </ul>
 
       <p>
@@ -324,6 +538,19 @@ const HelpModal = ({ open, onClose }) => (
   </Modal>
 );
 
+// thunk result -> { patientDetails: [...] } (handles a wrapped response too)
+const toSummary = (res) =>
+  res?.patientDetails
+    ? res
+    : res?.data?.patientDetails
+      ? res.data
+      : res?.data?.data?.patientDetails
+        ? res.data.data
+        : res || {};
+
+const errText = (e) =>
+  typeof e === "string" ? e : e?.message || "Something went wrong";
+
 const EMPTY_FILTERS = {
   patient: "",
   appt: "",
@@ -335,24 +562,20 @@ const EMPTY_FILTERS = {
 const PatientFormsCriticalDashboard = () => {
   const dispatch = useDispatch();
   const { inputFields: clinicId, startDate, endDate } = useContext(Context);
-  const {
-    forms,
-    isLoadingForms,
-    formsError,
-    summary,
-    isLoadingSummary,
-    summaryError,
-    PatientsNoNtApp,
-    CampaignResult,
-  } = useSelector((state) => state.patientFormsSlices);
-  // console.log("PatientsNoNtApp", PatientsNoNtApp);
-  // console.log("CampaignResult", CampaignResult);
-  // console.log("forms", forms);
-  // console.log("summary", summary);
-  // console.log("CampaignResult", CampaignResult);
+  const { forms, isLoadingForms, formsError, PatientsNoNtApp, CampaignResult } =
+    useSelector((state) => state.patientFormsSlices);
   const [collapsed, setCollapsed] = useState(false);
   const [lastUpdated, setLastUpdated] = useState("");
   const [helpOpen, setHelpOpen] = useState(false);
+
+  const [rangeData, setRangeData] = useState(null);
+  const [isLoadingRange, setIsLoadingRange] = useState(false);
+  const [rangeError, setRangeError] = useState(null);
+  const [overdueData, setOverdueData] = useState(null);
+  const [isLoadingOverdue, setIsLoadingOverdue] = useState(false);
+  const [overdueError, setOverdueError] = useState(null);
+  const rangeReq = useRef(0);
+  const overdueReq = useRef(0);
 
   // drill-down modal
   const [drill, setDrill] = useState(null); // { rowKey, bucketKey }
@@ -375,15 +598,62 @@ const PatientFormsCriticalDashboard = () => {
     startDate <= todayStr() &&
     todayStr() <= endDate;
 
-  const loadSummary = useCallback(() => {
+  // call 1: selected date range
+  const loadSummary = useCallback(async () => {
     if (!clinicId || !startDate || !endDate) return;
-    dispatch(fetchFormsSummary({ clinicId, startDate, endDate }));
+    rangeReq.current += 1;
+    const id = rangeReq.current;
+    setIsLoadingRange(true);
+    setRangeError(null);
+    try {
+      const res = await dispatch(
+        fetchFormsSummary({ clinicId, startDate, endDate }),
+      ).unwrap();
+      if (id === rangeReq.current) setRangeData(toSummary(res));
+    } catch (e) {
+      if (id === rangeReq.current) setRangeError(errText(e));
+    } finally {
+      if (id === rangeReq.current) setIsLoadingRange(false);
+    }
   }, [dispatch, clinicId, startDate, endDate]);
+
+  const loadOverdue = useCallback(async () => {
+    if (!clinicId) return;
+    overdueReq.current += 1;
+    const id = overdueReq.current;
+    setIsLoadingOverdue(true);
+    setOverdueError(null);
+    try {
+      const res = await dispatch(
+        fetchFormsSummary({
+          clinicId,
+          startDate: moment
+            .tz(TZ)
+            .subtract(1, "month")
+            .startOf("month")
+            .format(FMT),
+          endDate: moment.tz(TZ).endOf("month").format(FMT),
+        }),
+      ).unwrap();
+      if (id === overdueReq.current) setOverdueData(toSummary(res));
+    } catch (e) {
+      if (id === overdueReq.current) setOverdueError(errText(e));
+    } finally {
+      if (id === overdueReq.current) setIsLoadingOverdue(false);
+    }
+  }, [dispatch, clinicId]);
+
+  const reloadAll = () => {
+    loadSummary();
+    loadOverdue();
+  };
 
   // clinic switch: reset + load forms (A)
   useEffect(() => {
     if (!clinicId) return;
     dispatch(resetPatientForms());
+    setRangeData(null);
+    setOverdueData(null);
     setDrill(null);
     setSelected([]);
     dispatch(fetchClinicForms(clinicId));
@@ -394,30 +664,49 @@ const PatientFormsCriticalDashboard = () => {
     loadSummary();
   }, [loadSummary]);
 
+  // page mount / clinic change: load overdue data (C)
   useEffect(() => {
-    if (summary) setLastUpdated(moment.tz(TZ).format("h:mm A"));
-  }, [summary]);
+    loadOverdue();
+  }, [loadOverdue]);
 
-  const rows = summary?.patientDetails || [];
+  useEffect(() => {
+    if (rangeData) setLastUpdated(moment.tz(TZ).format("h:mm A"));
+  }, [rangeData]);
 
+  const rows = rangeData?.patientDetails || [];
+  const overdueRows = overdueData?.patientDetails || [];
+
+  // matrix[rowKey][bucketKey] = [rows]  (two sources: date range + overdue call)
   const matrix = useMemo(() => {
     const m = {};
     ROWS.forEach((r) => {
       m[r.key] = {};
-      COLS.forEach((c) => {
+      BUCKETS.forEach((c) => {
         m[r.key][c.key] = [];
       });
     });
+    // selected date range: today .. this month (overdue comes from its own call)
     rows.forEach((r) => {
       const def = ROWS.find((x) => x.match(r.formStatus));
       if (!def || !r.appointmentDate) return;
       const b = bucketOf(r.appointmentDate);
-      if (!b) return; // future: not shown
+      if (!b || b === "overdue") return;
       m[def.key][b].push(r);
-      if (b !== "today") m[def.key].overdue.push(r); // all past appointments
+    });
+    // overdue: previous + current month, appointments before today
+    overdueRows.forEach((r) => {
+      const def = ROWS.find((x) => x.match(r.formStatus));
+      if (!def || !r.appointmentDate) return;
+      if (bucketOf(r.appointmentDate) !== "overdue") return;
+      m[def.key].overdue.push(r);
     });
     return m;
-  }, [rows]);
+  }, [rows, overdueRows]);
+
+  const loading = isLoadingRange || isLoadingOverdue;
+  const colLoading = (key) =>
+    key === "overdue" ? isLoadingOverdue : isLoadingRange;
+  const cols = BUCKETS;
 
   const distinct = (list) => new Set(list.map((r) => r.patientId)).size;
   const colTotal = (key) => distinct(ROWS.flatMap((r) => matrix[r.key][key]));
@@ -425,7 +714,7 @@ const PatientFormsCriticalDashboard = () => {
   // drill-down data
   const drillRow = drill ? ROWS.find((r) => r.key === drill.rowKey) : null;
   const drillBucket = drill
-    ? COLS.find((b) => b.key === drill.bucketKey)
+    ? BUCKETS.find((b) => b.key === drill.bucketKey)
     : null;
   const selectable = !!drillRow?.selectable;
   const showForm = drill?.rowKey !== "notSent";
@@ -522,7 +811,7 @@ const PatientFormsCriticalDashboard = () => {
   const doSend = async () => {
     const patientIds = [...selected];
     patientIds.forEach((id) => {
-      const r = rows.find((x) => x.patientId === id);
+      const r = [...rows, ...overdueRows].find((x) => x.patientId === id);
       namesRef.current[id] = r?.patientName || `Patient ${id}`;
     });
     const out = [];
@@ -574,7 +863,7 @@ const PatientFormsCriticalDashboard = () => {
       setResults([]);
       setSelected([]);
       setDrill(null);
-      loadSummary();
+      reloadAll();
       return;
     }
 
@@ -592,13 +881,12 @@ const PatientFormsCriticalDashboard = () => {
     setDialogOpen(false);
     if (wasDone) {
       setSelected(results.filter((r) => !r.ok).map((r) => r.patientId)); // failed stay selected for retry
-      loadSummary();
+      reloadAll();
     }
   };
 
   const sentCount = results.filter((r) => r.ok).length;
   const failedCount = results.length - sentCount;
-  const loading = isLoadingSummary;
 
   return (
     <div className="pf-card">
@@ -620,7 +908,7 @@ const PatientFormsCriticalDashboard = () => {
           <Tooltip title="Refresh">
             <Button
               icon={<ReloadOutlined />}
-              onClick={loadSummary}
+              onClick={reloadAll}
               disabled={loading}
             />
           </Tooltip>
@@ -631,14 +919,28 @@ const PatientFormsCriticalDashboard = () => {
         </div>
       </div>
 
-      {summaryError && (
+      {rangeError && (
         <Alert
           className="m-3"
           type="error"
           showIcon
-          message={summaryError}
+          message={rangeError}
           action={
             <Button size="small" onClick={loadSummary}>
+              Retry
+            </Button>
+          }
+        />
+      )}
+
+      {overdueError && (
+        <Alert
+          className="m-3"
+          type="error"
+          showIcon
+          message={`Overdue: ${overdueError}`}
+          action={
+            <Button size="small" onClick={loadOverdue}>
               Retry
             </Button>
           }
@@ -652,7 +954,7 @@ const PatientFormsCriticalDashboard = () => {
             <thead>
               <tr>
                 <th className="pf-desc">Description</th>
-                {COLS.map((c) => (
+                {cols.map((c) => (
                   <th key={c.key} className="pf-num">
                     {c.label}
                   </th>
@@ -668,16 +970,16 @@ const PatientFormsCriticalDashboard = () => {
                       <InfoCircleOutlined className="pf-info" />
                     </Tooltip>
                   </td>
-                  {COLS.map((c) => {
+                  {cols.map((c) => {
                     const n = distinct(matrix[r.key][c.key]);
                     return (
                       <td key={c.key} className="pf-num">
-                        {loading ? (
+                        {colLoading(c.key) ? (
                           <Skeleton.Button active size="small" />
                         ) : n > 0 ? (
                           <button
                             type="button"
-                            className={`pf-pill-num pf-pill-${c.key}`}
+                            className={`pf-pill-num pf-pill-${c.cls}`}
                             onClick={() => openDrill(r.key, c.key)}
                           >
                             {n.toLocaleString()}
@@ -694,9 +996,9 @@ const PatientFormsCriticalDashboard = () => {
             <tfoot>
               <tr>
                 <td className="pf-desc">Total</td>
-                {COLS.map((c) => (
+                {cols.map((c) => (
                   <td key={c.key} className="pf-num">
-                    {loading ? "" : colTotal(c.key).toLocaleString()}
+                    {colLoading(c.key) ? "" : colTotal(c.key).toLocaleString()}
                   </td>
                 ))}
               </tr>
@@ -718,7 +1020,7 @@ const PatientFormsCriticalDashboard = () => {
         zIndex={2000}
         footer={null}
         className="pf-modal"
-        title={drill ? `${drillRow.label} · ${drillBucket.label}` : ""}
+        title={drill ? `${drillRow.label} · ${labelOf(drillBucket)}` : ""}
       >
         <div className="pf-panel">
           <div className="pf-panel-bar">
@@ -927,47 +1229,6 @@ const PatientFormsCriticalDashboard = () => {
             )}
           </>
         )}
-
-        {/* {(dialogStep === "sending" || dialogStep === "done") && (
-          <>
-            <p className="pf-muted">
-              Sending {progress.k} of {progress.n}…
-            </p>
-            <div className="pf-bar">
-              <div
-                className="pf-bar-fill blue"
-                style={{
-                  width:
-                    dialogStep === "done"
-                      ? "100%"
-                      : `${(progress.k / (progress.n || 1)) * 100}%`,
-                }}
-              />
-            </div>
-          </>
-        )} */}
-
-        {/* {dialogStep === "done" && (
-          <>
-            <p className="fw mt-3">
-              Done: {sentCount} sent, {failedCount} failed
-            </p>
-            <ul className="pf-results">
-              {results.map((r) => (
-                <li key={r.patientId} className={r.ok ? "ok" : "fail"}>
-                  <span>
-                    {r.ok ? "✓" : "✕"} {namesRef.current[r.patientId]}
-                  </span>
-                  <span>{r.ok ? "Sent" : "Failed"}</span>
-                  {!r.ok && <small>{r.reason}</small>}
-                </li>
-              ))}
-            </ul>
-            {!includesToday && (
-              <Alert type="info" showIcon message={HELP.todayNote} />
-            )}
-          </>
-        )} */}
       </Modal>
     </div>
   );
