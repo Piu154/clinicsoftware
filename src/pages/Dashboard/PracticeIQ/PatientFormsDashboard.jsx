@@ -187,9 +187,8 @@ const HELP = {
   // send dialog / operational help (not part of the help doc)
   dialog:
     "Choose which forms to send. Each patient gets a personal link by SMS and email.",
-  todayNote: "Sent forms will appear in a date range that includes today.",
   goodToKnow: [
-    "Columns show Today, Tomorrow, This Week, Next Week and Later This Month. Overdue counts every appointment before today in the previous and current month, whatever dates are selected (it is loaded separately).",
+    "The table always shows last month and this month. Patients are placed by their next appointment date; Overdue = last month. Columns are Overdue, Today, Tomorrow, This Week, Next Week and Later This Month.",
     "A patient needs a valid email address to receive forms (SMS is extra, when there is a phone number).",
     "Each form is sent separately; sending again creates a new link, and old links keep working.",
     "Forms are linked to the patient, not to one specific appointment.",
@@ -208,35 +207,34 @@ const HELP = {
   ],
 };
 
+// Overdue first, then the rest in screen order. key = API columnKey
 const BUCKETS = [
+  { key: "overdue", label: "Overdue", cls: "overdue" },
   { key: "today", label: "Today", cls: "today" },
   { key: "tomorrow", label: "Tomorrow", cls: "yesterday" },
   { key: "thisWeek", label: "This Week", cls: "d2to7" },
   { key: "nextWeek", label: "Next Week", cls: "d8to14" },
-  { key: "thisMonth", label: "Later This Month", cls: "d15plus" },
-  { key: "overdue", label: "Overdue", cls: "overdue" },
+  { key: "laterThisMonth", label: "This Month", cls: "d15plus" },
 ];
 
+// key = API row key
 const ROWS = [
   {
-    key: "notSent",
+    key: "formsToBeSent",
     label: "Forms To Be Sent",
-    help: "Patients with an appointment in the selected dates who have not been sent any form yet. Action: select them and send forms.",
-    match: (s) => s === "NotSent",
+    help: "Patients with an appointment who have not been sent any form yet. Action: select them and send forms.",
     selectable: true,
   },
   {
-    key: "pending",
+    key: "formsPending",
     label: "Forms Pending (Not Returned)",
     help: "Forms that were sent but not filled in yet. Action: send the form again or call the patient.",
-    match: (s) => s === "Pending",
     selectable: true,
   },
   {
-    key: "submitted",
+    key: "formsSubmitted",
     label: "Forms Submitted",
     help: "Forms the patient filled in and returned. No action needed.",
-    match: (s) => s === "Submitted" || s === "SubmittedUnsolicited",
     selectable: false,
   },
 ];
@@ -246,22 +244,7 @@ const todayStr = () => moment.tz(TZ).format(FMT);
 // appointmentDate has no tz: parse as local, no conversion
 const fmtAppt = (v) => (v ? moment(v).format(APPT_FMT) : "—");
 const fmtDate = (v) => (v ? moment(v).format("MMM D") : "");
-
-const labelOf = (b) => b.label;
-
-// which column an appointment belongs to (null = beyond this month, not shown)
-const bucketOf = (apptStr) => {
-  const t = moment(todayStr());
-  const d = moment(apptStr).startOf("day");
-  const ahead = d.diff(t, "days"); // 0 = today, negative = past
-  if (ahead < 0) return "overdue";
-  if (ahead === 0) return "today";
-  if (ahead === 1) return "tomorrow";
-  if (d.isSame(t, "isoWeek")) return "thisWeek";
-  if (d.isSame(t.clone().add(1, "week"), "isoWeek")) return "nextWeek";
-  if (d.isSame(t, "month")) return "thisMonth";
-  return null;
-};
+const fmtRangeDate = (v) => (v ? moment(v).format("MMM D") : "");
 
 const statusText = (r) => {
   if (r.formStatus === "NotSent") return "Not sent";
@@ -538,15 +521,13 @@ const HelpModal = ({ open, onClose }) => (
   </Modal>
 );
 
-// thunk result -> { patientDetails: [...] } (handles a wrapped response too)
-const toSummary = (res) =>
-  res?.patientDetails
-    ? res
-    : res?.data?.patientDetails
-      ? res.data
-      : res?.data?.data?.patientDetails
-        ? res.data.data
-        : res || {};
+// thunk result -> { data, status } (handles wrapped / unwrapped responses)
+const toBody = (res) => {
+  if (res?.data?.rows || res?.status) return res; // { data, status }
+  if (res?.rows) return { data: res, status: { isSuccess: true } };
+  if (res?.data?.data?.rows) return res.data;
+  return res || {};
+};
 
 const errText = (e) =>
   typeof e === "string" ? e : e?.message || "Something went wrong";
@@ -561,21 +542,18 @@ const EMPTY_FILTERS = {
 
 const PatientFormsCriticalDashboard = () => {
   const dispatch = useDispatch();
-  const { inputFields: clinicId, startDate, endDate } = useContext(Context);
-  const { forms, isLoadingForms, formsError, PatientsNoNtApp, CampaignResult } =
-    useSelector((state) => state.patientFormsSlices);
+  const { inputFields: clinicId } = useContext(Context);
+  const { forms, isLoadingForms, formsError } = useSelector(
+    (state) => state.patientFormsSlices,
+  );
   const [collapsed, setCollapsed] = useState(false);
   const [lastUpdated, setLastUpdated] = useState("");
   const [helpOpen, setHelpOpen] = useState(false);
 
-  const [rangeData, setRangeData] = useState(null);
-  const [isLoadingRange, setIsLoadingRange] = useState(false);
-  const [rangeError, setRangeError] = useState(null);
-  const [overdueData, setOverdueData] = useState(null);
-  const [isLoadingOverdue, setIsLoadingOverdue] = useState(false);
-  const [overdueError, setOverdueError] = useState(null);
-  const rangeReq = useRef(0);
-  const overdueReq = useRef(0);
+  const [summary, setSummary] = useState(null); // API `data`
+  const [isLoading, setIsLoading] = useState(false);
+  const [loadError, setLoadError] = useState(null);
+  const reqId = useRef(0);
 
   // drill-down modal
   const [drill, setDrill] = useState(null); // { rowKey, bucketKey }
@@ -592,132 +570,114 @@ const PatientFormsCriticalDashboard = () => {
   const [results, setResults] = useState([]);
   const namesRef = useRef({});
 
-  const includesToday =
-    !!startDate &&
-    !!endDate &&
-    startDate <= todayStr() &&
-    todayStr() <= endDate;
-
-  // call 1: selected date range
+  // the one and only API call (dates are fixed by the backend)
   const loadSummary = useCallback(async () => {
-    if (!clinicId || !startDate || !endDate) return;
-    rangeReq.current += 1;
-    const id = rangeReq.current;
-    setIsLoadingRange(true);
-    setRangeError(null);
-    try {
-      const res = await dispatch(
-        fetchFormsSummary({ clinicId, startDate, endDate }),
-      ).unwrap();
-      if (id === rangeReq.current) setRangeData(toSummary(res));
-    } catch (e) {
-      if (id === rangeReq.current) setRangeError(errText(e));
-    } finally {
-      if (id === rangeReq.current) setIsLoadingRange(false);
-    }
-  }, [dispatch, clinicId, startDate, endDate]);
-
-  const loadOverdue = useCallback(async () => {
     if (!clinicId) return;
-    overdueReq.current += 1;
-    const id = overdueReq.current;
-    setIsLoadingOverdue(true);
-    setOverdueError(null);
+    reqId.current += 1;
+    const id = reqId.current;
+    setIsLoading(true);
+    setLoadError(null);
     try {
-      const res = await dispatch(
-        fetchFormsSummary({
-          clinicId,
-          startDate: moment
-            .tz(TZ)
-            .subtract(1, "month")
-            .startOf("month")
-            .format(FMT),
-          endDate: moment.tz(TZ).endOf("month").format(FMT),
-        }),
-      ).unwrap();
-      if (id === overdueReq.current) setOverdueData(toSummary(res));
+      const res = await dispatch(fetchFormsSummary({ clinicId })).unwrap();
+      if (id !== reqId.current) return;
+      const body = toBody(res);
+      if (body.status && body.status.isSuccess === false) {
+        setSummary(null);
+        setLoadError(friendlyReason(body.status.errorMessage));
+        return;
+      }
+      setSummary(body.data || null);
     } catch (e) {
-      if (id === overdueReq.current) setOverdueError(errText(e));
+      if (id === reqId.current) setLoadError(errText(e));
     } finally {
-      if (id === overdueReq.current) setIsLoadingOverdue(false);
+      if (id === reqId.current) setIsLoading(false);
     }
   }, [dispatch, clinicId]);
 
-  const reloadAll = () => {
-    loadSummary();
-    loadOverdue();
-  };
+  const reloadAll = () => loadSummary();
 
-  // clinic switch: reset + load forms (A)
+  // clinic switch: reset + load forms for the send dialog
   useEffect(() => {
     if (!clinicId) return;
     dispatch(resetPatientForms());
-    setRangeData(null);
-    setOverdueData(null);
+    setSummary(null);
     setDrill(null);
     setSelected([]);
     dispatch(fetchClinicForms(clinicId));
   }, [clinicId, dispatch]);
 
-  // clinic or date change: load dashboard data (B)
+  // clinic change / mount: load dashboard data
   useEffect(() => {
     loadSummary();
   }, [loadSummary]);
 
-  // page mount / clinic change: load overdue data (C)
   useEffect(() => {
-    loadOverdue();
-  }, [loadOverdue]);
+    if (summary) setLastUpdated(moment.tz(TZ).format("h:mm A"));
+  }, [summary]);
 
-  useEffect(() => {
-    if (rangeData) setLastUpdated(moment.tz(TZ).format("h:mm A"));
-  }, [rangeData]);
-
-  const rows = rangeData?.patientDetails || [];
-  const overdueRows = overdueData?.patientDetails || [];
-
-  // matrix[rowKey][bucketKey] = [rows]  (two sources: date range + overdue call)
-  const matrix = useMemo(() => {
+  // lookups: cellMap[rowKey][columnKey] = { count, patients }
+  const cellMap = useMemo(() => {
     const m = {};
     ROWS.forEach((r) => {
       m[r.key] = {};
       BUCKETS.forEach((c) => {
-        m[r.key][c.key] = [];
+        m[r.key][c.key] = { count: 0, patients: [] };
       });
     });
-    // selected date range: today .. this month (overdue comes from its own call)
-    rows.forEach((r) => {
-      const def = ROWS.find((x) => x.match(r.formStatus));
-      if (!def || !r.appointmentDate) return;
-      const b = bucketOf(r.appointmentDate);
-      if (!b || b === "overdue") return;
-      m[def.key][b].push(r);
-    });
-    // overdue: previous + current month, appointments before today
-    overdueRows.forEach((r) => {
-      const def = ROWS.find((x) => x.match(r.formStatus));
-      if (!def || !r.appointmentDate) return;
-      if (bucketOf(r.appointmentDate) !== "overdue") return;
-      m[def.key].overdue.push(r);
+    (summary?.rows || []).forEach((row) => {
+      if (!m[row.key]) return;
+      (row.cells || []).forEach((cell) => {
+        if (!m[row.key][cell.columnKey]) return;
+        m[row.key][cell.columnKey] = {
+          count: cell.count || 0,
+          patients: cell.patients || [],
+        };
+      });
     });
     return m;
-  }, [rows, overdueRows]);
+  }, [summary]);
 
-  const loading = isLoadingRange || isLoadingOverdue;
-  const colLoading = (key) =>
-    key === "overdue" ? isLoadingOverdue : isLoadingRange;
+  const totalMap = useMemo(() => {
+    const t = {};
+    (summary?.total?.cells || []).forEach((c) => {
+      t[c.columnKey] = c.count;
+    });
+    return t;
+  }, [summary]);
+
+  const colMeta = useMemo(() => {
+    const t = {};
+    (summary?.columns || []).forEach((c) => {
+      t[c.key] = c;
+    });
+    return t;
+  }, [summary]);
+
+  const colTip = (key) => {
+    const c = colMeta[key];
+    if (!c?.startDate || !c?.endDate) return "";
+    const a = fmtRangeDate(c.startDate);
+    const b = fmtRangeDate(c.endDate);
+    return a === b ? a : `${a} – ${b}`;
+  };
+
   const cols = BUCKETS;
+  const colLoading = () => isLoading;
+  const allZero = !!summary && cols.every((c) => (totalMap[c.key] || 0) === 0);
 
-  const distinct = (list) => new Set(list.map((r) => r.patientId)).size;
-  const colTotal = (key) => distinct(ROWS.flatMap((r) => matrix[r.key][key]));
+  const rangeText =
+    summary?.startDate && summary?.endDate
+      ? `${moment(summary.startDate).format("DD MMM")} – ${moment(summary.endDate).format("DD MMM YYYY")}`
+      : "";
 
   // drill-down data
   const drillRow = drill ? ROWS.find((r) => r.key === drill.rowKey) : null;
   const drillBucket = drill
     ? BUCKETS.find((b) => b.key === drill.bucketKey)
     : null;
+  const drillCell = drill ? cellMap[drill.rowKey][drill.bucketKey] : null;
   const selectable = !!drillRow?.selectable;
-  const showForm = drill?.rowKey !== "notSent";
+  const showForm = drill?.rowKey !== "formsToBeSent";
   const drillRows = useMemo(() => {
     if (!drill) return [];
     const has = (v, q) =>
@@ -725,7 +685,7 @@ const PatientFormsCriticalDashboard = () => {
       String(v || "")
         .toLowerCase()
         .includes(q.toLowerCase());
-    return matrix[drill.rowKey][drill.bucketKey].filter(
+    return cellMap[drill.rowKey][drill.bucketKey].patients.filter(
       (r) =>
         has(r.patientName, filters.patient) &&
         has(fmtAppt(r.appointmentDate), filters.appt) &&
@@ -733,7 +693,7 @@ const PatientFormsCriticalDashboard = () => {
         has(r.formName, filters.form) &&
         has(statusText(r), filters.status),
     );
-  }, [drill, matrix, filters]);
+  }, [drill, cellMap, filters]);
 
   const pageRows = drillRows.slice((page - 1) * pageSize, page * pageSize);
   const pageIds = useMemo(
@@ -810,8 +770,11 @@ const PatientFormsCriticalDashboard = () => {
 
   const doSend = async () => {
     const patientIds = [...selected];
+    const allPatients = ROWS.flatMap((r) =>
+      BUCKETS.flatMap((c) => cellMap[r.key][c.key].patients),
+    );
     patientIds.forEach((id) => {
-      const r = [...rows, ...overdueRows].find((x) => x.patientId === id);
+      const r = allPatients.find((x) => x.patientId === id);
       namesRef.current[id] = r?.patientName || `Patient ${id}`;
     });
     const out = [];
@@ -885,9 +848,6 @@ const PatientFormsCriticalDashboard = () => {
     }
   };
 
-  const sentCount = results.filter((r) => r.ok).length;
-  const failedCount = results.length - sentCount;
-
   return (
     <div className="pf-card">
       {/* header */}
@@ -895,7 +855,10 @@ const PatientFormsCriticalDashboard = () => {
         <div>
           <div className="pf-card-title">Critical Actions Dashboard</div>
           <div className="pf-card-sub">{HELP.subtitle}</div>
-          <div className="pf-card-sub">Last updated: {lastUpdated || "—"}</div>
+          <div className="pf-card-sub">
+            Last updated: {lastUpdated || "—"}
+            {rangeText ? ` · ${rangeText}` : ""}
+          </div>
         </div>
         <div className="pf-card-actions">
           <Tooltip title="Help">
@@ -909,7 +872,7 @@ const PatientFormsCriticalDashboard = () => {
             <Button
               icon={<ReloadOutlined />}
               onClick={reloadAll}
-              disabled={loading}
+              disabled={isLoading}
             />
           </Tooltip>
           <Button
@@ -919,28 +882,14 @@ const PatientFormsCriticalDashboard = () => {
         </div>
       </div>
 
-      {rangeError && (
+      {loadError && (
         <Alert
           className="m-3"
           type="error"
           showIcon
-          message={rangeError}
+          message={loadError}
           action={
             <Button size="small" onClick={loadSummary}>
-              Retry
-            </Button>
-          }
-        />
-      )}
-
-      {overdueError && (
-        <Alert
-          className="m-3"
-          type="error"
-          showIcon
-          message={`Overdue: ${overdueError}`}
-          action={
-            <Button size="small" onClick={loadOverdue}>
               Retry
             </Button>
           }
@@ -956,7 +905,9 @@ const PatientFormsCriticalDashboard = () => {
                 <th className="pf-desc">Description</th>
                 {cols.map((c) => (
                   <th key={c.key} className="pf-num">
-                    {c.label}
+                    <Tooltip title={colTip(c.key)}>
+                      <span>{colMeta[c.key]?.label || c.label}</span>
+                    </Tooltip>
                   </th>
                 ))}
               </tr>
@@ -971,7 +922,7 @@ const PatientFormsCriticalDashboard = () => {
                     </Tooltip>
                   </td>
                   {cols.map((c) => {
-                    const n = distinct(matrix[r.key][c.key]);
+                    const n = cellMap[r.key][c.key].count;
                     return (
                       <td key={c.key} className="pf-num">
                         {colLoading(c.key) ? (
@@ -998,12 +949,19 @@ const PatientFormsCriticalDashboard = () => {
                 <td className="pf-desc">Total</td>
                 {cols.map((c) => (
                   <td key={c.key} className="pf-num">
-                    {colLoading(c.key) ? "" : colTotal(c.key).toLocaleString()}
+                    {colLoading(c.key)
+                      ? ""
+                      : (totalMap[c.key] || 0).toLocaleString()}
                   </td>
                 ))}
               </tr>
             </tfoot>
           </table>
+          {allZero && !isLoading && (
+            <p className="pf-muted m-3">
+              No appointments or forms in this period.
+            </p>
+          )}
         </div>
       )}
 
@@ -1020,12 +978,16 @@ const PatientFormsCriticalDashboard = () => {
         zIndex={2000}
         footer={null}
         className="pf-modal"
-        title={drill ? `${drillRow.label} · ${labelOf(drillBucket)}` : ""}
+        title={
+          drill
+            ? `${drillRow.label} · ${drillBucket.label} (${(drillCell?.count || 0).toLocaleString()})`
+            : ""
+        }
       >
         <div className="pf-panel">
           <div className="pf-panel-bar">
             <span className="pf-panel-count">
-              {distinct(drillRows).toLocaleString()} patients
+              {drillRows.length.toLocaleString()} rows
             </span>
             {selectable && (
               <Tooltip
@@ -1103,7 +1065,7 @@ const PatientFormsCriticalDashboard = () => {
                       colSpan={(selectable ? 1 : 0) + (showForm ? 5 : 4)}
                       className="pf-empty"
                     >
-                      No patients in this cell for the selected dates.
+                      No patients in this cell.
                     </td>
                   </tr>
                 ) : (
@@ -1219,14 +1181,24 @@ const PatientFormsCriticalDashboard = () => {
                 </span>
               )}
             </div>
-            {!includesToday && (
-              <Alert
-                className="mt-3"
-                type="info"
-                showIcon
-                message={HELP.todayNote}
-              />
-            )}
+          </>
+        )}
+
+        {dialogStep !== "pick" && (
+          <>
+            <p className="pf-muted">
+              {dialogStep === "sending"
+                ? `Sending ${progress.k} of ${progress.n}…`
+                : `${results.filter((r) => r.ok).length} sent, ${results.filter((r) => !r.ok).length} failed`}
+            </p>
+            <ul className="pf-results">
+              {results.map((r) => (
+                <li key={r.patientId}>
+                  {namesRef.current[r.patientId] || r.patientId}:{" "}
+                  {r.ok ? "Sent" : r.reason}
+                </li>
+              ))}
+            </ul>
           </>
         )}
       </Modal>
