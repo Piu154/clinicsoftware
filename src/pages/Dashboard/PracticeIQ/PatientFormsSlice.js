@@ -104,8 +104,31 @@ const initialState = {
   statusCampaignResult: "",
   isErrorCampaignResult: null,
   isLoadingCampaignResult: false,
+    /////////////////////
+  BusinessInsights: [],
+  statusBusinessInsights: "",
+  isErrorBusinessInsights: null,
+  isLoadingBusinessInsights: false,
 };
+/////////////////////
 
+///api/Dashboard/BusinessInsights?clinicId=66&startDate=2026-11-01&endDate=2026-11-30&compareTo=PreviousPeriod&groupBy=Day
+
+export const BusinessInsightsData = createAsyncThunk(
+  "BusinessInsights/BusinessInsightsList",
+  async ({ clinicId, startDate, endDate }, { rejectWithValue }) => {
+    // console.log("clinicId,Inactive", clinicId, Inactive);
+    // Bseurl/api/clinic/GetTags/{clinicid]
+    try {
+      const { data } = await axiosInstance.get(
+        `/api/Dashboard/BusinessInsights?clinicId=${clinicId}&startDate=${startDate}&endDate=${endDate}&compareTo=PreviousPeriod&groupBy=Day`,
+      );
+      return data;
+    } catch (error) {
+      return rejectWithValue("data Not Found");
+    }
+  },
+);
 /////////////////////
 
 //GET {API_BASE_URL}/api/Dashboard/CampaignResults?clinicId={id}&startDate={yyyy-MM-dd}&endDate={yyyy-MM-dd}
@@ -233,6 +256,34 @@ const patientFormsSlice = createSlice({
         state.isErrorCampaignResult = true;
         state.statusCampaignResult = "Rejected";
       });
+
+
+
+  ////////////////////////////////////
+    builder
+      .addCase(BusinessInsightsData.fulfilled, (state, { payload }) => {
+        if (payload.status.isSuccess === true) {
+          state.BusinessInsights = payload.data;
+        } else {
+          state.BusinessInsights = [];
+        }
+        state.isLoadingBusinessInsights = false;
+        state.statusBusinessInsights = "Success";
+        state.isErrorBusinessInsights = false;
+      })
+      .addCase(BusinessInsightsData.pending, (state) => {
+        state.BusinessInsights = [];
+        state.isLoadingBusinessInsights = true;
+        state.statusBusinessInsights = "";
+        state.isErrorBusinessInsights = false;
+      })
+      .addCase(BusinessInsightsData.rejected, (state) => {
+        state.BusinessInsights = [];
+        state.isLoadingBusinessInsights = false;
+        state.isErrorBusinessInsights = true;
+        state.statusBusinessInsights = "Rejected";
+      });
+
   },
 });
 

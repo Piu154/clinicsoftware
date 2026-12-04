@@ -91,6 +91,7 @@ import {
 import { fetchenterpriseView } from "../../../redux/EnterPriseViewReportSlice/EnterPriseViewReportSlice";
 import { FiCalendar, FiArrowRight } from "react-icons/fi";
 import {
+  BusinessInsightsData,
   CampaignResultData,
   fetchFormsSummary,
   PatientsNoNtAppData,
@@ -204,11 +205,11 @@ const FilterDashboard = ({
           dispatch(PatientsNoNtAppData({ inputFields, startDate, endDate })),
         );
         dispatch(CampaignResultData({ startDate, endDate, inputFields }));
-        // promises.push(
-        //   dispatch(
-        //     fetchFormsSummary({ clinicId: inputFields, startDate, endDate }),
-        //   ),
-        // );
+        promises.push(
+          dispatch(
+            BusinessInsightsData({ clinicId: inputFields, startDate, endDate }),
+          ),
+        );
       } else if (path === "/dashboard/marketing") {
         promises.push(
           dispatch(fetchMarketing({ inputFields, startDate, endDate })),
@@ -487,11 +488,11 @@ const FilterDashboard = ({
           dispatch(PatientsNoNtAppData({ inputFields, startDate, endDate })),
         );
         dispatch(CampaignResultData({ startDate, endDate, inputFields }));
-        // promises.push(
-        //   dispatch(
-        //     fetchFormsSummary({ clinicId: inputFields, startDate, endDate }),
-        //   ),
-        // );
+        promises.push(
+          dispatch(
+            BusinessInsightsData({ clinicId: inputFields, startDate, endDate }),
+          ),
+        );
       }
       if (path === "/dashboard/Finance") {
         promises.push(

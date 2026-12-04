@@ -8,6 +8,7 @@ import { Context } from "../../../components/common/AppCentralisedDataStore";
 import PatientFormsCriticalDashboard from "./PatientFormsDashboard";
 import NoNextAppointmentTab from "./NoNextAppointmentTab";
 import CampaignResultsTab from "./CampaignResultsTab";
+import BusinessInsightsTab from "./BusinessInsightsTab";
 import FilterDashboard from "../dashboardHome/FilterDashboard";
 
 const TIMEZONE = "America/Menominee";
@@ -25,19 +26,18 @@ const PatientFollowUp = () => {
     defaultDate,
   } = useContext(Context);
 
-  const { summary, PatientsNoNtApp, CampaignResult } = useSelector(
-    (state) => state.patientFormsSlices,
-  );
+  const {
+    summary,
+    PatientsNoNtApp,
+    CampaignResult,
+    BusinessInsights,
+  } = useSelector((state) => state.patientFormsSlices);
 
   const [active, setActive] = useState("forms");
   const [ready, setReady] = useState(false);
   const [, setSelectedValue] = useState("Custom");
   const previous = useRef(null);
 
-  // This page only: default the date range to the whole current month
-  // (1st to last day). The previous range is restored when leaving the page.
-  // Children render only after this runs, so their first fetch already uses
-  // the month range.
   useEffect(() => {
     previous.current = { startDate, endDate, defaultDate };
 
@@ -86,6 +86,15 @@ const PatientFollowUp = () => {
       maxDays: 366,
       render: () => <CampaignResultsTab />,
     },
+    {
+      key: "insights",
+      label: "Business Insights",
+      badge: "red",
+      dateMeaning: "production, collection and appointment dates",
+      tip: "Production, collections, patients and appointments compared with an earlier period. The badge shows how many negative insights need attention.",
+      maxDays: 366,
+      render: () => <BusinessInsightsTab />,
+    },
   ];
   const tab = TABS.find((item) => item.key === active) || TABS[0];
 
@@ -126,12 +135,22 @@ const PatientFollowUp = () => {
         .map((patient) => patient.patientId ?? patient.opdPatNum),
     ).size;
 
+    const insightsRaw = first(BusinessInsights);
+    const insightsData =
+      insightsRaw?.data && typeof insightsRaw.data === "object"
+        ? insightsRaw.data
+        : insightsRaw;
+    const insights = (insightsData?.insights || []).filter(
+      (item) => item.assessment === "Negative",
+    ).length;
+
     return {
       forms,
       nonext: noNext || 0,
       campaign,
+      insights,
     };
-  }, [summary, PatientsNoNtApp, CampaignResult]);
+  }, [summary, PatientsNoNtApp, CampaignResult, BusinessInsights]);
 
   // Date range length.
   const days =

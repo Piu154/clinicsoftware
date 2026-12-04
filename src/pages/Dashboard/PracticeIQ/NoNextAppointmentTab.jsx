@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import { Button, Pagination, Skeleton, Tooltip, Modal } from "antd";
 import { InfoCircleOutlined, QuestionCircleOutlined } from "@ant-design/icons";
@@ -412,6 +412,14 @@ const NoNextAppointmentTab = () => {
   const [page, setPage] = useState(1);
   const [open, setOpen] = useState({});
 
+  // scroll target: the "Patients to follow up" list under the charts
+  const tableRef = useRef(null);
+  const scrollToTable = () => {
+    requestAnimationFrame(() => {
+      tableRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  };
+
   // new data (date or clinic change): reset filters
   useEffect(() => {
     setProvider("All");
@@ -625,7 +633,10 @@ const NoNextAppointmentTab = () => {
               <button
                 type="button"
                 className={`nn-kpi ${c.cls || ""} ${status === c.f ? "active" : ""}`}
-                onClick={() => pick(c.f)}
+                onClick={() => {
+                  pick(c.f);
+                  scrollToTable();
+                }}
               >
                 <span className="nn-kpi-label">{c.label}</span>
                 <b>{c.value}</b>
@@ -723,7 +734,11 @@ const NoNextAppointmentTab = () => {
         </div>
       </div>
 
-      <div className="nn-list-head">
+      <div
+        className="nn-list-head"
+        ref={tableRef}
+        style={{ scrollMarginTop: 80 }}
+      >
         <div className="nn-h" style={{ padding: 0 }}>
           Patients to follow up (
           {loading ? (
