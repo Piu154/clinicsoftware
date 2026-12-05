@@ -456,7 +456,7 @@ const BusinessInsightsTab = () => {
                   <div className="bp-card-title">
                     {c.icon} {c.title}
                   </div>
-                  <button
+                  {/* <button
                     type="button"
                     className="bp-link"
                     onClick={() =>
@@ -464,7 +464,7 @@ const BusinessInsightsTab = () => {
                     }
                   >
                     View Details <ArrowRightOutlined />
-                  </button>
+                  </button> */}
                 </div>
                 <div className="bp-kpis">
                   {c.keys
@@ -499,7 +499,7 @@ const BusinessInsightsTab = () => {
           </div>
 
           {/* Insights banner */}
-          <div className="bp-banner">
+          {/* <div className="bp-banner">
             <div className="bp-banner-head">
               <BulbOutlined /> Business Insights
             </div>
@@ -543,7 +543,7 @@ const BusinessInsightsTab = () => {
                 </div>
               </div>
             )}
-          </div>
+          </div> */}
 
           {/* Trends + key changes */}
           <div className="bp-bottom">
