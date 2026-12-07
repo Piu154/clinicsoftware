@@ -93,6 +93,7 @@ import { FiCalendar, FiArrowRight } from "react-icons/fi";
 import {
   BusinessInsightsData,
   CampaignResultData,
+  ClinicComparisionData,
   fetchFormsSummary,
   PatientsNoNtAppData,
 } from "../PracticeIQ/PatientFormsSlice";
@@ -210,6 +211,7 @@ const FilterDashboard = ({
             BusinessInsightsData({ clinicId: inputFields, startDate, endDate }),
           ),
         );
+        promises.push(dispatch(ClinicComparisionData({ startDate, endDate })));
       } else if (path === "/dashboard/marketing") {
         promises.push(
           dispatch(fetchMarketing({ inputFields, startDate, endDate })),
@@ -493,6 +495,7 @@ const FilterDashboard = ({
             BusinessInsightsData({ clinicId: inputFields, startDate, endDate }),
           ),
         );
+        promises.push(dispatch(ClinicComparisionData({ startDate, endDate })));
       }
       if (path === "/dashboard/Finance") {
         promises.push(

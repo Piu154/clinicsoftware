@@ -3,10 +3,10 @@ import { useSelector } from "react-redux";
 import { Button, Modal, Skeleton, Tooltip } from "antd";
 import {
   ArrowDownOutlined,
-  ArrowRightOutlined,
   ArrowUpOutlined,
   CalendarOutlined,
   DollarOutlined,
+  EyeOutlined,
   LineChartOutlined,
   MedicineBoxOutlined,
   QuestionCircleOutlined,
@@ -22,7 +22,12 @@ const CARDS = [
   {
     title: "Production",
     icon: <MedicineBoxOutlined />,
-    keys: ["grossProduction", "netProduction", "productionPerVisit", "adjustments"],
+    keys: [
+      "grossProduction",
+      "netProduction",
+      "productionPerVisit",
+      "adjustments",
+    ],
   },
   {
     title: "Collections",
@@ -75,33 +80,6 @@ const CHART_FIELDS = [
 ];
 const CHART_KEYS = CHART_FIELDS.map((f) => f.key);
 
-// short meaning of each KPI (from the help guide), shown in the details modal
-const DEFS = {
-  grossProduction:
-    "Fees of procedures completed in the period. Missed and cancelled appointment fees are not included.",
-  adjustments:
-    "Discounts, credits and charges on patient accounts. They can be positive or negative.",
-  netProduction:
-    "Gross production plus adjustments minus insurance write-offs.",
-  productionPerVisit: "Gross production divided by visits.",
-  totalCollections: "Patient and insurance payments received in the period.",
-  collectionRate:
-    "Total collections as a percentage of net production. It can be above 100% when older balances are paid.",
-  insuranceCollections: "Insurance payments, by check date.",
-  patientCollections: "Patient payments, by payment date.",
-  patientsSeen: "Different patients with at least one completed procedure.",
-  newPatients:
-    "Patients who had their first comprehensive exam (D0150) in the period.",
-  visits: "One per patient per day with completed treatment.",
-  appointmentsScheduled:
-    "Appointments dated in the period (scheduled, completed or broken).",
-  appointmentsBooked:
-    "Appointments created in the period, whatever date they are for.",
-  appointmentsBroken:
-    "Missed or late-cancelled appointments in the period. Lower is better.",
-  brokenRate: "Broken ÷ scheduled. Lower is better.",
-};
-
 const first = (v) => (Array.isArray(v) ? v[0] : v);
 
 // Dates come as yyyy-MM-ddT00:00:00 with no timezone: treat as plain calendar dates.
@@ -144,13 +122,6 @@ const compactAxis = (unit, v) => {
 const colorOf = (assessment) =>
   assessment === "Positive" ? GREEN : assessment === "Negative" ? RED : GREY;
 
-const statusText = (assessment) =>
-  assessment === "Positive"
-    ? "Improved"
-    : assessment === "Negative"
-      ? "Needs attention"
-      : "Neutral";
-
 const Arrow = ({ direction, color }) =>
   direction === "Up" ? (
     <ArrowUpOutlined style={{ color }} />
@@ -170,29 +141,6 @@ const changeText = (k, differ) => {
   const p = k.changePercentPerDay ?? k.changePercent;
   if (p == null) return Number(k.current) > 0 ? "new" : "–";
   return `${Math.abs(Number(p)).toFixed(1)}%${useDay && differ ? " per day" : ""}`;
-};
-
-// signed absolute change for the details table
-const fmtChange = (k) => {
-  const c = Number(k.change || 0);
-  const sign = c > 0 ? "+" : c < 0 ? "−" : "";
-  const abs = Math.abs(c);
-  if (k.unit === "Percent") return `${sign}${abs.toFixed(1)} pp`;
-  if (k.unit === "Currency")
-    return `${sign}$${abs.toLocaleString(undefined, {
-      minimumFractionDigits: 0,
-      maximumFractionDigits: k.key === "productionPerVisit" ? 2 : 0,
-    })}`;
-  return `${sign}${Math.round(abs).toLocaleString()}`;
-};
-
-// signed % change for the details table
-const fmtPct = (k) => {
-  if (k.unit === "Percent") return "–";
-  const p = k.changePercentPerDay ?? k.changePercent;
-  if (p == null) return Number(k.current) > 0 ? "new" : "–";
-  const n = Number(p);
-  return `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n).toFixed(1)}%`;
 };
 
 /* ---------- trend grouping (Daily / Weekly / Monthly) ---------- */
@@ -223,7 +171,9 @@ const aggregate = (points, mode, base) => {
 };
 
 const axisLabel = (p, mode) =>
-  mode === "Month" ? toDate(p.periodStart).format("MMM YYYY") : fmtDay(p.periodStart);
+  mode === "Month"
+    ? toDate(p.periodStart).format("MMM YYYY")
+    : fmtDay(p.periodStart);
 
 const hoverLabel = (p, mode) =>
   mode === "Week"
@@ -259,7 +209,9 @@ const TrendChart = ({ trend, comparisonTrend, field, unit, mode }) => {
 
   const path = (arr) =>
     arr
-      .map((v, i) => (v == null ? null : `${i === 0 ? "M" : "L"}${x(i)},${y(v)}`))
+      .map((v, i) =>
+        v == null ? null : `${i === 0 ? "M" : "L"}${x(i)},${y(v)}`,
+      )
       .filter(Boolean)
       .join(" ")
       .replace(/^L/, "M");
@@ -444,17 +396,16 @@ const HelpModal = ({ open, onClose }) => (
           daily averages.
         </li>
         <li>
-          <strong>View Details:</strong> opens a popup with that card's
-          insights and a full table of its figures. Click a row to see its
-          trend.
+          <strong>View Details (eye icon):</strong> opens a popup with that
+          card's insights.
         </li>
       </ul>
 
       <h6>Production</h6>
       <ul>
         <li>
-          <strong>Gross production:</strong> fees of procedures completed in
-          the period. Missed and cancelled appointment fees are not included.
+          <strong>Gross production:</strong> fees of procedures completed in the
+          period. Missed and cancelled appointment fees are not included.
         </li>
         <li>
           <strong>Net production:</strong> gross production plus adjustments
@@ -522,8 +473,8 @@ const HelpModal = ({ open, onClose }) => (
           appointments in the period. Lower is better.
         </li>
         <li>
-          <strong>Broken appointment rate:</strong> broken ÷ scheduled. Lower
-          is better.
+          <strong>Broken appointment rate:</strong> broken ÷ scheduled. Lower is
+          better.
         </li>
       </ul>
 
@@ -630,7 +581,8 @@ const BusinessInsightsTab = () => {
       .map((x) => x.k);
   }, [hasData, data]);
 
-  const chartField = CHART_FIELDS.find((f) => f.key === field) || CHART_FIELDS[0];
+  const chartField =
+    CHART_FIELDS.find((f) => f.key === field) || CHART_FIELDS[0];
   const differ = hasData && data.currentDays !== data.comparisonDays;
 
   const showChart = (key) => {
@@ -663,8 +615,12 @@ const BusinessInsightsTab = () => {
   const detailInsights = detailCard
     ? insights.filter((i) => i.category === detailCard.title)
     : [];
-  const detailGood = detailKpis.filter((k) => k.assessment === "Positive").length;
-  const detailBad = detailKpis.filter((k) => k.assessment === "Negative").length;
+  const detailGood = detailKpis.filter(
+    (k) => k.assessment === "Positive",
+  ).length;
+  const detailBad = detailKpis.filter(
+    (k) => k.assessment === "Negative",
+  ).length;
 
   return (
     <div className="bp-wrap">
@@ -680,7 +636,7 @@ const BusinessInsightsTab = () => {
         .bp-card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap}
         .bp-card-title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px;color:#0f172a}
         .bp-card-title .anticon{color:#2563eb;font-size:20px}
-        .bp-link{border:0;background:#eef2ff;color:#2563eb;border-radius:8px;padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+        .bp-link{border:0;background:#eef2ff;color:#2563eb;border-radius:8px;width:30px;height:30px;font-size:15px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
         .bp-link:hover{background:#dbe4ff}
         .bp-kpis{display:flex;flex-wrap:wrap}
         .bp-kpi{flex:1 1 0;min-width:110px;padding:2px 12px;border-left:1px solid #eef0f4;cursor:pointer;background:transparent;border-top:0;border-right:0;border-bottom:0;text-align:left}
@@ -696,14 +652,6 @@ const BusinessInsightsTab = () => {
         .bp-ins-t{font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px}
         .bp-ins-m{font-size:12px;color:#334155;margin-top:1px}
         .bp-sub-h{font-weight:600;font-size:13px;color:#0f172a;margin:12px 0 6px}
-        .bp-tw{overflow-x:auto}
-        .bp-table{width:100%;border-collapse:collapse;font-size:13px}
-        .bp-table th{text-align:left;font-size:12px;color:#64748b;font-weight:600;padding:6px 10px;border-bottom:1px solid #e5e7eb;white-space:nowrap}
-        .bp-table td{padding:8px 10px;border-bottom:1px solid #f1f5f9;vertical-align:top}
-        .bp-table tr.bp-tr{cursor:pointer}
-        .bp-table tr.bp-tr:hover{background:#f8fafc}
-        .bp-table td.num,.bp-table th.num{text-align:right;white-space:nowrap}
-        .bp-def{display:block;font-size:11px;color:#64748b;margin-top:2px;font-weight:400}
         .bp-bottom{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px}
         .bp-legend{display:flex;gap:14px;font-size:11px;color:#64748b;align-items:center}
         .bp-legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px;background:#2563eb}
@@ -774,13 +722,16 @@ const BusinessInsightsTab = () => {
                   <div className="bp-card-title">
                     {c.icon} {c.title}
                   </div>
-                  <button
-                    type="button"
-                    className="bp-link"
-                    onClick={() => setDetail(c.title)}
-                  >
-                    View Details <ArrowRightOutlined />
-                  </button>
+                  <Tooltip title="View Details">
+                    <button
+                      type="button"
+                      className="bp-link"
+                      aria-label={`View ${c.title} details`}
+                      onClick={() => setDetail(c.title)}
+                    >
+                      <EyeOutlined />
+                    </button>
+                  </Tooltip>
                 </div>
                 <div className="bp-kpis">
                   {c.keys
@@ -834,7 +785,11 @@ const BusinessInsightsTab = () => {
                   }}
                 >
                   {modeOptions.length > 1 && (
-                    <div className="bp-seg" role="group" aria-label="Trend grouping">
+                    <div
+                      className="bp-seg"
+                      role="group"
+                      aria-label="Trend grouping"
+                    >
                       {modeOptions.map((m) => (
                         <button
                           key={m}
@@ -970,72 +925,6 @@ const BusinessInsightsTab = () => {
                 );
               })
             )}
-
-            <div className="bp-sub-h">
-              All {detailCard.title.toLowerCase()} figures
-            </div>
-            <div className="bp-tw">
-              <table className="bp-table">
-                <thead>
-                  <tr>
-                    <th>Metric</th>
-                    <th className="num">Current</th>
-                    <th className="num">Previous</th>
-                    <th className="num">Change</th>
-                    <th className="num">% Change</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {detailKpis.map((k) => {
-                    const col = colorOf(k.assessment);
-                    return (
-                      <tr
-                        key={k.key}
-                        className="bp-tr"
-                        onClick={() => {
-                          setDetail(null);
-                          showChart(k.key);
-                        }}
-                      >
-                        <td>
-                          <b>{k.name}</b>
-                          {DEFS[k.key] && (
-                            <span className="bp-def">{DEFS[k.key]}</span>
-                          )}
-                        </td>
-                        <td className="num">{fmtValue(k, k.current)}</td>
-                        <td className="num">{fmtValue(k, k.previous)}</td>
-                        <td
-                          className="num"
-                          style={{ color: col, fontWeight: 600 }}
-                        >
-                          <Arrow direction={k.direction} color={col} />{" "}
-                          {fmtChange(k)}
-                        </td>
-                        <td
-                          className="num"
-                          style={{ color: col, fontWeight: 600 }}
-                        >
-                          {fmtPct(k)}
-                          {differ &&
-                          k.unit !== "Percent" &&
-                          k.changePercentPerDay != null
-                            ? " /day"
-                            : ""}
-                        </td>
-                        <td style={{ color: col, fontWeight: 600 }}>
-                          {statusText(k.assessment)}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-            <div className="bp-none" style={{ marginTop: 6 }}>
-              Click a row to close this and see its trend.
-            </div>
           </div>
         )}
       </Modal>

@@ -104,12 +104,35 @@ const initialState = {
   statusCampaignResult: "",
   isErrorCampaignResult: null,
   isLoadingCampaignResult: false,
-    /////////////////////
+  /////////////////////
   BusinessInsights: [],
   statusBusinessInsights: "",
   isErrorBusinessInsights: null,
   isLoadingBusinessInsights: false,
+  /////////////////////
+  ClinicComparision: [],
+  statusClinicComparision: "",
+  isErrorClinicComparision: null,
+  isLoadingClinicComparision: false,
 };
+
+///GET {baseUrl}/api/Dashboard/ClinicComparison?startDate=2026-11-01&endDate=2026-11-30
+
+export const ClinicComparisionData = createAsyncThunk(
+  "ClinicComparision/ClinicComparisionList",
+  async ({ clinicId, startDate, endDate }, { rejectWithValue }) => {
+    // console.log("clinicId,Inactive", clinicId, Inactive);
+    // Bseurl/api/clinic/GetTags/{clinicid]
+    try {
+      const { data } = await axiosInstance.get(
+        `/api/Dashboard/ClinicComparison?startDate=${startDate}&endDate=${endDate}`,
+      );
+      return data;
+    } catch (error) {
+      return rejectWithValue("data Not Found");
+    }
+  },
+);
 /////////////////////
 
 ///api/Dashboard/BusinessInsights?clinicId=66&startDate=2026-11-01&endDate=2026-11-30&compareTo=PreviousPeriod&groupBy=Day
@@ -257,9 +280,7 @@ const patientFormsSlice = createSlice({
         state.statusCampaignResult = "Rejected";
       });
 
-
-
-  ////////////////////////////////////
+    ////////////////////////////////////
     builder
       .addCase(BusinessInsightsData.fulfilled, (state, { payload }) => {
         if (payload.status.isSuccess === true) {
@@ -283,7 +304,30 @@ const patientFormsSlice = createSlice({
         state.isErrorBusinessInsights = true;
         state.statusBusinessInsights = "Rejected";
       });
-
+    ////////////////////////////////////
+    builder
+      .addCase(ClinicComparisionData.fulfilled, (state, { payload }) => {
+        if (payload.status.isSuccess === true) {
+          state.ClinicComparision = payload.data;
+        } else {
+          state.ClinicComparision = [];
+        }
+        state.isLoadingClinicComparision = false;
+        state.statusClinicComparision = "Success";
+        state.isErrorClinicComparision = false;
+      })
+      .addCase(ClinicComparisionData.pending, (state) => {
+        state.ClinicComparision = [];
+        state.isLoadingClinicComparision = true;
+        state.statusClinicComparision = "";
+        state.isErrorClinicComparision = false;
+      })
+      .addCase(ClinicComparisionData.rejected, (state) => {
+        state.ClinicComparision = [];
+        state.isLoadingClinicComparision = false;
+        state.isErrorClinicComparision = true;
+        state.statusClinicComparision = "Rejected";
+      });
   },
 });
 

@@ -9,12 +9,16 @@ import PatientFormsCriticalDashboard from "./PatientFormsDashboard";
 import NoNextAppointmentTab from "./NoNextAppointmentTab";
 import CampaignResultsTab from "./CampaignResultsTab";
 import BusinessInsightsTab from "./BusinessInsightsTab";
+import ClinicComparisonTab from "./ClinicComparisonTab";
 import FilterDashboard from "../dashboardHome/FilterDashboard";
 
 const TIMEZONE = "America/Menominee";
 const DATE_FMT = "YYYY-MM-DD";
 
 const first = (value) => (Array.isArray(value) ? value[0] : value);
+
+const unwrap = (raw) =>
+  raw?.data && typeof raw.data === "object" ? raw.data : raw;
 
 const PatientFollowUp = () => {
   const {
@@ -31,6 +35,7 @@ const PatientFollowUp = () => {
     PatientsNoNtApp,
     CampaignResult,
     BusinessInsights,
+    ClinicComparision,
   } = useSelector((state) => state.patientFormsSlices);
 
   const [active, setActive] = useState("forms");
@@ -95,6 +100,15 @@ const PatientFollowUp = () => {
       maxDays: 366,
       render: () => <BusinessInsightsTab />,
     },
+    {
+      key: "clinics",
+      label: "Clinic Comparison",
+      badge: "red",
+      dateMeaning: "production, collection and appointment dates",
+      tip: "Compares every clinic with the other clinics for the same period. The badge shows how many clinics need attention.",
+      maxDays: 366,
+      render: () => <ClinicComparisonTab />,
+    },
   ];
   const tab = TABS.find((item) => item.key === active) || TABS[0];
 
@@ -135,22 +149,33 @@ const PatientFollowUp = () => {
         .map((patient) => patient.patientId ?? patient.opdPatNum),
     ).size;
 
-    const insightsRaw = first(BusinessInsights);
-    const insightsData =
-      insightsRaw?.data && typeof insightsRaw.data === "object"
-        ? insightsRaw.data
-        : insightsRaw;
+    const insightsData = unwrap(first(BusinessInsights));
     const insights = (insightsData?.insights || []).filter(
       (item) => item.assessment === "Negative",
     ).length;
+
+    // clinics with at least one negative insight
+    const clinicData = unwrap(first(ClinicComparision));
+    const clinics = new Set(
+      (clinicData?.insights || [])
+        .filter((item) => item.assessment === "Negative")
+        .map((item) => item.clinicId),
+    ).size;
 
     return {
       forms,
       nonext: noNext || 0,
       campaign,
       insights,
+      clinics,
     };
-  }, [summary, PatientsNoNtApp, CampaignResult, BusinessInsights]);
+  }, [
+    summary,
+    PatientsNoNtApp,
+    CampaignResult,
+    BusinessInsights,
+    ClinicComparision,
+  ]);
 
   // Date range length.
   const days =
