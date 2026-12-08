@@ -1,16 +1,26 @@
 import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
-import { useSelector } from "react-redux";
-import { Alert } from "antd";
+import { useDispatch, useSelector } from "react-redux";
+import { Alert, Spin } from "antd";
 import moment from "moment-timezone";
 import { Container } from "react-bootstrap";
 
 import { Context } from "../../../components/common/AppCentralisedDataStore";
+
 import PatientFormsCriticalDashboard from "./PatientFormsDashboard";
 import NoNextAppointmentTab from "./NoNextAppointmentTab";
 import CampaignResultsTab from "./CampaignResultsTab";
 import BusinessInsightsTab from "./BusinessInsightsTab";
 import ClinicComparisonTab from "./ClinicComparisonTab";
+
 import FilterDashboard from "../dashboardHome/FilterDashboard";
+
+import {
+  fetchFormsSummary,
+  PatientsNoNtAppData,
+  CampaignResultData,
+  BusinessInsightsData,
+  ClinicComparisionData,
+} from "./PatientFormsSlice";
 
 const TIMEZONE = "America/Menominee";
 const DATE_FMT = "YYYY-MM-DD";
@@ -20,7 +30,43 @@ const first = (value) => (Array.isArray(value) ? value[0] : value);
 const unwrap = (raw) =>
   raw?.data && typeof raw.data === "object" ? raw.data : raw;
 
+// Total number of forms items in the "Today" column of the Patient Forms
+// matrix. Handles { data, status } / bare / double-wrapped responses.
+const formsTodayTotal = (res) => {
+  const body =
+    res?.data?.rows || res?.status
+      ? res
+      : res?.rows
+        ? { data: res }
+        : res?.data?.data?.rows
+          ? res.data
+          : res || {};
+
+  const data = body.data;
+
+  if (!data) return null;
+
+  const fromTotal = (data.total?.cells || []).find(
+    (c) => c.columnKey === "today",
+  );
+
+  if (fromTotal) return Number(fromTotal.count || 0);
+
+  if (!Array.isArray(data.rows)) return null;
+
+  return data.rows.reduce(
+    (sum, row) =>
+      sum +
+      Number(
+        (row.cells || []).find((c) => c.columnKey === "today")?.count || 0,
+      ),
+    0,
+  );
+};
+
 const PatientFollowUp = () => {
+  const dispatch = useDispatch();
+
   const {
     startDate,
     endDate,
@@ -28,10 +74,10 @@ const PatientFollowUp = () => {
     setEndDate,
     setDefaultDate,
     defaultDate,
+    inputFields,
   } = useContext(Context);
 
   const {
-    summary,
     PatientsNoNtApp,
     CampaignResult,
     BusinessInsights,
@@ -40,9 +86,22 @@ const PatientFollowUp = () => {
 
   const [active, setActive] = useState("forms");
   const [ready, setReady] = useState(false);
+  const [tabLoading, setTabLoading] = useState(false);
   const [, setSelectedValue] = useState("Custom");
+
+  // Badge values are cached here so they survive tab switches and store resets.
+  const [badgeCache, setBadgeCache] = useState({ key: "", vals: {} });
+  // "<tab>|<range>" of the last successful fetch.
+  const [loadedKey, setLoadedKey] = useState("");
+
+  // Patient Forms badge: today's total, taken from the forms fetch result.
+  const [formsToday, setFormsToday] = useState({ clinic: "", value: null });
+
+  const rangeKey = `${startDate}|${endDate}|${JSON.stringify(inputFields)}`;
+
   const previous = useRef(null);
 
+  // Set default date range to current month.
   useEffect(() => {
     previous.current = { startDate, endDate, defaultDate };
 
@@ -56,12 +115,15 @@ const PatientFollowUp = () => {
 
     return () => {
       const prev = previous.current;
+
       if (!prev) return;
+
       setDefaultDate(prev.defaultDate || []);
       setStartDate(prev.startDate);
       setEndDate(prev.endDate);
     };
-    // run once on mount / unmount
+
+    // Run once on mount / unmount.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -110,72 +172,202 @@ const PatientFollowUp = () => {
       render: () => <ClinicComparisonTab />,
     },
   ];
+
   const tab = TABS.find((item) => item.key === active) || TABS[0];
 
   // Custom RangePicker selection.
-  // FilterDashboard calls this only when dates are changed.
   const handleFilterChange = () => {
     setSelectedValue("Custom");
   };
 
-  // Badge calculations.
-  const counts = useMemo(() => {
-    const forms = new Set(
-      (summary?.patientDetails || [])
-        .filter(
-          (row) => row.formStatus === "NotSent" && row.appointmentId != null,
-        )
-        .map((row) => row.patientId),
-    ).size;
+  // Fetch only the selected tab's data.
+  useEffect(() => {
+    if (!ready || !startDate || !endDate) return;
 
+    const selectedTab = active;
+
+    let cancelled = false;
+
+    const fetchTabData = async () => {
+      setTabLoading(true);
+
+      try {
+        let request;
+
+        switch (selectedTab) {
+          case "forms":
+            request = dispatch(
+              fetchFormsSummary({
+                clinicId: inputFields,
+                startDate,
+                endDate,
+              }),
+            );
+            break;
+
+          case "nonext":
+            request = dispatch(
+              PatientsNoNtAppData({
+                inputFields,
+                startDate,
+                endDate,
+              }),
+            );
+            break;
+
+          case "campaign":
+            request = dispatch(
+              CampaignResultData({
+                startDate,
+                endDate,
+                inputFields,
+              }),
+            );
+            break;
+
+          case "insights":
+            request = dispatch(
+              BusinessInsightsData({
+                clinicId: inputFields,
+                startDate,
+                endDate,
+              }),
+            );
+            break;
+
+          case "clinics":
+            request = dispatch(
+              ClinicComparisionData({
+                startDate,
+                endDate,
+              }),
+            );
+            break;
+
+          default:
+            break;
+        }
+
+        const result = request?.unwrap ? await request.unwrap() : await request;
+
+        if (selectedTab === "forms") {
+          const value = formsTodayTotal(result);
+
+          if (value != null) {
+            setFormsToday({ clinic: JSON.stringify(inputFields), value });
+          }
+        }
+
+        if (!cancelled) {
+          setLoadedKey(`${selectedTab}|${rangeKey}`);
+        }
+      } catch (error) {
+        console.error(`Error loading ${selectedTab} data:`, error);
+      } finally {
+        if (!cancelled) {
+          setTabLoading(false);
+        }
+      }
+    };
+
+    fetchTabData();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [active, ready, startDate, endDate, inputFields, dispatch, rangeKey]);
+
+  // Badge counts. A value of null means that tab's data has not loaded yet,
+  // so no badge is shown (instead of a misleading 0).
+  const counts = useMemo(() => {
+    // Patient Forms: taken from the forms fetch result (see formsToday).
+    const forms = null;
+
+    // No Next Appointment: not booked.
     const noNextData = first(PatientsNoNtApp);
 
-    const noNext =
-      noNextData?.summary?.notBooked ??
-      (noNextData?.patients || []).filter(
-        (patient) =>
-          patient.followUpStatus === "NoNextAppointment" ||
-          patient.followUpStatus === "BrokeNotRebooked",
-      ).length;
+    const nonext = noNextData?.summary
+      ? (noNextData.summary.notBooked ??
+        (noNextData.patients || []).filter(
+          (patient) =>
+            patient.followUpStatus === "NoNextAppointment" ||
+            patient.followUpStatus === "BrokeNotRebooked",
+        ).length)
+      : null;
 
+    // Campaign Results: waiting.
     const campaignData = first(CampaignResult);
 
-    const campaign = new Set(
-      (campaignData?.patients || [])
-        .filter(
-          (patient) =>
-            patient.result === "NotBooked" || patient.result === "Waiting",
-        )
-        .map((patient) => patient.patientId ?? patient.opdPatNum),
-    ).size;
+    const campaign = campaignData?.summary
+      ? (campaignData.summary.waiting ??
+        (campaignData.patients || []).filter(
+          (patient) => patient.result === "Waiting",
+        ).length)
+      : null;
 
+    // Business Insights: negative insights.
     const insightsData = unwrap(first(BusinessInsights));
-    const insights = (insightsData?.insights || []).filter(
-      (item) => item.assessment === "Negative",
-    ).length;
 
-    // clinics with at least one negative insight
+    const insights =
+      insightsData && Array.isArray(insightsData.kpis)
+        ? Array.isArray(insightsData.insights)
+          ? insightsData.insights.filter(
+              (item) => item.assessment === "Negative",
+            ).length
+          : insightsData.kpis.filter((item) => item.assessment === "Negative")
+              .length
+        : null;
+
+    // Clinic Comparison: clinics with at least one negative insight.
     const clinicData = unwrap(first(ClinicComparision));
-    const clinics = new Set(
-      (clinicData?.insights || [])
-        .filter((item) => item.assessment === "Negative")
-        .map((item) => item.clinicId),
-    ).size;
+
+    const clinics =
+      clinicData && Array.isArray(clinicData.clinics)
+        ? new Set(
+            (clinicData.insights || [])
+              .filter((item) => item.assessment === "Negative")
+              .map((item) => item.clinicId),
+          ).size
+        : null;
 
     return {
       forms,
-      nonext: noNext || 0,
+      nonext,
       campaign,
       insights,
       clinics,
     };
-  }, [
-    summary,
-    PatientsNoNtApp,
-    CampaignResult,
-    BusinessInsights,
-    ClinicComparision,
-  ]);
+  }, [PatientsNoNtApp, CampaignResult, BusinessInsights, ClinicComparision]);
+
+  // Save the active tab's count once its fresh data has loaded.
+  useEffect(() => {
+    if (!ready || tabLoading) return;
+    if (loadedKey !== `${active}|${rangeKey}`) return;
+
+    const value = counts[active];
+
+    if (value == null) return;
+
+    setBadgeCache((prev) => {
+      if (prev.key === rangeKey) {
+        return prev.vals[active] === value
+          ? prev
+          : { key: rangeKey, vals: { ...prev.vals, [active]: value } };
+      }
+
+      return { key: rangeKey, vals: { [active]: value } };
+    });
+  }, [active, counts, loadedKey, rangeKey, ready, tabLoading]);
+
+  const badgeValue = (key) => {
+    if (key === "forms") {
+      return formsToday.clinic === JSON.stringify(inputFields)
+        ? formsToday.value
+        : undefined;
+    }
+
+    return badgeCache.key === rangeKey ? badgeCache.vals[key] : undefined;
+  };
 
   // Date range length.
   const days =
@@ -187,7 +379,7 @@ const PatientFollowUp = () => {
 
   const tooLong = Boolean(tab.maxDays && days > tab.maxDays);
 
-  // wait until the month range is in the context
+  // Wait until the month range is in the context.
   if (!ready) return null;
 
   return (
@@ -228,9 +420,11 @@ const PatientFollowUp = () => {
               >
                 {item.label}
 
-                <span className={`pfu-badge ${item.badge}`}>
-                  {(counts[item.key] || 0).toLocaleString()}
-                </span>
+                {badgeValue(item.key) != null && (
+                  <span className={`pfu-badge ${item.badge}`}>
+                    {badgeValue(item.key).toLocaleString()}
+                  </span>
+                )}
               </button>
             ))}
           </div>
@@ -244,7 +438,20 @@ const PatientFollowUp = () => {
                 message={`${tab.label} supports at most ${tab.maxDays} days. Your range is ${days} days. Please shorten it.`}
               />
             ) : (
-              tab.render()
+              <Spin
+                spinning={tabLoading}
+                size="large"
+                tip={`Loading ${tab.label}...`}
+              >
+                <div
+                  style={{
+                    minHeight: tabLoading ? 250 : "auto",
+                    width: "100%",
+                  }}
+                >
+                  {tab.render()}
+                </div>
+              </Spin>
             )}
           </div>
         </div>

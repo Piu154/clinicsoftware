@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import { Button, Modal, Pagination, Skeleton, Tooltip } from "antd";
 import { InfoCircleOutlined, QuestionCircleOutlined } from "@ant-design/icons";
@@ -8,7 +8,7 @@ const PAGE_SIZE = 25;
 
 const HELP = {
   table:
-    "How each campaign performed. Booked % leaves out patients still waiting (added less than 30 days ago and not booked yet). Click a row to filter the patient list.",
+    "How each campaign performed. Booked % = booked ÷ added. Patients still waiting (added less than 30 days ago and not booked yet) are shown separately and can still book. Click a number to list exactly those patients below.",
   list: "Red = no appointment booked within 30 days, call or text them. Amber = added recently, still has time to book. Green = booked an appointment after being added.",
 };
 
@@ -28,7 +28,7 @@ const GUIDE = {
     ],
     [
       "Waiting",
-      "patients added less than 30 days ago who have not booked yet. They still have time and are left out of the booking rate.",
+      "patients added less than 30 days ago who have not booked yet. They still have time to book.",
     ],
     [
       "Came In",
@@ -36,12 +36,12 @@ const GUIDE = {
     ],
     ["Treatment After Campaign", "value of that treatment."],
   ],
-  formula: "Booked % = Patients Booked ÷ (Patients Added − Waiting) × 100",
+  formula: "Booked % = Patients Booked ÷ Patients Added × 100",
   example: [
     "Patients Added = 722",
     "Waiting = 107",
     "Patients Booked = 253",
-    ["Booked % = 253 ÷ (722 − 107) × 100 = 253 ÷ 615 × 100 =", "41.1%"],
+    ["Booked % = 253 ÷ 722 × 100 =", "35.0%"],
   ],
   purpose:
     "Shows whether follow-up campaigns bring patients back, so the practice can keep the campaigns that work, improve or stop the ones that don't, and call the patients the campaign did not reach.",
@@ -59,8 +59,8 @@ const GUIDE = {
       id: "3.2",
       title: "3.2 Booked After Campaign",
       text: "Share of patients who booked an appointment within 30 days after being added. Bookings made before the patient was added (for example at checkout) do not count.",
-      formula: "Booked % = Booked ÷ (Patients Added − Waiting) × 100",
-      example: ["253 ÷ (722 − 107) × 100 =", "41.1%"],
+      formula: "Booked % = Booked ÷ Patients Added × 100",
+      example: ["253 ÷ 722 × 100 =", "35.0%"],
       purpose: "The main campaign KPI: how many patients responded by booking.",
     },
     {
@@ -71,7 +71,7 @@ const GUIDE = {
         "Waiting = patients added in the last 30 days with no booking yet",
       example: ["", "107", "patients still inside their 30 days"],
       purpose:
-        "Keeps recent patients from lowering the booking rate before they have had time to respond.",
+        "Shows how many patients can still book, so a low booked % is not misread while recent patients are still inside their 30 days.",
     },
     {
       id: "3.4",
@@ -94,10 +94,10 @@ const GUIDE = {
     {
       id: "3.6",
       title: "3.6 Results by Campaign",
-      text: "The same KPIs for each campaign. Booked % leaves out patients still waiting.",
+      text: "The same KPIs for each campaign.",
       formula:
-        "Booked % (campaign) = campaign's booked ÷ (campaign's added − waiting) × 100",
-      example: ["Campaign A: 213 ÷ (530 − 104) × 100 =", "50.0%"],
+        "Booked % (campaign) = campaign's booked ÷ campaign's added × 100",
+      example: ["Campaign A: 213 ÷ 530 × 100 =", "40.2%"],
       purpose:
         "Compare campaigns: keep the ones with high booking rates and fix or stop the rest.",
       note: 'A patient in two campaigns appears in both rows, so campaign rows can add up to more than "Patients Added".',
@@ -152,7 +152,44 @@ const money = (v) => `$${Math.round(v || 0).toLocaleString()}`;
 const compact = (v) => (v >= 1000 ? `$${Math.round(v / 1000)}K` : money(v));
 const fmtD = (v) => (v ? moment(v).format("MM/DD/YYYY") : "—");
 const fmtDT = (v) => (v ? moment(v).format("MM/DD/YYYY hh:mm A") : "—");
+const pctOf = (n, d) => (d > 0 ? Math.round((n / d) * 1000) / 10 : 0);
+const norm = (v) =>
+  String(v ?? "")
+    .trim()
+    .toLowerCase();
 const pctColor = (p) => (p >= 60 ? "#10b981" : p >= 30 ? "#f59e0b" : "#ef4444");
+
+// A number in the campaign table that filters the patient list when clicked.
+const CellLink = ({ n, active, onClick, children }) =>
+  Number(n) > 0 ? (
+    <button
+      type="button"
+      onClick={onClick}
+      title="Show these patients"
+      style={{
+        border: 0,
+        background: "transparent",
+        padding: 0,
+        color: "#2563eb",
+        cursor: "pointer",
+        fontWeight: 600,
+        textDecoration: active ? "underline" : "none",
+      }}
+    >
+      {children ?? n}
+    </button>
+  ) : (
+    <span>{children ?? n}</span>
+  );
+
+// Filter applied to the patient list when a KPI card is clicked.
+const CARD_FILTER = {
+  "Patients added": { res: "All", met: "All" },
+  "Booked after campaign": { res: "Booked", met: "All" },
+  Waiting: { res: "Waiting", met: "All" },
+  "Came in": { res: "All", met: "CameIn" },
+  "Treatment after campaign": { res: "All", met: "CameIn" },
+};
 
 const CampaignResultsTab = () => {
   const { CampaignResult, isLoadingCampaign } = useSelector(
@@ -168,14 +205,49 @@ const CampaignResultsTab = () => {
 
   const [campaign, setCampaign] = useState("All");
   const [result, setResult] = useState("All");
+  const [metric, setMetric] = useState("All"); // All | CameIn | Broke
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [open, setOpen] = useState({});
   const [helpOpen, setHelpOpen] = useState(false);
 
+  const listRef = useRef(null);
+
+  // The campaign row that is currently selected (null = All).
+  const selRow = useMemo(
+    () => byCampaign.find((c) => c.campaignName === campaign) || null,
+    [byCampaign, campaign],
+  );
+
+  const isSel = (name, res = "All", met = "All") =>
+    campaign === name && result === res && metric === met;
+
+  // Click a number in the campaign table: the patient list shows exactly
+  // those patients. Click the same number again to clear.
+  const pickCell = (name, { res = "All", met = "All" } = {}) => {
+    if (isSel(name, res, met)) {
+      setCampaign("All");
+      setResult("All");
+      setMetric("All");
+      setPage(1);
+      return;
+    }
+
+    setCampaign(name);
+    setResult(res);
+    setMetric(met);
+    setSearch("");
+    setPage(1);
+
+    requestAnimationFrame(() => {
+      listRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  };
+
   useEffect(() => {
     setCampaign("All");
     setResult("All");
+    setMetric("All");
     setSearch("");
     setPage(1);
     setOpen({});
@@ -184,8 +256,18 @@ const CampaignResultsTab = () => {
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return patients.filter((p) => {
-      if (campaign !== "All" && p.campaignName !== campaign) return false;
+      if (campaign !== "All") {
+        const sameCampaign =
+          selRow && selRow.campaignId != null && p.campaignId != null
+            ? selRow.campaignId === p.campaignId
+            : norm(p.campaignName) === norm(campaign);
+
+        if (!sameCampaign) return false;
+      }
       if (result !== "All" && p.result !== result) return false;
+      if (metric === "CameIn" && !(p.firstVisitAfter || p.visitsAfter > 0))
+        return false;
+      if (metric === "Broke" && !(p.bookedThenBroken > 0)) return false;
       if (
         q &&
         !`${p.patientName || ""} ${p.phone || ""}`.toLowerCase().includes(q)
@@ -193,7 +275,7 @@ const CampaignResultsTab = () => {
         return false;
       return true;
     });
-  }, [patients, campaign, result, search]);
+  }, [patients, campaign, selRow, result, metric, search]);
 
   useEffect(() => {
     const max = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
@@ -247,23 +329,62 @@ const CampaignResultsTab = () => {
     URL.revokeObjectURL(url);
   };
 
+  // What the numbers above say this filter should contain (null = unknown).
+  // One campaign: compared with list rows. All campaigns: compared with
+  // distinct patients (a patient in two campaigns has two rows).
+  const src = selRow || (campaign === "All" ? sm : null);
+
+  const expected =
+    !src || search.trim()
+      ? null
+      : result === "All" && metric === "All"
+        ? src.added
+        : result === "Booked" && metric === "All"
+          ? src.booked
+          : result === "Waiting" && metric === "All"
+            ? src.waiting
+            : result === "All" && metric === "CameIn"
+              ? src.cameIn
+              : result === "All" && metric === "Broke"
+                ? src.bookedThenBroken
+                : null;
+
+  const actual = selRow ? filtered.length : distinctPatients;
+
+  // Click a KPI card: show exactly those patients (all campaigns).
+  const pickCard = (res, met) => {
+    setCampaign("All");
+    setResult(res);
+    setMetric(met);
+    setSearch("");
+    setPage(1);
+
+    requestAnimationFrame(() => {
+      listRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  };
+
+  const added = sm.added ?? 0;
+  const booked = sm.booked ?? 0;
+  const waiting = sm.waiting ?? 0;
+
   const cards = [
     {
       l: "Patients added",
-      v: (sm.added ?? 0).toLocaleString(),
+      v: added.toLocaleString(),
       s: "to campaigns in period",
       tip: "Patients added to any follow-up campaign in the selected period. A patient in two campaigns is counted once.",
     },
     {
       l: "Booked after campaign",
-      v: `${sm.bookedPercentageExcludingWaiting ?? 0}%`,
-      s: `${(sm.booked ?? 0).toLocaleString()} booked · ${sm.bookedPercentage ?? 0}% of all`,
+      v: `${pctOf(booked, added)}%`,
+      s: `${booked.toLocaleString()} of ${added.toLocaleString()} booked · ${waiting.toLocaleString()} waiting`,
       c: "grn",
-      tip: "Share of patients who booked an appointment within 30 days after being added. Patients added in the last 30 days who have not booked yet are left out until their 30 days are over.",
+      tip: `Booked ÷ Added = ${booked.toLocaleString()} ÷ ${added.toLocaleString()}. ${waiting.toLocaleString()} patients were added less than 30 days ago and can still book.`,
     },
     {
       l: "Waiting",
-      v: (sm.waiting ?? 0).toLocaleString(),
+      v: waiting.toLocaleString(),
       s: "added < 30 days ago",
       c: "amb",
       tip: "Added less than 30 days ago and not booked yet. They can still book.",
@@ -313,15 +434,33 @@ const CampaignResultsTab = () => {
       </div>
 
       <div className="nn-kpis">
-        {cards.map((c) => (
-          <Tooltip key={c.l} title={c.tip}>
-            <div className={`nn-kpi ${c.c || ""}`}>
-              <span className="nn-kpi-label">{c.l}</span>
-              {loading ? <Skeleton.Button active size="small" /> : <b>{c.v}</b>}
-              <span className="nn-kpi-sub">{c.s}</span>
-            </div>
-          </Tooltip>
-        ))}
+        {cards.map((c) => {
+          const f = CARD_FILTER[c.l];
+          const isDefault = f.res === "All" && f.met === "All";
+          const active =
+            !isDefault &&
+            campaign === "All" &&
+            result === f.res &&
+            metric === f.met;
+
+          return (
+            <Tooltip key={c.l} title={c.tip}>
+              <button
+                type="button"
+                className={`nn-kpi ${c.c || ""} ${active ? "active" : ""}`}
+                onClick={() => pickCard(f.res, f.met)}
+              >
+                <span className="nn-kpi-label">{c.l}</span>
+                {loading ? (
+                  <Skeleton.Button active size="small" />
+                ) : (
+                  <b>{c.v}</b>
+                )}
+                <span className="nn-kpi-sub">{c.s}</span>
+              </button>
+            </Tooltip>
+          );
+        })}
       </div>
 
       <div className="nn-h" style={{ padding: "8px 18px" }}>
@@ -337,7 +476,7 @@ const CampaignResultsTab = () => {
               <th>Campaign</th>
               <th>Added</th>
               <th>Booked</th>
-              <th>Booked % (excl. waiting)</th>
+              <th>Booked %</th>
               <th>Waiting</th>
               <th>Came in</th>
               <th>Booked, then broke</th>
@@ -364,36 +503,78 @@ const CampaignResultsTab = () => {
                 <tr
                   key={c.campaignId ?? c.campaignName}
                   className={`nn-row ${campaign === c.campaignName ? "nn-sel" : ""}`}
-                  onClick={() => {
-                    setCampaign(
-                      campaign === c.campaignName ? "All" : c.campaignName,
-                    );
-                    setPage(1);
-                  }}
                 >
                   <td className="pf-patient">{c.campaignName}</td>
-                  <td>{c.added}</td>
-                  <td>{c.booked}</td>
                   <td>
-                    <span className="nn-pct">
-                      <span className="nn-track">
-                        <span
-                          className="nn-fill"
-                          style={{
-                            width: `${Math.min(100, c.bookedPercentageExcludingWaiting)}%`,
-                            background: pctColor(
-                              c.bookedPercentageExcludingWaiting,
-                            ),
-                          }}
-                        />
-                      </span>
-                      {c.bookedPercentageExcludingWaiting}%
-                    </span>
+                    <CellLink
+                      n={c.added}
+                      active={isSel(c.campaignName)}
+                      onClick={() => pickCell(c.campaignName)}
+                    />
                   </td>
-                  <td>{c.waiting}</td>
-                  <td>{c.cameIn}</td>
-                  <td>{c.bookedThenBroken}</td>
-                  <td>{money(c.productionAfter)}</td>
+                  <td>
+                    <CellLink
+                      n={c.booked}
+                      active={isSel(c.campaignName, "Booked")}
+                      onClick={() =>
+                        pickCell(c.campaignName, { res: "Booked" })
+                      }
+                    >
+                      {c.booked} / {c.added}
+                    </CellLink>
+                  </td>
+                  <td>
+                    <Tooltip title={`${c.booked} ÷ ${c.added} × 100`}>
+                      <span className="nn-pct">
+                        <span className="nn-track">
+                          <span
+                            className="nn-fill"
+                            style={{
+                              width: `${Math.min(100, pctOf(c.booked, c.added))}%`,
+                              background: pctColor(pctOf(c.booked, c.added)),
+                            }}
+                          />
+                        </span>
+                        {pctOf(c.booked, c.added)}%
+                      </span>
+                    </Tooltip>
+                  </td>
+                  <td>
+                    <CellLink
+                      n={c.waiting}
+                      active={isSel(c.campaignName, "Waiting")}
+                      onClick={() =>
+                        pickCell(c.campaignName, { res: "Waiting" })
+                      }
+                    />
+                  </td>
+                  <td>
+                    <CellLink
+                      n={c.cameIn}
+                      active={isSel(c.campaignName, "All", "CameIn")}
+                      onClick={() =>
+                        pickCell(c.campaignName, { met: "CameIn" })
+                      }
+                    />
+                  </td>
+                  <td>
+                    <CellLink
+                      n={c.bookedThenBroken}
+                      active={isSel(c.campaignName, "All", "Broke")}
+                      onClick={() => pickCell(c.campaignName, { met: "Broke" })}
+                    />
+                  </td>
+                  <td>
+                    <CellLink
+                      n={c.cameIn}
+                      active={isSel(c.campaignName, "All", "CameIn")}
+                      onClick={() =>
+                        pickCell(c.campaignName, { met: "CameIn" })
+                      }
+                    >
+                      {money(c.productionAfter)}
+                    </CellLink>
+                  </td>
                 </tr>
               ))
             )}
@@ -401,7 +582,11 @@ const CampaignResultsTab = () => {
         </table>
       </div>
 
-      <div className="nn-list-head">
+      <div
+        className="nn-list-head"
+        ref={listRef}
+        style={{ scrollMarginTop: 80 }}
+      >
         <div className="nn-h" style={{ padding: 0 }}>
           Patients ({filtered.length.toLocaleString()} rows ·{" "}
           {distinctPatients.toLocaleString()} patients)
@@ -438,6 +623,18 @@ const CampaignResultsTab = () => {
             <option value="Waiting">Waiting</option>
             <option value="Booked">Booked</option>
           </select>
+          <select
+            className="nn-select"
+            value={metric}
+            onChange={(e) => {
+              setMetric(e.target.value);
+              setPage(1);
+            }}
+          >
+            <option value="All">Show: All</option>
+            <option value="CameIn">Came in</option>
+            <option value="Broke">Booked, then broke</option>
+          </select>
           <input
             className="pf-search nn-search"
             placeholder="Search name or phone"
@@ -449,6 +646,14 @@ const CampaignResultsTab = () => {
           />
         </div>
       </div>
+
+      {expected != null && actual !== Number(expected) && (
+        <div className="pf-muted" style={{ padding: "4px 18px" }}>
+          {selRow ? selRow.campaignName : "All campaigns"}: the numbers above
+          say {expected}, but the patient list has {actual}{" "}
+          {selRow ? "rows" : "patients"} for this filter.
+        </div>
+      )}
 
       <div className="nn-table-wrap">
         <table className="pf-table">
@@ -462,7 +667,6 @@ const CampaignResultsTab = () => {
               <th>Appointment booked</th>
               <th>Came in</th>
               <th>Treatment</th>
-              <th>Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -521,29 +725,6 @@ const CampaignResultsTab = () => {
                       <td>{fmtD(p.firstVisitAfter)}</td>
                       <td>
                         {p.productionAfter > 0 ? money(p.productionAfter) : "—"}
-                      </td>
-                      <td onClick={(e) => e.stopPropagation()}>
-                        {(p.result === "NotBooked" ||
-                          p.result === "Waiting") && (
-                          <>
-                            <a
-                              className={`nn-act call ${p.phone ? "" : "off"}`}
-                              href={p.phone ? `tel:${p.phone}` : undefined}
-                            >
-                              Call
-                            </a>
-                            <a
-                              className={`nn-act ${p.phone && p.patientId ? "" : "off"}`}
-                              href={
-                                p.phone && p.patientId
-                                  ? `sms:${p.phone}`
-                                  : undefined
-                              }
-                            >
-                              Text
-                            </a>
-                          </>
-                        )}
                       </td>
                     </tr>
                     {open[key] && (

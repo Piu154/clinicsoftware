@@ -189,6 +189,7 @@ const HELP = {
     "Choose which forms to send. Each patient gets a personal link by SMS and email.",
   goodToKnow: [
     "The table always shows last month and this month. Patients are placed by their next appointment date; Overdue = last month. Columns are Overdue, Today, Tomorrow, This Week, Next Week and Later This Month.",
+    "Forms that are already submitted are not shown in the Overdue column, whatever the appointment date.",
     "A patient needs a valid email address to receive forms (SMS is extra, when there is a phone number).",
     "Each form is sent separately; sending again creates a new link, and old links keep working.",
     "Forms are linked to the patient, not to one specific appointment.",
@@ -238,6 +239,10 @@ const ROWS = [
     selectable: false,
   },
 ];
+
+// Submitted forms are never shown in the Overdue column.
+const isHiddenCell = (rowKey, columnKey) =>
+  rowKey === "formsSubmitted" && columnKey === "overdue";
 
 const todayStr = () => moment.tz(TZ).format(FMT);
 
@@ -612,7 +617,9 @@ const PatientFormsCriticalDashboard = () => {
   }, [loadSummary]);
 
   useEffect(() => {
-    if (summary) setLastUpdated(moment.tz(TZ).format("h:mm A"));
+    if (summary) {
+      setLastUpdated(moment.tz(TZ).format("MM/DD/YYYY"));
+    }
   }, [summary]);
 
   // lookups: cellMap[rowKey][columnKey] = { count, patients }
@@ -628,6 +635,8 @@ const PatientFormsCriticalDashboard = () => {
       if (!m[row.key]) return;
       (row.cells || []).forEach((cell) => {
         if (!m[row.key][cell.columnKey]) return;
+        // already-submitted forms are not shown in Overdue
+        if (isHiddenCell(row.key, cell.columnKey)) return;
         m[row.key][cell.columnKey] = {
           count: cell.count || 0,
           patients: cell.patients || [],
@@ -637,11 +646,25 @@ const PatientFormsCriticalDashboard = () => {
     return m;
   }, [summary]);
 
+  // Column totals from the API, minus the Submitted-in-Overdue cell that is
+  // hidden above, so the Total row matches what is shown.
   const totalMap = useMemo(() => {
     const t = {};
     (summary?.total?.cells || []).forEach((c) => {
       t[c.columnKey] = c.count;
     });
+
+    (summary?.rows || []).forEach((row) => {
+      (row.cells || []).forEach((cell) => {
+        if (isHiddenCell(row.key, cell.columnKey)) {
+          t[cell.columnKey] = Math.max(
+            0,
+            (t[cell.columnKey] || 0) - (cell.count || 0),
+          );
+        }
+      });
+    });
+
     return t;
   }, [summary]);
 
@@ -664,11 +687,6 @@ const PatientFormsCriticalDashboard = () => {
   const cols = BUCKETS;
   const colLoading = () => isLoading;
   const allZero = !!summary && cols.every((c) => (totalMap[c.key] || 0) === 0);
-
-  const rangeText =
-    summary?.startDate && summary?.endDate
-      ? `${moment(summary.startDate).format("DD MMM")} – ${moment(summary.endDate).format("DD MMM YYYY")}`
-      : "";
 
   // drill-down data
   const drillRow = drill ? ROWS.find((r) => r.key === drill.rowKey) : null;
@@ -855,10 +873,7 @@ const PatientFormsCriticalDashboard = () => {
         <div>
           <div className="pf-card-title">Critical Actions Dashboard</div>
           <div className="pf-card-sub">{HELP.subtitle}</div>
-          <div className="pf-card-sub">
-            Last updated: {lastUpdated || "—"}
-            {rangeText ? ` · ${rangeText}` : ""}
-          </div>
+          <div className="pf-card-sub">Last updated: {lastUpdated || "—"}</div>
         </div>
         <div className="pf-card-actions">
           <Tooltip title="Help">

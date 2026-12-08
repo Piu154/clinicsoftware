@@ -285,8 +285,36 @@ const ClinicComparisonTab = () => {
         .cc-pt{font-weight:700;font-size:16px;color:#0f172a;display:flex;align-items:center;gap:6px}
         .cc-select{border:1px solid #d1d5db;border-radius:8px;padding:4px 10px;font-size:13px;font-weight:600;background:#fff;cursor:pointer;max-width:240px}
         .cc-bars{max-height:520px;overflow-y:auto;position:relative}
-        .cc-brow{display:grid;grid-template-columns:34px minmax(110px,1.3fr) minmax(0,3fr) 86px;gap:8px;align-items:center;padding:4px 0;border:0;background:transparent;width:100%;text-align:left;cursor:pointer;font-size:12px}
-        .cc-brow:hover{background:#f8fafc}
+    .cc-brow{
+  display:grid;
+  grid-template-columns:34px minmax(180px, 2fr) minmax(100px, 1.5fr) 86px;
+  gap:10px;
+  align-items:center;
+  padding:6px 0;
+  border:0;
+  background:transparent;
+  width:100%;
+  text-align:left;
+  cursor:pointer;
+  font-size:12px;
+}
+
+.cc-bn{
+  white-space:normal;
+  overflow:visible;
+  text-overflow:unset;
+  color:#334155;
+  line-height:1.4;
+  overflow-wrap:anywhere;
+}
+
+.cc-track{
+  position:relative;
+  height:14px;
+  background:#f1f5f9;
+  border-radius:4px;
+  width:100%;
+}
         .cc-rk{color:#94a3b8;font-size:11px}
         .cc-bn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#334155}
         .cc-track{position:relative;height:14px;background:#f1f5f9;border-radius:4px}
@@ -333,7 +361,12 @@ const ClinicComparisonTab = () => {
         .cc-foot{font-size:11px;color:#64748b;margin-top:10px}
         @media (max-width:1199px){.cc-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
         @media (max-width:991px){.cc-mid{grid-template-columns:minmax(0,1fr)}}
-        @media (max-width:575px){.cc-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.cc-brow{grid-template-columns:30px minmax(80px,1fr) minmax(0,1.5fr) 72px}}
+       @media (max-width:575px){
+  .cc-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cc-brow{
+    grid-template-columns:30px minmax(100px,1.5fr) minmax(70px,1fr) 72px;
+  }
+}
       `}</style>
 
       <div className="cc-top">

@@ -3,6 +3,7 @@ import { useSelector } from "react-redux";
 import { Button, Modal, Skeleton, Tooltip } from "antd";
 import {
   ArrowDownOutlined,
+  ArrowRightOutlined,
   ArrowUpOutlined,
   CalendarOutlined,
   DollarOutlined,
@@ -78,96 +79,145 @@ const CHART_FIELDS = [
   { key: "appointmentsBooked", label: "Appointments Booked", unit: "Count" },
   { key: "appointmentsBroken", label: "Broken Appointments", unit: "Count" },
 ];
+
 const CHART_KEYS = CHART_FIELDS.map((f) => f.key);
 
 const first = (v) => (Array.isArray(v) ? v[0] : v);
 
-// Dates come as yyyy-MM-ddT00:00:00 with no timezone: treat as plain calendar dates.
+// Dates come as yyyy-MM-ddT00:00:00 with no timezone.
 const toDate = (v) => (v ? moment(String(v).slice(0, 10), "YYYY-MM-DD") : null);
+
 const fmtDay = (v) => (toDate(v) ? toDate(v).format("MMM D") : "—");
+
 const fmtMDY = (v) => (toDate(v) ? toDate(v).format("MM/DD/YYYY") : "—");
 
 const fmtValue = (k, v) => {
   const n = Number(v || 0);
+
   if (k.unit === "Percent") return `${n.toFixed(1)}%`;
+
   if (k.unit === "Currency") {
     const dec = k.key === "productionPerVisit" ? 2 : 0;
+
     return `$${n.toLocaleString(undefined, {
       minimumFractionDigits: dec,
       maximumFractionDigits: dec,
     })}`;
   }
+
   return Math.round(n).toLocaleString();
 };
 
 const fmtUnit = (unit, v) => {
   const n = Number(v || 0);
-  if (unit === "Currency")
+
+  if (unit === "Currency") {
     return `$${n.toLocaleString(undefined, {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     })}`;
+  }
+
   return Math.round(n).toLocaleString();
 };
 
 const compactAxis = (unit, v) => {
   if (unit === "Currency") {
     if (Math.abs(v) >= 1000000) return `$${(v / 1000000).toFixed(1)}M`;
+
     if (Math.abs(v) >= 1000) return `$${Math.round(v / 1000)}k`;
+
     return `$${Math.round(v)}`;
   }
+
   return Math.round(v).toLocaleString();
 };
 
 const colorOf = (assessment) =>
   assessment === "Positive" ? GREEN : assessment === "Negative" ? RED : GREY;
 
+// Neutral (grey) changes show a straight (right) arrow, not up/down.
 const Arrow = ({ direction, color }) =>
-  direction === "Up" ? (
-    <ArrowUpOutlined style={{ color }} />
-  ) : direction === "Down" ? (
-    <ArrowDownOutlined style={{ color }} />
+  direction === "Up" || direction === "Down" ? (
+    color === GREY ? (
+      <ArrowRightOutlined style={{ color }} />
+    ) : direction === "Up" ? (
+      <ArrowUpOutlined style={{ color }} />
+    ) : (
+      <ArrowDownOutlined style={{ color }} />
+    )
   ) : (
     <span style={{ color }}>–</span>
   );
 
-// text for the change under a KPI
+// Text for the change under a KPI.
 const changeText = (k, differ) => {
   if (k.unit === "Percent") {
     const c = Math.abs(Number(k.change || 0));
     return `${c.toFixed(1)} pp`;
   }
+
   const useDay = k.changePercentPerDay != null;
   const p = k.changePercentPerDay ?? k.changePercent;
+
   if (p == null) return Number(k.current) > 0 ? "new" : "–";
-  return `${Math.abs(Number(p)).toFixed(1)}%${useDay && differ ? " per day" : ""}`;
+
+  return `${Math.abs(Number(p)).toFixed(1)}%${
+    useDay && differ ? " per day" : ""
+  }`;
 };
 
-/* ---------- trend grouping (Daily / Weekly / Monthly) ---------- */
+/* ---------- Trend grouping (Daily / Weekly / Monthly) ---------- */
+
 const SUM_KEYS = CHART_KEYS;
 
-const bucketKey = (iso, mode) => {
-  const m = toDate(iso);
-  return mode === "Week"
-    ? m.clone().startOf("week").format("YYYY-MM-DD") // Sunday-Saturday
-    : m.format("YYYY-MM");
-};
-
 const aggregate = (points, mode, base) => {
+  if (!points?.length) return [];
+
+  // Never aggregate data that is already at the requested grouping.
   if (mode === base) return points;
+
   const map = new Map();
+
   points.forEach((p) => {
-    const key = bucketKey(p.periodStart, mode);
-    let b = map.get(key);
-    if (!b) {
-      b = { periodStart: p.periodStart, periodEnd: p.periodEnd };
-      SUM_KEYS.forEach((k) => (b[k] = 0));
-      map.set(key, b);
+    const date = toDate(p.periodStart);
+    if (!date?.isValid()) return;
+
+    const key =
+      mode === "Month"
+        ? date.format("YYYY-MM")
+        : date.clone().startOf("week").format("YYYY-MM-DD");
+
+    let bucket = map.get(key);
+
+    if (!bucket) {
+      bucket = {
+        periodStart:
+          mode === "Month"
+            ? date.clone().startOf("month").format("YYYY-MM-DD")
+            : date.clone().startOf("week").format("YYYY-MM-DD"),
+
+        periodEnd:
+          mode === "Month"
+            ? date.clone().endOf("month").format("YYYY-MM-DD")
+            : date.clone().endOf("week").format("YYYY-MM-DD"),
+      };
+
+      SUM_KEYS.forEach((k) => {
+        bucket[k] = 0;
+      });
+
+      map.set(key, bucket);
     }
-    b.periodEnd = p.periodEnd;
-    SUM_KEYS.forEach((k) => (b[k] += Number(p[k] || 0)));
+
+    SUM_KEYS.forEach((k) => {
+      bucket[k] += Number(p[k] || 0);
+    });
   });
-  return [...map.values()];
+
+  return Array.from(map.values()).sort(
+    (a, b) => toDate(a.periodStart).valueOf() - toDate(b.periodStart).valueOf(),
+  );
 };
 
 const axisLabel = (p, mode) =>
@@ -180,31 +230,39 @@ const hoverLabel = (p, mode) =>
     ? `${fmtDay(p.periodStart)} – ${fmtDay(p.periodEnd)}`
     : axisLabel(p, mode);
 
-const MODE_LABEL = { Day: "Daily", Week: "Weekly", Month: "Monthly" };
+const MODE_LABEL = {
+  Day: "Daily",
+  Week: "Weekly",
+  Month: "Monthly",
+};
 
-/* ---------- inline SVG line chart (no chart lib needed) ---------- */
+/* ---------- Inline SVG line chart ---------- */
+
 const TrendChart = ({ trend, comparisonTrend, field, unit, mode }) => {
   const [hover, setHover] = useState(null);
 
   const W = 800;
   const H = 260;
   const PAD = { l: 56, r: 16, t: 14, b: 30 };
+
   const iw = W - PAD.l - PAD.r;
   const ih = H - PAD.t - PAD.b;
 
   const cur = trend.map((p) => Number(p[field] || 0));
-  // comparison lines up by index; ignore its extra points
+
   const cmp = trend.map((_, i) =>
     comparisonTrend[i] ? Number(comparisonTrend[i][field] || 0) : null,
   );
 
   const all = [...cur, ...cmp.filter((v) => v != null)];
+
   const max = Math.max(1, ...all);
   const min = Math.min(0, ...all);
   const range = max - min || 1;
 
   const x = (i) =>
     PAD.l + (trend.length <= 1 ? iw / 2 : (i * iw) / (trend.length - 1));
+
   const y = (v) => PAD.t + ih - ((v - min) / range) * ih;
 
   const path = (arr) =>
@@ -217,6 +275,7 @@ const TrendChart = ({ trend, comparisonTrend, field, unit, mode }) => {
       .replace(/^L/, "M");
 
   const ticks = [0, 0.25, 0.5, 0.75, 1].map((t) => min + t * range);
+
   const step = Math.max(1, Math.ceil(trend.length / 8));
 
   return (
@@ -238,6 +297,7 @@ const TrendChart = ({ trend, comparisonTrend, field, unit, mode }) => {
               stroke="#e5e7eb"
               strokeWidth="1"
             />
+
             <text
               x={PAD.l - 8}
               y={y(t) + 4}
@@ -272,7 +332,9 @@ const TrendChart = ({ trend, comparisonTrend, field, unit, mode }) => {
           strokeWidth="2"
           strokeDasharray="6 4"
         />
+
         <path d={path(cur)} fill="none" stroke="#2563eb" strokeWidth="2.5" />
+
         {cur.map((v, i) => (
           <circle key={i} cx={x(i)} cy={y(v)} r="3" fill="#2563eb" />
         ))}
@@ -298,7 +360,9 @@ const TrendChart = ({ trend, comparisonTrend, field, unit, mode }) => {
               y2={PAD.t + ih}
               stroke="#cbd5e1"
             />
+
             <circle cx={x(hover)} cy={y(cur[hover])} r="5" fill="#2563eb" />
+
             {cmp[hover] != null && (
               <circle cx={x(hover)} cy={y(cmp[hover])} r="5" fill="#9ca3af" />
             )}
@@ -326,7 +390,8 @@ const TrendChart = ({ trend, comparisonTrend, field, unit, mode }) => {
   );
 };
 
-/* ---------- help modal ---------- */
+/* ---------- Help modal ---------- */
+
 const HelpModal = ({ open, onClose }) => (
   <Modal
     open={open}
@@ -359,9 +424,9 @@ const HelpModal = ({ open, onClose }) => (
           earlier, which removes seasonal effects.
         </li>
         <li>
-          <strong>"Data through [date]":</strong> only complete days are
-          counted. If your range includes today, the numbers stop at yesterday,
-          and the comparison period is cut to the same number of days.
+          <strong>Data through [date]:</strong> only complete days are counted.
+          If your range includes today, the numbers stop at yesterday, and the
+          comparison period is cut to the same number of days.
         </li>
       </ul>
 
@@ -369,10 +434,11 @@ const HelpModal = ({ open, onClose }) => (
       <ul>
         <li>
           <strong>Big number:</strong> your selected period.{" "}
-          <strong>"vs …":</strong> the comparison period.
+          <strong>vs …:</strong> the comparison period.
         </li>
         <li>
-          <strong>Arrow:</strong> whether the number went up or down.
+          <strong>Arrow:</strong> whether the number went up or down. A straight
+          arrow means the change is neutral.
         </li>
         <li>
           <strong>Colour:</strong>
@@ -385,6 +451,10 @@ const HelpModal = ({ open, onClose }) => (
               <span style={{ color: RED }}>Red:</span> the change needs
               attention.
             </li>
+            <li>
+              <span style={{ color: GREY }}>Grey:</span> neutral, no action
+              needed.
+            </li>
           </ul>
         </li>
         <li>
@@ -396,8 +466,8 @@ const HelpModal = ({ open, onClose }) => (
           daily averages.
         </li>
         <li>
-          <strong>View Details (eye icon):</strong> opens a popup with that
-          card's insights.
+          <strong>View Details (eye icon):</strong> opens a popup with all KPI
+          details for that card.
         </li>
       </ul>
 
@@ -487,12 +557,14 @@ const HelpModal = ({ open, onClose }) => (
         <li>
           <strong>Daily / Weekly / Monthly:</strong> groups the same data into
           days, weeks (Sunday to Saturday) or calendar months. Weekly and
-          monthly values are totals for that week or month.
+          monthly values are totals for that week or month. If the range has
+          only one month (or week), the chart shows the next finer grouping so
+          it still draws a line.
         </li>
       </ul>
 
       <h6>Business Insights</h6>
-      <p>Shows only the changes big enough to matter:</p>
+      <p>Key Changes shows only the changes big enough to matter:</p>
       <ul>
         <li>money and counts that changed by 10% or more;</li>
         <li>rates that changed by 3 pp or more;</li>
@@ -513,20 +585,27 @@ const BusinessInsightsTab = () => {
   );
 
   const raw = first(BusinessInsights);
-  // tolerate either the bare report or the { data, status } envelope
+
+  // Tolerate either the bare report or the { data, status } envelope.
   const data = raw?.data && typeof raw.data === "object" ? raw.data : raw;
+
   const hasData = !!data && Array.isArray(data.kpis);
   const loading = !!isLoadingBusinessInsights && !hasData;
 
   const [field, setField] = useState("grossProduction");
   const [view, setView] = useState("Day");
-  const [detail, setDetail] = useState(null); // title of the card whose modal is open
+  const [detail, setDetail] = useState(null);
   const [helpOpen, setHelpOpen] = useState(false);
+
   const chartRef = useRef(null);
 
   const kpiMap = useMemo(() => {
     const m = {};
-    (hasData ? data.kpis : []).forEach((k) => (m[k.key] = k));
+
+    (hasData ? data.kpis : []).forEach((k) => {
+      m[k.key] = k;
+    });
+
     return m;
   }, [hasData, data]);
 
@@ -535,66 +614,93 @@ const BusinessInsightsTab = () => {
     [hasData, data],
   );
 
-  // trend grouping: the API returns one grouping (data.groupBy); we can only
-  // group a finer series into a coarser one (Day -> Week -> Month).
+  // Trend grouping: API returns one grouping (data.groupBy).
   const baseMode = hasData ? data.groupBy || "Day" : "Day";
+
+  const rawTrend = useMemo(
+    () => (hasData ? data.trend || [] : []),
+    [hasData, data],
+  );
+
+  const rawComparison = useMemo(
+    () => (hasData ? data.comparisonTrend || [] : []),
+    [hasData, data],
+  );
+
   const modeOptions =
     baseMode === "Day"
       ? ["Day", "Week", "Month"]
       : baseMode === "Week"
         ? ["Week"]
         : ["Month"];
+
   const mode = modeOptions.includes(view) ? view : baseMode;
 
-  const rawTrend = useMemo(
-    () => (hasData ? data.trend || [] : []),
-    [hasData, data],
-  );
-  const rawComparison = useMemo(
-    () => (hasData ? data.comparisonTrend || [] : []),
-    [hasData, data],
-  );
+  // If the chosen grouping would give a single point (a lone dot), plot the
+  // next finer grouping instead so the chart always draws a line.
+  const plotMode = useMemo(() => {
+    if (mode === baseMode) return mode;
+
+    const count = (m) => aggregate(rawTrend, m, baseMode).length;
+
+    if (mode === "Month") {
+      if (count("Month") >= 2) return "Month";
+      if (count("Week") >= 2) return "Week";
+      return baseMode;
+    }
+
+    if (mode === "Week") {
+      return count("Week") >= 2 ? "Week" : baseMode;
+    }
+
+    return mode;
+  }, [mode, baseMode, rawTrend]);
+
   const trend = useMemo(
-    () => aggregate(rawTrend, mode, baseMode),
-    [rawTrend, mode, baseMode],
-  );
-  const comparisonTrend = useMemo(
-    () => aggregate(rawComparison, mode, baseMode),
-    [rawComparison, mode, baseMode],
+    () => aggregate(rawTrend, plotMode, baseMode),
+    [rawTrend, plotMode, baseMode],
   );
 
-  // biggest movers (skip neutral KPIs), per-day change when period lengths differ
+  const comparisonTrend = useMemo(
+    () => aggregate(rawComparison, plotMode, baseMode),
+    [rawComparison, plotMode, baseMode],
+  );
+
   const keyChanges = useMemo(() => {
     if (!hasData) return [];
+
     return data.kpis
-      .filter((k) => k.assessment !== "Neutral" && k.direction !== "Flat")
       .map((k) => ({
-        k,
+        ...k,
         size: Math.abs(
           k.unit === "Percent"
-            ? Number(k.change || 0) * 3
+            ? Number(k.change || 0)
             : Number(k.changePercentPerDay ?? k.changePercent ?? 0),
         ),
       }))
       .sort((a, b) => b.size - a.size)
-      .slice(0, 6)
-      .map((x) => x.k);
+      .slice(0, 6);
   }, [hasData, data]);
 
   const chartField =
     CHART_FIELDS.find((f) => f.key === field) || CHART_FIELDS[0];
+
   const differ = hasData && data.currentDays !== data.comparisonDays;
 
   const showChart = (key) => {
-    if (CHART_KEYS.includes(key)) setField(key);
-    // small delay so a closing modal has released the page scroll first
+    if (CHART_KEYS.includes(key)) {
+      setField(key);
+    }
+
     setTimeout(() => {
-      chartRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      chartRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
     }, 150);
   };
 
-  // When the range isn't finished the API counts only up to dataThrough,
-  // so show the days actually counted instead of the requested end date.
+  // When the range isn't finished, show the days actually counted.
   const countedEnd = hasData
     ? data.isPartialPeriod && data.dataThrough
       ? data.dataThrough
@@ -602,22 +708,33 @@ const BusinessInsightsTab = () => {
     : null;
 
   const headerText = hasData
-    ? `${fmtMDY(data.startDate)} – ${fmtMDY(countedEnd)} vs ${fmtMDY(
-        data.comparisonStartDate,
-      )} – ${fmtMDY(data.comparisonEndDate)}`
+    ? `${fmtMDY(data.startDate)} – ${fmtMDY(
+        countedEnd,
+      )} vs ${fmtMDY(data.comparisonStartDate)} – ${fmtMDY(
+        data.comparisonEndDate,
+      )}`
     : "";
 
-  // data for the open details modal
+  // ---------- View Details modal data ----------
   const detailCard = CARDS.find((c) => c.title === detail) || null;
+
   const detailKpis = detailCard
     ? detailCard.keys.map((key) => kpiMap[key]).filter(Boolean)
     : [];
-  const detailInsights = detailCard
-    ? insights.filter((i) => i.category === detailCard.title)
-    : [];
+
+  const detailInsights = detailKpis.map((k) => ({
+    key: k.key,
+    name: k.name,
+    assessment: k.assessment,
+    direction: k.direction,
+    current: fmtValue(k, k.current),
+    previous: fmtValue(k, k.previous),
+    change: changeText(k, differ),
+  }));
   const detailGood = detailKpis.filter(
     (k) => k.assessment === "Positive",
   ).length;
+
   const detailBad = detailKpis.filter(
     (k) => k.assessment === "Negative",
   ).length;
@@ -650,7 +767,7 @@ const BusinessInsightsTab = () => {
         .bp-detail-sum{font-size:13px;color:#475569;margin-bottom:10px}
         .bp-ins{padding:8px 10px;border:1px solid #e5e7eb;border-radius:8px;margin-bottom:6px}
         .bp-ins-t{font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px}
-        .bp-ins-m{font-size:12px;color:#334155;margin-top:1px}
+        .bp-ins-m{font-size:12px;color:#334155;margin-top:4px}
         .bp-sub-h{font-weight:600;font-size:13px;color:#0f172a;margin:12px 0 6px}
         .bp-bottom{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px}
         .bp-legend{display:flex;gap:14px;font-size:11px;color:#64748b;align-items:center}
@@ -676,7 +793,9 @@ const BusinessInsightsTab = () => {
       <div className="bp-top">
         <div>
           <h2 className="bp-title">Business Performance</h2>
+
           {hasData && <div className="bp-sub">{headerText}</div>}
+
           {hasData && (
             <div className="bp-pills">
               {differ && (
@@ -684,11 +803,13 @@ const BusinessInsightsTab = () => {
                   {data.currentDays} vs {data.comparisonDays} days
                 </span>
               )}
+
               {data.isPartialPeriod && (
                 <span className="bp-pill">
                   Data through {fmtMDY(data.dataThrough)}
                 </span>
               )}
+
               <span className="bp-pill">
                 {data.compareTo === "LastYear"
                   ? "vs last year"
@@ -697,6 +818,7 @@ const BusinessInsightsTab = () => {
             </div>
           )}
         </div>
+
         <Tooltip title="Help">
           <Button
             icon={<QuestionCircleOutlined />}
@@ -722,6 +844,7 @@ const BusinessInsightsTab = () => {
                   <div className="bp-card-title">
                     {c.icon} {c.title}
                   </div>
+
                   <Tooltip title="View Details">
                     <button
                       type="button"
@@ -733,12 +856,14 @@ const BusinessInsightsTab = () => {
                     </button>
                   </Tooltip>
                 </div>
+
                 <div className="bp-kpis">
                   {c.keys
                     .map((key) => kpiMap[key])
                     .filter(Boolean)
                     .map((k) => {
                       const col = colorOf(k.assessment);
+
                       return (
                         <button
                           type="button"
@@ -747,13 +872,16 @@ const BusinessInsightsTab = () => {
                           onClick={() => showChart(k.key)}
                         >
                           <span className="bp-kpi-label">{k.name}</span>
+
                           <span className="bp-kpi-val">
                             {fmtValue(k, k.current)}
                           </span>
+
                           <span className="bp-kpi-chg" style={{ color: col }}>
                             <Arrow direction={k.direction} color={col} />{" "}
                             {changeText(k, differ)}
                           </span>
+
                           <span className="bp-kpi-prev">
                             vs {fmtValue(k, k.previous)}
                           </span>
@@ -765,7 +893,7 @@ const BusinessInsightsTab = () => {
             ))}
           </div>
 
-          {/* Trends + key changes */}
+          {/* Trends + Key Changes */}
           <div className="bp-bottom">
             <div
               className="bp-card"
@@ -776,6 +904,7 @@ const BusinessInsightsTab = () => {
                 <div className="bp-card-title">
                   <LineChartOutlined /> Performance Trends
                 </div>
+
                 <div
                   style={{
                     display: "flex",
@@ -802,14 +931,17 @@ const BusinessInsightsTab = () => {
                       ))}
                     </div>
                   )}
+
                   <div className="bp-legend">
                     <span>
                       <i /> Current Period
                     </span>
+
                     <span>
                       <i className="dash" /> Comparison Period
                     </span>
                   </div>
+
                   <select
                     className="bp-select"
                     value={field}
@@ -823,6 +955,14 @@ const BusinessInsightsTab = () => {
                   </select>
                 </div>
               </div>
+
+              {plotMode !== mode && trend.length > 0 && (
+                <div className="bp-none" style={{ marginBottom: 6 }}>
+                  This range has only one {mode === "Month" ? "month" : "week"},
+                  so it is shown {plotMode === "Week" ? "weekly" : "daily"}.
+                </div>
+              )}
+
               {trend.length === 0 ? (
                 <div className="bp-none">No trend data.</div>
               ) : (
@@ -831,7 +971,7 @@ const BusinessInsightsTab = () => {
                   comparisonTrend={comparisonTrend}
                   field={chartField.key}
                   unit={chartField.unit}
-                  mode={mode}
+                  mode={plotMode}
                 />
               )}
             </div>
@@ -841,17 +981,20 @@ const BusinessInsightsTab = () => {
                 <div className="bp-card-title">
                   <LineChartOutlined /> Key Changes
                 </div>
+
                 <Tooltip
                   title={`Biggest movements vs the comparison period. A KPI counts as an insight at ${data.insightThresholdPercent}% (amounts and counts) or ${data.insightThresholdPoints} points (rates).`}
                 >
                   <span className="bp-none">?</span>
                 </Tooltip>
               </div>
+
               {keyChanges.length === 0 ? (
                 <div className="bp-none">No significant changes.</div>
               ) : (
                 keyChanges.map((k) => {
                   const col = colorOf(k.assessment);
+
                   return (
                     <div
                       className="bp-kc-row"
@@ -859,7 +1002,9 @@ const BusinessInsightsTab = () => {
                       onClick={() => showChart(k.key)}
                     >
                       <Arrow direction={k.direction} color={col} />
+
                       <span className="bp-kc-name">{k.name}</span>
+
                       <span className="bp-kc-val" style={{ color: col }}>
                         <Arrow direction={k.direction} color={col} />{" "}
                         {changeText(k, differ)}
@@ -873,7 +1018,7 @@ const BusinessInsightsTab = () => {
         </>
       )}
 
-      {/* View Details popup */}
+      {/* View Details popup - displays ALL KPIs */}
       <Modal
         open={!!detailCard}
         onCancel={() => setDetail(null)}
@@ -904,23 +1049,37 @@ const BusinessInsightsTab = () => {
               {detailKpis.length - detailGood - detailBad} neutral
             </div>
 
-            <div className="bp-sub-h">Insights</div>
+            <div className="bp-sub-h">All KPI Details</div>
+
             {detailInsights.length === 0 ? (
               <div className="bp-none">
-                {data.includesToday
-                  ? "Insights are available once the day is complete."
-                  : `No significant changes in ${detailCard.title.toLowerCase()}.`}
+                No KPI data available for this category.
               </div>
             ) : (
               detailInsights.map((i) => {
                 const col = colorOf(i.assessment);
+
                 return (
                   <div className="bp-ins" key={i.key}>
                     <div className="bp-ins-t" style={{ color: col }}>
-                      <Arrow direction={i.direction} color={col} /> {i.name}{" "}
-                      {i.direction === "Up" ? "increased" : "decreased"}
+                      <Arrow direction={i.direction} color={col} />
+
+                      {i.name}
+
+                      {i.direction === "Up"
+                        ? " increased"
+                        : i.direction === "Down"
+                          ? " decreased"
+                          : " — no change"}
                     </div>
-                    <div className="bp-ins-m">{i.message}</div>
+
+                    <div className="bp-ins-m">
+                      Current: <strong>{i.current}</strong>
+                      {" · "}
+                      Comparison: <strong>{i.previous}</strong>
+                      {" · "}
+                      Change: <strong>{i.change}</strong>
+                    </div>
                   </div>
                 );
               })
