@@ -1,8 +1,10 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import { Button, Pagination, Skeleton, Tooltip, Modal } from "antd";
 import { InfoCircleOutlined, QuestionCircleOutlined } from "@ant-design/icons";
 import moment from "moment-timezone";
+import SearchPatientOverview from "../../../components/PatientOverviews/SearchPatientOverview";
+import { Context } from "../../../components/common/AppCentralisedDataStore";
 
 const PAGE_SIZE = 25;
 const PRACTICE = "Affordable Dentist Near Me PLLC.";
@@ -111,7 +113,7 @@ const HELP_ROWS = [
   {
     key: "patient",
     label: "Patient",
-    help: "The patient's name.",
+    help: "The patient's name. Click the name to open the patient's details.",
   },
   {
     key: "phone",
@@ -393,8 +395,11 @@ const NoNextAppointmentTab = () => {
   const { PatientsNoNtApp, isLoadingPatientsNoNtApp } = useSelector(
     (s) => s.patientFormsSlices,
   );
+  const { setPatientInputFields } = useContext(Context);
+  const [searchPatientOverviewModal, setSearchPatientOverviewModal] =
+    useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
-  //   console.log("isLoadingPatientsNoNtApp", isLoadingPatientsNoNtApp);
+
   const data = Array.isArray(PatientsNoNtApp)
     ? PatientsNoNtApp[0]
     : PatientsNoNtApp;
@@ -411,6 +416,11 @@ const NoNextAppointmentTab = () => {
   const [sort, setSort] = useState({ key: "fee", dir: "desc" });
   const [page, setPage] = useState(1);
   const [open, setOpen] = useState({});
+
+  const showPatient = (p) => {
+    setPatientInputFields(p?.patientId || p?.id);
+    setSearchPatientOverviewModal(true);
+  };
 
   // scroll target: the "Patients to follow up" list under the charts
   const tableRef = useRef(null);
@@ -457,7 +467,6 @@ const NoNextAppointmentTab = () => {
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     const list = patients.filter((p) => {
-      if (provider !== "All" && p.lastVisitProvider !== provider) return false;
       if (visitType !== "All" && p.visitType !== visitType) return false;
       if (status === "notBooked" && !isNotBooked(p)) return false;
       if (status === "booked" && p.followUpStatus !== "Booked") return false;
@@ -484,7 +493,7 @@ const NoNextAppointmentTab = () => {
     return [...list].sort((a, b) =>
       val(a) > val(b) ? d : val(a) < val(b) ? -d : 0,
     );
-  }, [patients, provider, visitType, status, search, sort]);
+  }, [patients, status, search, sort]);
 
   useEffect(() => {
     const max = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
@@ -664,10 +673,7 @@ const NoNextAppointmentTab = () => {
                 type="button"
                 key={b.name}
                 className={`nn-bar-row ${provider === b.name ? "active" : ""}`}
-                onClick={() => {
-                  setProvider(provider === b.name ? "All" : b.name);
-                  setPage(1);
-                }}
+              
               >
                 <span className="nn-bar-name">{provName(b.name)}</span>
                 <span className="nn-track">
@@ -706,10 +712,7 @@ const NoNextAppointmentTab = () => {
                   type="button"
                   key={v.name}
                   className={`nn-col ${visitType === v.name ? "active" : ""}`}
-                  onClick={() => {
-                    setVisitType(visitType === v.name ? "All" : v.name);
-                    setPage(1);
-                  }}
+                
                 >
                   <b>{v.rebookedPercentage}%</b>
                   <span
@@ -860,15 +863,37 @@ const NoNextAppointmentTab = () => {
                       className="nn-row"
                       onClick={() => setOpen((o) => ({ ...o, [key]: !o[key] }))}
                     >
-                      <td className="pf-patient">{p.patientName || "—"}</td>
+                      <td className="pf-patient">
+                        {p.patientName ? (
+                          <span
+                            role="button"
+                            tabIndex={0}
+                            title="Open patient details"
+                            style={{
+                              cursor: "pointer",
+                              color: "#1677ff",
+                            }}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              showPatient(p);
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                showPatient(p);
+                              }
+                            }}
+                          >
+                            {p.patientName}
+                          </span>
+                        ) : (
+                          "—"
+                        )}
+                      </td>
                       <td>
                         {p.phone ? (
-                          <a
-                            href={`tel:${p.phone}`}
-                            onClick={(e) => e.stopPropagation()}
-                          >
-                            {p.phone}
-                          </a>
+                          <a onClick={(e) => e.stopPropagation()}>{p.phone}</a>
                         ) : (
                           "—"
                         )}
@@ -952,6 +977,11 @@ const NoNextAppointmentTab = () => {
         </div>
       )}
       <HelpModal open={helpOpen} onClose={() => setHelpOpen(false)} />
+      <SearchPatientOverview
+        searchPatientOverviewModal={searchPatientOverviewModal}
+        setSearchPatientOverviewModal={setSearchPatientOverviewModal}
+        isOpd={false}
+      />
     </div>
   );
 };

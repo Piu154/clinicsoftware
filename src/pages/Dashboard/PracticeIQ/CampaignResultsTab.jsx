@@ -1,15 +1,17 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import { Button, Modal, Pagination, Skeleton, Tooltip } from "antd";
 import { InfoCircleOutlined, QuestionCircleOutlined } from "@ant-design/icons";
 import moment from "moment-timezone";
+import SearchPatientOverview from "../../../components/PatientOverviews/SearchPatientOverview";
+import { Context } from "../../../components/common/AppCentralisedDataStore";
 
 const PAGE_SIZE = 25;
 
 const HELP = {
   table:
     "How each campaign performed. Booked % = booked ÷ added. Patients still waiting (added less than 30 days ago and not booked yet) are shown separately and can still book. Click a number to list exactly those patients below.",
-  list: "Red = no appointment booked within 30 days, call or text them. Amber = added recently, still has time to book. Green = booked an appointment after being added.",
+  list: "Red = no appointment booked within 30 days, call or text them. Amber = added recently, still has time to book. Green = booked an appointment after being added. Click a patient name to open the patient's details.",
 };
 
 /* ---------- help modal text (Critical Action Dashboard help doc: Guide 3, 3.1 - 3.8) ---------- */
@@ -114,7 +116,8 @@ const GUIDE = {
     },
   ],
   listTitle: "3.8 Patients (list and results)",
-  listText: "Every patient added in the period, with the most urgent first.",
+  listText:
+    "Every patient added in the period, with the most urgent first. Click a patient name to open the patient's details.",
   badges: [
     [
       "Not booked",
@@ -195,6 +198,10 @@ const CampaignResultsTab = () => {
   const { CampaignResult, isLoadingCampaign } = useSelector(
     (s) => s.patientFormsSlices,
   );
+  const { setPatientInputFields } = useContext(Context);
+  const [searchPatientOverviewModal, setSearchPatientOverviewModal] =
+    useState(false);
+
   const data = Array.isArray(CampaignResult)
     ? CampaignResult[0]
     : CampaignResult;
@@ -210,6 +217,11 @@ const CampaignResultsTab = () => {
   const [page, setPage] = useState(1);
   const [open, setOpen] = useState({});
   const [helpOpen, setHelpOpen] = useState(false);
+
+  const showPatient = (p) => {
+    setPatientInputFields(p?.patientId || p?.id);
+    setSearchPatientOverviewModal(true);
+  };
 
   const listRef = useRef(null);
 
@@ -694,15 +706,37 @@ const CampaignResultsTab = () => {
                       className="nn-row"
                       onClick={() => setOpen((o) => ({ ...o, [key]: !o[key] }))}
                     >
-                      <td className="pf-patient">{p.patientName || "—"}</td>
+                      <td className="pf-patient">
+                        {p.patientName ? (
+                          <span
+                            role="button"
+                            tabIndex={0}
+                            title="Open patient details"
+                            style={{
+                              cursor: "pointer",
+                              color: "#1677ff",
+                            }}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              showPatient(p);
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                showPatient(p);
+                              }
+                            }}
+                          >
+                            {p.patientName}
+                          </span>
+                        ) : (
+                          "—"
+                        )}
+                      </td>
                       <td>
                         {p.phone ? (
-                          <a
-                            href={`tel:${p.phone}`}
-                            onClick={(e) => e.stopPropagation()}
-                          >
-                            {p.phone}
-                          </a>
+                          <a onClick={(e) => e.stopPropagation()}>{p.phone}</a>
                         ) : (
                           "—"
                         )}
@@ -865,6 +899,12 @@ const CampaignResultsTab = () => {
           </p>
         </div>
       </Modal>
+
+      <SearchPatientOverview
+        searchPatientOverviewModal={searchPatientOverviewModal}
+        setSearchPatientOverviewModal={setSearchPatientOverviewModal}
+        isOpd={false}
+      />
     </div>
   );
 };

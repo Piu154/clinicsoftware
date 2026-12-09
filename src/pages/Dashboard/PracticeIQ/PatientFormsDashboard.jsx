@@ -18,6 +18,7 @@ import {
 } from "@ant-design/icons";
 import moment from "moment-timezone";
 import { toast } from "react-toastify";
+import SearchPatientOverview from "../../../components/PatientOverviews/SearchPatientOverview";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
 import {
   fetchClinicForms,
@@ -193,6 +194,7 @@ const HELP = {
     "A patient needs a valid email address to receive forms (SMS is extra, when there is a phone number).",
     "Each form is sent separately; sending again creates a new link, and old links keep working.",
     "Forms are linked to the patient, not to one specific appointment.",
+    "Click a patient name in the list to open the patient's details.",
   ],
   failures: [
     ["Email not sent, please check details.", "No valid email on file"],
@@ -547,13 +549,17 @@ const EMPTY_FILTERS = {
 
 const PatientFormsCriticalDashboard = () => {
   const dispatch = useDispatch();
-  const { inputFields: clinicId } = useContext(Context);
+  const { inputFields: clinicId, setPatientInputFields } = useContext(Context);
   const { forms, isLoadingForms, formsError } = useSelector(
     (state) => state.patientFormsSlices,
   );
   const [collapsed, setCollapsed] = useState(false);
   const [lastUpdated, setLastUpdated] = useState("");
   const [helpOpen, setHelpOpen] = useState(false);
+
+  // patient overview modal
+  const [searchPatientOverviewModal, setSearchPatientOverviewModal] =
+    useState(false);
 
   const [summary, setSummary] = useState(null); // API `data`
   const [isLoading, setIsLoading] = useState(false);
@@ -574,6 +580,11 @@ const PatientFormsCriticalDashboard = () => {
   const [progress, setProgress] = useState({ k: 0, n: 0 });
   const [results, setResults] = useState([]);
   const namesRef = useRef({});
+
+  const showPatient = (p) => {
+    setPatientInputFields(p?.patientId || p?.id);
+    setSearchPatientOverviewModal(true);
+  };
 
   // the one and only API call (dates are fixed by the backend)
   const loadSummary = useCallback(async () => {
@@ -936,26 +947,29 @@ const PatientFormsCriticalDashboard = () => {
                       <InfoCircleOutlined className="pf-info" />
                     </Tooltip>
                   </td>
-                  {cols.map((c) => {
-                    const n = cellMap[r.key][c.key].count;
-                    return (
-                      <td key={c.key} className="pf-num">
-                        {colLoading(c.key) ? (
-                          <Skeleton.Button active size="small" />
-                        ) : n > 0 ? (
-                          <button
-                            type="button"
-                            className={`pf-pill-num pf-pill-${c.cls}`}
-                            onClick={() => openDrill(r.key, c.key)}
-                          >
-                            {n.toLocaleString()}
-                          </button>
-                        ) : (
-                          <span className="pf-zero">0</span>
-                        )}
-                      </td>
-                    );
-                  })}
+             {cols.map((c) => {
+  const n = cellMap[r.key][c.key].count;
+  const hideZero =
+    r.key === "formsSubmitted" && c.key === "overdue";
+
+  return (
+    <td key={c.key} className="pf-num">
+      {colLoading(c.key) ? (
+        <Skeleton.Button active size="small" />
+      ) : hideZero ? null : n > 0 ? (
+        <button
+          type="button"
+          className={`pf-pill-num pf-pill-${c.cls}`}
+          onClick={() => openDrill(r.key, c.key)}
+        >
+          {n.toLocaleString()}
+        </button>
+      ) : (
+        <span className="pf-zero">0</span>
+      )}
+    </td>
+  );
+})}
                 </tr>
               ))}
             </tbody>
@@ -1094,7 +1108,31 @@ const PatientFormsCriticalDashboard = () => {
                           />
                         </td>
                       )}
-                      <td className="pf-patient">{r.patientName || "—"}</td>
+                      <td className="pf-patient">
+                        {r.patientName ? (
+                          <span
+                            role="button"
+                            tabIndex={0}
+                            title="Open patient details"
+                            style={{
+                              cursor: "pointer",
+                              color: "#1677ff",
+                              
+                            }}
+                            onClick={() => showPatient(r)}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                showPatient(r);
+                              }
+                            }}
+                          >
+                            {r.patientName}
+                          </span>
+                        ) : (
+                          "—"
+                        )}
+                      </td>
                       <td>
                         {fmtAppt(r.appointmentDate)}
                         {r.appointmentsInRange > 1 && (
@@ -1217,6 +1255,13 @@ const PatientFormsCriticalDashboard = () => {
           </>
         )}
       </Modal>
+
+      {/* patient overview modal */}
+      <SearchPatientOverview
+        searchPatientOverviewModal={searchPatientOverviewModal}
+        setSearchPatientOverviewModal={setSearchPatientOverviewModal}
+        isOpd={false}
+      />
     </div>
   );
 };

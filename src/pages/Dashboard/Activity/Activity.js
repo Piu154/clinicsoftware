@@ -378,11 +378,7 @@ export default function Activity() {
     }
   };
 
-  // ── Persist a Completed/Ignored status ────────────────────
-  // The Status endpoint sets IsRead=true server-side as part of the same
-  // operation, so we don't also call the separate IsRead endpoint here —
-  // doing both in parallel was causing a 404 on IsRead that reverted the
-  // optimistic update even though Status had succeeded.
+
   const updateNotificationStatus = async (notif, status) => {
     await axiosInstance.put(
       `/api/Notification/${inputFields}/Status/${notif.id}`,

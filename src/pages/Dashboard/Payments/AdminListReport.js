@@ -269,7 +269,7 @@ const AdminListReport = () => {
         label: "Patient Name",
         type: "text",
         width: "35%",
-        onClick: showPatient,
+       showPatient
       },
       {
         key: "startTime",
