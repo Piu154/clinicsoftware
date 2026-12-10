@@ -1,7 +1,12 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import { Button, Drawer, Modal, Skeleton, Tooltip } from "antd";
-import { InfoCircleOutlined, QuestionCircleOutlined } from "@ant-design/icons";
+import {
+  CaretDownOutlined,
+  CaretUpOutlined,
+  InfoCircleOutlined,
+  QuestionCircleOutlined,
+} from "@ant-design/icons";
 import moment from "moment-timezone";
 
 const GREEN = "#10b981";
@@ -16,6 +21,9 @@ const CARD_KEYS = [
   "brokenRate",
 ];
 const CATEGORIES = ["Production", "Collections", "Patients", "Appointments"];
+
+// sort key used for the Clinic (name) column
+const NAME_KEY = "__clinic";
 
 const first = (v) => (Array.isArray(v) ? v[0] : v);
 
@@ -70,6 +78,59 @@ const shareText = (k, g) =>
     ? `${Number(k.shareOfTotalPercent).toFixed(1)}% of total`
     : "";
 
+// ---- column filters (AG Grid style) ----
+const NUM_OPS = [
+  ["gte", "≥"],
+  ["gt", ">"],
+  ["lte", "≤"],
+  ["lt", "<"],
+  ["eq", "="],
+  ["btw", "Between"],
+];
+
+const toNum = (x) =>
+  x === "" || x == null || Number.isNaN(Number(x)) ? null : Number(x);
+
+const filterActive = (key, f) => {
+  if (!f) return false;
+  if (key === NAME_KEY) return String(f.v1 || "").trim() !== "";
+  return toNum(f.v1) != null || (f.op === "btw" && toNum(f.v2) != null);
+};
+
+const numMatch = (value, f) => {
+  if (value == null) return false;
+
+  const v = Number(value);
+  const a = toNum(f.v1);
+  const b = toNum(f.v2);
+
+  switch (f.op) {
+    case "gt":
+      return a == null || v > a;
+    case "gte":
+      return a == null || v >= a;
+    case "lt":
+      return a == null || v < a;
+    case "lte":
+      return a == null || v <= a;
+    case "eq":
+      return a == null || Math.abs(v - a) < 0.005;
+    case "btw":
+      return (a == null || v >= a) && (b == null || v <= b);
+    default:
+      return true;
+  }
+};
+
+// Always-visible sort indicator (like AG Grid): both carets shown, the
+// active direction is highlighted.
+const SortIcon = ({ dir }) => (
+  <span className="cc-sort" aria-hidden="true">
+    <CaretUpOutlined className={dir === "asc" ? "on" : ""} />
+    <CaretDownOutlined className={dir === "desc" ? "on" : ""} />
+  </span>
+);
+
 /* ---------- help modal (texts from the API guide, section 7) ---------- */
 const HELP_ROWS = [
   [
@@ -86,7 +147,7 @@ const HELP_ROWS = [
   ],
   [
     "Cards",
-    "Big number: the total for all clinics, or the all-clinics figure for rates and per-visit values. Best and Worst: the clinics with the best and weakest value for this KPI. For broken appointments, lower is better.",
+    "Big number: the total for all clinics, or the all-clinics figure for rates and per-visit values. Best and Worst: the clinics with the best and weakest value for this KPI. For broken appointments, lower is better. Click a card to see that KPI in the All clinics table, sorted best first.",
   ],
   [
     "Clinic ranking",
@@ -94,11 +155,11 @@ const HELP_ROWS = [
   ],
   [
     "Insights",
-    "Clinics that stand out on measures that don't depend on clinic size: collection rate or broken appointment rate at least 5 points from all clinics, or production per visit at least 20% from all clinics. Red needs attention; green is a strong result.",
+    "Clinics that stand out on measures that don't depend on clinic size: collection rate or broken appointment rate at least 5 points from all clinics, or production per visit at least 20% from all clinics. Items that need attention (red) are listed first, then strong results (green).",
   ],
   [
     "All clinics table",
-    'Every clinic and KPI. The small grey number is the rank (1 = best). "% of total" is the clinic\'s share of all clinics together. Click a column to sort, and click a clinic for its details.',
+    'Every clinic and KPI. The small grey number is the rank (1 = best). "% of total" is the clinic\'s share of all clinics together. Click any column header to sort: first click ascending, second descending, third clears the sort. The row under the headers filters each column: type part of a clinic name, or pick ≥, >, ≤, <, = or Between and enter a number.',
   ],
   [
     "Clinic drawer",
@@ -131,10 +192,6 @@ const HELP_ROWS = [
   [
     "Adjustments / write-offs",
     "Shown for information. They are not judged as good or bad.",
-  ],
-  [
-    "Data note",
-    "Figures come from Open Dental data synced every few minutes. Recent days can still change slightly, and items deleted in Open Dental may still be counted.",
   ],
 ];
 
@@ -179,9 +236,14 @@ const ClinicComparisonTab = () => {
 
   const [kpiKey, setKpiKey] = useState("netProduction");
   const [tab, setTab] = useState("Production");
-  const [sort, setSort] = useState({ key: "netProduction", dir: 1 });
+  // dir: "asc" | "desc" | null (null = original order)
+  const [sort, setSort] = useState({ key: "netProduction", dir: "desc" });
   const [drawerId, setDrawerId] = useState(null);
   const [helpOpen, setHelpOpen] = useState(false);
+  // column filters: { [columnKey]: { op, v1, v2 } }
+  const [filters, setFilters] = useState({});
+
+  const tableRef = useRef(null);
 
   const groupMap = useMemo(() => {
     const m = {};
@@ -193,6 +255,16 @@ const ClinicComparisonTab = () => {
   const insights = useMemo(
     () => (hasData ? data.insights || [] : []),
     [hasData, data],
+  );
+
+  // Needs-attention first, then strong results.
+  const attention = useMemo(
+    () => insights.filter((i) => i.assessment === "Negative"),
+    [insights],
+  );
+  const strongList = useMemo(
+    () => insights.filter((i) => i.assessment === "Positive"),
+    [insights],
   );
 
   const kpiOf = (clinic, key) => clinic.kpis.find((k) => k.key === key);
@@ -230,23 +302,95 @@ const ClinicComparisonTab = () => {
     [hasData, data, tab],
   );
 
+  // Sort by the real value (or clinic name), like AG Grid.
   const tableRows = useMemo(() => {
-    const rows = [...clinics];
+    const visibleKeys = [NAME_KEY, ...tableCols.map((g) => g.key)];
+
+    const rows = clinics.filter((c) =>
+      visibleKeys.every((key) => {
+        const f = filters[key];
+
+        if (!filterActive(key, f)) return true;
+
+        if (key === NAME_KEY) {
+          return String(c.clinicName || "")
+            .toLowerCase()
+            .includes(String(f.v1).trim().toLowerCase());
+        }
+
+        return numMatch(kpiOf(c, key)?.value, f);
+      }),
+    );
+
+    if (!sort.key || !sort.dir) return rows;
+
+    const d = sort.dir === "asc" ? 1 : -1;
+
+    const val = (c) =>
+      sort.key === NAME_KEY
+        ? String(c.clinicName || "").toLowerCase()
+        : kpiOf(c, sort.key)?.value;
+
     rows.sort((a, b) => {
-      const ka = kpiOf(a, sort.key);
-      const kb = kpiOf(b, sort.key);
-      return sort.dir * ((ka?.rank ?? 999) - (kb?.rank ?? 999));
+      const va = val(a);
+      const vb = val(b);
+
+      if (va == null && vb == null) return 0;
+      if (va == null) return 1;
+      if (vb == null) return -1;
+
+      if (typeof va === "string") return d * va.localeCompare(vb);
+
+      return d * (Number(va) - Number(vb));
     });
+
     return rows;
-  }, [clinics, sort]);
+  }, [clinics, sort, filters, tableCols]);
 
-  const toggleSort = (key) =>
-    setSort((s) => (s.key === key ? { key, dir: -s.dir } : { key, dir: 1 }));
+  const setFilter = (key, patch) =>
+    setFilters((prev) => ({
+      ...prev,
+      [key]: { op: "gte", v1: "", v2: "", ...prev[key], ...patch },
+    }));
 
-  const needAttention = insights.filter(
-    (i) => i.assessment === "Negative",
+  const activeFilterCount = [NAME_KEY, ...tableCols.map((g) => g.key)].filter(
+    (key) => filterActive(key, filters[key]),
   ).length;
-  const strong = insights.filter((i) => i.assessment === "Positive").length;
+
+  // none -> ascending -> descending -> none
+  const toggleSort = (key) =>
+    setSort((s) => {
+      if (s.key !== key) return { key, dir: "asc" };
+      if (s.dir === "asc") return { key, dir: "desc" };
+      return { key: null, dir: null };
+    });
+
+  const dirOf = (key) => (sort.key === key ? sort.dir : null);
+
+  const ariaSort = (key) =>
+    dirOf(key) === "asc"
+      ? "ascending"
+      : dirOf(key) === "desc"
+        ? "descending"
+        : "none";
+
+  // Click a KPI card: open that KPI's category in the table, sorted best
+  // first, and scroll to the table.
+  const goToTable = (key) => {
+    const g = groupMap[key];
+
+    if (!g) return;
+
+    setTab(g.category);
+    setSort({ key, dir: g.higherIsBetter === false ? "asc" : "desc" });
+
+    requestAnimationFrame(() => {
+      tableRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  };
+
+  const needAttention = attention.length;
+  const strong = strongList.length;
 
   const countedEnd = hasData
     ? data.isPartialPeriod && data.dataThrough
@@ -261,6 +405,25 @@ const ClinicComparisonTab = () => {
 
   const openClinic = (id) => setDrawerId(id);
 
+  const renderInsight = (i, idx) => (
+    <div
+      className="cc-i"
+      key={`${i.clinicId}-${i.key}-${idx}`}
+      onClick={() => openClinic(i.clinicId)}
+    >
+      <span
+        className="cc-dot"
+        style={{
+          background: i.assessment === "Positive" ? GREEN : RED,
+        }}
+      />
+      <div>
+        <div className="cc-it">{i.clinicName}</div>
+        <div className="cc-im">{insightText(i)}</div>
+      </div>
+    </div>
+  );
+
   return (
     <div className="cc-wrap">
       <style>{`
@@ -272,6 +435,9 @@ const ClinicComparisonTab = () => {
         .cc-chip{background:#fff;border:1px solid #e2e8f0;border-radius:999px;padding:2px 10px;font-size:12px;color:#475569;display:inline-flex;gap:4px;align-items:center}
         .cc-cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:14px}
         .cc-card{background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(15,23,42,.08);padding:12px 14px;min-width:0}
+        .cc-card.click{cursor:pointer;transition:box-shadow .15s ease,transform .15s ease}
+        .cc-card.click:hover{box-shadow:0 4px 12px rgba(37,99,235,.18);transform:translateY(-1px)}
+        .cc-card.click:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
         .cc-card-t{font-size:12px;color:#475569;min-height:32px}
         .cc-card-v{font-size:22px;font-weight:700;color:#0f172a;line-height:1.2;margin-top:2px}
         .cc-card-s{font-size:11px;color:#64748b;margin:2px 0 8px}
@@ -322,9 +488,12 @@ const ClinicComparisonTab = () => {
         .cc-fill.pos{background:${GREEN}}
         .cc-fill.neg{background:${RED}}
         .cc-bm{position:absolute;top:-2px;bottom:-2px;width:2px;background:#0f172a}
-        .cc-bv{text-align:right;font-weight:600;color:#0f172a;white-space:nowrap}
+        .cc-bv{font-weight:600;color:#0f172a;white-space:nowrap;margin-left:15px}
         .cc-note{font-size:11px;color:#64748b;margin-top:8px}
         .cc-ins{max-height:520px;overflow-y:auto}
+        .cc-sh{font-size:12px;font-weight:700;margin:6px 0 2px;display:flex;align-items:center;gap:6px}
+        .cc-sh.bad{color:#b91c1c}
+        .cc-sh.good{color:#047857;margin-top:12px}
         .cc-i{display:flex;gap:8px;padding:8px 0;border-bottom:1px solid #f1f5f9;cursor:pointer}
         .cc-i:last-child{border-bottom:0}
         .cc-i:hover{background:#f8fafc}
@@ -338,9 +507,29 @@ const ClinicComparisonTab = () => {
         .cc-tw{overflow-x:auto}
         .cc-table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
         .cc-table th{background:#f8fafc;text-align:right;font-size:12px;color:#475569;font-weight:700;padding:8px 10px;border-bottom:1px solid #e5e7eb;white-space:nowrap;cursor:pointer;user-select:none}
+        .cc-table th:hover{background:#eef2ff}
         .cc-table th:first-child,.cc-table td:first-child{text-align:left;position:sticky;left:0;background:#fff;z-index:1;min-width:220px}
-        .cc-table th:first-child{background:#f8fafc;cursor:default}
+        .cc-table th:first-child{background:#f8fafc}
+        .cc-table th:first-child:hover{background:#eef2ff}
+        .cc-th{display:inline-flex;align-items:center;gap:6px}
+        .cc-sort{display:inline-flex;flex-direction:column;line-height:0;font-size:9px;color:#cbd5e1}
+        .cc-sort .anticon{display:block;height:9px}
+        .cc-sort .anticon.on{color:#2563eb}
+        .cc-filter-row th{background:#fff;cursor:default;padding:4px 6px;font-weight:400}
+        .cc-filter-row th:hover{background:#fff}
+        .cc-filter-row th:first-child{background:#fff}
+        .cc-filter-row th:first-child:hover{background:#fff}
+        .cc-fnum{display:flex;gap:4px;align-items:center;justify-content:flex-end}
+        .cc-fop{border:1px solid #d1d5db;border-radius:6px;padding:2px 2px;font-size:12px;background:#fff;cursor:pointer;max-width:74px}
+        .cc-fi{width:100%;min-width:70px;border:1px solid #d1d5db;border-radius:6px;padding:2px 6px;font-size:12px;background:#fff}
+        .cc-fi.on{border-color:#2563eb;background:#f5f8ff}
+        .cc-fi:focus,.cc-fop:focus{outline:none;border-color:#2563eb}
+        .cc-fcount{font-size:12px;color:#64748b;font-weight:600;display:inline-flex;align-items:center;gap:8px;margin-right:6px}
+        .cc-fclear{border:0;background:transparent;color:#2563eb;cursor:pointer;font-size:12px;font-weight:600;padding:0}
+        .cc-fclear:hover{text-decoration:underline}
+        .cc-nomatch{text-align:center !important;color:#64748b;padding:18px !important}
         .cc-table td{padding:8px 10px;border-bottom:1px solid #f1f5f9;text-align:right;white-space:nowrap;vertical-align:top}
+        .cc-table td.cc-hl{background:#f5f8ff}
         .cc-table tbody tr:hover td{background:#f8fafc}
         .cc-table tfoot td{font-weight:700;background:#f8fafc}
         .cc-link{border:0;background:transparent;color:#2563eb;padding:0;cursor:pointer;text-align:left;font-size:13px}
@@ -424,13 +613,26 @@ const ClinicComparisonTab = () => {
         </div>
       ) : (
         <>
-          {/* Cards */}
+          {/* Cards: click to jump to the table */}
           <div className="cc-cards">
             {CARD_KEYS.map((key) => {
               const g = groupMap[key];
               if (!g) return null;
               return (
-                <div className="cc-card" key={key}>
+                <div
+                  className="cc-card click"
+                  key={key}
+                  role="button"
+                  tabIndex={0}
+                  title="Show in the All clinics table"
+                  onClick={() => goToTable(key)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      goToTable(key);
+                    }
+                  }}
+                >
                   <div className="cc-card-t">{g.name}</div>
                   <div className="cc-card-v">
                     {isRatio(g)
@@ -553,31 +755,36 @@ const ClinicComparisonTab = () => {
                     No clinic is far from the all-clinics figures.
                   </div>
                 ) : (
-                  insights.map((i, idx) => (
-                    <div
-                      className="cc-i"
-                      key={`${i.clinicId}-${i.key}-${idx}`}
-                      onClick={() => openClinic(i.clinicId)}
-                    >
-                      <span
-                        className="cc-dot"
-                        style={{
-                          background: i.assessment === "Positive" ? GREEN : RED,
-                        }}
-                      />
-                      <div>
-                        <div className="cc-it">{i.clinicName}</div>
-                        <div className="cc-im">{insightText(i)}</div>
-                      </div>
-                    </div>
-                  ))
+                  <>
+                    {attention.length > 0 && (
+                      <>
+                        <div className="cc-sh bad">
+                          Need attention ({attention.length})
+                        </div>
+                        {attention.map(renderInsight)}
+                      </>
+                    )}
+
+                    {strongList.length > 0 && (
+                      <>
+                        <div className="cc-sh good">
+                          Strong results ({strongList.length})
+                        </div>
+                        {strongList.map(renderInsight)}
+                      </>
+                    )}
+                  </>
                 )}
               </div>
             </div>
           </div>
 
           {/* All clinics table */}
-          <div className="cc-panel">
+          <div
+            className="cc-panel"
+            ref={tableRef}
+            style={{ scrollMarginTop: 80 }}
+          >
             <div className="cc-ph">
               <div className="cc-pt">
                 All clinics
@@ -588,6 +795,18 @@ const ClinicComparisonTab = () => {
                 </Tooltip>
               </div>
               <div className="cc-tabs" role="tablist">
+                {activeFilterCount > 0 && (
+                  <span className="cc-fcount">
+                    {tableRows.length} of {clinics.length} clinics
+                    <button
+                      type="button"
+                      className="cc-fclear"
+                      onClick={() => setFilters({})}
+                    >
+                      Clear filters
+                    </button>
+                  </span>
+                )}
                 {[...CATEGORIES, "All"].map((t) => (
                   <button
                     key={t}
@@ -604,20 +823,105 @@ const ClinicComparisonTab = () => {
               <table className="cc-table">
                 <thead>
                   <tr>
-                    <th>Clinic</th>
+                    <th
+                      aria-sort={ariaSort(NAME_KEY)}
+                      tabIndex={0}
+                      onClick={() => toggleSort(NAME_KEY)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") toggleSort(NAME_KEY);
+                      }}
+                    >
+                      <span className="cc-th">
+                        Clinic
+                        <SortIcon dir={dirOf(NAME_KEY)} />
+                      </span>
+                    </th>
                     {tableCols.map((g) => (
-                      <th key={g.key} onClick={() => toggleSort(g.key)}>
-                        {g.name}
-                        {sort.key === g.key
-                          ? sort.dir === 1
-                            ? " ↓"
-                            : " ↑"
-                          : ""}
+                      <th
+                        key={g.key}
+                        aria-sort={ariaSort(g.key)}
+                        tabIndex={0}
+                        onClick={() => toggleSort(g.key)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") toggleSort(g.key);
+                        }}
+                      >
+                        <span className="cc-th">
+                          {g.name}
+                          <SortIcon dir={dirOf(g.key)} />
+                        </span>
                       </th>
                     ))}
                   </tr>
+                  <tr className="cc-filter-row">
+                    <th>
+                      <input
+                        className={`cc-fi ${filterActive(NAME_KEY, filters[NAME_KEY]) ? "on" : ""}`}
+                        placeholder="Filter clinic…"
+                        value={filters[NAME_KEY]?.v1 || ""}
+                        onChange={(e) =>
+                          setFilter(NAME_KEY, { v1: e.target.value })
+                        }
+                      />
+                    </th>
+                    {tableCols.map((g) => {
+                      const f = filters[g.key] || {
+                        op: "gte",
+                        v1: "",
+                        v2: "",
+                      };
+
+                      return (
+                        <th key={g.key}>
+                          <div className="cc-fnum">
+                            <select
+                              className="cc-fop"
+                              value={f.op}
+                              aria-label={`${g.name} filter type`}
+                              onChange={(e) =>
+                                setFilter(g.key, { op: e.target.value })
+                              }
+                            >
+                              {NUM_OPS.map(([v, l]) => (
+                                <option key={v} value={v}>
+                                  {l}
+                                </option>
+                              ))}
+                            </select>
+                            <input
+                              className={`cc-fi ${filterActive(g.key, f) ? "on" : ""}`}
+                              type="number"
+                              placeholder={f.op === "btw" ? "From" : "Value"}
+                              value={f.v1}
+                              onChange={(e) =>
+                                setFilter(g.key, { v1: e.target.value })
+                              }
+                            />
+                            {f.op === "btw" && (
+                              <input
+                                className={`cc-fi ${filterActive(g.key, f) ? "on" : ""}`}
+                                type="number"
+                                placeholder="To"
+                                value={f.v2}
+                                onChange={(e) =>
+                                  setFilter(g.key, { v2: e.target.value })
+                                }
+                              />
+                            )}
+                          </div>
+                        </th>
+                      );
+                    })}
+                  </tr>
                 </thead>
                 <tbody>
+                  {tableRows.length === 0 && (
+                    <tr>
+                      <td colSpan={tableCols.length + 1} className="cc-nomatch">
+                        No clinics match the filters.
+                      </td>
+                    </tr>
+                  )}
                   {tableRows.map((c) => (
                     <tr key={c.clinicId}>
                       <td>
@@ -631,11 +935,17 @@ const ClinicComparisonTab = () => {
                       </td>
                       {tableCols.map((g) => {
                         const k = kpiOf(c, g.key);
-                        if (!k) return <td key={g.key}>—</td>;
+                        const hl = sort.key === g.key ? "cc-hl" : "";
+                        if (!k)
+                          return (
+                            <td key={g.key} className={hl}>
+                              —
+                            </td>
+                          );
                         const cls = colourClass(k, g);
                         const share = shareText(k, g);
                         return (
-                          <td key={g.key}>
+                          <td key={g.key} className={hl}>
                             <span className={`cc-cv ${cls}`}>
                               {fmtKpi(k.value, g)}
                             </span>
@@ -666,11 +976,6 @@ const ClinicComparisonTab = () => {
                 </tfoot>
               </table>
             </div>
-            {/* <div className="cc-foot">
-              The small grey number is the rank (1 = best). Colour is used only
-              for rates and per-visit values, so clinic size doesn't decide red
-              or green. Click a column header to sort.
-            </div> */}
           </div>
           <div className="cc-foot">{HELP_ROWS[HELP_ROWS.length - 1][1]}</div>
         </>

@@ -194,6 +194,61 @@ const CARD_FILTER = {
   "Treatment after campaign": { res: "All", met: "CameIn" },
 };
 
+const EMPTY_CF = {
+  name: "",
+  phone: "",
+  campaign: "",
+  result: "",
+  added: { op: "eq", v1: "", v2: "" },
+  booked: { op: "eq", v1: "", v2: "" },
+  cameIn: { op: "eq", v1: "", v2: "" },
+  treatment: { op: "gte", v1: "", v2: "" },
+};
+
+const toNum = (v) =>
+  v === "" || v == null || Number.isNaN(Number(v)) ? null : Number(v);
+
+const toDateStr = (v) => (v ? String(v).slice(0, 10) : null);
+
+const rangeActive = (f, parse) =>
+  !!f && (parse(f.v1) != null || (f.op === "btw" && parse(f.v2) != null));
+
+const rangeMatch = (value, f, parse) => {
+  if (value == null || value === "") return false;
+
+  const a = parse(f.v1);
+  const b = parse(f.v2);
+
+  switch (f.op) {
+    case "gt":
+      return a == null || value > a;
+    case "gte":
+      return a == null || value >= a;
+    case "lt":
+      return a == null || value < a;
+    case "lte":
+      return a == null || value <= a;
+    case "eq":
+      return (
+        a == null ||
+        (typeof value === "number" ? Math.abs(value - a) < 0.005 : value === a)
+      );
+    case "btw":
+      return (a == null || value >= a) && (b == null || value <= b);
+    default:
+      return true;
+  }
+};
+
+const FILTER_OPS = [
+  ["gte", "≥"],
+  ["gt", ">"],
+  ["lte", "≤"],
+  ["lt", "<"],
+  ["eq", "="],
+  ["btw", "Between"],
+];
+
 const CampaignResultsTab = () => {
   const { CampaignResult, isLoadingCampaign } = useSelector(
     (s) => s.patientFormsSlices,
@@ -201,7 +256,7 @@ const CampaignResultsTab = () => {
   const { setPatientInputFields } = useContext(Context);
   const [searchPatientOverviewModal, setSearchPatientOverviewModal] =
     useState(false);
-
+  const [cf, setCf] = useState(EMPTY_CF);
   const data = Array.isArray(CampaignResult)
     ? CampaignResult[0]
     : CampaignResult;
@@ -264,9 +319,9 @@ const CampaignResultsTab = () => {
     setPage(1);
     setOpen({});
   }, [data]);
-
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
+
     return patients.filter((p) => {
       if (campaign !== "All") {
         const sameCampaign =
@@ -276,18 +331,64 @@ const CampaignResultsTab = () => {
 
         if (!sameCampaign) return false;
       }
+
       if (result !== "All" && p.result !== result) return false;
+
       if (metric === "CameIn" && !(p.firstVisitAfter || p.visitsAfter > 0))
         return false;
+
       if (metric === "Broke" && !(p.bookedThenBroken > 0)) return false;
+
       if (
         q &&
         !`${p.patientName || ""} ${p.phone || ""}`.toLowerCase().includes(q)
       )
         return false;
+
+      // Patient column
+      if (cf.name && !norm(p.patientName).includes(norm(cf.name))) return false;
+
+      // Phone column
+      if (cf.phone && !norm(p.phone).includes(norm(cf.phone))) return false;
+
+      // Campaign column
+      if (cf.campaign && !norm(p.campaignName).includes(norm(cf.campaign)))
+        return false;
+
+      // Result column
+      if (cf.result && p.result !== cf.result) return false;
+
+      // Added date
+      if (
+        rangeActive(cf.added, toDateStr) &&
+        !rangeMatch(toDateStr(p.addedOn), cf.added, toDateStr)
+      )
+        return false;
+
+      // Appointment booked date
+      if (
+        rangeActive(cf.booked, toDateStr) &&
+        !rangeMatch(toDateStr(p.bookedAppointmentDate), cf.booked, toDateStr)
+      )
+        return false;
+
+      // Came in date
+      if (
+        rangeActive(cf.cameIn, toDateStr) &&
+        !rangeMatch(toDateStr(p.firstVisitAfter), cf.cameIn, toDateStr)
+      )
+        return false;
+
+      // Treatment amount
+      if (
+        rangeActive(cf.treatment, toNum) &&
+        !rangeMatch(Number(p.productionAfter || 0), cf.treatment, toNum)
+      )
+        return false;
+
       return true;
     });
-  }, [patients, campaign, selRow, result, metric, search]);
+  }, [patients, campaign, selRow, result, metric, search, cf]);
 
   useEffect(() => {
     const max = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
@@ -341,9 +442,7 @@ const CampaignResultsTab = () => {
     URL.revokeObjectURL(url);
   };
 
-  // What the numbers above say this filter should contain (null = unknown).
-  // One campaign: compared with list rows. All campaigns: compared with
-  // distinct patients (a patient in two campaigns has two rows).
+
   const src = selRow || (campaign === "All" ? sm : null);
 
   const expected =
@@ -415,7 +514,28 @@ const CampaignResultsTab = () => {
       tip: "Value of treatment done for these patients from the day after they were added, within 90 days.",
     },
   ];
+  const setText = (key, value) => {
+    setCf((f) => ({ ...f, [key]: value }));
+    setPage(1);
+  };
 
+  const setRange = (key, patch) => {
+    setCf((f) => ({
+      ...f,
+      [key]: { ...f[key], ...patch },
+    }));
+    setPage(1);
+  };
+  const activeFilters =
+    [cf.name, cf.phone, cf.campaign, cf.result].filter(
+      (v) => String(v).trim() !== "",
+    ).length +
+    [
+      rangeActive(cf.added, toDateStr),
+      rangeActive(cf.booked, toDateStr),
+      rangeActive(cf.cameIn, toDateStr),
+      rangeActive(cf.treatment, toNum),
+    ].filter(Boolean).length;
   return (
     <div className="pf-card">
       <div className="pf-card-head">
@@ -679,6 +799,86 @@ const CampaignResultsTab = () => {
               <th>Appointment booked</th>
               <th>Came in</th>
               <th>Treatment</th>
+            </tr>
+
+            {/* Column filters */}
+            <tr className="nn-filter-row">
+              <th>
+                <input
+                  placeholder="Patient"
+                  value={cf.name}
+                  onChange={(e) => setText("name", e.target.value)}
+                />
+              </th>
+
+              <th>
+                <input
+                  placeholder="Phone"
+                  value={cf.phone}
+                  onChange={(e) => setText("phone", e.target.value)}
+                />
+              </th>
+
+              <th>
+                <input
+                  placeholder="Campaign"
+                  value={cf.campaign}
+                  onChange={(e) => setText("campaign", e.target.value)}
+                />
+              </th>
+
+              <th>
+                <input
+                  type="date"
+                  value={cf.added.v1}
+                  onChange={(e) =>
+                    setRange("added", { op: "eq", v1: e.target.value })
+                  }
+                />
+              </th>
+
+              <th>
+                <select
+                  value={cf.result}
+                  onChange={(e) => setText("result", e.target.value)}
+                >
+                  <option value="">All</option>
+                  <option value="NotBooked">Not booked</option>
+                  <option value="Waiting">Waiting</option>
+                  <option value="Booked">Booked</option>
+                </select>
+              </th>
+
+              <th>
+                <input
+                  type="date"
+                  value={cf.booked.v1}
+                  onChange={(e) =>
+                    setRange("booked", { op: "eq", v1: e.target.value })
+                  }
+                />
+              </th>
+
+              <th>
+                <input
+                  type="date"
+                  value={cf.cameIn.v1}
+                  onChange={(e) =>
+                    setRange("cameIn", { op: "eq", v1: e.target.value })
+                  }
+                />
+              </th>
+
+              <th>
+                <input
+                  type="number"
+                  placeholder="Amount ≥"
+                  value={cf.treatment.v1}
+                  onChange={(e) =>
+                    setRange("treatment", { op: "gte", v1: e.target.value })
+                  }
+                />
+              </th>
             </tr>
           </thead>
           <tbody>

@@ -1,7 +1,12 @@
 import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import { Button, Pagination, Skeleton, Tooltip, Modal } from "antd";
-import { InfoCircleOutlined, QuestionCircleOutlined } from "@ant-design/icons";
+import {
+  CaretDownOutlined,
+  CaretUpOutlined,
+  InfoCircleOutlined,
+  QuestionCircleOutlined,
+} from "@ant-design/icons";
 import moment from "moment-timezone";
 import SearchPatientOverview from "../../../components/PatientOverviews/SearchPatientOverview";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
@@ -95,6 +100,77 @@ const FILTERS = [
   ["planned", "Not booked, planned treatment"],
   ["newExam", "Not booked, new-patient exam"],
 ];
+
+
+
+const toNum = (x) =>
+  x === "" || x == null || Number.isNaN(Number(x)) ? null : Number(x);
+
+const toDateStr = (x) => (x ? String(x).slice(0, 10) : null);
+
+const rangeActive = (f, parse) =>
+  !!f && (parse(f.v1) != null || (f.op === "btw" && parse(f.v2) != null));
+
+const rangeMatch = (value, f, parse, isDate) => {
+  if (value == null || value === "") return false;
+
+  const a = parse(f.v1);
+  const b = parse(f.v2);
+
+  switch (f.op) {
+    case "gt":
+      return a == null || value > a;
+    case "gte":
+      return a == null || value >= a;
+    case "lt":
+      return a == null || value < a;
+    case "lte":
+      return a == null || value <= a;
+    case "eq":
+      return a == null || (isDate ? value === a : Math.abs(value - a) < 0.005);
+    case "btw":
+      return (a == null || value >= a) && (b == null || value <= b);
+    default:
+      return true;
+  }
+};
+
+const EMPTY_CF = {
+  name: "",
+  phone: "",
+  procs: "",
+  prov: "",
+  status: "",
+  visit: { op: "gte", v1: "", v2: "" },
+  fee: { op: "gte", v1: "", v2: "" },
+};
+
+const hasText = (value, q) =>
+  !String(q || "").trim() ||
+  String(value || "")
+    .toLowerCase()
+    .includes(String(q).trim().toLowerCase());
+
+// text of each sortable column
+const SORT_VAL = {
+  name: (p) => (p.patientName || "").toLowerCase(),
+  phone: (p) => p.phone || "",
+  visit: (p) => toDateStr(p.lastVisit) || "",
+  procs: (p) =>
+    p.lastVisitProcedures ? procs(p.lastVisitProcedures).toLowerCase() : "",
+  prov: (p) => provName(p.lastVisitProvider).toLowerCase(),
+  fee: (p) => p.treatmentPlannedFee || 0,
+  status: (p) => (STATUS[p.followUpStatus] || {}).text || "",
+};
+
+// Always-visible sort indicator: both carets shown, active one highlighted.
+const SortIcon = ({ dir }) => (
+  <span className="nf-sort" aria-hidden="true">
+    <CaretUpOutlined className={dir === "asc" ? "on" : ""} />
+    <CaretDownOutlined className={dir === "desc" ? "on" : ""} />
+  </span>
+);
+
 const SectionLoader = ({ rows = 3, height = 16 }) => (
   <div className="nn-section-loader">
     {Array.from({ length: rows }).map((_, i) => (
@@ -194,6 +270,17 @@ const HelpModal = ({ open, onClose }) => (
         </li>
         <li>
           <strong>Search:</strong> Search by patient name or phone number.
+        </li>
+        <li>
+          <strong>Column filters:</strong> The row under the table headings
+          filters each column. Type part of a name, phone, procedure or
+          provider; pick a status; or choose a condition (≥, &gt;, ≤, &lt;, =,
+          Between) and enter a number or date for Last visit and Planned
+          treatment.
+        </li>
+        <li>
+          <strong>Sorting:</strong> Click any column heading: first click
+          ascending, second descending, third clears the sort.
         </li>
         <li>
           <strong>Export:</strong> Downloads the currently filtered patient list
@@ -413,7 +500,9 @@ const NoNextAppointmentTab = () => {
   const [visitType, setVisitType] = useState("All");
   const [status, setStatus] = useState("notBooked");
   const [search, setSearch] = useState("");
+  // dir: "asc" | "desc" | null (null = original order)
   const [sort, setSort] = useState({ key: "fee", dir: "desc" });
+  const [cf, setCf] = useState(EMPTY_CF); // column filters
   const [page, setPage] = useState(1);
   const [open, setOpen] = useState({});
 
@@ -436,6 +525,7 @@ const NoNextAppointmentTab = () => {
     setVisitType("All");
     setStatus("notBooked");
     setSearch("");
+    setCf(EMPTY_CF);
     setPage(1);
     setOpen({});
   }, [data]);
@@ -466,6 +556,9 @@ const NoNextAppointmentTab = () => {
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
+    const visitOn = rangeActive(cf.visit, toDateStr);
+    const feeOn = rangeActive(cf.fee, toNum);
+
     const list = patients.filter((p) => {
       if (visitType !== "All" && p.visitType !== visitType) return false;
       if (status === "notBooked" && !isNotBooked(p)) return false;
@@ -482,18 +575,52 @@ const NoNextAppointmentTab = () => {
         !`${p.patientName || ""} ${p.phone || ""}`.toLowerCase().includes(q)
       )
         return false;
+
+      // column filters
+      if (!hasText(p.patientName, cf.name)) return false;
+      if (!hasText(p.phone, cf.phone)) return false;
+      if (
+        !hasText(
+          `${procs(p.lastVisitProcedures)} ${p.lastVisitProcedures || ""}`,
+          cf.procs,
+        )
+      )
+        return false;
+      if (!hasText(provName(p.lastVisitProvider), cf.prov)) return false;
+      if (cf.status && p.followUpStatus !== cf.status) return false;
+      if (
+        visitOn &&
+        !rangeMatch(toDateStr(p.lastVisit), cf.visit, toDateStr, true)
+      )
+        return false;
+      if (
+        feeOn &&
+        !rangeMatch(p.treatmentPlannedFee || 0, cf.fee, toNum, false)
+      )
+        return false;
+
       return true;
     });
-    const val = {
-      name: (p) => (p.patientName || "").toLowerCase(),
-      visit: (p) => p.lastVisit || "",
-      fee: (p) => p.treatmentPlannedFee || 0,
-    }[sort.key];
+
+    if (!sort.key || !sort.dir) return list;
+
+    const val = SORT_VAL[sort.key];
     const d = sort.dir === "asc" ? 1 : -1;
-    return [...list].sort((a, b) =>
-      val(a) > val(b) ? d : val(a) < val(b) ? -d : 0,
-    );
-  }, [patients, status, search, sort]);
+
+    return [...list].sort((a, b) => {
+      const va = val(a);
+      const vb = val(b);
+
+      // empty values always last
+      if (va === "" && vb === "") return 0;
+      if (va === "") return 1;
+      if (vb === "") return -1;
+
+      if (typeof va === "string") return d * va.localeCompare(vb);
+
+      return d * (va - vb);
+    });
+  }, [patients, status, visitType, search, sort, cf]);
 
   useEffect(() => {
     const max = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
@@ -502,16 +629,63 @@ const NoNextAppointmentTab = () => {
 
   const pageRows = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const rowKey = (p) => p.patientId ?? p.opdPatNum;
+
+  // none -> ascending -> descending -> none
   const toggleSort = (key) => {
-    setSort((s) =>
-      s.key === key
-        ? { key, dir: s.dir === "asc" ? "desc" : "asc" }
-        : { key, dir: key === "name" ? "asc" : "desc" },
-    );
+    setSort((s) => {
+      if (s.key !== key) return { key, dir: "asc" };
+      if (s.dir === "asc") return { key, dir: "desc" };
+      return { key: null, dir: null };
+    });
     setPage(1);
   };
-  const arrow = (key) =>
-    sort.key === key ? (sort.dir === "asc" ? " ▲" : " ▼") : "";
+
+  const dirOf = (key) => (sort.key === key ? sort.dir : null);
+
+  const sortTh = (key, label) => (
+    <th
+      className="nn-sort"
+      aria-sort={
+        dirOf(key) === "asc"
+          ? "ascending"
+          : dirOf(key) === "desc"
+            ? "descending"
+            : "none"
+      }
+      tabIndex={0}
+      onClick={() => toggleSort(key)}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") toggleSort(key);
+      }}
+    >
+      <span className="nf-th">
+        {label}
+        <SortIcon dir={dirOf(key)} />
+      </span>
+    </th>
+  );
+
+  // column filter setters
+  const setText = (key, v) => {
+    setCf((f) => ({ ...f, [key]: v }));
+    setPage(1);
+  };
+
+  const setRange = (key, patch) => {
+    setCf((f) => ({ ...f, [key]: { ...f[key], ...patch } }));
+    setPage(1);
+  };
+
+  const activeFilters = [
+    String(cf.name).trim() !== "",
+    String(cf.phone).trim() !== "",
+    String(cf.procs).trim() !== "",
+    String(cf.prov).trim() !== "",
+    cf.status !== "",
+    rangeActive(cf.visit, toDateStr),
+    rangeActive(cf.fee, toNum),
+  ].filter(Boolean).length;
+
   const pick = (v) => {
     setStatus(v);
     setPage(1);
@@ -604,6 +778,21 @@ const NoNextAppointmentTab = () => {
 
   return (
     <div className="pf-card">
+      <style>{`
+        .nf-th{display:inline-flex;align-items:center;gap:6px}
+        .nf-sort{display:inline-flex;flex-direction:column;line-height:0;font-size:9px;color:#cbd5e1}
+        .nf-sort .anticon{display:block;height:9px}
+        .nf-sort .anticon.on{color:#2563eb}
+        .nf-filter-row th{background:#fff;cursor:default;padding:4px 6px;font-weight:400}
+        .nf-fi{width:100%;min-width:80px;border:1px solid #d1d5db;border-radius:6px;padding:3px 6px;font-size:12px;background:#fff}
+        .nf-fi.on{border-color:#2563eb;background:#f5f8ff}
+        .nf-fi:focus,.nf-fop:focus{outline:none;border-color:#2563eb}
+        .nf-frange{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+        .nf-fop{border:1px solid #d1d5db;border-radius:6px;padding:3px 2px;font-size:12px;background:#fff;cursor:pointer;max-width:84px}
+        .nf-fclear{border:0;background:transparent;color:#2563eb;cursor:pointer;font-size:12px;font-weight:600;padding:0 6px}
+        .nf-fclear:hover{text-decoration:underline}
+      `}</style>
+
       <div className="pf-card-head">
         <div>
           <div className="pf-card-title">
@@ -673,7 +862,6 @@ const NoNextAppointmentTab = () => {
                 type="button"
                 key={b.name}
                 className={`nn-bar-row ${provider === b.name ? "active" : ""}`}
-              
               >
                 <span className="nn-bar-name">{provName(b.name)}</span>
                 <span className="nn-track">
@@ -712,7 +900,6 @@ const NoNextAppointmentTab = () => {
                   type="button"
                   key={v.name}
                   className={`nn-col ${visitType === v.name ? "active" : ""}`}
-                
                 >
                   <b>{v.rebookedPercentage}%</b>
                   <span
@@ -753,6 +940,18 @@ const NoNextAppointmentTab = () => {
           <Tooltip title={HELP.list}>
             <InfoCircleOutlined className="pf-info" />
           </Tooltip>
+          {!loading && activeFilters > 0 && (
+            <button
+              type="button"
+              className="nf-fclear"
+              onClick={() => {
+                setCf(EMPTY_CF);
+                setPage(1);
+              }}
+            >
+              Clear column filters
+            </button>
+          )}
         </div>
         <div className="nn-filters">
           {loading ? (
@@ -823,19 +1022,104 @@ const NoNextAppointmentTab = () => {
         <table className="pf-table">
           <thead>
             <tr>
-              <th className="nn-sort" onClick={() => toggleSort("name")}>
-                Patient{arrow("name")}
+              {sortTh("name", "Patient")}
+              {sortTh("phone", "Phone")}
+              {sortTh("visit", "Last visit")}
+              {sortTh("procs", "Done at last visit")}
+              {sortTh("prov", "Provider")}
+              {sortTh("fee", "Planned treatment")}
+              {sortTh("status", "Status")}
+            </tr>
+            <tr className="nf-filter-row">
+              <th>
+                <input
+                  className={`nf-fi ${String(cf.name).trim() ? "on" : ""}`}
+                  placeholder="Filter…"
+                  value={cf.name}
+                  onChange={(e) => setText("name", e.target.value)}
+                />
               </th>
-              <th>Phone</th>
-              <th className="nn-sort" onClick={() => toggleSort("visit")}>
-                Last visit{arrow("visit")}
+              <th>
+                <input
+                  className={`nf-fi ${String(cf.phone).trim() ? "on" : ""}`}
+                  placeholder="Filter…"
+                  value={cf.phone}
+                  onChange={(e) => setText("phone", e.target.value)}
+                />
               </th>
-              <th>Done at last visit</th>
-              <th>Provider</th>
-              <th className="nn-sort" onClick={() => toggleSort("fee")}>
-                Planned treatment{arrow("fee")}
+              <th>
+                <div className="nf-frange">
+               
+                  <input
+                    type="date"
+                    className={`nf-fi ${rangeActive(cf.visit, toDateStr) ? "on" : ""}`}
+                    value={cf.visit.v1}
+                    onChange={(e) => setRange("visit", { v1: e.target.value })}
+                  />
+                  {cf.visit.op === "btw" && (
+                    <input
+                      type="date"
+                      className={`nf-fi ${rangeActive(cf.visit, toDateStr) ? "on" : ""}`}
+                      value={cf.visit.v2}
+                      onChange={(e) =>
+                        setRange("visit", { v2: e.target.value })
+                      }
+                    />
+                  )}
+                </div>
               </th>
-              <th>Status</th>
+              <th>
+                <input
+                  className={`nf-fi ${String(cf.procs).trim() ? "on" : ""}`}
+                  placeholder="Filter…"
+                  value={cf.procs}
+                  onChange={(e) => setText("procs", e.target.value)}
+                />
+              </th>
+              <th>
+                <input
+                  className={`nf-fi ${String(cf.prov).trim() ? "on" : ""}`}
+                  placeholder="Filter…"
+                  value={cf.prov}
+                  onChange={(e) => setText("prov", e.target.value)}
+                />
+              </th>
+              <th>
+                <div className="nf-frange">
+              
+                  <input
+                    type="number"
+                    className={`nf-fi ${rangeActive(cf.fee, toNum) ? "on" : ""}`}
+                    placeholder={cf.fee.op === "btw" ? "From" : "Value"}
+                    value={cf.fee.v1}
+                    onChange={(e) => setRange("fee", { v1: e.target.value })}
+                  />
+                  {cf.fee.op === "btw" && (
+                    <input
+                      type="number"
+                      className={`nf-fi ${rangeActive(cf.fee, toNum) ? "on" : ""}`}
+                      placeholder="To"
+                      value={cf.fee.v2}
+                      onChange={(e) => setRange("fee", { v2: e.target.value })}
+                    />
+                  )}
+                </div>
+              </th>
+              <th>
+                <select
+                  className={`nf-fi ${cf.status ? "on" : ""}`}
+                  aria-label="Status filter"
+                  value={cf.status}
+                  onChange={(e) => setText("status", e.target.value)}
+                >
+                  <option value="">All</option>
+                  {Object.entries(STATUS).map(([v, s]) => (
+                    <option key={v} value={v}>
+                      {s.text}
+                    </option>
+                  ))}
+                </select>
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -850,7 +1134,9 @@ const NoNextAppointmentTab = () => {
             ) : pageRows.length === 0 ? (
               <tr>
                 <td colSpan={8} className="pf-empty">
-                  No treatment visits in this period.
+                  {activeFilters > 0
+                    ? "No patients match the column filters."
+                    : "No treatment visits in this period."}
                 </td>
               </tr>
             ) : (

@@ -11,26 +11,26 @@
   .filter_icon {
     display: inline-block !important;
     cursor: pointer;
-    size:20 !important;
+    size: 20 !important;
     margin-left: -0px !important;
     margin-right: -12px !important;
   }
 }
-@media(max-width:768px){
-  .filtered_date{
-    gap:9px !important
+@media (max-width: 768px) {
+  .filtered_date {
+    gap: 9px !important;
   }
 }
 
-@media(max-width:768px){
-  .form_select{
+@media (max-width: 768px) {
+  .form_select {
     // margin-right: 15px !important;
-    width:90px !important
+    width: 90px !important;
   }
 }
-@media(max-width:768px){
-  .custom_dropdown{
-    width:118px !important
+@media (max-width: 768px) {
+  .custom_dropdown {
+    width: 118px !important;
   }
   // .custom_dropdown{
   //   margin-right: 55px !important;
@@ -38,12 +38,12 @@
 }
 
 .filter_popover_tag .ant-select-selector {
-  height: 40px; 
-  border-radius: 0px; 
-  border: 1px solid #ccc; 
+  height: 40px;
+  border-radius: 0px;
+  border: 1px solid #ccc;
   display: flex;
   align-items: center;
-  padding: 5px; 
+  padding: 5px;
 }
 
 .filter_popover_tag .ant-select-selection-placeholder {
@@ -52,13 +52,13 @@
 
 .filter_popover_tag .ant-select-selection-overflow {
   max-width: 100%;
-  overflow-x: auto; 
-  white-space: nowrap; 
+  overflow-x: auto;
+  white-space: nowrap;
 }
 .assign-tag-container {
   display: flex;
   align-items: center;
-  // gap: 4px; 
+  // gap: 4px;
   width: 60%;
 }
 
@@ -66,11 +66,11 @@
   flex-grow: 1;
   min-width: 200px;
 }
-@media(max-width:768px){
-  .filter_popover_tag{
-     min-width:177px !important
+@media (max-width: 768px) {
+  .filter_popover_tag {
+    min-width: 177px !important;
   }
-  .exportBtnn{
+  .exportBtnn {
     margin-right: 62px !important;
   }
 }
@@ -81,16 +81,14 @@
   }
 }
 
-
 /////////////filterdashboard css//////////////
-
 
 .fd-wrap {
   display: flex;
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
-  margin-left:15px
+  margin-left: 15px;
 }
 
 /* ---------- date pill ---------- */
@@ -104,7 +102,9 @@
   border: 1px solid #e4e7ec;
   border-radius: 10px;
   box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 .fd-field:hover {
   border-color: #b2ccff;
@@ -164,9 +164,15 @@
   box-shadow: 0 12px 32px rgba(16, 24, 40, 0.14);
   overflow: hidden;
 }
-.fd-range-popup .ant-picker-cell-in-view.ant-picker-cell-selected .ant-picker-cell-inner,
-.fd-range-popup .ant-picker-cell-in-view.ant-picker-cell-range-start .ant-picker-cell-inner,
-.fd-range-popup .ant-picker-cell-in-view.ant-picker-cell-range-end .ant-picker-cell-inner {
+.fd-range-popup
+  .ant-picker-cell-in-view.ant-picker-cell-selected
+  .ant-picker-cell-inner,
+.fd-range-popup
+  .ant-picker-cell-in-view.ant-picker-cell-range-start
+  .ant-picker-cell-inner,
+.fd-range-popup
+  .ant-picker-cell-in-view.ant-picker-cell-range-end
+  .ant-picker-cell-inner {
   background: #0d6efd;
   border-radius: 8px;
 }
@@ -199,7 +205,9 @@
   border: 1px solid #0d6efd;
   border-radius: 8px;
   box-shadow: none;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
 }
 .fd-search.btn:hover:not(:disabled),
 .fd-search.btn:active:not(:disabled) {
@@ -284,7 +292,9 @@
   text-transform: capitalize;
   text-decoration: none;
   border-radius: 8px;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
 }
 .bc-link:hover {
   color: #0d6efd;
@@ -508,7 +518,10 @@
   border-radius: 9px;
   color: #475467;
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 .of-icon-btn:hover:not(:disabled) {
   background: #eaf2ff;
@@ -594,7 +607,10 @@
   border: 1px solid #e4e7ec;
   border-radius: 8px;
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
 }
 .ar-pager__btn:hover:not(:disabled):not(.is-active) {
   background: #eaf2ff;
@@ -613,4 +629,28 @@
 .ar-pager__dots {
   padding: 0 4px;
   color: #98a2b3;
+}
+.nn-filter-row th {
+  padding: 6px 8px !important;
+  background: #f8fafc !important;
+}
+
+.nn-filter-row input,
+.nn-filter-row select {
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  padding: 4px 6px;
+  border: 1px solid #d1d5db;
+  border-radius: 5px;
+  background: #fff;
+  color: #374151;
+  font-size: 12px;
+  box-sizing: border-box;
+}
+
+.nn-filter-row input:focus,
+.nn-filter-row select:focus {
+  outline: none;
+  border-color: #1677ff;
 }
