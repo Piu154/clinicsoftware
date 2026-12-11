@@ -91,10 +91,12 @@ import {
 import { fetchenterpriseView } from "../../../redux/EnterPriseViewReportSlice/EnterPriseViewReportSlice";
 import { FiCalendar, FiArrowRight } from "react-icons/fi";
 import {
+  AppointmentConfirmationData,
   BusinessInsightsData,
   CampaignResultData,
   ClinicComparisionData,
   fetchFormsSummary,
+  NoShowRiskData,
   PatientsNoNtAppData,
 } from "../PracticeIQ/PatientFormsSlice";
 const { RangePicker } = DatePicker;
@@ -209,6 +211,16 @@ const FilterDashboard = ({
         promises.push(
           dispatch(
             BusinessInsightsData({ clinicId: inputFields, startDate, endDate }),
+          ),
+        );
+          promises.push(
+          dispatch(
+            NoShowRiskData({ clinicId: inputFields, startDate, endDate }),
+          ),
+        );
+           promises.push(
+          dispatch(
+            AppointmentConfirmationData({ clinicId: inputFields, startDate, endDate }),
           ),
         );
         promises.push(dispatch(ClinicComparisionData({ startDate, endDate })));
@@ -493,6 +505,14 @@ const FilterDashboard = ({
         promises.push(
           dispatch(
             BusinessInsightsData({ clinicId: inputFields, startDate, endDate }),
+          ),
+        ); promises.push(
+            dispatch(
+            NoShowRiskData({ clinicId: inputFields, startDate, endDate }),
+          ));
+            promises.push(
+          dispatch(
+            AppointmentConfirmationData({ clinicId: inputFields, startDate, endDate }),
           ),
         );
         promises.push(dispatch(ClinicComparisionData({ startDate, endDate })));

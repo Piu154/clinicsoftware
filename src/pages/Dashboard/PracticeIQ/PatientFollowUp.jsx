@@ -21,9 +21,14 @@ import {
   BusinessInsightsData,
   ClinicComparisionData,
 } from "./PatientFormsSlice";
+import AppointmentConfirmationTab from "./AppointmentConfirmationTab ";
+import NoShowRiskTab from "./NoShowRiskTab";
 
 const TIMEZONE = "America/Menominee";
 const DATE_FMT = "YYYY-MM-DD";
+
+// These tabs have their own date range and load their own data.
+const SELF_FETCH = ["confirm", "noshow"];
 
 const first = (value) => (Array.isArray(value) ? value[0] : value);
 
@@ -97,9 +102,18 @@ const PatientFollowUp = () => {
   // Patient Forms badge: today's total, taken from the forms fetch result.
   const [formsToday, setFormsToday] = useState({ clinic: "", value: null });
 
+  // Appointment Confirmation badge: tomorrow's not-confirmed appointments,
+  // reported by the tab itself.
+  const [confBadge, setConfBadge] = useState(null);
+
   const rangeKey = `${startDate}|${endDate}|${JSON.stringify(inputFields)}`;
 
   const previous = useRef(null);
+
+  // The confirmation badge belongs to one clinic.
+  useEffect(() => {
+    setConfBadge(null);
+  }, [inputFields]);
 
   // Set default date range to current month.
   useEffect(() => {
@@ -171,6 +185,22 @@ const PatientFollowUp = () => {
       maxDays: 366,
       render: () => <ClinicComparisonTab />,
     },
+    {
+      key: "confirm",
+      label: "Appointment Confirmation",
+      badge: "red",
+      dateMeaning: "appointment date (own date range, up to 31 days)",
+      tip: "Scheduled appointments and whether the patient has confirmed. The badge shows tomorrow's appointments that are not confirmed yet.",
+      render: () => <AppointmentConfirmationTab onBadge={setConfBadge} />,
+    },
+    {
+      key: "noshow",
+      label: "No-Show Risk",
+      badge: "red",
+      dateMeaning: "appointment date (own date range, up to 31 days)",
+      tip: "Appointments ranked by how likely they are to break, from this clinic's own last 60 days.",
+      render: () => <NoShowRiskTab />,
+    },
   ];
 
   const tab = TABS.find((item) => item.key === active) || TABS[0];
@@ -183,6 +213,12 @@ const PatientFollowUp = () => {
   // Fetch only the selected tab's data.
   useEffect(() => {
     if (!ready || !startDate || !endDate) return;
+
+    // these tabs load their own data
+    if (SELF_FETCH.includes(active)) {
+      setTabLoading(false);
+      return;
+    }
 
     const selectedTab = active;
 
@@ -277,10 +313,8 @@ const PatientFollowUp = () => {
     };
   }, [active, ready, startDate, endDate, inputFields, dispatch, rangeKey]);
 
-  // Badge counts. A value of null means that tab's data has not loaded yet,
-  // so no badge is shown (instead of a misleading 0).
   const counts = useMemo(() => {
-    // Patient Forms: taken from the forms fetch result (see formsToday).
+   
     const forms = null;
 
     // No Next Appointment: not booked.
@@ -365,6 +399,13 @@ const PatientFollowUp = () => {
         ? formsToday.value
         : undefined;
     }
+
+    if (key === "confirm") {
+      return confBadge ?? undefined;
+    }
+
+    // No-Show Risk has no badge
+    if (key === "noshow") return undefined;
 
     return badgeCache.key === rangeKey ? badgeCache.vals[key] : undefined;
   };

@@ -114,7 +114,55 @@ const initialState = {
   statusClinicComparision: "",
   isErrorClinicComparision: null,
   isLoadingClinicComparision: false,
+   /////////////////////
+  AppointmentConfirmation: [],
+  statusAppointmentConfirmation: "",
+  isErrorAppointmentConfirmation: null,
+  isLoadingAppointmentConfirmation: false,
+    /////////////////////
+  NoShowRisk: [],
+  statusNoShowRisk: "",
+  isErrorNoShowRisk: null,
+  isLoadingNoShowRisk: false,
 };
+
+///GET {API_BASE_URL}/api/Dashboard/NoShowRisk?clinicId=66&startDate=2026-12-10&endDate=2026-12-16
+export const NoShowRiskData = createAsyncThunk(
+  "NoShowRisk/NoShowRiskList",
+  async ({ clinicId, startDate, endDate }, { rejectWithValue }) => {
+    // console.log("clinicId,Inactive", clinicId, Inactive);
+    // Bseurl/api/clinic/GetTags/{clinicid]
+    try {
+      const { data } = await axiosInstance.get(
+        `/api/Dashboard/NoShowRisk?clinicId=${clinicId}&startDate=${startDate}&endDate=${endDate}`,
+      );
+      return data;
+    } catch (error) {
+      return rejectWithValue("data Not Found");
+    }
+  },
+);
+/////////////////////
+
+
+///GET {API_BASE_URL}/api/Dashboard/AppointmentConfirmation?clinicId=66&startDate=2026-12-01&endDate=2026-12-31
+
+export const AppointmentConfirmationData = createAsyncThunk(
+  "AppointmentConfirmation/AppointmentConfirmationList",
+  async ({ clinicId, startDate, endDate }, { rejectWithValue }) => {
+    // console.log("clinicId,Inactive", clinicId, Inactive);
+    // Bseurl/api/clinic/GetTags/{clinicid]
+    try {
+      const { data } = await axiosInstance.get(
+        `/api/Dashboard/AppointmentConfirmation?clinicId=${clinicId}&startDate=${startDate}&endDate=${endDate}`,
+      );
+      return data;
+    } catch (error) {
+      return rejectWithValue("data Not Found");
+    }
+  },
+);
+/////////////////////
 
 ///GET {baseUrl}/api/Dashboard/ClinicComparison?startDate=2026-11-01&endDate=2026-11-30
 
@@ -327,6 +375,54 @@ const patientFormsSlice = createSlice({
         state.isLoadingClinicComparision = false;
         state.isErrorClinicComparision = true;
         state.statusClinicComparision = "Rejected";
+      });
+      ////////////////////////////////////
+    builder
+      .addCase(AppointmentConfirmationData.fulfilled, (state, { payload }) => {
+        if (payload.status.isSuccess === true) {
+          state.AppointmentConfirmation = payload.data;
+        } else {
+          state.AppointmentConfirmation = [];
+        }
+        state.isLoadingAppointmentConfirmation = false;
+        state.statusAppointmentConfirmation = "Success";
+        state.isErrorAppointmentConfirmation = false;
+      })
+      .addCase(AppointmentConfirmationData.pending, (state) => {
+        state.AppointmentConfirmation = [];
+        state.isLoadingAppointmentConfirmation = true;
+        state.statusAppointmentConfirmation = "";
+        state.isErrorAppointmentConfirmation = false;
+      })
+      .addCase(AppointmentConfirmationData.rejected, (state) => {
+        state.AppointmentConfirmation = [];
+        state.isLoadingAppointmentConfirmation = false;
+        state.isErrorAppointmentConfirmation = true;
+        state.statusAppointmentConfirmation = "Rejected";
+      });
+         ////////////////////////////////////
+    builder
+      .addCase(NoShowRiskData.fulfilled, (state, { payload }) => {
+        if (payload.status.isSuccess === true) {
+          state.NoShowRisk = payload.data;
+        } else {
+          state.NoShowRisk = [];
+        }
+        state.isLoadingNoShowRisk = false;
+        state.statusNoShowRisk = "Success";
+        state.isErrorNoShowRisk = false;
+      })
+      .addCase(NoShowRiskData.pending, (state) => {
+        state.NoShowRisk = [];
+        state.isLoadingNoShowRisk = true;
+        state.statusNoShowRisk = "";
+        state.isErrorNoShowRisk = false;
+      })
+      .addCase(NoShowRiskData.rejected, (state) => {
+        state.NoShowRisk = [];
+        state.isLoadingNoShowRisk = false;
+        state.isErrorNoShowRisk = true;
+        state.statusNoShowRisk = "Rejected";
       });
   },
 });
