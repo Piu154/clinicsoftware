@@ -705,7 +705,9 @@ const ClinicComparisonTab = () => {
                           title={c.clinicName}
                         >
                           <span className="cc-rk">#{k.rank}</span>
-                          <span className="cc-bn">{c.clinicName}</span>
+                          <span className="cc-bn" style={{
+                            fontSize: "11px"
+                          }}>{c.clinicName}</span>
                           <span className="cc-track">
                             <span
                               className={`cc-fill ${cls}`}
