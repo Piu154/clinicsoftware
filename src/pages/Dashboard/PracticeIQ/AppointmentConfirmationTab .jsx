@@ -16,6 +16,7 @@ import {
 import SearchPatientOverview from "../../../components/PatientOverviews/SearchPatientOverview";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
 import { AppointmentConfirmationData } from "./PatientFormsSlice";
+import { useColumnFilters, FilterRow } from "./ColumnFilters";
 import {
   AP_CSS,
   PatientNameLink,
@@ -35,6 +36,18 @@ import {
 import moment from "moment";
 
 const PAGE_SIZES = [10, 25, 50];
+const NO_ROWS = [];
+const FILTER_COLS = [
+  { key: "name", label: "Patient", get: (p) => p.patientName },
+  { key: "phone", label: "Phone", get: (p) => p.phone },
+  { key: "time", label: "Time", type: "date", get: (p) => p.appointmentDate },
+  { key: "provider", label: "Provider", get: (p) => p.providerName },
+  { key: "status", label: "Status", get: (p) => p.confirmationStatus },
+  { key: "new", label: "New patient", type: "select", options: ["Yes", "No"], get: (p) => (p.isNewPatient ? "Yes" : "No") },
+  { key: "booked", label: "Booked", get: (p) => bookedText(p.daysBookedAhead) },
+];
+// columns returned by the API that this tab does not show
+const HIDDEN_COLUMNS = ["past", "later"];
 
 const ROW_TIPS = {
   notContacted: "Not reached yet. Call or text the patient.",
@@ -43,15 +56,9 @@ const ROW_TIPS = {
   confirmed: "The patient confirmed or has arrived.",
 };
 
-const COL_TIPS = {
-  past: 'Appointments before today that are still "Scheduled" in Open Dental. Mark them Complete or Broken there.',
-  later: "Appointments after next week.",
-};
-
-// Badge colour of a count: grey in Past; Not Contacted is red for
+// Badge colour of a count: Not Contacted is red for
 // Today / Tomorrow and amber later.
 const pillCls = (rowKey, colKey) => {
-  if (colKey === "past") return "grey";
   if (rowKey === "notContacted")
     return colKey === "today" || colKey === "tomorrow" ? "red" : "amber";
   if (rowKey === "contacted") return "blue";
@@ -73,14 +80,7 @@ const HELP_KPIS = [
     "the eConfirm failed or the number is disconnected. Check the phone number.",
   ],
   ["Confirmed", "the patient confirmed, or has already arrived."],
-  [
-    "Columns",
-    "Past (days before today in the selected range), Today, Tomorrow, This Week, Next Week and Later (after next week).",
-  ],
-  [
-    "Past",
-    'appointments that already happened but are still "Scheduled" in Open Dental. Review them and set them to Complete or Broken in Open Dental.',
-  ],
+  ["Columns", "Today, Tomorrow, This Week and Next Week."],
 ];
 
 const HelpModal = ({ open, onClose }) => (
@@ -100,9 +100,10 @@ const HelpModal = ({ open, onClose }) => (
   >
     <div className="pf-help">
       <p>
-        This tab shows every scheduled appointment in the selected dates (up to
-        31 days) and whether the patient has confirmed. Unconfirmed patients
-        break far more often, so use it as the daily confirmation call list.
+        This tab shows scheduled appointments from today to the end of next
+        week, within the selected dates (up to 31 days), and whether the patient
+        has confirmed. Unconfirmed patients break far more often, so use it as
+        the daily confirmation call list.
       </p>
 
       <h6>KPI Calculation Explanation</h6>
@@ -167,7 +168,7 @@ const AppointmentConfirmationTab = ({ onBadge }) => {
 
   // drill-down modal
   const [drill, setDrill] = useState(null); // { rowKey, colKey }
-  const [search, setSearch] = useState("");
+
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
@@ -226,7 +227,10 @@ const AppointmentConfirmationTab = ({ onBadge }) => {
     setPatientModal(true);
   };
 
-  const columns = useMemo(() => data?.columns || [], [data]);
+  const columns = useMemo(
+    () => (data?.columns || []).filter((c) => !HIDDEN_COLUMNS.includes(c.key)),
+    [data],
+  );
   const rows = useMemo(() => data?.rows || [], [data]);
   const colMeta = useMemo(() => {
     const m = {};
@@ -244,6 +248,24 @@ const AppointmentConfirmationTab = ({ onBadge }) => {
     return m;
   }, [data]);
 
+  // totals cover only the visible columns, so they match the table
+  const rowTotal = useCallback(
+    (row) =>
+      (row?.cells || []).reduce(
+        (sum, c) => (colMeta[c.columnKey] ? sum + (c.count || 0) : sum),
+        0,
+      ),
+    [colMeta],
+  );
+  const grandTotal = columns.reduce(
+    (sum, c) => sum + (totalCells[c.key]?.count || 0),
+    0,
+  );
+  const confirmedTotal = rowTotal(rows.find((r) => r.key === "confirmed"));
+  const confirmedPct = grandTotal
+    ? Math.round((confirmedTotal / grandTotal) * 1000) / 10
+    : 0;
+
   // a column with no day in the range shows "–"
   const noDay = (key) => !colMeta[key]?.startDate;
 
@@ -251,8 +273,7 @@ const AppointmentConfirmationTab = ({ onBadge }) => {
     if (!c.startDate) return "No day of the selected range falls here.";
     const a = fmtMD(c.startDate);
     const b = fmtMD(c.endDate);
-    const days = a === b ? a : `${a} – ${b}`;
-    return COL_TIPS[c.key] ? `${days}. ${COL_TIPS[c.key]}` : days;
+    return a === b ? a : `${a} – ${b}`;
   };
 
   /* ----- drill-down ----- */
@@ -261,21 +282,12 @@ const AppointmentConfirmationTab = ({ onBadge }) => {
     ? drillRow.cells.find((c) => c.columnKey === drill.colKey)
     : null;
   const drillCol = drill ? colMeta[drill.colKey] : null;
-  const isPast = drill?.colKey === "past";
-
-  const drillPatients = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    const list = drillCell?.patients || [];
-
-    if (!q) return list;
-
-    return list.filter((p) =>
-      `${p.patientName || ""} ${p.phone || ""} ${p.providerName || ""}`
-        .toLowerCase()
-        .includes(q),
-    );
-  }, [drillCell, search]);
-
+const {
+  filters,
+  setFilter,
+  reset,
+  filtered: drillPatients,
+} = useColumnFilters(drillCell?.patients || NO_ROWS, FILTER_COLS);
   useEffect(() => {
     const max = Math.max(1, Math.ceil(drillPatients.length / pageSize));
     if (page > max) setPage(max);
@@ -285,26 +297,18 @@ const AppointmentConfirmationTab = ({ onBadge }) => {
 
   const openDrill = (rowKey, colKey) => {
     setDrill({ rowKey, colKey });
-    setSearch("");
+    // setSearch("");
     setPage(1);
   };
 
   const drillSub = () => {
-    if (!drillCol) return "";
+    if (!drillCol?.startDate) return "";
 
-    if (isPast) {
-      return 'Before today and still "Scheduled" in Open Dental. For review, not for calls: set them to Complete or Broken there.';
-    }
-    const day =
-      drillCol.startDate && drillCol.startDate === drillCol.endDate
-        ? moment(drillCol.startDate).format("MM/DD/YYYY")
-        : drillCol.startDate
-          ? `${moment(drillCol.startDate).format("MM/DD/YYYY")} – ${moment(drillCol.endDate).format("MM/DD/YYYY")}`
-          : "";
+    const start = moment(drillCol.startDate).format("MM/DD/YYYY");
 
-    return drill.rowKey === "notContacted"
-      ? `${day} `
-      : day;
+    return drillCol.startDate === drillCol.endDate
+      ? start
+      : `${start} – ${moment(drillCol.endDate).format("MM/DD/YYYY")}`;
   };
 
   const exportCsv = () =>
@@ -341,7 +345,7 @@ const AppointmentConfirmationTab = ({ onBadge }) => {
           <div className="pf-card-title">Appointment Confirmation</div>
           <div className="pf-card-sub">
             {data && s
-              ? `${moment(data.startDate).format("MM/DD/YYYY")} – ${moment(data.endDate).format("MM/DD/YYYY")} · ${(s.confirmed ?? 0).toLocaleString()} of ${(s.totalAppointments ?? 0).toLocaleString()} confirmed (${s.confirmedPercentage ?? 0}%) · tomorrow: ${(s.tomorrowNotConfirmed ?? 0).toLocaleString()} not confirmed`
+              ? `${moment(data.startDate).format("MM/DD/YYYY")} – ${moment(data.endDate).format("MM/DD/YYYY")} · ${confirmedTotal.toLocaleString()} of ${grandTotal.toLocaleString()} confirmed (${confirmedPct}%) · tomorrow: ${(s.tomorrowNotConfirmed ?? 0).toLocaleString()} not confirmed`
               : "Which patients still need a confirmation call or text?"}
           </div>
         </div>
@@ -395,12 +399,19 @@ const AppointmentConfirmationTab = ({ onBadge }) => {
                     {columns.map((c) => (
                       <th key={c.key}>
                         <Tooltip title={colTip(c)}>
-                          <span>{c.label}</span>
+                          <span style={{
+                            fontSize:"9px"
+                          }}>{c.label}</span>
                         </Tooltip>
                       </th>
                     ))}
                     <th>Total</th>
                   </tr>
+                  <FilterRow
+  columns={FILTER_COLS}
+  filters={filters}
+  onChange={(k, v) => { setFilter(k, v); setPage(1); }}
+/>
                 </thead>
 
                 <tbody>
@@ -436,9 +447,7 @@ const AppointmentConfirmationTab = ({ onBadge }) => {
                         );
                       })}
 
-                      <td className="ap-tot">
-                        {(r.total ?? 0).toLocaleString()}
-                      </td>
+                      <td className="ap-tot">{rowTotal(r).toLocaleString()}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -461,13 +470,11 @@ const AppointmentConfirmationTab = ({ onBadge }) => {
                         </td>
                       );
                     })}
-                    <td>{(data.total?.grandTotal ?? 0).toLocaleString()}</td>
+                    <td>{grandTotal.toLocaleString()}</td>
                   </tr>
                 </tfoot>
               </table>
             </div>
-
-           
           </>
         )}
       </div>
@@ -522,7 +529,7 @@ const AppointmentConfirmationTab = ({ onBadge }) => {
             <tbody>
               {pageRows.length === 0 ? (
                 <tr>
-                  <td colSpan={isPast ? 7 : 8} className="ap-empty">
+                  <td colSpan={7} className="ap-empty">
                     No patients in this cell.
                   </td>
                 </tr>
@@ -535,9 +542,7 @@ const AppointmentConfirmationTab = ({ onBadge }) => {
                         onOpen={() => showPatient(p)}
                       />
                     </td>
-                    <td>
-                      {p.phone ? p.phone : "—"}
-                    </td>
+                    <td>{p.phone ? p.phone : "—"}</td>
                     <td>
                       {moment(p.appointmentDate).format("MM/DD/YYYY HH:mm")}
                     </td>

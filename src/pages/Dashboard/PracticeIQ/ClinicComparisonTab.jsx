@@ -864,54 +864,20 @@ const ClinicComparisonTab = () => {
                         }
                       />
                     </th>
-                    {tableCols.map((g) => {
-                      const f = filters[g.key] || {
-                        op: "gte",
-                        v1: "",
-                        v2: "",
-                      };
-
-                      return (
-                        <th key={g.key}>
-                          <div className="cc-fnum">
-                            <select
-                              className="cc-fop"
-                              value={f.op}
-                              aria-label={`${g.name} filter type`}
-                              onChange={(e) =>
-                                setFilter(g.key, { op: e.target.value })
-                              }
-                            >
-                              {NUM_OPS.map(([v, l]) => (
-                                <option key={v} value={v}>
-                                  {l}
-                                </option>
-                              ))}
-                            </select>
-                            <input
-                              className={`cc-fi ${filterActive(g.key, f) ? "on" : ""}`}
-                              type="number"
-                              placeholder={f.op === "btw" ? "From" : "Value"}
-                              value={f.v1}
-                              onChange={(e) =>
-                                setFilter(g.key, { v1: e.target.value })
-                              }
-                            />
-                            {f.op === "btw" && (
-                              <input
-                                className={`cc-fi ${filterActive(g.key, f) ? "on" : ""}`}
-                                type="number"
-                                placeholder="To"
-                                value={f.v2}
-                                onChange={(e) =>
-                                  setFilter(g.key, { v2: e.target.value })
-                                }
-                              />
-                            )}
-                          </div>
-                        </th>
-                      );
-                    })}
+                    {tableCols.map((g) => (
+                      <th key={g.key}>
+                        <input
+                          className={`cc-fi ${filterActive(g.key, filters[g.key]) ? "on" : ""}`}
+                          type="number"
+                          placeholder="Min value"
+                          aria-label={`${g.name} minimum value`}
+                          value={filters[g.key]?.v1 || ""}
+                          onChange={(e) =>
+                            setFilter(g.key, { v1: e.target.value })
+                          }
+                        />
+                      </th>
+                    ))}
                   </tr>
                 </thead>
                 <tbody>

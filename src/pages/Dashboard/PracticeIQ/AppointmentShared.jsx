@@ -92,8 +92,6 @@ export const rangePresets = () => {
 
 /* ---------- small UI pieces ---------- */
 
-
-
 // Always-visible sort indicator (both carets, active one highlighted).
 export const SortIcon = ({ dir }) => (
   <span className="ap-sort" aria-hidden="true">
@@ -164,7 +162,7 @@ export const AP_CSS = `
   .ap-note{font-size:12px;color:#64748b;margin-top:8px}
   .ap-tw{overflow-x:auto}
   .ap-matrix{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
-  .ap-matrix th{background:#f8fafc;text-align:right;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:#64748b;font-weight:700;padding:8px 10px;border-bottom:1px solid #e5e7eb;white-space:nowrap}
+  .ap-matrix th{background:#f8fafc;text-align:right;font-size:9px;letter-spacing:.04em;text-transform:uppercase;color:#64748b;font-weight:700;padding:8px 10px;border-bottom:1px solid #e5e7eb;white-space:nowrap}
   .ap-matrix th small{display:block;text-transform:none;letter-spacing:0;font-weight:500;color:#94a3b8}
   .ap-matrix td{padding:9px 10px;border-bottom:1px solid #f1f5f9;text-align:right;white-space:nowrap}
   .ap-matrix th:first-child,.ap-matrix td:first-child{text-align:left;min-width:210px}
@@ -191,7 +189,7 @@ export const AP_CSS = `
   .ap-plink{color:#1677ff;cursor:pointer}
   .ap-act{display:inline-block;border:1px solid #d1d5db;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:600;color:#2563eb;margin-right:4px}
   .ap-act.off{pointer-events:none;color:#cbd5e1}
-  .ap-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 10px}
+  .ap-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 10px;justify-content:space-between}
   .ap-search{border:1px solid #d1d5db;border-radius:6px;padding:4px 8px;font-size:13px;min-width:220px}
   .ap-pager{display:flex;justify-content:flex-end;padding:10px 0 0}
   .ap-empty{text-align:center;color:#64748b;padding:18px !important}

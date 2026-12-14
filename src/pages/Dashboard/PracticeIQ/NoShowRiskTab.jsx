@@ -17,6 +17,8 @@ import moment from "moment-timezone";
 import SearchPatientOverview from "../../../components/PatientOverviews/SearchPatientOverview";
 import { Context } from "../../../components/common/AppCentralisedDataStore";
 import { NoShowRiskData } from "./PatientFormsSlice";
+import { useColumnFilters, FilterRow } from "./ColumnFilters";
+
 import {
   AP_CSS,
   PatientNameLink,
@@ -55,6 +57,32 @@ const SORT_VAL = {
   why: (a) => (a.reasons || []).join(" · ").toLowerCase(),
   hist: (a) => a.historicalBrokenPercentage ?? 0,
 };
+
+// one filter per list column, in the same order as the headers
+const FILTER_COLS = [
+  {
+    key: "risk",
+    label: "Risk",
+    type: "select",
+    options: ["High", "Medium", "Low"],
+    get: (a) => a.riskLevel,
+  },
+  { key: "name", label: "Patient", get: (a) => a.patientName },
+  { key: "phone", label: "Phone", get: (a) => a.phone },
+  {
+    key: "appt",
+    label: "Appointment",
+    type: "date",
+    get: (a) => a.appointmentDate,
+  },
+  { key: "why", label: "Why", get: (a) => (a.reasons || []).join(" · ") },
+  {
+    key: "hist",
+    label: "History",
+    type: "min",
+    get: (a) => a.historicalBrokenPercentage,
+  },
+];
 
 const HELP_KPIS = [
   [
@@ -150,7 +178,7 @@ const HelpModal = ({ open, onClose }) => (
   </Modal>
 );
 
-const NoShowRiskTab = () => {
+const NoShowRiskTab = ({ onBadge }) => {
   const dispatch = useDispatch();
   const { inputFields: clinicId, setPatientInputFields } = useContext(Context);
 
@@ -165,7 +193,7 @@ const NoShowRiskTab = () => {
   const [risks, setRisks] = useState({ High: true, Medium: true, Low: false });
   const [notConfOnly, setNotConfOnly] = useState(true);
   const [day, setDay] = useState("All");
-  const [search, setSearch] = useState("");
+
   const [sort, setSort] = useState({ key: null, dir: null });
   const [page, setPage] = useState(1);
 
@@ -225,10 +253,15 @@ const NoShowRiskTab = () => {
   };
 
   const todayStr = dstr(data?.today);
-  const tomorrowStr = todayStr
-    ? moment(todayStr, "YYYY-MM-DD").add(1, "day").format("YYYY-MM-DD")
-    : null;
-
+  useEffect(() => {
+    if (data && onBadge) {
+      // console.log(
+      //   "data.summary?.highNotConfirmed",
+      //   data.summary?.highNotConfirmed,
+      // );
+      onBadge(data.summary?.highNotConfirmed ?? 0);
+    }
+  }, [data, onBadge]);
   const apptLabel = (a) => {
     const d = dstr(a.appointmentDate);
     const time = moment(a.appointmentDate).format("HH:mm");
@@ -242,18 +275,12 @@ const NoShowRiskTab = () => {
   const byDay = useMemo(() => data?.byDay || [], [data]);
   const groups = data?.basis?.groups || [];
 
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-
+  // risk chips, "not confirmed" and day filter, then sort
+  const listed = useMemo(() => {
     const list = appointments.filter((a) => {
       if (!risks[a.riskLevel]) return false;
       if (notConfOnly && a.isConfirmed) return false;
       if (day !== "All" && dstr(a.appointmentDate) !== day) return false;
-      if (
-        q &&
-        !`${a.patientName || ""} ${a.phone || ""}`.toLowerCase().includes(q)
-      )
-        return false;
 
       return true;
     });
@@ -276,7 +303,13 @@ const NoShowRiskTab = () => {
 
       return d * (va - vb);
     });
-  }, [appointments, risks, notConfOnly, day, search, sort]);
+  }, [appointments, risks, notConfOnly, day, sort]);
+
+  // per-column filters on top of the list above
+  const { filters, setFilter, reset, filtered } = useColumnFilters(
+    listed,
+    FILTER_COLS,
+  );
 
   useEffect(() => {
     const max = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
@@ -332,13 +365,14 @@ const NoShowRiskTab = () => {
     });
     setNotConfOnly(false);
     setDay("All");
-    setSearch("");
+    reset();
     setPage(1);
     scrollToList();
   };
 
   const pickDay = (d) => {
     setDay((cur) => (cur === d ? "All" : d));
+    reset();
     setPage(1);
     scrollToList();
   };
@@ -459,7 +493,7 @@ const NoShowRiskTab = () => {
           <div className="pf-card-title">No-Show Risk</div>
           <div className="pf-card-sub">
             {data
-              ? `${moment(data.startDate).format("MM/DD/YYYY")} – ${moment(data.endDate).format("MM/DD/YYYY")} (selected range) · risk from this clinic's own last 60 days before today`
+              ? `${moment(data.startDate).format("MM/DD/YYYY")} – ${moment(data.endDate).format("MM/DD/YYYY")} · risk from this clinic's own last 60 days before today`
               : "Which appointments are most likely to break?"}
           </div>
         </div>
@@ -659,47 +693,59 @@ const NoShowRiskTab = () => {
                 </div>
               )}
 
-              <div className="ns-filters" style={{
-  display: "flex",
-  justifyContent: "space-between",
-}}>
-                <div style={{
-                  gap:"10px"
-                }}>       {["High", "Medium", "Low"].map((lvl) => (
-                  <button
-                    key={lvl}
-                    type="button"
-                    className={`ns-chip ${lvl} ${risks[lvl] ? "on" : ""}`}
-                    onClick={() => {
-                      setRisks((r) => ({ ...r, [lvl]: !r[lvl] }));
-                      setPage(1);
-                    }}
-                  >
-                    {lvl}
-                  </button>
-                ))}
-
-                <label className="ns-chk">
-                  <input
-                    type="checkbox"
-                    checked={notConfOnly}
-                    onChange={(e) => {
-                      setNotConfOnly(e.target.checked);
-                      setPage(1);
-                    }}
-                  />
-                  Not confirmed only
-                </label></div>
-         
-<div>   <button
-                  type="button"
-                  className="pf-btn-outline"
-                  onClick={exportCsv}
-                  disabled={filtered.length === 0}
+              <div
+                className="ns-filters"
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                }}
+              >
+                <div
+                  style={{
+                    gap: "10px",
+                  }}
                 >
-                  Export
-                </button></div>
-             
+                  {" "}
+                  {["High", "Medium", "Low"].map((lvl) => (
+                    <button
+                      key={lvl}
+                      type="button"
+                      className={`ns-chip ${lvl} ${risks[lvl] ? "on" : ""}`}
+                      onClick={() => {
+                        setRisks((r) => ({ ...r, [lvl]: !r[lvl] }));
+                        setPage(1);
+                      }}
+                      style={{
+                        marginRight: "10px",
+                      }}
+                    >
+                      {lvl}
+                    </button>
+                  ))}
+                  <label className="ns-chk">
+                    <input
+                      type="checkbox"
+                      checked={notConfOnly}
+                      onChange={(e) => {
+                        setNotConfOnly(e.target.checked);
+                        setPage(1);
+                      }}
+                    />
+                    Not confirmed only
+                  </label>
+                </div>
+
+                <div>
+                  {" "}
+                  <button
+                    type="button"
+                    className="pf-btn-outline"
+                    onClick={exportCsv}
+                    disabled={filtered.length === 0}
+                  >
+                    Export
+                  </button>
+                </div>
               </div>
 
               <div className="ap-tw">
@@ -732,11 +778,19 @@ const NoShowRiskTab = () => {
                         <SortIcon dir={dirOf("hist")} />
                       </th>
                     </tr>
+                    <FilterRow
+                      columns={FILTER_COLS}
+                      filters={filters}
+                      onChange={(k, v) => {
+                        setFilter(k, v);
+                        setPage(1);
+                      }}
+                    />
                   </thead>
                   <tbody>
                     {pageRows.length === 0 ? (
                       <tr>
-                        <td colSpan={7} className="ap-empty">
+                        <td colSpan={FILTER_COLS.length} className="ap-empty">
                           No appointments match the filters.
                         </td>
                       </tr>

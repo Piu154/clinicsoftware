@@ -106,13 +106,18 @@ const PatientFollowUp = () => {
   // reported by the tab itself.
   const [confBadge, setConfBadge] = useState(null);
 
+  // No-Show Risk badge: High-risk not-confirmed appointments,
+  // reported by the tab itself.
+  const [noShowBadge, setNoShowBadge] = useState(null);
+
   const rangeKey = `${startDate}|${endDate}|${JSON.stringify(inputFields)}`;
 
   const previous = useRef(null);
 
-  // The confirmation badge belongs to one clinic.
+  // These two badges belong to one clinic.
   useEffect(() => {
     setConfBadge(null);
+    setNoShowBadge(null);
   }, [inputFields]);
 
   // Set default date range to current month.
@@ -199,7 +204,7 @@ const PatientFollowUp = () => {
       badge: "red",
       dateMeaning: "appointment date (own date range, up to 31 days)",
       tip: "Appointments ranked by how likely they are to break, from this clinic's own last 60 days.",
-      render: () => <NoShowRiskTab />,
+      render: () => <NoShowRiskTab onBadge={setNoShowBadge} />,
     },
   ];
 
@@ -314,7 +319,6 @@ const PatientFollowUp = () => {
   }, [active, ready, startDate, endDate, inputFields, dispatch, rangeKey]);
 
   const counts = useMemo(() => {
-   
     const forms = null;
 
     // No Next Appointment: not booked.
@@ -404,8 +408,9 @@ const PatientFollowUp = () => {
       return confBadge ?? undefined;
     }
 
-    // No-Show Risk has no badge
-    if (key === "noshow") return undefined;
+    if (key === "noshow") {
+      return noShowBadge ?? undefined;
+    }
 
     return badgeCache.key === rangeKey ? badgeCache.vals[key] : undefined;
   };
