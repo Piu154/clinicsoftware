@@ -114,17 +114,56 @@ const initialState = {
   statusClinicComparision: "",
   isErrorClinicComparision: null,
   isLoadingClinicComparision: false,
-   /////////////////////
+  /////////////////////
   AppointmentConfirmation: [],
   statusAppointmentConfirmation: "",
   isErrorAppointmentConfirmation: null,
   isLoadingAppointmentConfirmation: false,
-    /////////////////////
+  /////////////////////
   NoShowRisk: [],
   statusNoShowRisk: "",
   isErrorNoShowRisk: null,
   isLoadingNoShowRisk: false,
+  /////////////////////
+  AppointmentAnalysis: [],
+  statusAppointmentAnalysis: "",
+  isErrorAppointmentAnalysis: null,
+  isLoadingAppointmentAnalysis: false,
 };
+///GET {API_BASE_URL}/api/Dashboard/AppointmentAnalysis?clinicId=66&startDate=2026-11-01&endDate=2026-11-30&compareTo=PreviousPeriod&groupBy=Week
+export const AppointmentAnalysisData = createAsyncThunk(
+  "AppointmentAnalysis/AppointmentAnalysisList",
+  async (
+    {
+      clinicId,
+      startDate,
+      endDate,
+      compareTo = "PreviousPeriod",
+      groupBy,
+      providerId,
+    },
+    { rejectWithValue },
+  ) => {
+    try {
+      const { data } = await axiosInstance.get(
+        "/api/Dashboard/AppointmentAnalysis",
+        {
+          params: {
+            clinicId,
+            startDate,
+            endDate,
+            compareTo,
+            groupBy,
+            providerId,
+          },
+        },
+      );
+      return data;
+    } catch (error) {
+      return rejectWithValue("data Not Found");
+    }
+  },
+);
 
 ///GET {API_BASE_URL}/api/Dashboard/NoShowRisk?clinicId=66&startDate=2026-12-10&endDate=2026-12-16
 export const NoShowRiskData = createAsyncThunk(
@@ -142,8 +181,6 @@ export const NoShowRiskData = createAsyncThunk(
     }
   },
 );
-/////////////////////
-
 
 ///GET {API_BASE_URL}/api/Dashboard/AppointmentConfirmation?clinicId=66&startDate=2026-12-01&endDate=2026-12-31
 
@@ -376,7 +413,7 @@ const patientFormsSlice = createSlice({
         state.isErrorClinicComparision = true;
         state.statusClinicComparision = "Rejected";
       });
-      ////////////////////////////////////
+    ////////////////////////////////////
     builder
       .addCase(AppointmentConfirmationData.fulfilled, (state, { payload }) => {
         if (payload.status.isSuccess === true) {
@@ -400,7 +437,7 @@ const patientFormsSlice = createSlice({
         state.isErrorAppointmentConfirmation = true;
         state.statusAppointmentConfirmation = "Rejected";
       });
-         ////////////////////////////////////
+    ////////////////////////////////////
     builder
       .addCase(NoShowRiskData.fulfilled, (state, { payload }) => {
         if (payload.status.isSuccess === true) {
@@ -423,6 +460,30 @@ const patientFormsSlice = createSlice({
         state.isLoadingNoShowRisk = false;
         state.isErrorNoShowRisk = true;
         state.statusNoShowRisk = "Rejected";
+      });
+    ////////////////////////////////////
+    builder
+      .addCase(AppointmentAnalysisData.fulfilled, (state, { payload }) => {
+        if (payload.status.isSuccess === true) {
+          state.AppointmentAnalysis = payload.data;
+        } else {
+          state.AppointmentAnalysis = [];
+        }
+        state.isLoadingAppointmentAnalysis = false;
+        state.statusAppointmentAnalysis = "Success";
+        state.isErrorAppointmentAnalysis = false;
+      })
+      .addCase(AppointmentAnalysisData.pending, (state) => {
+        state.AppointmentAnalysis = [];
+        state.isLoadingAppointmentAnalysis = true;
+        state.statusAppointmentAnalysis = "";
+        state.isErrorAppointmentAnalysis = false;
+      })
+      .addCase(AppointmentAnalysisData.rejected, (state) => {
+        state.AppointmentAnalysis = [];
+        state.isLoadingAppointmentAnalysis = false;
+        state.isErrorAppointmentAnalysis = true;
+        state.statusAppointmentAnalysis = "Rejected";
       });
   },
 });

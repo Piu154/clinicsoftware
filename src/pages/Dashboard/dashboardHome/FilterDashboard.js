@@ -91,6 +91,7 @@ import {
 import { fetchenterpriseView } from "../../../redux/EnterPriseViewReportSlice/EnterPriseViewReportSlice";
 import { FiCalendar, FiArrowRight } from "react-icons/fi";
 import {
+  AppointmentAnalysisData,
   AppointmentConfirmationData,
   BusinessInsightsData,
   CampaignResultData,
@@ -213,14 +214,27 @@ const FilterDashboard = ({
             BusinessInsightsData({ clinicId: inputFields, startDate, endDate }),
           ),
         );
-          promises.push(
+        promises.push(
           dispatch(
             NoShowRiskData({ clinicId: inputFields, startDate, endDate }),
           ),
         );
-           promises.push(
+        promises.push(
           dispatch(
-            AppointmentConfirmationData({ clinicId: inputFields, startDate, endDate }),
+            AppointmentAnalysisData({
+              clinicId: inputFields,
+              startDate,
+              endDate,
+            }),
+          ),
+        );
+        promises.push(
+          dispatch(
+            AppointmentConfirmationData({
+              clinicId: inputFields,
+              startDate,
+              endDate,
+            }),
           ),
         );
         promises.push(dispatch(ClinicComparisionData({ startDate, endDate })));
@@ -506,13 +520,29 @@ const FilterDashboard = ({
           dispatch(
             BusinessInsightsData({ clinicId: inputFields, startDate, endDate }),
           ),
-        ); promises.push(
-            dispatch(
-            NoShowRiskData({ clinicId: inputFields, startDate, endDate }),
-          ));
-            promises.push(
+        );
+
+        promises.push(
           dispatch(
-            AppointmentConfirmationData({ clinicId: inputFields, startDate, endDate }),
+            NoShowRiskData({ clinicId: inputFields, startDate, endDate }),
+          ),
+        );
+        promises.push(
+          dispatch(
+            AppointmentConfirmationData({
+              clinicId: inputFields,
+              startDate,
+              endDate,
+            }),
+          ),
+        );
+        promises.push(
+          dispatch(
+            AppointmentAnalysisData({
+              clinicId: inputFields,
+              startDate,
+              endDate,
+            }),
           ),
         );
         promises.push(dispatch(ClinicComparisionData({ startDate, endDate })));

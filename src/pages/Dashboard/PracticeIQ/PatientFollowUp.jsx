@@ -23,12 +23,12 @@ import {
 } from "./PatientFormsSlice";
 import AppointmentConfirmationTab from "./AppointmentConfirmationTab ";
 import NoShowRiskTab from "./NoShowRiskTab";
+import AppointmentAnalysisTab from "./AppointmentAnalysisTab";
 
 const TIMEZONE = "America/Menominee";
 const DATE_FMT = "YYYY-MM-DD";
 
-// These tabs have their own date range and load their own data.
-const SELF_FETCH = ["confirm", "noshow"];
+
 
 const first = (value) => (Array.isArray(value) ? value[0] : value);
 
@@ -206,6 +206,14 @@ const PatientFollowUp = () => {
       tip: "Appointments ranked by how likely they are to break, from this clinic's own last 60 days.",
       render: () => <NoShowRiskTab onBadge={setNoShowBadge} />,
     },
+    {
+      key: "analysis",
+      label: "Appointment Analysis",
+      badge: "red",
+      dateMeaning: "appointment date (own period, up to 366 days)",
+      tip: "What happened to the clinic's appointments (completed, failed, cancelled, open) compared with an earlier period, and who needs a call after a failed appointment.",
+      render: () => <AppointmentAnalysisTab />,
+    },
   ];
 
   const tab = TABS.find((item) => item.key === active) || TABS[0];
@@ -215,108 +223,6 @@ const PatientFollowUp = () => {
     setSelectedValue("Custom");
   };
 
-  // Fetch only the selected tab's data.
-  useEffect(() => {
-    if (!ready || !startDate || !endDate) return;
-
-    // these tabs load their own data
-    if (SELF_FETCH.includes(active)) {
-      setTabLoading(false);
-      return;
-    }
-
-    const selectedTab = active;
-
-    let cancelled = false;
-
-    const fetchTabData = async () => {
-      setTabLoading(true);
-
-      try {
-        let request;
-
-        switch (selectedTab) {
-          case "forms":
-            request = dispatch(
-              fetchFormsSummary({
-                clinicId: inputFields,
-                startDate,
-                endDate,
-              }),
-            );
-            break;
-
-          case "nonext":
-            request = dispatch(
-              PatientsNoNtAppData({
-                inputFields,
-                startDate,
-                endDate,
-              }),
-            );
-            break;
-
-          case "campaign":
-            request = dispatch(
-              CampaignResultData({
-                startDate,
-                endDate,
-                inputFields,
-              }),
-            );
-            break;
-
-          case "insights":
-            request = dispatch(
-              BusinessInsightsData({
-                clinicId: inputFields,
-                startDate,
-                endDate,
-              }),
-            );
-            break;
-
-          case "clinics":
-            request = dispatch(
-              ClinicComparisionData({
-                startDate,
-                endDate,
-              }),
-            );
-            break;
-
-          default:
-            break;
-        }
-
-        const result = request?.unwrap ? await request.unwrap() : await request;
-
-        if (selectedTab === "forms") {
-          const value = formsTodayTotal(result);
-
-          if (value != null) {
-            setFormsToday({ clinic: JSON.stringify(inputFields), value });
-          }
-        }
-
-        if (!cancelled) {
-          setLoadedKey(`${selectedTab}|${rangeKey}`);
-        }
-      } catch (error) {
-        console.error(`Error loading ${selectedTab} data:`, error);
-      } finally {
-        if (!cancelled) {
-          setTabLoading(false);
-        }
-      }
-    };
-
-    fetchTabData();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [active, ready, startDate, endDate, inputFields, dispatch, rangeKey]);
 
   const counts = useMemo(() => {
     const forms = null;

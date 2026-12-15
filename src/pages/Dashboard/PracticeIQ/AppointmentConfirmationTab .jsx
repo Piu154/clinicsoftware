@@ -43,7 +43,13 @@ const FILTER_COLS = [
   { key: "time", label: "Time", type: "date", get: (p) => p.appointmentDate },
   { key: "provider", label: "Provider", get: (p) => p.providerName },
   { key: "status", label: "Status", get: (p) => p.confirmationStatus },
-  { key: "new", label: "New patient", type: "select", options: ["Yes", "No"], get: (p) => (p.isNewPatient ? "Yes" : "No") },
+  {
+    key: "new",
+    label: "New patient",
+    type: "select",
+    options: ["Yes", "No"],
+    get: (p) => (p.isNewPatient ? "Yes" : "No"),
+  },
   { key: "booked", label: "Booked", get: (p) => bookedText(p.daysBookedAhead) },
 ];
 // columns returned by the API that this tab does not show
@@ -56,8 +62,6 @@ const ROW_TIPS = {
   confirmed: "The patient confirmed or has arrived.",
 };
 
-// Badge colour of a count: Not Contacted is red for
-// Today / Tomorrow and amber later.
 const pillCls = (rowKey, colKey) => {
   if (rowKey === "notContacted")
     return colKey === "today" || colKey === "tomorrow" ? "red" : "amber";
@@ -223,6 +227,7 @@ const AppointmentConfirmationTab = ({ onBadge }) => {
   }, [data, onBadge]);
 
   const showPatient = (p) => {
+    setDrill(null);
     setPatientInputFields(p?.patientId || p?.id);
     setPatientModal(true);
   };
@@ -282,12 +287,12 @@ const AppointmentConfirmationTab = ({ onBadge }) => {
     ? drillRow.cells.find((c) => c.columnKey === drill.colKey)
     : null;
   const drillCol = drill ? colMeta[drill.colKey] : null;
-const {
-  filters,
-  setFilter,
-  reset,
-  filtered: drillPatients,
-} = useColumnFilters(drillCell?.patients || NO_ROWS, FILTER_COLS);
+  const {
+    filters,
+    setFilter,
+    reset,
+    filtered: drillPatients,
+  } = useColumnFilters(drillCell?.patients || NO_ROWS, FILTER_COLS);
   useEffect(() => {
     const max = Math.max(1, Math.ceil(drillPatients.length / pageSize));
     if (page > max) setPage(max);
@@ -399,19 +404,18 @@ const {
                     {columns.map((c) => (
                       <th key={c.key}>
                         <Tooltip title={colTip(c)}>
-                          <span style={{
-                            fontSize:"9px"
-                          }}>{c.label}</span>
+                          <span
+                            style={{
+                              fontSize: "9px",
+                            }}
+                          >
+                            {c.label}
+                          </span>
                         </Tooltip>
                       </th>
                     ))}
                     <th>Total</th>
                   </tr>
-                  <FilterRow
-  columns={FILTER_COLS}
-  filters={filters}
-  onChange={(k, v) => { setFilter(k, v); setPage(1); }}
-/>
                 </thead>
 
                 <tbody>
@@ -497,17 +501,20 @@ const {
             : ""
         }
       >
-        <div className="ap-sum">{drillSub()}</div>
+        {/* <div className="ap-sum">{drillSub()}</div> */}
 
         <div className="ap-bar">
-          <span className="ap-note" style={{ margin: 0 }}>
+          {/* <span className="ap-note" style={{ margin: 0 }}>
             {drillPatients.length.toLocaleString()} rows
-          </span>
+          </span> */}
           <button
             type="button"
             className="pf-btn-outline"
             onClick={exportCsv}
             disabled={drillPatients.length === 0}
+            style={{
+              justifyContent: "flex-end !important",
+            }}
           >
             Export
           </button>

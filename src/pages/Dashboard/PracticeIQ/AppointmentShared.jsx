@@ -189,7 +189,7 @@ export const AP_CSS = `
   .ap-plink{color:#1677ff;cursor:pointer}
   .ap-act{display:inline-block;border:1px solid #d1d5db;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:600;color:#2563eb;margin-right:4px}
   .ap-act.off{pointer-events:none;color:#cbd5e1}
-  .ap-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 10px;justify-content:space-between}
+  .ap-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end;padding:10px}
   .ap-search{border:1px solid #d1d5db;border-radius:6px;padding:4px 8px;font-size:13px;min-width:220px}
   .ap-pager{display:flex;justify-content:flex-end;padding:10px 0 0}
   .ap-empty{text-align:center;color:#64748b;padding:18px !important}
