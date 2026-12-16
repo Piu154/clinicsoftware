@@ -380,7 +380,7 @@ const HelpModal = ({ open, onClose, definitions }) => (
   </Modal>
 );
 
-const AppointmentAnalysisTab = () => {
+const AppointmentAnalysisTab = ({ onBadge }) => {
   const dispatch = useDispatch();
   const { inputFields: clinicId, setPatientInputFields } = useContext(Context);
 
@@ -503,6 +503,13 @@ const AppointmentAnalysisTab = () => {
   useEffect(() => {
     setPage(1);
   }, [data]);
+
+  // tab badge = failed appointments with no follow-up (all providers only)
+  useEffect(() => {
+    if (data && onBadge && data.providerId == null) {
+      onBadge(data.summary?.followUp?.failedNoFollowUp ?? 0);
+    }
+  }, [data, onBadge]);
 
   const showPatient = (p) => {
     setPatientInputFields(p?.patientId ?? p?.opdPatNum);

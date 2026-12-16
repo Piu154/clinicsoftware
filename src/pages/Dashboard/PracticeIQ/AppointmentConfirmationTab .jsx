@@ -226,8 +226,8 @@ const AppointmentConfirmationTab = ({ onBadge }) => {
     }
   }, [data, onBadge]);
 
+  // the drill-down modal stays open underneath the patient view
   const showPatient = (p) => {
-    setDrill(null);
     setPatientInputFields(p?.patientId || p?.id);
     setPatientModal(true);
   };
@@ -485,14 +485,14 @@ const AppointmentConfirmationTab = ({ onBadge }) => {
 
       <HelpModal open={helpOpen} onClose={() => setHelpOpen(false)} />
 
-      {/* drill-down */}
+      {/* drill-down: lowered while the patient view is open so that opens on top */}
       <Modal
         open={!!drill}
         onCancel={() => setDrill(null)}
         width={980}
         centered
         destroyOnClose
-        zIndex={2000}
+        zIndex={patientModal ? 1000 : 2000}
         footer={null}
         className="pf-modal"
         title={

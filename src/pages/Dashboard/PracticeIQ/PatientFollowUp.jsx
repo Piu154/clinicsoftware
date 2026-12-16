@@ -20,54 +20,25 @@ import {
   CampaignResultData,
   BusinessInsightsData,
   ClinicComparisionData,
+  AppointmentAnalysisData,
+  NoShowRiskData,
+  AppointmentConfirmationData,
+  SmartRecommendationsData,
 } from "./PatientFormsSlice";
 import AppointmentConfirmationTab from "./AppointmentConfirmationTab ";
 import NoShowRiskTab from "./NoShowRiskTab";
 import AppointmentAnalysisTab from "./AppointmentAnalysisTab";
+import SmartRecommendationsTab, {
+  getSmartData,
+} from "./SmartRecommendationsTab";
 
 const TIMEZONE = "America/Menominee";
 const DATE_FMT = "YYYY-MM-DD";
-
-
 
 const first = (value) => (Array.isArray(value) ? value[0] : value);
 
 const unwrap = (raw) =>
   raw?.data && typeof raw.data === "object" ? raw.data : raw;
-
-// Total number of forms items in the "Today" column of the Patient Forms
-// matrix. Handles { data, status } / bare / double-wrapped responses.
-const formsTodayTotal = (res) => {
-  const body =
-    res?.data?.rows || res?.status
-      ? res
-      : res?.rows
-        ? { data: res }
-        : res?.data?.data?.rows
-          ? res.data
-          : res || {};
-
-  const data = body.data;
-
-  if (!data) return null;
-
-  const fromTotal = (data.total?.cells || []).find(
-    (c) => c.columnKey === "today",
-  );
-
-  if (fromTotal) return Number(fromTotal.count || 0);
-
-  if (!Array.isArray(data.rows)) return null;
-
-  return data.rows.reduce(
-    (sum, row) =>
-      sum +
-      Number(
-        (row.cells || []).find((c) => c.columnKey === "today")?.count || 0,
-      ),
-    0,
-  );
-};
 
 const PatientFollowUp = () => {
   const dispatch = useDispatch();
@@ -87,37 +58,36 @@ const PatientFollowUp = () => {
     CampaignResult,
     BusinessInsights,
     ClinicComparision,
+    SmartRecommendations,
   } = useSelector((state) => state.patientFormsSlices);
 
   const [active, setActive] = useState("forms");
   const [ready, setReady] = useState(false);
+  const [smartLoading, setSmartLoading] = useState(false);
   const [tabLoading, setTabLoading] = useState(false);
   const [, setSelectedValue] = useState("Custom");
 
-  // Badge values are cached here so they survive tab switches and store resets.
   const [badgeCache, setBadgeCache] = useState({ key: "", vals: {} });
-  // "<tab>|<range>" of the last successful fetch.
+
   const [loadedKey, setLoadedKey] = useState("");
 
-  // Patient Forms badge: today's total, taken from the forms fetch result.
-  const [formsToday, setFormsToday] = useState({ clinic: "", value: null });
-
-  // Appointment Confirmation badge: tomorrow's not-confirmed appointments,
-  // reported by the tab itself.
+  // badges reported by the tabs themselves
+  const [formsBadge, setFormsBadge] = useState(null);
   const [confBadge, setConfBadge] = useState(null);
-
-  // No-Show Risk badge: High-risk not-confirmed appointments,
-  // reported by the tab itself.
   const [noShowBadge, setNoShowBadge] = useState(null);
+  const [analysisBadge, setAnalysisBadge] = useState(null);
 
   const rangeKey = `${startDate}|${endDate}|${JSON.stringify(inputFields)}`;
 
   const previous = useRef(null);
+  const smartReq = useRef(0);
 
-  // These two badges belong to one clinic.
+  // These badges belong to one clinic.
   useEffect(() => {
+    setFormsBadge(null);
     setConfBadge(null);
     setNoShowBadge(null);
+    setAnalysisBadge(null);
   }, [inputFields]);
 
   // Set default date range to current month.
@@ -141,9 +111,6 @@ const PatientFollowUp = () => {
       setStartDate(prev.startDate);
       setEndDate(prev.endDate);
     };
-
-    // Run once on mount / unmount.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const TABS = [
@@ -153,7 +120,7 @@ const PatientFollowUp = () => {
       badge: "amber",
       dateMeaning: "appointment date",
       tip: "Shows appointments in the selected dates and whether each patient has been sent and returned their forms.",
-      render: () => <PatientFormsCriticalDashboard />,
+      render: () => <PatientFormsCriticalDashboard onBadge={setFormsBadge} />,
     },
     {
       key: "nonext",
@@ -211,8 +178,22 @@ const PatientFollowUp = () => {
       label: "Appointment Analysis",
       badge: "red",
       dateMeaning: "appointment date (own period, up to 366 days)",
-      tip: "What happened to the clinic's appointments (completed, failed, cancelled, open) compared with an earlier period, and who needs a call after a failed appointment.",
-      render: () => <AppointmentAnalysisTab />,
+      tip: "What happened to the clinic's appointments (completed, failed, cancelled, open) compared with an earlier period, and who needs a call after a failed appointment. The badge shows failed appointments with no follow-up.",
+      render: () => <AppointmentAnalysisTab onBadge={setAnalysisBadge} />,
+    },
+    {
+      key: "recommendations",
+      label: "Smart Recommendations",
+      badge: "red",
+      dateMeaning: "today (the API picks the dates for each rule)",
+      tip: "A short, ranked to-do list for the clinic, built from the other reports. The badge shows how many High items need action today.",
+      render: () => (
+        <SmartRecommendationsTab
+          data={SmartRecommendations}
+          loading={smartLoading}
+          onOpenReport={setActive}
+        />
+      ),
     },
   ];
 
@@ -222,7 +203,6 @@ const PatientFollowUp = () => {
   const handleFilterChange = () => {
     setSelectedValue("Custom");
   };
-
 
   const counts = useMemo(() => {
     const forms = null;
@@ -283,7 +263,104 @@ const PatientFollowUp = () => {
     };
   }, [PatientsNoNtApp, CampaignResult, BusinessInsights, ClinicComparision]);
 
-  // Save the active tab's count once its fresh data has loaded.
+  // Smart Recommendations: load on clinic change and again on every tab
+  // change, so the list and its badge are fresh (the API caches 15 minutes).
+  useEffect(() => {
+    if (!inputFields) return;
+
+    const id = ++smartReq.current;
+
+    setSmartLoading(true);
+
+    Promise.resolve(
+      dispatch(SmartRecommendationsData({ clinicId: inputFields })),
+    )
+      .catch((e) => console.error("SmartRecommendations:", e))
+      .finally(() => {
+        if (id === smartReq.current) setSmartLoading(false);
+      });
+  }, [inputFields, active, dispatch]);
+
+  useEffect(() => {
+    if (!ready || !startDate || !endDate) return;
+
+    const fetchActiveTab = async () => {
+      setTabLoading(true);
+
+      try {
+        switch (active) {
+          case "forms":
+            await dispatch(
+              fetchFormsSummary({ inputFields, startDate, endDate }),
+            );
+            break;
+
+          case "nonext":
+            await dispatch(
+              PatientsNoNtAppData({ inputFields, startDate, endDate }),
+            );
+            break;
+
+          case "campaign":
+            await dispatch(
+              CampaignResultData({ startDate, endDate, inputFields }),
+            );
+            break;
+
+          case "insights":
+            await dispatch(
+              BusinessInsightsData({
+                clinicId: inputFields,
+                startDate,
+                endDate,
+              }),
+            );
+            break;
+
+          case "clinics":
+            await dispatch(ClinicComparisionData({ startDate, endDate }));
+            break;
+
+          case "confirm":
+            await dispatch(
+              AppointmentConfirmationData({
+                clinicId: inputFields,
+                startDate,
+                endDate,
+              }),
+            );
+            break;
+
+          case "noshow":
+            await dispatch(
+              NoShowRiskData({ clinicId: inputFields, startDate, endDate }),
+            );
+            break;
+
+          case "analysis":
+            await dispatch(
+              AppointmentAnalysisData({
+                clinicId: inputFields,
+                startDate,
+                endDate,
+              }),
+            );
+            break;
+
+          default:
+            break;
+        }
+      } catch (error) {
+        console.error(`Error loading ${active}:`, error);
+      } finally {
+        setTabLoading(false);
+        setLoadedKey(`${active}|${rangeKey}`);
+      }
+    };
+
+    fetchActiveTab();
+  }, [active, startDate, endDate, inputFields, ready, dispatch]);
+
   useEffect(() => {
     if (!ready || tabLoading) return;
     if (loadedKey !== `${active}|${rangeKey}`) return;
@@ -305,9 +382,7 @@ const PatientFollowUp = () => {
 
   const badgeValue = (key) => {
     if (key === "forms") {
-      return formsToday.clinic === JSON.stringify(inputFields)
-        ? formsToday.value
-        : undefined;
+      return formsBadge ?? undefined;
     }
 
     if (key === "confirm") {
@@ -316,6 +391,16 @@ const PatientFollowUp = () => {
 
     if (key === "noshow") {
       return noShowBadge ?? undefined;
+    }
+
+    if (key === "analysis") {
+      return analysisBadge ?? undefined;
+    }
+
+    if (key === "recommendations") {
+      const d = getSmartData(SmartRecommendations);
+
+      return d?.summary?.high ?? undefined;
     }
 
     return badgeCache.key === rangeKey ? badgeCache.vals[key] : undefined;

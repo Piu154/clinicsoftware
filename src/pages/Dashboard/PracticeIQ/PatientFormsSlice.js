@@ -129,7 +129,30 @@ const initialState = {
   statusAppointmentAnalysis: "",
   isErrorAppointmentAnalysis: null,
   isLoadingAppointmentAnalysis: false,
+  /////////////////////
+  SmartRecommendations: [],
+  statusSmartRecommendations: "",
+  isErrorSmartRecommendations: null,
+  isLoadingSmartRecommendations: false,
 };
+
+//GET {API_BASE_URL}/api/Dashboard/SmartRecommendations?clinicId=66
+export const SmartRecommendationsData = createAsyncThunk(
+  "SmartRecommendations/SmartRecommendationsList",
+  async ({ clinicId, startDate, endDate }, { rejectWithValue }) => {
+    // console.log("clinicId", clinicId);
+    // Bseurl/api/clinic/GetTags/{clinicid]
+    try {
+      const { data } = await axiosInstance.get(
+        `/api/Dashboard/SmartRecommendations?clinicId=${clinicId}`,
+      );
+      return data;
+    } catch (error) {
+      return rejectWithValue("data Not Found");
+    }
+  },
+);
+
 ///GET {API_BASE_URL}/api/Dashboard/AppointmentAnalysis?clinicId=66&startDate=2026-11-01&endDate=2026-11-30&compareTo=PreviousPeriod&groupBy=Week
 export const AppointmentAnalysisData = createAsyncThunk(
   "AppointmentAnalysis/AppointmentAnalysisList",
@@ -484,6 +507,30 @@ const patientFormsSlice = createSlice({
         state.isLoadingAppointmentAnalysis = false;
         state.isErrorAppointmentAnalysis = true;
         state.statusAppointmentAnalysis = "Rejected";
+      });
+    ////////////////////////////////////
+    builder
+      .addCase(SmartRecommendationsData.fulfilled, (state, { payload }) => {
+        if (payload.status.isSuccess === true) {
+          state.SmartRecommendations = payload.data;
+        } else {
+          state.SmartRecommendations = [];
+        }
+        state.isLoadingSmartRecommendations = false;
+        state.statusSmartRecommendations = "Success";
+        state.isErrorSmartRecommendations = false;
+      })
+      .addCase(SmartRecommendationsData.pending, (state) => {
+        state.SmartRecommendations = [];
+        state.isLoadingSmartRecommendations = true;
+        state.statusSmartRecommendations = "";
+        state.isErrorSmartRecommendations = false;
+      })
+      .addCase(SmartRecommendationsData.rejected, (state) => {
+        state.SmartRecommendations = [];
+        state.isLoadingSmartRecommendations = false;
+        state.isErrorSmartRecommendations = true;
+        state.statusSmartRecommendations = "Rejected";
       });
   },
 });

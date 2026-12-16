@@ -547,7 +547,7 @@ const EMPTY_FILTERS = {
   status: "",
 };
 
-const PatientFormsCriticalDashboard = () => {
+const PatientFormsCriticalDashboard = ({ onBadge }) => {
   const dispatch = useDispatch();
   const { inputFields: clinicId, setPatientInputFields } = useContext(Context);
   const { forms, isLoadingForms, formsError } = useSelector(
@@ -657,8 +657,6 @@ const PatientFormsCriticalDashboard = () => {
     return m;
   }, [summary]);
 
-  // Column totals from the API, minus the Submitted-in-Overdue cell that is
-  // hidden above, so the Total row matches what is shown.
   const totalMap = useMemo(() => {
     const t = {};
     (summary?.total?.cells || []).forEach((c) => {
@@ -679,6 +677,9 @@ const PatientFormsCriticalDashboard = () => {
     return t;
   }, [summary]);
 
+  useEffect(() => {
+    if (summary && onBadge) onBadge(totalMap.today || 0);
+  }, [summary, totalMap, onBadge]);
   const colMeta = useMemo(() => {
     const t = {};
     (summary?.columns || []).forEach((c) => {
@@ -947,29 +948,29 @@ const PatientFormsCriticalDashboard = () => {
                       <InfoCircleOutlined className="pf-info" />
                     </Tooltip>
                   </td>
-             {cols.map((c) => {
-  const n = cellMap[r.key][c.key].count;
-  const hideZero =
-    r.key === "formsSubmitted" && c.key === "overdue";
+                  {cols.map((c) => {
+                    const n = cellMap[r.key][c.key].count;
+                    const hideZero =
+                      r.key === "formsSubmitted" && c.key === "overdue";
 
-  return (
-    <td key={c.key} className="pf-num">
-      {colLoading(c.key) ? (
-        <Skeleton.Button active size="small" />
-      ) : hideZero ? null : n > 0 ? (
-        <button
-          type="button"
-          className={`pf-pill-num pf-pill-${c.cls}`}
-          onClick={() => openDrill(r.key, c.key)}
-        >
-          {n.toLocaleString()}
-        </button>
-      ) : (
-        <span className="pf-zero">0</span>
-      )}
-    </td>
-  );
-})}
+                    return (
+                      <td key={c.key} className="pf-num">
+                        {colLoading(c.key) ? (
+                          <Skeleton.Button active size="small" />
+                        ) : hideZero ? null : n > 0 ? (
+                          <button
+                            type="button"
+                            className={`pf-pill-num pf-pill-${c.cls}`}
+                            onClick={() => openDrill(r.key, c.key)}
+                          >
+                            {n.toLocaleString()}
+                          </button>
+                        ) : (
+                          <span className="pf-zero">0</span>
+                        )}
+                      </td>
+                    );
+                  })}
                 </tr>
               ))}
             </tbody>
@@ -1117,7 +1118,6 @@ const PatientFormsCriticalDashboard = () => {
                             style={{
                               cursor: "pointer",
                               color: "#1677ff",
-                              
                             }}
                             onClick={() => showPatient(r)}
                             onKeyDown={(e) => {
