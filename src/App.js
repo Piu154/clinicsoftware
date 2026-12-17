@@ -1,15 +1,14 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import "./App.scss";
 import "antd/dist/antd.css";
 
 import AppointmentContextProvider from "./context/AppointmentBook/AppointmentBook";
 import Navigation from "./route/route";
-import { defaultLogOut, getUser, getUserDetails } from "./services";
+import { defaultLogOut, getUser } from "./services";
 import { ErrorBoundary } from "react-error-boundary";
-import { Button } from "react-bootstrap";
 import ErrorFound from "./pages/notfound/ErrorFound";
-import { useDispatch } from "react-redux";
-import { addLoginData } from "./redux/OtpSlice/OtpSlice";
+import VoiceAssistant from "./VoiceAssistant";
+
 
 function App() {
   const handleError = (error, errorInfo) => {};
@@ -38,6 +37,10 @@ function App() {
         {/* <AppointmentBook />   */}
         <Navigation />
       </AppointmentContextProvider>
+      {/* Its own boundary so a widget error can't take down the site */}
+      <ErrorBoundary fallback={null} onError={handleError}>
+        <VoiceAssistant />
+      </ErrorBoundary>
       {/* <BuggyComponent />   */}
     </ErrorBoundary>
   );

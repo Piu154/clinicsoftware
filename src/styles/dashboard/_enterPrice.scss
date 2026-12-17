@@ -1744,3 +1744,274 @@ button.nn-kpi:hover,
     text-align: left;
   }
 }
+.va-launcher,
+.va-panel {
+  position: fixed;
+  right: 20px;
+  z-index: 2000;
+}
+
+.va-launcher {
+  bottom: 20px;
+  width: 56px;
+  height: 56px;
+  border: 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0b7285, #1864ab);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 8px 22px rgba(11, 79, 120, 0.38);
+}
+
+/* overflow: clip stops auto-scroll from pushing the header out of view */
+.va-panel {
+  bottom: 88px;
+  width: 440px;
+  height: min(660px, calc(100vh - 108px));
+  display: flex;
+  flex-direction: column;
+  overflow: clip;
+  background: #f5f8fa;
+  color: #1c2b36;
+  border: 1px solid #dbe4ea;
+  border-radius: 18px;
+  box-shadow: 0 20px 56px rgba(16, 42, 67, 0.24);
+}
+
+.va-panel header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  background: linear-gradient(135deg, #0b7285, #1864ab);
+  color: #fff;
+}
+.va-panel header strong {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 16px;
+}
+.va-panel header strong::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #8ce99a;
+}
+.va-panel header button {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+.va-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px 14px 4px;
+  scrollbar-width: thin;
+  scrollbar-color: #c3d0da transparent;
+}
+
+.va-question {
+  width: fit-content;
+  max-width: 82%;
+  margin: 0 0 12px auto;
+  padding: 10px 14px;
+  font-size: 14px;
+  line-height: 1.45;
+  background: #1864ab;
+  color: #fff;
+  border-radius: 16px 16px 4px 16px;
+}
+
+.va-answer {
+  margin-bottom: 18px;
+}
+.va-speech {
+  width: fit-content;
+  max-width: 94%;
+  margin: 0 0 10px;
+  padding: 11px 14px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  background: #fff;
+  border: 1px solid #e1e9ee;
+  border-radius: 16px 16px 16px 4px;
+}
+
+.va-scroll {
+  overflow: auto;
+  max-height: 300px;
+  margin-bottom: 10px;
+  background: #fff;
+  border: 1px solid #e1e9ee;
+  border-radius: 12px;
+  scrollbar-width: thin;
+}
+/* the summary card shows in full; only long tables scroll */
+.va-scroll:has(caption) {
+  max-height: none;
+}
+.va-scroll table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+.va-scroll caption {
+  caption-side: top;
+  padding: 11px 12px;
+  text-align: left;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #1c2b36;
+}
+.va-scroll th,
+.va-scroll td {
+  padding: 9px 10px;
+  text-align: left;
+  border-top: 1px solid #edf2f5;
+}
+.va-scroll th {
+  position: sticky;
+  top: 0;
+  background: #eef4f7;
+  color: #526776;
+  font-weight: 600;
+}
+.va-scroll:has(caption) th:not(:first-child),
+.va-scroll:has(caption) td:not(:first-child) {
+  text-align: right;
+  white-space: nowrap;
+}
+.va-scroll:has(caption) td:nth-child(2) {
+  font-weight: 600;
+}
+.va-scroll td.va-Positive {
+  color: #237a39;
+  font-weight: 600;
+}
+.va-scroll td.va-Negative {
+  color: #c02525;
+  font-weight: 600;
+}
+.va-contacted td:last-child {
+  color: #a15c00;
+}
+.va-contactFailed td:last-child {
+  color: #c02525;
+}
+.va-divider td {
+  border-top: 3px solid #9fb3c2;
+}
+
+.va-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 10px 0;
+}
+.va-chips button {
+  padding: 7px 13px;
+  font-size: 13px;
+  text-align: left;
+  background: #fff;
+  color: #0b6475;
+  border: 1px solid #b5dfe6;
+  border-radius: 18px;
+}
+.va-chips button:hover {
+  background: #e6f6f8;
+}
+.va-link {
+  margin-bottom: 10px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: #1864ab;
+  font-weight: 600;
+}
+.va-thinking {
+  width: fit-content;
+  padding: 9px 14px;
+  background: #fff;
+  border: 1px solid #e1e9ee;
+  border-radius: 16px;
+  color: #627987;
+  font-size: 13.5px;
+}
+
+.va-panel footer {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  background: #fff;
+  border-top: 1px solid #e1e9ee;
+}
+.va-panel footer input {
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+  padding: 0 16px;
+  font-size: 14px;
+  background: #f1f5f8;
+  border: 1px solid transparent;
+  border-radius: 21px;
+}
+.va-panel footer input:focus {
+  background: #fff;
+  border-color: #1864ab;
+  outline: none;
+}
+.va-mic,
+.va-send {
+  flex: none;
+  height: 42px;
+  border: 0;
+  border-radius: 21px;
+}
+.va-mic {
+  width: 42px;
+  display: grid;
+  place-items: center;
+  background: #e6f6f8;
+  color: #0b7285;
+}
+.va-mic.is-on {
+  background: #c92a2a;
+  color: #fff;
+}
+.va-send {
+  padding: 0 18px;
+  background: #1864ab;
+  color: #fff;
+  font-weight: 600;
+}
+.va-panel button:disabled {
+  opacity: 0.45;
+}
+.va-panel button:focus-visible,
+.va-launcher:focus-visible {
+  outline: 3px solid #66d9e8;
+  outline-offset: 2px;
+}
+
+@media (max-width: 520px) {
+  .va-panel {
+    inset: 0;
+    width: auto;
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+}
