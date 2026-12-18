@@ -489,6 +489,13 @@ const Sidebar = ({ toggle, setToggle }) => {
           role: pageVisibility.insurance,
           disable: false,
         },
+          {
+          display: "Insurance-NPs",
+          link: "Insurance-NPs",
+          targe: "_self",
+          role:true,
+          disable: false,
+        },
         {
           display: "Patient Mix",
           link: "Patient_Mix",

@@ -30,6 +30,7 @@ import {
   fetchInsuranceBasic,
   fetchInsuranceCarrierSummary,
   fetchInsuranceList,
+  fetchInsuranceNPsdata,
   fetchInsurancePatient,
 } from "../../../redux/othersSlice/insurancePageSlice";
 import { fetchCustomDashboardData } from "../../../redux/CustomDashboardSlice/CustomDashSlice";
@@ -272,10 +273,15 @@ const FilterDashboard = ({
         promises.push(dispatch(fetchException({ startDate, endDate })));
       } else if (path === "/dashboard/availability") {
         promises.push(dispatch(fetchAvailability({ inputFields })));
+      } else if (path === "/dashboard/Insurance-NPs") {
+        promises.push(
+          dispatch(fetchInsuranceNPsdata({ inputFields, startDate, endDate })),
+        );
       } else if (path === "/dashboard/insurance") {
         promises.push(
           dispatch(fetchInsurancePatient({ inputFields, startDate, endDate })),
         );
+
         promises.push(
           dispatch(fetchInsuranceBasic({ inputFields, startDate, endDate })),
         );
@@ -688,9 +694,11 @@ const FilterDashboard = ({
           ),
         );
       }
-      // if (path === '/dashboard/Production-Leaderborad') {
-      //   promises.push(dispatch());
-      // }
+      if (path === "/dashboard/Insurance-NPs") {
+        promises.push(
+          dispatch(fetchInsuranceNPsdata({ inputFields, startDate, endDate })),
+        );
+      }
       if (path === "/dashboard/insurance") {
         promises.push(
           dispatch(fetchInsurancePatient({ inputFields, startDate, endDate })),

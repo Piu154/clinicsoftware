@@ -32,7 +32,29 @@ const initialState = {
   isLoadingGetInsuranceCarrierSummary: false,
   statusGetInsuranceCarrierSummary: "",
   isErrorGetInsuranceCarrierSummary: null,
+  /////////////////////
+  InsuranceNPs: [],
+  isLoadingInsuranceNPs: false,
+  isErrorInsuranceNPs: null,
+  statusInsuranceNPs: "",
 };
+
+//GET {apiBase}/api/Insurance/InsuranceNewPatients?clinicId=66&startDate=2026-12-01&endDate=2026-12-17
+export const fetchInsuranceNPsdata = createAsyncThunk(
+  "InsuranceNPs/InsuranceNPsList",
+  async (params, { rejectWithValue }) => {
+    // console.log('params', params)
+    try {
+      const { data } = await axiosInstance.get(
+        `/api/Insurance/InsuranceNewPatients?clinicId=${params.inputFields}&startDate=${params.startDate}&endDate=${params.endDate}`,
+      );
+      return data;
+    } catch (error) {
+      return rejectWithValue("Data Not Found");
+    }
+  },
+);
+
 //Baseurl/api/Insurance/{clinicid}/GetInsuranceCarrierSummary/{startdate}/{enddate}
 export const fetchInsuranceCarrierSummary = createAsyncThunk(
   "InsuranceCarrierSummary/InsuranceCarrierSummaryList",
@@ -254,6 +276,25 @@ const insuranceSlice = createSlice({
       state.isLoadingGetInsuranceCarrierSummary = false;
       state.isErrorGetInsuranceCarrierSummary = payload;
       state.statusGetInsuranceCarrierSummary = payload;
+    },
+    /////////////////////////
+    [fetchInsuranceNPsdata.fulfilled]: (state, { payload }) => {
+      state.InsuranceNPs = payload;
+      state.isLoadingInsuranceNPs = false;
+      state.statusInsuranceNPs = "Success";
+      state.isErrorInsuranceNPs = null;
+    },
+    [fetchInsuranceNPsdata.pending]: (state, { payload }) => {
+      state.InsuranceNPs = [];
+      state.isLoadingInsuranceNPs = true;
+      state.statusInsuranceNPs = "";
+      state.isErrorInsuranceNPs = null;
+    },
+    [fetchInsuranceNPsdata.rejected]: (state, { payload }) => {
+      state.InsuranceNPs = [];
+      state.isLoadingInsuranceNPs = false;
+      state.isErrorInsuranceNPs = payload;
+      state.statusInsuranceNPs = payload;
     },
   },
 });

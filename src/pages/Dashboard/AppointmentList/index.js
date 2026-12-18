@@ -152,7 +152,11 @@ const Appointment = () => {
                     src={require("../../../assets/img/Form/form.svg")}
                     alt="form"
                     className="form_icon"
-                    style={{ marginBottom: "5px" }}
+                    style={{
+                      width: "24px",
+                      height: "24px",
+                      marginBottom: "5px",
+                    }}
                   />
                 </Button>
               </Tooltip>

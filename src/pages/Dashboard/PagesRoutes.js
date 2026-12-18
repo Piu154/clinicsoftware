@@ -18,6 +18,7 @@ import AdminListReport from "./Payments/AdminListReport";
 import EnterPriseViewReport from "./Payments/EnterpriseView";
 import OnlineForms from "./Payments/OnlineForms";
 import PatientFollowUp from "./PracticeIQ/PatientFollowUp";
+import InsuranceNPs from "./others/Insurance/Insurance-NPs";
 
 const TraetmentCoordinator = lazyWithTracking(
   () =>
@@ -766,6 +767,21 @@ const PagesRoutes = () => {
               }
             >
               <Insurance />
+            </Suspense>
+          }
+        />
+          <Route
+          exact
+          path="/Insurance-NPs"
+          element={
+            <Suspense
+              fallback={
+                <div>
+                  <Loader />
+                </div>
+              }
+            >
+              <InsuranceNPs />
             </Suspense>
           }
         />
