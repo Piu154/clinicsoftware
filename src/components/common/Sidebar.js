@@ -452,7 +452,13 @@ const Sidebar = ({ toggle, setToggle }) => {
       role: pageVisibility.patients,
       targe: "_self",
     },
-
+   {
+      display: "Patient-Report",
+      icon: <FaUserInjured />,
+      path: "/dashboard/patient-report",
+      role: true,
+      targe: "_self",
+    },
     {
       display: "scheduler",
       icon: <AiOutlineSchedule />,
